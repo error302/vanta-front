@@ -1,19 +1,19 @@
 # Current handoff (replace with each session)
 
-**Date:** 2026-12-13
-**Agent:** Planning assistant
-**Status:** Specification delivered; implementation NOT STARTED.
+**Date:** 2026-12-14
+**Agent:** OpenCode implementation agent
+**Status:** M0 IN PROGRESS; M0-01 DONE; no VANTA gameplay implementation yet.
 
-- Branch / repository: unverified
-- Last known good implementation commit: none
-- Last tested build/place: none
-- Completed in session: VANTA FRONT revision 2.0 masterplan, diverse operator roster, Gunsmith requirements, agent instructions, backlog, initial acceptance matrix, decision log and asset-register schema.
-- Files modified: planning pack only; no Roblox scripts or scene changes.
-- Evidence: no runtime tests performed.
-- Open issues: repo and Studio access unknown; final logo selection and formal name clearance pending; no assets or place IDs yet.
-- Next ticket: M0-01 — audit current project and environment.
-- Exact next action: open authorized working directory; inspect files and Git status; identify existing Studio place/export and installed tool versions. Record source-of-truth decision and backup before any sync.
-- Rollback: no implementation to roll back; preserve existing owner files.
+- Branch / repository: `main` / `https://github.com/error302/vanta-front.git` (remote empty at audit; linked as `origin`, nothing pushed)
+- Last known good implementation commit: none; pristine planning-pack baseline `15a7acb`
+- Last tested build/place: no VANTA build. Integration smoke only on the unsaved default Studio `Place1` and the untitled default Blender scene.
+- Completed in session: read all required documentation; initialized Git and committed the untouched planning pack; audited installed tools and places; backed up OpenCode and Blender preferences; configured and live-verified official Roblox Studio MCP and official Blender MCP; inspected the default Studio hierarchy; ran Studio Play start/state/console/stop smoke test; read the live Blender scene summary; recorded M0-01 evidence.
+- Files modified: Git metadata and `.gitignore`; M0-01 planning/evidence records; living project docs; global OpenCode MCP entries; official Blender MCP add-on enablement. No Roblox place, Blender scene, game source, or owner source file was modified or saved.
+- Evidence: `docs/evidence/M0-01/README.md`
+- Open issues: no VANTA source tree, Rojo mapping, saved project place, universe/place ID, or pinned Roblox CLI toolchain yet; several unrelated pre-existing Blender extensions fail to load; final logo and formal title clearance pending.
+- Next ticket: M0-02 — reproducible sync/export workflow, README setup, private dev project, and clean-scene verification.
+- Exact next action: pin/install the selected free Roblox tooling reproducibly, inspect any Studio-only content before synchronization, create the private clean VANTA scene/project without overwriting owner work, then verify it through Studio MCP and record evidence.
+- Rollback: restore Git commit `15a7acb` for project files; restore the dated OpenCode and Blender preference backups for tool configuration; no place/scene rollback is required because neither was saved.
 - Owner approvals needed: final logo, public release, any spending or legal agreements.
 
 ## Template for next agent

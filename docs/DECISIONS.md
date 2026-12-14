@@ -23,3 +23,10 @@ Append new decisions with date, context, options considered, chosen approach, co
 | ADR-012 | Functional fictional Gunsmith with neutral starter and balanced sidegrades | Owner requested premium shooter handling and meaningful customization | Approved direction; tuning proposed |
 | ADR-013 | Logo concept 3 recommended, no final selection | Broad operator identity and legibility | Awaiting owner approval |
 | ADR-014 | M2 sight/reload/recoil proof before content; M5 roster gate | Avoid unchecked asset expansion | Proposed baseline |
+
+## M0-01 decisions
+
+| ID | Decision | Rationale | Status |
+|---|---|---|---|
+| ADR-015 | Use the official built-in Roblox Studio MCP and official Blender Lab MCP; disable the pre-existing community Blender add-on without deleting its source | Official support, Blender 5.3 compatibility, and one bridge on port 9876 | Accepted 2026-12-14; live-verified |
+| ADR-016 | Treat the untouched planning pack commit `15a7acb` as the initial rollback baseline and link the empty `error302/vanta-front` repository as `origin` without pushing | Recoverability without overwriting owner work or publishing code | Accepted 2026-12-14 |

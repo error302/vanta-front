@@ -1,0 +1,7 @@
+# OS metadata
+Thumbs.db
+Desktop.ini
+
+# Agent/application-local diagnostics
+.blender-toolkit/
+*.tmp

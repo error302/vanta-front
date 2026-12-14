@@ -4,7 +4,7 @@ All tickets NOT STARTED unless marked otherwise. Use exact IDs in commits and ev
 
 | Ticket | Depends on | Deliverable / acceptance | Status |
 |---|---|---|---|
-| M0-01 | — | Audit repo, Studio place, tool versions, owner files; record branch and backup | NOT STARTED |
+| M0-01 | — | Audit repo, Studio place, tool versions, owner files; record branch and backup | DONE |
 | M0-02 | M0-01 | Set reproducible sync/export workflow, README, private dev project; open clean scene | NOT STARTED |
 | M0-03 | M0-02 | Typed bootstrap, module hierarchy, dev test harness; clean startup/shutdown | NOT STARTED |
 | M0-04 | M0-03 | Shared config, stable ID/remote registry, feature flags, basic CI/lint if supported | NOT STARTED |
