@@ -1,11 +1,79 @@
-# VANTA FRONT — agent starter pack
+# VANTA FRONT — error302 Studios
 
-This is a design and project continuity pack, not a runnable Roblox game. Extract into the project root after checking for existing files. If existing names conflict, merge deliberately rather than overwrite. Keep this directory structure in Git. Do not create or publish a production place until authorized.
+VANTA FRONT is an original cross-platform competitive multiplayer arcade shooter in Roblox Studio (Luau), with Blender assets produced through a source-first pipeline. This repository is the resumable development source and continuity record; another agent must be able to continue from `AGENTS.md`, `VANTA_FRONT_MASTERPLAN.md`, `docs/PROJECT_STATE.md`, `docs/HANDOFF.md`, and `docs/BACKLOG.md` without chat history.
 
-1. Read AGENTS.md.
-2. Read VANTA_FRONT_MASTERPLAN.md.
-3. Read docs/PROJECT_STATE.md and docs/HANDOFF.md.
-4. Give your coding agent FIRST_BUILD_PROMPT.md and begin M0-01 in docs/BACKLOG.md.
-5. Maintain evidence and commit after each tested increment.
+Current stage: **M0 Foundation in progress**. M0-01 is DONE. M0-02 tooling/Rojo workflow is READY FOR REVIEW pending a live Rojo plugin sync test in the owner's main Studio instance. There is no gameplay implementation yet.
 
-During M0, extend this README with real prerequisites, pinned versions, install/build/test/sync steps, known-good scene path and verification instructions. Until then there is no executable build command. The owner can give a replacement agent the repository and say: **Read AGENTS.md, then resume the first unfinished ticket from docs/PROJECT_STATE.md and docs/HANDOFF.md. Verify actual Git and Studio state before proceeding.**
+## Required reading before editing
+
+1. `AGENTS.md`
+2. `VANTA_FRONT_MASTERPLAN.md`
+3. `FIRST_BUILD_PROMPT.md`
+4. `docs/PROJECT_STATE.md`
+5. `docs/BACKLOG.md`
+6. `docs/HANDOFF.md`
+7. `docs/DECISIONS.md`
+8. `tests/ACCEPTANCE.md`
+9. `docs/TOOLCHAIN.md` for the pinned local toolchain
+
+## Prerequisites (verified 2026-12-14)
+
+- Roblox Studio `0.750.0.7502041` (updated during the M0-02 session; initially audited at `0.746.0.7461269`)
+- Blender `5.3.0`
+- Git `2.56.0.windows.4`, GitHub CLI `2.104.0`
+- OpenCode CLI `2.5.1` with official `Roblox_Studio` and `blender` MCP servers connected
+- Rokit `1.2.0`, installed at `%USERPROFILE%\.rokit\bin\rokit.exe`
+
+Roblox tools are pinned in `rokit.toml`: Rojo 7.7.1, Selene 0.33.0, StyLua 2.7.0, Lune 0.11.2, Wally 0.3.2, luau-lsp 1.71.0. See `docs/TOOLCHAIN.md`.
+
+## Setup
+
+From the repository root:
+
+```powershell
+& "$env:USERPROFILE\.rokit\bin\rokit.exe" install
+& "$env:USERPROFILE\.rokit\bin\rokit.exe" list
+```
+
+If a refreshed terminal has Rokit on `PATH`, `rokit install` is equivalent. Do not rely on globally unpinned Roblox tool copies.
+
+## Rojo workflow
+
+Validate the project and build a disposable place file:
+
+```powershell
+& "$env:USERPROFILE\.rokit\bin\rojo.exe" build default.project.json --output "$env:TEMP\VANTA_FRONT.rbxl"
+```
+
+Live sync (requires the Rojo Studio plugin and an owner-approved place/backup first — see `docs/TOOLCHAIN.md`):
+
+```powershell
+& "$env:USERPROFILE\.rokit\bin\rojo.exe" serve default.project.json
+# Studio: Plugins → Rojo → connect (127.0.0.1:34872)
+```
+
+Before any sync into a real place, export a backup of the exact Studio scene and confirm which source is authoritative for each asset class. Never sync over unexported Studio-only work.
+
+## MCP setup already configured on this PC
+
+- Roblox Studio MCP: official built-in server via `cmd.exe /c %LOCALAPPDATA%\Roblox\mcp.bat`; verified connected in OpenCode.
+- Blender MCP: official Blender Lab server/add-on on `localhost:9876`; verified connected and read-only scene inspection works.
+- Studio Rojo/Luau plugin files are installed in `%LOCALAPPDATA%\Roblox\Plugins` and hash-verified; live plugin toolbar/sync verification in the main Studio instance remains pending an owner-present restart/connect test.
+
+## Repository layout (M0-02 skeleton)
+
+```text
+src/shared/   -> ReplicatedStorage/shared
+src/server/   -> ServerScriptService/server
+src/client/   -> StarterPlayer/StarterPlayerScripts/client
+src/ui/       -> StarterGui/ui
+assets/       -> original/provisional brand references and future sources
+docs/         -> state, backlog, decisions, toolchain, evidence, handoff
+tests/        -> acceptance matrix and future test runners
+```
+
+The four `src/` folders currently contain only `.gitkeep` placeholders so the Rojo mapping resolves. Typed Luau bootstrap/modules begin at M0-03.
+
+## Continuity rule
+
+Update `docs/PROJECT_STATE.md`, `docs/BACKLOG.md`, `docs/HANDOFF.md`, `docs/DECISIONS.md` when decisions change, `docs/CHANGELOG.md`, and `docs/evidence/<ticket>/` after every increment. A replacement agent should start by reading `AGENTS.md`, then verify actual Git/Studio state before resuming the first unfinished ticket.

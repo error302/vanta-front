@@ -19,3 +19,11 @@ Append implementation changes per ticket with date, commit and test evidence.
 - Verified the default Studio hierarchy and a Studio Play start/stop integration smoke test; verified the current Blender scene through a read-only MCP call.
 - Added M0-01 evidence under `docs/evidence/M0-01/`.
 - No VANTA game code, saved project place, synchronization, publishing, purchase, or gameplay test was performed.
+
+## 2026-12-14 — M0-02 toolchain and Rojo workflow (READY FOR REVIEW)
+- Installed Rokit 1.2.0 from a digest-verified official release and pinned Rojo 7.7.1, Selene 0.33.0, StyLua 2.7.0, Lune 0.11.2, Wally 0.3.2, and luau-lsp 1.71.0 in `rokit.toml`; all version checks passed.
+- Added minimal `default.project.json` mapping and `docs/TOOLCHAIN.md`; no gameplay Luau modules yet.
+- Installed hash-verified Rojo/Luau Studio plugin files; audited Blender add-ons and found all useful bundled core add-ons already enabled.
+- Built `.rbxl`/`.rbxlx` validation places with Rojo and opened the clean built scene in a disposable Studio instance; `ReplicatedStorage.shared` verified.
+- Corrected Studio place identity to cloud-associated `vanta front` / internal `Place1` (`placeId 85291622942077`, universe `10787650062`).
+- Live Rojo plugin sync in the owner's main Studio instance remains NOT RUN pending owner-present restart/connect verification.

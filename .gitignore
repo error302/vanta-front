@@ -5,3 +5,9 @@ Desktop.ini
 # Agent/application-local diagnostics
 .blender-toolkit/
 *.tmp
+
+# Disposable Rojo build outputs / generated editor maps
+/places/*.rbxl
+/places/*.rbxlx
+/sourcemap.json
+.rojo/

@@ -27,6 +27,19 @@
 - Removed agent-generated `.blender-toolkit/logs` from the project and added `.blender-toolkit/` to `.gitignore`.
 - Wrote `docs/evidence/M0-01/README.md` and updated project state, backlog, decisions, changelog, and handoff.
 - M0-01 acceptance: DONE for environment/source/MCP baseline; gameplay, multiplayer, and device rows remain NOT RUN because no VANTA implementation exists.
+- M0-01 committed as `2b3c406` (`docs: M0-01 record environment and MCP baseline`).
+
+## 2026-12-14 — M0-02 tooling in progress
+- Marked M0-02 IN PROGRESS in backlog/project state.
+- Queried official GitHub releases; selected Rokit 1.2.0 over Aftman 0.3.0 because Rokit is maintained by the Rojo project, digest-verified, and compatible with Aftman/Foreman manifests.
+- Downloaded Rokit with SHA-256 verification and ran `rokit self-install`.
+- Pinned and installed Rojo, Selene, StyLua, Lune, Wally, and luau-lsp in `rokit.toml`; all `--version` checks passed.
+- Spawned parallel subagents for Blender add-ons, Rojo scaffold/TOOLCHAIN, and Studio plugins/clean-place readiness.
+- Blender subagent completed: no add-on changes needed/made; all bundled core add-ons already enabled; evidence in `docs/evidence/M0-02/blender-addons.md`.
+- Studio subagent completed: Rojo/Luau `.rbxm` plugins installed and hash-verified (main agent re-checked hashes); in-Studio load pending owner-present Studio restart. Place identity corrected to cloud-associated `vanta front` / internal `Place1` (`placeId 85291622942077`, `universe 10787650062`); no Studio save/edit/restart performed.
+- Rojo subagent completed: minimal `default.project.json`, `src/**/.gitkeep`, and `docs/TOOLCHAIN.md`; main agent re-ran `.rbxl`/`.rbxlx` builds PASS and opened the built clean scene in a disposable Studio instance (`ReplicatedStorage.shared` PASS), then closed only that disposable instance/process.
+- Observed Studio auto-update `0.746 → 0.750` during M0-02. Live Rojo toolbar/`rojo serve` sync remains NOT RUN, so M0-02 is READY FOR REVIEW pending owner-present restart/connect test.
+- Integrated M0-02 evidence/README/living docs; next commit records this state.
 
 ## Test ledger
 | Check | Result | Evidence |

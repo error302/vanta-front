@@ -40,6 +40,25 @@ Status: complete
 ## Next Step
 Begin M0-02: pin the reproducible source/export workflow and prepare the private clean VANTA development scene without overwriting Studio-only work.
 
+---
+
+# M0-02 task plan (appended)
+
+## Goal
+Set the reproducible sync/export workflow, README setup, private dev project, and open a clean scene.
+
+## In progress
+- [x] M0-01 baseline committed (`2b3c406`).
+- [x] Rokit 1.2.0 installed from digest-verified official release.
+- [x] Pinned Rojo/Selene/StyLua/Lune/Wally/luau-lsp in `rokit.toml`; version checks passed.
+- [x] Subagent: Blender add-on audit/configuration (no changes needed; evidence written).
+- [x] Subagent: minimal Rojo scaffold + `docs/TOOLCHAIN.md` (main-agent build/open re-verified).
+- [x] Subagent: Studio Rojo/Luau plugin files installed/hash-verified; clean Rojo-built scene opened in disposable instance. Live plugin sync pending owner-present restart.
+- [x] Main agent: integrate subagent evidence, update README/living docs, verify, commit.
+
+## Next Step
+Owner-present main-Studio restart + `rojo serve` connect/trivial sync test to move M0-02 from READY FOR REVIEW to DONE; then begin M0-03.
+
 ## Errors Encountered
 | Error | Attempt | Resolution |
 |---|---:|---|

@@ -58,3 +58,30 @@
 - A default unsaved Place1 subsequently appeared in Studio. Read-only hierarchy inspection found the default Workspace Camera, Baseplate, Terrain, and SpawnLocation plus standard empty game services. No custom VANTA source was found and no place edit/save was made.
 - Studio MCP play smoke test: start returned `Game Started`; state reported Play with Client and Server DataModels; console output was null; stop returned Studio to Edit. This verifies integration only, not gameplay.
 - Roblox local Plugins directory initially contained only `MCPPlugin.rbxmx`; no Rojo plugin was found. Rojo, Aftman, Wally, Selene, and StyLua are not installed on PATH. GitHub CLI 2.104.0, npm 11.20.0, and agent-browser 0.33.1 are available.
+
+## M0-02 tooling installed (main-agent verified)
+- Rokit 1.2.0 was downloaded from the official `rojo-rbx/rokit` release, SHA-256 verified (`f9ba1704014ff67d51e8005f605955c7c26d2429a5312a9419dc477fc310e96d`), and self-installed to `%USERPROFILE%\.rokit\bin`.
+- `rokit.toml` now pins: Rojo `7.7.1`, Selene `0.33.0`, StyLua `2.7.0`, Lune `0.11.2`, Wally `0.3.2`, and luau-lsp `1.71.0`.
+- Actual `--version` checks passed for rokit, rojo, selene, stylua, lune, wally, and luau-lsp.
+- `rokit system-info` reported binaries present and shims linked under `%USERPROFILE%\.rokit\bin`; it also reported Rokit not in the current shell PATH because the long-running OpenCode process predates the PATH update. Use the full `.rokit\bin` paths or a refreshed terminal/OpenCode session.
+- Parallel subagents were launched for Blender add-ons, Rojo scaffold/TOOLCHAIN, and Studio plugins/clean-place readiness with separate file ownership.
+
+## M0-02 subagent results integrated so far
+
+### Blender add-ons (subagent completed; evidence `docs/evidence/M0-02/blender-addons.md`)
+- No Blender add-on/preference change was needed or made: all 13 bundled core add-ons in Blender 5.3.0 were already enabled, including glTF 2.0, FBX, Cycles, Rigify, Node Wrangler, and UV Layout.
+- LoopTools is present/enabled as pre-existing extension `bl_ext.blender_org.looptools` 4.7.7; legacy core `mesh_looptools`, Extra Objects, and Edit Mesh Tools are absent from this build and were not installed.
+- Community `blender_mcp` remains disabled with source preserved; official `blender_mcp_addon` remains enabled/loaded. A dated `userpref.blend.bak-20261214-M0-02-blender-addons` backup was created and hash-matched.
+- Live read-only verification after audit: default Scene/Camera/Cube/Light unchanged; enabled count 187 unchanged.
+
+### Studio plugins / place identity (subagent completed; evidence `docs/evidence/M0-02/studio-plugins.md`)
+- `Rojo.rbxm` (577,591 B) and `Luau.rbxm` (19,101 B) were SHA-256 verified before install and copied to `%LOCALAPPDATA%\Roblox\Plugins`; main agent re-verified installed hashes. `MCPPlugin.rbxmx` was not overwritten.
+- In-Studio plugin loading is pending a Studio restart; the subagent correctly did not restart/close the owner's open place unattended.
+- IMPORTANT correction to the earlier start-page audit: the open Studio place is now reported by MCP as `vanta front (placeId: 85291622942077)`, with read-only Luau identity `game.Name = Place1`, `game.PlaceId = 85291622942077`, `game.GameId/universeId = 10787650062`, Edit mode, 413 MB server memory. This contradicts the earlier `mine/shared` VANTA query returning zero and the earlier assumption of a purely unsaved local place; treat it as an owner cloud-associated place and do not save/publish/close/restart around it without the owner present.
+- Clean private dev place creation remains pending owner-present Studio restart and template Save-As or Rojo-built local place flow.
+
+### Rojo scaffold + clean-scene verification (subagent completed; main-agent re-verified)
+- `default.project.json` maps only `src/shared`, `src/server`, `src/client`, `src/ui` to `ReplicatedStorage/shared`, `ServerScriptService/server`, `StarterPlayer/StarterPlayerScripts/client`, and `StarterGui/ui`; no Workspace/ServerStorage sync and no gameplay Luau yet.
+- Main agent re-ran Rojo builds: `.rbxl` PASS (720 B) and `.rbxlx` PASS (1300 B, contains mapped `shared` Folder).
+- Main agent opened the built validation place in a separate disposable Studio instance: Edit mode PASS and `ReplicatedStorage.shared` present. The disposable place was saved back only to its temp validation file, closed, and that Studio process exited; the owner's main Studio instance remained running.
+- Studio updated during the session from audited `0.746.0.7461269` to running `0.750.0.7502041` (`version-1c723b482cbb4ba4`). Even in the fresh disposable instance, MCP plugin action/GUI lists did not surface Rojo/Luau rows, so toolbar/visual plugin load and live `rojo serve` sync remain NOT RUN. M0-02 is therefore READY FOR REVIEW, not DONE.

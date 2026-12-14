@@ -30,3 +30,10 @@ Append new decisions with date, context, options considered, chosen approach, co
 |---|---|---|---|
 | ADR-015 | Use the official built-in Roblox Studio MCP and official Blender Lab MCP; disable the pre-existing community Blender add-on without deleting its source | Official support, Blender 5.3 compatibility, and one bridge on port 9876 | Accepted 2026-12-14; live-verified |
 | ADR-016 | Treat the untouched planning pack commit `15a7acb` as the initial rollback baseline and link the empty `error302/vanta-front` repository as `origin` without pushing | Recoverability without overwriting owner work or publishing code | Accepted 2026-12-14 |
+
+## M0-02 decisions
+
+| ID | Decision | Rationale | Status |
+|---|---|---|---|
+| ADR-017 | Use Rokit 1.2.0 with pinned `rokit.toml` tools and Rojo 7.7.1 `default.project.json` mapping only `src/shared`, `src/server`, `src/client`, and `src/ui` | Reproducible free toolchain; conservative first sync surface; supersedes ADR-008's open Rojo question for the script-source workflow | Accepted 2026-12-14; live plugin sync pending verification |
+| ADR-018 | Treat the open Studio place as owner cloud-associated work (`vanta front`, internal `Place1`, placeId `85291622942077`, universe `10787650062`) and do not save/publish/close/restart around it unattended | Corrects earlier start-page audit; prevents loss of owner Studio state | Accepted 2026-12-14 |
