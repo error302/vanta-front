@@ -39,7 +39,13 @@
 - Studio subagent completed: Rojo/Luau `.rbxm` plugins installed and hash-verified (main agent re-checked hashes); in-Studio load pending owner-present Studio restart. Place identity corrected to cloud-associated `vanta front` / internal `Place1` (`placeId 85291622942077`, `universe 10787650062`); no Studio save/edit/restart performed.
 - Rojo subagent completed: minimal `default.project.json`, `src/**/.gitkeep`, and `docs/TOOLCHAIN.md`; main agent re-ran `.rbxl`/`.rbxlx` builds PASS and opened the built clean scene in a disposable Studio instance (`ReplicatedStorage.shared` PASS), then closed only that disposable instance/process.
 - Observed Studio auto-update `0.746 → 0.750` during M0-02. Live Rojo toolbar/`rojo serve` sync remains NOT RUN, so M0-02 is READY FOR REVIEW pending owner-present restart/connect test.
-- Integrated M0-02 evidence/README/living docs and committed as `0758be8` (`chore: M0-02 pin toolchain and Rojo workflow`); this follow-up records that hash.
+- Integrated M0-02 evidence/README/living docs and committed as `0758be8` (`chore: M0-02 pin toolchain and Rojo workflow`); follow-up `aeff0b2` records that hash.
+
+## 2026-12-14 — M0-03 typed bootstrap DONE
+- Implemented `--!strict` shared `Kernel` (ordered Init/Start, reverse Stop, Start rollback, continue-on-Stop-error), server `Main` bootstrap with DEV_ONLY diagnostics + BindToClose Stop, client `Boot` marker, and Lune spec.
+- Fixed initial failures found by tools: invalid brace blocks, Lune require path, closed-table indexing, and pcall typing. Final checks: Lune 22 PASS, StyLua PASS, pure luau-lsp analyze PASS, Rojo build/XML PASS.
+- Disposable Studio Play PASS: hierarchy Kernel/Main/Boot correct; console showed server started/running + client loaded; clean return to Edit; disposable instance closed and its process exited. Main cloud place untouched.
+- M0-03 marked DONE; M0-02 remains READY FOR REVIEW for live plugin sync. Next: M0-04.
 
 ## Test ledger
 | Check | Result | Evidence |

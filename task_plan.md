@@ -59,6 +59,20 @@ Set the reproducible sync/export workflow, README setup, private dev project, an
 ## Next Step
 Owner-present main-Studio restart + `rojo serve` connect/trivial sync test to move M0-02 from READY FOR REVIEW to DONE; then begin M0-03.
 
+---
+
+# M0-03 task plan (appended, complete)
+
+- [x] Typed pure `Kernel` lifecycle in `src/shared/Kernel.luau`.
+- [x] Server bootstrap + DEV_ONLY diagnostics + BindToClose Stop.
+- [x] Client boot marker.
+- [x] Lune harness: 22 checks PASS.
+- [x] StyLua PASS; pure luau-lsp analyze PASS; Rojo build/XML PASS.
+- [x] Disposable Studio hierarchy + Play console PASS; clean Edit return.
+
+## Next Step
+M0-04: shared config, stable ID/remote registry, feature flags, lint/CI configs. M0-02 live sync test remains an owner-present verification task.
+
 ## Errors Encountered
 | Error | Attempt | Resolution |
 |---|---:|---|

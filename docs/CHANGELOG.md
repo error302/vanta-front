@@ -27,3 +27,9 @@ Append implementation changes per ticket with date, commit and test evidence.
 - Built `.rbxl`/`.rbxlx` validation places with Rojo and opened the clean built scene in a disposable Studio instance; `ReplicatedStorage.shared` verified.
 - Corrected Studio place identity to cloud-associated `vanta front` / internal `Place1` (`placeId 85291622942077`, universe `10787650062`).
 - Live Rojo plugin sync in the owner's main Studio instance remains NOT RUN pending owner-present restart/connect verification.
+
+## 2026-12-14 — M0-03 typed bootstrap + test harness
+- Added `--!strict` shared `Kernel` lifecycle module, server bootstrap with DEV_ONLY diagnostics and `BindToClose -> Stop`, and a minimal client boot marker.
+- Added Lune test harness (`tests/bootstrap.spec.luau`, 22 checks passed), StyLua check PASS, and pure luau-lsp analyze PASS for Kernel/tests.
+- Verified Rojo build/XML mapping and a disposable-Studio Play run: server/client DEV_ONLY boot lines printed and Play stopped cleanly to Edit.
+- No gameplay, remotes, UI, or live plugin sync was implemented/tested in this slice.

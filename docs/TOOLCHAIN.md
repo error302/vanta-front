@@ -53,8 +53,7 @@ child node so service roots stay uncluttered and the folder identity is preserve
 
 Notes:
 
-- No gameplay Luau modules exist yet; the four folders contain only `.gitkeep`
-  placeholders so the mapping resolves in a fresh clone.
+- M0-03 added the typed `Kernel` lifecycle module (`src/shared/Kernel.luau`), a server bootstrap (`src/server/Main.server.luau`), and a client boot marker (`src/client/Boot.client.luau`). No gameplay modules exist yet; `src/ui` still contains only a `.gitkeep` placeholder.
 - `ServerStorage` (unreleased content / map templates) and `Workspace` are
   deliberately **not** mapped yet — add them only with a ticket that defines the
   asset workflow.
@@ -83,6 +82,16 @@ Generate a sourcemap for editor tooling (e.g. luau-lsp):
 ```powershell
 rojo sourcemap default.project.json --output sourcemap.json
 ```
+
+Run the pure-Luau tests and format check (M0-03):
+
+```powershell
+& "$env:USERPROFILE\.rokit\bin\lune.exe" run tests/bootstrap.spec.luau
+& "$env:USERPROFILE\.rokit\bin\stylua.exe" --check src tests
+& "$env:USERPROFILE\.rokit\bin\luau-lsp.exe" analyze --platform=standard src/shared/Kernel.luau tests/bootstrap.spec.luau
+```
+
+Full Roblox-global `luau-lsp analyze` still needs API definition files/lint configuration (planned in M0-04).
 
 ## Backup rule — before any sync
 

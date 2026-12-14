@@ -85,3 +85,9 @@
 - Main agent re-ran Rojo builds: `.rbxl` PASS (720 B) and `.rbxlx` PASS (1300 B, contains mapped `shared` Folder).
 - Main agent opened the built validation place in a separate disposable Studio instance: Edit mode PASS and `ReplicatedStorage.shared` present. The disposable place was saved back only to its temp validation file, closed, and that Studio process exited; the owner's main Studio instance remained running.
 - Studio updated during the session from audited `0.746.0.7461269` to running `0.750.0.7502041` (`version-1c723b482cbb4ba4`). Even in the fresh disposable instance, MCP plugin action/GUI lists did not surface Rojo/Luau rows, so toolbar/visual plugin load and live `rojo serve` sync remain NOT RUN. M0-02 is therefore READY FOR REVIEW, not DONE.
+
+## M0-03 bootstrap findings
+- Pure `Kernel` lifecycle works in Lune (22 checks) and in Studio: Play console printed DEV_ONLY server/client boot lines and returned cleanly to Edit.
+- Initial strict-typing issues were real and fixed: brace-style blocks (invalid Luau), closed-table indexing in `callService`, `pcall` multi-return typing (switched to `table.pack`), and test callback annotations.
+- Full `luau-lsp analyze` with sourcemap still reports unknown Roblox globals (`game`, `warn`) because CLI definitions files were not provided; pure Kernel/test analyze passes with `--platform=standard`. Runtime Studio Play passes, so this is a lint-configuration gap for M0-04, not a bootstrap failure.
+- Disposable-instance Play also emitted repeated default-place `rbxassetid://203785492` content-type warnings; no script errors. Track only if it appears in the real VANTA place.

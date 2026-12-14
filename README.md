@@ -2,7 +2,7 @@
 
 VANTA FRONT is an original cross-platform competitive multiplayer arcade shooter in Roblox Studio (Luau), with Blender assets produced through a source-first pipeline. This repository is the resumable development source and continuity record; another agent must be able to continue from `AGENTS.md`, `VANTA_FRONT_MASTERPLAN.md`, `docs/PROJECT_STATE.md`, `docs/HANDOFF.md`, and `docs/BACKLOG.md` without chat history.
 
-Current stage: **M0 Foundation in progress**. M0-01 is DONE. M0-02 tooling/Rojo workflow is READY FOR REVIEW pending a live Rojo plugin sync test in the owner's main Studio instance. There is no gameplay implementation yet.
+Current stage: **M0 Foundation in progress**. M0-01 is DONE; M0-03 typed bootstrap/test harness is DONE; M0-02 tooling/Rojo workflow is READY FOR REVIEW pending a live Rojo plugin sync test in the owner's main Studio instance. There is no gameplay implementation yet.
 
 ## Required reading before editing
 
@@ -72,7 +72,7 @@ docs/         -> state, backlog, decisions, toolchain, evidence, handoff
 tests/        -> acceptance matrix and future test runners
 ```
 
-The four `src/` folders currently contain only `.gitkeep` placeholders so the Rojo mapping resolves. Typed Luau bootstrap/modules begin at M0-03.
+M0-03 added a typed shared `Kernel` lifecycle module, a server bootstrap with a DEV_ONLY diagnostics service, and a minimal client boot marker. `src/ui` is still a placeholder. Run `lune run tests/bootstrap.spec.luau` for the pure lifecycle tests.
 
 ## Continuity rule
 
