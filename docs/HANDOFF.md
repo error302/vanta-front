@@ -5,7 +5,7 @@
 **Status:** M0 IN PROGRESS; M0-01 DONE; M0-02 READY FOR REVIEW; no VANTA gameplay implementation yet.
 
 - Branch / repository: `main` / `https://github.com/error302/vanta-front.git` (remote empty at audit; linked as `origin`, nothing pushed)
-- Last known good implementation commit: none; baselines `15a7acb` (planning pack) and `2b3c406` (M0-01 docs)
+- Last known good implementation commit: none (no gameplay code yet); baselines `15a7acb` (planning pack), `2b3c406` (M0-01 docs), `0758be8` (M0-02 toolchain/Rojo workflow)
 - Last tested build/place: Rojo validation build from `default.project.json` opened in a disposable Studio instance (`ReplicatedStorage.shared` PASS); owner's main Studio place is cloud-associated `vanta front` / internal `Place1` (`placeId 85291622942077`, universe `10787650062`) and was not saved/edited/published/closed.
 - Completed: M0-01 environment/MCP baseline; M0-02 Rokit-pinned toolchain (Rojo/Selene/StyLua/Lune/Wally/luau-lsp), minimal Rojo scaffold, README/TOOLCHAIN setup, hash-verified Rojo/Luau Studio plugin files, Blender add-on audit (no changes needed), disposable clean-scene open.
 - Files modified: project docs/evidence, `rokit.toml`, `default.project.json`, `src/**/.gitkeep`, `docs/TOOLCHAIN.md`, README, `.gitignore`; global OpenCode MCP config and Blender official MCP enablement; Studio plugin files installed (no place edits).

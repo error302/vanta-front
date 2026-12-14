@@ -39,7 +39,7 @@
 - Studio subagent completed: Rojo/Luau `.rbxm` plugins installed and hash-verified (main agent re-checked hashes); in-Studio load pending owner-present Studio restart. Place identity corrected to cloud-associated `vanta front` / internal `Place1` (`placeId 85291622942077`, `universe 10787650062`); no Studio save/edit/restart performed.
 - Rojo subagent completed: minimal `default.project.json`, `src/**/.gitkeep`, and `docs/TOOLCHAIN.md`; main agent re-ran `.rbxl`/`.rbxlx` builds PASS and opened the built clean scene in a disposable Studio instance (`ReplicatedStorage.shared` PASS), then closed only that disposable instance/process.
 - Observed Studio auto-update `0.746 → 0.750` during M0-02. Live Rojo toolbar/`rojo serve` sync remains NOT RUN, so M0-02 is READY FOR REVIEW pending owner-present restart/connect test.
-- Integrated M0-02 evidence/README/living docs; next commit records this state.
+- Integrated M0-02 evidence/README/living docs and committed as `0758be8` (`chore: M0-02 pin toolchain and Rojo workflow`); this follow-up records that hash.
 
 ## Test ledger
 | Check | Result | Evidence |

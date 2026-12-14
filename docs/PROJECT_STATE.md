@@ -5,7 +5,7 @@ Updated: 2026-12-14 | Status: M0 IN PROGRESS (M0-01 DONE; M0-02 READY FOR REVIEW
 - Selected title: VANTA FRONT (owner approved; formal clearance pending)
 - Studio: error302 Studios
 - Repository URL / branch: `https://github.com/error302/vanta-front.git` / `main` (remote was empty at audit; nothing pushed)
-- Last implementation commit: NONE; planning/tooling baselines `15a7acb` and `2b3c406`
+- Last implementation commit: NONE (no gameplay code yet); planning/tooling commits `15a7acb`, `2b3c406`, and M0-02 toolchain commit `0758be8`
 - Last known good build / backup path: Rojo validation build passed (`default.project.json` → temp `.rbxl`/`.rbxlx`); Git baselines above; OpenCode/Blender preference backups dated `20261214-M0-01`/`M0-02-blender-addons`
 - Roblox universe/place IDs: `vanta front` universe `10787650062`, placeId `85291622942077`, internal DataModel name `Place1` (owner cloud-associated place; do not save/publish/close/restart unattended)
 - Toolchain versions: Git `2.56.0.windows.4`; Roblox Studio `0.750.0.7502041` (updated from audited `0.746.0.7461269` during M0-02); Blender `5.3.0`; OpenCode CLI `2.5.1`; Rokit `1.2.0` with Rojo `7.7.1`, Selene `0.33.0`, StyLua `2.7.0`, Lune `0.11.2`, Wally `0.3.2`, luau-lsp `1.71.0` pinned in `rokit.toml`
