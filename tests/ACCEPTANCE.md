@@ -1,0 +1,64 @@
+# Acceptance matrix — initial status NOT RUN for every row
+
+Record result and evidence per build in `docs/evidence/<ticket>/`. Do not edit expected criteria simply to make a failing test pass. If device/Studio is unavailable, record NOT RUN. Automated pure Luau tests complement but never replace Roblox runtime tests. Use private test universes for cloud behavior. No production purchases in test without permission.
+
+| Test ID | Scenario | Pass criteria |
+|---|---|---|
+| A01 | Clean build/setup from source | README steps reproduce runnable dev scene; no missing dependency, actual version recorded |
+| A02 | Input keyboard/mouse | Every mapped action fires once, remap works, focus loss cancels held state |
+| A03 | Touch | Two-thumb and custom layouts, drag camera + movement + action concurrently, no overlap; phone safe areas |
+| A04 | Gamepad | Analog hold continuous, focus works in all menus, prompts update, no dead end |
+| A05 | Input device switch | Keyboard→controller→touch where available without stuck movement or repeated bindings |
+| A06 | FPS/TPS switch and ADS | Same inventory/health, no camera clipping, correct local visibility, no duplicated feedback |
+| A07 | Respawn/reset | Camera, movement, input, animations reset; repeated deaths no connection leak |
+| A08 | Traversal | Slide/vault/crouch/jump on approved geometry; no stuck state, inaccessible recovery or major sync discrepancy |
+| A09 | Each weapon ID (16 rows in evidence) | Equip, virtual fire, reload, cancel, feedback, icon, camera parity, camo, both rigs, all supported inputs |
+| A10 | Invalid action payloads | Malformed, replayed, non-finite and out-of-state requests rejected; no server crash or unintended grant |
+| A11 | Remote spam | Rate limits apply; normal users unaffected; cleanup on leave |
+| A12 | Match scoring | Team/personal/streak/XP separate; event duplicate not double scored |
+| A13 | TDM lifecycle | Start, score cap, timer, draw, results, requeue and cleanup accurate |
+| A14 | Team/spawn | Join/leave, balanced assignment, protection lifecycle, no collision spawn |
+| A15 | Domination | Contest, capture, score ticks, tie rules, objective UI all correct |
+| A16 | Gridshift | Warning→brownout→recovery, alternate route safe, late join sync, reduced-flash and reset |
+| A17 | Map compatibility | All supported map/mode combinations load, valid metadata and objective/spawn counts |
+| A18 | Perks | One per slot, no invalid stacking, effect removed on death/end, no paid advantage |
+| A19 | Scorestreaks | Threshold and token correct, deduped events, consume once, reset and counterplay cues |
+| A20 | Cosmetics/loadouts | Owned items only, previews match equip, collision unchanged, save/rejoin survives |
+| A21 | Audio | No silent required cue, no duplication, correct surface and spatial playback, volume/mute persist |
+| A22 | VFX/accessibility | Reduced motion/flash and color-blind cues work, critical information remains clear at low graphics |
+| A23 | Asset access | Non-owner client sees/hears every required approved asset; no unlicensed/placeholder final assets |
+| A24 | DataStore failure | No defaults overwrite existing data; retry/guest rules and disabled purchases; recovery works |
+| A25 | Migration/session | Old fixture migrated without lost entitlements; concurrent sessions safe |
+| A26 | Rewards | Duplicate match completion/retry cannot duplicate XP or grants; reconnect reconciles |
+| A27 | Commerce (if enabled) | Cancel, pending, duplicate, retry, rejoin, receipt replay safe and correct; test only authorized |
+| A28 | UI | All listed screens navigable, responsive, text/focus/empty/error states and leave confirmation |
+| A29 | Training | Tutorial optional/replayable; no public XP exploit, exit works |
+| A30 | Multi-client | 2, 6 and 12 players where available; record actual count; no state divergence or crashes |
+| A31 | Latency/disconnect | Network emulation and real private tests; no duplicated score, safe reconnect or recovery |
+| A32 | Performance | PC, physical S22 and lower-tier mobile results versus budgets, build/device/settings recorded |
+| A33 | Endurance | 20 consecutive rounds; no persistent growing tasks/connections/instances beyond warm-up tolerance |
+| A34 | Streaming | Missing visual instances handled; objective state correct; no stuck map transitions |
+| A35 | Publishing safety | Actual rating, account/audience eligibility, all rights, owner approval, accurate metadata |
+| A36 | Rollback | Known-good backup and compatible data restore/recovery process tested privately |
+| A37 | Queue/teleport (if used) | Published-client test; no duplicate assignment, failures recover, TTL cleanup |
+| A38 | Final smoke test | Non-owner account joins approved build, complete tutorial and match, progress saved, all enabled features usable |
+
+| A39 | ADS alignment and transition | Sight/reticle aligns in training; no zoom-only fake ADS; repeated aim/switch/respawn cleans state; low graphics scope fallback |
+| A40 | Virtual recoil presentation | Repeatable QA input at available frame rates; independent visual shake and canonical game balance; no stuck camera |
+| A41 | Reload/inspect interruption | Partial/empty animation transitions, cancellation before/after transaction, swap/death/rejoin, no double grant or disappearing HUD |
+| A42 | Gunsmith | Owned functional sidegrades, compatibility/cap, compare/preview/save/test flow; malformed IDs rejected; no paid advantage |
+| A43 | Operator catalog | Eight distinct approved operators, equal collision/stats, all compatible loadouts, team cues and viewmodel cosmetics |
+| A44 | Outfit fitting | Test allowed combinations in all core poses; no significant clipping, no hitbox changes, missing asset fallback |
+| A45 | Operator audio/UI | Preview/stop, subtitle and mix settings, no duplicate voice, touch/controller navigation, owner rights verified |
+| A46 | Brand assets | Final owner-selected logo, permitted assets, legible UI and real gameplay marketing; no provisional art misrepresented |
+| A47 | Resume drill | New agent can recover baseline, locate actual source and evidence, reproduce build and pick first ready ticket without chat history |
+
+## Per-run evidence template
+Date / tester / build commit / place version:
+Device and input / network / graphics / player count:
+Test ID / ticket / preconditions:
+Exact reproducible steps or commands:
+Expected / actual:
+PASS / FAIL / NOT RUN:
+Logs, screenshots, performance samples:
+Issue and retest ticket:

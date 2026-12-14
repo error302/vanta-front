@@ -1,0 +1,69 @@
+# Implementation backlog — live dependency order
+
+All tickets NOT STARTED unless marked otherwise. Use exact IDs in commits and evidence. Split a ticket into child IDs when necessary; keep parent incomplete until children pass. Dependencies separated by commas. Milestone gates in manual override individual completion. Do not mark DONE with unrun required tests.
+
+| Ticket | Depends on | Deliverable / acceptance | Status |
+|---|---|---|---|
+| M0-01 | — | Audit repo, Studio place, tool versions, owner files; record branch and backup | NOT STARTED |
+| M0-02 | M0-01 | Set reproducible sync/export workflow, README, private dev project; open clean scene | NOT STARTED |
+| M0-03 | M0-02 | Typed bootstrap, module hierarchy, dev test harness; clean startup/shutdown | NOT STARTED |
+| M0-04 | M0-03 | Shared config, stable ID/remote registry, feature flags, basic CI/lint if supported | NOT STARTED |
+| M1-01 | M0-04 | Graybox training scene and R15 rig, basic collision and spawn | NOT STARTED |
+| M1-02 | M1-01 | Input contexts keyboard/mouse, remap and cancellation tests | NOT STARTED |
+| M1-03 | M1-02 | Touch controls/HUD editor and gamepad bindings, focus and device-switch test | NOT STARTED |
+| M1-04 | M1-02 | FPS and TPS camera, switch/shoulder, collision, ADS presentation scaffold, cleanup | NOT STARTED |
+| M1-05 | M1-03, M1-04 | Movement state machine, sprint/crouch/slide/vault/jump, animation hooks | NOT STARTED |
+| M1-06 | M1-05 | Sensitivity, hold/toggle, accessibility and physical device controls gate | NOT STARTED |
+| M2-01 | M1-06 | Arc-7/Spark fictional config, equip/inventory and virtual action lifecycle | NOT STARTED |
+| M2-02 | M2-01 | Server-owned virtual combat, schema/rate/state validation and two-client test | NOT STARTED |
+| M2-03 | M2-02 | FPS/TPS prop placeholders, viewmodel/body animation, proper sight alignment, time-based virtual recoil and shared outcome parity | NOT STARTED |
+| M2-04 | M2-03 | HUD, feedback, partial/empty reload transitions, inspect, temporary sound/VFX clearly tagged, training targets | NOT STARTED |
+| M2-05 | M2-04 | Optic preview, one functional fictional sidegrade, combat parity and security regression gate; no lost state on switch/respawn | NOT STARTED |
+| M3-01 | M2-05 | Dead Harbor graybox, spawn/objective metadata, map validator | NOT STARTED |
+| M3-02 | M3-01 | Match state machine and TDM scoring/timer/teams | NOT STARTED |
+| M3-03 | M3-02 | Spawn/respawn, join/leave, spectator, match cleanup | NOT STARTED |
+| M3-04 | M3-03 | Results/requeue and 2/6/12-client tests as available, 20-round leak check | NOT STARTED |
+| M4-01 | M3-04 | Blender calibration and export recipes; shared materials/kit sources | NOT STARTED |
+| M4-02 | M4-01 | ZERO and NOVA R15 operator designs, animations, first-person arms | NOT STARTED |
+| M4-03 | M4-01 | Final Arc-7/Spark FPS/TPS models, icons, camos and cosmetic slots | NOT STARTED |
+| M4-04 | M4-01 | Dead Harbor art, lighting, collision, audio zones, low graphics | NOT STARTED |
+| M4-05 | M4-03, M4-04 | Licensed/original audio pack and mixer, footsteps, UI cues, music | NOT STARTED |
+| M4-06 | M4-02, M4-05 | VFX tiers, animation/audio integration, asset permission and device profiling gate | NOT STARTED |
+| M5-01 | M4-06 | Complete Flicker SMG end-to-end | NOT STARTED |
+| M5-02 | M5-01 | Complete Bastion LMG end-to-end | NOT STARTED |
+| M5-03 | M5-01 | Complete Breakwater shotgun end-to-end | NOT STARTED |
+| M5-04 | M5-01 | Complete Zenith sniper end-to-end | NOT STARTED |
+| M5-05 | M5-02, M5-03, M5-04 | Remaining 10 variants to reach 16 weapons; split per item, apply asset checklist | NOT STARTED |
+| M5-06 | M5-01 | Full Gunsmith, loadout editor, 3D preview, functional sidegrades, slot and equip validation | NOT STARTED |
+| M5-07 | M5-06 | 18 camos (15 core + 3 seasonal candidates), mastery rules and previews | NOT STARTED |
+| M5-08 | M5-06 | Utilities and 9 perks, server modifier and lifecycle tests | NOT STARTED |
+| M5-09 | M5-08 | Five scorestreak choices, capped scoring, token lifecycle, cues | NOT STARTED |
+| M5-11 | M4-06 | Six additional operators, modular fit matrix, previews, voices, first-person arms; split per operator | NOT STARTED |
+| M5-10 | M5-05, M5-07, M5-09, M5-11 | Content/role balance, input parity and no paid advantage gate | NOT STARTED |
+| M6-01 | M5-10 | Domination and objective-state UI | NOT STARTED |
+| M6-02 | M6-01 | Gridshift schedule, warning/restore, objective rules, route safety | NOT STARTED |
+| M6-03 | M6-01 | Sector Zero original map blockout→art→tests | NOT STARTED |
+| M6-04 | M6-02 | The Grid original map blockout→art→tests | NOT STARTED |
+| M6-05 | M6-03, M6-04 | Map/mode compatibility and rotation, streaming and event cleanup gate | NOT STARTED |
+| M7-01 | M5-06 | Versioned profile, safe test stores, load/save/session and migration tests | NOT STARTED |
+| M7-02 | M7-01, M6-05 | Idempotent XP/mastery/medals/challenges and persistence | NOT STARTED |
+| M7-03 | M7-02 | Lobby/Play/Operators/Career/Challenges and training tutorial | NOT STARTED |
+| M7-04 | M7-03 | Full results flow, settings, responsive touch/controller UI, accessibility | NOT STARTED |
+| M7-05 | M7-02 | Commerce only if approved; receipts and entitlement tests, default off | NOT STARTED |
+| M7-06 | M7-04 | Queue/rejoin; evaluate local versus MemoryStore/Teleport based on load | NOT STARTED |
+| M8-01 | M7-06 | Full security and save failure test, verify rollback snapshot | NOT STARTED |
+| M8-02 | M8-01 | Published private test, device performance, multi-client and non-owner asset access | NOT STARTED |
+| M8-03 | M8-02 | Safety, content questionnaire, asset licenses, name clearance and audience eligibility | NOT STARTED |
+| M8-04 | M8-03 | Owner release approval, store off unless M7-05 passed and authorized, actual capture marketing | NOT STARTED |
+| M8-05 | M8-04 | Public release only if authorized, monitor and verify production | NOT STARTED |
+| M9-01 | M8-05 | Live metrics, bug triage, balanced update and rollback drill | DEFERRED |
+| M9-02 | M9-01 | Ranked feasibility and perspective queues based on measured population | DEFERRED |
+| M9-03 | M9-01 | Extraction, Sunspire/Frost maps and seasonal expansion proposal | DEFERRED |
+
+## Ticket work record template
+- ID / title / parent / dependencies / status:
+- Acceptance criteria and baseline:
+- Files or assets touched:
+- Test evidence links and unrun checks:
+- Commit and rollback point:
+- Open issues / next exact action:

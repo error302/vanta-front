@@ -1,0 +1,25 @@
+# Decision log / ADRs
+
+| ID | Decision | Rationale | Status |
+|---|---|---|---|
+| ADR-001 | Roblox Studio + typed Luau | Cross-platform game and low initial infrastructure cost | Proposed baseline |
+| ADR-002 | VANTA FRONT selected by owner; `vf` internal key | Replaces earlier working titles | Name selected; legal clearance pending |
+| ADR-003 | Shared combat state, dual FPS/TPS client presentation | Avoid divergence and duplicated logic | Proposed baseline |
+| ADR-004 | One casual queue, ranked perspective lock later | Fairness and avoid splitting small population | Proposed baseline |
+| ADR-005 | Fictional modular maps and external-only stylized weapon models | Originality, reasonable production scope and non-graphic content | Proposed baseline |
+| ADR-006 | 16 weapon catalog, staged after 2-weapon slice | Content after gameplay foundations | Proposed baseline |
+| ADR-007 | Server authority, idempotent progression and commerce | Multiplayer integrity | Proposed baseline |
+| ADR-008 | Rojo optional pending repo audit | Preserve existing Studio content | Open |
+| ADR-009 | No paid power or mandatory recurring infrastructure | Fairness and budget | Proposed baseline |
+| ADR-010 | Private dev universe and separate stores | Protect production state | Proposed baseline |
+
+Append new decisions with date, context, options considered, chosen approach, consequences, affected tickets, owner approval if needed and supersedes ID. Do not silently rewrite previous decisions. No decision above means implementation has happened.
+
+## Revision 2.0 decisions
+
+| ID | Decision | Rationale | Status |
+|---|---|---|---|
+| ADR-011 | Eight diverse operators; teams independent of appearance | Owner requested non-military creative freedom | Approved direction; names and concepts proposed |
+| ADR-012 | Functional fictional Gunsmith with neutral starter and balanced sidegrades | Owner requested premium shooter handling and meaningful customization | Approved direction; tuning proposed |
+| ADR-013 | Logo concept 3 recommended, no final selection | Broad operator identity and legibility | Awaiting owner approval |
+| ADR-014 | M2 sight/reload/recoil proof before content; M5 roster gate | Avoid unchecked asset expansion | Proposed baseline |
