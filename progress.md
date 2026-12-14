@@ -45,7 +45,7 @@
 - Implemented `--!strict` shared `Kernel` (ordered Init/Start, reverse Stop, Start rollback, continue-on-Stop-error), server `Main` bootstrap with DEV_ONLY diagnostics + BindToClose Stop, client `Boot` marker, and Lune spec.
 - Fixed initial failures found by tools: invalid brace blocks, Lune require path, closed-table indexing, and pcall typing. Final checks: Lune 22 PASS, StyLua PASS, pure luau-lsp analyze PASS, Rojo build/XML PASS.
 - Disposable Studio Play PASS: hierarchy Kernel/Main/Boot correct; console showed server started/running + client loaded; clean return to Edit; disposable instance closed and its process exited. Main cloud place untouched.
-- M0-03 marked DONE; M0-02 remains READY FOR REVIEW for live plugin sync. Next: M0-04.
+- M0-03 marked DONE and committed as `388d8af` (`feat: M0-03 add typed bootstrap and test harness`); M0-02 remains READY FOR REVIEW for live plugin sync. Next: M0-04.
 
 ## Test ledger
 | Check | Result | Evidence |
