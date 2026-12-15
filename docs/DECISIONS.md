@@ -48,3 +48,4 @@ ADR-026. Use the owner-supplied Cyber District ZERO turnarounds for the single o
 ADR-027. Owner requested omni traversal and mobile actions. Preserve native jump and thumbstick. Studio range uses the same panel-only server contract. Local-only custom suit, original virtual recharge and session trial. Mantle restricted to Launch and Landing.
 ADR-028. Hold to slide and release to cancel, or tap and tap again on mobile. Keep tactical intent across a 240 ms direction change. Independent evade recovery and shorter early slide recovery. No impact on hit volume.
 ADR-029. Directional sprint uses analog magnitude with hysteresis. Keep mantle forward only. Roll and dive are explicit actions sharing recovery. Cosmetic yaw leaves collision unchanged.
+ADR-030. Use server prone speed and local two-bone leg solving. P, D-pad Down or PRONE toggles stance. Retain native collision during this trial. No automatic dive to prone.

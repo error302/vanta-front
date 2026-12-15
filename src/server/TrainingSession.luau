@@ -97,6 +97,7 @@ local function start()
 				and s.refill == 0
 				and not s.state.aim
 				and not s.state.crouch
+				and not s.state.prone
 			then
 				if mantle(s.body, value) then
 					s.state.ready = now + 1
@@ -136,7 +137,7 @@ local function start()
 				end
 				return
 			end
-			if key == "Tactical" or key == "Sprint" or key == "Crouch" or key == "Aim" then
+			if key == "Prone" or key == "Tactical" or key == "Sprint" or key == "Crouch" or key == "Aim" then
 				if typeof(value) == "boolean" then
 					motion.input(s.state, key, value, now, s.body.FloorMaterial ~= Enum.Material.Air, moving(s.body))
 				end

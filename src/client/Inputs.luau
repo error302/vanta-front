@@ -5,6 +5,7 @@ local gui = game:GetService("GuiService")
 local player = game:GetService("Players").LocalPlayer
 local defaults = {
 	Evade = Enum.KeyCode.X,
+	Prone = Enum.KeyCode.P,
 	Roll = Enum.KeyCode.Z,
 	Reload = Enum.KeyCode.R,
 	Stow = Enum.KeyCode.H,
@@ -18,6 +19,7 @@ local defaults = {
 local touch = if input.TouchEnabled then require(script.Parent:WaitForChild("TrainingTouch")) else nil
 local gamepad: { [string]: Enum.KeyCode } = {
 	Evade = Enum.KeyCode.ButtonR1,
+	Prone = Enum.KeyCode.DPadDown,
 	Roll = Enum.KeyCode.ButtonL1,
 	Reload = Enum.KeyCode.ButtonX,
 	Stow = Enum.KeyCode.ButtonY,
@@ -121,7 +123,7 @@ for name, key in defaults do
 		pad.Name = "Gamepad"
 		pad.KeyCode = padKey
 		pad.Parent = action
-		if touch and name ~= "Sprint" and name ~= "Crouch" then
+		if touch and name ~= "Sprint" and name ~= "Crouch" and name ~= "Prone" then
 			local tap = Instance.new("InputBinding")
 			tap.Name = "Touch"
 			tap.UIButton = touch[name]
@@ -140,6 +142,11 @@ for name, key in defaults do
 	action.Parent = context
 end
 if touch then
+	touch.Prone.Activated:Connect(function()
+		if context.Enabled then
+			changed:Fire("Prone", true)
+		end
+	end)
 	-- A brief tap completes a slide. Hold and lift, or tap again, to cancel early.
 	local active: InputObject? = nil
 	local pressedAt = 0

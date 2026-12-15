@@ -76,3 +76,5 @@ M1-03-A IN PROGRESS. Coordinate touch zones, directional dodge and sprint recove
 M1-03-A READY FOR REVIEW. Updated touch zones, slide release and sideways evade. See docs/evidence/M1-03-A. Physical input gates remain open.
 M1-04-B IN PROGRESS. Test camera-independent lateral and reverse movement in Studio. Baseline 0fd7e20 requires forward start.
 M1-04-B READY FOR REVIEW. Sprint in any direction, independent camera-facing presentation. X / R1 dives, Z / L1 rolls. Split mobile buttons. See docs/evidence/M1-04-B.
+
+M1-04-C READY FOR REVIEW | Directional plants and prone recovery in CyberView, TrainingView, Inputs, TrainingTouch, Motion and TrainingSession. Baseline 8a2b3e9 passed 32 motion checks.

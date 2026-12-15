@@ -38,7 +38,7 @@ local direction = Vector3.zero
 local evadeHeading = Vector3.zero
 local latched = false
 Inputs.changed:Connect(function(name: string, pressed: boolean)
-	if (name == "Evade" or name == "Roll" or name == "Reload") and pressed then
+	if (name == "Evade" or name == "Roll" or name == "Prone" or name == "Reload") and pressed then
 		if (name == "Evade" or name == "Roll") and body then
 			local desired = body.MoveDirection
 			if desired.Magnitude > 0.12 and not latched then
@@ -90,7 +90,9 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 	local desired = h.MoveDirection
 	local cam = workspace.CurrentCamera
 	local look = if cam then cam.CFrame.LookVector * Vector3.new(1, 0, 1) else Vector3.zero
-	local strong = desired.Magnitude >= (if tactical then 0.63 else 0.81)
+	local upright = h:GetAttribute("VFMode") ~= "Prone"
+	local strong = upright
+		and desired.Magnitude >= (if tactical then 0.63 else 0.81)
 		and not Inputs.isHeld("Aim")
 		and (tactical or not Inputs.isHeld("Crouch"))
 		and not h:GetAttribute("VFRefill")
@@ -99,7 +101,8 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 	else
 		grace = math.max(0, grace - dt)
 	end
-	local keep = tactical
+	local keep = upright
+		and tactical
 		and grace > 0
 		and desired.Magnitude > 0.12
 		and not Inputs.isHeld("Aim")
@@ -132,12 +135,16 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		end
 		latched = true
 		if direction.Magnitude > 0.05 then
-			h:Move(direction.Unit, false)
+			local duration = if state == "Dive" then 0.78 else 0.61
+			local elapsed = workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)
+			local u = math.clamp((elapsed - duration + 0.22) / 0.22, 0, 1)
+			h:Move(direction.Unit:Lerp(desired, u * u * (3 - 2 * u)), false)
 		end
 		return
 	end
 	if latched then
 		latched = false
+		direction = desired
 		evadeHeading = Vector3.zero
 	end
 	if
@@ -149,10 +156,14 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		local steer = direction:Lerp(desired, 1 - math.exp(-dt * 6))
 		direction = if steer.Magnitude > 0.05 then steer.Unit else direction.Unit
 		h:Move(direction, false)
+	elseif (state == "Tactical" or state == "Sprint") and desired.Magnitude > 0.12 and direction.Magnitude > 0.05 then
+		direction = direction:Lerp(desired, 1 - math.exp(-dt * 19))
+		h:Move(direction, false)
 	else
 		direction = desired
 	end
 end)
+local feet = require(script.Parent.Footwork)
 local lastRoot = CFrame.identity
 local params = RaycastParams.new()
 run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, function(dt)
@@ -161,6 +172,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	local visible = h ~= nil and h.Health > 0
 	Pulse.gui.Enabled = visible
 	if not visible then
+		feet.advance("Idle", 1)
 		Pulse.hideHands()
 		Pulse.suit.Parent = nil
 		Pulse.model.Parent = nil
@@ -170,11 +182,13 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		return
 	end
 	local mode = h:GetAttribute("VFMode") or "Idle"
+	local depth = feet.advance(mode, dt)
 	local low = if mode == "Slide"
 		then 1.35
 		elseif mode == "Crouch" then 1
 		elseif not first and (mode == "Roll" or mode == "Dive") then 0.8
 		else 0
+	low += (3.22 - low) * depth * depth * (3 - 2 * depth)
 	local stowed = h:GetAttribute("VFStowed") == true
 	if Inputs.touch then
 		Inputs.touch.Stow.Text = if stowed then "EQUIP" else "FISTS"

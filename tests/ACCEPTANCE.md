@@ -62,3 +62,4 @@ Expected / actual:
 PASS / FAIL / NOT RUN:
 Logs, screenshots, performance samples:
 Issue and retest ticket:
+M1-04-C | Reproduce docs/evidence/M1-04-C. Check both feet on steps, crawl, rise, sprint reversals, view toggles and roll recovery in both views. Repeat with touch, controller and two clients before signoff.

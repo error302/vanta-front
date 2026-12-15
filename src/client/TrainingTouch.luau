@@ -76,6 +76,8 @@ local shoulder = button("Shoulder", 64, -105, 34, true)
 local stow = button("FISTS", 66, -201, -40, true)
 local evade = button("Evade", 53, -185, -108)
 evade.Text = "DIVE"
+local prone = button("Prone", 60, -212, -41)
+prone.Text = "PRONE"
 local roll = button("Roll", 56, -211, -148)
 roll.Text = "ROLL"
 local reload = button("Reload", 48, -47, -213)
@@ -133,6 +135,8 @@ hint.Font = Enum.Font.GothamBold
 hint.TextSize = 10
 hint.Parent = crouch
 local function motion(mode: string, tac: boolean, manual: boolean)
+	prone.Text = if mode == "Prone" then "RISE" else "PRONE"
+	prone.BackgroundColor3 = if mode == "Prone" then Color3.fromHex("08775E") else ink
 	local fast = tac or manual
 	local sliding = mode == "Slide"
 	hint.Text = if sliding then "CANCEL" elseif fast then "SLIDE" else "LOW"
@@ -159,6 +163,7 @@ local function layout()
 	place(aim, -55, -216, 53)
 	place(pulse, -55, -143, 70)
 	place(evade, -143, -148, 56)
+	place(prone, -212, -41, 62, true)
 	place(roll, -212, -106, 55)
 	place(crouch, -143, -55, 60)
 	place(sprint, 74, -182, 56)
@@ -169,6 +174,7 @@ update(false, 1)
 return {
 	Evade = evade,
 	Roll = roll,
+	Prone = prone,
 	Reload = reload,
 	Stow = stow,
 	Sprint = sprint,

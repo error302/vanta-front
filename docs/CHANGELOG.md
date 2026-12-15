@@ -49,3 +49,4 @@ M1-04/05 | Directional sprint, crouch, slide/cancel, assisted native camera and 
 2026-12-15 | Studio Play verified Cyber District imported art and traversal prototype. M1-06 early study READY FOR REVIEW. Full gates pending. See docs/evidence/M1-06.
 M1-03-A READY FOR REVIEW. Updated touch zones, slide release and sideways evade. See docs/evidence/M1-03-A. Physical input gates remain open.
 M1-04-B READY FOR REVIEW. Sprint in any direction, independent camera-facing presentation. X / R1 dives, Z / L1 rolls. Split mobile buttons. See docs/evidence/M1-04-B.
+M1-04-C adds ZERO directional foot placement, prone crawl, shared camera transitions, turn smoothing and evade recovery.

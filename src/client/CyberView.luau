@@ -1,5 +1,6 @@
 --!strict
 -- DEV_ONLY client presentation. The native character remains the sole physics rig.
+local feet = require(script.Parent.Footwork)
 local rig = require(script.Parent.CyberRig)
 local folder = game.ReplicatedStorage:WaitForChild("VF_Cyber", 3)
 local flip = CFrame.Angles(0, math.pi, 0)
@@ -59,6 +60,7 @@ local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): C
 	end
 	blend = math.clamp(blend + (if stowed or h:GetAttribute("VFMantle") then -1 else 1) * dt * 4.6, 0, 1)
 	if first then
+		feet.reset()
 		suit.Parent = nil
 		return nil
 	end
@@ -100,6 +102,7 @@ local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): C
 			end
 		end
 	end
+	local prone = feet.pose(frames, h, root, view, mode or "Idle", dt)
 	local evading = mode == "Dive" or mode == "Roll"
 	if evading then
 		local t = math.clamp(
@@ -159,7 +162,7 @@ local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): C
 			end
 		end
 	end
-	local prop = rig.carry(frames, blend * blend * (3 - 2 * blend))
+	local prop = rig.carry(frames, blend * blend * (3 - 2 * blend), prone)
 	for name, p in skins do
 		p.CFrame = frames[name] * centers[name]
 	end
