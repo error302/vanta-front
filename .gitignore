@@ -11,3 +11,4 @@ Desktop.ini
 /places/*.rbxlx
 /sourcemap.json
 .rojo/
+/places/*.rbxl.lock

@@ -34,6 +34,10 @@ kernel:Register({
 	end,
 })
 
+if game:GetService("RunService"):IsStudio() then
+	kernel:Register(require(script.Parent.TrainingService))
+end
+
 local initOk, initError = kernel:Init()
 if not initOk then
 	warn(`[VANTA_FRONT] kernel Init failed: {tostring(initError)}`)

@@ -77,3 +77,6 @@ M0-03 added a typed shared `Kernel` lifecycle module, a server bootstrap with a 
 ## Continuity rule
 
 Update `docs/PROJECT_STATE.md`, `docs/BACKLOG.md`, `docs/HANDOFF.md`, `docs/DECISIONS.md` when decisions change, `docs/CHANGELOG.md`, and `docs/evidence/<ticket>/` after every increment. A replacement agent should start by reading `AGENTS.md`, then verify actual Git/Studio state before resuming the first unfinished ticket.
+
+## Training build
+Run `rojo build -o Vanta-Training.rbxl` from the root (or put the output under places/). Open the local file in Studio and press Play. Edit shows the original scene. Walk forward with W, turn left for the steps and jump between platforms. In server Play, run tests/Training.studio.luau in the command bar to check collision. See docs/evidence/M1-01 for owner sync and backup steps.

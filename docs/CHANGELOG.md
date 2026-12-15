@@ -39,3 +39,4 @@ Append implementation changes per ticket with date, commit and test evidence.
 - Wired flags/registry into server/client bootstraps as DEV_ONLY diagnostics; added Lune config tests (32 PASS).
 - Added `selene.toml` (Selene PASS 0/0), `stylua.toml` (check PASS), pure luau-lsp analyze PASS, and `.github/workflows/ci.yml` (remote run NOT RUN — not pushed).
 - Verified in disposable Studio via the owner's existing MCP: Config/Net modules present; Play logs show all flags false, `remotes=0`, `registryVersion=1`; clean Edit return.
+2026-12-15 M0-02 and M1-01 | Live Rojo sync verified. Added Studio-only training deck, traversal lane, static markers and spawn test. See docs/evidence/M1-01.
