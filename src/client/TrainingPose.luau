@@ -52,7 +52,7 @@ run.PreSimulation:Connect(function(dt)
 	bank += (lateral - bank) * a
 	low += ((if mode == "Crouch" or mode == "Slide" then 1 else 0) - low) * a
 	slide += ((if mode == "Slide" then 1 else 0) - slide) * a
-	lean += ((if mode == "Sprint" then 1 else 0) - lean) * a
+	lean += ((if mode == "Tactical" then 1.35 elseif mode == "Sprint" then 1 else 0) - lean) * a
 	arm += ((if h:GetAttribute("VFStowed") then 0 else 1) - arm) * a
 	for name, angle in { RightShoulder = 0.82, RightElbow = 0.68, RightWrist = 0.07 } do
 		local j = joints[name]
@@ -60,6 +60,20 @@ run.PreSimulation:Connect(function(dt)
 			last[j] = j.Transform
 			j.Transform = j.Transform:Lerp(CFrame.Angles(angle, 0, 0), arm)
 		end
+	end
+	local start = h:GetAttribute("VFMantle")
+	if start then
+		local t = math.clamp((workspace:GetServerTimeNow() - start) / 0.63, 0, 1)
+		local w = math.sin(t * math.pi)
+		pose("Waist", -0.57 * w, 0, 0)
+		pose("LeftHip", 1.66 * w, 0, 0)
+		pose("LeftKnee", -1.52 * w, 0, 0)
+		pose("RightHip", 0.42 * w, 0, 0)
+		for _, side in { "Left", "Right" } do
+			pose(side .. "Shoulder", (2.64 - 1.85 * t) * w, 0, 0)
+			pose(side .. "Elbow", 0.61 * w, 0, 0)
+		end
+		return
 	end
 	if low + slide + lean < 0.003 then
 		return

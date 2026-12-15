@@ -96,6 +96,36 @@ end
 for i = 0, 4 do
 	piece(v(0, 0.367, -0.36 + 0.061 * i), v(0.09, 0.012, 0.026), dark, false, 0)
 end
+local cyber = require(script.Parent.CyberView)
+if cyber.arc then
+	for _, p in model:GetChildren() do
+		if p == base or p == core then
+			p.Transparency = 1
+		else
+			p:Destroy()
+		end
+	end
+	local shell = cyber.arc:Clone()
+	shell.CFrame = CFrame.new(0, -0.02, -0.1627) * cyber.flip
+	shell.Parent = model
+	core.Position = v(0, 0.065, -1.55)
+end
+local sight = Instance.new("Frame")
+sight.AnchorPoint = Vector2.new(0.5, 0.5)
+sight.Position = UDim2.fromScale(0.5, 0.5)
+sight.Size = UDim2.fromOffset(82, 64)
+sight.BackgroundTransparency = 0.92
+sight.BackgroundColor3 = aqua
+sight.Visible = false
+sight.Parent = gui
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0.28, 0)
+corner.Parent = sight
+local outline = Instance.new("UIStroke")
+outline.Thickness = 4
+outline.Color = dark
+outline.Parent = sight
+local ads, kick, velocity = 0, 0, 0
 local last = -1
 local hitUntil = 0
 local hits = 0
@@ -137,20 +167,43 @@ local function hideHands()
 		hand.Parent = nil
 	end
 end
-local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, mode: string, focus: boolean)
-	local pt = point(cam)
+local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, mode: string, focus: boolean, dt: number)
+	local refill = h:GetAttribute("VFRefill")
+	local charge = h:GetAttribute("VFCharge") or 24
+	local phase = if refill then math.clamp((workspace:GetServerTimeNow() - refill) / 1.45, 0, 1) else 0
+	local sweep = math.sin(math.pi * phase)
+	local dodge = mode == "Mantle" or mode == "Roll" or mode == "Dive"
+	focus = focus and not refill and not dodge and not h:GetAttribute("VFStowed")
+	ads += ((if focus then 1 else 0) - ads) * (1 - math.exp(-dt * 19))
+	local decay = math.exp(-dt * 20)
+	local delta = velocity + 20 * kick
+	kick = (kick + delta * dt) * decay
+	velocity = (velocity - 20 * delta * dt) * decay
+	local pt = if first then cam.ViewportSize / 2 else point(cam)
+	sight.Visible = first and ads > 0.7
+	sight.Position = UDim2.fromOffset(pt.X, pt.Y)
+	reticle.TextSize = if sight.Visible then 15 else 24
 	reticle.Position = UDim2.fromOffset(pt.X, pt.Y)
 	local hit = os.clock() < hitUntil
-	reticle.Text = if hit then "×" else "+"
+	reticle.Text = if hit then "×" elseif sight.Visible then "●" else "+"
 	reticle.TextColor3 = if hit then aqua else Color3.new(1, 1, 1)
 	meter.Text = string.format(
 		"%s    /    %02d %s",
-		if mode == "Idle" or mode == "Walk" then "PULSE" else string.upper(mode),
+		if mode == "Idle" or mode == "Walk" then (if cyber.arc then "ARC-7" else "PULSE") else string.upper(mode),
 		hits,
 		if hits == 1 then "HIT" else "HITS"
 	)
+	meter.Text = if refill
+		then string.format("RECHARGE    %02d%%", phase * 100)
+		else string.format(
+			"%s   %02d / 24    •    %02d",
+			if dodge then string.upper(mode) else "ARC-7",
+			charge,
+			hits
+		)
 	local stowed = h:GetAttribute("VFStowed") == true
 	reticle.Visible = not stowed
+	local carry = cyber.draw(h, first, stowed, dt)
 	if not (first and stowed) and not model.Parent then
 		model.Parent = workspace
 	end
@@ -158,7 +211,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local character = h.Parent
 	local right = character and character:FindFirstChild("RightHand")
 	local back = character and character:FindFirstChild("UpperTorso")
-	local recoil = if player:GetAttribute("VFReducedMotion") then 0 else math.max(0, 1 - (os.clock() - last) * 7)
+	local recoil = if player:GetAttribute("VFReducedMotion") then 0 else kick * (1 - ads * 0.66)
 	if stowed then
 		meter.Text = "ZERO    /    FISTS"
 	end
@@ -166,13 +219,30 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		local mount = cam.CFrame
 			* CFrame.new(if focus then 0.41 else 0.68, -0.52, -1.54 + 0.09 * recoil)
 			* CFrame.Angles(0.12, 0.2, -0.09)
-		if stowed then
+		if cyber.arc then
+			mount = cam.CFrame
+				* CFrame.new(
+					0.54 * (1 - ads),
+					-0.51 - 0.12 * ads - 0.22 * sweep - (if dodge then 0.34 else 0),
+					-1.83 - 0.23 * ads + 0.16 * recoil + 0.23 * sweep
+				)
+				* CFrame.Angles(
+					0.035 * (1 - ads) + 0.066 * recoil + 0.17 * sweep,
+					0.129 * (1 - ads) - 0.33 * sweep,
+					-0.035 * (1 - ads) + 0.92 * sweep
+				)
+		end
+		if stowed or mode == "Mantle" then
 			model.Parent = nil
 		else
 			model:PivotTo(mount)
 		end
 		for s, hand in hands do
-			if stowed or s == 1 then
+			if mode == "Mantle" then
+				hand.Parent = workspace
+				local t = math.clamp((workspace:GetServerTimeNow() - (h:GetAttribute("VFMantle") or 0)) / 0.63, 0, 1)
+				hand:PivotTo(cam.CFrame * CFrame.new(s * 0.58, -0.8 + 0.61 * math.sin(t * math.pi), -1.58 + 0.6 * t))
+			elseif stowed or s == 1 or refill then
 				hand.Parent = workspace
 				local swing = if mode == "Sprint" and not player:GetAttribute("VFReducedMotion")
 					then math.sin(os.clock() * 13) * 0.13 * s
@@ -180,6 +250,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 				hand:PivotTo(
 					if stowed
 						then cam.CFrame * CFrame.new(0.62 * s, -0.57 + swing, -1.21) * CFrame.Angles(0.2, -0.26 * s, 0)
+						elseif s == -1 then mount * CFrame.new(-0.29, -0.75 + 0.57 * sweep, -0.26)
 						else mount * CFrame.new(0, -0.31, 0.11)
 				)
 			else
@@ -188,7 +259,9 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		end
 	else
 		hideHands()
-		if stowed and back and back:IsA("BasePart") then
+		if carry and cyber.arc then
+			model:PivotTo(carry * CFrame.Angles(0.035 * recoil, 0.0, 0.47 * sweep))
+		elseif stowed and back and back:IsA("BasePart") then
 			model:PivotTo(back.CFrame * CFrame.new(0.22, 0, back.Size.Z / 2 + 0.32) * CFrame.Angles(0.97, 0, -0.6))
 		elseif root and right and right:IsA("BasePart") then
 			local pos = right.Position + root.CFrame.UpVector * 0.28
@@ -199,11 +272,22 @@ end
 local function pulse(remote: RemoteEvent)
 	local cam = workspace.CurrentCamera
 	local character = player.Character
-	if not cam or not character or os.clock() - last < 0.23 then
+	if not cam or not character or os.clock() - last < 0.13 then
 		return
 	end
+	local h = character:FindFirstChildOfClass("Humanoid")
+	if
+		not h
+		or h:GetAttribute("VFRefill")
+		or h:GetAttribute("VFStowed")
+		or h:GetAttribute("VFMode") == "Dive"
+		or h:GetAttribute("VFMode") == "Roll"
+	then
+		return
+	end
+	velocity += 36
 	last = os.clock()
-	local p = point(cam)
+	local p = if player.CameraMode == Enum.CameraMode.LockFirstPerson then cam.ViewportSize / 2 else point(cam)
 	local ray = cam:ViewportPointToRay(p.X, p.Y)
 	local params = RaycastParams.new()
 	params.FilterDescendantsInstances = { character }
@@ -235,4 +319,12 @@ player.CharacterAdded:Connect(function()
 	hitUntil = 0
 	last = -1
 end)
-return { hideHands = hideHands, render = render, pulse = pulse, response = response, model = model, gui = gui }
+return {
+	suit = cyber.suit,
+	hideHands = hideHands,
+	render = render,
+	pulse = pulse,
+	response = response,
+	model = model,
+	gui = gui,
+}

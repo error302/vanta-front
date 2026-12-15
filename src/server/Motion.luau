@@ -1,17 +1,49 @@
 --!strict
 -- Training locomotion policy. Times are server monotonic seconds.
 local Motion = {}
-export type State = { sprint: boolean, crouch: boolean, aim: boolean, untilTime: number, ready: number }
+export type State = {
+	sprint: boolean,
+	tactical: boolean,
+	crouch: boolean,
+	aim: boolean,
+	untilTime: number,
+	ready: number,
+	dodgeEnd: number,
+	dive: boolean,
+}
 function Motion.new(): State
-	return { sprint = false, crouch = false, aim = false, untilTime = 0, ready = 0 }
+	return {
+		sprint = false,
+		tactical = false,
+		crouch = false,
+		aim = false,
+		untilTime = 0,
+		ready = 0,
+		dodgeEnd = 0,
+		dive = false,
+	}
 end
 function Motion.input(s: State, key: string, down: boolean, t: number, grounded: boolean, moving: boolean)
-	if key == "Sprint" then
+	if key == "Evade" and down and grounded and moving and not s.aim and not s.crouch and t >= s.ready then
+		s.dive = s.sprint or s.tactical
+		s.dodgeEnd = t + (if s.dive then 0.78 else 0.61)
+		s.ready = s.dodgeEnd + 0.75
+	elseif key == "Tactical" then
+		s.tactical = down
+	elseif key == "Sprint" then
 		s.sprint = down
 	elseif key == "Aim" then
 		s.aim = down
 	elseif key == "Crouch" then
-		if down and not s.crouch and s.sprint and not s.aim and moving and grounded and t >= s.ready then
+		if
+			down
+			and not s.crouch
+			and (s.sprint or s.tactical)
+			and not s.aim
+			and moving
+			and grounded
+			and t >= s.ready
+		then
 			s.untilTime = t + 0.65
 			s.ready = s.untilTime + 1.25
 		end
@@ -22,6 +54,9 @@ function Motion.input(s: State, key: string, down: boolean, t: number, grounded:
 	end
 end
 function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean): (string, number)
+	if t < s.dodgeEnd then
+		return if s.dive then "Dive" else "Roll", if s.dive then 23 else 18
+	end
 	if not grounded and t < s.untilTime then
 		-- Jump-cancel consumes the slide, even if the button stays down.
 		s.crouch = false
@@ -40,6 +75,9 @@ function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean):
 	end
 	if s.aim then
 		return "Focus", 10
+	end
+	if s.tactical and moving then
+		return "Tactical", 24
 	end
 	if s.sprint and moving then
 		return "Sprint", 20

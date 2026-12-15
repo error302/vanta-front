@@ -1,5 +1,6 @@
 --!strict
 local Training = require(script.Parent.Training)
+local trial: RBXScriptConnection? = nil
 local active: Model? = nil
 local art: Model? = nil
 return {
@@ -24,14 +25,20 @@ return {
 		end
 		if preview then
 			assert(pad and preview:IsA("Model") and preview:GetAttribute("VFPreview") == 1, "Unexpected training model")
+			trial = require(script.Parent.TimeTrial)()
 			-- Studio owns this copy. Leave it intact on shutdown.
 			return
 		end
 		local map = Training.build(pad ~= nil)
 		map.Parent = workspace
 		active = map
+		trial = require(script.Parent.TimeTrial)()
 	end,
 	Stop = function()
+		if trial then
+			trial:Disconnect()
+			trial = nil
+		end
 		if art then
 			art:Destroy()
 			art = nil

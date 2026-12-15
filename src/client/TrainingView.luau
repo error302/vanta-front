@@ -8,6 +8,7 @@ local request = storage:WaitForChild("VF_Request") :: RemoteEvent
 local response = storage:WaitForChild("VF_Response") :: RemoteEvent
 response.OnClientEvent:Connect(Pulse.response)
 require(script.Parent:WaitForChild("TrainingPose"))
+require(script.Parent:WaitForChild("TrialDisplay"))
 local first = false
 local side = 1
 local body: Humanoid? = nil
@@ -34,7 +35,9 @@ if player.Character then
 	task.spawn(spawnView, player.Character)
 end
 Inputs.changed:Connect(function(name: string, pressed: boolean)
-	if name == "Stow" and pressed and body then
+	if (name == "Evade" or name == "Reload") and pressed then
+		request:FireServer(name, true)
+	elseif name == "Stow" and pressed and body then
 		request:FireServer("Stow", not body:GetAttribute("VFStowed"))
 	elseif name == "Sprint" or name == "Crouch" or name == "Aim" then
 		request:FireServer(name, pressed)
@@ -49,14 +52,55 @@ Inputs.changed:Connect(function(name: string, pressed: boolean)
 	end
 end)
 -- Native controls supply a normalized direction, with brief momentum only while sliding.
+local paramsMantle = RaycastParams.new()
+paramsMantle.FilterType = Enum.RaycastFilterType.Include
+paramsMantle.FilterDescendantsInstances = { workspace:WaitForChild("VF_Training") }
+local forwardTime = 0
+local tactical = false
+local probe = 0
+local function setTac(on: boolean)
+	if on ~= tactical then
+		tactical = on
+		request:FireServer("Tactical", on)
+	end
+end
 local direction = Vector3.zero
 run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, function(dt)
 	local h = body
 	if not h or not Inputs.enabled() then
 		direction = Vector3.zero
+		forwardTime = 0
+		setTac(false)
 		return
 	end
 	local desired = h.MoveDirection
+	local cam = workspace.CurrentCamera
+	local look = if cam then cam.CFrame.LookVector * Vector3.new(1, 0, 1) else Vector3.zero
+	local forward = look.Magnitude > 0.01
+		and desired:Dot(look.Unit) > 0.77
+		and not Inputs.isHeld("Aim")
+		and not Inputs.isHeld("Crouch")
+		and not h:GetAttribute("VFRefill")
+	forwardTime = if forward then forwardTime + dt else 0
+	setTac(forwardTime > 0.24)
+	if forward and h.RootPart and os.clock() > probe and not h:GetAttribute("VFMantle") then
+		probe = os.clock() + 0.1
+		local hit = workspace:Raycast(
+			h.RootPart.Position + Vector3.yAxis * (1.6 - h.HipHeight - h.RootPart.Size.Y / 2),
+			desired * 3.2,
+			paramsMantle
+		)
+		if hit and (hit.Instance.Name == "Launch" or hit.Instance.Name == "Landing") then
+			request:FireServer("Mantle", desired.Unit)
+		end
+	end
+	local state = h:GetAttribute("VFMode")
+	if state == "Dive" or state == "Roll" then
+		if direction.Magnitude > 0.05 then
+			h:Move(direction.Unit, false)
+		end
+		return
+	end
 	if
 		h:GetAttribute("VFMode") == "Slide"
 		and Inputs.isHeld("Crouch")
@@ -79,6 +123,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	Pulse.gui.Enabled = visible
 	if not visible then
 		Pulse.hideHands()
+		Pulse.suit.Parent = nil
 		Pulse.model.Parent = nil
 		return
 	end
@@ -92,16 +137,22 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		Inputs.touch.Stow.Text = if stowed then "EQUIP" else "FISTS"
 		Inputs.touch.Pulse.Visible = not stowed
 		Inputs.touch.Aim.Visible = not stowed
+		Inputs.touch.Reload.Visible = not stowed
+		Inputs.touch.Evade.Text = if tactical or Inputs.isHeld("Sprint") then "DIVE" else "ROLL"
 	end
-	local focus = Inputs.isHeld("Aim") and not stowed
+	local focus = Inputs.isHeld("Aim")
+		and not stowed
+		and not h:GetAttribute("VFRefill")
+		and mode ~= "Dive"
+		and mode ~= "Roll"
 	local reduced = player:GetAttribute("VFReducedMotion") == true
 	local blend = 1 - math.exp(-dt * 15)
 	local target = if first then 80 else 75
-	if mode == "Sprint" and not reduced then
-		target += 5
+	if (mode == "Sprint" or mode == "Tactical") and not reduced then
+		target += if mode == "Tactical" then 8 else 5
 	end
 	if focus then
-		target -= 8
+		target -= if first then 21 else 12
 	end
 	cam.FieldOfView += (target - cam.FieldOfView) * blend
 	local offset =
@@ -118,11 +169,14 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	end
 	h.CameraOffset = nextOffset
 end)
-run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, function()
+run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	local cam = workspace.CurrentCamera
 	local h = body
 	if cam and h and h.Health > 0 then
-		Pulse.render(cam, h, first, side, h:GetAttribute("VFMode") or "Idle", Inputs.isHeld("Aim"))
+		if Inputs.isHeld("Pulse") and not h:GetAttribute("VFStowed") then
+			Pulse.pulse(request)
+		end
+		Pulse.render(cam, h, first, side, h:GetAttribute("VFMode") or "Idle", Inputs.isHeld("Aim"), dt)
 	end
 end)
 return true

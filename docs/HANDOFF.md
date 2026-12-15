@@ -1,3 +1,9 @@
+# Latest | Cyber District in Play | 2026-12-15
+
+Supersedes upload blocker below. Use list_roblox_studios and check Edit 85291622942077, git status -sb, then read docs/evidence/M1-06. Never duplicate places or reupload models. Keep ReplicatedStorage.VF_Cyber and the training maps. Scripts are synced into this open window. No explicit save or publish. If templates are missing use existing approved model IDs from evidence, restore names, scale by 1/0.28 and disable collision, query and touch. Do not rotate originals. Do not sync over Studio-only work.
+
+Next M1-02/M1-03 and early M1-06. Run Play in that window. Test real multi-touch sprint, look, roll and dive, low-height layouts, remapping, ledge approaches and avatar scaling. Check second-client visibility before claiming multiplayer. Local rollback b191ef5 and isolate only the new VF_Cyber folder after backup.
+
 # Current handoff | M4-01-A | 2026-12-15
 
 Only use the existing vanta front Studio window 85291622942077, universe 10787650062. No additional places. Baseline c30e431, last playable code 3cea14f. M1-02 is still the first unfinished core task. Latest owner-directed art study supersedes the previous helmet and Pulse art idea. See docs/evidence/M4-01/README.md for exact files, test results and limitations.

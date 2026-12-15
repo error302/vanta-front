@@ -46,3 +46,4 @@ M1-02 | Confirmed text and window focus cancellation on 4043c93.
 M1-04/05 | Directional sprint, crouch, slide/cancel, assisted native camera and R15 poses. Foundry detail and DEV_ONLY Pulse marker experiment. See docs/evidence/M1-05.
 2026-12-15 ZERO early study | Hand-mounted Pulse, fists and server stow guard. See docs/evidence/M4-02.
 2026-12-15 M4-01-A | Blender ZERO and ARC-7 rebuild, segmented exports, color check, rig and Studio Edit pose tests. Permission blocker documented.
+2026-12-15 | Studio Play verified Cyber District imported art and traversal prototype. M1-06 early study READY FOR REVIEW. Full gates pending. See docs/evidence/M1-06.

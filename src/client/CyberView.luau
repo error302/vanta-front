@@ -1,0 +1,110 @@
+--!strict
+-- DEV_ONLY client presentation. The native character remains the sole physics rig.
+local rig = require(script.Parent.CyberRig)
+local folder = game.ReplicatedStorage:WaitForChild("VF_Cyber", 3)
+local flip = CFrame.Angles(0, math.pi, 0)
+local v = Vector3.new
+local frames: { [string]: CFrame } = {}
+local drivers: { [string]: BasePart } = {}
+local skins: { [string]: MeshPart } = {}
+local centers: { [string]: CFrame } = {}
+local hidden: { BasePart } = {}
+local last: Model? = nil
+local suit = Instance.new("Model")
+suit.Name = "VF_CyberZero"
+local body = folder and folder:FindFirstChild("CyberZero")
+local art = folder and folder:FindFirstChild("CyberArc")
+local arc = art and art:FindFirstChild("ARC7", true)
+local pelvis = body and body:FindFirstChild("LowerTorso", true)
+if body and pelvis and pelvis:IsA("BasePart") then
+	for _, p in body:GetDescendants() do
+		if p:IsA("MeshPart") then
+			local copy = p:Clone()
+			copy.Parent = suit
+			skins[p.Name] = copy
+			centers[p.Name] = CFrame.new(v(0, 2.927, -0.0169) + flip:VectorToWorldSpace(p.Position - pelvis.Position))
+				* flip
+		end
+	end
+end
+local function bind(c: Model)
+	table.clear(hidden)
+	for _, l in rig.links do
+		local p = c:FindFirstChild(l.name)
+		if not p or not p:IsA("BasePart") or not skins[l.name] then
+			return false
+		end
+		drivers[l.name] = p
+	end
+	for _, p in c:GetDescendants() do
+		if p:IsA("BasePart") then
+			table.insert(hidden, p)
+		end
+	end
+	last = c
+	return true
+end
+local blend = 1
+local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): CFrame?
+	local c = h.Parent
+	local root = h.RootPart
+	if not c or not c:IsA("Model") or not root or not c:FindFirstChild("ZERO") or (last ~= c and not bind(c)) then
+		suit.Parent = nil
+		return nil
+	end
+	for _, p in hidden do
+		p.LocalTransparencyModifier = 1
+	end
+	blend = math.clamp(blend + (if stowed or h:GetAttribute("VFMantle") then -1 else 1) * dt * 4.6, 0, 1)
+	if first then
+		suit.Parent = nil
+		return nil
+	end
+	local hip = drivers.LowerTorso
+	local drop = math.clamp((hip.Position - root.Position).Y + 0.88, -1.1, 0.32)
+	rig.solve(frames, drivers, root.Position + v(0, 2.93 - h.HipHeight - root.Size.Y / 2 + drop, 0))
+	local mode = h:GetAttribute("VFMode")
+	local evading = mode == "Dive" or mode == "Roll"
+	if evading then
+		local t = math.clamp(
+			(workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)) / (if mode == "Dive" then 0.78 else 0.61),
+			0,
+			1
+		)
+		local wave = math.sin(math.pi * t)
+		local direction = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+		if direction.Magnitude < 0.1 then
+			direction = root.CFrame.LookVector
+		end
+		local axis = direction.Unit:Cross(Vector3.yAxis)
+		local pivot = frames.LowerTorso * v(0, 2.93, 0)
+		local turn = CFrame.new(pivot - v(0, wave * (if mode == "Dive" then 1.65 else 1.08), 0))
+			* CFrame.fromAxisAngle(axis, if mode == "Dive" then -1.48 * wave else -math.pi * 2 * t)
+			* CFrame.new(-pivot)
+		for name, cf in frames do
+			frames[name] = turn * cf
+		end
+		if mode == "Roll" then
+			for _, side in { "Left", "Right" } do
+				local s = if side == "Left" then -1 else 1
+				local function bend(key: string, parent: string, joint: Vector3, angle: number)
+					local base = frames[parent]
+					frames[side .. key] = base
+						* CFrame.new(joint)
+						* CFrame.Angles(angle * wave, 0, 0)
+						* CFrame.new(-joint)
+				end
+				bend("UpperLeg", "LowerTorso", v(0.293 * s, 2.764, 0), 1.63)
+				bend("LowerLeg", side .. "UpperLeg", v(0.392 * s, 1.56, -0.01), -2.14)
+				bend("Foot", side .. "LowerLeg", v(0.47 * s, 0.448, 0), 0.4)
+			end
+		end
+	end
+	local prop = rig.carry(frames, blend * blend * (3 - 2 * blend))
+	for name, p in skins do
+		p.CFrame = frames[name] * centers[name]
+	end
+	suit.Parent = workspace
+	return prop
+end
+return { draw = draw, suit = suit, arc = if arc and arc:IsA("MeshPart") then arc else nil, flip = flip }

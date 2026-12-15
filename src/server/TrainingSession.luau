@@ -4,9 +4,18 @@ local players = game:GetService("Players")
 local storage = game:GetService("ReplicatedStorage")
 local run = game:GetService("RunService")
 local dress = require(script.Parent.Zero)
+local mantle = require(script.Parent.Mantle)
 local motion = require(script.Parent.Motion)
-type Session =
-	{ body: Humanoid, state: motion.State, nextPulse: number, hits: number, untilReset: number, count: number }
+type Session = {
+	body: Humanoid,
+	state: motion.State,
+	nextPulse: number,
+	hits: number,
+	untilReset: number,
+	count: number,
+	ammo: number,
+	refill: number,
+}
 local sessions: { [Player]: Session } = {}
 local channels: { RemoteEvent } = {}
 local connections: { RBXScriptConnection } = {}
@@ -19,12 +28,22 @@ local function session(p: Player): Session?
 	end
 	local s = sessions[p]
 	if not s or s.body ~= body then
-		s = { body = body, state = motion.new(), nextPulse = 0, hits = 0, untilReset = 0, count = 0 }
+		s = {
+			body = body,
+			state = motion.new(),
+			nextPulse = 0,
+			hits = 0,
+			untilReset = 0,
+			count = 0,
+			ammo = 24,
+			refill = 0,
+		}
 		sessions[p] = s
 		if character then
 			dress(character)
 		end
 		body:SetAttribute("VFStowed", false)
+		body:SetAttribute("VFCharge", 24)
 	end
 	return s
 end
@@ -71,21 +90,66 @@ local function start()
 				s.state = motion.new()
 				return
 			end
+			if
+				key == "Mantle"
+				and typeof(value) == "Vector3"
+				and now >= s.state.ready
+				and s.refill == 0
+				and not s.state.aim
+				and not s.state.crouch
+			then
+				if mantle(s.body, value) then
+					s.state.ready = now + 1
+				end
+				return
+			end
+			if s.body:GetAttribute("VFMantle") and value ~= false then
+				return
+			end
 			if key == "Stow" and typeof(value) == "boolean" then
 				s.body:SetAttribute("VFStowed", value)
+				s.refill = 0
+				s.body:SetAttribute("VFRefill", nil)
 				s.state.aim = false
 				return
 			end
 			if s.body:GetAttribute("VFStowed") and (key == "Aim" or key == "Pulse") then
 				return
 			end
-			if key == "Sprint" or key == "Crouch" or key == "Aim" then
+			if
+				key == "Reload"
+				and value == true
+				and not s.body:GetAttribute("VFStowed")
+				and s.ammo < 24
+				and s.refill == 0
+				and now >= s.state.dodgeEnd
+			then
+				s.refill = now + 1.45
+				s.body:SetAttribute("VFRefill", workspace:GetServerTimeNow())
+				return
+			end
+			if key == "Evade" and s.refill == 0 and value == true then
+				local prev = s.state.dodgeEnd
+				motion.input(s.state, "Evade", true, now, s.body.FloorMaterial ~= Enum.Material.Air, moving(s.body))
+				if prev ~= s.state.dodgeEnd then
+					s.body:SetAttribute("VFEvade", workspace:GetServerTimeNow())
+				end
+				return
+			end
+			if key == "Tactical" or key == "Sprint" or key == "Crouch" or key == "Aim" then
 				if typeof(value) == "boolean" then
 					motion.input(s.state, key, value, now, s.body.FloorMaterial ~= Enum.Material.Air, moving(s.body))
 				end
 				return
 			end
-			if key ~= "Pulse" or typeof(value) ~= "Vector3" or now < s.nextPulse then
+			if
+				key ~= "Pulse"
+				or typeof(value) ~= "Vector3"
+				or now < s.nextPulse
+				or s.ammo <= 0
+				or s.refill > 0
+				or now < s.state.dodgeEnd
+			then
 				return
 			end
 			local character = p.Character
@@ -97,7 +161,13 @@ local function start()
 			if not (delta.Magnitude > 0.1 and delta.Magnitude < 220) then
 				return
 			end
-			s.nextPulse = now + 0.22
+			s.nextPulse = now + 0.113
+			s.ammo -= 1
+			s.body:SetAttribute("VFCharge", s.ammo)
+			if s.ammo == 0 then
+				s.refill = now + 1.45
+				s.body:SetAttribute("VFRefill", workspace:GetServerTimeNow())
+			end
 			local filter = RaycastParams.new()
 			filter.FilterDescendantsInstances = { character }
 			local ray = workspace:Raycast(head.Position, delta.Unit * (delta.Magnitude + 0.25), filter)
@@ -128,9 +198,19 @@ local function start()
 				local s = session(p)
 				if s then
 					local h = s.body
+					if s.refill > 0 and os.clock() >= s.refill then
+						s.ammo = 24
+						s.refill = 0
+						h:SetAttribute("VFCharge", 24)
+						h:SetAttribute("VFRefill", nil)
+					end
 					local mode, speed =
 						motion.sample(s.state, os.clock(), h.FloorMaterial ~= Enum.Material.Air, moving(h))
-					if mode ~= "Slide" then
+					if h:GetAttribute("VFMantle") then
+						mode = "Mantle"
+						speed = 0
+					end
+					if mode ~= "Slide" and mode ~= "Dive" and mode ~= "Roll" then
 						speed = motion.ease(h.WalkSpeed, speed, interval)
 					end
 					if h.WalkSpeed ~= speed then

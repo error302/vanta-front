@@ -4,6 +4,8 @@ local input = game:GetService("UserInputService")
 local gui = game:GetService("GuiService")
 local player = game:GetService("Players").LocalPlayer
 local defaults = {
+	Evade = Enum.KeyCode.X,
+	Reload = Enum.KeyCode.R,
 	Stow = Enum.KeyCode.H,
 	View = Enum.KeyCode.V,
 	Shoulder = Enum.KeyCode.Q,
@@ -14,6 +16,8 @@ local defaults = {
 }
 local touch = if input.TouchEnabled then require(script.Parent:WaitForChild("TrainingTouch")) else nil
 local gamepad: { [string]: Enum.KeyCode } = {
+	Evade = Enum.KeyCode.ButtonR1,
+	Reload = Enum.KeyCode.ButtonX,
 	Stow = Enum.KeyCode.ButtonY,
 	View = Enum.KeyCode.DPadUp,
 	Shoulder = Enum.KeyCode.DPadLeft,
@@ -38,6 +42,9 @@ local focused = true
 local mode = "Training"
 local alive = false
 local function release(name: string)
+	if name == "Sprint" and touch then
+		touch.lock(false)
+	end
 	if held[name] then
 		held[name] = nil
 		changed:Fire(name, false)
@@ -106,7 +113,7 @@ for name, key in defaults do
 		pad.Name = "Gamepad"
 		pad.KeyCode = padKey
 		pad.Parent = action
-		if touch then
+		if touch and name ~= "Sprint" then
 			local tap = Instance.new("InputBinding")
 			tap.Name = "Touch"
 			tap.UIButton = touch[name]
@@ -123,6 +130,20 @@ for name, key in defaults do
 		release(name)
 	end)
 	action.Parent = context
+end
+if touch then
+	touch.Sprint.Activated:Connect(function()
+		if not context.Enabled then
+			return
+		end
+		if held.Sprint then
+			release("Sprint")
+		else
+			held.Sprint = true
+			touch.lock(true)
+			changed:Fire("Sprint", true)
+		end
+	end)
 end
 context.Parent = game:GetService("ReplicatedStorage")
 input.WindowFocusReleased:Connect(function()

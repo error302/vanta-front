@@ -22,3 +22,4 @@ M1-04/05 partial. See docs/evidence/M1-05. Original owner Studio only. Rollback 
 Latest implementation 3cea14f on main. ZERO study READY FOR REVIEW. Solo test passed, Studio Edit, no publish. Rollback 323225f. Next see docs/HANDOFF.md.
 M4-01-A local art READY FOR REVIEW, import BLOCKED. Single-place Studio Edit preview installed under ServerStorage.VF_CyberInspection, cleared from Workspace. Last playable code remains 3cea14f. Read docs/evidence/M4-01 before further art work.
 Local M4-01-A art and Edit verification checkpoint b096e5a.
+2026-12-15 | Studio Play verified Cyber District imported art and traversal prototype. M1-06 early study READY FOR REVIEW. Full gates pending. See docs/evidence/M1-06.
