@@ -73,6 +73,21 @@ Owner-present main-Studio restart + `rojo serve` connect/trivial sync test to mo
 ## Next Step
 M0-04: shared config, stable ID/remote registry, feature flags, lint/CI configs. M0-02 live sync test remains an owner-present verification task.
 
+---
+
+# M0-04 task plan (appended, complete pending commit)
+
+- [x] Pure typed FeatureFlags (all default false) + Ids.
+- [x] Versioned RemoteRegistry contracts (empty default; no RemoteInstances).
+- [x] Bootstrap wiring (server features line; client diagnostic).
+- [x] Lune config tests 32 PASS; bootstrap tests still 22 PASS.
+- [x] StyLua/Selene configs PASS; pure luau-lsp analyze PASS; Rojo build PASS.
+- [x] CI workflow file added (remote run NOT RUN — not pushed).
+- [x] Disposable Studio hierarchy + Play/log probe PASS.
+
+## Next Step
+Commit M0-04, record hash, then M1-01 graybox training scene. M0-02 live sync test remains owner-present.
+
 ## Errors Encountered
 | Error | Attempt | Resolution |
 |---|---:|---|

@@ -45,7 +45,13 @@
 - Implemented `--!strict` shared `Kernel` (ordered Init/Start, reverse Stop, Start rollback, continue-on-Stop-error), server `Main` bootstrap with DEV_ONLY diagnostics + BindToClose Stop, client `Boot` marker, and Lune spec.
 - Fixed initial failures found by tools: invalid brace blocks, Lune require path, closed-table indexing, and pcall typing. Final checks: Lune 22 PASS, StyLua PASS, pure luau-lsp analyze PASS, Rojo build/XML PASS.
 - Disposable Studio Play PASS: hierarchy Kernel/Main/Boot correct; console showed server started/running + client loaded; clean return to Edit; disposable instance closed and its process exited. Main cloud place untouched.
-- M0-03 marked DONE and committed as `388d8af` (`feat: M0-03 add typed bootstrap and test harness`); M0-02 remains READY FOR REVIEW for live plugin sync. Next: M0-04.
+- M0-03 marked DONE and committed as `388d8af` (`feat: M0-03 add typed bootstrap and test harness`); follow-up `cad26ba` records it. M0-02 remains READY FOR REVIEW for live plugin sync.
+
+## 2026-12-15 — M0-04 config/registry/lint DONE (pending commit hash record)
+- Owner confirmed Roblox MCP already configured; no MCP reconfiguration. Attempted MCP skill load hit a disposable-instance timeout/no-place state; proceeded with already-loaded roblox-luau workflow and disposable verification later.
+- Implemented pure FeatureFlags (6 flags default false), Ids, RemoteRegistry (empty default, validated/cloned/sorted), config Lune spec (32 PASS), bootstrap wiring (DEV_ONLY features line; client combat=false diagnostic).
+- Added selene.toml (validate + run PASS 0/0), stylua.toml (check PASS after AutoPreferDouble fix), expanded pure luau-lsp analyze PASS, Rojo build PASS, disposable-Studio hierarchy + Play/log-probe PASS (all flags false, remotes=0, registryVersion=1).
+- Added `.github/workflows/ci.yml` with pinned setup-rokit v1.2.0; remote CI NOT RUN (not pushed). M0-04 marked DONE; next M1-01.
 
 ## Test ledger
 | Check | Result | Evidence |

@@ -9,8 +9,8 @@ pinned in [`rokit.toml`](../rokit.toml); do not rely on globally installed copie
 |---|---|---|---|
 | Rokit | 1.2.0 (installed manager; not itself a `[tools]` entry) | — | Toolchain manager that installs the pinned tools below into `%USERPROFILE%\.rokit\bin` |
 | Rojo | 7.7.1 | `rojo-rbx/rojo@7.7.1` | Syncs the Git source tree (`default.project.json` + `src/`) to/from Roblox Studio and builds `.rbxl`/`.rbxm` place/model files |
-| Selene | 0.33.0 | `Kampfkarren/selene@0.33.0` | Luau linter (static checks). No `selene.toml` config exists yet |
-| StyLua | 2.7.0 | `JohnnyMorganz/StyLua@2.7.0` | Luau code formatter. No `stylua.toml` config exists yet |
+| Selene | 0.33.0 | `Kampfkarren/selene@0.33.0` | Luau linter (static checks), configured by `selene.toml` (`std = "roblox"`) |
+| StyLua | 2.7.0 | `JohnnyMorganz/StyLua@2.7.0` | Luau code formatter, configured by `stylua.toml` (120 columns, tabs) |
 | Lune | 0.11.2 | `lune-org/lune@0.11.2` | Standalone Luau runtime for tooling/automation scripts run outside Studio |
 | Wally | 0.3.2 | `UpliftGames/wally@0.3.2` | Luau package manager for third-party packages. No `wally.toml` exists yet; add no packages without review (KSh 0 / no paid dependencies) |
 | luau-lsp | 1.71.0 | `JohnnyMorganz/luau-lsp@1.71.0` | Luau language server for editor completion/diagnostics (no gameplay role) |
@@ -83,15 +83,17 @@ Generate a sourcemap for editor tooling (e.g. luau-lsp):
 rojo sourcemap default.project.json --output sourcemap.json
 ```
 
-Run the pure-Luau tests and format check (M0-03):
+Run the pure-Luau tests, format check, lint, and pure analysis (M0-03/M0-04):
 
 ```powershell
 & "$env:USERPROFILE\.rokit\bin\lune.exe" run tests/bootstrap.spec.luau
+& "$env:USERPROFILE\.rokit\bin\lune.exe" run tests/config.spec.luau
 & "$env:USERPROFILE\.rokit\bin\stylua.exe" --check src tests
-& "$env:USERPROFILE\.rokit\bin\luau-lsp.exe" analyze --platform=standard src/shared/Kernel.luau tests/bootstrap.spec.luau
+& "$env:USERPROFILE\.rokit\bin\selene.exe" src tests
+& "$env:USERPROFILE\.rokit\bin\luau-lsp.exe" analyze --platform=standard src/shared/Kernel.luau src/shared/Config/FeatureFlags.luau src/shared/Config/Ids.luau src/shared/Net/RemoteRegistry.luau tests/bootstrap.spec.luau tests/config.spec.luau
 ```
 
-Full Roblox-global `luau-lsp analyze` still needs API definition files/lint configuration (planned in M0-04).
+CI (`.github/workflows/ci.yml`) runs the same commands with pinned Rokit `v1.2.0` via `CompeyDev/setup-rokit@v0.2.1`; it has not run remotely because the repository has not been pushed. Full Roblox-global `luau-lsp analyze` still needs API definition files for the CLI.
 
 ## Backup rule — before any sync
 

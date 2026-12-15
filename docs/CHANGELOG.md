@@ -33,3 +33,9 @@ Append implementation changes per ticket with date, commit and test evidence.
 - Added Lune test harness (`tests/bootstrap.spec.luau`, 22 checks passed), StyLua check PASS, and pure luau-lsp analyze PASS for Kernel/tests.
 - Verified Rojo build/XML mapping and a disposable-Studio Play run: server/client DEV_ONLY boot lines printed and Play stopped cleanly to Edit.
 - No gameplay, remotes, UI, or live plugin sync was implemented/tested in this slice.
+
+## 2026-12-15 — M0-04 shared config, remote registry, flags, lint/CI
+- Added pure typed `FeatureFlags` (six flags, all default false), stable `Ids`, and a versioned `RemoteRegistry` contract validator (no RemoteInstances created).
+- Wired flags/registry into server/client bootstraps as DEV_ONLY diagnostics; added Lune config tests (32 PASS).
+- Added `selene.toml` (Selene PASS 0/0), `stylua.toml` (check PASS), pure luau-lsp analyze PASS, and `.github/workflows/ci.yml` (remote run NOT RUN — not pushed).
+- Verified in disposable Studio via the owner's existing MCP: Config/Net modules present; Play logs show all flags false, `remotes=0`, `registryVersion=1`; clean Edit return.

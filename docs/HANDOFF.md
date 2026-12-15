@@ -1,18 +1,18 @@
 # Current handoff (replace with each session)
 
-**Date:** 2026-12-14
-**Agent:** OpenCode implementation agent + 3 parallel subagents (Blender, Rojo scaffold, Studio plugins)
-**Status:** M0 IN PROGRESS; M0-01 DONE; M0-02 READY FOR REVIEW (live sync pending); M0-03 DONE; no VANTA gameplay yet.
+**Date:** 2026-12-15
+**Agent:** OpenCode implementation agent + 3 parallel subagents (Blender, Rojo scaffold, Studio plugins, M0-02)
+**Status:** M0 IN PROGRESS; M0-01/03/04 DONE; M0-02 READY FOR REVIEW (live sync pending); no VANTA gameplay yet.
 
 - Branch / repository: `main` / `https://github.com/error302/vanta-front.git` (remote empty at audit; linked as `origin`, nothing pushed)
 - Last known good implementation commit: `388d8af` (M0-03 typed bootstrap/test harness); prior baselines `15a7acb`, `2b3c406`, `0758be8`, `aeff0b2`
 - Last tested build/place: Rojo validation build from `default.project.json` opened in a disposable Studio instance (`ReplicatedStorage.shared` PASS); owner's main Studio place is cloud-associated `vanta front` / internal `Place1` (`placeId 85291622942077`, universe `10787650062`) and was not saved/edited/published/closed.
-- Completed: M0-01 environment/MCP baseline; M0-02 Rokit-pinned toolchain, Rojo scaffold, plugin files, Blender audit, disposable clean-scene open; M0-03 typed `Kernel` lifecycle + server/client bootstraps + Lune harness (22 checks), verified by Rojo build and disposable-Studio Play.
-- Files modified: project docs/evidence, `rokit.toml`, `default.project.json`, `src/shared/Kernel.luau`, `src/server/Main.server.luau`, `src/client/Boot.client.luau`, `tests/bootstrap.spec.luau`, `docs/TOOLCHAIN.md`, README, `.gitignore`; global OpenCode/Blender MCP config (M0-01/02); Studio plugin files installed (no owner place edits).
-- Evidence: `docs/evidence/M0-01/README.md`, `docs/evidence/M0-02/README.md`, `docs/evidence/M0-03/README.md`
-- Open issues: live `rojo serve` plugin sync/toolbar confirmation NOT RUN in main Studio (M0-02); full Roblox-global luau-lsp analyze needs definitions and lint configs (M0-04); unrelated broken Blender extensions left unchanged; final logo/title clearance pending.
-- Next ticket: M0-04 — shared config, stable IDs/remote registry, feature flags, lint/CI.
-- Exact next action: implement M0-04 typed shared config + remote registry + default-off feature flags + Selene/StyLua configs and test commands; separately, owner-present main-Studio restart + `rojo serve` connect/trivial sync test closes M0-02.
+- Completed: M0-01 environment/MCP baseline; M0-02 toolchain/Rojo/plugin/Blender setup; M0-03 typed Kernel bootstrap + Lune harness; M0-04 pure FeatureFlags/Ids/RemoteRegistry + config tests, Selene/StyLua configs, CI workflow file, bootstrap wiring — all verified by Lune/StyLua/Selene/pure-analyze/Rojo build and disposable-Studio Play.
+- Files modified: project docs/evidence, `rokit.toml`, `default.project.json`, `src/shared/**`, `src/server/Main.server.luau`, `src/client/Boot.client.luau`, `tests/*.spec.luau`, `selene.toml`, `stylua.toml`, `.github/workflows/ci.yml`, `docs/TOOLCHAIN.md`, README, `.gitignore`; global MCP configs (M0-01/02, owner-confirmed already configured); Studio plugin files installed (no owner place edits).
+- Evidence: `docs/evidence/M0-01/README.md` through `docs/evidence/M0-04/README.md`
+- Open issues: live `rojo serve` sync in main Studio NOT RUN (M0-02); remote CI NOT RUN (not pushed); full Roblox-global luau-lsp analyze needs API definitions; unrelated broken Blender extensions unchanged; final logo/title clearance pending.
+- Next ticket: M1-01 — graybox training scene/R15 rig/spawn.
+- Exact next action: build the M1-01 graybox training skeleton via the Rojo-mapped workflow and verify in a disposable Studio Play session (spawn + movement/target areas, clean Edit return); separately, owner-present main-Studio restart + `rojo serve` sync test closes M0-02.
 - Rollback: Git baselines above; dated OpenCode/Blender preference backups; remove installed `Rojo.rbxm`/`Luau.rbxm` from `%LOCALAPPDATA%\Roblox\Plugins` if tooling must be rolled back; no owner place/scene rollback required (none saved/edited).
 - Owner approvals needed: restart/save decision for the open cloud place, final logo, public release, any spending or legal agreements.
 

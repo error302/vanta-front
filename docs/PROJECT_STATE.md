@@ -1,6 +1,6 @@
 # Project state — live source of truth
 
-Updated: 2026-12-14 | Status: M0 IN PROGRESS (M0-01 DONE; M0-02 READY FOR REVIEW; M0-03 DONE; no gameplay yet)
+Updated: 2026-12-15 | Status: M0 IN PROGRESS (M0-01/03/04 DONE; M0-02 READY FOR REVIEW; no gameplay yet)
 
 - Selected title: VANTA FRONT (owner approved; formal clearance pending)
 - Studio: error302 Studios
@@ -11,12 +11,12 @@ Updated: 2026-12-14 | Status: M0 IN PROGRESS (M0-01 DONE; M0-02 READY FOR REVIEW
 - Toolchain versions: Git `2.56.0.windows.4`; Roblox Studio `0.750.0.7502041` (updated from audited `0.746.0.7461269` during M0-02); Blender `5.3.0`; OpenCode CLI `2.5.1`; Rokit `1.2.0` with Rojo `7.7.1`, Selene `0.33.0`, StyLua `2.7.0`, Lune `0.11.2`, Wally `0.3.2`, luau-lsp `1.71.0` pinned in `rokit.toml`
 - MCP status: official `Roblox_Studio` and `blender` servers connected and live-verified
 - Current milestone: M0 Foundation
-- Active ticket: M0-04 (next; shared config, stable IDs/remote registry, feature flags, lint/CI). M0-02 remains READY FOR REVIEW for live plugin sync.
+- Active ticket: M1-01 (next; graybox training scene/R15 rig/spawn). M0-02 remains READY FOR REVIEW for live plugin sync.
 - Completed milestones: none
-- Tests run: M0-01 audits/smoke tests; M0-02 pinned-tool version checks, Rojo build validation, disposable-Studio clean-place open, hash-verified plugin install, Blender audit; M0-03 Lune kernel tests (22 PASS), StyLua PASS, pure luau-lsp analyze PASS, Rojo build/XML PASS, disposable-Studio Play console PASS with clean Edit return; evidence in `docs/evidence/M0-01/`, `M0-02/`, `M0-03/`
-- Known blockers: live `rojo serve` sync/toolbar confirmation NOT RUN (M0-02); full Roblox-global luau-lsp analyze needs API definitions and Selene/StyLua/Wally configs do not exist yet (M0-04); several unrelated pre-existing Blender extensions fail to load; formal title clearance and final logo selection pending; actual publishing eligibility and production assets not established
+- Tests run: M0-01 audits/smoke tests; M0-02 pinned-tool/Rojo/plugin/Blender checks; M0-03 Lune (22 PASS), Rojo, disposable Play PASS; M0-04 Lune config (32 PASS) + bootstrap (22 PASS), StyLua PASS, Selene PASS (0 errors/warnings), pure luau-lsp analyze PASS, Rojo build PASS, disposable-Studio Play PASS (all flags false, remotes=0, registryVersion=1); evidence in `docs/evidence/M0-01/` through `M0-04/`
+- Known blockers: live `rojo serve` sync/toolbar confirmation NOT RUN (M0-02); remote CI run NOT RUN (not pushed); full Roblox-global luau-lsp analyze needs API definition files; several unrelated pre-existing Blender extensions fail to load; formal title clearance/final logo pending; publishing eligibility/assets not established
 - Budget: KSh 0 recurring target; spending requires owner permission
-- Next exact action: begin M0-04 — shared typed config, stable ID/remote registry, feature flags (default off), Selene/StyLua configs, and basic lint/CI commands; separately, with owner present, restart main Studio and run the live `rojo serve` connect/trivial sync test to close M0-02.
+- Next exact action: begin M1-01 — graybox VANTA Training Facility skeleton (spawn, movement/target areas) in the Rojo-mapped place workflow with a disposable-Studio Play verification; separately, owner-present main-Studio restart + live `rojo serve` sync test closes M0-02.
 
 ## Feature flags (proposed, not implemented)
 `CombatEnabled=false`, `MatchmakingEnabled=false`, `GridshiftEnabled=false`, `StoreEnabled=false`, `RankedEnabled=false`, `ExtractionEnabled=false`. Enable only in tested environments at appropriate gates.
@@ -24,7 +24,7 @@ Updated: 2026-12-14 | Status: M0 IN PROGRESS (M0-01 DONE; M0-02 READY FOR REVIEW
 ## Milestone table
 | ID | Status | Evidence / last tested build |
 |---|---|---|
-| M0 | IN PROGRESS | M0-01 DONE; M0-02 READY FOR REVIEW; M0-03 DONE; see `docs/evidence/M0-03/` |
+| M0 | IN PROGRESS | M0-01/03/04 DONE; M0-02 READY FOR REVIEW (live sync pending); see `docs/evidence/M0-04/` |
 | M1 | NOT STARTED | none |
 | M2 | NOT STARTED | none |
 | M3 | NOT STARTED | none |

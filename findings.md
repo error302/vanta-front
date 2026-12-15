@@ -91,3 +91,11 @@
 - Initial strict-typing issues were real and fixed: brace-style blocks (invalid Luau), closed-table indexing in `callService`, `pcall` multi-return typing (switched to `table.pack`), and test callback annotations.
 - Full `luau-lsp analyze` with sourcemap still reports unknown Roblox globals (`game`, `warn`) because CLI definitions files were not provided; pure Kernel/test analyze passes with `--platform=standard`. Runtime Studio Play passes, so this is a lint-configuration gap for M0-04, not a bootstrap failure.
 - Disposable-instance Play also emitted repeated default-place `rbxassetid://203785492` content-type warnings; no script errors. Track only if it appears in the real VANTA place.
+
+## M0-04 findings
+- Owner confirmed Roblox MCP was already configured; no MCP reconfiguration was performed in M0-04. One check found no Studio running (disposable instance had exited after an open_place timeout while loading MCP skills); a later disposable launch worked normally for verification.
+- Selene `[lints]` table validated; with `std = "roblox"` it passes `src tests` at 0 errors/0 warnings after fixing one unused-`self` warning.
+- StyLua 2.7.0 rejects `quote_style = "Auto"`; `AutoPreferDouble` matches the codebase.
+- Pure shared modules analyze cleanly with `--platform=standard`; full Roblox-global analyze still lacks API definition files for `game`/`warn` in bootstraps (Studio runtime passes).
+- RemoteRegistry mirrors feature names rather than requiring FeatureFlags across the Lune/Roblox require boundary; tests guard drift. Default registry is empty — no RemoteInstances exist until a ticket needs one.
+- CI workflow file added with pinned setup-rokit, but no remote run exists until the owner authorizes a push.

@@ -3,18 +3,31 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local shared = ReplicatedStorage:WaitForChild("shared")
 local Kernel = require(shared:WaitForChild("Kernel"))
+local configFolder = shared:WaitForChild("Config")
+local FeatureFlags = require(configFolder:WaitForChild("FeatureFlags"))
+local Ids = require(configFolder:WaitForChild("Ids"))
+local RemoteRegistry = require(shared:WaitForChild("Net"):WaitForChild("RemoteRegistry"))
 
 type KernelInstance = typeof(Kernel.new())
 
 local kernel = Kernel.new()
+local flags = FeatureFlags.new()
+local remotes = RemoteRegistry.new()
 
 -- DEV_ONLY diagnostic service: proves lifecycle wiring in Output without
 -- pretending to be gameplay. Real authoritative services register here in
 -- dependency order as later M0/M1 tickets land.
 kernel:Register({
-	Name = "DevDiagnostics",
+	Name = Ids.DevDiagnosticsServiceName,
 	Start = function(_self: KernelInstance)
 		print("[DEV_ONLY] VANTA_FRONT server bootstrap started")
+		print(
+			`[DEV_ONLY] features combat={tostring(flags.CombatEnabled)} matchmaking={tostring(flags.MatchmakingEnabled)} gridshift={tostring(
+				flags.GridshiftEnabled
+			)} store={tostring(flags.StoreEnabled)} ranked={tostring(flags.RankedEnabled)} extraction={tostring(
+				flags.ExtractionEnabled
+			)} remotes={remotes:Count()} registryVersion={remotes:Version()}`
+		)
 	end,
 	Stop = function(_self: KernelInstance)
 		print("[DEV_ONLY] VANTA_FRONT server bootstrap stopped")

@@ -7,7 +7,7 @@ All tickets NOT STARTED unless marked otherwise. Use exact IDs in commits and ev
 | M0-01 | — | Audit repo, Studio place, tool versions, owner files; record branch and backup | DONE |
 | M0-02 | M0-01 | Set reproducible sync/export workflow, README, private dev project; open clean scene | READY FOR REVIEW |
 | M0-03 | M0-02 | Typed bootstrap, module hierarchy, dev test harness; clean startup/shutdown | DONE |
-| M0-04 | M0-03 | Shared config, stable ID/remote registry, feature flags, basic CI/lint if supported | NOT STARTED |
+| M0-04 | M0-03 | Shared config, stable ID/remote registry, feature flags, basic CI/lint if supported | DONE |
 | M1-01 | M0-04 | Graybox training scene and R15 rig, basic collision and spawn | NOT STARTED |
 | M1-02 | M1-01 | Input contexts keyboard/mouse, remap and cancellation tests | NOT STARTED |
 | M1-03 | M1-02 | Touch controls/HUD editor and gamepad bindings, focus and device-switch test | NOT STARTED |
