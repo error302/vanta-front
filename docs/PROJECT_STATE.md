@@ -25,3 +25,4 @@ Local M4-01-A art and Edit verification checkpoint b096e5a.
 2026-12-15 | Studio Play verified Cyber District imported art and traversal prototype. M1-06 early study READY FOR REVIEW. Full gates pending. See docs/evidence/M1-06.
 Studio tested implementation f3bf832.
 M1-03-A READY FOR REVIEW. Updated touch zones, slide release and sideways evade. See docs/evidence/M1-03-A. Physical input gates remain open.
+M1-03-A tested implementation 241ad59.
