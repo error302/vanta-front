@@ -38,8 +38,8 @@ local direction = Vector3.zero
 local evadeHeading = Vector3.zero
 local latched = false
 Inputs.changed:Connect(function(name: string, pressed: boolean)
-	if (name == "Evade" or name == "Reload") and pressed then
-		if name == "Evade" and body then
+	if (name == "Evade" or name == "Roll" or name == "Reload") and pressed then
+		if (name == "Evade" or name == "Roll") and body then
 			local desired = body.MoveDirection
 			if desired.Magnitude > 0.12 and not latched then
 				evadeHeading = desired.Unit
@@ -64,7 +64,7 @@ end)
 local paramsMantle = RaycastParams.new()
 paramsMantle.FilterType = Enum.RaycastFilterType.Include
 paramsMantle.FilterDescendantsInstances = { workspace:WaitForChild("VF_Training") }
-local forwardTime = 0
+local runTime = 0
 local tactical = false
 local probe = 0
 local function setTac(on: boolean)
@@ -83,19 +83,18 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		latched = false
 		evadeHeading = Vector3.zero
 		direction = Vector3.zero
-		forwardTime = 0
+		runTime = 0
 		setTac(false)
 		return
 	end
 	local desired = h.MoveDirection
 	local cam = workspace.CurrentCamera
 	local look = if cam then cam.CFrame.LookVector * Vector3.new(1, 0, 1) else Vector3.zero
-	local forward = look.Magnitude > 0.01
-		and desired:Dot(look.Unit) > 0.77
+	local strong = desired.Magnitude >= (if tactical then 0.63 else 0.81)
 		and not Inputs.isHeld("Aim")
 		and (tactical or not Inputs.isHeld("Crouch"))
 		and not h:GetAttribute("VFRefill")
-	if forward then
+	if strong then
 		grace = 0.24
 	else
 		grace = math.max(0, grace - dt)
@@ -105,10 +104,17 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		and desired.Magnitude > 0.12
 		and not Inputs.isHeld("Aim")
 		and not h:GetAttribute("VFRefill")
-	forwardTime = if forward then forwardTime + dt elseif keep then forwardTime else 0
-	setTac(forwardTime > 0.24)
+	runTime = if strong then runTime + dt elseif keep then runTime else 0
+	setTac(runTime > 0.24)
 
-	if forward and h.RootPart and os.clock() > probe and not h:GetAttribute("VFMantle") then
+	if
+		strong
+		and look.Magnitude > 0.01
+		and desired:Dot(look.Unit) > 0.76
+		and h.RootPart
+		and os.clock() > probe
+		and not h:GetAttribute("VFMantle")
+	then
 		probe = os.clock() + 0.1
 		local hit = workspace:Raycast(
 			h.RootPart.Position + Vector3.yAxis * (1.6 - h.HipHeight - h.RootPart.Size.Y / 2),
@@ -147,6 +153,7 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		direction = desired
 	end
 end)
+local lastRoot = CFrame.identity
 local params = RaycastParams.new()
 run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, function(dt)
 	local cam = workspace.CurrentCamera
@@ -193,8 +200,19 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	cam.FieldOfView += (target - cam.FieldOfView) * blend
 	local offset =
 		Vector3.new(if first then 0 else side * (if focus then 1.15 else 1.6), (if first then 0 else 0.45) - low, 0)
-	local nextOffset = h.CameraOffset:Lerp(offset, if reduced then 1 else blend)
+	-- Third-person offset stays on the chosen screen side even when running in reverse.
 	local root = h.RootPart
+	local flat = cam.CFrame.LookVector * Vector3.new(1, 0, 1)
+	if root and not first and flat.Magnitude > 0.01 then
+		offset = root.CFrame:VectorToObjectSpace(CFrame.lookAt(Vector3.zero, flat):VectorToWorldSpace(offset))
+	end
+	local previous = if root
+		then root.CFrame:VectorToObjectSpace(lastRoot:VectorToWorldSpace(h.CameraOffset))
+		else h.CameraOffset
+	if root then
+		lastRoot = root.CFrame.Rotation
+	end
+	local nextOffset = previous:Lerp(offset, if reduced then 1 else blend)
 	if root and h.Parent and nextOffset.Magnitude > 0.05 then
 		params.FilterDescendantsInstances = { h.Parent }
 		local dir = root.CFrame:VectorToWorldSpace(nextOffset)

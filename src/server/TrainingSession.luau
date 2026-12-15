@@ -128,9 +128,9 @@ local function start()
 				s.body:SetAttribute("VFRefill", workspace:GetServerTimeNow())
 				return
 			end
-			if key == "Evade" and s.refill == 0 and value == true then
+			if (key == "Evade" or key == "Roll") and s.refill == 0 and value == true then
 				local prev = s.state.dodgeEnd
-				motion.input(s.state, "Evade", true, now, s.body.FloorMaterial ~= Enum.Material.Air, moving(s.body))
+				motion.input(s.state, key, true, now, s.body.FloorMaterial ~= Enum.Material.Air, moving(s.body))
 				if prev ~= s.state.dodgeEnd then
 					s.body:SetAttribute("VFEvade", workspace:GetServerTimeNow())
 				end

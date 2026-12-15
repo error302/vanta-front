@@ -74,3 +74,5 @@ M4-01-A preview READY FOR REVIEW. Upload BLOCKED by empty Studio upload director
 2026-12-15 | Studio Play verified Cyber District imported art and traversal prototype. M1-06 early study READY FOR REVIEW. Full gates pending. See docs/evidence/M1-06.
 M1-03-A IN PROGRESS. Coordinate touch zones, directional dodge and sprint recovery. Baseline 20c1635, 23 motion checks. Review TrainingView, TrainingTouch, Inputs and Motion.
 M1-03-A READY FOR REVIEW. Updated touch zones, slide release and sideways evade. See docs/evidence/M1-03-A. Physical input gates remain open.
+M1-04-B IN PROGRESS. Test camera-independent lateral and reverse movement in Studio. Baseline 0fd7e20 requires forward start.
+M1-04-B READY FOR REVIEW. Sprint in any direction, independent camera-facing presentation. X / R1 dives, Z / L1 rolls. Split mobile buttons. See docs/evidence/M1-04-B.

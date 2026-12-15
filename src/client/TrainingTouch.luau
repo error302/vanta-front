@@ -75,7 +75,9 @@ local view = button("View", 54, -39, 34, true)
 local shoulder = button("Shoulder", 64, -105, 34, true)
 local stow = button("FISTS", 66, -201, -40, true)
 local evade = button("Evade", 53, -185, -108)
-evade.Text = "ROLL"
+evade.Text = "DIVE"
+local roll = button("Roll", 56, -211, -148)
+roll.Text = "ROLL"
 local reload = button("Reload", 48, -47, -213)
 reload.Text = "RLD"
 local sprint = button("RUN", 54, 70, -169)
@@ -137,7 +139,8 @@ local function motion(mode: string, tac: boolean, manual: boolean)
 	status.Text = if tac then "TAC" elseif manual then "AUTO" else "RUN"
 	sprint.BackgroundColor3 = if fast then Color3.fromHex("08775E") else ink
 	crouch.BackgroundColor3 = if sliding then Color3.fromHex("08775E") else ink
-	evade.Text = if mode == "Roll" or mode == "Dive" then string.upper(mode) elseif fast then "DIVE" else "ROLL"
+	evade.BackgroundColor3 = if mode == "Dive" then Color3.fromHex("08775E") else ink
+	roll.BackgroundColor3 = if mode == "Roll" then Color3.fromHex("08775E") else ink
 end
 local function layout()
 	local size = screen.AbsoluteSize
@@ -156,6 +159,7 @@ local function layout()
 	place(aim, -55, -216, 53)
 	place(pulse, -55, -143, 70)
 	place(evade, -143, -148, 56)
+	place(roll, -212, -106, 55)
 	place(crouch, -143, -55, 60)
 	place(sprint, 74, -182, 56)
 end
@@ -164,6 +168,7 @@ layout()
 update(false, 1)
 return {
 	Evade = evade,
+	Roll = roll,
 	Reload = reload,
 	Stow = stow,
 	Sprint = sprint,

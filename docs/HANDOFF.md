@@ -1,3 +1,7 @@
+# Latest M1-04-B | 85291622942077 only
+
+M1-04-B READY FOR REVIEW. Sprint in any direction, independent camera-facing presentation. X / R1 dives, Z / L1 rolls. Split mobile buttons. See docs/evidence/M1-04-B. Baseline 0fd7e20. Next check Studio IDs and git status -sb, then test lateral foot contact and mid-dive rotation. M1-02 remapping and touch device gates remain open. No new places, uploads or publish.
+
 # M1-03-A | Current handoff
 
 M1-03-A READY FOR REVIEW. Updated touch zones, slide release and sideways evade. See docs/evidence/M1-03-A. Physical input gates remain open. Rollback 20c1635. First unfinished M1-02. Next verify Studio place ID 85291622942077 and git status -sb. Test simultaneous stick, slide and look on physical touch and check compact layout, then finish HUD customization. No additional windows or publish.

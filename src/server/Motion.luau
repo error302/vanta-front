@@ -29,7 +29,7 @@ function Motion.new(): State
 end
 function Motion.input(s: State, key: string, down: boolean, t: number, grounded: boolean, moving: boolean)
 	if
-		key == "Evade"
+		(key == "Evade" or key == "Roll")
 		and down
 		and grounded
 		and moving
@@ -38,7 +38,7 @@ function Motion.input(s: State, key: string, down: boolean, t: number, grounded:
 		and t >= s.evadeReady
 		and t >= s.dodgeEnd
 	then
-		s.dive = s.sprint or s.tactical
+		s.dive = key == "Evade"
 		s.dodgeEnd = t + (if s.dive then 0.78 else 0.61)
 		s.evadeReady = s.dodgeEnd + 0.38
 		s.ready = math.max(s.ready, s.dodgeEnd + 0.08)

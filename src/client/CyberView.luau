@@ -66,6 +66,40 @@ local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): C
 	local drop = math.clamp((hip.Position - root.Position).Y + 0.88, -1.1, 0.32)
 	rig.solve(frames, drivers, root.Position + v(0, 2.93 - h.HipHeight - root.Size.Y / 2 + drop, 0))
 	local mode = h:GetAttribute("VFMode")
+	-- Preserve the stride in world space while the upper body follows the camera.
+	local cam = workspace.CurrentCamera
+	local view = if cam then cam.CFrame.LookVector * v(1, 0, 1) else Vector3.zero
+	local forward = root.CFrame.LookVector * v(1, 0, 1)
+	if view.Magnitude > 0.01 and forward.Magnitude > 0.01 and mode ~= "Mantle" then
+		local facing = CFrame.lookAt(Vector3.zero, view)
+		local yaw = facing * CFrame.lookAt(Vector3.zero, forward):Inverse()
+		local center = frames.LowerTorso * v(0, 2.93, 0)
+		local swivel = CFrame.new(center) * yaw * CFrame.new(-center)
+		local old = frames.LowerTorso
+		for _, name in
+			{
+				"LowerTorso",
+				"UpperTorso",
+				"Head",
+				"LeftUpperArm",
+				"LeftLowerArm",
+				"LeftHand",
+				"RightUpperArm",
+				"RightLowerArm",
+				"RightHand",
+			}
+		do
+			frames[name] = swivel * frames[name]
+		end
+		for _, side in { "Left", "Right" } do
+			local joint = v(if side == "Left" then -0.293 else 0.293, 2.764, 0)
+			local shift = frames.LowerTorso * joint - old * joint
+			for _, limb in { "UpperLeg", "LowerLeg", "Foot" } do
+				local name = side .. limb
+				frames[name] = frames[name] + shift
+			end
+		end
+	end
 	local evading = mode == "Dive" or mode == "Roll"
 	if evading then
 		local t = math.clamp(
