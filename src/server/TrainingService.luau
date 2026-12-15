@@ -4,7 +4,7 @@ local active: Model? = nil
 return {
 	Name = "Training",
 	Start = function()
-		assert(not workspace:FindFirstChild("VF_Training"), "Training map already mounted")
+		local preview = workspace:FindFirstChild("VF_Training")
 		local pad = workspace:FindFirstChild("SpawnLocation")
 		if pad then
 			assert(
@@ -14,6 +14,11 @@ return {
 					and (pad.Position - Vector3.new(0, 0.5, 0)).Magnitude < 0.1,
 				"Unexpected training spawn"
 			)
+		end
+		if preview then
+			assert(pad and preview:IsA("Model") and preview:GetAttribute("VFPreview") == 1, "Unexpected training model")
+			-- Studio owns this copy. Leave it intact on shutdown.
+			return
 		end
 		local map = Training.build(pad ~= nil)
 		map.Parent = workspace

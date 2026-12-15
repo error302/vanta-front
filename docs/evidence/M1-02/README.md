@@ -1,0 +1,5 @@
+# M1-02a | IN PROGRESS | cee518e
+First training input slice in src/client. Native WASD passed in M1-01. Check single dispatch, remap, context cancellation and reset with a native perspective toggle as consumer. Full camera gate remains M1-04.
+
+Studio 0.750.0.7502041, one simulated player on Windows. In owner place V changed Classic (9 studs) to LockFirstPerson (0.5), head transparency 0 to 1, health stayed 100. A02/A06 partial. Command bar require created duplicate context, invalidating remap test. Isolated probe raced replication, now uses WaitForChild. Remap, cancellation, Q, reset with new camera and multiplayer remain unverified. Do not open separate test places.
+Version 7 matched prior source. Applied verified source deltas and built Workspace.VF_Training from Training.build(true) with VFPreview=1. Play server asserted one model and tests/Training.studio.luau passed. Stop returned to Edit with 126 children. No explicit cloud save/publish. Studio universe_places returned exactly one place. Concurrent reopen caused RCC-276 on redundant session.

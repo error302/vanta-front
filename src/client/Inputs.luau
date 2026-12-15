@@ -1,0 +1,138 @@
+--!strict
+-- Session-local bindings. Native PlayerScripts retain movement, jump and look.
+local input = game:GetService("UserInputService")
+local gui = game:GetService("GuiService")
+local player = game:GetService("Players").LocalPlayer
+local defaults = {
+	View = Enum.KeyCode.V,
+	Shoulder = Enum.KeyCode.Q,
+	Sprint = Enum.KeyCode.LeftShift,
+	Crouch = Enum.KeyCode.C,
+	Aim = Enum.KeyCode.MouseRightButton,
+}
+local Inputs = {}
+local bindings: { [string]: InputBinding } = {}
+local held: { [string]: boolean } = {}
+local changed = Instance.new("BindableEvent")
+Inputs.changed = changed.Event
+local context = Instance.new("InputContext")
+context.Name = "VF_Training"
+context.Sink = false
+context.Enabled = false
+local focused = true
+local mode = "Training"
+local alive = false
+local function release(name: string)
+	if held[name] then
+		held[name] = nil
+		changed:Fire(name, false)
+	end
+end
+local function cancel()
+	for name in bindings do
+		release(name)
+	end
+end
+local function refresh()
+	local allowed = focused
+		and alive
+		and not gui.MenuIsOpen
+		and not input:GetFocusedTextBox()
+		and (mode == "Training" or mode == "Gameplay")
+	if not allowed then
+		cancel()
+	end
+	context.Enabled = allowed
+end
+function Inputs.setContext(nextMode: string)
+	assert(table.find({ "Training", "Gameplay", "Menu", "TextEntry", "Spectator" }, nextMode), "Unknown input context")
+	cancel()
+	mode = nextMode
+	refresh()
+end
+function Inputs.remap(name: string, key: Enum.KeyCode): boolean
+	local binding = bindings[name]
+	if not binding then
+		return false
+	end
+	if
+		not (
+			key.Name:match("^[A-Z]$")
+			or key == Enum.KeyCode.LeftShift
+			or key == Enum.KeyCode.LeftControl
+			or key == Enum.KeyCode.MouseRightButton
+		) or table.find({ "W", "A", "S", "D" }, key.Name)
+	then
+		return false
+	end
+	for other, b in bindings do
+		if other ~= name and b.KeyCode == key then
+			return false
+		end
+	end
+	release(name)
+	binding.KeyCode = key
+	return true
+end
+function Inputs.isHeld(name: string): boolean
+	return held[name] == true
+end
+for name, key in defaults do
+	local action = Instance.new("InputAction")
+	action.Name = name
+	action.Type = Enum.InputActionType.Bool
+	local binding = Instance.new("InputBinding")
+	binding.KeyCode = key
+	binding.Parent = action
+	bindings[name] = binding
+	action.Pressed:Connect(function()
+		if context.Enabled and not held[name] then
+			held[name] = true
+			changed:Fire(name, true)
+		end
+	end)
+	action.Released:Connect(function()
+		release(name)
+	end)
+	action.Parent = context
+end
+context.Parent = game:GetService("ReplicatedStorage")
+input.WindowFocusReleased:Connect(function()
+	focused = false
+	refresh()
+end)
+input.WindowFocused:Connect(function()
+	focused = true
+	refresh()
+end)
+input:GetPropertyChangedSignal("PreferredInput"):Connect(cancel)
+input.TextBoxFocused:Connect(refresh)
+input.TextBoxFocusReleased:Connect(function()
+	task.defer(refresh)
+end)
+gui:GetPropertyChangedSignal("MenuIsOpen"):Connect(refresh)
+local death: RBXScriptConnection? = nil
+local function detach()
+	if death then
+		death:Disconnect()
+		death = nil
+	end
+	alive = false
+	refresh()
+end
+local function attach(character: Model)
+	detach()
+	local h = character:WaitForChild("Humanoid", 10)
+	if not h or not h:IsA("Humanoid") or character ~= player.Character or h.Health <= 0 then
+		return
+	end
+	death = h.Died:Once(detach)
+	alive = true
+	refresh()
+end
+player.CharacterRemoving:Connect(detach)
+player.CharacterAdded:Connect(attach)
+if player.Character then
+	task.spawn(attach, player.Character)
+end
+return Inputs

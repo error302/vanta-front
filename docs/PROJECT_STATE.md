@@ -14,3 +14,4 @@ Vanta front 85291622942077 / universe 10787650062. Source base b1973a5. Studio P
 | M7 | NOT STARTED | none |
 | M8 | NOT STARTED | none |
 | M9 | DEFERRED | post-release |
+M1-02 IN PROGRESS. M1-01 commit cee518e. Only use the existing vanta front Studio place 85291622942077, no additional windows or local places. Current Studio version 7 at test. Next run Play there and check V twice then Q, held input cancellation and remap in same client VM. See docs/evidence/M1-02. Rollback cee518e requires removing only generated VFPreview model after backup.
