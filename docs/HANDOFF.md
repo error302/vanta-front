@@ -5,7 +5,7 @@
 **Status:** M0 IN PROGRESS; M0-01/03/04 DONE; M0-02 READY FOR REVIEW (live sync pending); no VANTA gameplay yet.
 
 - Branch / repository: `main` / `https://github.com/error302/vanta-front.git` (remote empty at audit; linked as `origin`, nothing pushed)
-- Last known good implementation commit: `388d8af` (M0-03 typed bootstrap/test harness); prior baselines `15a7acb`, `2b3c406`, `0758be8`, `aeff0b2`
+- Last known good implementation commit: `fad0781` (M0-04 shared config/registry/lint/CI); prior baselines `15a7acb`, `2b3c406`, `0758be8`, `aeff0b2`, `388d8af`, `cad26ba`
 - Last tested build/place: Rojo validation build from `default.project.json` opened in a disposable Studio instance (`ReplicatedStorage.shared` PASS); owner's main Studio place is cloud-associated `vanta front` / internal `Place1` (`placeId 85291622942077`, universe `10787650062`) and was not saved/edited/published/closed.
 - Completed: M0-01 environment/MCP baseline; M0-02 toolchain/Rojo/plugin/Blender setup; M0-03 typed Kernel bootstrap + Lune harness; M0-04 pure FeatureFlags/Ids/RemoteRegistry + config tests, Selene/StyLua configs, CI workflow file, bootstrap wiring — all verified by Lune/StyLua/Selene/pure-analyze/Rojo build and disposable-Studio Play.
 - Files modified: project docs/evidence, `rokit.toml`, `default.project.json`, `src/shared/**`, `src/server/Main.server.luau`, `src/client/Boot.client.luau`, `tests/*.spec.luau`, `selene.toml`, `stylua.toml`, `.github/workflows/ci.yml`, `docs/TOOLCHAIN.md`, README, `.gitignore`; global MCP configs (M0-01/02, owner-confirmed already configured); Studio plugin files installed (no owner place edits).
