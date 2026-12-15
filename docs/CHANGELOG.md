@@ -42,3 +42,4 @@ Append implementation changes per ticket with date, commit and test evidence.
 2026-12-15 M0-02 and M1-01 | Live Rojo sync verified. Added Studio-only training deck, traversal lane, static markers and spawn test. See docs/evidence/M1-01.
 M1-02 initial input and training view, visible Studio course. See docs/evidence/M1-02.
 2026-12-15 M1-02/M1-03 | Tested temporary input remap, menu cancellation, default view, mouse and reset. Added training touch controls and D-pad bindings. See evidence/M1-03.
+M1-02 | Confirmed text and window focus cancellation on 4043c93.
