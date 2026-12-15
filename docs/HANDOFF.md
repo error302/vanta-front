@@ -33,3 +33,4 @@ M1-04-B tested implementation 4243802.
 M1-04-C READY FOR REVIEW. Rollback 8a2b3e9. First unfinished M1-02. Run lune run tests/motion.spec.luau and confirm Studio place 85291622942077. Next test PRONE and RISE during simultaneous stick and camera drags on hardware. Recheck D-pad Down and the stair edge in docs/evidence/M1-04-C/ProneFinal.jpg. No push, publish or explicit save.
 M1-04-C tested implementation 6c568a8.
 M1-04-D baseline and rollback 3468e26. First unfinished M1-02. Run lune run tests/motion.spec.luau and verify Studio place 85291622942077. Next add a session remap screen using Inputs.remap with conflict feedback and reset. Then M1-03 layout editing and simultaneous phone input. Check terrain, prone continuity, gamepad and second client before M1 signoff. See docs/evidence/M1-04-D.
+M1-04-D tested implementation f373e42.
