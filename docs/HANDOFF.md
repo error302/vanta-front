@@ -31,3 +31,4 @@ Latest tested implementation f3bf832. Use latest section above.
 M1-03-A tested implementation 241ad59.
 M1-04-B tested implementation 4243802.
 M1-04-C READY FOR REVIEW. Rollback 8a2b3e9. First unfinished M1-02. Run lune run tests/motion.spec.luau and confirm Studio place 85291622942077. Next test PRONE and RISE during simultaneous stick and camera drags on hardware. Recheck D-pad Down and the stair edge in docs/evidence/M1-04-C/ProneFinal.jpg. No push, publish or explicit save.
+M1-04-C tested implementation 6c568a8.

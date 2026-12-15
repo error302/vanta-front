@@ -29,3 +29,4 @@ M1-03-A tested implementation 241ad59.
 M1-04-B READY FOR REVIEW. Sprint in any direction, independent camera-facing presentation. X / R1 dives, Z / L1 rolls. Split mobile buttons. See docs/evidence/M1-04-B.
 M1-04-B tested implementation 4243802.
 M1-04-C READY FOR REVIEW in 85291622942077. See docs/evidence/M1-04-C. Local ZERO presentation only. Physical touch, multiplayer and stair edges remain open.
+M1-04-C tested implementation 6c568a8.
