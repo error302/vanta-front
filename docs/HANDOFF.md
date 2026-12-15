@@ -29,3 +29,4 @@ ZERO early study now implemented. See docs/evidence/M4-02. Server Zero dresses t
 Local M4-01-A art and Edit verification checkpoint b096e5a. See current handoff above.
 Latest tested implementation f3bf832. Use latest section above.
 M1-03-A tested implementation 241ad59.
+M1-04-B tested implementation 4243802.

@@ -27,3 +27,4 @@ Studio tested implementation f3bf832.
 M1-03-A READY FOR REVIEW. Updated touch zones, slide release and sideways evade. See docs/evidence/M1-03-A. Physical input gates remain open.
 M1-03-A tested implementation 241ad59.
 M1-04-B READY FOR REVIEW. Sprint in any direction, independent camera-facing presentation. X / R1 dives, Z / L1 rolls. Split mobile buttons. See docs/evidence/M1-04-B.
+M1-04-B tested implementation 4243802.
