@@ -3,6 +3,7 @@
 local players = game:GetService("Players")
 local storage = game:GetService("ReplicatedStorage")
 local run = game:GetService("RunService")
+local dress = require(script.Parent.Zero)
 local motion = require(script.Parent.Motion)
 type Session =
 	{ body: Humanoid, state: motion.State, nextPulse: number, hits: number, untilReset: number, count: number }
@@ -20,6 +21,10 @@ local function session(p: Player): Session?
 	if not s or s.body ~= body then
 		s = { body = body, state = motion.new(), nextPulse = 0, hits = 0, untilReset = 0, count = 0 }
 		sessions[p] = s
+		if character then
+			dress(character)
+		end
+		body:SetAttribute("VFStowed", false)
 	end
 	return s
 end
@@ -64,6 +69,14 @@ local function start()
 			s.count += 1
 			if s.count > 40 then
 				s.state = motion.new()
+				return
+			end
+			if key == "Stow" and typeof(value) == "boolean" then
+				s.body:SetAttribute("VFStowed", value)
+				s.state.aim = false
+				return
+			end
+			if s.body:GetAttribute("VFStowed") and (key == "Aim" or key == "Pulse") then
 				return
 			end
 			if key == "Sprint" or key == "Crouch" or key == "Aim" then

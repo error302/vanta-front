@@ -49,10 +49,20 @@ pulse.BackgroundTransparency = 0.05
 local aim = action("FOCUS", 90, -4)
 local crouch = action("LOW", 14, -56)
 local sprint = action("RUN", 90, 48)
+local stow = action("FISTS", 90, -56)
 local function update(first: boolean, side: number)
 	view.Text = if first then "3RD PERSON" else "1ST PERSON"
 	shoulder.Visible = not first
 	shoulder.Text = if side == 1 then "SWAP   <" else "SWAP   >"
 end
 update(false, 1)
-return { Sprint = sprint, Crouch = crouch, Aim = aim, Pulse = pulse, View = view, Shoulder = shoulder, update = update }
+return {
+	Stow = stow,
+	Sprint = sprint,
+	Crouch = crouch,
+	Aim = aim,
+	Pulse = pulse,
+	View = view,
+	Shoulder = shoulder,
+	update = update,
+}

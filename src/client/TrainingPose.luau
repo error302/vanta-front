@@ -7,6 +7,7 @@ local last: { [AnimationConstraint]: CFrame } = {}
 local rig: Model? = nil
 local low, slide, lean = 0, 0, 0
 local bank = 0
+local arm = 0
 local function clear()
 	for j, base in last do
 		if j.Parent then
@@ -52,6 +53,14 @@ run.PreSimulation:Connect(function(dt)
 	low += ((if mode == "Crouch" or mode == "Slide" then 1 else 0) - low) * a
 	slide += ((if mode == "Slide" then 1 else 0) - slide) * a
 	lean += ((if mode == "Sprint" then 1 else 0) - lean) * a
+	arm += ((if h:GetAttribute("VFStowed") then 0 else 1) - arm) * a
+	for name, angle in { RightShoulder = 0.82, RightElbow = 0.68, RightWrist = 0.07 } do
+		local j = joints[name]
+		if j and arm > 0.001 then
+			last[j] = j.Transform
+			j.Transform = j.Transform:Lerp(CFrame.Angles(angle, 0, 0), arm)
+		end
+	end
 	if low + slide + lean < 0.003 then
 		return
 	end

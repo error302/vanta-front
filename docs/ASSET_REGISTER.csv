@@ -7,3 +7,4 @@ vf_training_dev,map,Vanta Training,src/server/Training.luau,,,Project procedural
 vf_foundry_dev,map,Foundry,src/server/Foundry.luau,,,Original procedural geometry,DEV_ONLY,,,,,1,NOT SUBMITTED,Studio solo,M1-05,DEV_ONLY,No imports
 vf_pulse_dev,prop,Pulse,src/client/Pulse.luau,,,Original procedural geometry,DEV_ONLY,,,,,1,NOT SUBMITTED,Studio solo,M1-05,DEV_ONLY,Local presentation
 vf_pose_dev,animation,Motion overlays,src/client/TrainingPose.luau,,,Original procedural poses,DEV_ONLY,,,,,1,NOT SUBMITTED,Studio solo,M1-05,DEV_ONLY,Local R15
+op_zero_dev,operator,ZERO,src/server/Zero.luau,,,Original runtime R15 overlays,DEV_ONLY,,,,,1,NOT SUBMITTED,Studio solo,M4-02,DEV_ONLY,No imported clothing

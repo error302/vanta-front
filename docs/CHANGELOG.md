@@ -44,3 +44,4 @@ M1-02 initial input and training view, visible Studio course. See docs/evidence/
 2026-12-15 M1-02/M1-03 | Tested temporary input remap, menu cancellation, default view, mouse and reset. Added training touch controls and D-pad bindings. See evidence/M1-03.
 M1-02 | Confirmed text and window focus cancellation on 4043c93.
 M1-04/05 | Directional sprint, crouch, slide/cancel, assisted native camera and R15 poses. Foundry detail and DEV_ONLY Pulse marker experiment. See docs/evidence/M1-05.
+2026-12-15 ZERO early study | Hand-mounted Pulse, fists and server stow guard. See docs/evidence/M4-02.

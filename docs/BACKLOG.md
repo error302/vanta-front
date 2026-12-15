@@ -68,3 +68,4 @@ All tickets NOT STARTED unless marked otherwise. Use exact IDs in commits and ev
 - Commit and rollback point:
 - Open issues / next exact action:
 M1-05 range experiment READY FOR REVIEW. M1-04/05 partial. Full M2 prerequisites unchanged.
+M4-02 ZERO early study READY FOR REVIEW. Full M4-02 remains gated. Test observer visibility, late accessory loading and operator fit.

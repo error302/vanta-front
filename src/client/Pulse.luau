@@ -110,7 +110,34 @@ local function point(cam: Camera): Vector2
 	end
 	return cam.ViewportSize / 2
 end
-local function render(cam: Camera, h: Humanoid, first: boolean, side: number, mode: string, focus: boolean)
+local hands: { [number]: Model } = {}
+for _, s in { -1, 1 } do
+	local hand = Instance.new("Model")
+	hand.Name = "VF_Glove"
+	local palm = part("Palm", v(0.37, 0.38, 0.44), dark, false)
+	palm.CFrame = CFrame.identity
+	palm.Shape = Enum.PartType.Ball
+	palm.Parent = hand
+	hand.PrimaryPart = palm
+	local function detail(offset: Vector3, size: Vector3, color: Color3)
+		local p = part("Glove", size, color, false)
+		p.CFrame = CFrame.new(offset)
+		p.Parent = hand
+	end
+	detail(v(0, -0.13, 0.31), v(0.32, 0.33, 0.58), alloy)
+	detail(v(0, -0.07, 0.15), v(0.36, 0.35, 0.075), Color3.fromHex("F12D49"))
+	for i = -1, 2 do
+		detail(v((i - 0.5) * 0.079, 0.055, -0.13), v(0.075, 0.2, 0.18), alloy)
+	end
+	detail(v(-s * 0.155, 0.04, -0.055), v(0.115, 0.14, 0.23), dark)
+	hands[s] = hand
+end
+local function hideHands()
+	for _, hand in hands do
+		hand.Parent = nil
+	end
+end
+local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, mode: string, focus: boolean)
 	local pt = point(cam)
 	reticle.Position = UDim2.fromOffset(pt.X, pt.Y)
 	local hit = os.clock() < hitUntil
@@ -122,20 +149,51 @@ local function render(cam: Camera, h: Humanoid, first: boolean, side: number, mo
 		hits,
 		if hits == 1 then "HIT" else "HITS"
 	)
+	local stowed = h:GetAttribute("VFStowed") == true
+	reticle.Visible = not stowed
+	if not (first and stowed) and not model.Parent then
+		model.Parent = workspace
+	end
 	local root = h.RootPart
+	local character = h.Parent
+	local right = character and character:FindFirstChild("RightHand")
+	local back = character and character:FindFirstChild("UpperTorso")
 	local recoil = if player:GetAttribute("VFReducedMotion") then 0 else math.max(0, 1 - (os.clock() - last) * 7)
+	if stowed then
+		meter.Text = "ZERO    /    FISTS"
+	end
 	if first then
-		model:PivotTo(
-			cam.CFrame
-				* CFrame.new(if focus then 0.41 else 0.68, -0.60, -1.54 + 0.09 * recoil)
-				* CFrame.Angles(0.12, 0.20, -0.09)
-		)
-	elseif root then
-		local pos = root.Position
-			+ cam.CFrame.RightVector * side * 1.08
-			+ Vector3.yAxis * (if mode == "Crouch" or mode == "Slide" then -0.48 else 0.34)
-			+ cam.CFrame.LookVector * 1.15
-		model:PivotTo(CFrame.lookAt(pos, pos + cam.CFrame.LookVector))
+		local mount = cam.CFrame
+			* CFrame.new(if focus then 0.41 else 0.68, -0.52, -1.54 + 0.09 * recoil)
+			* CFrame.Angles(0.12, 0.2, -0.09)
+		if stowed then
+			model.Parent = nil
+		else
+			model:PivotTo(mount)
+		end
+		for s, hand in hands do
+			if stowed or s == 1 then
+				hand.Parent = workspace
+				local swing = if mode == "Sprint" and not player:GetAttribute("VFReducedMotion")
+					then math.sin(os.clock() * 13) * 0.13 * s
+					else 0
+				hand:PivotTo(
+					if stowed
+						then cam.CFrame * CFrame.new(0.62 * s, -0.57 + swing, -1.21) * CFrame.Angles(0.2, -0.26 * s, 0)
+						else mount * CFrame.new(0, -0.31, 0.11)
+				)
+			else
+				hand.Parent = nil
+			end
+		end
+	else
+		hideHands()
+		if stowed and back and back:IsA("BasePart") then
+			model:PivotTo(back.CFrame * CFrame.new(0.22, 0, back.Size.Z / 2 + 0.32) * CFrame.Angles(0.97, 0, -0.6))
+		elseif root and right and right:IsA("BasePart") then
+			local pos = right.Position + root.CFrame.UpVector * 0.28
+			model:PivotTo(CFrame.lookAt(pos, pos + root.CFrame.LookVector))
+		end
 	end
 end
 local function pulse(remote: RemoteEvent)
@@ -177,4 +235,4 @@ player.CharacterAdded:Connect(function()
 	hitUntil = 0
 	last = -1
 end)
-return { render = render, pulse = pulse, response = response, model = model, gui = gui }
+return { hideHands = hideHands, render = render, pulse = pulse, response = response, model = model, gui = gui }

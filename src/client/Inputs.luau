@@ -4,6 +4,7 @@ local input = game:GetService("UserInputService")
 local gui = game:GetService("GuiService")
 local player = game:GetService("Players").LocalPlayer
 local defaults = {
+	Stow = Enum.KeyCode.H,
 	View = Enum.KeyCode.V,
 	Shoulder = Enum.KeyCode.Q,
 	Sprint = Enum.KeyCode.LeftShift,
@@ -13,6 +14,7 @@ local defaults = {
 }
 local touch = if input.TouchEnabled then require(script.Parent:WaitForChild("TrainingTouch")) else nil
 local gamepad: { [string]: Enum.KeyCode } = {
+	Stow = Enum.KeyCode.ButtonY,
 	View = Enum.KeyCode.DPadUp,
 	Shoulder = Enum.KeyCode.DPadLeft,
 	Sprint = Enum.KeyCode.ButtonL3,
