@@ -19,3 +19,4 @@ Latest request: original operator holding Pulse, stow for running with fists. DE
 
 ZERO early study now implemented. See docs/evidence/M4-02. Server Zero dresses the runtime R15 only. Inputs, TrainingView, TrainingTouch, TrainingPose and Pulse provide H / FISTS / EQUIP / controller Y. Only local player sees held prop and pose. No melee or knife. Server TrainingSession checks VFStowed. Next check delayed CharacterAppearanceLoaded and avatar scale variants, then test Ctrl binding and simultaneous touch actions in the same window. No claim of polished assets or complete M4.
 Local M4-01-A art and Edit verification checkpoint b096e5a. See current handoff above.
+Latest tested implementation f3bf832. Use latest section above.
