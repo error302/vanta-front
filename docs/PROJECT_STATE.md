@@ -20,3 +20,4 @@ Latest tested commit 4043c93. Text and window focus cancellation PASS on foregro
 M1-04/05 partial. See docs/evidence/M1-05. Original owner Studio only. Rollback 57a72ee and isolate only generated VF_Foundry after backup. First unfinished M1-02. Next Play in place 85291622942077, verify focus and Ctrl remap with updated Pulse action, then test mobile simultaneous run and slide input. No rated performance or release readiness.
 323225f main tested range baseline. Operator experiment in progress. Read docs/HANDOFF.md first.
 Latest implementation 3cea14f on main. ZERO study READY FOR REVIEW. Solo test passed, Studio Edit, no publish. Rollback 323225f. Next see docs/HANDOFF.md.
+M4-01-A local art READY FOR REVIEW, import BLOCKED. Single-place Studio Edit preview installed under ServerStorage.VF_CyberInspection, cleared from Workspace. Last playable code remains 3cea14f. Read docs/evidence/M4-01 before further art work.

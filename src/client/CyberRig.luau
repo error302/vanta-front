@@ -1,0 +1,80 @@
+--!strict
+-- DEV_ONLY. Retarget local R15 orientations to the Cyber District art skeleton.
+-- Distances are in the Blender rest pose, Y up, -Z forward, feet at the origin.
+local v = Vector3.new
+type Link = { name: string, parent: string, pivot: Vector3 }
+local links: { Link } = {
+	{ name = "LowerTorso", parent = "", pivot = v(0, 2.93, 0) },
+	{ name = "UpperTorso", parent = "LowerTorso", pivot = v(0, 3.09, 0) },
+	{ name = "Head", parent = "UpperTorso", pivot = v(0, 4.81, 0) },
+}
+for _, side in { "Left", "Right" } do
+	local s = if side == "Left" then -1 else 1
+	for _, chain in
+		{
+			{ { "UpperArm", 0.687, 4.31, 0 }, { "LowerArm", 0.84, 3.54, 0 }, { "Hand", 1, 2.72, -0.035 } },
+			{ { "UpperLeg", 0.293, 2.764, 0 }, { "LowerLeg", 0.392, 1.56, -0.01 }, { "Foot", 0.47, 0.448, 0 } },
+		}
+	do
+		local parent = if chain[1][1] == "UpperArm" then "UpperTorso" else "LowerTorso"
+		for _, entry in chain do
+			local name = side .. (entry[1] :: string)
+			table.insert(links, {
+				name = name,
+				parent = parent,
+				pivot = v((entry[2] :: number) * s, entry[3] :: number, entry[4] :: number),
+			})
+			parent = name
+		end
+	end
+end
+local function solve(frames: { [string]: CFrame }, drivers: { [string]: BasePart }, pelvis: Vector3)
+	for _, link in links do
+		local position = if link.parent == "" then pelvis else frames[link.parent] * link.pivot
+		frames[link.name] = CFrame.new(position) * drivers[link.name].CFrame.Rotation * CFrame.new(-link.pivot)
+	end
+end
+-- Pose in authored space. Follow both hands through the same transition as the prop.
+local function swing(axis: Vector3, target: Vector3)
+	local n = axis:Cross(target)
+	if n.Magnitude < 0.000001 then
+		return CFrame.identity
+	end
+	return CFrame.fromAxisAngle(n.Unit, axis:Angle(target))
+end
+local function carry(frames: { [string]: CFrame }, alpha: number): CFrame
+	local torso = frames.UpperTorso
+	local holster = CFrame.new(0.03, 3.84, 0.594) * CFrame.Angles(0, 0, -0.81) * CFrame.Angles(0, math.pi / 2, 0)
+	local equipped = CFrame.new(0.32, 4.16, -1.04) * CFrame.Angles(-0.16, 0.1, 0)
+	if alpha > 0.001 then
+		for _, side in { "Left", "Right" } do
+			local s = if side == "Left" then -1 else 1
+			local a, b, c = v(0.687 * s, 4.31, 0), v(0.84 * s, 3.54, 0), v(s, 2.72, -0.035)
+			local target = equipped * (if s == 1 then v(0.065, -0.266, 0.17) else v(-0.085, -0.136, -0.55))
+			local wrist = target + v(0.021 * s, -0.052, 0.238)
+			local delta = wrist - a
+			local dir = delta.Unit
+			local len1, len2 = (b - a).Magnitude, (c - b).Magnitude
+			local distance = math.min(delta.Magnitude, len1 + len2 - 0.001)
+			local along = (len1 ^ 2 - len2 ^ 2 + distance ^ 2) / (2 * distance)
+			local pole = v(0.31 * s, -1, 0)
+			local elbow = a
+				+ dir * along
+				+ (pole - dir * dir:Dot(pole)).Unit * math.sqrt(math.max(0, len1 ^ 2 - along ^ 2))
+			local function bend(segment: string, start: Vector3, origin: Vector3, rot: CFrame)
+				local key = side .. segment
+				local orientation = frames[key].Rotation:Lerp(torso.Rotation * rot, alpha)
+				frames[key] = CFrame.new(start) * orientation * CFrame.new(-origin)
+			end
+			bend("UpperArm", torso * a, a, swing(b - a, elbow - a))
+			bend("LowerArm", frames[side .. "UpperArm"] * b, b, swing(c - b, wrist - elbow))
+			bend("Hand", frames[side .. "LowerArm"] * c, c, swing(v(0, -0.23, -0.035), target - wrist))
+		end
+	end
+	-- Route around the right shoulder rather than intersecting the jacket.
+	local arc = CFrame.new(1.26, 4.15, 0.01) * CFrame.Angles(-0.43, -0.13, 0)
+	local t = math.clamp(alpha, 0, 1)
+	local mid = holster:Lerp(arc, t):Lerp(arc:Lerp(equipped, t), t)
+	return torso * (mid + v(0.57 * math.sin(math.pi * t), 0, 0))
+end
+return { links = links, solve = solve, carry = carry }

@@ -69,3 +69,5 @@ All tickets NOT STARTED unless marked otherwise. Use exact IDs in commits and ev
 - Open issues / next exact action:
 M1-05 range experiment READY FOR REVIEW. M1-04/05 partial. Full M2 prerequisites unchanged.
 M4-02 ZERO early study READY FOR REVIEW. Full M4-02 remains gated. Test observer visibility, late accessory loading and operator fit.
+M4-01-A IN PROGRESS. Owner-directed Cyber District study against ZERO turnarounds and shared ARC-7 art. Check Blender renders, export geometry and single-place Studio preview. Baseline c30e431 with angular elbows and helmet prototype rejected. See assets/blender and docs/evidence/M4-01. Parent gates remain in force.
+M4-01-A preview READY FOR REVIEW. Upload BLOCKED by empty Studio upload directory list. M1-02 remains first incomplete core ticket.
