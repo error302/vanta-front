@@ -35,7 +35,22 @@ kernel:Register({
 })
 
 if game:GetService("RunService"):IsStudio() then
+	remotes:Register({
+		Id = "vf_request",
+		Name = "VF_Request",
+		Direction = "ClientToServer",
+		ClassName = "RemoteEvent",
+		SchemaVersion = 1,
+	})
+	remotes:Register({
+		Id = "vf_response",
+		Name = "VF_Response",
+		Direction = "ServerToClient",
+		ClassName = "RemoteEvent",
+		SchemaVersion = 1,
+	})
 	kernel:Register(require(script.Parent.TrainingService))
+	kernel:Register(require(script.Parent.TrainingSession))
 end
 
 local initOk, initError = kernel:Init()

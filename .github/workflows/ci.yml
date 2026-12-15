@@ -33,6 +33,7 @@ jobs:
         run: |
           lune run tests/bootstrap.spec.luau
           lune run tests/config.spec.luau
+          lune run tests/motion.spec.luau
 
       - name: Check formatting
         run: stylua --check src tests

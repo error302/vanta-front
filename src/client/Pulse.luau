@@ -1,0 +1,180 @@
+--!strict
+-- DEV_ONLY: a floating arcade projector, separate from the character and physics.
+local players = game:GetService("Players")
+local user = game:GetService("UserInputService")
+local tween = game:GetService("TweenService")
+local player = players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "VF_Range"
+gui.ResetOnSpawn = false
+gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+gui.DisplayOrder = -1
+gui.Parent = player:WaitForChild("PlayerGui")
+local aqua = Color3.fromHex("49DFDB")
+local dark = Color3.fromHex("0C1016")
+local function label(size: UDim2, pos: UDim2, fontSize: number): TextLabel
+	local t = Instance.new("TextLabel")
+	t.AnchorPoint = Vector2.new(0.5, 0.5)
+	t.Position = pos
+	t.Size = size
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.GothamBold
+	t.TextSize = fontSize
+	t.TextColor3 = Color3.new(1, 1, 1)
+	t.TextStrokeTransparency = 0.5
+	t.Text = ""
+	t.Parent = gui
+	return t
+end
+local meter = label(UDim2.fromOffset(196, 30), UDim2.new(0.5, 0, 1, -40), 13)
+meter.BackgroundTransparency = 0.15
+meter.BackgroundColor3 = dark
+meter.TextColor3 = aqua
+Instance.new("UICorner", meter).CornerRadius = UDim.new(0, 8)
+local reticle = label(UDim2.fromOffset(32, 32), UDim2.fromScale(0.5, 0.5), 24)
+local function part(name: string, size: Vector3, color: Color3, glow: boolean): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.Color = color
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.CastShadow = false
+	p.Material = if glow then Enum.Material.Neon else Enum.Material.Metal
+	p.Parent = workspace
+	return p
+end
+local model = Instance.new("Model")
+model.Name = "VF_Pulse"
+model.Parent = workspace
+local function piece(pos: Vector3, size: Vector3, color: Color3, glow: boolean, angle: number): Part
+	local p = part("Shell", size, color, glow)
+	p.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, angle)
+	p.Parent = model
+	return p
+end
+local v = Vector3.new
+local function disc(z: number, d: number, depth: number, color: Color3, glow: boolean): Part
+	local ring = piece(v(0, 0, z), v(depth, d, d), color, glow, 0)
+	ring.CFrame = CFrame.new(0, 0, z) * CFrame.Angles(0, math.pi / 2, 0)
+	ring.Shape = Enum.PartType.Cylinder
+	return ring
+end
+local silver = Color3.fromHex("B7CED9")
+local alloy = Color3.fromHex("425365")
+local orange = Color3.fromHex("FF9D36")
+local base = piece(v(0, 0, 0), v(0.06, 0.06, 0.06), dark, false, 0)
+model.PrimaryPart = base
+local core = piece(v(0, 0, -0.93), v(0.38, 0.38, 0.38), aqua, true, 0)
+core.Shape = Enum.PartType.Ball
+disc(-0.41, 0.41, 0.63, alloy, false)
+disc(-0.78, 0.49, 0.065, dark, false)
+disc(-0.69, 0.43, 0.05, aqua, true)
+disc(-0.16, 0.59, 0.24, dark, false)
+disc(0.025, 0.52, 0.12, silver, false)
+disc(0.11, 0.5, 0.055, dark, false)
+disc(0.15, 0.465, 0.035, aqua, true)
+disc(0.205, 0.51, 0.09, alloy, false)
+disc(0.276, 0.45, 0.065, dark, false)
+disc(0.315, 0.34, 0.025, silver, false)
+disc(0.34, 0.31, 0.036, dark, false)
+disc(0.37, 0.19, 0.035, aqua, true)
+disc(0.395, 0.14, 0.025, dark, false)
+disc(0.416, 0.06, 0.02, aqua, true)
+for i = 0, 5 do
+	local a = i * math.pi / 3
+	local axis = v(-math.sin(a), math.cos(a), 0)
+	local rim = axis * 0.278
+	piece(rim + v(0, 0, -0.46), v(0.175, 0.09, 0.81), dark, false, a)
+	piece(axis * 0.329 + v(0, 0, -0.24), v(0.148, 0.05, 0.38), if i == 1 or i == 4 then orange else silver, false, a)
+	piece(axis * 0.322 + v(0, 0, -0.68), v(0.049, 0.025, 0.36), aqua, true, a)
+	piece(axis * 0.277 + v(0, 0, 0.165), v(0.094, 0.055, 0.28), alloy, false, a)
+	piece(axis * 0.281 + v(0, 0, 0.31), v(0.058, 0.036, 0.026), orange, false, a)
+end
+for i = 0, 4 do
+	piece(v(0, 0.367, -0.36 + 0.061 * i), v(0.09, 0.012, 0.026), dark, false, 0)
+end
+local last = -1
+local hitUntil = 0
+local hits = 0
+local function point(cam: Camera): Vector2
+	if
+		not user.TouchEnabled
+		and user.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		and player.CameraMode ~= Enum.CameraMode.LockFirstPerson
+		and user.MouseBehavior ~= Enum.MouseBehavior.LockCenter
+	then
+		return user:GetMouseLocation()
+	end
+	return cam.ViewportSize / 2
+end
+local function render(cam: Camera, h: Humanoid, first: boolean, side: number, mode: string, focus: boolean)
+	local pt = point(cam)
+	reticle.Position = UDim2.fromOffset(pt.X, pt.Y)
+	local hit = os.clock() < hitUntil
+	reticle.Text = if hit then "×" else "+"
+	reticle.TextColor3 = if hit then aqua else Color3.new(1, 1, 1)
+	meter.Text = string.format(
+		"%s    /    %02d %s",
+		if mode == "Idle" or mode == "Walk" then "PULSE" else string.upper(mode),
+		hits,
+		if hits == 1 then "HIT" else "HITS"
+	)
+	local root = h.RootPart
+	local recoil = if player:GetAttribute("VFReducedMotion") then 0 else math.max(0, 1 - (os.clock() - last) * 7)
+	if first then
+		model:PivotTo(
+			cam.CFrame
+				* CFrame.new(if focus then 0.41 else 0.68, -0.60, -1.54 + 0.09 * recoil)
+				* CFrame.Angles(0.12, 0.20, -0.09)
+		)
+	elseif root then
+		local pos = root.Position
+			+ cam.CFrame.RightVector * side * 1.08
+			+ Vector3.yAxis * (if mode == "Crouch" or mode == "Slide" then -0.48 else 0.34)
+			+ cam.CFrame.LookVector * 1.15
+		model:PivotTo(CFrame.lookAt(pos, pos + cam.CFrame.LookVector))
+	end
+end
+local function pulse(remote: RemoteEvent)
+	local cam = workspace.CurrentCamera
+	local character = player.Character
+	if not cam or not character or os.clock() - last < 0.23 then
+		return
+	end
+	last = os.clock()
+	local p = point(cam)
+	local ray = cam:ViewportPointToRay(p.X, p.Y)
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { character }
+	local result = workspace:Raycast(ray.Origin, ray.Direction * 165, params)
+	remote:FireServer("Pulse", if result then result.Position else ray.Origin + ray.Direction * 165)
+end
+local function response(character: Model, pos: Vector3, hit: boolean, total: number)
+	if player.Character ~= character then
+		return
+	end
+	hits = total
+	if hit then
+		hitUntil = os.clock() + 0.22
+	end
+	local start = core.Position
+	local beam = part("PulseTrail", v(0.07, 0.07, math.max(0.01, (pos - start).Magnitude)), aqua, true)
+	beam.CFrame = CFrame.lookAt((start + pos) * 0.5, pos)
+	local flash = part("PulseRing", v(0.32, 0.32, 0.32), if hit then aqua else Color3.fromHex("F1B65C"), true)
+	flash.Shape = Enum.PartType.Ball
+	flash.Position = pos
+	local info = TweenInfo.new(0.18)
+	tween:Create(beam, info, { Transparency = 1 }):Play()
+	tween:Create(flash, info, { Transparency = 1, Size = v(1, 1, 1) * (if hit then 2 else 0.65) }):Play()
+	game:GetService("Debris"):AddItem(beam, 0.21)
+	game:GetService("Debris"):AddItem(flash, 0.21)
+end
+player.CharacterAdded:Connect(function()
+	hits = 0
+	hitUntil = 0
+	last = -1
+end)
+return { render = render, pulse = pulse, response = response, model = model, gui = gui }

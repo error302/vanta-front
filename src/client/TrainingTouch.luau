@@ -34,10 +34,25 @@ local function button(name: string, order: number): TextButton
 end
 local view = button("View", 0)
 local shoulder = button("Shoulder", 1)
+local function action(label: string, x: number, y: number)
+	local b = button(label, 0)
+	b.AnchorPoint = Vector2.new(1, 0.5)
+	b.Size = UDim2.fromOffset(68, 44)
+	b.Position = UDim2.new(1, -x, 0.5, y)
+	b.Text = label
+	return b
+end
+local pulse = action("PULSE", 14, -4)
+pulse.BackgroundColor3 = Color3.fromHex("49DFDB")
+pulse.TextColor3 = Color3.fromHex("0C1016")
+pulse.BackgroundTransparency = 0.05
+local aim = action("FOCUS", 90, -4)
+local crouch = action("LOW", 14, -56)
+local sprint = action("RUN", 90, 48)
 local function update(first: boolean, side: number)
 	view.Text = if first then "3RD PERSON" else "1ST PERSON"
 	shoulder.Visible = not first
 	shoulder.Text = if side == 1 then "SWAP   <" else "SWAP   >"
 end
 update(false, 1)
-return { View = view, Shoulder = shoulder, update = update }
+return { Sprint = sprint, Crouch = crouch, Aim = aim, Pulse = pulse, View = view, Shoulder = shoulder, update = update }

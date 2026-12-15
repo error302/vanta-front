@@ -1,6 +1,7 @@
 --!strict
 local Training = require(script.Parent.Training)
 local active: Model? = nil
+local art: Model? = nil
 return {
 	Name = "Training",
 	Start = function()
@@ -15,6 +16,12 @@ return {
 				"Unexpected training spawn"
 			)
 		end
+		if not workspace:FindFirstChild("VF_Foundry") then
+			local build = require(script.Parent.Foundry)
+			local set = build()
+			set.Parent = workspace
+			art = set
+		end
 		if preview then
 			assert(pad and preview:IsA("Model") and preview:GetAttribute("VFPreview") == 1, "Unexpected training model")
 			-- Studio owns this copy. Leave it intact on shutdown.
@@ -25,6 +32,10 @@ return {
 		active = map
 	end,
 	Stop = function()
+		if art then
+			art:Destroy()
+			art = nil
+		end
 		if active then
 			active:Destroy()
 		end

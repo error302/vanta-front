@@ -1,0 +1,55 @@
+--!strict
+-- Training locomotion policy. Times are server monotonic seconds.
+local Motion = {}
+export type State = { sprint: boolean, crouch: boolean, aim: boolean, untilTime: number, ready: number }
+function Motion.new(): State
+	return { sprint = false, crouch = false, aim = false, untilTime = 0, ready = 0 }
+end
+function Motion.input(s: State, key: string, down: boolean, t: number, grounded: boolean, moving: boolean)
+	if key == "Sprint" then
+		s.sprint = down
+	elseif key == "Aim" then
+		s.aim = down
+	elseif key == "Crouch" then
+		if down and not s.crouch and s.sprint and not s.aim and moving and grounded and t >= s.ready then
+			s.untilTime = t + 0.65
+			s.ready = s.untilTime + 1.25
+		end
+		s.crouch = down
+	end
+	if s.aim or not s.crouch then
+		s.untilTime = 0
+	end
+end
+function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean): (string, number)
+	if not grounded and t < s.untilTime then
+		-- Jump-cancel consumes the slide, even if the button stays down.
+		s.crouch = false
+	end
+	if not grounded or not moving then
+		s.untilTime = 0
+	end
+	if not grounded then
+		return "Airborne", 14
+	end
+	if t < s.untilTime then
+		return "Slide", 9 + 14 * (s.untilTime - t) / 0.65
+	end
+	if s.crouch then
+		return "Crouch", 9
+	end
+	if s.aim then
+		return "Focus", 10
+	end
+	if s.sprint and moving then
+		return "Sprint", 20
+	end
+	return if moving then "Walk" else "Idle", 14
+end
+-- One speed cap for all headings. Ease starts, stops and cancellations independently of update rate.
+function Motion.ease(speed: number, goal: number, dt: number): number
+	local response = if speed < goal then 16 else 21
+	local nextSpeed = speed + (goal - speed) * (1 - math.exp(-response * dt))
+	return if math.abs(nextSpeed - goal) < 0.08 then goal else nextSpeed
+end
+return Motion

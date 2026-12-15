@@ -4,3 +4,6 @@ brand_concept_02,brand,Logo concept 2,assets/brand/concepts/concept_02.png,,,Gen
 brand_concept_03,brand,Logo concept 3,assets/brand/concepts/concept_03.png,,,Generated in ChatGPT,Original generated concept; review usage and clearance before release,,sha256:3c1647f639527355fee31753a9725c63ec6a3226376a20f64ca3d188e7e94e07,,,1,NOT SUBMITTED,NOT RUN,M8-03,CONCEPT ONLY,Not owner-approved production art
 brand_concept_04,brand,Logo concept 4,assets/brand/concepts/concept_04.png,,,Generated in ChatGPT,Original generated concept; review usage and clearance before release,,sha256:b87c9d8710793975b3239bdebe091850dc10552c062222f2c402cfacaa728905,,,1,NOT SUBMITTED,NOT RUN,M8-03,CONCEPT ONLY,Not owner-approved production art
 vf_training_dev,map,Vanta Training,src/server/Training.luau,,,Project procedural primitives,DEV_ONLY,,,,,1,NOT SUBMITTED,Studio solo,M1-01,DEV_ONLY,No external assets
+vf_foundry_dev,map,Foundry,src/server/Foundry.luau,,,Original procedural geometry,DEV_ONLY,,,,,1,NOT SUBMITTED,Studio solo,M1-05,DEV_ONLY,No imports
+vf_pulse_dev,prop,Pulse,src/client/Pulse.luau,,,Original procedural geometry,DEV_ONLY,,,,,1,NOT SUBMITTED,Studio solo,M1-05,DEV_ONLY,Local presentation
+vf_pose_dev,animation,Motion overlays,src/client/TrainingPose.luau,,,Original procedural poses,DEV_ONLY,,,,,1,NOT SUBMITTED,Studio solo,M1-05,DEV_ONLY,Local R15

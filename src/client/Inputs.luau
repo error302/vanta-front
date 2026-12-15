@@ -9,9 +9,17 @@ local defaults = {
 	Sprint = Enum.KeyCode.LeftShift,
 	Crouch = Enum.KeyCode.C,
 	Aim = Enum.KeyCode.MouseRightButton,
+	Pulse = Enum.KeyCode.MouseLeftButton,
 }
 local touch = if input.TouchEnabled then require(script.Parent:WaitForChild("TrainingTouch")) else nil
-local gamepad: { [string]: Enum.KeyCode } = { View = Enum.KeyCode.DPadUp, Shoulder = Enum.KeyCode.DPadLeft }
+local gamepad: { [string]: Enum.KeyCode } = {
+	View = Enum.KeyCode.DPadUp,
+	Shoulder = Enum.KeyCode.DPadLeft,
+	Sprint = Enum.KeyCode.ButtonL3,
+	Crouch = Enum.KeyCode.ButtonB,
+	Aim = Enum.KeyCode.ButtonL2,
+	Pulse = Enum.KeyCode.ButtonR2,
+}
 local Inputs = { touch = touch }
 local bindings: { [string]: InputBinding } = {}
 local held: { [string]: boolean } = {}
@@ -21,6 +29,9 @@ local context = Instance.new("InputContext")
 context.Name = "VF_Training"
 context.Sink = false
 context.Enabled = false
+function Inputs.enabled(): boolean
+	return context.Enabled
+end
 local focused = true
 local mode = "Training"
 local alive = false
