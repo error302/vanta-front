@@ -1,6 +1,6 @@
 # M1-03-B | HUD layout, camera sensitivity and landing | BLOCKED ON STUDIO PLAY
 
-Date: 2026-12-15. Source baseline: `9414c66` on `main` (prior M1-03-B edits were uncommitted; this run completed and hardened them). No new assets, places, uploads or publishes. Only allowed Studio place remains `85291622942077`.
+Date: 2026-12-15. Source baseline: `9414c66` on `main` (prior M1-03-B edits were uncommitted; this run completed and hardened them). Source implementation: `b049528` (pure checks only; Studio Play pending). No new assets, places, uploads or publishes. Only allowed Studio place remains `85291622942077`.
 
 ## Implemented in source (not yet inspected in Play)
 - `src/client/ControlDesk.luau`: session control panel reached from the top-left `HUD` button or F4 / D-pad Right. Camera rows: Horizontal 25-200%, Vertical 25-200%, Focus multiplier 25-200%, Reduce motion ON/OFF. Apply commits, Cancel discards, Reset restores defaults. The panel sets the `Menu` input context and restores `Training` on close. While open, code requests a frozen camera and zero movement/jump.
