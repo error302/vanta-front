@@ -10,7 +10,9 @@ local defaults = {
 	Crouch = Enum.KeyCode.C,
 	Aim = Enum.KeyCode.MouseRightButton,
 }
-local Inputs = {}
+local touch = if input.TouchEnabled then require(script.Parent:WaitForChild("TrainingTouch")) else nil
+local gamepad: { [string]: Enum.KeyCode } = { View = Enum.KeyCode.DPadUp, Shoulder = Enum.KeyCode.DPadLeft }
+local Inputs = { touch = touch }
 local bindings: { [string]: InputBinding } = {}
 local held: { [string]: boolean } = {}
 local changed = Instance.new("BindableEvent")
@@ -85,6 +87,19 @@ for name, key in defaults do
 	binding.KeyCode = key
 	binding.Parent = action
 	bindings[name] = binding
+	local padKey = gamepad[name]
+	if padKey then
+		local pad = Instance.new("InputBinding")
+		pad.Name = "Gamepad"
+		pad.KeyCode = padKey
+		pad.Parent = action
+		if touch then
+			local tap = Instance.new("InputBinding")
+			tap.Name = "Touch"
+			tap.UIButton = touch[name]
+			tap.Parent = action
+		end
+	end
 	action.Pressed:Connect(function()
 		if context.Enabled and not held[name] then
 			held[name] = true

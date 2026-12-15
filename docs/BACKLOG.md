@@ -10,7 +10,7 @@ All tickets NOT STARTED unless marked otherwise. Use exact IDs in commits and ev
 | M0-04 | M0-03 | Shared config, stable ID/remote registry, feature flags, basic CI/lint if supported | DONE |
 | M1-01 | M0-04 | Graybox training scene and R15 rig, basic collision and spawn | DONE |
 | M1-02 | M1-01 | Input contexts keyboard/mouse, remap and cancellation tests | IN PROGRESS |
-| M1-03 | M1-02 | Touch controls/HUD editor and gamepad bindings, focus and device-switch test | NOT STARTED |
+| M1-03 | M1-02 | Touch controls/HUD editor and gamepad bindings, focus and device-switch test | IN PROGRESS |
 | M1-04 | M1-02 | FPS and TPS camera, switch/shoulder, collision, ADS presentation scaffold, cleanup | NOT STARTED |
 | M1-05 | M1-03, M1-04 | Movement state machine, sprint/crouch/slide/vault/jump, animation hooks | NOT STARTED |
 | M1-06 | M1-05 | Sensitivity, hold/toggle, accessibility and physical device controls gate | NOT STARTED |

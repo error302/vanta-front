@@ -14,6 +14,9 @@ local function apply()
 	player.CameraMode = if first then Enum.CameraMode.LockFirstPerson else Enum.CameraMode.Classic
 	player.CameraMaxZoomDistance = if first then 0.5 else 9
 	player.CameraMinZoomDistance = player.CameraMaxZoomDistance
+	if Inputs.touch then
+		Inputs.touch.update(first, side)
+	end
 end
 local function spawnView(character: Model)
 	if character:WaitForChild("Humanoid", 10) and player.Character == character then
