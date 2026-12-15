@@ -64,3 +64,4 @@ Logs, screenshots, performance samples:
 Issue and retest ticket:
 M1-04-C | Reproduce docs/evidence/M1-04-C. Check both feet on steps, crawl, rise, sprint reversals, view toggles and roll recovery in both views. Repeat with touch, controller and two clients before signoff.
 M1-04-D | Repeat docs/evidence/M1-04-D with physical stick and touch during camera pans. Review slide and roll exits, timer and HUD clearance.
+M1-03-B | Reproduce docs/evidence/M1-03-B. Check HUD panel layout, sensitivity Apply/Cancel/Reset, HUD drag/size/opacity and overlap rejection, compact resize, menu freeze, landing dip and reduced motion in Studio Play. Repeat on physical touch and controller before signoff.

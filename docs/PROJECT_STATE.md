@@ -32,3 +32,4 @@ M1-04-C READY FOR REVIEW in 85291622942077. See docs/evidence/M1-04-C. Local ZER
 M1-04-C tested implementation 6c568a8.
 M1-04-D READY FOR REVIEW. Local pose blending, live bearings, compact HUD. See docs/evidence/M1-04-D. M1 remains open.
 M1-04-D tested implementation f373e42.
+M1-03-B BLOCKED ON STUDIO PLAY. Session camera sensitivity, HUD layout editor and landing transitions in ControlDesk, ControlMath, TrainingTouch, TrainingView and Footwork. 115 pure checks, Selene, StyLua and Rojo build pass. Studio MCP has no connected peer; place 85291622942077 not verified and Play NOT RUN. Rollback 9414c66. Next: reconnect Studio MCP in that existing window, verify/sync scripts, then run docs/evidence/M1-03-B. No save, publish or push.

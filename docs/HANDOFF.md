@@ -1,3 +1,9 @@
+# M1-03-B | Studio Play blocked | 2026-12-15
+
+Only use the existing `vanta front` place 85291622942077. Do not open another Studio window or local place. Source baseline `9414c66`. HUD layout, session camera sensitivity and landing transitions are implemented; see docs/evidence/M1-03-B. Pure checks, Selene, StyLua and Rojo build pass. Studio MCP reports no connected peer while PID 7688 (`vanta front - Roblox Studio`) is running, so place identity, script sync and Play are NOT verified. Do not sync blindly.
+
+Next: ask the owner to reconnect Studio MCP in that existing window. Then run `get_connected_instances` and `get_place_info`, confirm place 85291622942077 in Edit, check `git status -sb`, compare Studio sources with Git before syncing and preserve `ReplicatedStorage.VF_Cyber`, `VF_Training` and `VF_Foundry`. Then run the Play checklist in docs/evidence/M1-03-B (HUD button/F4, sensitivity Apply/Cancel/Reset, touch HUD drag/overlap/reset, compact resize, menu movement/camera freeze, landing dip and reduced motion), capture evidence and return to Edit. No explicit save, publish or push. First unfinished core ticket remains M1-02 (session remap with conflict feedback and reset). Rollback `9414c66`.
+
 # Latest M1-04-B | 85291622942077 only
 
 M1-04-B READY FOR REVIEW. Sprint in any direction, independent camera-facing presentation. X / R1 dives, Z / L1 rolls. Split mobile buttons. See docs/evidence/M1-04-B. Baseline 0fd7e20. Next check Studio IDs and git status -sb, then test lateral foot contact and mid-dive rotation. M1-02 remapping and touch device gates remain open. No new places, uploads or publish.

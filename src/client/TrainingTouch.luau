@@ -53,7 +53,7 @@ local function button(name: string, d: number, x: number, y: number, wide: boole
 	end)
 	b.InputEnded:Connect(function(i)
 		if i.UserInputType == Enum.UserInputType.Touch then
-			b.BackgroundTransparency = 0.57
+			b.BackgroundTransparency = b:GetAttribute("RestAlpha") or 0.57
 			stroke.Color = snow
 		end
 	end)
@@ -178,15 +178,30 @@ local function motion(mode: string, tac: boolean, manual: boolean)
 	evade.BackgroundColor3 = if mode == "Dive" then Color3.fromHex("805317") else ink
 	roll.BackgroundColor3 = if mode == "Roll" then Color3.fromHex("805317") else ink
 end
+local custom = {}
 local function layout()
 	local size = screen.AbsoluteSize
 	local scale = math.clamp(math.min(size.Y / 375, size.X / 690), 0.8, 1.12)
 	local function place(b: TextButton, x: number, y: number, d: number, wide: boolean?)
 		local zoom = b:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
-		zoom.Scale = scale
+		local spec = custom[b.Name]
+		zoom.Scale = scale * (if spec then spec.size else 1)
 		zoom.Parent = b
 		b.Size = UDim2.fromOffset(d, if wide then 42 else d)
 		b.Position = UDim2.new(if x < 0 then 1 else 0, x * scale, if y < 0 then 1 else 0, y * scale)
+		local opacity = if spec then spec.opacity else 0.43
+		b:SetAttribute("RestAlpha", 1 - opacity)
+		b.BackgroundTransparency = 1 - opacity
+		if spec and spec.x then
+			local half = b.Size.X.Offset * zoom.Scale * 0.5 + 4
+			local high = b.Size.Y.Offset * zoom.Scale * 0.5 + 4
+			if size.X >= half * 2 and size.Y >= high * 2 then
+				b.Position = UDim2.fromOffset(
+					math.clamp(spec.x * size.X, half, size.X - half),
+					math.clamp(spec.y * size.Y, high, size.Y - high)
+				)
+			end
+		end
 	end
 	local tight = size.X < 555
 	place(view, -37, 34, 49, true)
@@ -205,6 +220,11 @@ screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 layout()
 update(false, 1)
 return {
+	screen = screen,
+	configure = function(specs)
+		custom = specs
+		layout()
+	end,
 	Evade = evade,
 	Roll = roll,
 	Prone = prone,

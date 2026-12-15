@@ -51,3 +51,4 @@ M1-03-A READY FOR REVIEW. Updated touch zones, slide release and sideways evade.
 M1-04-B READY FOR REVIEW. Sprint in any direction, independent camera-facing presentation. X / R1 dives, Z / L1 rolls. Split mobile buttons. See docs/evidence/M1-04-B.
 M1-04-C adds ZERO directional foot placement, prone crawl, shared camera transitions, turn smoothing and evade recovery.
 M1-04-D adds a compass, split status strip, compact phone spacing, movement icons and pose blending.
+M1-03-B HUD layout and controls desk: session camera sensitivity, HUD drag/size/opacity editor with overlap checks, smoothed crouch and landing dip. Pure checks pass; Studio Play blocked by disconnected MCP bridge. See docs/evidence/M1-03-B.

@@ -79,3 +79,4 @@ M1-04-B READY FOR REVIEW. Sprint in any direction, independent camera-facing pre
 
 M1-04-C READY FOR REVIEW | Directional plants and prone recovery in CyberView, TrainingView, Inputs, TrainingTouch, Motion and TrainingSession. Baseline 8a2b3e9 passed 32 motion checks.
 M1-04-D READY FOR REVIEW | HUD and movement continuity in TrainingTouch, Pulse, TrialDisplay and CyberView. Baseline 3468e26 passed 41 motion checks.
+M1-03-B BLOCKED ON STUDIO PLAY | HUD layout, camera sensitivity and landing transitions in ControlDesk, ControlMath, TrainingTouch, TrainingView and Footwork. Pure checks pass (115 total, 20 control). Baseline 9414c66. See docs/evidence/M1-03-B.

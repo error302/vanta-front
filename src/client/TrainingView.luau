@@ -3,6 +3,7 @@ local player = game:GetService("Players").LocalPlayer
 local run = game:GetService("RunService")
 local storage = game:GetService("ReplicatedStorage")
 local Inputs = require(script.Parent:WaitForChild("Inputs"))
+local desk = require(script.Parent.ControlDesk)
 local Pulse = require(script.Parent:WaitForChild("Pulse"))
 local request = storage:WaitForChild("VF_Request") :: RemoteEvent
 local response = storage:WaitForChild("VF_Response") :: RemoteEvent
@@ -77,6 +78,10 @@ local grace = 0
 local activeBody: Humanoid? = nil
 run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, function(dt)
 	local h = body
+	if h and desk.active() then
+		h:Move(Vector3.zero, false)
+		h.Jump = false
+	end
 	if activeBody ~= h or not h or not Inputs.enabled() or h.Health <= 0 then
 		activeBody = h
 		grace = 0
@@ -182,7 +187,8 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		return
 	end
 	local mode = h:GetAttribute("VFMode") or "Idle"
-	local depth = feet.advance(mode, dt)
+	desk.start(cam)
+	local depth, impact = feet.advance(mode, dt, if h.RootPart then h.RootPart.AssemblyLinearVelocity.Y else 0)
 	local low = if mode == "Slide" then 1.35 elseif mode == "Crouch" then 1 else 0
 	if mode == "Dive" or mode == "Roll" then
 		local t = math.clamp(
@@ -190,7 +196,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 			0,
 			1
 		)
-		local amp = if mode == "Dive" then 1.52 else 0.72
+		local amp = if player:GetAttribute("VFReducedMotion") then 0 elseif mode == "Dive" then 1.52 else 0.72
 		low = math.sin(math.pi * t) ^ 2 * amp * (if first then 0.65 else 1)
 	end
 	low += (3.22 - low) * depth * depth * (3 - 2 * depth)
@@ -208,6 +214,9 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		and mode ~= "Dive"
 		and mode ~= "Roll"
 	local reduced = player:GetAttribute("VFReducedMotion") == true
+	if not reduced then
+		low += impact * 0.56
+	end
 	local blend = 1 - math.exp(-dt * 15)
 	local target = if first then 80 else 75
 	if (mode == "Sprint" or mode == "Tactical" or (mode == "Slide" and tactical)) and not reduced then
@@ -250,6 +259,7 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 	local cam = workspace.CurrentCamera
 	local h = body
 	if cam and h and h.Health > 0 then
+		desk.finish(cam, Inputs.isHeld("Aim") and not h:GetAttribute("VFStowed"))
 		if Inputs.isHeld("Pulse") and not h:GetAttribute("VFStowed") then
 			Pulse.pulse(request)
 		end

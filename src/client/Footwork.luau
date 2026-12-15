@@ -7,9 +7,22 @@ local params = RaycastParams.new()
 params.RespectCanCollide = true
 local phase, weight = 0, 0
 local depth = 0
-local function advance(mode: string, dt: number): number
+local crouch, fall, elapsed, landing = 0, 0, 1, 0
+local mathControl = require(script.Parent.ControlMath)
+local function advance(mode: string, dt: number, vertical: number?): (number, number)
 	depth = math.clamp(depth + (if mode == "Prone" then dt / 0.41 else -dt / 0.34), 0, 1)
-	return depth
+	crouch += ((if mode == "Crouch" then 1 else 0) - crouch) * (1 - math.exp(-14 * dt))
+	if mode == "Airborne" then
+		fall = math.max(fall, -(vertical or 0))
+		elapsed = 0
+	else
+		elapsed += dt
+		if elapsed >= 0.34 then
+			fall = 0
+		end
+	end
+	landing = mathControl.impact(fall, elapsed)
+	return depth, landing
 end
 local velocity = Vector3.zero
 local plants: { [string]: Vector3 } = {}
@@ -72,7 +85,7 @@ local function pose(
 	local beat = phase * 2 * math.pi
 	local sway = math.sin(beat) * amount
 	local localDir = facing:VectorToObjectSpace(velocity) / 26
-	local sink = if mode == "Crouch" then 0.78 else 0.1 + 0.27 * amount
+	local sink = (0.1 + 0.27 * amount) * (1 - crouch) + 0.78 * crouch + landing
 	local lateral = math.abs(travel:Dot(facing.RightVector)) * amount
 	local height = 2.93 - sink + 0.052 * amount * math.cos(2 * beat)
 	local hip = v(0, 2.93, 0)
