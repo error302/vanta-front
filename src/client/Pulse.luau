@@ -26,7 +26,7 @@ local function label(size: UDim2, pos: UDim2, fontSize: number): TextLabel
 	t.Parent = gui
 	return t
 end
-local meter = label(UDim2.fromOffset(196, 30), UDim2.new(0.5, 0, 1, -40), 13)
+local meter = label(UDim2.fromOffset(164, 25), UDim2.new(0.5, 0, 1, -16), 12)
 meter.BackgroundTransparency = 0.15
 meter.BackgroundColor3 = dark
 meter.TextColor3 = aqua

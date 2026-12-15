@@ -88,7 +88,7 @@ function Inputs.remap(name: string, key: Enum.KeyCode): boolean
 		return false
 	end
 	for other, b in bindings do
-		if other ~= name and b.KeyCode == key then
+		if (key == Enum.KeyCode.LeftControl and name ~= "Crouch") or (other ~= name and b.KeyCode == key) then
 			return false
 		end
 	end
@@ -108,12 +108,18 @@ for name, key in defaults do
 	binding.Parent = action
 	bindings[name] = binding
 	local padKey = gamepad[name]
+	if name == "Crouch" then
+		local ctrl = Instance.new("InputBinding")
+		ctrl.Name = "Alternate"
+		ctrl.KeyCode = Enum.KeyCode.LeftControl
+		ctrl.Parent = action
+	end
 	if padKey then
 		local pad = Instance.new("InputBinding")
 		pad.Name = "Gamepad"
 		pad.KeyCode = padKey
 		pad.Parent = action
-		if touch and name ~= "Sprint" then
+		if touch and name ~= "Sprint" and name ~= "Crouch" then
 			local tap = Instance.new("InputBinding")
 			tap.Name = "Touch"
 			tap.UIButton = touch[name]
@@ -132,6 +138,50 @@ for name, key in defaults do
 	action.Parent = context
 end
 if touch then
+	-- A brief tap completes a slide. Hold and lift, or tap again, to cancel early.
+	local active: InputObject? = nil
+	local pressedAt = 0
+	local sequence = 0
+	touch.Crouch.InputBegan:Connect(function(i)
+		if i.UserInputType ~= Enum.UserInputType.Touch or active or not context.Enabled then
+			return
+		end
+		sequence += 1
+		if held.Crouch then
+			release("Crouch")
+			return
+		end
+		local c = player.Character
+		local h = c and c:FindFirstChildOfClass("Humanoid")
+		local movement = h and h:GetAttribute("VFMode")
+		active = i
+		pressedAt = if movement == "Sprint" or movement == "Tactical" then os.clock() else -1
+		held.Crouch = true
+		changed:Fire("Crouch", true)
+	end)
+	input.InputEnded:Connect(function(i)
+		if active ~= i then
+			return
+		end
+		active = nil
+		local token = sequence
+		local elapsed = os.clock() - pressedAt
+		if elapsed < 0.16 then
+			task.delay(0.62 - elapsed, function()
+				if token == sequence and held.Crouch then
+					release("Crouch")
+				end
+			end)
+		else
+			release("Crouch")
+		end
+	end)
+	context:GetPropertyChangedSignal("Enabled"):Connect(function()
+		if not context.Enabled then
+			active = nil
+			sequence += 1
+		end
+	end)
 	touch.Sprint.Activated:Connect(function()
 		if not context.Enabled then
 			return

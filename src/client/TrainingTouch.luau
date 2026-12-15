@@ -118,11 +118,46 @@ local function lock(on: boolean)
 	status.Text = if on then "AUTO" else "RUN"
 	sprint.BackgroundColor3 = if on then Color3.fromHex("08775E") else ink
 end
+local hint = Instance.new("TextLabel")
+hint.Size = UDim2.fromOffset(72, 14)
+hint.AnchorPoint = Vector2.new(0.5, 1)
+hint.Position = UDim2.new(0.5, 0, 0, -1)
+hint.BackgroundTransparency = 1
+hint.Text = "LOW"
+stow.Text = "FISTS"
+hint.TextColor3 = mint
+hint.TextStrokeTransparency = 0.18
+hint.Font = Enum.Font.GothamBold
+hint.TextSize = 10
+hint.Parent = crouch
+local function motion(mode: string, tac: boolean, manual: boolean)
+	local fast = tac or manual
+	local sliding = mode == "Slide"
+	hint.Text = if sliding then "CANCEL" elseif fast then "SLIDE" else "LOW"
+	status.Text = if tac then "TAC" elseif manual then "AUTO" else "RUN"
+	sprint.BackgroundColor3 = if fast then Color3.fromHex("08775E") else ink
+	crouch.BackgroundColor3 = if sliding then Color3.fromHex("08775E") else ink
+	evade.Text = if mode == "Roll" or mode == "Dive" then string.upper(mode) elseif fast then "DIVE" else "ROLL"
+end
 local function layout()
-	local small = screen.AbsoluteSize.Y < 340
-	reload.Position = UDim2.new(1, -47, 1, if small then -204 else -213)
-	aim.Position = UDim2.new(1, -133, 1, if small then -141 else -180)
-	sprint.Position = UDim2.new(0, 70, 1, if small then -138 else -169)
+	local size = screen.AbsoluteSize
+	local scale = math.clamp(math.min(size.Y / 375, size.X / 690), 0.8, 1.12)
+	local function place(b: TextButton, x: number, y: number, d: number, wide: boolean?)
+		local zoom = b:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+		zoom.Scale = scale
+		zoom.Parent = b
+		b.Size = UDim2.fromOffset(d, if wide then 42 else d)
+		b.Position = UDim2.new(if x < 0 then 1 else 0, x * scale, if y < 0 then 1 else 0, y * scale)
+	end
+	place(view, -39, 34, 54, true)
+	place(shoulder, -105, 34, 62, true)
+	place(stow, -179, if size.X < 635 then 84 else 34, 68, true)
+	place(reload, -136, -212, 48)
+	place(aim, -55, -216, 53)
+	place(pulse, -55, -143, 70)
+	place(evade, -143, -148, 56)
+	place(crouch, -143, -55, 60)
+	place(sprint, 74, -182, 56)
 end
 screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 layout()
@@ -137,6 +172,7 @@ return {
 	Pulse = pulse,
 	View = view,
 	Shoulder = shoulder,
+	motion = motion,
 	update = update,
 	lock = lock,
 }

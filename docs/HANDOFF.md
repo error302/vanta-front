@@ -1,3 +1,7 @@
+# M1-03-A | Current handoff
+
+M1-03-A READY FOR REVIEW. Updated touch zones, slide release and sideways evade. See docs/evidence/M1-03-A. Physical input gates remain open. Rollback 20c1635. First unfinished M1-02. Next verify Studio place ID 85291622942077 and git status -sb. Test simultaneous stick, slide and look on physical touch and check compact layout, then finish HUD customization. No additional windows or publish.
+
 # Latest | Cyber District in Play | 2026-12-15
 
 Supersedes upload blocker below. Use list_roblox_studios and check Edit 85291622942077, git status -sb, then read docs/evidence/M1-06. Never duplicate places or reupload models. Keep ReplicatedStorage.VF_Cyber and the training maps. Scripts are synced into this open window. No explicit save or publish. If templates are missing use existing approved model IDs from evidence, restore names, scale by 1/0.28 and disable collision, query and touch. Do not rotate originals. Do not sync over Studio-only work.

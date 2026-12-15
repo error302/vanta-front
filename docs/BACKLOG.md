@@ -72,3 +72,5 @@ M4-02 ZERO early study READY FOR REVIEW. Full M4-02 remains gated. Test observer
 M4-01-A IN PROGRESS. Owner-directed Cyber District study against ZERO turnarounds and shared ARC-7 art. Check Blender renders, export geometry and single-place Studio preview. Baseline c30e431 with angular elbows and helmet prototype rejected. See assets/blender and docs/evidence/M4-01. Parent gates remain in force.
 M4-01-A preview READY FOR REVIEW. Upload BLOCKED by empty Studio upload directory list. M1-02 remains first incomplete core ticket.
 2026-12-15 | Studio Play verified Cyber District imported art and traversal prototype. M1-06 early study READY FOR REVIEW. Full gates pending. See docs/evidence/M1-06.
+M1-03-A IN PROGRESS. Coordinate touch zones, directional dodge and sprint recovery. Baseline 20c1635, 23 motion checks. Review TrainingView, TrainingTouch, Inputs and Motion.
+M1-03-A READY FOR REVIEW. Updated touch zones, slide release and sideways evade. See docs/evidence/M1-03-A. Physical input gates remain open.

@@ -45,6 +45,8 @@ local function bind(c: Model)
 	return true
 end
 local blend = 1
+local travel = Vector3.zero
+local evadeId = -1
 local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): CFrame?
 	local c = h.Parent
 	local root = h.RootPart
@@ -76,15 +78,38 @@ local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): C
 		if direction.Magnitude < 0.1 then
 			direction = root.CFrame.LookVector
 		end
-		local axis = direction.Unit:Cross(Vector3.yAxis)
+		local id = h:GetAttribute("VFEvade") or 0
+		if id ~= evadeId then
+			evadeId = id
+			travel = if h.MoveDirection.Magnitude > 0.1 then h.MoveDirection.Unit else direction.Unit
+		end
+		local axis = travel:Cross(Vector3.yAxis)
 		local pivot = frames.LowerTorso * v(0, 2.93, 0)
-		local turn = CFrame.new(pivot - v(0, wave * (if mode == "Dive" then 1.65 else 1.08), 0))
-			* CFrame.fromAxisAngle(axis, if mode == "Dive" then -1.48 * wave else -math.pi * 2 * t)
+		local turn = CFrame.new(pivot - v(0, wave * (if mode == "Dive" then 1.52 else 0.72), 0))
+			* CFrame.fromAxisAngle(axis, if mode == "Dive" then -1.48 * wave else -math.pi * 2 * t * t * (3 - 2 * t))
 			* CFrame.new(-pivot)
 		for name, cf in frames do
 			frames[name] = turn * cf
 		end
 		if mode == "Roll" then
+			local waist = frames.LowerTorso * v(0, 3.09, 0)
+			local curl = CFrame.new(waist) * CFrame.fromAxisAngle(axis, -0.83 * wave) * CFrame.new(-waist)
+			for _, name in
+				{
+					"UpperTorso",
+					"Head",
+					"LeftUpperArm",
+					"RightUpperArm",
+					"LeftLowerArm",
+					"RightLowerArm",
+					"LeftHand",
+					"RightHand",
+				}
+			do
+				frames[name] = curl * frames[name]
+			end
+			local neck = frames.Head * v(0, 4.81, 0)
+			frames.Head = CFrame.new(neck) * CFrame.fromAxisAngle(axis, -0.55 * wave) * CFrame.new(-neck) * frames.Head
 			for _, side in { "Left", "Right" } do
 				local s = if side == "Left" then -1 else 1
 				local function bend(key: string, parent: string, joint: Vector3, angle: number)

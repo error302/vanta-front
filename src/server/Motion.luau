@@ -9,6 +9,8 @@ export type State = {
 	untilTime: number,
 	ready: number,
 	dodgeEnd: number,
+	evadeReady: number,
+	slideSpeed: number,
 	dive: boolean,
 }
 function Motion.new(): State
@@ -20,14 +22,26 @@ function Motion.new(): State
 		untilTime = 0,
 		ready = 0,
 		dodgeEnd = 0,
+		evadeReady = 0,
+		slideSpeed = 23,
 		dive = false,
 	}
 end
 function Motion.input(s: State, key: string, down: boolean, t: number, grounded: boolean, moving: boolean)
-	if key == "Evade" and down and grounded and moving and not s.aim and not s.crouch and t >= s.ready then
+	if
+		key == "Evade"
+		and down
+		and grounded
+		and moving
+		and not s.aim
+		and not s.crouch
+		and t >= s.evadeReady
+		and t >= s.dodgeEnd
+	then
 		s.dive = s.sprint or s.tactical
 		s.dodgeEnd = t + (if s.dive then 0.78 else 0.61)
-		s.ready = s.dodgeEnd + 0.75
+		s.evadeReady = s.dodgeEnd + 0.38
+		s.ready = math.max(s.ready, s.dodgeEnd + 0.08)
 	elseif key == "Tactical" then
 		s.tactical = down
 	elseif key == "Sprint" then
@@ -44,12 +58,19 @@ function Motion.input(s: State, key: string, down: boolean, t: number, grounded:
 			and grounded
 			and t >= s.ready
 		then
+			s.slideSpeed = if s.tactical then 25 else 23
 			s.untilTime = t + 0.65
 			s.ready = s.untilTime + 1.25
 		end
 		s.crouch = down
 	end
+	if s.aim and s.untilTime > t then
+		s.crouch = false
+	end
 	if s.aim or not s.crouch then
+		if t < s.untilTime then
+			s.ready = math.min(s.ready, t + 0.49)
+		end
 		s.untilTime = 0
 	end
 end
@@ -60,6 +81,7 @@ function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean):
 	if not grounded and t < s.untilTime then
 		-- Jump-cancel consumes the slide, even if the button stays down.
 		s.crouch = false
+		s.ready = math.min(s.ready, t + 0.49)
 	end
 	if not grounded or not moving then
 		s.untilTime = 0
@@ -68,7 +90,7 @@ function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean):
 		return "Airborne", 14
 	end
 	if t < s.untilTime then
-		return "Slide", 9 + 14 * (s.untilTime - t) / 0.65
+		return "Slide", 9 + (s.slideSpeed - 9) * (s.untilTime - t) / 0.65
 	end
 	if s.crouch then
 		return "Crouch", 9

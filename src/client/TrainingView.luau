@@ -34,8 +34,17 @@ end)
 if player.Character then
 	task.spawn(spawnView, player.Character)
 end
+local direction = Vector3.zero
+local evadeHeading = Vector3.zero
+local latched = false
 Inputs.changed:Connect(function(name: string, pressed: boolean)
 	if (name == "Evade" or name == "Reload") and pressed then
+		if name == "Evade" and body then
+			local desired = body.MoveDirection
+			if desired.Magnitude > 0.12 and not latched then
+				evadeHeading = desired.Unit
+			end
+		end
 		request:FireServer(name, true)
 	elseif name == "Stow" and pressed and body then
 		request:FireServer("Stow", not body:GetAttribute("VFStowed"))
@@ -64,10 +73,15 @@ local function setTac(on: boolean)
 		request:FireServer("Tactical", on)
 	end
 end
-local direction = Vector3.zero
+local grace = 0
+local activeBody: Humanoid? = nil
 run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, function(dt)
 	local h = body
-	if not h or not Inputs.enabled() then
+	if activeBody ~= h or not h or not Inputs.enabled() or h.Health <= 0 then
+		activeBody = h
+		grace = 0
+		latched = false
+		evadeHeading = Vector3.zero
 		direction = Vector3.zero
 		forwardTime = 0
 		setTac(false)
@@ -79,10 +93,21 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 	local forward = look.Magnitude > 0.01
 		and desired:Dot(look.Unit) > 0.77
 		and not Inputs.isHeld("Aim")
-		and not Inputs.isHeld("Crouch")
+		and (tactical or not Inputs.isHeld("Crouch"))
 		and not h:GetAttribute("VFRefill")
-	forwardTime = if forward then forwardTime + dt else 0
+	if forward then
+		grace = 0.24
+	else
+		grace = math.max(0, grace - dt)
+	end
+	local keep = tactical
+		and grace > 0
+		and desired.Magnitude > 0.12
+		and not Inputs.isHeld("Aim")
+		and not h:GetAttribute("VFRefill")
+	forwardTime = if forward then forwardTime + dt elseif keep then forwardTime else 0
 	setTac(forwardTime > 0.24)
+
 	if forward and h.RootPart and os.clock() > probe and not h:GetAttribute("VFMantle") then
 		probe = os.clock() + 0.1
 		local hit = workspace:Raycast(
@@ -96,20 +121,27 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 	end
 	local state = h:GetAttribute("VFMode")
 	if state == "Dive" or state == "Roll" then
+		if not latched and evadeHeading.Magnitude > 0.1 then
+			direction = evadeHeading
+		end
+		latched = true
 		if direction.Magnitude > 0.05 then
 			h:Move(direction.Unit, false)
 		end
 		return
 	end
+	if latched then
+		latched = false
+		evadeHeading = Vector3.zero
+	end
 	if
 		h:GetAttribute("VFMode") == "Slide"
 		and Inputs.isHeld("Crouch")
-		and desired.Magnitude > 0.01
 		and direction.Magnitude > 0.01
 		and not h.Jump
 	then
-		local steer = direction:Lerp(desired, 1 - math.exp(-dt * 9))
-		direction = if steer.Magnitude > 0.01 then steer else desired
+		local steer = direction:Lerp(desired, 1 - math.exp(-dt * 6))
+		direction = if steer.Magnitude > 0.05 then steer.Unit else direction.Unit
 		h:Move(direction, false)
 	else
 		direction = desired
@@ -131,14 +163,18 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		return
 	end
 	local mode = h:GetAttribute("VFMode") or "Idle"
-	local low = if mode == "Slide" then 1.35 elseif mode == "Crouch" then 1 else 0
+	local low = if mode == "Slide"
+		then 1.35
+		elseif mode == "Crouch" then 1
+		elseif not first and (mode == "Roll" or mode == "Dive") then 0.8
+		else 0
 	local stowed = h:GetAttribute("VFStowed") == true
 	if Inputs.touch then
 		Inputs.touch.Stow.Text = if stowed then "EQUIP" else "FISTS"
 		Inputs.touch.Pulse.Visible = not stowed
 		Inputs.touch.Aim.Visible = not stowed
 		Inputs.touch.Reload.Visible = not stowed
-		Inputs.touch.Evade.Text = if tactical or Inputs.isHeld("Sprint") then "DIVE" else "ROLL"
+		Inputs.touch.motion(mode, tactical, Inputs.isHeld("Sprint"))
 	end
 	local focus = Inputs.isHeld("Aim")
 		and not stowed
@@ -148,8 +184,8 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	local reduced = player:GetAttribute("VFReducedMotion") == true
 	local blend = 1 - math.exp(-dt * 15)
 	local target = if first then 80 else 75
-	if (mode == "Sprint" or mode == "Tactical") and not reduced then
-		target += if mode == "Tactical" then 8 else 5
+	if (mode == "Sprint" or mode == "Tactical" or (mode == "Slide" and tactical)) and not reduced then
+		target += if tactical then 8 else 5
 	end
 	if focus then
 		target -= if first then 21 else 12
