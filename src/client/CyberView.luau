@@ -48,6 +48,49 @@ end
 local blend = 1
 local travel = Vector3.zero
 local evadeId = -1
+-- Capture the last rendered pose at a stance boundary. Rebuild each joint
+-- from its parent so blending never stretches limbs or delays root travel.
+local history: { [string]: CFrame } = {}
+local source: { [string]: CFrame } = {}
+local prior = ""
+local age, duration = 0, 0
+local offset = Vector3.zero
+local startOffset = Vector3.zero
+local function transition(mode: string, root: BasePart, dt: number)
+	local group = if mode == "Walk"
+			or mode == "Tactical"
+			or mode == "Sprint"
+			or mode == "Focus"
+			or mode == "Idle"
+		then "Stride"
+		else mode
+	if prior ~= "" and group ~= prior and group ~= "Prone" and prior ~= "Prone" then
+		source = table.clone(history)
+		startOffset = offset
+		age = 0
+		duration = if group == "Roll" or group == "Dive" then 0.105 elseif group == "Slide" then 0.145 else 0.18
+	elseif group ~= prior then
+		duration = 0
+	end
+	prior = group
+	local pivot = v(0, 2.93, 0)
+	if age < duration then
+		local u = math.min(1, (age + dt * 0.5) / duration)
+		local a = u * u * (3 - 2 * u)
+		for _, link in rig.links do
+			local target = frames[link.name]
+			local joint = if link.parent == ""
+				then (root.Position + startOffset):Lerp(target * pivot, a)
+				else frames[link.parent] * link.pivot
+			frames[link.name] = CFrame.new(joint) * source[link.name]:Lerp(target.Rotation, a) * CFrame.new(-link.pivot)
+		end
+		age += dt
+	end
+	offset = frames.LowerTorso * pivot - root.Position
+	for name, cf in frames do
+		history[name] = cf.Rotation
+	end
+end
 local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): CFrame?
 	local c = h.Parent
 	local root = h.RootPart
@@ -60,9 +103,13 @@ local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): C
 	end
 	blend = math.clamp(blend + (if stowed or h:GetAttribute("VFMantle") then -1 else 1) * dt * 4.6, 0, 1)
 	if first then
+		prior = ""
 		feet.reset()
 		suit.Parent = nil
 		return nil
+	end
+	if h:GetAttribute("VFMode") == nil then
+		prior = ""
 	end
 	local hip = drivers.LowerTorso
 	local drop = math.clamp((hip.Position - root.Position).Y + 0.88, -1.1, 0.32)
@@ -110,7 +157,7 @@ local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): C
 			0,
 			1
 		)
-		local wave = math.sin(math.pi * t)
+		local wave = math.sin(math.pi * t) ^ 2
 		local direction = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
 		if direction.Magnitude < 0.1 then
 			direction = root.CFrame.LookVector
@@ -162,6 +209,7 @@ local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): C
 			end
 		end
 	end
+	transition(mode or "Idle", root, dt)
 	local prop = rig.carry(frames, blend * blend * (3 - 2 * blend), prone)
 	for name, p in skins do
 		p.CFrame = frames[name] * centers[name]

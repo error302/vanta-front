@@ -30,3 +30,4 @@ M1-04-B READY FOR REVIEW. Sprint in any direction, independent camera-facing pre
 M1-04-B tested implementation 4243802.
 M1-04-C READY FOR REVIEW in 85291622942077. See docs/evidence/M1-04-C. Local ZERO presentation only. Physical touch, multiplayer and stair edges remain open.
 M1-04-C tested implementation 6c568a8.
+M1-04-D READY FOR REVIEW. Local pose blending, live bearings, compact HUD. See docs/evidence/M1-04-D. M1 remains open.

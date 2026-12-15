@@ -78,3 +78,4 @@ M1-04-B IN PROGRESS. Test camera-independent lateral and reverse movement in Stu
 M1-04-B READY FOR REVIEW. Sprint in any direction, independent camera-facing presentation. X / R1 dives, Z / L1 rolls. Split mobile buttons. See docs/evidence/M1-04-B.
 
 M1-04-C READY FOR REVIEW | Directional plants and prone recovery in CyberView, TrainingView, Inputs, TrainingTouch, Motion and TrainingSession. Baseline 8a2b3e9 passed 32 motion checks.
+M1-04-D READY FOR REVIEW | HUD and movement continuity in TrainingTouch, Pulse, TrialDisplay and CyberView. Baseline 3468e26 passed 41 motion checks.

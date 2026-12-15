@@ -1,0 +1,107 @@
+--!strict
+-- One camera-relative bearing strip and one safe-area status strip.
+local gold = Color3.fromHex("FFC15C")
+local white = Color3.fromHex("F6F8FF")
+local ink = Color3.fromHex("090E18")
+local function frame(parent: Instance, x: number, y: number, w: number, h: number, color: Color3)
+	local f = Instance.new("Frame")
+	f.BackgroundColor3 = color
+	f.BorderSizePixel = 0
+	f.Size = UDim2.fromOffset(w, h)
+	f.Position = UDim2.fromOffset(x, y)
+	f.Parent = parent
+	return f
+end
+local function label(parent: Instance, x: number, y: number, w: number, h: number, size: number, color: Color3)
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromOffset(w, h)
+	t.Position = UDim2.fromOffset(x, y)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.GothamBold
+	t.TextColor3 = color
+	t.TextSize = size
+	t.TextStrokeTransparency = 0.4
+	t.Text = ""
+	t.Parent = parent
+	return t
+end
+local function build(gui: ScreenGui)
+	local strip = frame(gui, 0, 0, 212, 32, ink)
+	strip.Name = "Bearing"
+	strip.AnchorPoint = Vector2.new(0.5, 0)
+	strip.Position = UDim2.new(0.5, 0, 0, 6)
+	strip.BackgroundTransparency = 1
+	strip.ClipsDescendants = true
+	local ticks: { Frame } = {}
+	local marks: { TextLabel } = {}
+	local points = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
+	for i = 1, 25 do
+		local tick = frame(strip, 0, 19, 1, 5, white)
+		ticks[i] = tick
+		marks[i] = label(tick, -14, -17, 29, 15, 10, white)
+	end
+	local pin = frame(strip, 105, 18, 3, 12, gold)
+	pin.ZIndex = 3
+	local plate = frame(gui, 0, 0, 176, 34, ink)
+	plate.Name = "FieldStatus"
+	plate.BackgroundTransparency = 0.28
+	plate.AnchorPoint = Vector2.new(0.5, 1)
+	plate.Position = UDim2.new(0.5, 0, 1, -5)
+	frame(plate, 0, 0, 3, 34, gold)
+	local state = label(plate, 10, 2, 74, 15, 11, white)
+	local count = label(plate, 10, 16, 74, 14, 10, gold)
+	state.TextXAlignment = Enum.TextXAlignment.Left
+	count.TextXAlignment = Enum.TextXAlignment.Left
+	frame(plate, 85, 6, 1, 22, white).BackgroundTransparency = 0.6
+	local title = label(plate, 89, 1, 52, 28, 11, white)
+	local number = label(plate, 139, 0, 36, 29, 20, white)
+	local bar = frame(plate, 93, 28, 76, 2, gold)
+	local scale = Instance.new("UIScale")
+	scale.Parent = plate
+	local function layout()
+		local width = gui.AbsoluteSize.X
+		scale.Scale = math.clamp(width / 640, 0.76, 1.1)
+		plate.Position = UDim2.new(0.5, if width < 555 then -62 elseif width < 620 then -35 else -14, 1, -5)
+		strip.Visible = width >= 630
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+	layout()
+	local last = -1
+	return function(
+		cam: Camera,
+		mode: string,
+		hits: number,
+		charge: number,
+		stowed: boolean,
+		refilling: boolean,
+		phase: number
+	)
+		local look = cam.CFrame.LookVector
+		local heading = math.round(math.deg(math.atan2(look.X, -look.Z)) * 2) / 2 % 360
+		if strip.Visible and heading ~= last then
+			last = heading
+			for i, tick in ticks do
+				local step = math.floor(heading / 5) + i - 13
+				local x = (step * 5 - heading) * 1.85
+				local major = step % 9 == 0
+				local mark = marks[i]
+				tick.Position = UDim2.fromOffset(106 + x, 19)
+				tick.Size = UDim2.fromOffset(1, if major then 9 elseif step % 3 == 0 then 6 else 3)
+				tick.BackgroundTransparency = 0.15 + 0.7 * math.abs(x) / 110
+				mark.Text = if major
+					then points[(step / 9) % 8 + 1]
+					elseif step % 3 == 0 then tostring(step * 5 % 360)
+					else ""
+				mark.TextColor3 = if major then gold else white
+				mark.TextTransparency = math.clamp((math.abs(x) - 70) / 35, 0, 1)
+			end
+		end
+		state.Text = if mode == "Idle" then "ZERO" else string.upper(mode)
+		count.Text = string.format("%02d  HITS", hits)
+		title.Text = if stowed then "FISTS" elseif refilling then "LOAD" else "ARC-7"
+		number.Text = if stowed then "" else tostring(charge)
+		bar.Visible = not stowed
+		bar.Size = UDim2.fromOffset(76 * math.clamp(if refilling then phase else charge / 24, 0, 1), 2)
+	end
+end
+return build

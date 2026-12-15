@@ -26,11 +26,7 @@ local function label(size: UDim2, pos: UDim2, fontSize: number): TextLabel
 	t.Parent = gui
 	return t
 end
-local meter = label(UDim2.fromOffset(164, 25), UDim2.new(0.5, 0, 1, -16), 12)
-meter.BackgroundTransparency = 0.15
-meter.BackgroundColor3 = dark
-meter.TextColor3 = aqua
-Instance.new("UICorner", meter).CornerRadius = UDim.new(0, 8)
+local updateHUD = require(script.Parent.FieldHUD)(gui)
 local reticle = label(UDim2.fromOffset(32, 32), UDim2.fromScale(0.5, 0.5), 24)
 local function part(name: string, size: Vector3, color: Color3, glow: boolean): Part
 	local p = Instance.new("Part")
@@ -187,21 +183,8 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local hit = os.clock() < hitUntil
 	reticle.Text = if hit then "×" elseif sight.Visible then "●" else "+"
 	reticle.TextColor3 = if hit then aqua else Color3.new(1, 1, 1)
-	meter.Text = string.format(
-		"%s    /    %02d %s",
-		if mode == "Idle" or mode == "Walk" then (if cyber.arc then "ARC-7" else "PULSE") else string.upper(mode),
-		hits,
-		if hits == 1 then "HIT" else "HITS"
-	)
-	meter.Text = if refill
-		then string.format("RECHARGE    %02d%%", phase * 100)
-		else string.format(
-			"%s   %02d / 24    •    %02d",
-			if dodge then string.upper(mode) else "ARC-7",
-			charge,
-			hits
-		)
 	local stowed = h:GetAttribute("VFStowed") == true
+	updateHUD(cam, mode, hits, charge, stowed, refill ~= nil, phase)
 	reticle.Visible = not stowed
 	local carry = cyber.draw(h, first, stowed, dt)
 	if not (first and stowed) and not model.Parent then
@@ -212,9 +195,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local right = character and character:FindFirstChild("RightHand")
 	local back = character and character:FindFirstChild("UpperTorso")
 	local recoil = if player:GetAttribute("VFReducedMotion") then 0 else kick * (1 - ads * 0.66)
-	if stowed then
-		meter.Text = "ZERO    /    FISTS"
-	end
+
 	if first then
 		local mount = cam.CFrame
 			* CFrame.new(if focus then 0.41 else 0.68, -0.52, -1.54 + 0.09 * recoil)

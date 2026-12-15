@@ -183,11 +183,16 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	end
 	local mode = h:GetAttribute("VFMode") or "Idle"
 	local depth = feet.advance(mode, dt)
-	local low = if mode == "Slide"
-		then 1.35
-		elseif mode == "Crouch" then 1
-		elseif not first and (mode == "Roll" or mode == "Dive") then 0.8
-		else 0
+	local low = if mode == "Slide" then 1.35 elseif mode == "Crouch" then 1 else 0
+	if mode == "Dive" or mode == "Roll" then
+		local t = math.clamp(
+			(workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)) / (if mode == "Dive" then 0.78 else 0.61),
+			0,
+			1
+		)
+		local amp = if mode == "Dive" then 1.52 else 0.72
+		low = math.sin(math.pi * t) ^ 2 * amp * (if first then 0.65 else 1)
+	end
 	low += (3.22 - low) * depth * depth * (3 - 2 * depth)
 	local stowed = h:GetAttribute("VFStowed") == true
 	if Inputs.touch then
@@ -226,7 +231,11 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	if root then
 		lastRoot = root.CFrame.Rotation
 	end
-	local nextOffset = previous:Lerp(offset, if reduced then 1 else blend)
+	local cameraRate = if mode == "Slide" or mode == "Crouch"
+		then 13
+		elseif mode == "Dive" or mode == "Roll" then 26
+		else 17
+	local nextOffset = previous:Lerp(offset, if reduced then 1 else 1 - math.exp(-cameraRate * dt))
 	if root and h.Parent and nextOffset.Magnitude > 0.05 then
 		params.FilterDescendantsInstances = { h.Parent }
 		local dir = root.CFrame:VectorToWorldSpace(nextOffset)

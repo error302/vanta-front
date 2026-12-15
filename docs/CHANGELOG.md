@@ -50,3 +50,4 @@ M1-04/05 | Directional sprint, crouch, slide/cancel, assisted native camera and 
 M1-03-A READY FOR REVIEW. Updated touch zones, slide release and sideways evade. See docs/evidence/M1-03-A. Physical input gates remain open.
 M1-04-B READY FOR REVIEW. Sprint in any direction, independent camera-facing presentation. X / R1 dives, Z / L1 rolls. Split mobile buttons. See docs/evidence/M1-04-B.
 M1-04-C adds ZERO directional foot placement, prone crawl, shared camera transitions, turn smoothing and evade recovery.
+M1-04-D adds a compass, split status strip, compact phone spacing, movement icons and pose blending.

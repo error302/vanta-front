@@ -63,3 +63,4 @@ PASS / FAIL / NOT RUN:
 Logs, screenshots, performance samples:
 Issue and retest ticket:
 M1-04-C | Reproduce docs/evidence/M1-04-C. Check both feet on steps, crawl, rise, sprint reversals, view toggles and roll recovery in both views. Repeat with touch, controller and two clients before signoff.
+M1-04-D | Repeat docs/evidence/M1-04-D with physical stick and touch during camera pans. Review slide and roll exits, timer and HUD clearance.

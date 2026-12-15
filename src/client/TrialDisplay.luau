@@ -12,9 +12,18 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local panel = Instance.new("Frame")
 panel.Size = UDim2.fromOffset(216, 55)
 panel.AnchorPoint = Vector2.new(0.5, 0)
-panel.Position = UDim2.new(0.5, 0, 0, 9)
+panel.Position = UDim2.new(0.5, 0, 0, 39)
+local zoom = Instance.new("UIScale")
+zoom.Parent = panel
+local function layout()
+	zoom.Scale = math.clamp(gui.AbsoluteSize.X / 850, 0.71, 1)
+	panel.Position =
+		UDim2.new(0.5, if gui.AbsoluteSize.X < 555 then -25 else 0, 0, if gui.AbsoluteSize.X >= 630 then 39 else 8)
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+layout()
 panel.BackgroundColor3 = Color3.fromHex("0D1422")
-panel.BackgroundTransparency = 0.09
+panel.BackgroundTransparency = 0.32
 panel.BorderSizePixel = 0
 panel.Parent = gui
 local function label(y: number, size: number, color: Color3)

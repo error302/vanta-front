@@ -7,7 +7,7 @@ screen.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 screen.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 local ink = Color3.fromHex("0D1420")
 local snow = Color3.fromHex("F2F7FD")
-local mint = Color3.fromHex("63F7DB")
+local mint = Color3.fromHex("FFC15C")
 local function round(p: GuiObject, r: number)
 	local u = Instance.new("UICorner")
 	u.CornerRadius = UDim.new(0.5, r)
@@ -30,15 +30,20 @@ local function button(name: string, d: number, x: number, y: number, wide: boole
 	b.Size = UDim2.fromOffset(d, if wide then 42 else d)
 	b.Text = ""
 	b.BackgroundColor3 = ink
-	b.BackgroundTransparency = 0.39
+	b.BackgroundTransparency = 0.57
 	b.AutoButtonColor = false
 	b.TextSize = 11
 	b.TextColor3 = snow
 	b.Font = Enum.Font.GothamBold
 	b.BorderSizePixel = 0
 	b.Selectable = false
-	round(b, 0)
-	local stroke = rim(b, snow, 1.3)
+	if wide then
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 5)
+	else
+		round(b, 0)
+	end
+	local stroke = rim(b, snow, 1)
+	stroke.Transparency = 0.46
 	b.Parent = screen
 	b.InputBegan:Connect(function(i)
 		if i.UserInputType == Enum.UserInputType.Touch then
@@ -48,7 +53,7 @@ local function button(name: string, d: number, x: number, y: number, wide: boole
 	end)
 	b.InputEnded:Connect(function(i)
 		if i.UserInputType == Enum.UserInputType.Touch then
-			b.BackgroundTransparency = 0.39
+			b.BackgroundTransparency = 0.57
 			stroke.Color = snow
 		end
 	end)
@@ -80,6 +85,33 @@ local prone = button("Prone", 60, -212, -41)
 prone.Text = "PRONE"
 local roll = button("Roll", 56, -211, -148)
 roll.Text = "ROLL"
+-- Draw movement glyphs locally so they stay legible across phone resolutions.
+local function caption(b: TextButton, word: string)
+	b.Text = ""
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.new(1, 0, 0, 13)
+	t.Position = UDim2.new(0, 0, 0.5, 6)
+	t.BackgroundTransparency = 1
+	t.TextStrokeTransparency = 0.22
+	t.TextColor3 = snow
+	t.TextSize = 9
+	t.Text = word
+	t.Font = Enum.Font.GothamBold
+	t.Parent = b
+	return t
+end
+caption(evade, "DIVE")
+shape(evade, 8, -10, 7, 7, 0)
+shape(evade, 0, -5, 16, 5, -19)
+shape(evade, 12, -5, 14, 3, -23)
+shape(evade, -11, -2, 13, 3, 8)
+shape(evade, -12, -9, 10, 2, 0, mint)
+caption(roll, "ROLL")
+local circle = shape(roll, 0, -6, 16, 16, 0)
+circle.BackgroundTransparency = 1
+rim(circle, snow, 2)
+shape(roll, 8, -9, 6, 6, 45, mint)
+shape(roll, 0, -6, 5, 5, 0)
 local reload = button("Reload", 48, -47, -213)
 reload.Text = "RLD"
 local sprint = button("RUN", 54, 70, -169)
@@ -120,7 +152,7 @@ local function update(first: boolean, side: number)
 end
 local function lock(on: boolean)
 	status.Text = if on then "AUTO" else "RUN"
-	sprint.BackgroundColor3 = if on then Color3.fromHex("08775E") else ink
+	sprint.BackgroundColor3 = if on then Color3.fromHex("805317") else ink
 end
 local hint = Instance.new("TextLabel")
 hint.Size = UDim2.fromOffset(72, 14)
@@ -136,15 +168,15 @@ hint.TextSize = 10
 hint.Parent = crouch
 local function motion(mode: string, tac: boolean, manual: boolean)
 	prone.Text = if mode == "Prone" then "RISE" else "PRONE"
-	prone.BackgroundColor3 = if mode == "Prone" then Color3.fromHex("08775E") else ink
-	local fast = tac or manual
+	prone.BackgroundColor3 = if mode == "Prone" then Color3.fromHex("805317") else ink
+	local fast = (tac or manual) and mode ~= "Prone"
 	local sliding = mode == "Slide"
 	hint.Text = if sliding then "CANCEL" elseif fast then "SLIDE" else "LOW"
 	status.Text = if tac then "TAC" elseif manual then "AUTO" else "RUN"
-	sprint.BackgroundColor3 = if fast then Color3.fromHex("08775E") else ink
-	crouch.BackgroundColor3 = if sliding then Color3.fromHex("08775E") else ink
-	evade.BackgroundColor3 = if mode == "Dive" then Color3.fromHex("08775E") else ink
-	roll.BackgroundColor3 = if mode == "Roll" then Color3.fromHex("08775E") else ink
+	sprint.BackgroundColor3 = if fast then Color3.fromHex("805317") else ink
+	crouch.BackgroundColor3 = if sliding then Color3.fromHex("805317") else ink
+	evade.BackgroundColor3 = if mode == "Dive" then Color3.fromHex("805317") else ink
+	roll.BackgroundColor3 = if mode == "Roll" then Color3.fromHex("805317") else ink
 end
 local function layout()
 	local size = screen.AbsoluteSize
@@ -156,16 +188,17 @@ local function layout()
 		b.Size = UDim2.fromOffset(d, if wide then 42 else d)
 		b.Position = UDim2.new(if x < 0 then 1 else 0, x * scale, if y < 0 then 1 else 0, y * scale)
 	end
-	place(view, -39, 34, 54, true)
-	place(shoulder, -105, 34, 62, true)
-	place(stow, -179, if size.X < 635 then 84 else 34, 68, true)
+	local tight = size.X < 555
+	place(view, -37, 34, 49, true)
+	place(shoulder, -101, 34, 58, true)
+	place(stow, -176, if size.X < 680 then 83 else 34, 59, true)
 	place(reload, -136, -212, 48)
-	place(aim, -55, -216, 53)
-	place(pulse, -55, -143, 70)
+	place(aim, -55, if tight then -224 else -216, 53)
+	place(pulse, -55, if tight then -155 else -143, 70)
 	place(evade, -143, -148, 56)
-	place(prone, -212, -41, 62, true)
-	place(roll, -212, -106, 55)
-	place(crouch, -143, -55, 60)
+	place(prone, if tight then -230 else -212, -41, 62, true)
+	place(roll, if tight then -230 else -212, -106, 55)
+	place(crouch, if tight then -159 else -143, -55, 60)
 	place(sprint, 74, -182, 56)
 end
 screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
