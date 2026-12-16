@@ -54,7 +54,7 @@ title.TextXAlignment = Enum.TextXAlignment.Left
 title.TextSize = 14
 title.AutoButtonColor = false
 local switch = box(panel, "EDIT HUD", 260, 8, 106, 34, slate)
-switch.Visible = touch ~= nil
+switch.Visible = true
 local note = box(panel, "", 14, 46, 352, 19, ink)
 note.TextSize = 11
 note.AutoButtonColor = false
@@ -79,6 +79,7 @@ local selectedKey = 1
 local feedback: string? = nil
 local keySnapshot: { [string]: Enum.KeyCode } = {}
 local actions = { "Evade", "Prone", "Roll", "Reload", "Stow", "View", "Shoulder", "Sprint", "Crouch", "Aim", "Pulse" }
+local keyLabels: { TextLabel } = {}
 local keyRows: { TextButton } = {}
 local chosen = "LOW"
 local hits: { [TextButton]: TextButton } = {}
@@ -102,7 +103,7 @@ local function item(): Item
 end
 local function position()
 	local size = gui.AbsoluteSize
-	local height = if keyMode then 444 else 390
+	local height = 390
 	zoom.Scale = math.clamp(math.min((size.X - 16) / 380, (size.Y - 12) / height), 0.52, 1.13)
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
@@ -145,6 +146,12 @@ local function blocked(b: TextButton): boolean
 	return overlaps(launcher)
 end
 local sync: () -> () = function() end
+local shortKeys: { [string]: string } = {
+	MouseLeftButton = "LMB",
+	MouseRightButton = "RMB",
+	LeftShift = "L Shift",
+	LeftControl = "L Ctrl",
+}
 local function redraw()
 	local s = item()
 	title.Text = if editing
@@ -155,11 +162,13 @@ local function redraw()
 		then "Drag a control to move it"
 		elseif keyMode then (if feedback
 			then feedback
-			else if capturing then "Press a key   /   Backspace cancels" else "Select a control, then press a key")
+			else if capturing
+				then "Press a key or RMB   /   Backspace cancels"
+				else "Select an action, then press a keyboard key or RMB")
 		else "Camera sensitivity    /    This session"
 	switch.Text = if editing then "CAMERA" elseif keyMode then (if touch then "EDIT HUD" else "CAMERA") else "KEYS"
 	layer.BackgroundTransparency = if editing then 0.87 else 0.34
-	panel.Size = UDim2.fromOffset(if editing then 296 else 380, if editing then 218 elseif keyMode then 444 else 390)
+	panel.Size = UDim2.fromOffset(if editing then 296 else 380, if editing then 218 else 390)
 	title.Size = UDim2.fromOffset(if editing then 164 else 245, 32)
 	note.Size = UDim2.fromOffset(if editing then 266 else 352, 19)
 	switch.Position = UDim2.fromOffset(if editing then 182 else 260, 8)
@@ -181,15 +190,18 @@ local function redraw()
 			local name = actions[i]
 			local current = inputs.current(name)
 			row.BackgroundColor3 = if selectedKey == i then Color3.fromHex("36465D") else slate
-			row.Text = if capturing and selectedKey == i
-				then name .. "     press a key..."
-				else name .. "     " .. (if current then current.Name else "?")
+			local label = keyLabels[i]
+			label.TextColor3 = if selectedKey == i then gold else white
+			label.Text = if capturing and selectedKey == i
+				then "..."
+				elseif current then shortKeys[current.Name] or current.Name
+				else "?"
 		end
 	end
 	for i, b in { reset, cancel, apply } do
 		b.Position = if editing
 			then UDim2.fromOffset(14 + (i - 1) * 91, 165)
-			else UDim2.fromOffset(({ 14, 122, 235 })[i], if keyMode then 396 else 337)
+			else UDim2.fromOffset(({ 14, 122, 235 })[i], 337)
 		b.Size = UDim2.fromOffset(if editing then 86 else ({ 100, 105, 131 })[i], 39)
 	end
 	for b, proxy in hits do
@@ -286,10 +298,20 @@ for i = 1, 6 do
 end
 for index, name in actions do
 	local i = index
-	local row = box(panel, "Key_" .. name, 14, 68 + (i - 1) * 28, 352, 27, slate)
+	local row = box(panel, "Key_" .. name, 14 + math.floor((i - 1) / 6) * 179, 68 + ((i - 1) % 6) * 44, 173, 40, slate)
 	row.AutoButtonColor = false
 	row.TextXAlignment = Enum.TextXAlignment.Left
-	row.TextSize = 11
+	row.Text = "   " .. name
+	local label = Instance.new("TextLabel")
+	label.Name = "Binding"
+	label.BackgroundColor3 = ink
+	label.BorderSizePixel = 0
+	label.Size = UDim2.fromOffset(61, 26)
+	label.Position = UDim2.fromOffset(104, 7)
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 12
+	label.Parent = row
+	keyLabels[i] = label
 	row.Visible = false
 	keyRows[i] = row
 	row.Activated:Connect(function()
@@ -435,7 +457,7 @@ local function close(commit: boolean)
 		player:SetAttribute("VFReducedMotion", live[4] == 1)
 		player:SetAttribute("VFFieldView", live[5])
 		player:SetAttribute("VFCameraMotion", live[6])
-	elseif keyMode then
+	else
 		inputs.restore(keySnapshot)
 	end
 	drag = nil
@@ -537,6 +559,17 @@ input.InputBegan:Connect(function(i, processed)
 		end
 		return
 	end
+	if k == key.F4 or k == key.ButtonB then
+		close(false)
+		return
+	end
+	if keyMode and i.UserInputType == Enum.UserInputType.MouseButton2 then
+		attemptKey(key.MouseRightButton)
+		return
+	end
+	if k == key.Unknown then
+		return
+	end
 	if keyMode and capturing then
 		if k == key.Backspace then
 			capturing = false
@@ -547,7 +580,7 @@ input.InputBegan:Connect(function(i, processed)
 		end
 		return
 	end
-	if k == key.F4 or k == key.ButtonB or k == key.Backspace then
+	if k == key.Backspace then
 		close(false)
 	elseif keyMode then
 		if k == key.Return or k == key.ButtonA then
@@ -558,7 +591,7 @@ input.InputBegan:Connect(function(i, processed)
 			redraw()
 		elseif k == key.Delete then
 			resetTab()
-		elseif k == key.Tab then
+		elseif k == key.Tab or k == key.ButtonY then
 			changeTab()
 		else
 			attemptKey(k)
@@ -586,7 +619,7 @@ input.InputBegan:Connect(function(i, processed)
 		redraw()
 	elseif k == key.Delete then
 		resetTab()
-	elseif k == key.Tab then
+	elseif k == key.Tab or k == key.ButtonY then
 		changeTab()
 	end
 end)

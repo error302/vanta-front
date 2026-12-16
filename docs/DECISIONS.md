@@ -58,3 +58,4 @@ ADR-032. Keep baseline speeds while measuring momentum. Share MovementConfig acr
 ADR-033. Solve each nearby ZERO locally using independent animation state. Replicate bounded cosmetic facing only on change. Server controls mode and action time. Restore fallback on removal.
 ADR-034. Render peers after character update. Limit relative hip increments for grounded remote poses while following replicated position immediately. Exclude roll, mantle and airborne.
 ADR-035. Derive touch intensity from the active dynamic stick finger. Predict local stance presentation while awaiting replicated acknowledgement. Server retains movement decisions.
+ADR-035. ControlDesk cancellation restores the opening key snapshot from every tab. F4 and ButtonB exit the whole panel during capture. Backspace exits capture first. ButtonY cycles tabs outside capture. Session only.
