@@ -1,6 +1,6 @@
 # Practice bot | READY FOR REVIEW
 
-Date: 2026-12-16. Source baseline: `d9ba5a1` on `main`. Studio Play verified in the existing `vanta front` place `85291622942077` / universe `10787650062`, one Windows client, persisted phone-size viewport 750x381. No new places, uploads, saves, publishes or pushes. Studio returned to Edit.
+Date: 2026-12-16. Source baseline: `d9ba5a1` on `main`. Implementation commit: `02cc2fc`. Studio Play verified in the existing `vanta front` place `85291622942077` / universe `10787650062`, one Windows client, persisted phone-size viewport 750x381. No new places, uploads, saves, publishes or pushes. Studio returned to Edit.
 
 ## What was added
 - `src/server/PracticeBot.luau` (9710 bytes): DEV_ONLY server-owned training bot. Moves left and right along `x = -4..24` at `z = -30`, speed 7 studs/s with a small vertical bob. Builds 12 parts with a 100 health billboard bar. Pulses that hit any queryable bot part deal 20 damage; 5 hits destroy it. On zero health it becomes non-queryable, shows `TARGET DOWN / RESETTING`, and respawns after 3 seconds with 100 health. While alive it fires every 1.35 seconds at the nearest living player within 125 studs, with 0.85-stud spread, a line-of-sight raycast, neon tracer/flash parts, and 8 damage per hit (`Humanoid:TakeDamage`). It sets `VFBotHitsTaken` on the player.

@@ -1,6 +1,6 @@
 # Practice bot READY FOR REVIEW | 2026-12-16
 
-Only existing `vanta front` place 85291622942077 / universe 10787650062. DEV_ONLY server practice bot added in `src/server/PracticeBot.luau`, `src/shared/PracticeMath.luau`, `src/server/TrainingSession.luau` and `tests/practice.spec.luau`; synced to Studio Edit and verified in Play (moves along x -4..24 at z=-30, health bar, Pulse hits, down and 3 s respawn, return fire every 1.35 s for 8 damage). 125 pure checks, Selene, StyLua and Rojo build pass. Source baseline `d9ba5a1`; no save/publish/push. Play stopped to Edit; runtime bot removed and VF_Training unchanged at 126 children. Open: physical phone/controller/multiplayer, cover-blocking assertion and weapon-feel tuning. See docs/evidence/practice-bot.
+Only existing `vanta front` place 85291622942077 / universe 10787650062. DEV_ONLY server practice bot added in `src/server/PracticeBot.luau`, `src/shared/PracticeMath.luau`, `src/server/TrainingSession.luau` and `tests/practice.spec.luau`; synced to Studio Edit and verified in Play (moves along x -4..24 at z=-30, health bar, Pulse hits, down and 3 s respawn, return fire every 1.35 s for 8 damage). 125 pure checks, Selene, StyLua and Rojo build pass. Source baseline `d9ba5a1`; no save/publish/push. Play stopped to Edit; runtime bot removed and VF_Training unchanged at 126 children. Open: physical phone/controller/multiplayer, cover-blocking assertion and weapon-feel tuning. Implementation commit `02cc2fc`. See docs/evidence/practice-bot.
 
 # M1-02 session remap READY FOR REVIEW | 2026-12-16
 
