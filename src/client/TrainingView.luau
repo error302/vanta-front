@@ -179,7 +179,8 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		direction = desired
 	end
 end)
-local feet = require(script.Parent.Footwork)
+local feet = require(script.Parent.Footwork).localFeet
+require(script.Parent.ZeroObservers)
 local cameraDepth, slideDepth = 3.22, 0
 local lastRoot = CFrame.identity
 local params = RaycastParams.new()
@@ -240,7 +241,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		Inputs.touch.Pulse.Visible = not stowed
 		Inputs.touch.Aim.Visible = not stowed
 		Inputs.touch.Reload.Visible = not stowed
-		Inputs.touch.motion(mode, tactical, Inputs.isHeld("Sprint"))
+		Inputs.touch.motion(mode, tactical, Inputs.isHeld("Sprint"), h:GetAttribute("VFStayLow") == true)
 	end
 	local focus = Inputs.isHeld("Aim")
 		and not stowed

@@ -83,3 +83,4 @@ M1-03-B READY FOR REVIEW | HUD layout, camera sensitivity and landing transition
 Practice bot (M1-03-B follow-up) READY FOR REVIEW | Server-owned DEV_ONLY moving target with health bar, Pulse damage, 3 s respawn and return fire in PracticeBot/PracticeMath/TrainingSession. Studio Play verified movement, player damage, 5-hit destruction, respawn and lane bounds. 125 pure checks pass. Baseline d9ba5a1. Commit 02cc2fc. See docs/evidence/practice-bot.
 M1-05-B READY FOR REVIEW | Rojo live sync, motion lab, air steering, slope-aware slides and camera. 134 checks. See docs/evidence/M1-05-B.
 M1-05-C READY FOR REVIEW | ZERO sprint, slide, dive and prone blending. 149 checks and Studio solo. See docs/evidence/M1-05-C.
+M1-05-D READY FOR REVIEW | Two-client ZERO creation verified. Moving peer signoff pending. Touch and server stand-in tested. See docs/evidence/M1-05-D.

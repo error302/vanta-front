@@ -166,12 +166,17 @@ hint.TextStrokeTransparency = 0.18
 hint.Font = Enum.Font.GothamBold
 hint.TextSize = 10
 hint.Parent = crouch
-local function motion(mode: string, tac: boolean, manual: boolean)
-	prone.Text = if mode == "Prone" then "RISE" else "PRONE"
-	prone.BackgroundColor3 = if mode == "Prone" then Color3.fromHex("805317") else ink
+local function motion(mode: string, tac: boolean, manual: boolean, queued: boolean?)
+	local diving = mode == "Dive"
+	prone.Text = if mode == "Prone" then "RISE" elseif diving then (if queued then "UNDO" else "STAY LOW") else "PRONE"
+	prone.BackgroundColor3 = if mode == "Prone" or (diving and queued) then Color3.fromHex("805317") else ink
 	local fast = (tac or manual) and mode ~= "Prone"
 	local sliding = mode == "Slide"
-	hint.Text = if sliding then "CANCEL" elseif fast then "SLIDE" else "LOW"
+	hint.Text = if diving
+		then (if queued then "LAND LOW" else "DIVE")
+		elseif sliding then "CANCEL"
+		elseif fast then "SLIDE"
+		else "LOW"
 	status.Text = if tac then "TAC" elseif manual then "AUTO" else "RUN"
 	sprint.BackgroundColor3 = if fast then Color3.fromHex("805317") else ink
 	crouch.BackgroundColor3 = if sliding then Color3.fromHex("805317") else ink
@@ -211,8 +216,8 @@ local function layout()
 	place(aim, -55, if tight then -224 else -216, 53)
 	place(pulse, -55, if tight then -155 else -143, 70)
 	place(evade, -143, -148, 56)
-	place(prone, if tight then -230 else -212, -41, 62, true)
-	place(roll, if tight then -230 else -212, -106, 55)
+	place(prone, if tight then -233 else -216, -44, 72, true)
+	place(roll, if tight then -233 else -216, -111, 55)
 	place(crouch, if tight then -159 else -143, -55, 60)
 	place(sprint, if size.Y < 340 then 114 else 74, -182, 56)
 end

@@ -1,0 +1,12 @@
+# M1-05-D observer verification
+
+Place 85291622942077 in universe 10787650062. Rollback ca06503. Baseline and final 149 Lune checks across tests/*.spec.luau. Rojo 7.7.1, Lune 0.11.2. Local script build via rojo build default.project.json -o places/M1-05-D.rbxl. All 33 mapped sources matched Edit after restart. Temporary scripts absent. No publish.
+
+## Actual Studio multiplayer
+StudioTestService ExecuteMultiplayerTestAsync with two simulated players. First trial before facing smoothing, Player1 actor and Player2 observer. Player1 sampled 20 frames, Idle Sprint Prone Idle, minimum pelvis offset -2.987. Player2 reported 16 pieces on VF_Observer, fallback LowerTorso.LocalTransparencyModifier 1, four rendered samples of Idle only, offset -0.763 to -0.614 studs. This proves remote creation and masking only. During the longer retry Windows restarted and no second result was recovered. Cause unknown. About 3 GB physical RAM free after restart. Avoid another heavy session on this constrained host.
+
+Repeat in a Studio plugin Edit context with adequate memory using tests/ZeroMultiplayer.studio.luau outside the Rojo mapping. Wait for workspace:GetAttribute("VF05DResult") and inspect both client reports. Check for a visible suit, fallback hidden, Tactical or Sprint → Slide → recovery → Dive → Prone on the observer with distinct heights. Failure to capture these is inconclusive. Inspect for leftover VF05D scripts in ServerScriptService and StarterPlayerScripts after an interrupted run. Test peer death, rejoin, stow, heading changes and latency separately.
+
+## Single client after restart
+- Simulated 750 × 381 phone landscape. MobileD.jpg. Touch at Prone center reported Touch 531,279. First touch produced RISE and next PRONE. At (-47,3.8,-23) looking down -Z, W 740 ms then X 130 ms, release X 100 ms, P 95 ms, release P 620 ms, release W. Tactical Dive Prone. Captured label transitions STAY LOW → UNDO → RISE. Physical multitouch remains untested.
+- Replicated stationary R15 clone at (-47,3.8,-32). Temporary server script cycled VFMode and VFEvade. A temporary copy of ZeroObservers exposed the same create function with a test ID, stepping it at render rate. Observed Idle Tactical Slide Tactical Dive Prone Idle. LowerTorso offset relative to root after 0.43 s, idle -0.763, slide -2.638, dive and prone -2.987. 16 pieces, fallback hidden. PeerC.jpg and PeerD.jpg show the stand-in. This does not test moving feet, network contention or a second active client. Removed both temporary scripts and verified absence.

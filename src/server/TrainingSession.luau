@@ -11,6 +11,7 @@ type Session = {
 	body: Humanoid,
 	state: motion.State,
 	nextPulse: number,
+	nextFacing: number,
 	hits: number,
 	untilReset: number,
 	count: number,
@@ -33,6 +34,7 @@ local function session(p: Player): Session?
 			body = body,
 			state = motion.new(),
 			nextPulse = 0,
+			nextFacing = 0,
 			hits = 0,
 			untilReset = 0,
 			count = 0,
@@ -105,6 +107,13 @@ local function start()
 				return
 			end
 			local now = os.clock()
+			if key == "Facing" then
+				if now >= s.nextFacing and typeof(value) == "number" and math.abs(value) <= math.pi then
+					s.nextFacing = now + 0.09
+					s.body:SetAttribute("VFFacing", value)
+				end
+				return
+			end
 			if now >= s.untilReset then
 				s.count = 0
 				s.untilReset = now + 1

@@ -165,9 +165,15 @@ for name, key in defaults do
 	action.Parent = context
 end
 if touch then
-	touch.Prone.Activated:Connect(function()
+	touch.Prone.InputBegan:Connect(function(i)
+		if i.UserInputType ~= Enum.UserInputType.Touch then
+			return
+		end
 		if context.Enabled then
 			changed:Fire("Prone", true)
+			if held.Crouch then
+				release("Crouch")
+			end
 		end
 	end)
 	-- A brief tap completes a slide. Hold and lift, or tap again, to cancel early.
