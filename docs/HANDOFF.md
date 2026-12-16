@@ -1,3 +1,7 @@
+# M1-02 session remap READY FOR REVIEW | 2026-12-16
+
+Only use existing `vanta front` place 85291622942077 / universe 10787650062. ControlDesk KEYS tab and Inputs session remap APIs implemented and synced (ControlDesk 18053 bytes, Inputs 7002 bytes, matching local). Studio Play verified reserved/occupied/modifier conflict feedback, valid bind, Apply, Backspace cancel restore (Escape removed after it opened the Roblox menu), Delete reset and View V->Y camera toggle with old V inert. All bindings restored to defaults; Play stopped to Edit. Source baseline `afdb378`; no save/publish/push. Rollback `afdb378`. Open before M1-02 DONE: touch row-tap remap path, physical controller navigation/apply, full 11-action single-fire matrix, session-only scope. See docs/evidence/M1-02 and docs/evidence/M1-03-B.
+
 # M1-03-B READY FOR REVIEW | 2026-12-16
 
 Only use existing `vanta front` place 85291622942077 / universe 10787650062. Studio Play verified camera panel Apply/Cancel/Reset, menu freeze, HUD editor drag/nudge/size/opacity/overlap, 25%/200% touch sensitivity, compact 480x270 layout after `TrainingTouch.luau` FISTS/RUN shift (`issues=[]`) and landing dip with reduced motion ON/OFF. 115 pure checks, Selene, StyLua and Rojo build pass. Focus drag ratio not measured under simulated input; see docs/evidence/M1-03-B. Rollback `9414c66`. Returned to Edit, desktop viewport, no explicit save/publish/push. First unfinished core ticket: M1-02 session remap UI with conflict feedback and reset in ControlDesk/Inputs.

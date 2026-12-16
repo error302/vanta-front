@@ -3,7 +3,7 @@
 local input = game:GetService("UserInputService")
 local gui = game:GetService("GuiService")
 local player = game:GetService("Players").LocalPlayer
-local defaults = {
+local defaults: { [string]: Enum.KeyCode } = {
 	Evade = Enum.KeyCode.X,
 	Prone = Enum.KeyCode.P,
 	Roll = Enum.KeyCode.Z,
@@ -102,6 +102,29 @@ function Inputs.remap(name: string, key: Enum.KeyCode): boolean
 end
 function Inputs.isHeld(name: string): boolean
 	return held[name] == true
+end
+function Inputs.current(name: string): Enum.KeyCode?
+	local binding = bindings[name]
+	return if binding then binding.KeyCode else nil
+end
+function Inputs.snapshot(): { [string]: Enum.KeyCode }
+	local copy: { [string]: Enum.KeyCode } = {}
+	for name, binding in bindings do
+		copy[name] = binding.KeyCode
+	end
+	return copy
+end
+function Inputs.restore(map: { [string]: Enum.KeyCode })
+	for name, key in map do
+		local binding = bindings[name]
+		if binding then
+			release(name)
+			binding.KeyCode = key
+		end
+	end
+end
+function Inputs.reset()
+	Inputs.restore(defaults)
 end
 for name, key in defaults do
 	local action = Instance.new("InputAction")

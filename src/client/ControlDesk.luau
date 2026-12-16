@@ -73,6 +73,13 @@ local names = { "Horizontal", "Vertical", "Focus multiplier", "Reduce motion" }
 local rows: { TextButton } = {}
 local selected = 1
 local editing = false
+local keyMode = false
+local capturing = false
+local selectedKey = 1
+local feedback: string? = nil
+local keySnapshot: { [string]: Enum.KeyCode } = {}
+local actions = { "Evade", "Prone", "Roll", "Reload", "Stow", "View", "Shoulder", "Sprint", "Crouch", "Aim", "Pulse" }
+local keyRows: { TextButton } = {}
 local chosen = "LOW"
 local hits: { [TextButton]: TextButton } = {}
 local drag: InputObject? = nil
@@ -95,7 +102,8 @@ local function item(): Item
 end
 local function position()
 	local size = gui.AbsoluteSize
-	zoom.Scale = math.clamp(math.min((size.X - 16) / 380, (size.Y - 12) / 302), 0.52, 1.13)
+	local height = if keyMode then 444 else 302
+	zoom.Scale = math.clamp(math.min((size.X - 16) / 380, (size.Y - 12) / height), 0.52, 1.13)
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
 	if editing then
@@ -139,16 +147,24 @@ end
 local sync: () -> () = function() end
 local function redraw()
 	local s = item()
-	title.Text = if editing then "LAYOUT   /   " .. chosen else "VANTA    /    CONTROLS"
-	note.Text = if editing then "Drag a control to move it" else "Camera sensitivity    /    This session"
-	switch.Text = if editing then "CAMERA" else "EDIT HUD"
+	title.Text = if editing
+		then "LAYOUT   /   " .. chosen
+		elseif keyMode then "KEYS   /   SESSION"
+		else "VANTA    /    CONTROLS"
+	note.Text = if editing
+		then "Drag a control to move it"
+		elseif keyMode then (if feedback
+			then feedback
+			else if capturing then "Press a key   /   Backspace cancels" else "Select a control, then press a key")
+		else "Camera sensitivity    /    This session"
+	switch.Text = if editing then "CAMERA" elseif keyMode then (if touch then "EDIT HUD" else "CAMERA") else "KEYS"
 	layer.BackgroundTransparency = if editing then 0.87 else 0.34
-	panel.Size = UDim2.fromOffset(if editing then 296 else 380, if editing then 218 else 302)
+	panel.Size = UDim2.fromOffset(if editing then 296 else 380, if editing then 218 elseif keyMode then 444 else 302)
 	title.Size = UDim2.fromOffset(if editing then 164 else 245, 32)
 	note.Size = UDim2.fromOffset(if editing then 266 else 352, 19)
 	switch.Position = UDim2.fromOffset(if editing then 182 else 260, 8)
 	for i, row in rows do
-		row.Visible = not editing or i <= 2
+		row.Visible = if keyMode then false else (not editing or i <= 2)
 		row.BackgroundColor3 = if selected == i then Color3.fromHex("36465D") else slate
 		row.Size = UDim2.fromOffset(if editing then 268 else 352, 40)
 		local value = if editing
@@ -158,10 +174,21 @@ local function redraw()
 		local key = if editing then (if i == 1 then "Size" else "Opacity") else names[i]
 		row.Text = key .. "     " .. value
 	end
+	for i, row in keyRows do
+		row.Visible = keyMode
+		if keyMode then
+			local name = actions[i]
+			local current = inputs.current(name)
+			row.BackgroundColor3 = if selectedKey == i then Color3.fromHex("36465D") else slate
+			row.Text = if capturing and selectedKey == i
+				then name .. "     press a key..."
+				else name .. "     " .. (if current then current.Name else "?")
+		end
+	end
 	for i, b in { reset, cancel, apply } do
 		b.Position = if editing
 			then UDim2.fromOffset(14 + (i - 1) * 91, 165)
-			else UDim2.fromOffset(({ 14, 122, 235 })[i], 249)
+			else UDim2.fromOffset(({ 14, 122, 235 })[i], if keyMode then 396 else 249)
 		b.Size = UDim2.fromOffset(if editing then 86 else ({ 100, 105, 131 })[i], 39)
 	end
 	for b, proxy in hits do
@@ -252,6 +279,23 @@ for i = 1, 4 do
 		end
 	end)
 end
+for index, name in actions do
+	local i = index
+	local row = box(panel, "Key_" .. name, 14, 68 + (i - 1) * 28, 352, 27, slate)
+	row.AutoButtonColor = false
+	row.TextXAlignment = Enum.TextXAlignment.Left
+	row.TextSize = 11
+	row.Visible = false
+	keyRows[i] = row
+	row.Activated:Connect(function()
+		if keyMode and not drag then
+			selectedKey = i
+			capturing = true
+			feedback = nil
+			redraw()
+		end
+	end)
+end
 panel.ZIndex = 5
 local flip = box(layer, "MOVE PANEL", 6, 0, 106, 35, slate)
 flip.ZIndex = 6
@@ -272,13 +316,24 @@ sync = function()
 	flip.Position = UDim2.new(if side then 1 else 0, if side then -112 else 6, 0, math.round(218 * zoom.Scale) + 11)
 end
 local function changeTab()
-	if not touch or drag then
+	if drag then
 		return
 	end
-	editing = not editing
+	if editing then
+		editing = false
+		keyMode = false
+	elseif keyMode then
+		keyMode = false
+		editing = touch ~= nil
+	else
+		keyMode = true
+	end
 	drag = nil
+	capturing = false
+	feedback = nil
 	flip.Visible = editing
 	selected = 1
+	selectedKey = 1
 	redraw()
 end
 if touch then
@@ -373,9 +428,14 @@ local function close(commit: boolean)
 		live = table.clone(draft)
 		saved = clone(layout)
 		player:SetAttribute("VFReducedMotion", live[4] == 1)
+	elseif keyMode then
+		inputs.restore(keySnapshot)
 	end
 	drag = nil
 	editing = false
+	keyMode = false
+	capturing = false
+	feedback = nil
 	layer.Visible = false
 	frozen = nil
 	launcher.Visible = true
@@ -398,6 +458,11 @@ local function open()
 	layout = clone(saved)
 	side = false
 	flip.Visible = false
+	keyMode = false
+	capturing = false
+	feedback = nil
+	selectedKey = 1
+	keySnapshot = inputs.snapshot()
 	redraw()
 end
 launcher.Activated:Connect(open)
@@ -415,12 +480,44 @@ local function resetTab()
 	if editing then
 		layout = {}
 		configure()
+	elseif keyMode then
+		inputs.reset()
+		capturing = false
+		feedback = "Keyboard bindings reset"
 	else
 		draft = table.clone(defaults)
 	end
 	redraw()
 end
 reset.Activated:Connect(resetTab)
+local function attemptKey(k: Enum.KeyCode)
+	local key = Enum.KeyCode
+	local name = actions[selectedKey]
+	local reason: string? = nil
+	if not (k.Name:match("^[A-Z]$") or k == key.LeftShift or k == key.LeftControl or k == key.MouseRightButton) then
+		reason = "Use A-Z, Shift, Ctrl or right mouse"
+	elseif table.find({ "W", "A", "S", "D" }, k.Name) then
+		reason = "Reserved  /  WASD moves"
+	elseif k == key.LeftControl and name ~= "Crouch" then
+		reason = "Conflict  /  LeftCtrl is Crouch"
+	else
+		for _, other in actions do
+			if other ~= name and inputs.current(other) == k then
+				reason = "Conflict  /  " .. k.Name .. " is " .. other
+				break
+			end
+		end
+	end
+	if reason then
+		feedback = reason
+	elseif inputs.remap(name, k) then
+		capturing = false
+		feedback = name .. "  /  " .. k.Name
+	else
+		feedback = "Conflict  /  Choose another key"
+	end
+	redraw()
+end
 input.InputBegan:Connect(function(i, processed)
 	if input:GetFocusedTextBox() then
 		return
@@ -431,8 +528,34 @@ input.InputBegan:Connect(function(i, processed)
 		if not processed and (k == key.F4 or k == key.DPadRight) then
 			open()
 		end
-	elseif k == key.F4 or k == key.ButtonB or k == key.Backspace then
+		return
+	end
+	if keyMode and capturing then
+		if k == key.Backspace then
+			capturing = false
+			feedback = "Remap cancelled"
+			redraw()
+		else
+			attemptKey(k)
+		end
+		return
+	end
+	if k == key.F4 or k == key.ButtonB or k == key.Backspace then
 		close(false)
+	elseif keyMode then
+		if k == key.Return or k == key.ButtonA then
+			close(true)
+		elseif k == key.Up or k == key.DPadUp or k == key.Down or k == key.DPadDown then
+			selectedKey = (selectedKey - 1 + (if k == key.Up or k == key.DPadUp then -1 else 1)) % #actions + 1
+			feedback = nil
+			redraw()
+		elseif k == key.Delete then
+			resetTab()
+		elseif k == key.Tab then
+			changeTab()
+		else
+			attemptKey(k)
+		end
 	elseif k == key.Return or k == key.ButtonA then
 		close(true)
 	elseif k == key.Up or k == key.DPadUp or k == key.Down or k == key.DPadDown then
