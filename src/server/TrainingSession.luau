@@ -6,6 +6,7 @@ local run = game:GetService("RunService")
 local dress = require(script.Parent.Zero)
 local mantle = require(script.Parent.Mantle)
 local motion = require(script.Parent.Motion)
+local PracticeBot = require(script.Parent.PracticeBot)
 type Session = {
 	body: Humanoid,
 	state: motion.State,
@@ -73,6 +74,7 @@ local function start()
 	end
 	local result = channel("VF_Response")
 	local request = channel("VF_Request")
+	PracticeBot.Start()
 	table.insert(
 		connections,
 		request.OnServerEvent:Connect(function(p: Player, key: unknown, value: unknown)
@@ -172,9 +174,13 @@ local function start()
 			local filter = RaycastParams.new()
 			filter.FilterDescendantsInstances = { character }
 			local ray = workspace:Raycast(head.Position, delta.Unit * (delta.Magnitude + 0.25), filter)
-			local hit = ray ~= nil and targets[ray.Instance] == true
+			local botHit = ray ~= nil and PracticeBot.IsTarget(ray.Instance)
+			local hit = ray ~= nil and (targets[ray.Instance] == true or botHit)
 			if hit then
 				s.hits += 1
+			end
+			if botHit and ray then
+				PracticeBot.Hit(20, p, ray.Position)
 			end
 			result:FireClient(p, character, if ray then ray.Position else value, hit, s.hits)
 		end)
@@ -229,6 +235,7 @@ return {
 	Name = "TrainingSession",
 	Start = start,
 	Stop = function()
+		PracticeBot.Stop()
 		for _, c in connections do
 			c:Disconnect()
 		end

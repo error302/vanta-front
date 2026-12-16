@@ -1,5 +1,7 @@
 # Project state — 2026-12-16
-main | M0 DONE | M1 IN PROGRESS | M1-01 DONE | M1-03-B READY FOR REVIEW | M1-02 session remap READY FOR REVIEW
+main | M0 DONE | M1 IN PROGRESS | M1-01 DONE | M1-03-B READY FOR REVIEW | M1-02 session remap READY FOR REVIEW | Practice bot READY FOR REVIEW
+
+2026-12-16 DEV_ONLY practice bot READY FOR REVIEW in place 85291622942077. Server PracticeBot moves along the training lane, has a 100 health billboard, takes 20 damage per Pulse hit, goes down after 5 hits, respawns after 3 s, and fires 8-damage neon shots every 1.35 s at the nearest living player. Studio Play verified movement, tracer/flash output, player health loss, 5-hit destruction, respawn and lane bounds. 125 pure checks pass; Selene, StyLua and Rojo build pass. See docs/evidence/practice-bot. No save, publish or push.
 
 2026-12-16 M1-02 session remap screen READY FOR REVIEW. ControlDesk KEYS tab remaps 11 primary bindings with conflict/reserved feedback, Apply, Cancel snapshot restore and Reset; Inputs adds current/snapshot/restore/reset. Studio Play verified View V->Y controls camera and old V is inert; Escape bug removed; defaults restored. Implementation 1c22819 (baseline afdb378). 115 pure checks pass. Open: touch row tap, physical controller, full action single-fire matrix. See docs/evidence/M1-02.
 
