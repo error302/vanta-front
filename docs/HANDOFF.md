@@ -60,3 +60,4 @@ M1-05-B tested implementation f208280.
 M1-05-C READY FOR REVIEW. Rollback 26c0752. Run lune run tests/zero.spec.luau then repeat docs/evidence/M1-05-C in place 85291622942077 with two clients. First unfinished M1-02 remains open. Check observer poses, gamepad, phone and latency before signoff.
 M1-05-C tested implementation 94fceb5.
 M1-05-D rollback ca06503. First unfinished M1-02 still open. Next run tests/ZeroMultiplayer.studio.luau in Edit plugin context for 85291622942077 on a host with sufficient headroom. See docs/evidence/M1-05-D for interrupted run and acceptance details. Confirm peer slide, dive, prone and physical phone input before closing.
+M1-05-D implementation 0ff8646. Partial multiplayer verification.

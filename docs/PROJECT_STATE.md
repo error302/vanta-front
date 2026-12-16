@@ -48,3 +48,4 @@ M1-05-B tested implementation f208280.
 M1-05-C READY FOR REVIEW | ZERO sprint, slide, dive and prone blending. 149 checks and Studio solo. See docs/evidence/M1-05-C.
 M1-05-C tested implementation 94fceb5.
 M1-05-D READY FOR REVIEW | Two-client ZERO creation verified. Moving peer signoff pending. Touch and server stand-in tested. See docs/evidence/M1-05-D.
+M1-05-D implementation 0ff8646. Partial multiplayer verification.
