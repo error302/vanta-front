@@ -1,5 +1,6 @@
 --!strict
 -- DEV_ONLY. Only authored solid training platforms qualify.
+local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
 local function mantle(h: Humanoid, dir: Vector3): boolean
 	local root = h.RootPart
 	local c = h.Parent
@@ -51,10 +52,17 @@ local function mantle(h: Humanoid, dir: Vector3): boolean
 	task.spawn(function()
 		local t = 0
 		while t < 1 and root.Parent and h.Health > 0 do
-			t = math.min(1, t + game:GetService("RunService").Heartbeat:Wait() / 0.63)
+			t = math.min(1, t + game:GetService("RunService").Heartbeat:Wait() / cfg.MantleTime)
 			local x = math.clamp((t - 0.38) / 0.62, 0, 1)
 			local y = math.min(t / 0.52, 1)
-			root.CFrame = start + lift * (1 - (1 - y) ^ 2) + (target - start.Position - lift) * (x * x * (3 - 2 * x))
+			local nextFrame = start
+				+ lift * (1 - (1 - y) ^ 2)
+				+ (target - start.Position - lift) * (x * x * (3 - 2 * x))
+			local step = nextFrame.Position - root.Position
+			if step.Magnitude > 0.001 and workspace:Blockcast(root.CFrame, size, step, filter) then
+				break
+			end
+			root.CFrame = nextFrame
 		end
 		if root.Parent then
 			root.AssemblyLinearVelocity = Vector3.zero

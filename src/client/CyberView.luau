@@ -1,6 +1,7 @@
 --!strict
 -- DEV_ONLY client presentation. The native character remains the sole physics rig.
 local feet = require(script.Parent.Footwork)
+local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
 local rig = require(script.Parent.CyberRig)
 local folder = game.ReplicatedStorage:WaitForChild("VF_Cyber", 3)
 local flip = CFrame.Angles(0, math.pi, 0)
@@ -153,7 +154,8 @@ local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): C
 	local evading = mode == "Dive" or mode == "Roll"
 	if evading then
 		local t = math.clamp(
-			(workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)) / (if mode == "Dive" then 0.78 else 0.61),
+			(workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0))
+				/ (if mode == "Dive" then cfg.DiveTime else cfg.RollTime),
 			0,
 			1
 		)

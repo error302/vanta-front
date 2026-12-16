@@ -1,4 +1,6 @@
 --!strict
+local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
+local effects = require(script.Parent.MovementFX)
 local player = game:GetService("Players").LocalPlayer
 local run = game:GetService("RunService")
 local storage = game:GetService("ReplicatedStorage")
@@ -13,6 +15,7 @@ require(script.Parent:WaitForChild("TrialDisplay"))
 local first = false
 local side = 1
 local body: Humanoid? = nil
+local lastLiveView: CFrame? = nil
 local function apply()
 	player.CameraMode = if first then Enum.CameraMode.LockFirstPerson else Enum.CameraMode.Classic
 	player.CameraMaxZoomDistance = if first then 0.5 else 9
@@ -140,9 +143,9 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		end
 		latched = true
 		if direction.Magnitude > 0.05 then
-			local duration = if state == "Dive" then 0.78 else 0.61
+			local duration = if state == "Dive" then cfg.DiveTime else cfg.RollTime
 			local elapsed = workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)
-			local u = math.clamp((elapsed - duration + 0.22) / 0.22, 0, 1)
+			local u = math.clamp((elapsed - duration + cfg.Recovery) / cfg.Recovery, 0, 1)
 			h:Move(direction.Unit:Lerp(desired, u * u * (3 - 2 * u)), false)
 		end
 		return
@@ -158,11 +161,19 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		and direction.Magnitude > 0.01
 		and not h.Jump
 	then
-		local steer = direction:Lerp(desired, 1 - math.exp(-dt * 6))
-		direction = if steer.Magnitude > 0.05 then steer.Unit else direction.Unit
+		-- Rotate a bounded angle instead of normalizing through a reversal.
+		if desired.Magnitude > 0.1 then
+			local turn = math.atan2(direction:Cross(desired).Y, direction:Dot(desired))
+			local limit = cfg.SlideTurn * math.min(dt, 0.1)
+			direction = CFrame.Angles(0, math.clamp(turn, -limit, limit), 0):VectorToWorldSpace(direction.Unit)
+		end
 		h:Move(direction, false)
-	elseif (state == "Tactical" or state == "Sprint") and desired.Magnitude > 0.12 and direction.Magnitude > 0.05 then
-		direction = direction:Lerp(desired, 1 - math.exp(-dt * 19))
+	elseif state == "Airborne" or state == "Tactical" or state == "Sprint" or state == "Walk" then
+		local rate = if state == "Airborne" then cfg.AirSteer elseif desired.Magnitude < 0.1 then cfg.Brake else cfg.Turn
+		direction = direction:Lerp(desired, 1 - math.exp(-dt * rate))
+		if direction.Magnitude < 0.015 then
+			direction = Vector3.zero
+		end
 		h:Move(direction, false)
 	else
 		direction = desired
@@ -176,6 +187,9 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	local h = body
 	local visible = h ~= nil and h.Health > 0
 	Pulse.gui.Enabled = visible
+	if Inputs.touch then
+		Inputs.touch.screen.Enabled = visible
+	end
 	if not visible then
 		feet.advance("Idle", 1)
 		Pulse.hideHands()
@@ -187,12 +201,14 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		return
 	end
 	local mode = h:GetAttribute("VFMode") or "Idle"
+	effects.before(cam)
 	desk.start(cam)
 	local depth, impact = feet.advance(mode, dt, if h.RootPart then h.RootPart.AssemblyLinearVelocity.Y else 0)
 	local low = if mode == "Slide" then 1.35 elseif mode == "Crouch" then 1 else 0
 	if mode == "Dive" or mode == "Roll" then
 		local t = math.clamp(
-			(workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)) / (if mode == "Dive" then 0.78 else 0.61),
+			(workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0))
+				/ (if mode == "Dive" then cfg.DiveTime else cfg.RollTime),
 			0,
 			1
 		)
@@ -215,12 +231,12 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		and mode ~= "Roll"
 	local reduced = player:GetAttribute("VFReducedMotion") == true
 	if not reduced then
-		low += impact * 0.56
+		low += impact * 0.56 * ((player:GetAttribute("VFCameraMotion") or 100) / 100)
 	end
 	local blend = 1 - math.exp(-dt * 15)
-	local target = if first then 80 else 75
+	local target = (player:GetAttribute("VFFieldView") or cfg.FirstFov) - (if first then 0 else 5)
 	if (mode == "Sprint" or mode == "Tactical" or (mode == "Slide" and tactical)) and not reduced then
-		target += if tactical then 8 else 5
+		target += if tactical then cfg.TacticalFov else cfg.SprintFov
 	end
 	if focus then
 		target -= if first then 21 else 12
@@ -260,10 +276,23 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 	local h = body
 	if cam and h and h.Health > 0 then
 		desk.finish(cam, Inputs.isHeld("Aim") and not h:GetAttribute("VFStowed"))
+		effects.after(
+			cam,
+			h,
+			first,
+			dt,
+			desk.active() or Inputs.isHeld("Aim") or player:GetAttribute("VFReducedMotion") == true
+		)
+		if cam.CameraType == Enum.CameraType.Custom then
+			lastLiveView = cam.CFrame
+		end
 		if Inputs.isHeld("Pulse") and not h:GetAttribute("VFStowed") then
 			Pulse.pulse(request)
 		end
 		Pulse.render(cam, h, first, side, h:GetAttribute("VFMode") or "Idle", Inputs.isHeld("Aim"), dt)
+	elseif cam and lastLiveView and cam.CameraType == Enum.CameraType.Custom then
+		-- Hold the last live view while the native character is being replaced.
+		cam.CFrame = lastLiveView
 	end
 end)
 return true

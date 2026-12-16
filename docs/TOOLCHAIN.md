@@ -111,3 +111,4 @@ Rojo build:
 Studio-only changes must be exported as versioned `.rbxl`/`.rbxlx`/`.rbxm` (or
 other supported source assets, with import instructions) before sync can
 overwrite them. No secrets or Roblox auth cookies belong in Git.
+2026-12-16 | Live sync verified on 127.0.0.1 port 34872. See MOVEMENT_IMPLEMENTATION.md for backup and launcher. No automatic login startup.

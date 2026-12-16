@@ -1,5 +1,6 @@
 --!strict
 -- DEV_ONLY: a floating arcade projector, separate from the character and physics.
+local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
 local players = game:GetService("Players")
 local user = game:GetService("UserInputService")
 local tween = game:GetService("TweenService")
@@ -221,7 +222,11 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		for s, hand in hands do
 			if mode == "Mantle" then
 				hand.Parent = workspace
-				local t = math.clamp((workspace:GetServerTimeNow() - (h:GetAttribute("VFMantle") or 0)) / 0.63, 0, 1)
+				local t = math.clamp(
+					(workspace:GetServerTimeNow() - (h:GetAttribute("VFMantle") or 0)) / cfg.MantleTime,
+					0,
+					1
+				)
 				hand:PivotTo(cam.CFrame * CFrame.new(s * 0.58, -0.8 + 0.61 * math.sin(t * math.pi), -1.58 + 0.6 * t))
 			elseif stowed or s == 1 or refill then
 				hand.Parent = workspace

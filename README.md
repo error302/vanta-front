@@ -2,7 +2,7 @@
 
 VANTA FRONT is an original cross-platform competitive multiplayer arcade shooter in Roblox Studio (Luau), with Blender assets produced through a source-first pipeline. This repository is the resumable development source and continuity record; another agent must be able to continue from `AGENTS.md`, `VANTA_FRONT_MASTERPLAN.md`, `docs/PROJECT_STATE.md`, `docs/HANDOFF.md`, and `docs/BACKLOG.md` without chat history.
 
-Current stage: **M0 Foundation in progress**. M0-01, M0-03, and M0-04 are DONE; M0-02 tooling/Rojo workflow is READY FOR REVIEW pending a live Rojo plugin sync test in the owner's main Studio instance. There is no gameplay implementation yet.
+**M1 in progress.** Rojo live sync verified in vanta front 85291622942077. See [movement guide](MOVEMENT_SYSTEM.md) and [server restart and test notes](MOVEMENT_IMPLEMENTATION.md).
 
 ## Required reading before editing
 
@@ -58,7 +58,7 @@ Before any sync into a real place, export a backup of the exact Studio scene and
 
 - Roblox Studio MCP: official built-in server via `cmd.exe /c %LOCALAPPDATA%\Roblox\mcp.bat`; verified connected in OpenCode.
 - Blender MCP: official Blender Lab server/add-on on `localhost:9876`; verified connected and read-only scene inspection works.
-- Studio Rojo/Luau plugin files are installed in `%LOCALAPPDATA%\Roblox\Plugins` and hash-verified; live plugin toolbar/sync verification in the main Studio instance remains pending an owner-present restart/connect test.
+- Studio Rojo/Luau plugin files are installed in `%LOCALAPPDATA%\Roblox\Plugins` and hash-verified; live sync verified in M1-05-B.
 
 ## Repository layout (M0-02 skeleton)
 

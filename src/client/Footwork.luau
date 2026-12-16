@@ -67,7 +67,12 @@ local function pose(
 		or mode == "Airborne"
 		or view.Magnitude < 0.01
 	then
-		reset()
+		-- Release contact without restarting the stride on every airborne frame.
+		table.clear(plants)
+		weight = 0
+		velocity = root.AssemblyLinearVelocity * flat
+		local speed = math.min(velocity.Magnitude, 26)
+		phase = (phase + dt * speed / math.clamp(2.5 + speed * 0.21, 2.5, 7.8)) % 1
 		return 0
 	end
 	weight = math.min(1, weight + dt * 9)

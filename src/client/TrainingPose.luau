@@ -1,5 +1,6 @@
 --!strict
 -- DEV_ONLY additive pose layer over the standard R15 locomotion animator.
+local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
 local run = game:GetService("RunService")
 local player = game:GetService("Players").LocalPlayer
 local joints: { [string]: AnimationConstraint } = {}
@@ -63,7 +64,7 @@ run.PreSimulation:Connect(function(dt)
 	end
 	local start = h:GetAttribute("VFMantle")
 	if start then
-		local t = math.clamp((workspace:GetServerTimeNow() - start) / 0.63, 0, 1)
+		local t = math.clamp((workspace:GetServerTimeNow() - start) / cfg.MantleTime, 0, 1)
 		local w = math.sin(t * math.pi)
 		pose("Waist", -0.57 * w, 0, 0)
 		pose("LeftHip", 1.66 * w, 0, 0)

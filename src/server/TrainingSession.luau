@@ -56,6 +56,28 @@ local function moving(body: Humanoid): boolean
 	local v = root.AssemblyLinearVelocity
 	return v.X * v.X + v.Z * v.Z > 1
 end
+local function contact(h: Humanoid, probe: boolean)
+	local root = h.RootPart
+	if not root then
+		return { speed = 0, grade = 0, drag = 0 }
+	end
+	local vel = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+	local grade, drag = 0, 0
+	if probe and vel.Magnitude > 1 and h.Parent then
+		local params = RaycastParams.new()
+		params.RespectCanCollide = true
+		params.FilterDescendantsInstances = { h.Parent }
+		local floor = workspace:Raycast(root.Position, -Vector3.yAxis * (h.HipHeight + root.Size.Y / 2 + 1.3), params)
+		if floor then
+			grade = floor.Normal:Dot(vel.Unit)
+			drag = if floor.Material == Enum.Material.Ice
+				then -0.16
+				elseif floor.Material == Enum.Material.Sand or floor.Material == Enum.Material.Grass then 0.17
+				else 0
+		end
+	end
+	return { speed = vel.Magnitude, grade = grade, drag = drag }
+end
 local function channel(name: string): RemoteEvent
 	local r = Instance.new("RemoteEvent")
 	r.Name = name
@@ -96,6 +118,8 @@ local function start()
 				key == "Mantle"
 				and typeof(value) == "Vector3"
 				and now >= s.state.ready
+				and now >= s.state.dodgeEnd
+				and not s.body:GetAttribute("VFMantle")
 				and s.refill == 0
 				and not s.state.aim
 				and not s.state.crouch
@@ -141,7 +165,15 @@ local function start()
 			end
 			if key == "Prone" or key == "Tactical" or key == "Sprint" or key == "Crouch" or key == "Aim" then
 				if typeof(value) == "boolean" then
-					motion.input(s.state, key, value, now, s.body.FloorMaterial ~= Enum.Material.Air, moving(s.body))
+					motion.input(
+						s.state,
+						key,
+						value,
+						now,
+						s.body.FloorMaterial ~= Enum.Material.Air,
+						moving(s.body),
+						if key == "Crouch" and value then contact(s.body, true) else nil
+					)
 				end
 				return
 			end
@@ -211,8 +243,16 @@ local function start()
 						h:SetAttribute("VFCharge", 24)
 						h:SetAttribute("VFRefill", nil)
 					end
-					local mode, speed =
-						motion.sample(s.state, os.clock(), h.FloorMaterial ~= Enum.Material.Air, moving(h))
+					local now = os.clock()
+					local grounded = h.FloorMaterial ~= Enum.Material.Air
+					local pending = s.state.buffered > 0
+						and now <= s.state.buffered
+						and now >= s.state.ready
+						and grounded
+					local sample = if pending or (not grounded and not s.state.airborne)
+						then contact(h, pending)
+						else nil
+					local mode, speed = motion.sample(s.state, now, grounded, moving(h), sample)
 					if h:GetAttribute("VFMantle") then
 						mode = "Mantle"
 						speed = 0

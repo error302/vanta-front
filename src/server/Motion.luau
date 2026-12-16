@@ -1,7 +1,20 @@
 --!strict
 -- Training locomotion policy. Times are server monotonic seconds.
 local Motion = {}
+local cfg = if game then require(game.ReplicatedStorage.shared.MovementConfig) else require("../shared/MovementConfig")
+type Contact = { speed: number, grade: number, drag: number }
+function Motion.slide(contact: Contact, tactical: boolean): (number, number)
+	local cap = if tactical then cfg.SlideCap else cfg.Sprint + cfg.SlideBoost
+	local entry = math.clamp(contact.speed + cfg.SlideBoost, cfg.Crouch, cap)
+	local duration = cfg.SlideTime
+		* math.clamp(1 + math.clamp(contact.grade, -0.45, 0.45) * 0.65 - contact.drag, 0.76, 1.25)
+	return entry, duration
+end
 export type State = {
+	slideTime: number,
+	buffered: number,
+	airSpeed: number,
+	airborne: boolean,
 	prone: boolean,
 	sprint: boolean,
 	tactical: boolean,
@@ -16,6 +29,10 @@ export type State = {
 }
 function Motion.new(): State
 	return {
+		slideTime = cfg.SlideTime,
+		buffered = 0,
+		airSpeed = cfg.Walk,
+		airborne = false,
 		prone = false,
 		sprint = false,
 		tactical = false,
@@ -29,8 +46,20 @@ function Motion.new(): State
 		dive = false,
 	}
 end
-function Motion.input(s: State, key: string, down: boolean, t: number, grounded: boolean, moving: boolean)
+function Motion.input(
+	s: State,
+	key: string,
+	down: boolean,
+	t: number,
+	grounded: boolean,
+	moving: boolean,
+	contact: Contact?
+)
+	if key == "Crouch" then
+		s.buffered = 0
+	end
 	if key == "Prone" and down and grounded and t >= s.dodgeEnd then
+		s.buffered = 0
 		s.prone = not s.prone
 		s.crouch = false
 		s.tactical = false
@@ -47,9 +76,10 @@ function Motion.input(s: State, key: string, down: boolean, t: number, grounded:
 		and t >= s.evadeReady
 		and t >= s.dodgeEnd
 	then
+		s.buffered = 0
 		s.dive = key == "Evade"
-		s.dodgeEnd = t + (if s.dive then 0.78 else 0.61)
-		s.evadeReady = s.dodgeEnd + 0.38
+		s.dodgeEnd = t + (if s.dive then cfg.DiveTime else cfg.RollTime)
+		s.evadeReady = s.dodgeEnd + cfg.DodgeCooldown
 		s.ready = math.max(s.ready, s.dodgeEnd + 0.08)
 	elseif key == "Tactical" then
 		s.tactical = down and not s.prone
@@ -60,6 +90,9 @@ function Motion.input(s: State, key: string, down: boolean, t: number, grounded:
 		s.sprint = down
 	elseif key == "Aim" then
 		s.aim = down
+		if down then
+			s.buffered = 0
+		end
 	elseif key == "Crouch" then
 		if
 			down
@@ -68,12 +101,19 @@ function Motion.input(s: State, key: string, down: boolean, t: number, grounded:
 			and (s.sprint or s.tactical)
 			and not s.aim
 			and moving
-			and grounded
-			and t >= s.ready
+			and t >= s.dodgeEnd
+			and t + cfg.Buffer >= s.ready
 		then
-			s.slideSpeed = if s.tactical then 25 else 23
-			s.untilTime = t + 0.65
-			s.ready = s.untilTime + 1.25
+			if not grounded or t < s.ready then
+				s.buffered = t + cfg.Buffer
+			elseif not contact or contact.speed >= cfg.SlideMin then
+				s.slideSpeed, s.slideTime = Motion.slide(
+					contact or { speed = if s.tactical then cfg.Tactical else cfg.Sprint, grade = 0, drag = 0 },
+					s.tactical
+				)
+				s.untilTime = t + s.slideTime
+				s.ready = s.untilTime + cfg.SlideCooldown
+			end
 		end
 		if down then
 			s.prone = false
@@ -85,53 +125,66 @@ function Motion.input(s: State, key: string, down: boolean, t: number, grounded:
 	end
 	if s.aim or not s.crouch then
 		if t < s.untilTime then
-			s.ready = math.min(s.ready, t + 0.49)
+			s.ready = math.min(s.ready, t + cfg.CancelCooldown)
 		end
 		s.untilTime = 0
 	end
 end
-function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean): (string, number)
+function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean, contact: Contact?): (string, number)
+	if s.buffered > 0 and t <= s.buffered and t >= s.ready and grounded and moving and s.crouch and not s.aim then
+		s.crouch = false
+		Motion.input(s, "Crouch", true, t, true, true, contact)
+	end
 	if t < s.dodgeEnd then
-		local launch = if s.dive then 23 else 18
-		local exit = if s.aim then 10 elseif s.tactical then 24 elseif s.sprint then 20 else 14
-		local u = math.clamp(1 - (s.dodgeEnd - t) / 0.22, 0, 1)
+		local launch = if s.dive then cfg.DiveSpeed else cfg.RollSpeed
+		local exit = if s.aim
+			then cfg.Focus
+			elseif s.tactical then cfg.Tactical
+			elseif s.sprint then cfg.Sprint
+			else cfg.Walk
+		local u = math.clamp(1 - (s.dodgeEnd - t) / cfg.Recovery, 0, 1)
 		return if s.dive then "Dive" else "Roll", launch + (exit - launch) * u * u * (3 - 2 * u)
 	end
 	if not grounded and t < s.untilTime then
 		-- Jump-cancel consumes the slide, even if the button stays down.
 		s.crouch = false
-		s.ready = math.min(s.ready, t + 0.49)
+		s.ready = math.min(s.ready, t + cfg.CancelCooldown)
 	end
 	if not grounded or not moving then
 		s.untilTime = 0
 	end
 	if not grounded then
 		s.prone = false
-		return "Airborne", 14
+		if not s.airborne then
+			s.airSpeed = math.clamp(if contact then contact.speed else cfg.Walk, cfg.Walk, cfg.Tactical)
+		end
+		s.airborne = true
+		return "Airborne", s.airSpeed
 	end
+	s.airborne = false
 	if s.prone then
-		return "Prone", 5
+		return "Prone", cfg.Prone
 	end
 	if t < s.untilTime then
-		return "Slide", 9 + (s.slideSpeed - 9) * (s.untilTime - t) / 0.65
+		return "Slide", cfg.Crouch + (s.slideSpeed - cfg.Crouch) * (s.untilTime - t) / s.slideTime
 	end
 	if s.crouch then
-		return "Crouch", 9
+		return "Crouch", cfg.Crouch
 	end
 	if s.aim then
-		return "Focus", 10
+		return "Focus", cfg.Focus
 	end
 	if s.tactical and moving then
-		return "Tactical", 24
+		return "Tactical", cfg.Tactical
 	end
 	if s.sprint and moving then
-		return "Sprint", 20
+		return "Sprint", cfg.Sprint
 	end
-	return if moving then "Walk" else "Idle", 14
+	return if moving then "Walk" else "Idle", cfg.Walk
 end
 -- One speed cap for all headings. Ease starts, stops and cancellations independently of update rate.
 function Motion.ease(speed: number, goal: number, dt: number): number
-	local response = if speed < goal then 16 else 21
+	local response = if speed < goal then cfg.Acceleration else cfg.Deceleration
 	local nextSpeed = speed + (goal - speed) * (1 - math.exp(-response * dt))
 	return if math.abs(nextSpeed - goal) < 0.08 then goal else nextSpeed
 end

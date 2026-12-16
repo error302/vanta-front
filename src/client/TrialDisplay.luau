@@ -81,7 +81,7 @@ game:GetService("RunService").Heartbeat:Connect(function()
 		return
 	end
 	local stage = h:GetAttribute("TrialPad") or 0
-	panel.Visible = h.Health > 0 and (stage ~= 0 or h.RootPart.Position.X < -9)
+	panel.Visible = h.Health > 0 and h.RootPart.Position.X > -42 and (stage ~= 0 or h.RootPart.Position.X < -9)
 	if previous ~= stage then
 		previous = stage
 		for i, lights in gates do

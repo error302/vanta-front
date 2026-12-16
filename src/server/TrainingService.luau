@@ -1,11 +1,15 @@
 --!strict
 local Training = require(script.Parent.Training)
 local trial: RBXScriptConnection? = nil
+local lab: Model? = nil
 local active: Model? = nil
 local art: Model? = nil
 return {
 	Name = "Training",
 	Start = function()
+		if game:GetService("RunService"):IsStudio() and not workspace:FindFirstChild("VF_MovementLab") then
+			lab = require(script.Parent.MovementLab)()
+		end
 		local preview = workspace:FindFirstChild("VF_Training")
 		local pad = workspace:FindFirstChild("SpawnLocation")
 		if pad then
@@ -35,6 +39,10 @@ return {
 		trial = require(script.Parent.TimeTrial)()
 	end,
 	Stop = function()
+		if lab then
+			lab:Destroy()
+			lab = nil
+		end
 		if trial then
 			trial:Disconnect()
 			trial = nil
