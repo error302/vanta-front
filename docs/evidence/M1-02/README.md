@@ -12,7 +12,7 @@ Desktop Play after StopSimulationAsync, viewport 873x484, MouseEnabled true and 
 
 ## 2026-12-16 | Session remap screen READY FOR REVIEW
 
-Source baseline `afdb378`. `src/client/Inputs.luau` adds `current`, `snapshot`, `restore` and `reset` for primary bindings; `ControlDesk.luau` adds the KEYS tab (`F4`, then `Tab`). Both synced to the existing Studio Edit place `85291622942077`; Studio source byte sizes matched local (Inputs 7002, ControlDesk 18053). No new place, save, publish or push. Studio Play used the persisted phone-size viewport (750x381) with keyboard input through Studio MCP, one client.
+Implementation `1c22819` (source baseline `afdb378`). `src/client/Inputs.luau` adds `current`, `snapshot`, `restore` and `reset` for primary bindings; `ControlDesk.luau` adds the KEYS tab (`F4`, then `Tab`). Both synced to the existing Studio Edit place `85291622942077`; Studio source byte sizes matched local (Inputs 7002, ControlDesk 18053). No new place, save, publish or push. Studio Play used the persisted phone-size viewport (750x381) with keyboard input through Studio MCP, one client.
 
 - KEYS tab shows 11 actions and current keys, panel 380x444. W gave `Reserved  /  WASD moves`; Z gave `Conflict  /  Z is Roll`; LeftControl gave `Conflict  /  LeftCtrl is Crouch`. Evade accepted B with note `Evade  /  B` and the live InputBinding changed to B; Return applied, closed the panel, re-enabled Training and kept LeftControl as Crouch alternate.
 - Escape initially closed the panel but opened the Roblox menu and disabled Training context. Removed Escape from the panel keys. Retested on fresh Play: remap Evade to B, then Backspace cancelled and restored the opened snapshot X; panel closed, `MenuIsOpen=false`, Training enabled.

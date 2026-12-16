@@ -1,7 +1,7 @@
 # Project state — 2026-12-16
 main | M0 DONE | M1 IN PROGRESS | M1-01 DONE | M1-03-B READY FOR REVIEW | M1-02 session remap READY FOR REVIEW
 
-2026-12-16 M1-02 session remap screen READY FOR REVIEW. ControlDesk KEYS tab remaps 11 primary bindings with conflict/reserved feedback, Apply, Cancel snapshot restore and Reset; Inputs adds current/snapshot/restore/reset. Studio Play verified View V->Y controls camera and old V is inert; Escape bug removed; defaults restored. Baseline afdb378. 115 pure checks pass. Open: touch row tap, physical controller, full action single-fire matrix. See docs/evidence/M1-02.
+2026-12-16 M1-02 session remap screen READY FOR REVIEW. ControlDesk KEYS tab remaps 11 primary bindings with conflict/reserved feedback, Apply, Cancel snapshot restore and Reset; Inputs adds current/snapshot/restore/reset. Studio Play verified View V->Y controls camera and old V is inert; Escape bug removed; defaults restored. Implementation 1c22819 (baseline afdb378). 115 pure checks pass. Open: touch row tap, physical controller, full action single-fire matrix. See docs/evidence/M1-02.
 
 2026-12-16 M1-03-B READY FOR REVIEW in place 85291622942077. Studio Play verified camera panel Apply/Cancel/Reset, menu freeze, HUD editor, touch sensitivity 25%/200%, compact 480x270 layout after FISTS/RUN fix, landing dip with reduced motion ON/OFF. 115 pure checks pass. Focus drag ratio unmeasured under simulated input. See docs/evidence/M1-03-B. No save, publish or push.
 

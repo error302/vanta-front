@@ -1,6 +1,6 @@
 # M1-03-B | HUD layout, camera sensitivity and landing | READY FOR REVIEW
 
-Date: 2026-12-16. Source baseline: `9414c66` on `main`; implementation `b049528` plus uncommitted compact-layout fix in `src/client/TrainingTouch.luau`. Studio: existing `vanta front` place `85291622942077`, universe `10787650062`, Windows solo Play. No new assets, places, uploads, saves, publishes or pushes. Rollback point: `9414c66`.
+Date: 2026-12-16. Source baseline: `9414c66` on `main`; implementation `b049528` plus compact-layout fix committed in `afdb378` (`src/client/TrainingTouch.luau`). Studio: existing `vanta front` place `85291622942077`, universe `10787650062`, Windows solo Play. No new assets, places, uploads, saves, publishes or pushes. Rollback point: `9414c66`.
 
 ## Implemented in source
 - `src/client/ControlDesk.luau`: session `HUD` button / F4 / D-pad Right panel. Camera rows Horizontal 25-200%, Vertical 25-200%, Focus multiplier 25-200%, Reduce motion ON/OFF. Apply commits and sets `VFReducedMotion`; Cancel discards; Reset restores defaults. Menu context and frozen camera while open. Touch HUD editor captures the 11 `VF_TrainingControls` buttons: drag or I/J/K/L nudge, N selects, Left/Right or +/- changes size 80-145% or opacity 18-100%, Delete resets; overlap checks controls, JumpButton, FieldStatus, movement zone, HUD launcher and edit panel; resize overlaps reset the session layout.
