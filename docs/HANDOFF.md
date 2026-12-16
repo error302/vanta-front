@@ -1,3 +1,7 @@
+# M1-03-B READY FOR REVIEW | 2026-12-16
+
+Only use existing `vanta front` place 85291622942077 / universe 10787650062. Studio Play verified camera panel Apply/Cancel/Reset, menu freeze, HUD editor drag/nudge/size/opacity/overlap, 25%/200% touch sensitivity, compact 480x270 layout after `TrainingTouch.luau` FISTS/RUN shift (`issues=[]`) and landing dip with reduced motion ON/OFF. 115 pure checks, Selene, StyLua and Rojo build pass. Focus drag ratio not measured under simulated input; see docs/evidence/M1-03-B. Rollback `9414c66`. Returned to Edit, desktop viewport, no explicit save/publish/push. First unfinished core ticket: M1-02 session remap UI with conflict feedback and reset in ControlDesk/Inputs.
+
 # M1-03-B | Studio Play blocked | 2026-12-15
 
 Only use the existing `vanta front` place 85291622942077. Do not open another Studio window or local place. Source baseline `9414c66`; source implementation `b049528` (Play NOT RUN). HUD layout, session camera sensitivity and landing transitions are implemented; see docs/evidence/M1-03-B. Pure checks, Selene, StyLua and Rojo build pass. Studio MCP reports no connected peer while PID 7688 (`vanta front - Roblox Studio`) is running, so place identity, script sync and Play are NOT verified. Do not sync blindly.

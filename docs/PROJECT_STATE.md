@@ -1,3 +1,8 @@
+# Project state — 2026-12-16
+main | M0 DONE | M1 IN PROGRESS | M1-01 DONE | M1-03-B READY FOR REVIEW | Next M1-02 session remap UI
+
+2026-12-16 M1-03-B READY FOR REVIEW in place 85291622942077. Studio Play verified camera panel Apply/Cancel/Reset, menu freeze, HUD editor, touch sensitivity 25%/200%, compact 480x270 layout after FISTS/RUN fix, landing dip with reduced motion ON/OFF. 115 pure checks pass. Focus drag ratio unmeasured under simulated input. See docs/evidence/M1-03-B. No save, publish or push.
+
 # Project state — 2026-12-15
 main | M0 DONE | M1 IN PROGRESS | M1-01 DONE | Next M1-02
 Vanta front 85291622942077 / universe 10787650062. Source base b1973a5. Studio Play and live sync verified. See docs/evidence/M1-01/README.md and HANDOFF.md. No publication. Remote CI, physical and multiplayer checks pending. Six implemented feature flags default false. Title clearance and final logo pending. KSh 0 recurring budget.
