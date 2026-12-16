@@ -52,3 +52,4 @@ M1-05-D implementation 0ff8646. Partial multiplayer verification.
 M1-05-E READY FOR REVIEW | Two-client Studio observer verified sprint, slide, dive and prone twice. Frame gaps up to 117 ms. See docs/evidence/M1-05-E.
 M1-05-E tested implementation 6822f4a.
 M1-05-F READY FOR REVIEW | Dynamic stick, stance feedback and training HUD. 175 checks. See docs/evidence/M1-05-F.
+M1-05-F implementation c985b62.

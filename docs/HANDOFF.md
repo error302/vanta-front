@@ -64,3 +64,4 @@ M1-05-D implementation 0ff8646. Partial multiplayer verification.
 M1-05-E rollback 27dbac4. Run ./tests/Check-ZeroMultiplayer.ps1 docs/evidence/M1-05-E/verified.json. Two-client flat test passed. Next check physical touch and network delay, repeat with roles swapped. First unfinished M1-02 remains open. Verify Studio vs disk before edits as automatic Rojo sync was inactive.
 M1-05-E tested implementation 6822f4a.
 M1-05-F rollback 6203bc0. First unfinished M1-02. Run lune run tests/controls.spec.luau then test simultaneous touch movement and camera on phone, repeat two-client HUD checks. See docs/evidence/M1-05-F for incomplete HUD scope.
+M1-05-F implementation c985b62.
