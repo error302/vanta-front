@@ -57,4 +57,13 @@ check(m.travel(12, 55) < 0.2, "small walk")
 check(m.travel(30, 55) > 0.4 and m.travel(30, 55) < 0.6, "half walk")
 check(m.travel(48, 55) < 0.9 and m.travel(53, 55) > 0.9, "sprint threshold")
 check(m.travel(120, 55) == 1, "bounded overtravel")
+check(m.mapSize(381, 58) == 85, "keep map clear of run below top bar")
+check(m.mapSize(270, 58) <= 52, "compact map stays left of run")
+check(m.mapSize(1080, 58) == 142, "cap desktop map")
+for _, active in { false, true } do
+	check(m.nextHeld(active, true, false), "hold starts")
+	check(not m.nextHeld(active, false, false), "hold ends")
+	check(m.nextHeld(active, true, true) ~= active, "press flips toggle")
+	check(m.nextHeld(active, false, true) == active, "release preserves toggle")
+end
 print(`controls.spec.luau: {count} checks passed`)

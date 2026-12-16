@@ -88,3 +88,6 @@ M1-05-E READY FOR REVIEW | Two-client Studio observer verified sprint, slide, di
 M1-05-F READY FOR REVIEW | Dynamic stick, stance feedback and training HUD. 175 checks. See docs/evidence/M1-05-F.
 M1-02-B IN PROGRESS | 3fb6699 controls.spec 46 passed. Check ControlDesk and Inputs tab cancellation, capture exits and row readability. Verify in Studio.
 M1-02-B READY FOR REVIEW | ControlDesk two-column bindings and cross-tab rollback. Studio solo verified 11 remapped press/release pairs and reset. Physical input and old mouse suppression open. See docs/evidence/M1-02-B.
+M1-05-G IN PROGRESS | c113e08 zero.spec 10 passed. Profile client pose and HUD, reduce redundant render work in CyberView/FieldHUD. Check multiplayer and M1-06 controls.
+M1-06-B IN PROGRESS | 46 baseline controls checks. Session hold and toggle, gamepad prompts, focus cancellation in ControlDesk, Inputs and ControlMath. Physical gate still open.
+M1-05-G and M1-06-B READY FOR REVIEW. Timing reports, HUD top inset, hold/toggle, simulated Touch capture and desktop old mouse checks in docs/evidence/M1-05-G and docs/evidence/M1-06-B. 186 pure checks. Hardware and frame pacing gates open. First incomplete M1-02. M2-01 depends on M1-06.

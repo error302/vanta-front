@@ -27,6 +27,18 @@ local function label(parent: Instance, x: number, y: number, w: number, h: numbe
 end
 local function build(gui: ScreenGui)
 	local player = game.Players.LocalPlayer
+	-- FieldStatus already shows health. Leave the other Roblox controls untouched.
+	local starter = game:GetService("StarterGui")
+	task.spawn(function()
+		for _ = 1, 8 do
+			if pcall(function()
+				starter:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+			end) then
+				return
+			end
+			task.wait(0.25)
+		end
+	end)
 	local map = require(script.Parent.RangeMap)(gui)
 	local strip = frame(gui, 0, 0, 212, 32, ink)
 	strip.Name = "Bearing"
@@ -85,6 +97,9 @@ local function build(gui: ScreenGui)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	layout()
 	local last = -1
+	local lastMax, lastHits, lastCharge = -1, -1, -1
+	local lastMode = ""
+	local wasStowed, wasRefilling = false, false
 	return function(
 		cam: Camera,
 		mode: string,
@@ -106,14 +121,17 @@ local function build(gui: ScreenGui)
 			damageAt = 0
 		end
 		if h and character then
-			local fraction = math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1)
-			if h.Health < lastHealth then
-				damageAt = now + 0.38
+			if h.Health ~= lastHealth or h.MaxHealth ~= lastMax then
+				lastMax = h.MaxHealth
+				local fraction = math.clamp(h.Health / math.max(1, lastMax), 0, 1)
+				if h.Health < lastHealth then
+					damageAt = now + 0.38
+				end
+				lastHealth = h.Health
+				hp.Size = UDim2.fromScale(fraction, 1)
+				hp.BackgroundColor3 = if fraction < 0.3 then flash.BackgroundColor3 else white
+				value.Text = string.format("%d HP", math.ceil(h.Health))
 			end
-			lastHealth = h.Health
-			hp.Size = UDim2.fromScale(fraction, 1)
-			hp.BackgroundColor3 = if fraction < 0.3 then flash.BackgroundColor3 else white
-			value.Text = string.format("%d HP", math.ceil(h.Health))
 			local nextDowns = character:GetAttribute("VFPracticeDowns") or 0
 			if nextDowns > downs then
 				endAt = now + 1.6
@@ -126,11 +144,17 @@ local function build(gui: ScreenGui)
 			feedback.Text = string.format("BOT DOWN   /   %02d", downs)
 			feedback.TextTransparency = math.clamp(1 - (endAt - now) * 3, 0, 1)
 		end
-		warning.Text = if not stowed
-				and not refilling
-				and charge <= 5
-			then (if charge == 0 then "RELOAD" else "LOW AMMO")
-			else ""
+		if charge ~= lastCharge or stowed ~= wasStowed or refilling ~= wasRefilling then
+			lastCharge, wasStowed, wasRefilling = charge, stowed, refilling
+			title.Text = if stowed then "FISTS" elseif refilling then "LOAD" else "ARC-7"
+			number.Text = if stowed then "" else tostring(charge)
+			bar.Visible = not stowed
+			warning.Text = if not stowed
+					and not refilling
+					and charge <= 5
+				then (if charge == 0 then "RELOAD" else "LOW AMMO")
+				else ""
+		end
 		local look = cam.CFrame.LookVector
 		local heading = math.round(math.deg(math.atan2(look.X, -look.Z)) * 2) / 2 % 360
 		if strip.Visible and heading ~= last then
@@ -151,11 +175,14 @@ local function build(gui: ScreenGui)
 				mark.TextTransparency = math.clamp((math.abs(x) - 70) / 35, 0, 1)
 			end
 		end
-		state.Text = if mode == "Idle" then "ZERO" else string.upper(mode)
-		count.Text = string.format("%02d  HITS", hits)
-		title.Text = if stowed then "FISTS" elseif refilling then "LOAD" else "ARC-7"
-		number.Text = if stowed then "" else tostring(charge)
-		bar.Visible = not stowed
+		if mode ~= lastMode then
+			lastMode = mode
+			state.Text = if mode == "Idle" then "ZERO" else string.upper(mode)
+		end
+		if hits ~= lastHits then
+			lastHits = hits
+			count.Text = string.format("%02d  HITS", hits)
+		end
 		bar.Size = UDim2.fromOffset(76 * math.clamp(if refilling then phase else charge / 24, 0, 1), 2)
 	end
 end

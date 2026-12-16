@@ -14,6 +14,8 @@ local function build()
 		p.Size = size
 		p.Color = color
 		p.Material = material or metal
+		-- Keep structural shadows, skip emissive strips and thin decorative trim.
+		p.CastShadow = material ~= lit and math.min(size.X, size.Y, size.Z) >= 0.25
 		p.CFrame = CFrame.new(pos) * (rot or CFrame.identity)
 		p.Anchored = true
 		p.CanQuery = false

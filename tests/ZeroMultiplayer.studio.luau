@@ -1,6 +1,6 @@
 -- DEV_ONLY. Run in Studio Edit plugin context only. See docs/evidence/M1-05-D.
 assert(game.PlaceId == 85291622942077 and not game:GetService("RunService"):IsRunning(), "Open VANTA FRONT in Edit")
-workspace:SetAttribute("VF05DResult", nil)
+assert(workspace:GetAttribute("VF05DResult")==nil, "Archive the previous result first")
 local st = game:GetService("StudioTestService")
 local root = game.ServerScriptService
 local sc = game.StarterPlayer.StarterPlayerScripts
@@ -61,7 +61,20 @@ ev.OnClientEvent:Connect(function(actor)
  local moving=false
  local prev=nil
  result.stats={}
+ -- DEV_ONLY bracket callbacks at camera+1 and character+1, including any other work in those intervals.
+ local frames,localView,peers={},{},{}
+ local collecting=false
+ local function bracket(name,priority,samples)
+  local start=0
+  run:BindToRenderStep(name.."Start",priority,function() start=os.clock() end)
+  run:BindToRenderStep(name.."End",priority+2,function()
+   if collecting then table.insert(samples,(os.clock()-start)*1000) end
+  end)
+ end
+ bracket("VFLocal",Enum.RenderPriority.Camera.Value,localView)
+ bracket("VFPeers",Enum.RenderPriority.Character.Value,peers)
  run:BindToRenderStep("VFAudit",490,function(dt)
+ if collecting then table.insert(frames,dt*1000) end
  if moving then h:Move(Vector3.new(0,0,-1),false) end
  local ac=actor.Character local ah=ac and ac:FindFirstChildOfClass("Humanoid")
  if not ah or not ah.RootPart then return end
@@ -104,6 +117,7 @@ ev.OnClientEvent:Connect(function(actor)
  local dt=run.RenderStepped:Wait()
  stable=if dt<0.32 and result.seen>0 then stable+1 else 0
  until stable>=30
+ collecting=true
  ev:FireServer("warm")
  repeat task.wait(0.1) until ev:GetAttribute("Go")
  task.wait(1)
@@ -126,6 +140,17 @@ ev.OnClientEvent:Connect(function(actor)
  task.wait(1.6)
  else repeat task.wait(0.2) until ev:GetAttribute("Done") end
  run:UnbindFromRenderStep("VFAudit")
+ collecting=false
+ for _,name in {"VFLocal","VFPeers"} do
+  run:UnbindFromRenderStep(name.."Start")
+  run:UnbindFromRenderStep(name.."End")
+ end
+ local function summary(samples)
+  table.sort(samples)
+  local n=#samples
+  return {n=n,median=samples[math.ceil(n*.5)],p95=samples[math.ceil(n*.95)],max=samples[n]}
+ end
+ result.ms={frame=summary(frames),localView=summary(localView),peer=summary(peers)}
  ev:FireServer(result)
 end)
 repeat task.wait(0.25) until workspace:FindFirstChild("VF_CyberZero")

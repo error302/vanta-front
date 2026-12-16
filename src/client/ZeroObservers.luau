@@ -20,9 +20,11 @@ local function create(p: Player, h: Humanoid)
 		shell.Parent = view.suit
 	end
 	local elapsed = 0
-	local function step(dt: number, root: BasePart, distance: number)
+	local function step(dt: number, root: BasePart, distance: number, cam: Camera)
 		elapsed += dt
-		if distance > 90 and elapsed < 1 / 24 then
+		-- Keep a warm pose behind the camera. Resume immediately on a turn.
+		local behind = (root.Position - cam.CFrame.Position):Dot(cam.CFrame.LookVector) < -6
+		if (behind and elapsed < 0.1) or (distance > 90 and elapsed < 1 / 24) then
 			return
 		end
 		dt = math.min(elapsed, 0.1)
@@ -101,7 +103,7 @@ run:BindToRenderStep("VF_ZeroObservers", Enum.RenderPriority.Character.Value + 1
 			peer = create(p, h)
 			peers[p] = peer
 		end
-		peer.step(dt, root, distance)
+		peer.step(dt, root, distance, cam)
 	end
 end)
 return true

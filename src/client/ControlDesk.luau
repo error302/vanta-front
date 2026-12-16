@@ -62,14 +62,23 @@ note.TextXAlignment = Enum.TextXAlignment.Left
 local reset = box(panel, "RESET", 14, 249, 100, 39, slate)
 local cancel = box(panel, "CANCEL", 122, 249, 105, 39, slate)
 local apply = box(panel, "APPLY", 235, 249, 131, 39, gold)
-local defaults = { 100, 100, 100, 0, 80, 100 }
+local defaults = { 100, 100, 100, 0, 80, 100, 0, 0 }
 local live = table.clone(defaults)
 local draft = table.clone(live)
 type Item = { size: number, opacity: number, x: number?, y: number? }
 type Layout = { [string]: Item }
 local saved: Layout = {}
 local layout: Layout = {}
-local names = { "Horizontal", "Vertical", "Focus multiplier", "Reduce motion", "Field of view", "Camera motion" }
+local names = {
+	"Horizontal",
+	"Vertical",
+	"Focus multiplier",
+	"Reduce motion",
+	"Field of view",
+	"Camera motion",
+	"Sprint (key / pad)",
+	"Focus",
+}
 local rows: { TextButton } = {}
 local selected = 1
 local editing = false
@@ -103,7 +112,7 @@ local function item(): Item
 end
 local function position()
 	local size = gui.AbsoluteSize
-	local height = 390
+	local height = if keyMode then 390 else 418
 	zoom.Scale = math.clamp(math.min((size.X - 16) / 380, (size.Y - 12) / height), 0.52, 1.13)
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
@@ -112,7 +121,8 @@ local function position()
 		panel.AnchorPoint = Vector2.new(if side then 1 else 0, 0)
 		panel.Position = UDim2.new(if side then 1 else 0, if side then -6 else 6, 0, 6)
 	end
-	launcher.Position = UDim2.fromOffset(math.clamp(math.floor(size.Y * 0.26), 60, 142) + 18, 9)
+	local top = math.max(0, -gui.AbsolutePosition.Y)
+	launcher.Position = UDim2.fromOffset(mathControl.mapSize(size.Y, top) + 18, top + 4)
 end
 local function blocked(b: TextButton): boolean
 	local size = b.AbsoluteSize
@@ -153,13 +163,17 @@ local shortKeys: { [string]: string } = {
 	LeftControl = "L Ctrl",
 }
 local function redraw()
+	local pad = input.PreferredInput == Enum.PreferredInput.Gamepad
 	local s = item()
 	title.Text = if editing
 		then "LAYOUT   /   " .. chosen
 		elseif keyMode then "KEYS   /   SESSION"
 		else "VANTA    /    CONTROLS"
-	note.Text = if editing
-		then "Drag a control to move it"
+	note.Text = if pad
+		then (if editing
+			then "A Apply   B Cancel   Y Tab   X Reset"
+			else "D-pad Select   A Apply   B Cancel   Y Tab   X Reset")
+		elseif editing then "Drag a control to move it"
 		elseif keyMode then (if feedback
 			then feedback
 			else if capturing
@@ -168,16 +182,17 @@ local function redraw()
 		else "Camera sensitivity    /    This session"
 	switch.Text = if editing then "CAMERA" elseif keyMode then (if touch then "EDIT HUD" else "CAMERA") else "KEYS"
 	layer.BackgroundTransparency = if editing then 0.87 else 0.34
-	panel.Size = UDim2.fromOffset(if editing then 296 else 380, if editing then 218 else 390)
+	panel.Size = UDim2.fromOffset(if editing then 296 else 380, if editing then 218 elseif keyMode then 390 else 418)
 	title.Size = UDim2.fromOffset(if editing then 164 else 245, 32)
 	note.Size = UDim2.fromOffset(if editing then 266 else 352, 19)
 	switch.Position = UDim2.fromOffset(if editing then 182 else 260, 8)
 	for i, row in rows do
 		row.Visible = if keyMode then false else (not editing or i <= 2)
 		row.BackgroundColor3 = if selected == i then Color3.fromHex("36465D") else slate
-		row.Size = UDim2.fromOffset(if editing then 268 else 352, 40)
+		row.Size = UDim2.fromOffset(if editing then 268 else 352, 34)
 		local value = if editing
 			then math.round(100 * (if i == 1 then s.size else s.opacity)) .. "%"
+			elseif i >= 7 then (if draft[i] == 1 then "TOGGLE" else "HOLD")
 			elseif i == 4 then (if draft[i] == 1 then "ON" else "OFF")
 			elseif i == 5 then draft[i] .. "°"
 			else draft[i] .. "%"
@@ -201,7 +216,7 @@ local function redraw()
 	for i, b in { reset, cancel, apply } do
 		b.Position = if editing
 			then UDim2.fromOffset(14 + (i - 1) * 91, 165)
-			else UDim2.fromOffset(({ 14, 122, 235 })[i], 337)
+			else UDim2.fromOffset(({ 14, 122, 235 })[i], if keyMode then 337 else 366)
 		b.Size = UDim2.fromOffset(if editing then 86 else ({ 100, 105, 131 })[i], 39)
 	end
 	for b, proxy in hits do
@@ -263,7 +278,7 @@ local function adjust(i: number, sign: number)
 			end
 		end
 	else
-		draft[i] = if i == 4
+		draft[i] = if i == 4 or i >= 7
 			then 1 - draft[i]
 			elseif i == 5 then math.clamp(draft[i] + sign * 5, 65, 100)
 			elseif i == 6 then math.clamp(draft[i] + sign * 10, 0, 100)
@@ -271,12 +286,12 @@ local function adjust(i: number, sign: number)
 		redraw()
 	end
 end
-for i = 1, 6 do
-	local row = box(panel, "Setting" .. i, 14, 68 + (i - 1) * 44, 352, 40, slate)
+for i = 1, #names do
+	local row = box(panel, "Setting" .. i, 14, 68 + (i - 1) * 37, 352, 34, slate)
 	row.AutoButtonColor = false
 	rows[i] = row
-	local minus = box(row, "−", 0, 0, 44, 40, slate)
-	local plus = box(row, "+", 0, 0, 44, 40, slate)
+	local minus = box(row, "−", 0, 0, 44, 34, slate)
+	local plus = box(row, "+", 0, 0, 44, 34, slate)
 	plus.Position = UDim2.new(1, -44, 0, 0)
 	minus.TextSize = 20
 	plus.TextSize = 20
@@ -288,7 +303,7 @@ for i = 1, 6 do
 		adjust(i, 1)
 	end)
 	row.Activated:Connect(function()
-		if i == 4 then
+		if i == 4 or i >= 7 then
 			adjust(i, 1)
 		else
 			selected = i
@@ -457,6 +472,8 @@ local function close(commit: boolean)
 		player:SetAttribute("VFReducedMotion", live[4] == 1)
 		player:SetAttribute("VFFieldView", live[5])
 		player:SetAttribute("VFCameraMotion", live[6])
+		player:SetAttribute("VFSprintToggle", live[7] == 1)
+		player:SetAttribute("VFFocusToggle", live[8] == 1)
 	else
 		inputs.restore(keySnapshot)
 	end
@@ -589,7 +606,7 @@ input.InputBegan:Connect(function(i, processed)
 			selectedKey = (selectedKey - 1 + (if k == key.Up or k == key.DPadUp then -1 else 1)) % #actions + 1
 			feedback = nil
 			redraw()
-		elseif k == key.Delete then
+		elseif k == key.Delete or k == key.ButtonX then
 			resetTab()
 		elseif k == key.Tab or k == key.ButtonY then
 			changeTab()
@@ -599,7 +616,8 @@ input.InputBegan:Connect(function(i, processed)
 	elseif k == key.Return or k == key.ButtonA then
 		close(true)
 	elseif k == key.Up or k == key.DPadUp or k == key.Down or k == key.DPadDown then
-		selected = (selected - 1 + (if k == key.Up or k == key.DPadUp then -1 else 1)) % (if editing then 2 else 6) + 1
+		selected = (selected - 1 + (if k == key.Up or k == key.DPadUp then -1 else 1)) % (if editing then 2 else #names)
+			+ 1
 		redraw()
 	elseif k == key.Left or k == key.DPadLeft then
 		adjust(selected, -1)
@@ -617,15 +635,24 @@ input.InputBegan:Connect(function(i, processed)
 		local list = { "LOW", "Prone", "Roll", "Evade", "RUN", "FOCUS", "PULSE", "Reload", "View", "Shoulder", "FISTS" }
 		chosen = list[(table.find(list, chosen) or 0) % #list + 1]
 		redraw()
-	elseif k == key.Delete then
+	elseif k == key.Delete or k == key.ButtonX then
 		resetTab()
 	elseif k == key.Tab or k == key.ButtonY then
 		changeTab()
 	end
 end)
+input:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+	if layer.Visible then
+		if input.PreferredInput == Enum.PreferredInput.Gamepad then
+			capturing = false
+		end
+		redraw()
+	end
+end)
 player.CharacterRemoving:Connect(function()
 	close(false)
 end)
+gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(position)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	position()
 	if not touch then

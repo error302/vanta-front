@@ -1,6 +1,7 @@
 --!strict
 local players = game:GetService("Players")
 local player = players.LocalPlayer
+local controls = require(script.Parent.ControlMath)
 return function(gui: ScreenGui)
 	local map = Instance.new("ViewportFrame")
 	map.Name = "RangeMap"
@@ -88,14 +89,18 @@ return function(gui: ScreenGui)
 		end
 	end)
 	local function layout()
-		local d = math.clamp(math.floor(gui.AbsoluteSize.Y * 0.26), 60, 142)
+		local top = math.max(0, -gui.AbsolutePosition.Y)
+		local d = controls.mapSize(gui.AbsoluteSize.Y, top)
 		map.Size = UDim2.fromOffset(d, d)
-		map.Position = UDim2.fromOffset(9, 22)
-		title.Position = UDim2.fromOffset(9 + d / 2, 12)
+		map.Position = UDim2.fromOffset(9, top + 20)
+		title.Position = UDim2.fromOffset(9 + d / 2, top + 10)
 	end
+	gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(layout)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	layout()
 	local nextTime = 0
+	local lastPosition: Vector3? = nil
+	local lastAngle = 0
 	return function(cam: Camera)
 		if os.clock() < nextTime then
 			return
@@ -111,7 +116,11 @@ return function(gui: ScreenGui)
 		local heading = math.atan2(look.X, -look.Z)
 		local angle = if fixed then 0 else heading
 		local up = Vector3.new(math.sin(angle), 0, -math.cos(angle))
-		lens.CFrame = CFrame.lookAt(pos + Vector3.yAxis * 550, pos, up)
+		-- Subpixel physics jitter should not invalidate the 3D map while stationary.
+		if not lastPosition or (pos - lastPosition).Magnitude > 0.12 or angle ~= lastAngle then
+			lens.CFrame = CFrame.lookAt(pos + Vector3.yAxis * 550, pos, up)
+			lastPosition, lastAngle = pos, angle
+		end
 		arrow.Rotation = math.deg(heading - angle)
 		north.Position = UDim2.fromScale(0.5 - 0.39 * math.sin(angle), 0.5 - 0.39 * math.cos(angle))
 		title.Text = if pos.X < -42 then "MOTION LAB" elseif pos.X < -9 then "TRAVERSAL" else "FOUNDRY"
@@ -126,15 +135,16 @@ return function(gui: ScreenGui)
 			end
 			local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 			local peer = h and h.RootPart
-			dot.Visible = false
+			local visible = false
 			if peer and h and h.Health > 0 and (player.Team == nil or player.Team == p.Team) then
 				local delta = peer.Position - pos
 				if delta.Magnitude < 51 then
 					dot.Position =
 						UDim2.fromScale(0.5 + delta:Dot(lens.CFrame.RightVector) / 115.6, 0.5 - delta:Dot(up) / 115.6)
-					dot.Visible = true
+					visible = true
 				end
 			end
+			dot.Visible = visible
 		end
 	end
 end

@@ -1,5 +1,24 @@
 --!strict
 local M = {}
+function M.mapSize(height: number, top: number): number
+	local scale = math.clamp(height / 375, 0.8, 1.12)
+	local available = height - 210 * scale - top - 24
+	-- Short screens place RUN to the right of the map.
+	if height < 340 then
+		return math.min(52, math.floor(height * 0.2))
+	end
+	return math.clamp(math.floor(math.min(height * 0.26, available)), 58, 142)
+end
+-- Context cancellation bypasses this rule and always clears the latch.
+function M.nextHeld(held: boolean, pressed: boolean, toggle: boolean): boolean
+	if not toggle then
+		return pressed
+	end
+	if pressed then
+		return not held
+	end
+	return held
+end
 function M.look(before: number, after: number, gain: number): number
 	local delta = (after - before + math.pi) % (math.pi * 2) - math.pi
 	return if math.abs(delta) > 0.6 then after else after + delta * (gain - 1)

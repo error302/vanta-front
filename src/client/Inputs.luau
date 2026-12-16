@@ -3,6 +3,7 @@
 local input = game:GetService("UserInputService")
 local gui = game:GetService("GuiService")
 local player = game:GetService("Players").LocalPlayer
+local controls = require(script.Parent.ControlMath)
 local defaults: { [string]: Enum.KeyCode } = {
 	Evade = Enum.KeyCode.X,
 	Prone = Enum.KeyCode.P,
@@ -153,14 +154,32 @@ for name, key in defaults do
 			tap.Parent = action
 		end
 	end
-	action.Pressed:Connect(function()
-		if context.Enabled and not held[name] then
+	local function edge(pressed: boolean)
+		if not context.Enabled then
+			return
+		end
+		local toggle = (name == "Aim" and player:GetAttribute("VFFocusToggle") == true)
+			or (name == "Sprint" and player:GetAttribute("VFSprintToggle") == true)
+		local active = held[name] == true
+		local nextActive = controls.nextHeld(active, pressed, toggle)
+		if active == nextActive then
+			return
+		end
+		if nextActive then
+			if name == "Stow" and player:GetAttribute("VFFocusToggle") then
+				release("Aim")
+			end
 			held[name] = true
 			changed:Fire(name, true)
+		else
+			release(name)
 		end
+	end
+	action.Pressed:Connect(function()
+		edge(true)
 	end)
 	action.Released:Connect(function()
-		release(name)
+		edge(false)
 	end)
 	action.Parent = context
 end

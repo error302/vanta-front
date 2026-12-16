@@ -67,3 +67,6 @@ M1-05-F rollback 6203bc0. First unfinished M1-02. Run lune run tests/controls.sp
 M1-05-F implementation c985b62.
 M1-02-B READY FOR REVIEW. Rollback 3fb6699. First unfinished M1-02. Run ./Start-VantaRojo.ps1 -Check then in place 85291622942077 use HUD > Keys on desktop and touch. Tap View, bind Y, change tab and Cancel. Verify V restored. Check RMB reassignment, both old mouse buttons and controller DPadRight, Y, B and A. Repeat simultaneous touch movement/look on hardware before closing M1. See docs/evidence/M1-02-B. No push or publish.
 M1-02-B tested implementation ffbdcde. Two clients loaded 11 bindings each and passed observer regression. 107 ms gaps remain. Edit clean of test scripts, 34 sources matched.
+
+## Current checkpoint M1-05-G / M1-06-B
+Rollback c113e08 after disconnecting sync. First unfinished M1-02. Run ./Start-VantaRojo.ps1 -Check then ./tests/Check-ZeroMultiplayer.ps1 docs/evidence/M1-05-G/retry.json. Existing place 85291622942077, universe 10787650062. Check local sources against Studio. See docs/evidence/M1-06-B for Alt-Tab while holding sprint, phone multi-touch and controller matrix. Compare client frame distributions on separate hardware. Latest retry passed observer motion but p95 was 125.50 ms. One run returned no samples. No M1 signoff or M2 start. OperatorStudies01 is a proposal only. No push or publish.

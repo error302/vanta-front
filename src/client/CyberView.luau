@@ -11,7 +11,6 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	local drivers: { [string]: BasePart } = {}
 	local skins: { [string]: MeshPart } = {}
 	local centers: { [string]: CFrame } = {}
-	local hidden: { BasePart } = {}
 	local last: Model? = nil
 	local suit = Instance.new("Model")
 	suit.Name = "VF_CyberZero"
@@ -37,10 +36,15 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	end
 	local original: { [BasePart]: number } = {}
 	local watch: RBXScriptConnection? = nil
+	local removing: RBXScriptConnection? = nil
 	local function restore()
 		if watch then
 			watch:Disconnect()
 			watch = nil
+		end
+		if removing then
+			removing:Disconnect()
+			removing = nil
 		end
 		for p, value in original do
 			if p.Parent then
@@ -48,18 +52,17 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 			end
 		end
 		table.clear(original)
-		table.clear(hidden)
+		table.clear(drivers)
 		suit.Parent = nil
 		last = nil
 	end
 	local function track(p: Instance)
-		if p:IsA("BasePart") then
+		if p:IsA("BasePart") and original[p] == nil then
 			original[p] = p.LocalTransparencyModifier
-			table.insert(hidden, p)
+			p.LocalTransparencyModifier = 1
 		end
 	end
 	local function bind(c: Model)
-		table.clear(hidden)
 		for _, l in rig.links do
 			local p = c:FindFirstChild(l.name)
 			if not p or not p:IsA("BasePart") or not skins[l.name] then
@@ -71,6 +74,12 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 			track(p)
 		end
 		watch = c.DescendantAdded:Connect(track)
+		removing = c.DescendantRemoving:Connect(function(p)
+			if p:IsA("BasePart") and original[p] ~= nil then
+				p.LocalTransparencyModifier = original[p]
+				original[p] = nil
+			end
+		end)
 		last = c
 		return true
 	end
@@ -155,11 +164,18 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		end
 		local root = h.RootPart
 		if not c or not c:IsA("Model") or not root or not c:FindFirstChild("ZERO") or (last ~= c and not bind(c)) then
-			suit.Parent = nil
+			if last then
+				restore()
+			end
 			return nil
 		end
-		for _, p in hidden do
-			p.LocalTransparencyModifier = 1
+		-- The local camera may overwrite the native rig's transparency.
+		if not observer then
+			for p in original do
+				if p.LocalTransparencyModifier ~= 1 then
+					p.LocalTransparencyModifier = 1
+				end
+			end
 		end
 		blend = math.clamp(blend + (if stowed or h:GetAttribute("VFMantle") then -1 else 1) * dt * 4.6, 0, 1)
 		if first then
@@ -279,7 +295,9 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		for name, p in skins do
 			p.CFrame = frames[name] * centers[name]
 		end
-		suit.Parent = workspace
+		if not suit.Parent then
+			suit.Parent = workspace
+		end
 		return prop
 	end
 	return {
