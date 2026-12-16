@@ -58,3 +58,4 @@ M1-04-D baseline and rollback 3468e26. First unfinished M1-02. Run lune run test
 M1-04-D tested implementation f373e42.
 M1-05-B tested implementation f208280.
 M1-05-C READY FOR REVIEW. Rollback 26c0752. Run lune run tests/zero.spec.luau then repeat docs/evidence/M1-05-C in place 85291622942077 with two clients. First unfinished M1-02 remains open. Check observer poses, gamepad, phone and latency before signoff.
+M1-05-C tested implementation 94fceb5.
