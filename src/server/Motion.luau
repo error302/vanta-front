@@ -26,6 +26,7 @@ export type State = {
 	evadeReady: number,
 	slideSpeed: number,
 	dive: boolean,
+	finishLow: boolean,
 }
 function Motion.new(): State
 	return {
@@ -44,6 +45,7 @@ function Motion.new(): State
 		evadeReady = 0,
 		slideSpeed = 23,
 		dive = false,
+		finishLow = false,
 	}
 end
 function Motion.input(
@@ -58,7 +60,10 @@ function Motion.input(
 	if key == "Crouch" then
 		s.buffered = 0
 	end
-	if key == "Prone" and down and grounded and t >= s.dodgeEnd then
+	if key == "Prone" and down and s.dive and t < s.dodgeEnd then
+		s.finishLow = not s.finishLow
+	elseif key == "Prone" and down and grounded and t >= s.dodgeEnd then
+		s.finishLow = false
 		s.buffered = 0
 		s.prone = not s.prone
 		s.crouch = false
@@ -77,6 +82,7 @@ function Motion.input(
 		and t >= s.dodgeEnd
 	then
 		s.buffered = 0
+		s.finishLow = false
 		s.dive = key == "Evade"
 		s.dodgeEnd = t + (if s.dive then cfg.DiveTime else cfg.RollTime)
 		s.evadeReady = s.dodgeEnd + cfg.DodgeCooldown
@@ -137,13 +143,21 @@ function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean, 
 	end
 	if t < s.dodgeEnd then
 		local launch = if s.dive then cfg.DiveSpeed else cfg.RollSpeed
-		local exit = if s.aim
-			then cfg.Focus
+		local exit = if s.finishLow
+			then cfg.Prone
+			elseif s.aim then cfg.Focus
 			elseif s.tactical then cfg.Tactical
 			elseif s.sprint then cfg.Sprint
 			else cfg.Walk
 		local u = math.clamp(1 - (s.dodgeEnd - t) / cfg.Recovery, 0, 1)
 		return if s.dive then "Dive" else "Roll", launch + (exit - launch) * u * u * (3 - 2 * u)
+	end
+	if s.finishLow then
+		s.finishLow = false
+		s.prone = grounded
+		s.crouch = false
+		s.tactical = false
+		s.untilTime = 0
 	end
 	if not grounded and t < s.untilTime then
 		-- Jump-cancel consumes the slide, even if the button stays down.

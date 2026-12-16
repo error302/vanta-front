@@ -45,3 +45,4 @@ M1-03-B BLOCKED ON STUDIO PLAY. Session camera sensitivity, HUD layout editor an
 M1-03-B source implementation b049528. Studio Play pending.
 M1-05-B READY FOR REVIEW. Rojo verified with 31 matching sources in the original Studio place. 134 checks passed. Motion lab and camera settings in MOVEMENT_SYSTEM.md.
 M1-05-B tested implementation f208280.
+M1-05-C READY FOR REVIEW | ZERO sprint, slide, dive and prone blending. 149 checks and Studio solo. See docs/evidence/M1-05-C.

@@ -6,11 +6,36 @@ local flat = v(1, 0, 1)
 local params = RaycastParams.new()
 params.RespectCanCollide = true
 local phase, weight = 0, 0
-local depth = 0
+local clips = require(game.ReplicatedStorage.shared.ZeroMotion)
+local depth, extension, flight, slide = 0, 0, 0, 0
+local lead = 1
+local slideSink = 0
 local crouch, fall, elapsed, landing = 0, 0, 1, 0
 local mathControl = require(script.Parent.ControlMath)
-local function advance(mode: string, dt: number, vertical: number?): (number, number)
-	depth = math.clamp(depth + (if mode == "Prone" then dt / 0.41 else -dt / 0.34), 0, 1)
+local function advance(mode: string, dt: number, vertical: number?, diveTime: number?, hold: boolean?): (number, number)
+	if mode == "Dive" then
+		local stretch, contact, lift = clips.dive(diveTime or 0, hold == true)
+		-- Limit corrections when the landing choice changes late or replication skips frames.
+		local step = dt * 6
+		extension += math.clamp(stretch - extension, -step, step)
+		depth += math.clamp(contact - depth, -step, step)
+		flight = lift
+	else
+		flight = 0
+		depth = math.clamp(depth + (if mode == "Prone" then dt / 0.41 else -dt / 0.34), 0, 1)
+		extension += math.clamp(depth - extension, -dt * 5, dt * 5)
+	end
+	if mode == "Slide" and slide == 0 then
+		lead = if phase < 0.5 then -1 else 1
+	end
+	slide = math.clamp(
+		slide + (if mode == "Slide" then dt / 0.18 else -dt / (if mode == "Prone" then 0.40 else 0.19)),
+		0,
+		1
+	)
+	if mode ~= "Prone" or depth == 1 then
+		slideSink = slide
+	end
 	crouch += ((if mode == "Crouch" then 1 else 0) - crouch) * (1 - math.exp(-14 * dt))
 	if mode == "Airborne" then
 		fall = math.max(fall, -(vertical or 0))
@@ -59,14 +84,7 @@ local function pose(
 		end
 		params.FilterDescendantsInstances = { h.Parent :: Instance }
 	end
-	if
-		mode == "Dive"
-		or mode == "Roll"
-		or mode == "Mantle"
-		or mode == "Slide"
-		or mode == "Airborne"
-		or view.Magnitude < 0.01
-	then
+	if mode == "Roll" or mode == "Mantle" or mode == "Airborne" or view.Magnitude < 0.01 then
 		-- Release contact without restarting the stride on every airborne frame.
 		table.clear(plants)
 		weight = 0
@@ -77,7 +95,9 @@ local function pose(
 	end
 	weight = math.min(1, weight + dt * 9)
 
-	local low = smooth(depth)
+	local low = smooth(extension)
+	local skid = smooth(slide)
+	local ground = smooth(depth)
 	local facing = CFrame.lookAt(Vector3.zero, view)
 	local floor = root.Position - up * (h.HipHeight + root.Size.Y / 2)
 	local planar = root.AssemblyLinearVelocity * flat
@@ -88,16 +108,22 @@ local function pose(
 	local stride = math.clamp(2.5 + speed * 0.21, 2.5, 7.8)
 	phase = (phase + dt * speed / stride) % 1
 	local beat = phase * 2 * math.pi
-	local sway = math.sin(beat) * amount
+	local sway = math.sin(beat) * amount * (1 - skid) * (1 - flight)
 	local localDir = facing:VectorToObjectSpace(velocity) / 26
 	local sink = (0.1 + 0.27 * amount) * (1 - crouch) + 0.78 * crouch + landing
 	local lateral = math.abs(travel:Dot(facing.RightVector)) * amount
 	local height = 2.93 - sink + 0.052 * amount * math.cos(2 * beat)
+	local run = clips.sprint(speed) * (1 - skid) * (1 - low)
+	height += (0.95 - height) * smooth(slideSink) + 0.24 * flight
 	local hip = v(0, 2.93, 0)
-	local pivot = floor + up * (height + (0.62 - height) * low) + facing.RightVector * 0.058 * sway
+	local pivot = floor + up * (height + (0.62 - height) * ground) + facing.RightVector * 0.058 * sway
 	local spine = CFrame.new(pivot)
 		* facing
-		* CFrame.Angles(-1.39 * low + 0.15 * localDir.Z, 0.065 * sway, -0.13 * localDir.X)
+		* CFrame.Angles(
+			-1.39 * low + (0.15 * localDir.Z - 0.095 * run) * (1 - low) * (1 - skid) + 0.29 * skid,
+			0.065 * sway + lead * skid * 0.18,
+			-(0.13 + 0.29 * flight) * localDir.X
+		)
 		* CFrame.new(-hip)
 	local prior = f.LowerTorso
 	local base = prior:Lerp(spine, weight)
@@ -105,7 +131,13 @@ local function pose(
 	for name, cf in f do
 		f[name] = delta * cf
 	end
-	local chest = f.UpperTorso:Lerp(base, low)
+	local waist = v(0, 3.09, 0)
+	local drive = base
+		* CFrame.new(waist)
+		* CFrame.Angles(-0.11 * run - 0.14 * skid, -0.21 * run * sway, -0.045 * run * sway)
+		* CFrame.new(-waist)
+	local chest = f.UpperTorso:Lerp(drive, math.max(low, skid, run))
+	local shift = chest * f.UpperTorso:Inverse()
 	local neck = v(0, 4.81, 0)
 	f.Head = chest
 		* CFrame.new(neck)
@@ -117,7 +149,7 @@ local function pose(
 	for _, side in { "Left", "Right" } do
 		local s = if side == "Left" then -1 else 1
 		local a, b, c = v(0.293 * s, 2.764, 0), v(0.392 * s, 1.56, -0.01), v(0.47 * s, 0.448, 0)
-		if low > 0 then
+		if math.max(low, skid, run) > 0 then
 			local shoulder = v(0.687 * s, 4.31, 0)
 			local elbow = v(0.84 * s, 3.54, 0)
 			local wrist = v(s, 2.72, -0.035)
@@ -125,11 +157,14 @@ local function pose(
 			local lower = side .. "LowerArm"
 			local hand = side .. "Hand"
 			local function arm(key: string, parent: CFrame, joint: Vector3, angle: number)
-				local rotation = f[key].Rotation:Lerp(parent.Rotation * CFrame.Angles(angle, 0, 0), low)
+				local rotation = (shift * f[key]).Rotation:Lerp(
+					parent.Rotation * CFrame.Angles(angle, 0, 0),
+					math.max(low, skid, run)
+				)
 				f[key] = CFrame.new(parent * joint) * rotation * CFrame.new(-joint)
 			end
-			arm(upper, chest, shoulder, 2.04 + 0.17 * sway * s)
-			arm(lower, f[upper], elbow, 1.37)
+			arm(upper, chest, shoulder, (2.04 + 0.17 * sway * s) * low + (1 - low) * (0.28 - 0.84 * s * sway))
+			arm(lower, f[upper], elbow, 1.37 - 0.4 * skid)
 			arm(hand, f[lower], wrist, -0.15)
 		end
 		local origin = base * a
@@ -147,7 +182,7 @@ local function pose(
 			goal += facing.RightVector * s * (0.16 - across)
 		end
 		local lock = plants[side]
-		if t >= stance or speed < 0.7 or low > 0.02 then
+		if t >= stance or speed < 0.7 or skid > 0 or low > 0.02 then
 			plants[side] = nil
 		elseif not lock or ((lock - goal) * flat).Magnitude > 0.5 then
 			plants[side] = goal
@@ -157,16 +192,21 @@ local function pose(
 		local crawl = home
 			+ facing.RightVector * s * (0.33 + 0.16 * sway * s)
 			- facing.LookVector * (2.24 - 0.22 * sway * s)
-		goal = goal:Lerp(crawl, low)
+		local forward = if travel.Magnitude > 0 then travel else facing.LookVector
+		local shoe = home + forward * (if s == lead then 2.04 else 0.83)
+		goal = goal:Lerp(shoe, skid):Lerp(crawl, low)
 		local hit = workspace:Raycast(goal + up * 1.35, -up * 2.55, params)
 		local normal = if hit and hit.Normal.Y > 0.55 then hit.Normal else up
-		local target = (if hit then hit.Position else goal) + up * (0.448 + lift * (0.43 - 0.34 * low) + 0.17 * low)
+		local target = (if hit then hit.Position else goal)
+			+ up
+				* (0.448 + flight * (if s == lead then 1.41 else 1.02) + lift * (0.43 - 0.34 * low) * (1 - skid) + 0.17 * low)
 		local axis = target - origin
 		local dir = if axis.Magnitude > 0.001 then axis.Unit else -up
 		local l1, l2 = (b - a).Magnitude, (c - b).Magnitude
 		local length = math.clamp(axis.Magnitude, 0.2, l1 + l2 - 0.001)
 		local along = (l1 * l1 - l2 * l2 + length * length) / (2 * length)
 		local pole = facing.LookVector * (1 - low) + facing.RightVector * s * (0.19 + 0.95 * low) - up * 0.19 * low
+		pole = pole:Lerp(up + facing.RightVector * s * 0.36, skid * (1 - low))
 		local bend = pole - dir * pole:Dot(dir)
 		if bend.Magnitude < 0.001 then
 			bend = facing.RightVector
@@ -188,7 +228,9 @@ local function pose(
 			"Foot",
 			c,
 			f[side .. "LowerLeg"] * c,
-			align(up, normal) * facing * CFrame.Angles(-0.22 * lift - 1.13 * low, -s * (0.09 + 0.32 * low), 0)
+			align(up, normal)
+				* facing
+				* CFrame.Angles(0.54 * skid - 0.22 * lift * (1 - skid) - 1.13 * low, -s * (0.09 + 0.32 * low), 0)
 		)
 	end
 	return low

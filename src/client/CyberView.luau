@@ -65,11 +65,16 @@ local function transition(mode: string, root: BasePart, dt: number)
 			or mode == "Idle"
 		then "Stride"
 		else mode
-	if prior ~= "" and group ~= prior and group ~= "Prone" and prior ~= "Prone" then
+	if prior ~= "" and group ~= prior then
 		source = table.clone(history)
 		startOffset = offset
 		age = 0
-		duration = if group == "Roll" or group == "Dive" then 0.105 elseif group == "Slide" then 0.145 else 0.18
+		duration = if group == "Prone" and prior == "Dive"
+			then 0.09
+			elseif group == "Prone" or prior == "Prone" then 0.14
+			elseif group == "Roll" or group == "Dive" then 0.105
+			elseif group == "Slide" then 0.145
+			else 0.18
 	elseif group ~= prior then
 		duration = 0
 	end
@@ -151,14 +156,8 @@ local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): C
 		end
 	end
 	local prone = feet.pose(frames, h, root, view, mode or "Idle", dt)
-	local evading = mode == "Dive" or mode == "Roll"
-	if evading then
-		local t = math.clamp(
-			(workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0))
-				/ (if mode == "Dive" then cfg.DiveTime else cfg.RollTime),
-			0,
-			1
-		)
+	if mode == "Roll" then
+		local t = math.clamp((workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)) / cfg.RollTime, 0, 1)
 		local wave = math.sin(math.pi * t) ^ 2
 		local direction = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
 		if direction.Magnitude < 0.1 then
@@ -171,13 +170,13 @@ local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): C
 		end
 		local axis = travel:Cross(Vector3.yAxis)
 		local pivot = frames.LowerTorso * v(0, 2.93, 0)
-		local turn = CFrame.new(pivot - v(0, wave * (if mode == "Dive" then 1.52 else 0.72), 0))
-			* CFrame.fromAxisAngle(axis, if mode == "Dive" then -1.48 * wave else -math.pi * 2 * t * t * (3 - 2 * t))
+		local turn = CFrame.new(pivot - v(0, wave * 0.72, 0))
+			* CFrame.fromAxisAngle(axis, -math.pi * 2 * t * t * (3 - 2 * t))
 			* CFrame.new(-pivot)
 		for name, cf in frames do
 			frames[name] = turn * cf
 		end
-		if mode == "Roll" then
+		do
 			local waist = frames.LowerTorso * v(0, 3.09, 0)
 			local curl = CFrame.new(waist) * CFrame.fromAxisAngle(axis, -0.83 * wave) * CFrame.new(-waist)
 			for _, name in

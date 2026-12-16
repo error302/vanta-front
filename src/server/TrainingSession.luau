@@ -263,6 +263,9 @@ local function start()
 					if h.WalkSpeed ~= speed then
 						h.WalkSpeed = speed
 					end
+					if h:GetAttribute("VFStayLow") ~= s.state.finishLow then
+						h:SetAttribute("VFStayLow", s.state.finishLow)
+					end
 					if h:GetAttribute("VFMode") ~= mode then
 						h:SetAttribute("VFMode", mode)
 					end

@@ -180,6 +180,7 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 	end
 end)
 local feet = require(script.Parent.Footwork)
+local cameraDepth, slideDepth = 3.22, 0
 local lastRoot = CFrame.identity
 local params = RaycastParams.new()
 run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, function(dt)
@@ -203,19 +204,36 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	local mode = h:GetAttribute("VFMode") or "Idle"
 	effects.before(cam)
 	desk.start(cam)
-	local depth, impact = feet.advance(mode, dt, if h.RootPart then h.RootPart.AssemblyLinearVelocity.Y else 0)
+	local diveTime = if mode == "Dive"
+		then (workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)) / cfg.DiveTime
+		else nil
+	local depth, impact = feet.advance(
+		mode,
+		dt,
+		if h.RootPart then h.RootPart.AssemblyLinearVelocity.Y else 0,
+		diveTime,
+		h:GetAttribute("VFStayLow") == true
+	)
 	local low = if mode == "Slide" then 1.35 elseif mode == "Crouch" then 1 else 0
-	if mode == "Dive" or mode == "Roll" then
-		local t = math.clamp(
-			(workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0))
-				/ (if mode == "Dive" then cfg.DiveTime else cfg.RollTime),
-			0,
-			1
-		)
-		local amp = if player:GetAttribute("VFReducedMotion") then 0 elseif mode == "Dive" then 1.52 else 0.72
+	if mode == "Roll" then
+		local t = math.clamp((workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)) / cfg.RollTime, 0, 1)
+		local amp = if player:GetAttribute("VFReducedMotion") then 0 else 0.72
 		low = math.sin(math.pi * t) ^ 2 * amp * (if first then 0.65 else 1)
 	end
-	low += (3.22 - low) * depth * depth * (3 - 2 * depth)
+	if mode == "Slide" then
+		slideDepth = 1.35
+	elseif mode ~= "Prone" or depth >= 1 then
+		slideDepth = 0
+	end
+	if mode == "Prone" then
+		low = slideDepth
+	end
+	if mode == "Dive" or mode == "Prone" or depth == 0 then
+		cameraDepth = if mode == "Dive" and not h:GetAttribute("VFStayLow")
+			then (if player:GetAttribute("VFReducedMotion") then 0 elseif first then 1.05 else 1.65)
+			else 3.22
+	end
+	low += (cameraDepth - low) * depth * depth * (3 - 2 * depth)
 	local stowed = h:GetAttribute("VFStowed") == true
 	if Inputs.touch then
 		Inputs.touch.Stow.Text = if stowed then "EQUIP" else "FISTS"

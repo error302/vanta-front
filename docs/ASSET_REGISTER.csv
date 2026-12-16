@@ -14,3 +14,4 @@ zero_gait_01,animation,ZERO procedural locomotion,src/client/Footwork.luau,,,err
 field_hud_01,ui,Field HUD,src/client/FieldHUD.luau,,,error302 Studios,Original procedural UI,,,,,1,N/A,Studio solo,M1-04-D,READY FOR REVIEW,No external assets
 control_desk_01,ui,Control Desk,src/client/ControlDesk.luau,,,error302 Studios,Original procedural UI,,,,,1,N/A,NOT RUN,M1-03-B,BLOCKED ON STUDIO PLAY,Studio Play pending; no external assets
 motion_lab_03,environment,Motion Lab,src/server/MovementLab.luau,,,error302 Studios,Original procedural parts,,,,,1,N/A,Studio solo,M1-05-B,READY FOR REVIEW,Studio Play only
+zero_motion_01,animation,ZERO locomotion,src/shared/ZeroMotion.luau,,,error302 Studios,Original procedural curves,,,,,1,N/A,Studio solo,M1-05-C,READY FOR REVIEW,Local mesh rig with Footwork
