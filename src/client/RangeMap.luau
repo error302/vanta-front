@@ -1,0 +1,140 @@
+--!strict
+local players = game:GetService("Players")
+local player = players.LocalPlayer
+return function(gui: ScreenGui)
+	local map = Instance.new("ViewportFrame")
+	map.Name = "RangeMap"
+	map.BackgroundColor3 = Color3.fromHex("101924")
+	map.BackgroundTransparency = 0.14
+	map.Ambient = Color3.new(1, 1, 1)
+	map.LightColor = Color3.new()
+	map.Parent = gui
+	Instance.new("UICorner", map).CornerRadius = UDim.new(1, 0)
+	local rim = Instance.new("UIStroke")
+	rim.Parent = map
+	rim.Color = Color3.fromHex("BDCBD9")
+	rim.Transparency = 0.45
+	local lens = Instance.new("Camera")
+	lens.Parent = map
+	lens.FieldOfView = 12
+	map.CurrentCamera = lens
+	local blocks: { [BasePart]: Part } = {}
+	local function add(v: Instance)
+		if not v:IsA("BasePart") or not v.CanCollide or blocks[v] or v.Size.Y < 0.25 or v.Size.X * v.Size.Z > 4000 then
+			return
+		end
+		local b = Instance.new("Part")
+		b.Anchored = true
+		b.Material = Enum.Material.SmoothPlastic
+		b.Color = if v.Size.Y > 4 then Color3.fromHex("93A4B2") else Color3.fromHex("465B70")
+		b.Size = Vector3.new(math.max(1, v.Size.X), v.Size.Y, math.max(1, v.Size.Z))
+		b.CFrame = v.CFrame
+		b.Parent = map
+		blocks[v] = b
+	end
+	local function watch(folder: Instance)
+		if folder.Name ~= "VF_Training" and folder.Name ~= "VF_MovementLab" then
+			return
+		end
+		folder.DescendantAdded:Connect(add)
+		folder.DescendantRemoving:Connect(function(v)
+			if v:IsA("BasePart") and blocks[v] then
+				blocks[v]:Destroy()
+				blocks[v] = nil
+			end
+		end)
+		for _, v in folder:GetDescendants() do
+			add(v)
+		end
+	end
+	workspace.ChildAdded:Connect(watch)
+	for _, v in workspace:GetChildren() do
+		watch(v)
+	end
+	local function marker(symbol: string, color: Color3, size: number)
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.Text = symbol
+		t.Font = Enum.Font.GothamBold
+		t.TextSize = size
+		t.TextColor3 = color
+		t.TextStrokeTransparency = 0.15
+		t.Size = UDim2.fromOffset(16, 16)
+		t.AnchorPoint = Vector2.new(0.5, 0.5)
+		t.Position = UDim2.fromScale(0.5, 0.5)
+		t.Parent = map
+		return t
+	end
+	local arrow = marker("▲", Color3.fromHex("FFC15C"), 15)
+	local north = marker("N", Color3.new(1, 1, 1), 10)
+	local title = marker("FOUNDRY", Color3.new(1, 1, 1), 10)
+	title.Size = UDim2.fromOffset(105, 14)
+	title.Parent = gui
+	local button = Instance.new("TextButton")
+	button.Name = "Orientation"
+	button.BackgroundTransparency = 1
+	button.Text = ""
+	button.Size = UDim2.fromScale(1, 1)
+	button.Parent = map
+	local fixed = false
+	button.Activated:Connect(function()
+		fixed = not fixed
+	end)
+	local dots: { [Player]: TextLabel } = {}
+	players.PlayerRemoving:Connect(function(p)
+		if dots[p] then
+			dots[p]:Destroy()
+			dots[p] = nil
+		end
+	end)
+	local function layout()
+		local d = math.clamp(math.floor(gui.AbsoluteSize.Y * 0.26), 60, 142)
+		map.Size = UDim2.fromOffset(d, d)
+		map.Position = UDim2.fromOffset(9, 22)
+		title.Position = UDim2.fromOffset(9 + d / 2, 12)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+	layout()
+	local nextTime = 0
+	return function(cam: Camera)
+		if os.clock() < nextTime then
+			return
+		end
+		nextTime = os.clock() + 1 / 20
+		local c = player.Character
+		local root = c and c:FindFirstChild("HumanoidRootPart")
+		if not root or not root:IsA("BasePart") then
+			return
+		end
+		local pos = root.Position
+		local look = cam.CFrame.LookVector
+		local heading = math.atan2(look.X, -look.Z)
+		local angle = if fixed then 0 else heading
+		local up = Vector3.new(math.sin(angle), 0, -math.cos(angle))
+		lens.CFrame = CFrame.lookAt(pos + Vector3.yAxis * 550, pos, up)
+		arrow.Rotation = math.deg(heading - angle)
+		north.Position = UDim2.fromScale(0.5 - 0.39 * math.sin(angle), 0.5 - 0.39 * math.cos(angle))
+		title.Text = if pos.X < -42 then "MOTION LAB" elseif pos.X < -9 then "TRAVERSAL" else "FOUNDRY"
+		for _, p in players:GetPlayers() do
+			if p == player then
+				continue
+			end
+			local dot = dots[p]
+			if not dot then
+				dot = marker("◆", Color3.fromHex("7ACFFF"), 12)
+				dots[p] = dot
+			end
+			local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+			local peer = h and h.RootPart
+			dot.Visible = false
+			if peer and h and h.Health > 0 and (player.Team == nil or player.Team == p.Team) then
+				local delta = peer.Position - pos
+				if delta.Magnitude < 51 then
+					dot.Position =
+						UDim2.fromScale(0.5 + delta:Dot(lens.CFrame.RightVector) / 115.6, 0.5 - delta:Dot(up) / 115.6)
+					dot.Visible = true
+				end
+			end
+		end
+	end
+end

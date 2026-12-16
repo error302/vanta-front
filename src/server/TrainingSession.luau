@@ -12,6 +12,7 @@ type Session = {
 	state: motion.State,
 	nextPulse: number,
 	nextFacing: number,
+	stanceAck: number?,
 	hits: number,
 	untilReset: number,
 	count: number,
@@ -101,7 +102,7 @@ local function start()
 	PracticeBot.Start()
 	table.insert(
 		connections,
-		request.OnServerEvent:Connect(function(p: Player, key: unknown, value: unknown)
+		request.OnServerEvent:Connect(function(p: Player, key: unknown, value: unknown, token: unknown)
 			local s = session(p)
 			if not s then
 				return
@@ -174,6 +175,16 @@ local function start()
 			end
 			if key == "Prone" or key == "Tactical" or key == "Sprint" or key == "Crouch" or key == "Aim" then
 				if typeof(value) == "boolean" then
+					if
+						key == "Prone"
+						and value
+						and typeof(token) == "number"
+						and token >= 1
+						and token <= 2147483647
+						and token % 1 == 0
+					then
+						s.stanceAck = token
+					end
 					motion.input(
 						s.state,
 						key,
@@ -277,6 +288,10 @@ local function start()
 					end
 					if h:GetAttribute("VFMode") ~= mode then
 						h:SetAttribute("VFMode", mode)
+					end
+					if s.stanceAck then
+						h:SetAttribute("VFStanceAck", s.stanceAck)
+						s.stanceAck = nil
 					end
 				end
 			end

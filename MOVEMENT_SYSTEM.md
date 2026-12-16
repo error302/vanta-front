@@ -44,3 +44,4 @@ Slide duration samples surface at entry. Ice subtracts 0.16 drag and sand or gra
 See [implementation status](MOVEMENT_IMPLEMENTATION.md) and [test record](docs/evidence/M1-05-B/README.md).
 M1-05-C. Press Prone (P) once during Dive (X) to land low on ground. Press again during the dive to cancel. During a slide press P before releasing C. Motion owns the landing choice and replicates VFStayLow. ZeroMotion and Footwork drive the local mesh and camera from the action clock. Roll ignores queued prone.
 M1-05-D. Tap STAY LOW during Dive to queue prone and UNDO to cancel. Prone triggers on touch-down. Observers use individual foot and rotation histories within 240 studs, release beyond 260 and reduce pose updates past 90.
+M1-05-F. Touch uses a five pixel rest region and progressive travel. Near the outer edge hold 240 ms for tactical sprint. Tap the range minimap to switch orientation.

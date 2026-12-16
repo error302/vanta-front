@@ -15,4 +15,51 @@ function M.impact(speed: number, elapsed: number): number
 	local u = math.clamp(elapsed / 0.34, 0, 1)
 	return math.clamp((speed - 10) / 44, 0, 1) * 0.34 * math.sin(math.pi * u) ^ 2 * (1 - u) * 1.65
 end
+-- Preview affects presentation only. Leave timed actions on their own clocks.
+function M.preview(mode: string, low: boolean?, deadline: number, now: number, acknowledged: boolean): string
+	if low == nil or acknowledged or now >= deadline then
+		return mode
+	end
+	if
+		mode == "Idle"
+		or mode == "Walk"
+		or mode == "Sprint"
+		or mode == "Tactical"
+		or mode == "Prone"
+		or mode == "Crouch"
+		or mode == "Focus"
+	then
+		if low then
+			return "Prone"
+		end
+		if mode == "Prone" then
+			return "Idle"
+		end
+	end
+	return mode
+end
+function M.travel(distance: number, radius: number): number
+	local t = math.clamp((distance - 5) / (radius - 5), 0, 1)
+	return t * (0.72 + 0.28 * t)
+end
+-- Filter steering independently of the thumb's radial travel.
+function M.stick(x: number, z: number, dx: number, dz: number, dt: number): (number, number)
+	local mag = math.sqrt(dx * dx + dz * dz)
+	if mag < 0.015 then
+		return 0, 0
+	end
+	local speed = math.sqrt(x * x + z * z)
+	local ux, uz = dx / mag, dz / mag
+	local target = math.min(1, mag)
+	if speed > 0.01 then
+		local dot = (x * ux + z * uz) / speed
+		if dot > -0.85 then
+			local turn = math.atan2(x * uz - z * ux, speed * dot) * (1 - math.exp(-42 * dt))
+			local c, s = math.cos(turn), math.sin(turn)
+			ux, uz = (x * c - z * s) / speed, (z * c + x * s) / speed
+		end
+	end
+	local nextSpeed = target + (speed - target) * math.exp(-(if target > speed then 32 else 48) * dt)
+	return ux * nextSpeed, uz * nextSpeed
+end
 return M

@@ -57,3 +57,4 @@ ADR-035. 2026-12-16 Practice bot. Add one server-owned DEV_ONLY training bot in 
 ADR-032. Keep baseline speeds while measuring momentum. Share MovementConfig across views and server. Serve default.project.json on loopback. Preserve Studio-only scene and VF_Cyber in a separate local backup.
 ADR-033. Solve each nearby ZERO locally using independent animation state. Replicate bounded cosmetic facing only on change. Server controls mode and action time. Restore fallback on removal.
 ADR-034. Render peers after character update. Limit relative hip increments for grounded remote poses while following replicated position immediately. Exclude roll, mantle and airborne.
+ADR-035. Derive touch intensity from the active dynamic stick finger. Predict local stance presentation while awaiting replicated acknowledgement. Server retains movement decisions.

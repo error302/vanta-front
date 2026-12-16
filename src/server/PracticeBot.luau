@@ -326,6 +326,10 @@ function PracticeBot.Hit(damage: number, _attacker: Player?, position: Vector3?)
 		down = true
 		respawnAt = os.clock() + RESPAWN_TIME
 		bot:SetAttribute("VFBotDown", true)
+		if _attacker and _attacker.Character then
+			local c = _attacker.Character
+			c:SetAttribute("VFPracticeDowns", (c:GetAttribute("VFPracticeDowns") or 0) + 1)
+		end
 		setTargetable(false)
 	end
 	updateBar()

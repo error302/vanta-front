@@ -33,4 +33,28 @@ check(m.impact(60, 0) == 0 and m.impact(60, 0.34) < 1e-9, "impact ends")
 check(m.impact(60, -1) == 0, "negative elapsed ignored")
 check(m.impact(50, 0.12) > m.impact(20, 0.12), "faster fall has more dip")
 check(near(m.impact(90, 0.12), m.impact(54, 0.12)), "impact speed is capped")
+check(m.preview("Idle", true, 1, 0, false) == "Prone", "immediate descent")
+check(m.preview("Prone", false, 1, 0, false) == "Idle", "immediate rise")
+check(m.preview("Walk", true, 1, 0, true) == "Walk", "authority corrects rejection")
+check(m.preview("Idle", true, 1, 1, false) == "Idle", "timeout")
+for _, mode in { "Dive", "Roll", "Slide", "Mantle", "Airborne" } do
+	check(m.preview(mode, true, 1, 0, false) == mode, "respect " .. mode)
+end
+for _, fps in { 30, 60, 120 } do
+	local x, z = m.stick(0, -1, 1, 0, 1 / fps)
+	check(near(x * x + z * z, 1) and x > 0 and z < 0, "corner preserves speed")
+	x, z = m.stick(0, -1, 0, 1, 1 / fps)
+	check(z == 1 and x == 0, "reverse without sideways drift")
+	x, z = m.stick(x, z, 0, 0, 1 / fps)
+	check(x == 0 and z == 0, "release")
+	for _ = 1, fps / 2 do
+		x, z = m.stick(x, z, 0.3, 0.4, 1 / fps)
+	end
+	check(math.abs(x - 0.3) < 0.001 and math.abs(z - 0.4) < 0.001, "partial diagonal")
+end
+check(m.travel(5, 55) == 0, "thumb rest")
+check(m.travel(12, 55) < 0.2, "small walk")
+check(m.travel(30, 55) > 0.4 and m.travel(30, 55) < 0.6, "half walk")
+check(m.travel(48, 55) < 0.9 and m.travel(53, 55) > 0.9, "sprint threshold")
+check(m.travel(120, 55) == 1, "bounded overtravel")
 print(`controls.spec.luau: {count} checks passed`)

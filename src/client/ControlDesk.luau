@@ -111,7 +111,7 @@ local function position()
 		panel.AnchorPoint = Vector2.new(if side then 1 else 0, 0)
 		panel.Position = UDim2.new(if side then 1 else 0, if side then -6 else 6, 0, 6)
 	end
-	launcher.Position = UDim2.fromOffset(10, if size.Y < 340 then 49 else 70)
+	launcher.Position = UDim2.fromOffset(math.clamp(math.floor(size.Y * 0.26), 60, 142) + 18, 9)
 end
 local function blocked(b: TextButton): boolean
 	local size = b.AbsoluteSize
@@ -130,7 +130,7 @@ local function blocked(b: TextButton): boolean
 	end
 	local pg = gui.Parent
 	if pg then
-		for _, key in { "JumpButton", "FieldStatus" } do
+		for _, key in { "JumpButton", "FieldStatus", "RangeMap" } do
 			local obj = pg:FindFirstChild(key, true)
 			if obj and obj:IsA("GuiObject") and overlaps(obj) then
 				return true

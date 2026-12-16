@@ -15,6 +15,18 @@ require(script.Parent:WaitForChild("TrialDisplay"))
 local first = false
 local side = 1
 local body: Humanoid? = nil
+local controls = require(script.Parent.ControlMath)
+local ticket, deadline = 0, 0
+local previewLow: boolean? = nil
+local function previewMode(h: Humanoid)
+	local mode = h:GetAttribute("VFMode") or "Idle"
+	local now = os.clock()
+	local ack = h:GetAttribute("VFStanceAck") == ticket
+	if ack or now >= deadline then
+		previewLow = nil
+	end
+	return controls.preview(mode, previewLow, deadline, now, ack)
+end
 local lastLiveView: CFrame? = nil
 local function apply()
 	player.CameraMode = if first then Enum.CameraMode.LockFirstPerson else Enum.CameraMode.Classic
@@ -33,6 +45,7 @@ local function spawnView(character: Model)
 end
 player.CharacterAdded:Connect(spawnView)
 player.CharacterRemoving:Connect(function()
+	previewLow = nil
 	body = nil
 end)
 if player.Character then
@@ -49,10 +62,34 @@ Inputs.changed:Connect(function(name: string, pressed: boolean)
 				evadeHeading = desired.Unit
 			end
 		end
-		request:FireServer(name, true)
+		if name == "Prone" and body then
+			local mode = previewMode(body)
+			ticket = ticket % 2147483647 + 1
+			previewLow = nil
+			if
+				body.FloorMaterial ~= Enum.Material.Air
+				and mode ~= "Dive"
+				and mode ~= "Slide"
+				and mode ~= "Roll"
+				and mode ~= "Mantle"
+				and mode ~= "Airborne"
+			then
+				previewLow = mode ~= "Prone"
+				deadline = os.clock() + 1.8
+			end
+			request:FireServer(name, true, ticket)
+		else
+			if name ~= "Reload" then
+				previewLow = nil
+			end
+			request:FireServer(name, true)
+		end
 	elseif name == "Stow" and pressed and body then
 		request:FireServer("Stow", not body:GetAttribute("VFStowed"))
 	elseif name == "Sprint" or name == "Crouch" or name == "Aim" then
+		if pressed and name ~= "Aim" then
+			previewLow = nil
+		end
 		request:FireServer(name, pressed)
 	elseif pressed and name == "Pulse" and body and not body:GetAttribute("VFStowed") then
 		Pulse.pulse(request)
@@ -79,14 +116,52 @@ local function setTac(on: boolean)
 end
 local grace = 0
 local activeBody: Humanoid? = nil
+local userInput = game:GetService("UserInputService")
+local finger: InputObject? = nil
+local origin = Vector2.zero
+local function clearStick()
+	finger = nil
+end
+if Inputs.touch then
+	userInput.TouchStarted:Connect(function(i)
+		if finger or not Inputs.enabled() or desk.active() then
+			return
+		end
+		local gui = player:FindFirstChildOfClass("PlayerGui")
+		local touchGui = gui and gui:FindFirstChild("TouchGui")
+		local frame = touchGui and touchGui:FindFirstChild("DynamicThumbstickFrame", true)
+		if not gui or not frame or not frame:IsA("GuiObject") or not frame.Visible then
+			return
+		end
+		local point = Vector2.new(i.Position.X, i.Position.Y)
+		local offset = point - frame.AbsolutePosition
+		if offset.X < 0 or offset.Y < 0 or offset.X > frame.AbsoluteSize.X or offset.Y > frame.AbsoluteSize.Y then
+			return
+		end
+		for _, item in gui:GetGuiObjectsAtPosition(point.X, point.Y) do
+			if not item:IsDescendantOf(frame) and (item:IsA("GuiButton") or item:IsA("TextBox")) then
+				return
+			end
+		end
+		finger = i
+		origin = point
+	end)
+	userInput.TouchEnded:Connect(function(i)
+		if i == finger then
+			clearStick()
+		end
+	end)
+	userInput.WindowFocusReleased:Connect(clearStick)
+end
 run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, function(dt)
 	local h = body
 	if h and desk.active() then
 		h:Move(Vector3.zero, false)
 		h.Jump = false
 	end
-	if activeBody ~= h or not h or not Inputs.enabled() or h.Health <= 0 then
+	if activeBody ~= h or not h or desk.active() or not Inputs.enabled() or h.Health <= 0 then
 		activeBody = h
+		clearStick()
 		grace = 0
 		latched = false
 		evadeHeading = Vector3.zero
@@ -96,11 +171,23 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		return
 	end
 	local desired = h.MoveDirection
+	local touchStick = userInput:GetLastInputType() == Enum.UserInputType.Touch
 	local cam = workspace.CurrentCamera
 	local look = if cam then cam.CFrame.LookVector * Vector3.new(1, 0, 1) else Vector3.zero
+	local stick = finger
+	if touchStick and stick and cam and look.Magnitude > 0.01 then
+		local delta = Vector2.new(stick.Position.X, stick.Position.Y) - origin
+		local radius = math.clamp(cam.ViewportSize.Y * 0.145, 46, 76)
+		if delta.Magnitude > radius then
+			origin += delta.Unit * (delta.Magnitude - radius)
+		end
+		local forward = look.Unit
+		local axis = forward:Cross(Vector3.yAxis) * delta.X - forward * delta.Y
+		desired = if delta.Magnitude > 5 then axis.Unit * controls.travel(delta.Magnitude, radius) else Vector3.zero
+	end
 	local upright = h:GetAttribute("VFMode") ~= "Prone"
 	local strong = upright
-		and desired.Magnitude >= (if tactical then 0.63 else 0.81)
+		and desired.Magnitude >= (if tactical then 0.63 elseif touchStick then 0.9 else 0.81)
 		and not Inputs.isHeld("Aim")
 		and (tactical or not Inputs.isHeld("Crouch"))
 		and not h:GetAttribute("VFRefill")
@@ -168,6 +255,10 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 			direction = CFrame.Angles(0, math.clamp(turn, -limit, limit), 0):VectorToWorldSpace(direction.Unit)
 		end
 		h:Move(direction, false)
+	elseif touchStick and state ~= "Airborne" and state ~= "Mantle" then
+		local x, z = controls.stick(direction.X, direction.Z, desired.X, desired.Z, dt)
+		direction = Vector3.new(x, 0, z)
+		h:Move(direction, false)
 	elseif state == "Airborne" or state == "Tactical" or state == "Sprint" or state == "Walk" then
 		local rate = if state == "Airborne" then cfg.AirSteer elseif desired.Magnitude < 0.1 then cfg.Brake else cfg.Turn
 		direction = direction:Lerp(desired, 1 - math.exp(-dt * rate))
@@ -202,7 +293,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	if not cam or not h then
 		return
 	end
-	local mode = h:GetAttribute("VFMode") or "Idle"
+	local mode = previewMode(h)
 	effects.before(cam)
 	desk.start(cam)
 	local diveTime = if mode == "Dive"
