@@ -57,3 +57,4 @@ M1-02-B READY FOR REVIEW | ControlDesk two-column bindings and cross-tab rollbac
 M1-02-B tested implementation ffbdcde. Two clients loaded 11 bindings each and passed observer regression. 107 ms gaps remain. Edit clean of test scripts, 34 sources matched.
 M1-05-G and M1-06-B READY FOR REVIEW. Timing reports, HUD top inset, hold/toggle, simulated Touch capture and desktop old mouse checks in docs/evidence/M1-05-G and docs/evidence/M1-06-B. 186 pure checks. Hardware and frame pacing gates open. First incomplete M1-02. M2-01 depends on M1-06.
 Combined build multiplayer retry passed after one incomplete report. Observer median 98.70 ms, p95 125.50 ms. No stable performance win verified. See docs/evidence/M1-05-G.
+M1-05-G and M1-06-B tested implementation 764d3bd. Local checkpoint, no other dirty files.
