@@ -54,3 +54,4 @@ M1-05-E tested implementation 6822f4a.
 M1-05-F READY FOR REVIEW | Dynamic stick, stance feedback and training HUD. 175 checks. See docs/evidence/M1-05-F.
 M1-05-F implementation c985b62.
 M1-02-B READY FOR REVIEW | ControlDesk two-column bindings and cross-tab rollback. Studio solo verified 11 remapped press/release pairs and reset. Physical input and old mouse suppression open. See docs/evidence/M1-02-B.
+M1-02-B tested implementation ffbdcde. Two clients loaded 11 bindings each and passed observer regression. 107 ms gaps remain. Edit clean of test scripts, 34 sources matched.

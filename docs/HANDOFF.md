@@ -66,3 +66,4 @@ M1-05-E tested implementation 6822f4a.
 M1-05-F rollback 6203bc0. First unfinished M1-02. Run lune run tests/controls.spec.luau then test simultaneous touch movement and camera on phone, repeat two-client HUD checks. See docs/evidence/M1-05-F for incomplete HUD scope.
 M1-05-F implementation c985b62.
 M1-02-B READY FOR REVIEW. Rollback 3fb6699. First unfinished M1-02. Run ./Start-VantaRojo.ps1 -Check then in place 85291622942077 use HUD > Keys on desktop and touch. Tap View, bind Y, change tab and Cancel. Verify V restored. Check RMB reassignment, both old mouse buttons and controller DPadRight, Y, B and A. Repeat simultaneous touch movement/look on hardware before closing M1. See docs/evidence/M1-02-B. No push or publish.
+M1-02-B tested implementation ffbdcde. Two clients loaded 11 bindings each and passed observer regression. 107 ms gaps remain. Edit clean of test scripts, 34 sources matched.
