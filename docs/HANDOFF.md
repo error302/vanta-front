@@ -62,3 +62,4 @@ M1-05-C tested implementation 94fceb5.
 M1-05-D rollback ca06503. First unfinished M1-02 still open. Next run tests/ZeroMultiplayer.studio.luau in Edit plugin context for 85291622942077 on a host with sufficient headroom. See docs/evidence/M1-05-D for interrupted run and acceptance details. Confirm peer slide, dive, prone and physical phone input before closing.
 M1-05-D implementation 0ff8646. Partial multiplayer verification.
 M1-05-E rollback 27dbac4. Run ./tests/Check-ZeroMultiplayer.ps1 docs/evidence/M1-05-E/verified.json. Two-client flat test passed. Next check physical touch and network delay, repeat with roles swapped. First unfinished M1-02 remains open. Verify Studio vs disk before edits as automatic Rojo sync was inactive.
+M1-05-E tested implementation 6822f4a.
