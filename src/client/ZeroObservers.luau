@@ -52,7 +52,7 @@ players.PlayerRemoving:Connect(clear)
 local last: Vector3? = nil
 local elapsed = 0
 local previous: Model? = nil
-run.RenderStepped:Connect(function(dt)
+run:BindToRenderStep("VF_ZeroObservers", Enum.RenderPriority.Character.Value + 1, function(dt)
 	local cam = workspace.CurrentCamera
 	if not cam then
 		return

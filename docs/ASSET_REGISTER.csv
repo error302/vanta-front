@@ -16,3 +16,4 @@ control_desk_01,ui,Control Desk,src/client/ControlDesk.luau,,,error302 Studios,O
 motion_lab_03,environment,Motion Lab,src/server/MovementLab.luau,,,error302 Studios,Original procedural parts,,,,,1,N/A,Studio solo,M1-05-B,READY FOR REVIEW,Studio Play only
 zero_motion_01,animation,ZERO locomotion,src/shared/ZeroMotion.luau,,,error302 Studios,Original procedural curves,,,,,1,N/A,Studio solo,M1-05-C,READY FOR REVIEW,Local mesh rig with Footwork
 zero_observer_01,animation,ZERO observer rendering,src/client/ZeroObservers.luau,,,error302 Studios,Original procedural renderer,,,,,1,N/A,Studio two clients partial,M1-05-D,READY FOR REVIEW,Existing ZERO meshes reused
+zero_observer_02,animation,ZERO observer transitions,src/client/CyberView.luau,,,error302 Studios,Original procedural renderer,,,,,2,N/A,Studio two clients,M1-05-E,READY FOR REVIEW,Existing meshes reused

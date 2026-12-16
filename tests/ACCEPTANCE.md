@@ -71,3 +71,4 @@ M1-03-B | Reproduce docs/evidence/M1-03-B. Check HUD panel layout, sensitivity A
 M1-05-B | Repeat docs/evidence/M1-05-B under simulated latency and on real hardware. Include reversals, late landing buffer, obstructed mantle, stair edges and two perspectives.
 M1-05-C READY FOR REVIEW | ZERO sprint, slide, dive and prone blending. 149 checks and Studio solo. See docs/evidence/M1-05-C.
 M1-05-D READY FOR REVIEW | Two-client ZERO creation verified. Moving peer signoff pending. Touch and server stand-in tested. See docs/evidence/M1-05-D.
+M1-05-E READY FOR REVIEW | Two-client Studio observer verified sprint, slide, dive and prone twice. Frame gaps up to 117 ms. See docs/evidence/M1-05-E.

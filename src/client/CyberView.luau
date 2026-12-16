@@ -106,6 +106,7 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		elseif group ~= prior then
 			duration = 0
 		end
+		local limitStep = observer and prior ~= "" and group ~= "Roll" and group ~= "Mantle" and group ~= "Airborne"
 		prior = group
 		local pivot = v(0, 2.93, 0)
 		if age < duration then
@@ -121,6 +122,24 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 					* CFrame.new(-link.pivot)
 			end
 			age += dt
+		end
+		-- A slow observer can receive an entire stance change between draws.
+		-- Limit the local pose delta only. Follow the replicated root immediately.
+		if limitStep then
+			local targetOffset = frames.LowerTorso * pivot - root.Position
+			local rise = math.abs(targetOffset.Y - offset.Y)
+			if rise > 0.68 then
+				local alpha = 0.68 / rise
+				for _, link in rig.links do
+					local target = frames[link.name]
+					local joint = if link.parent == ""
+						then root.Position + offset:Lerp(targetOffset, alpha)
+						else frames[link.parent] * link.pivot
+					frames[link.name] = CFrame.new(joint)
+						* history[link.name]:Lerp(target.Rotation, alpha)
+						* CFrame.new(-link.pivot)
+				end
+			end
 		end
 		offset = frames.LowerTorso * pivot - root.Position
 		for name, cf in frames do

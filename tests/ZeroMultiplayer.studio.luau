@@ -11,13 +11,24 @@ s.Name = "VF05D"
 s.Source = [==[local st=game:GetService("StudioTestService")
 if not game:GetService("RunService"):IsStudio() or st:GetTestArgs()~="VF05D" then return end
 local ps=game.Players
+-- Flat elevated course avoids walls, bots and automatic mantles.
+local lane=Instance.new("Part")
+lane.Anchored=true lane.Size=Vector3.new(50,1,500)
+lane.Position=Vector3.new(0,79.5,-175) lane.Parent=workspace
 local report={}
 local ev=Instance.new("RemoteEvent")
 ev.Name="VF05D"
 ev.Parent=game.ReplicatedStorage
 local ready={}
+local warm={}
 local started=false
 ev.OnServerEvent:Connect(function(p,data)
+ if data=="warm" then
+ warm[p]=true
+ local list=ps:GetPlayers()
+ if #list==2 and warm[list[1]] and warm[list[2]] then ev:SetAttribute("Go",true) end
+ return
+ end
  if data=="ready" then ready[p]=true
  local list=ps:GetPlayers()
  if #list==2 and ready[list[1]] and ready[list[2]] and not started then
@@ -44,19 +55,41 @@ local run=game:GetService("RunService")
 local req=game.ReplicatedStorage:WaitForChild("VF_Request")
 ev.OnClientEvent:Connect(function(actor)
  local own=p==actor
- r.CFrame=CFrame.new(if own then -47 else -44,3.8,if own then -23 else -29)
+ r.CFrame=CFrame.new(if own then 0 else 8,84,0)
  local result={modes="",seen=0,minY=10,maxY=-10}
  local last=""
  local moving=false
- run:BindToRenderStep("VFAudit",490,function()
+ local prev=nil
+ result.stats={}
+ run:BindToRenderStep("VFAudit",490,function(dt)
  if moving then h:Move(Vector3.new(0,0,-1),false) end
  local ac=actor.Character local ah=ac and ac:FindFirstChildOfClass("Humanoid")
  if not ah or not ah.RootPart then return end
  local m=ah:GetAttribute("VFMode") or "?"
+ if ah.RootPart.Position.Y<75 then return end
+ if not own then
+ local cam=workspace.CurrentCamera
+ cam.CameraType=Enum.CameraType.Scriptable
+ local pos=ah.RootPart.Position
+ cam.CFrame=CFrame.lookAt(pos+Vector3.new(8,1,4),pos-Vector3.yAxis)
+ end
  if m~=last then result.modes..=" "..m last=m end
  local suit=workspace:FindFirstChild(if own then "VF_CyberZero" else "VF_Observer_"..actor.UserId)
  if suit and suit:FindFirstChild("LowerTorso") then
  local y=suit.LowerTorso.Position.Y-ah.RootPart.Position.Y
+ local f=result.stats[m] or {frames=0,mid=0,step=0,span=0,gap=0,z=ah.RootPart.Position.Z}
+ result.stats[m]=f
+ f.frames+=1
+ if not own then
+ local _,visible=workspace.CurrentCamera:WorldToViewportPoint(suit.LowerTorso.Position)
+ if visible then f.inView=(f.inView or 0)+1 end
+ end
+ f.gap=math.max(f.gap,dt)
+ f.step=math.max(f.step,math.abs(y-(prev or y)))
+ f.span=math.max(f.span,math.abs((suit.LeftFoot.Position-suit.RightFoot.Position).Z))
+ if y < -1.25 and y > -2.55 then f.mid+=1 end
+ prev=y
+ f.travel=math.abs(ah.RootPart.Position.Z-f.z)
  result.seen+=1
  result.minY=math.min(y,result.minY)
  result.maxY=math.max(y,result.maxY)
@@ -66,30 +99,38 @@ ev.OnClientEvent:Connect(function(actor)
  result.pieces=#suit:GetChildren()
  end
  end)
- task.wait(4)
+ local stable=0
+ repeat
+ local dt=run.RenderStepped:Wait()
+ stable=if dt<0.32 and result.seen>0 then stable+1 else 0
+ until stable>=30
+ ev:FireServer("warm")
+ repeat task.wait(0.1) until ev:GetAttribute("Go")
+ task.wait(1)
  if own then
  moving=true
  req:FireServer("Sprint",true)
- task.wait(0.84) req:FireServer("Crouch",true)
+ task.wait(1.25) req:FireServer("Crouch",true)
  task.wait(0.48) req:FireServer("Crouch",false)
- task.wait(0.32) req:FireServer("Evade",true)
+ task.wait(0.75) req:FireServer("Evade",true)
  task.wait(0.25) req:FireServer("Prone",true)
  task.wait(0.68) moving=false
- task.wait(3) req:FireServer("Prone",true)
+ task.wait(1.5) req:FireServer("Prone",true)
  task.wait(1.5)
- r.CFrame=CFrame.new(-47,3.8,-23)
- task.wait(1)
  moving=true
- task.wait(0.7) req:FireServer("Evade",true)
+ task.wait(1.6) req:FireServer("Crouch",true)
+ task.wait(0.58) req:FireServer("Crouch",false)
+ task.wait(1) req:FireServer("Evade",true)
  task.wait(0.23) req:FireServer("Prone",true)
  task.wait(0.68) moving=false
- task.wait(3)
+ task.wait(1.6)
  else repeat task.wait(0.2) until ev:GetAttribute("Done") end
  run:UnbindFromRenderStep("VFAudit")
  ev:FireServer(result)
 end)
 repeat task.wait(0.25) until workspace:FindFirstChild("VF_CyberZero")
-task.wait(10)
+r.CFrame=CFrame.new(0,84,0)
+task.wait(5)
 ev:FireServer("ready")]==]
 c.Parent = sc
 task.spawn(function()
