@@ -44,3 +44,4 @@ M1-04-D tested implementation f373e42.
 M1-03-B BLOCKED ON STUDIO PLAY. Session camera sensitivity, HUD layout editor and landing transitions in ControlDesk, ControlMath, TrainingTouch, TrainingView and Footwork. 115 pure checks, Selene, StyLua and Rojo build pass. Studio MCP has no connected peer; place 85291622942077 not verified and Play NOT RUN. Rollback 9414c66. Next: reconnect Studio MCP in that existing window, verify/sync scripts, then run docs/evidence/M1-03-B. No save, publish or push.
 M1-03-B source implementation b049528. Studio Play pending.
 M1-05-B READY FOR REVIEW. Rojo verified with 31 matching sources in the original Studio place. 134 checks passed. Motion lab and camera settings in MOVEMENT_SYSTEM.md.
+M1-05-B tested implementation f208280.
