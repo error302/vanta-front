@@ -60,3 +60,4 @@ Combined build multiplayer retry passed after one incomplete report. Observer me
 M1-05-G and M1-06-B tested implementation 764d3bd. Local checkpoint, no other dirty files.
 M4-02-A ZERO synthetic study READY FOR REVIEW. M1-05-H BLOCKED after low virtual memory and unexpected host restart. 186 pure checks and solo shell verified. Multiplayer and physical input gates open. M2-01 NOT STARTED. See docs/evidence/M1-05-H.
 Implementation dcf64fc. Local verification only. Multiplayer interrupted. Recovery files outside Git. No uncommitted source changes.
+M1-05-I READY FOR REVIEW. Original place recovered in Edit, two stale test scripts removed. Single-client mixed pose median 1.45 to 0.70 ms, no stable whole-frame win. 196 checks. Device candidate local only. Severe phone throttling, no Roblox app. M1 hardware and multiplayer gates remain open. See docs/evidence/M1-05-I.

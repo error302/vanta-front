@@ -14,4 +14,14 @@ end
 local function sprint(speed: number): number
 	return ramp(speed, 14, 24)
 end
-return table.freeze({ dive = dive, sprint = sprint })
+-- Test a six-stud box around the rig, including a stretched dive and held prop.
+-- Camera space looks along -Z. An invalid viewport must never hide a pose.
+local function outside(x: number, y: number, z: number, slope: number, aspect: number): boolean
+	if aspect <= 0 or slope <= 0 then
+		return false
+	end
+	local farDepth = 6 - z
+	local halfHeight = farDepth * slope
+	return farDepth < 0 or math.abs(y) > halfHeight + 6 or math.abs(x) > halfHeight * aspect + 6
+end
+return table.freeze({ dive = dive, sprint = sprint, outside = outside })

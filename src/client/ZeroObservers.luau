@@ -5,6 +5,7 @@ local run = game:GetService("RunService")
 local storage = game:GetService("ReplicatedStorage")
 local request = storage:WaitForChild("VF_Request") :: RemoteEvent
 local cfg = require(storage.shared.MovementConfig)
+local clips = require(storage.shared.ZeroMotion)
 local cyber = require(script.Parent.CyberView)
 local feet = require(script.Parent.Footwork)
 local function create(p: Player, h: Humanoid)
@@ -20,13 +21,30 @@ local function create(p: Player, h: Humanoid)
 		shell.Parent = view.suit
 	end
 	local elapsed = 0
+	local interval, remaining = 0, 0
+	local phase = (p.UserId * 0.61803398875) % 1
+	local initialized = false
 	local function step(dt: number, root: BasePart, distance: number, cam: Camera)
 		elapsed += dt
-		-- Keep a warm pose behind the camera. Resume immediately on a turn.
-		local behind = (root.Position - cam.CFrame.Position):Dot(cam.CFrame.LookVector) < -6
-		if (behind and elapsed < 0.1) or (distance > 90 and elapsed < 1 / 24) then
+		local q = cam.CFrame:PointToObjectSpace(root.Position)
+		local size = cam.ViewportSize
+		local aspect = if size.Y > 0 then size.X / size.Y else 0
+		local outside = clips.outside(q.X, q.Y, q.Z, math.tan(math.rad(cam.FieldOfView) / 2), aspect)
+		local period = if outside then 0.1 elseif distance > 90 then 1 / 24 else 0
+		-- Spread deferred solves across frames. A faster tier always draws immediately.
+		if period ~= interval then
+			remaining = if period > interval then phase * period else 0
+			interval = period
+		end
+		remaining -= dt
+		if initialized and remaining > 0 then
 			return
 		end
+		remaining = if period > 0 then (if initialized then remaining % period else period * phase) else 0
+		if period > 0 and remaining == 0 then
+			remaining = period
+		end
+		initialized = true
 		dt = math.min(elapsed, 0.1)
 		elapsed = 0
 		local mode = h:GetAttribute("VFMode") or "Idle"

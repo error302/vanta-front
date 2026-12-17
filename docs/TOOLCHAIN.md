@@ -113,3 +113,4 @@ other supported source assets, with import instructions) before sync can
 overwrite them. No secrets or Roblox auth cookies belong in Git.
 2026-12-16 | Live sync verified on 127.0.0.1 port 34872. See MOVEMENT_IMPLEMENTATION.md for backup and launcher. No automatic login startup.
 2026-12-17 | Studio and Rojo stopped after host restart. Check recovery notes in docs/evidence/M1-05-H before connecting. Use tests/Prepare-ZeroMultiplayer.ps1 first. Raw fixture refuses to run.
+2026-12-17 M1-05-I | Original Studio place reopened with Rojo off. See docs/evidence/M1-05-I. Use tests/ZeroPoseBench.studio.luau for one-process presentation tests.
