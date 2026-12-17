@@ -71,6 +71,17 @@ local function dress(character: Model)
 		p.Parent = outfit
 	end
 	local z = torso.Size.Z / 2
+	-- The client renders the authored suit. Keep a small distant silhouette
+	-- instead of replicating the entire second wardrobe under that suit.
+	local folder = game.ReplicatedStorage:FindFirstChild("VF_Cyber")
+	local art = folder and folder:FindFirstChild("CyberZero")
+	if art and art:FindFirstChild("LowerTorso", true) and art:FindFirstChild("UpperTorso", true) then
+		layer(head, v(0, 0, -head.Size.Z * 0.36), v(1.02, 0.82, 0.42), dark)
+		layer(head, v(0, 0.08, -head.Size.Z * 0.36 - 0.22), v(0.87, 0.067, 0.04), red, false, 0, true)
+		layer(torso, v(0, torso.Size.Y * 0.46, 0), v(1.65, 0.32, 1.31), slate, true)
+		outfit.Parent = character
+		return
+	end
 	layer(head, v(0, 0.05, 0), v(1.44, 1.45, 1.43), slate, true)
 	layer(head, v(0, 0, -0.16), v(1.47, 0.82, 1.34), dark, true)
 	layer(head, v(0, 0.04, -0.37), v(1.37, 0.19, 1.03), red, true, 0, true)

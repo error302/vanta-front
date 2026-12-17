@@ -3,14 +3,18 @@
 local Footwork = require(script.Parent.Footwork)
 local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
 local rig = require(script.Parent.CyberRig)
+local shell = require(script.Parent.ZeroShell)
 local folder = game.ReplicatedStorage:WaitForChild("VF_Cyber", 3)
 local flip = CFrame.Angles(0, math.pi, 0)
 local v = Vector3.new
 local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	local frames: { [string]: CFrame } = {}
 	local drivers: { [string]: BasePart } = {}
-	local skins: { [string]: MeshPart } = {}
-	local centers: { [string]: CFrame } = {}
+	local skins: { [string]: BasePart } = {}
+	local parts: { BasePart } = {}
+	local centers: { CFrame } = {}
+	local bones: { string } = {}
+	local poses: { CFrame } = {}
 	local last: Model? = nil
 	local suit = Instance.new("Model")
 	suit.Name = "VF_CyberZero"
@@ -19,8 +23,11 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	local arc = art and art:FindFirstChild("ARC7", true)
 	local pelvis = body and body:FindFirstChild("LowerTorso", true)
 	if body and pelvis and pelvis:IsA("BasePart") then
+		local head = shell(parts, centers, bones)
+		head.Parent = suit
+		skins.Head = head
 		for _, p in body:GetDescendants() do
-			if p:IsA("MeshPart") then
+			if p:IsA("MeshPart") and p.Name ~= "Head" then
 				local copy = p:Clone()
 				copy.Anchored = true
 				copy.CanCollide = false
@@ -28,9 +35,12 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 				copy.CanQuery = false
 				copy.Parent = suit
 				skins[p.Name] = copy
-				centers[p.Name] = CFrame.new(
-					v(0, 2.927, -0.0169) + flip:VectorToWorldSpace(p.Position - pelvis.Position)
-				) * flip
+				table.insert(parts, copy)
+				table.insert(bones, p.Name)
+				table.insert(
+					centers,
+					CFrame.new(v(0, 2.927, -0.0169) + flip:VectorToWorldSpace(p.Position - pelvis.Position)) * flip
+				)
 			end
 		end
 	end
@@ -292,12 +302,13 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		end
 		transition(mode or "Idle", root, dt)
 		local prop = rig.carry(frames, blend * blend * (3 - 2 * blend), prone)
-		for name, p in skins do
-			p.CFrame = frames[name] * centers[name]
+		for index, name in bones do
+			poses[index] = frames[name] * centers[index]
 		end
 		if not suit.Parent then
 			suit.Parent = workspace
 		end
+		workspace:BulkMoveTo(parts, poses, Enum.BulkMoveMode.FireCFrameChanged)
 		return prop
 	end
 	return {

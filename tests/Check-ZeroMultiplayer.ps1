@@ -2,6 +2,14 @@ param([Parameter(Mandatory)][string]$Report)
 $ErrorActionPreference = 'Stop'
 $run = Get-Content -Raw -LiteralPath $Report | ConvertFrom-Json
 if ($run.n -ne 2 -or $run.count -ne 2) { throw 'Expected two Studio clients' }
+if ($run.version -eq 2) {
+    foreach ($name in 'Player1','Player2') {
+        $client = $run.$name
+        if ($run.phases.$name -ne 'finished') { throw "$name stopped at $($run.phases.$name)" }
+        if ($client.head -ne 'UnionOperation' -or $client.visor -ne 2) { throw "$name missing synthetic ZERO" }
+        if ($client.ms.frame.n -lt 30) { throw "$name missing frame samples" }
+    }
+}
 $observer = if ($run.actor -eq 'Player1') { $run.Player2 } elseif ($run.actor -eq 'Player2') { $run.Player1 } else { throw 'Missing actor' }
 if ($observer.hidden -ne 1 -or $observer.pieces -ne 16) { throw 'Missing ZERO or visible fallback' }
 $observer.modes

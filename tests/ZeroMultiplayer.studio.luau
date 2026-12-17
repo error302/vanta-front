@@ -1,4 +1,7 @@
--- DEV_ONLY. Run in Studio Edit plugin context only. See docs/evidence/M1-05-D.
+-- DEV_ONLY. Use tests/Prepare-ZeroMultiplayer.ps1 to prepare a short-lived Edit snippet.
+local preparedAt = 0 -- MEMORY_PREFLIGHT
+local age = os.time() - preparedAt
+assert(age >= 0 and age <= 60, "Run Prepare-ZeroMultiplayer.ps1 on the Studio host before testing")
 assert(game.PlaceId == 85291622942077 and not game:GetService("RunService"):IsRunning(), "Open VANTA FRONT in Edit")
 assert(workspace:GetAttribute("VF05DResult")==nil, "Archive the previous result first")
 local st = game:GetService("StudioTestService")
@@ -15,7 +18,7 @@ local ps=game.Players
 local lane=Instance.new("Part")
 lane.Anchored=true lane.Size=Vector3.new(50,1,500)
 lane.Position=Vector3.new(0,79.5,-175) lane.Parent=workspace
-local report={}
+local report={phases={},version=2}
 local ev=Instance.new("RemoteEvent")
 ev.Name="VF05D"
 ev.Parent=game.ReplicatedStorage
@@ -23,6 +26,10 @@ local ready={}
 local warm={}
 local started=false
 ev.OnServerEvent:Connect(function(p,data)
+ if typeof(data)=="string" then
+  report.phases[p.Name]=data
+  if data~="ready" and data~="warm" then return end
+ end
  if data=="warm" then
  warm[p]=true
  local list=ps:GetPlayers()
@@ -37,7 +44,7 @@ ev.OnServerEvent:Connect(function(p,data)
  report.count=#list
  ev:FireAllClients(list[1])
  end
- else report[p.Name]=data if p.Name==report.actor then ev:SetAttribute("Done",true) end end
+ else report[p.Name]=data report.phases[p.Name]="finished" if p.Name==report.actor then ev:SetAttribute("Done",true) end end
 end)
 for i=1,105 do task.wait(1) if report.count and report.Player1 and report.Player2 then break end end
 report.n=#ps:GetPlayers()
@@ -48,13 +55,19 @@ c.Name = "VF05D"
 c.Source = [==[if not game:GetService("RunService"):IsStudio() then return end
 local ev=game.ReplicatedStorage:WaitForChild("VF05D",15) if not ev then return end
 local p=game.Players.LocalPlayer
-local c=p.Character or p.CharacterAdded:Wait()
-local h=c:WaitForChild("Humanoid")
-local r=c:WaitForChild("HumanoidRootPart")
+ev:FireServer("awaiting live rig")
+local h,r
+repeat
+ task.wait(.1)
+ local c=p.Character
+ h=c and c:FindFirstChildOfClass("Humanoid")
+ r=h and h.Health>0 and h.RootPart
+until r and workspace:FindFirstChild("VF_CyberZero")
 local run=game:GetService("RunService")
 local req=game.ReplicatedStorage:WaitForChild("VF_Request")
 ev.OnClientEvent:Connect(function(actor)
  local own=p==actor
+ ev:FireServer("warming up")
  r.CFrame=CFrame.new(if own then 0 else 8,84,0)
  local result={modes="",seen=0,minY=10,maxY=-10}
  local last=""
@@ -117,9 +130,20 @@ ev.OnClientEvent:Connect(function(actor)
  local dt=run.RenderStepped:Wait()
  stable=if dt<0.32 and result.seen>0 then stable+1 else 0
  until stable>=30
- collecting=true
  ev:FireServer("warm")
  repeat task.wait(0.1) until ev:GetAttribute("Go")
+ ev:FireServer("running route")
+ collecting=true
+ result.viewport=tostring(workspace.CurrentCamera.ViewportSize)
+ local visibleSuit=workspace:FindFirstChild(if own then "VF_CyberZero" else "VF_Observer_"..actor.UserId)
+ local head=visibleSuit and visibleSuit:FindFirstChild("Head")
+ result.head=head and head.ClassName
+ result.visor=0
+ if head then
+  for _,part in head:GetChildren() do
+   if part.Name=="Crimson" and part.Anchored and not (part.CanCollide or part.CanTouch or part.CanQuery) then result.visor+=1 end
+  end
+ end
  task.wait(1)
  if own then
  moving=true
@@ -153,7 +177,7 @@ ev.OnClientEvent:Connect(function(actor)
  result.ms={frame=summary(frames),localView=summary(localView),peer=summary(peers)}
  ev:FireServer(result)
 end)
-repeat task.wait(0.25) until workspace:FindFirstChild("VF_CyberZero")
+ev:FireServer("placing rig")
 r.CFrame=CFrame.new(0,84,0)
 task.wait(5)
 ev:FireServer("ready")]==]

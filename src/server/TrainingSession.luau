@@ -43,11 +43,12 @@ local function session(p: Player): Session?
 			refill = 0,
 		}
 		sessions[p] = s
-		if character then
-			dress(character)
-		end
 		body:SetAttribute("VFStowed", false)
 		body:SetAttribute("VFCharge", 24)
+	end
+	-- Humanoid can arrive before the R15 head and torso on a slow spawn.
+	if character and not character:GetAttribute("VFZero") then
+		dress(character)
 	end
 	return s
 end

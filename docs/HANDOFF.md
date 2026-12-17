@@ -1,3 +1,6 @@
+# Current handoff 2026-12-17 | M1-05-H BLOCKED
+Windows restarted unexpectedly during two-client testing following a low virtual memory event. No Studio or Rojo running at last check. First incomplete M1-02, M1-06 device gate open, M2 held. Rollback bc4c8e9 with sync disconnected. Run git status -sb and read docs/evidence/M1-05-H/README.md before any reconnection. Compare original place 85291622942077 in Edit with sync OFF against the preserved local files. Preserve Studio changes. Never run the raw server snapshot or assume the recovery candidate has all terrain properties. No publish, save to cloud or push. Use separate hosts for timing if possible. Do not rerun the raw multiplayer script. Follow the new preflight and physical test instructions in M1-05-H and M1-06-B. Older entries below are historical.
+
 # M1-05-B READY FOR REVIEW | 2026-12-16
 
 Existing place 85291622942077, universe 10787650062. Run ./Start-VantaRojo.ps1 -Check and git status -sb. See MOVEMENT_IMPLEMENTATION.md and docs/evidence/M1-05-B. Rojo already connected at handoff. Baseline and rollback 4a93748 with local backup places/Vanta-4a93748-before-rojo.rbxl. Disconnect before rollback. First incomplete M1-02. Next verify real gamepad and touch action matrix and multi-client latency on slide and mantle. No publish or push.
