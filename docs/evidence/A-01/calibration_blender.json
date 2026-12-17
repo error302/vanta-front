@@ -1,0 +1,143 @@
+{
+  "ticket": "A-01",
+  "status": "BLENDER_MEASURED_STUDIO_PENDING",
+  "blenderVersion": "5.3.0",
+  "unitScale": 1.0,
+  "fps": 30,
+  "source": {
+    "blend": "assets/art/_shared/calibration/vf_calibration_v001.blend",
+    "blendSha256": "7cf8abaf3ccfea023a83a2f87e792d34a97734dad6a5cb1de80ca912004f5bab",
+    "fbx": "assets/art/_shared/calibration/vf_calibration_v001.fbx",
+    "fbxSha256": "1a8de13cd7ff4b8de875160743a577bfd779ef810b4909122ebf8056c159c1c9",
+    "fbxBytes": 238716,
+    "preset": "assets/art/_shared/export_presets/vf_fbx_calibration_v001.json",
+    "presetSha256": "ccc42c6620e5e783274f76c1327688fc48f314fb4e4eebabdc882242b7bae5d5"
+  },
+  "blenderSide": {
+    "cubeSizeXyz": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "cubeCenterZ": 0.5,
+    "dummyHeightZ": 1.8,
+    "dummyBottomZ": 0.0,
+    "dummyTopZ": 1.8,
+    "landmarks": {
+      "sole": 0.0,
+      "ankle": 0.081,
+      "knee": 0.513,
+      "hip": 0.882,
+      "waist": 1.08,
+      "shoulder": 1.422,
+      "chin": 1.575,
+      "eye": 1.701,
+      "crown": 1.8
+    },
+    "originMarkerWorldCenter": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "positiveMarkers": {
+      "+X amber": [
+        0.72,
+        0.0,
+        0.06
+      ],
+      "+Y amber": [
+        0.0,
+        0.72,
+        0.06
+      ]
+    },
+    "bones": [
+      "CalRoot",
+      "CalJoint1",
+      "CalJoint2"
+    ],
+    "action": "vf_anim_cal_probe_v001",
+    "actionFrames": [
+      0,
+      15,
+      30
+    ],
+    "objects": [
+      "EMPTY_Cal_Dummy",
+      "MESH_Cal_AxisMarker_PosX",
+      "MESH_Cal_AxisMarker_PosY",
+      "MESH_Cal_Axis_X",
+      "MESH_Cal_Axis_Y",
+      "MESH_Cal_Axis_Z",
+      "MESH_Cal_Cube_1u",
+      "MESH_Cal_Dummy_180",
+      "MESH_Cal_Origin",
+      "MESH_Cal_Weighted",
+      "RIG_Cal"
+    ]
+  },
+  "fbxRoundtrip": {
+    "cubeSizeXyz": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dummyHeightZ": 1.8,
+    "unitScaleFactorInBlender": 1.0,
+    "axisAfterRoundtrip": {
+      "X": "+X",
+      "Y": "+Y",
+      "Z": "+Z"
+    },
+    "objects": [
+      "EMPTY_Cal_Dummy",
+      "MESH_Cal_AxisMarker_PosX",
+      "MESH_Cal_AxisMarker_PosY",
+      "MESH_Cal_Axis_X",
+      "MESH_Cal_Axis_Y",
+      "MESH_Cal_Axis_Z",
+      "MESH_Cal_Cube_1u",
+      "MESH_Cal_Dummy_180",
+      "MESH_Cal_Origin",
+      "MESH_Cal_Tick_0_sole",
+      "MESH_Cal_Tick_1_ankle",
+      "MESH_Cal_Tick_2_knee",
+      "MESH_Cal_Tick_3_hip",
+      "MESH_Cal_Tick_4_waist",
+      "MESH_Cal_Tick_5_shoulder",
+      "MESH_Cal_Tick_6_chin",
+      "MESH_Cal_Tick_7_eye",
+      "MESH_Cal_Tick_8_crown",
+      "MESH_Cal_Weighted",
+      "RIG_Cal"
+    ],
+    "actions": [
+      "EMPTY_Cal_Dummy|Scene",
+      "MESH_Cal_AxisMarker_PosX|Scene",
+      "MESH_Cal_AxisMarker_PosY|Scene",
+      "MESH_Cal_Axis_X|Scene",
+      "MESH_Cal_Axis_Y|Scene",
+      "MESH_Cal_Axis_Z|Scene",
+      "MESH_Cal_Cube_1u|Scene",
+      "MESH_Cal_Dummy_180|Scene",
+      "MESH_Cal_Origin|Scene",
+      "MESH_Cal_Tick_0_sole|Scene",
+      "MESH_Cal_Tick_1_ankle|Scene",
+      "MESH_Cal_Tick_2_knee|Scene",
+      "MESH_Cal_Tick_3_hip|Scene",
+      "MESH_Cal_Tick_4_waist|Scene",
+      "MESH_Cal_Tick_5_shoulder|Scene",
+      "MESH_Cal_Tick_6_chin|Scene",
+      "MESH_Cal_Tick_7_eye|Scene",
+      "MESH_Cal_Tick_8_crown|Scene",
+      "RIG_Cal|Scene"
+    ],
+    "warning": "Blender round trip only. Roblox Studio import and studsPerBlenderUnit are NOT measured yet."
+  },
+  "studioPending": [
+    "Import vf_calibration_v001.fbx into a private Roblox test place.",
+    "Measure cube and dummy against known Studio Parts and record studsPerBlenderUnit S.",
+    "Record Studio axis mapping, import scale, origin behavior and joint rest transforms.",
+    "Save Studio screenshot/log under docs/evidence/A-01 and fill import_calibration.json."
+  ]
+}

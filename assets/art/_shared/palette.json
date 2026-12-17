@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "status": "PROPOSED",
+  "source": "VANTA_FRONT_OPERATOR_MAP_AND_ANIMATION_BIBLE.md#2.4",
+  "colorSpace": "Base colors are sRGB hex. Convert to linear for Blender Principled BSDF inputs.",
+  "units": "Roughness and metalness are starting values, not measured texture values.",
+  "materials": [
+    {"id": "mat_fabric_vanta_v001", "key": "mat_fabric_vanta", "group": "fabric", "baseSrgb": "#0C1016", "roughness": 0.82, "metalness": 0},
+    {"id": "mat_fabric_graphite_v001", "key": "mat_fabric_graphite", "group": "fabric", "baseSrgb": "#202833", "roughness": 0.76, "metalness": 0},
+    {"id": "mat_fabric_silver_v001", "key": "mat_fabric_silver", "group": "fabric", "baseSrgb": "#D9DFE7", "roughness": 0.72, "metalness": 0},
+    {"id": "mat_fabric_crimson_v001", "key": "mat_fabric_crimson", "group": "fabric", "baseSrgb": "#E53946", "roughness": 0.65, "metalness": 0},
+    {"id": "mat_rubber_dark_v001", "key": "mat_rubber_dark", "group": "rubber", "baseSrgb": "#191B21", "roughness": 0.88, "metalness": 0},
+    {"id": "mat_polymer_charcoal_v001", "key": "mat_polymer_charcoal", "group": "polymer", "baseSrgb": "#303640", "roughness": 0.53, "metalness": 0},
+    {"id": "mat_clearcoat_dark_v001", "key": "mat_clearcoat_dark", "group": "clearcoat", "baseSrgb": "#252B35", "roughness": 0.32, "metalness": 0},
+    {"id": "mat_brushed_steel_v001", "key": "mat_brushed_steel", "group": "metal", "baseSrgb": "#87929D", "roughness": 0.38, "metalness": 0.9},
+    {"id": "mat_anodized_bronze_v001", "key": "mat_anodized_bronze", "group": "metal", "baseSrgb": "#9F7440", "roughness": 0.43, "metalness": 0.85},
+    {"id": "mat_concrete_neutral_v001", "key": "mat_concrete_neutral", "group": "concrete", "baseSrgb": "#888D8B", "roughness": 0.88, "metalness": 0},
+    {"id": "mat_painted_steel_amber_v001", "key": "mat_painted_steel_amber", "group": "paint", "baseSrgb": "#C28A37", "roughness": 0.48, "metalness": 0},
+    {"id": "mat_weathered_wood_v001", "key": "mat_weathered_wood", "group": "wood", "baseSrgb": "#76614F", "roughness": 0.84, "metalness": 0},
+    {"id": "mat_signal_cyan_v001", "key": "mat_signal_cyan", "group": "signal", "baseSrgb": "#40B8C8", "roughness": 0.45, "metalness": 0},
+    {"id": "mat_signal_amber_v001", "key": "mat_signal_amber", "group": "signal", "baseSrgb": "#F1B65C", "roughness": 0.45, "metalness": 0}
+  ]
+}

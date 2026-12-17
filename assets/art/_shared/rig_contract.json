@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "status": "PROPOSED",
+  "source": "VANTA_FRONT_OPERATOR_MAP_AND_ANIMATION_BIBLE.md#2.5 and #5.1",
+  "runtimeAssembly": "R15-compatible custom character. Studio import not yet verified.",
+  "maxDeformInfluencesPerVertex": 4,
+  "rootWeights": "Root is not a weighted deform bone.",
+  "weightsNormalized": true,
+  "renaming": "Do not rename bones per operator. No operator-specific gameplay joints.",
+  "sharedAcrossOperators": "Skeleton, rest matrices, hitboxes, collision and gameplay clips.",
+  "logicalJoints": ["root/pelvis", "torso", "neck/head", "shoulder", "elbow", "wrist", "hip", "knee", "ankle"],
+  "fpsViewmodel": {
+    "scope": "Local visual only, non-colliding. Matches selected operator gloves and sleeve cuff.",
+    "anchors": ["GripAnchor", "ViewAnchor", "EffectAnchor", "AudioAnchor", "CosmeticSlotA", "CosmeticSlotB"],
+    "anchorTransforms": "Preserve from the tested template. PENDING_STUDIO_IMPORT."
+  },
+  "authoringInventory": {
+    "note": "Bone names and rest matrices measured from assets/blender/CyberDistrict.blend. This is the existing rigid study rig, NOT a verified Roblox runtime rig contract.",
+    "evidence": "docs/evidence/A-00-B/blender.json",
+    "armature": "ZERO",
+    "bones": [
+      {"name": "LowerTorso", "parent": null},
+      {"name": "UpperTorso", "parent": "LowerTorso"},
+      {"name": "Head", "parent": "UpperTorso"},
+      {"name": "LeftUpperArm", "parent": "UpperTorso"},
+      {"name": "LeftLowerArm", "parent": "LeftUpperArm"},
+      {"name": "LeftHand", "parent": "LeftLowerArm"},
+      {"name": "RightUpperArm", "parent": "UpperTorso"},
+      {"name": "RightLowerArm", "parent": "RightUpperArm"},
+      {"name": "RightHand", "parent": "RightLowerArm"},
+      {"name": "LeftUpperLeg", "parent": "LowerTorso"},
+      {"name": "LeftLowerLeg", "parent": "LeftUpperLeg"},
+      {"name": "LeftFoot", "parent": "LeftLowerLeg"},
+      {"name": "RightUpperLeg", "parent": "LowerTorso"},
+      {"name": "RightLowerLeg", "parent": "RightUpperLeg"},
+      {"name": "RightFoot", "parent": "RightLowerLeg"}
+    ]
+  }
+}

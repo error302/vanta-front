@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "status": "PENDING_STUDIO_IMPORT",
+  "source": "VANTA_FRONT_OPERATOR_MAP_AND_ANIMATION_BIBLE.md#2.1",
+  "authoring": {
+    "blenderVersionTested": null,
+    "unitSystem": "METRIC",
+    "unitScale": 1.0,
+    "upAxis": "+Z",
+    "characterFront": "-Y",
+    "groundZ": 0,
+    "operatorReferenceHeight": 1.8,
+    "sourceUnits": "Blender scene units"
+  },
+  "blenderMeasured": {
+    "evidence": "docs/evidence/A-01/calibration_blender.json",
+    "blenderVersionTested": "5.3.0",
+    "sourceBlend": "assets/art/_shared/calibration/vf_calibration_v001.blend",
+    "sourceBlendSha256": "7cf8abaf3ccfea023a83a2f87e792d34a97734dad6a5cb1de80ca912004f5bab",
+    "fbx": "assets/art/_shared/calibration/vf_calibration_v001.fbx",
+    "fbxSha256": "1a8de13cd7ff4b8de875160743a577bfd779ef810b4909122ebf8056c159c1c9",
+    "cubeSizeXyz": [1.0, 1.0, 1.0],
+    "dummyHeightZ": 1.8,
+    "fbxRoundtripCubeSizeXyz": [1.0, 1.0, 1.0],
+    "fbxRoundtripDummyHeightZ": 1.8,
+    "fbxRoundtripScaleFactorInBlender": 1.0,
+    "fbxRoundtripUpAxis": "+Z",
+    "fbxRoundtripFrontAxis": "-Y",
+    "note": "Blender FBX reimport only. This is not the Studio conversion."
+  },
+  "studioMeasured": {
+    "studsPerBlenderUnit": null,
+    "axisMapping": null,
+    "importScale": null,
+    "objectOriginBehavior": null,
+    "jointRestTransformsPreserved": null,
+    "studioPlaceId": null,
+    "studioBuild": null,
+    "evidence": null
+  },
+  "rule": "Do not export map modules or operators at final scale until studsPerBlenderUnit is measured from the calibration cube in Studio. Size in Blender units = target studs / studsPerBlenderUnit."
+}

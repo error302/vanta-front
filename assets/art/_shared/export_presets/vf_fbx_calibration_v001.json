@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "vf_fbx_calibration_v001",
+  "status": "PROPOSED",
+  "blenderVersion": "5.3.0",
+  "invocation": "blender --background --factory-startup --disable-autoexec --python scripts/art/build_calibration.py",
+  "selection": "Objects in collection CAL_Export only.",
+  "properties": {
+    "use_selection": true,
+    "object_types": [
+      "ARMATURE",
+      "MESH",
+      "EMPTY"
+    ],
+    "global_scale": 1.0,
+    "apply_scale_options": "FBX_SCALE_ALL",
+    "axis_forward": "-Z",
+    "axis_up": "Y",
+    "use_space_transform": true,
+    "bake_space_transform": false,
+    "apply_unit_scale": true,
+    "add_leaf_bones": false,
+    "bake_anim": true,
+    "bake_anim_use_all_bones": true,
+    "bake_anim_use_nla_strips": false,
+    "bake_anim_use_all_actions": false,
+    "bake_anim_force_startend_keying": true,
+    "bake_anim_step": 1.0,
+    "bake_anim_simplify_factor": 0.0,
+    "path_mode": "AUTO",
+    "embed_textures": false,
+    "mesh_smooth_type": "FACE"
+  },
+  "fbxSha256Policy": "Recorded in docs/evidence/A-01/calibration_blender.json after each run."
+}
