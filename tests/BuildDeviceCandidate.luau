@@ -26,6 +26,10 @@ for _, effect in original.Lighting:GetChildren() do
 end
 local server = base.ServerScriptService.server
 local client = base.StarterPlayer.StarterPlayerScripts.client
+local timing = roblox.Instance.new("LocalScript")
+timing.Name = "DeviceTiming"
+timing.Source = fs.readFile("tests/DeviceTiming.client.luau")
+timing.Parent = client
 -- An isolated user-owned test experience only. Never enable this in the main universe.
 local gate = [=[
 local studio = game:GetService("RunService"):IsStudio()
@@ -73,7 +77,7 @@ for _, x in check:GetDescendants() do
 		meshes += 1
 	end
 end
-assert(scripts == 35 and meshes == 16, "Missing scripts or artwork")
+assert(scripts == 36 and meshes == 16, "Missing scripts or artwork")
 assert(
 	check.Workspace.VF_Training:GetAttribute("DEV_ONLY") and check.Workspace.VF_Training:GetAttribute("VFPreview") == 1,
 	"Not a training map"
