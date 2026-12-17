@@ -96,3 +96,5 @@ M4-02-A ZERO synthetic study READY FOR REVIEW. M1-05-H BLOCKED after low virtual
 M1-05-I IN PROGRESS | f730282, 10 ZERO checks. Compare original Studio place offline from Rojo. Verify recovery and performance using single-editor tests without launching extra clients under memory pressure.
 M1-05-I READY FOR REVIEW. Original place recovered in Edit, two stale test scripts removed. Single-client mixed pose median 1.45 to 0.70 ms, no stable whole-frame win. 196 checks. Device candidate local only. Severe phone throttling, no Roblox app. M1 hardware and multiplayer gates remain open. See docs/evidence/M1-05-I.
 M1-05-I device timing build READY FOR REVIEW. Local Studio pass. Phone access and hardware testing remain blocked.
+
+2026-12-17 M1-05-I private upload verified, S22 gameplay BLOCKED by heat. No asset changes. See docs/evidence/M1-05-I.
