@@ -1,0 +1,170 @@
+-- DEV_ONLY: run the production input handlers with deterministic events and timers.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local mathModule = require("../src/client/ControlMath")
+local function signal()
+	local callbacks = {}
+	return {
+		Connect = function(_, fn)
+			table.insert(callbacks, fn)
+		end,
+		Fire = function(_, ...)
+			for _, fn in callbacks do
+				fn(...)
+			end
+		end,
+	}
+end
+local actions = {}
+local function new(class)
+	if class == "InputAction" then
+		local a = { Pressed = signal(), Released = signal() }
+		table.insert(actions, a)
+		return a
+	elseif class == "BindableEvent" then
+		local e = signal()
+		e.Event = e
+		return e
+	end
+	return { GetPropertyChangedSignal = signal }
+end
+local function action(name)
+	for _, a in actions do
+		if a.Name == name then
+			return a
+		end
+	end
+	error(name)
+end
+local preferred = signal()
+local input = {
+	TouchEnabled = true,
+	InputEnded = signal(),
+	WindowFocused = signal(),
+	WindowFocusReleased = signal(),
+	TextBoxFocused = signal(),
+	TextBoxFocusReleased = signal(),
+	GetFocusedTextBox = function()
+		return nil
+	end,
+	GetPropertyChangedSignal = function()
+		return preferred
+	end,
+}
+local locked = false
+local touch = {
+	Sprint = { Activated = signal() },
+	Crouch = { InputBegan = signal() },
+	Prone = { InputBegan = signal() },
+	lock = function(v)
+		locked = v
+	end,
+}
+local humanoid = {
+	Health = 100,
+	IsA = function(_, name)
+		return name == "Humanoid"
+	end,
+	Died = { Once = function() end },
+	GetAttribute = function()
+		return "Sprint"
+	end,
+}
+local player = {
+	CharacterAdded = signal(),
+	CharacterRemoving = signal(),
+	GetAttribute = function()
+		return false
+	end,
+}
+local services =
+	{ Players = { LocalPlayer = player }, UserInputService = input, GuiService = { GetPropertyChangedSignal = signal } }
+local parent = {
+	ControlMath = mathModule,
+	WaitForChild = function()
+		return touch
+	end,
+}
+local timers = {}
+local scheduler = {
+	delay = function(_, f)
+		table.insert(timers, f)
+	end,
+	defer = function(f)
+		f()
+	end,
+}
+local enum = {
+	KeyCode = setmetatable({}, {
+		__index = function(_, key)
+			return key
+		end,
+	}),
+	InputActionType = { Bool = true },
+	UserInputType = { Touch = "touch" },
+}
+local loadInputs = luau.load(
+	"return function(game,Instance,script,require,task,Enum)\n" .. fs.readFile("src/client/Inputs.luau") .. "\nend"
+)()
+local inputs = loadInputs({
+	GetService = function(_, key)
+		return services[key]
+	end,
+}, { new = new }, { Parent = parent }, function(m)
+	return m
+end, scheduler, enum)
+player.Character = {
+	WaitForChild = function()
+		return humanoid
+	end,
+	FindFirstChildOfClass = function()
+		return humanoid
+	end,
+}
+player.CharacterAdded:Fire(player.Character)
+local count = 0
+local function check(ok, label)
+	assert(ok, label)
+	count += 1
+end
+local events = {}
+inputs.changed:Connect(function(name, down)
+	table.insert(events, name .. tostring(down))
+end)
+action("Sprint").Pressed:Fire()
+action("Sprint").Pressed:Fire()
+check(inputs.isHeld("Sprint"), "sprinting")
+input.WindowFocusReleased:Fire()
+action("Sprint").Pressed:Fire()
+check(not inputs.enabled() and not inputs.isHeld("Sprint"), "disabled while unfocused")
+input.WindowFocused:Fire()
+action("Sprint").Released:Fire()
+check(inputs.enabled() and table.concat(events, ",") == "Sprinttrue,Sprintfalse", "one pair across focus change")
+touch.Sprint.Activated:Fire()
+check(locked, "touch sprint locked")
+preferred:Fire()
+check(not locked and not inputs.isHeld("Sprint"), "device switch releases sprint")
+local function finger()
+	return { UserInputType = "touch" }
+end
+local tap = finger()
+touch.Crouch.InputBegan:Fire(tap)
+input.InputEnded:Fire(tap)
+check(#timers == 1 and inputs.isHeld("Crouch"), "short tap extends slide")
+preferred:Fire()
+action("Crouch").Pressed:Fire()
+timers[1]()
+check(inputs.isHeld("Crouch"), "old slide timer must not release a new keyboard crouch")
+action("Crouch").Released:Fire()
+local old = finger()
+touch.Crouch.InputBegan:Fire(old)
+preferred:Fire()
+local fresh = finger()
+touch.Crouch.InputBegan:Fire(fresh)
+check(inputs.isHeld("Crouch"), "lost touch end must not block next gesture")
+input.InputEnded:Fire(old)
+check(#timers == 1, "ignore old finger")
+input.InputEnded:Fire(fresh)
+timers[2]()
+check(not inputs.isHeld("Crouch"), "current slide expires normally")
+print("inputs.spec.luau:", count, "checks passed")

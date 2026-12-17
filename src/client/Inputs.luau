@@ -46,7 +46,14 @@ end
 local focused = true
 local mode = "Training"
 local alive = false
+local crouchFinger: InputObject? = nil
+local slideSequence = 0
 local function release(name: string)
+	-- A device switch can cancel a gesture without disabling the context.
+	if name == "Crouch" then
+		crouchFinger = nil
+		slideSequence += 1
+	end
 	if name == "Sprint" and touch then
 		touch.lock(false)
 	end
@@ -196,14 +203,11 @@ if touch then
 		end
 	end)
 	-- A brief tap completes a slide. Hold and lift, or tap again, to cancel early.
-	local active: InputObject? = nil
 	local pressedAt = 0
-	local sequence = 0
 	touch.Crouch.InputBegan:Connect(function(i)
-		if i.UserInputType ~= Enum.UserInputType.Touch or active or not context.Enabled then
+		if i.UserInputType ~= Enum.UserInputType.Touch or crouchFinger or not context.Enabled then
 			return
 		end
-		sequence += 1
 		if held.Crouch then
 			release("Crouch")
 			return
@@ -211,32 +215,26 @@ if touch then
 		local c = player.Character
 		local h = c and c:FindFirstChildOfClass("Humanoid")
 		local movement = h and h:GetAttribute("VFMode")
-		active = i
+		crouchFinger = i
 		pressedAt = if movement == "Sprint" or movement == "Tactical" then os.clock() else -1
 		held.Crouch = true
 		changed:Fire("Crouch", true)
 	end)
 	input.InputEnded:Connect(function(i)
-		if active ~= i then
+		if crouchFinger ~= i then
 			return
 		end
-		active = nil
-		local token = sequence
+		crouchFinger = nil
+		local token = slideSequence
 		local elapsed = os.clock() - pressedAt
 		if elapsed < 0.16 then
 			task.delay(0.62 - elapsed, function()
-				if token == sequence and held.Crouch then
+				if token == slideSequence and held.Crouch then
 					release("Crouch")
 				end
 			end)
 		else
 			release("Crouch")
-		end
-	end)
-	context:GetPropertyChangedSignal("Enabled"):Connect(function()
-		if not context.Enabled then
-			active = nil
-			sequence += 1
 		end
 	end)
 	touch.Sprint.Activated:Connect(function()

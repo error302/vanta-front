@@ -1,3 +1,7 @@
+# Controls checkpoint
+
+M1-02-C READY FOR REVIEW | Fixed stale touch slide cancellation across devices. 206 local checks, 10 simulated in Studio. First unfinished M1-02. Rollback 06f8ebd. Next verify Shift focus loss and mixed input in isolated Play per docs/evidence/M1-02-C. Private build unchanged. S22 thermal hold remains.
+
 # S22 private test checkpoint
 
 M1-05-I | 2026-12-17 | Private upload verified, S22 run BLOCKED. Build e041d9a at 8afb3ec. Studio File > Publish > Me, Team Create off, Next. Open Cloud GET /cloud/v2/universes/10789359474 returned 200 PRIVATE, mobileEnabled true, root place 125122094923832 (VANTA FRONT - S22 Test). Original 85291622942077 untouched. adb get-state, shell getprop ro.product.model, shell pm list packages com.roblox.client, shell dumpsys thermalservice and shell dumpsys battery confirmed SM-S901U, Roblox installed, thermal status 4 and battery 49.4 C. No phone launch. After cooling run adb shell dumpsys thermalservice and adb shell dumpsys battery before testing. Wait for normal thermals. Verify owner join, meshes, timing and A02-A08 in the new place only. M1-02 first unfinished. Local rollback 84a4fe1 does not undo upload.

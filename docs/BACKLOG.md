@@ -98,3 +98,7 @@ M1-05-I READY FOR REVIEW. Original place recovered in Edit, two stale test scrip
 M1-05-I device timing build READY FOR REVIEW. Local Studio pass. Phone access and hardware testing remain blocked.
 
 2026-12-17 M1-05-I private upload verified, S22 gameplay BLOCKED by heat. No asset changes. See docs/evidence/M1-05-I.
+
+M1-02-C IN PROGRESS | 06f8ebd. A02/A03 cancellation in src/client/Inputs.luau. Exercise focus loss and stale touch gestures with tests/inputs.spec.luau. Baseline lune run tests/controls.spec.luau passed 57.
+
+M1-02-C READY FOR REVIEW | Fixed stale touch slide cancellation across devices. 206 local checks, 10 simulated in Studio. First unfinished M1-02. Rollback 06f8ebd. Next verify Shift focus loss and mixed input in isolated Play per docs/evidence/M1-02-C. Private build unchanged. S22 thermal hold remains.
