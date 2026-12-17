@@ -81,3 +81,4 @@ Rollback c113e08 after disconnecting sync. First unfinished M1-02. Run ./Start-V
 M1-05-G and M1-06-B tested implementation 764d3bd. Local checkpoint, no other dirty files.
 Implementation dcf64fc. Local verification only. Multiplayer interrupted. Recovery files outside Git. No uncommitted source changes.
 M1-05-I tested implementation 86bf3fd. Local files only, device and multiplayer signoff pending.
+Timing implementation e041d9a. Studio verified, local only.
