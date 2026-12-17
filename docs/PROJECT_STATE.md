@@ -59,3 +59,4 @@ M1-05-G and M1-06-B READY FOR REVIEW. Timing reports, HUD top inset, hold/toggle
 Combined build multiplayer retry passed after one incomplete report. Observer median 98.70 ms, p95 125.50 ms. No stable performance win verified. See docs/evidence/M1-05-G.
 M1-05-G and M1-06-B tested implementation 764d3bd. Local checkpoint, no other dirty files.
 M4-02-A ZERO synthetic study READY FOR REVIEW. M1-05-H BLOCKED after low virtual memory and unexpected host restart. 186 pure checks and solo shell verified. Multiplayer and physical input gates open. M2-01 NOT STARTED. See docs/evidence/M1-05-H.
+Implementation dcf64fc. Local verification only. Multiplayer interrupted. Recovery files outside Git. No uncommitted source changes.
