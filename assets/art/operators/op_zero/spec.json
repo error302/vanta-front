@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "assetId": "op_zero",
+  "revision": 1,
+  "status": "PROPOSED",
+  "displayName": "ZERO",
+  "collection": "Cyber District",
+  "unlock": "starter",
+  "specification": "VANTA_FRONT_OPERATOR_MAP_AND_ANIMATION_BIBLE.md#3.1",
+  "proposedSeed": 30201,
+  "identity": "Graphite technical streetwear with a narrow crimson visor and asymmetric sleeve detail",
+  "directionReference": "assets/concepts/OperatorStudies01.png",
+  "identityLock": "Pending reconciliation of the synthetic study and masked concept",
+  "gameplayRig": "R15",
+  "presentationRig": "src/client/CyberRig.luau",
+  "cosmeticCollision": false,
+  "bodyTriangleTarget": [6000, 12000],
+  "fpsArmTriangleTarget": [2000, 5000],
+  "sharedHitVolumes": true
+}

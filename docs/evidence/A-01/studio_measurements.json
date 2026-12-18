@@ -1,0 +1,146 @@
+{
+  "ticket": "A-01",
+  "status": "STUDIO_MEASURED",
+  "measuredAt": "2026-12-18",
+  "studio": {
+    "version": "0.751.0.7511587",
+    "mode": "Edit",
+    "placeId": 125122094923832,
+    "universeId": 10789359474,
+    "placeName": "VANTA FRONT - S22 Test",
+    "placeVersionAtMeasure": 0,
+    "privateTestPlace": true,
+    "published": false,
+    "saved": false
+  },
+  "import": {
+    "method": "Roblox Open Cloud POST /assets/v1/assets, assetType Model, then insert_asset into Workspace.A01_Calibration_Test",
+    "robloxModelAssetId": "86247066234035",
+    "moderationState": "Approved",
+    "sourceFbx": "assets/art/_shared/calibration/vf_calibration_v001.fbx",
+    "sourceFbxSha256": "1a8de13cd7ff4b8de875160743a577bfd779ef810b4909122ebf8056c159c1c9",
+    "settings": "Model upload defaults. No hand rescaling, rotation, repair or publish.",
+    "handScaleOrRotationApplied": false
+  },
+  "scale": {
+    "cubeMeshPartSizeStuds": [1.0, 1.0, 1.0],
+    "studioPart1x1x1SizeStuds": [1.0, 1.0, 1.0],
+    "cubeBoundsStuds": {
+      "min": [-0.5, 1.0, -5.639998],
+      "max": [0.5, 2.0, -4.639998]
+    },
+    "studioPartBoundsStuds": {
+      "min": [2.5, 1.0, -5.639998],
+      "max": [3.5, 2.0, -4.639998]
+    },
+    "dummySizeStuds": [0.16, 1.8, 0.16],
+    "modelScale": 1.0,
+    "studsPerBlenderUnit": 1.0,
+    "conclusion": "1 Blender unit imports as 1.0 Studio stud. The cube matches the 1x1x1 Studio Part. S = 1.0 stud per Blender unit for this FBX preset and Model import path."
+  },
+  "axisMapping": {
+    "blenderPosX": "-X",
+    "blenderPosY": "+Z",
+    "blenderPosZ": "+Y",
+    "studioUpAxis": "+Y",
+    "characterFront": "-Z",
+    "preservesHandedness": true,
+    "mirrored": false,
+    "evidence": {
+      "originMarkerWorldStuds": [0.0, 1.0, -5.139998],
+      "amberPosXMarkerWorldStuds": [-0.72, 1.06, -5.139998],
+      "amberPosYMarkerWorldStuds": [0.0, 1.06, -4.419998],
+      "axisXBoxWorldStuds": [-0.3, 1.03, -5.139998],
+      "axisYBoxWorldStuds": [0.0, 1.03, -4.839998],
+      "axisZBoxWorldStuds": [0.0, 1.3, -5.139998],
+      "frontTicksWorldStuds": [0.0, 1.015, -5.239998]
+    },
+    "conclusion": "Blender +Z is Studio +Y (up). Blender +Y maps to Studio +Z, so Blender front -Y maps to Roblox front -Z. Blender +X maps to Studio -X. The mapping is a proper rotation (determinant +1), not a mirror."
+  },
+  "originBehavior": {
+    "modelPivotWorldStuds": [0.0, 1.0, -5.139998],
+    "rootPart": {
+      "name": "RootPart",
+      "className": "Part",
+      "sizeStuds": [2.0, 2.0, 1.0],
+      "centerWorldStuds": [0.0, 1.0, -5.139998],
+      "transparency": 1,
+      "primaryPart": true
+    },
+    "originMarkerRelativeToPivotStuds": [0.0, 0.0, 0.0],
+    "cubeCenterRelativeToPivotStuds": [0.0, 0.5, 0.0],
+    "dummyCenterRelativeToPivotStuds": [0.0, 0.9, 0.0],
+    "conclusion": "The importer adds a transparent RootPart and a PackageLink. The model pivot is the Blender world origin. Every MeshPart keeps its Blender object origin and offset: cube center is 0.5 up from the pivot, dummy spans 0 to 1.8 above it, ticks sit 0.1 on the front (-Z) side. The whole model arrived at world position (0, 1.0, -5.139998); that placement is the import location, not a scale or origin offset."
+  },
+  "joints": {
+    "rootPartChildren": ["CalRoot"],
+    "hierarchy": "RootPart > CalRoot > CalJoint1 > CalJoint2",
+    "restPreserved": true,
+    "bones": [
+      {
+        "name": "CalRoot",
+        "parent": "RootPart",
+        "localPositionStuds": [0.0, 0.0, 0.0],
+        "worldPositionStuds": [0.0, 1.0, -5.139998],
+        "worldLookVector": [0.0, 0.0, -1.0],
+        "worldUpVector": [0.0, 1.0, 0.0]
+      },
+      {
+        "name": "CalJoint1",
+        "parent": "CalRoot",
+        "localPositionStuds": [0.0, 1.0, 0.0],
+        "worldPositionStuds": [0.0, 2.0, -5.139998],
+        "worldLookVector": [0.0, 0.0, -1.0],
+        "worldUpVector": [0.0, 1.0, 0.0]
+      },
+      {
+        "name": "CalJoint2",
+        "parent": "CalJoint1",
+        "localPositionStuds": [-0.3, 0.5, 0.0],
+        "worldPositionStuds": [-0.3, 2.5, -5.139998],
+        "worldLookVector": [0.0, 1.0, 0.0],
+        "worldUpVector": [-1.0, 0.0, 0.0]
+      }
+    ],
+    "weightedMesh": {
+      "name": "MESH_Cal_Weighted",
+      "sizeStuds": [0.2, 0.2, 0.2],
+      "centerWorldStuds": [-0.3, 2.5, -5.139998],
+      "matchesCalJoint2WorldPosition": true
+    },
+    "conclusion": "All three Blender bones import as Roblox Bone objects with the source hierarchy. Local offsets match the axis mapping (for example CalJoint2 at (-0.3, 0.5, 0) from CalJoint1 equals Blender (0.3, 0, 0.5)). The weighted mesh imports at the CalJoint2 rest position."
+  },
+  "animationProbe": {
+    "actionInBlender": "vf_anim_cal_probe_v001",
+    "animatorPresent": false,
+    "keyframeSequencePresent": false,
+    "animationControllerPresent": true,
+    "result": "NOT_IMPORTED",
+    "note": "The Model asset upload path kept AnimationController and InitialPoses CFrameValues but did not bring the Blender Action as an Animator, Animation or KeyframeSequence. The animated joint playback test is NOT PASSED in Studio. Test animation separately with the Studio import/animation publish workflow."
+  },
+  "materials": {
+    "cubeColor": [0.639216, 0.635294, 0.647059],
+    "cubeMeshId": "rbxassetid://92255118579406",
+    "cubeTextureId": "",
+    "note": "Plain Blender base colors did not import. MeshParts kept a default grey color with no texture. Treat material color as not preserved by this path."
+  },
+  "parts": {
+    "partCount": 19,
+    "unanchoredCount": 19,
+    "referenceStudioPart": "A01_Calibration_Test.A01_Studio_1x1x1_Part (created in Studio, not from the FBX)",
+    "note": "Imported BaseParts are not anchored. RootPart is transparent with CanCollide true."
+  },
+  "evidence": {
+    "screenshot": "docs/evidence/A-01/studio_import.png",
+    "screenshotNote": "Studio Edit window with the imported model on the baseplate, the reference 1x1x1 Part to the right of the cube, the dummy with tick bars and the weighted joint mesh."
+  },
+  "acceptance": {
+    "cubeMeasured": "PASS",
+    "dummyMeasured": "PASS",
+    "axisMapping": "PASS",
+    "originBehavior": "PASS",
+    "jointRestTransforms": "PASS",
+    "animationProbe": "NOT PASSED: action not imported by the Model upload path",
+    "materialColor": "NOT PRESERVED: default grey"
+  }
+}

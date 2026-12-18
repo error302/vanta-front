@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "PENDING_STUDIO_IMPORT",
+  "status": "STUDIO_MEASURED",
   "source": "VANTA_FRONT_OPERATOR_MAP_AND_ANIMATION_BIBLE.md#2.1",
   "authoring": {
     "blenderVersionTested": null,
@@ -29,14 +29,29 @@
     "note": "Blender FBX reimport only. This is not the Studio conversion."
   },
   "studioMeasured": {
-    "studsPerBlenderUnit": null,
-    "axisMapping": null,
-    "importScale": null,
-    "objectOriginBehavior": null,
-    "jointRestTransformsPreserved": null,
-    "studioPlaceId": null,
-    "studioBuild": null,
-    "evidence": null
+    "studsPerBlenderUnit": 1.0,
+    "axisMapping": {
+      "blenderPosX": "-X",
+      "blenderPosY": "+Z",
+      "blenderPosZ": "+Y",
+      "studioUpAxis": "+Y",
+      "characterFront": "-Z",
+      "mirrored": false
+    },
+    "importScale": 1.0,
+    "objectOriginBehavior": "Importer adds a transparent 2x2x1 RootPart and PackageLink. Model pivot is the Blender world origin. Each MeshPart keeps its Blender object origin and relative offset (cube center 0.5 above pivot, dummy 0 to 1.8 above pivot). No hand rescale or rotation.",
+    "jointRestTransformsPreserved": true,
+    "animationProbeImported": false,
+    "animationProbeImportedVia3dImporter": true,
+    "materialColorPreserved": false,
+    "materialColorPreservedViaTexturedFbx": "PENDING_VISUAL_CHECK",
+    "studioPlaceId": 125122094923832,
+    "studioBuild": "0.751.0.7511587",
+    "modelAssetId": "86247066234035",
+    "evidence": "docs/evidence/A-01/studio_measurements.json",
+    "screenshot": "docs/evidence/A-01/studio_import.png",
+    "importerTestEvidence": "docs/evidence/A-01/studio_3d_importer_test.json",
+    "notes": "Measured in private test place 125122094923832, Edit mode, unsaved, not published. Cube and 1x1x1 Studio Part both measure 1.0 x 1.0 x 1.0 studs. S = 1.0. The Model upload path drops both the Blender Action and plain material color. Studio built-in 3D Importer preserves the Action as a KeyframeSequence in ServerStorage.RBX_ANIMSAVES (31 keyframes, 90-degree CalJoint2 rotation at 0.5 s), but plain DiffuseColor still imports grey. A textured FBX variant assigns Approved texture IDs; rendered color is not visually confirmed yet."
   },
   "rule": "Do not export map modules or operators at final scale until studsPerBlenderUnit is measured from the calibration cube in Studio. Size in Blender units = target studs / studsPerBlenderUnit."
 }

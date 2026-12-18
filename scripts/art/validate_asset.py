@@ -46,7 +46,7 @@ def validate(manifest_path):
         else:
             checks.append(f"source hash ok: {source}")
     if data.get("specSha256") and source:
-        spec = Path(data["sourcePath"]).parent.parent / "spec.json"
+        spec = (ROOT / data["sourcePath"]).parent.parent / "spec.json"
         if spec.exists():
             if sha(spec) != data["specSha256"]:
                 errors.append(f"spec hash mismatch: {spec.relative_to(ROOT)}")

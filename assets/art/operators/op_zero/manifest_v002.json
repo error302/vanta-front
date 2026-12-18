@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "assetId": "op_zero",
+  "revision": 2,
+  "status": "PROPOSED",
+  "sourcePath": "assets/art/operators/op_zero/source/vf_op_zero_bound_v002.blend",
+  "sourceSha256": "b7510e18f2ec5ed159c49217b0f8b9ba744f384339e33e448da39970beac279e",
+  "specSha256": "93dc4c6104145b6ec7097ff81cd0d88a6e6a8fd72e2d92965fdf25003ebcd492",
+  "approvedReference": null,
+  "blenderVersion": "5.3.0",
+  "studioBuild": null,
+  "templateRevision": null,
+  "rigContractRevision": null,
+  "proceduralSeed": 30201,
+  "unitsPreset": {
+    "source": "docs/evidence/A-01/studio_measurements.json",
+    "studsPerBlenderUnit": 1.0,
+    "axisMapping": {
+      "blenderPosX": "-X",
+      "blenderPosY": "+Z",
+      "blenderPosZ": "+Y",
+      "studioUpAxis": "+Y",
+      "characterFront": "-Z",
+      "mirrored": false
+    },
+    "authoringHeightBlenderUnits": 1.8,
+    "blenderUpAxis": "+Z",
+    "characterFront": "-Y",
+    "exportPreset": "A-01 preset properties plus embed_textures=true and path_mode=COPY; bake_anim=false for the static A-02 blockout"
+  },
+  "exportPreset": "scripts/art/build_zero_v002.py",
+  "exportFiles": [
+    {
+      "path": "assets/art/operators/op_zero/exports/vf_op_zero_bound_v002.fbx",
+      "sha256": "8329050c8542e9e2ad80bd1bbc86454c7306545f4c4de11cf2119eeecd72e803"
+    },
+    {
+      "path": "assets/art/operators/op_zero/exports/vf_op_zero_fps_arms_v002.fbx",
+      "sha256": "36bb06fc224baa3ebaf1295bc8d944115a27dfd8cc3996d3a13f41679aad1459"
+    },
+    {
+      "path": "assets/art/operators/op_zero/exports/vf_arc7_grip_proxy_v002.fbx",
+      "sha256": "a34f5f78fea2d4a01e3f39b7a83a096b17649ed2ef3517a1ee2fd25e3c6875cd"
+    },
+    {
+      "path": "assets/art/operators/op_zero/source/vf_op_zero_atlas_v002.png",
+      "sha256": "284c2715154b8d6d8df8f17607f54f51f476c9a5a1d025d2288a0dcb2dff19ba"
+    }
+  ],
+  "materialIds": [
+    "mat_fabric_graphite_v001",
+    "mat_fabric_vanta_v001",
+    "mat_fabric_crimson_v001",
+    "mat_fabric_silver_v001",
+    "mat_polymer_charcoal_v001",
+    "mat_rubber_dark_v001",
+    "mat_clearcoat_dark_v001",
+    "mat_signal_amber_v001"
+  ],
+  "animationIds": [],
+  "robloxAssetIds": [],
+  "creator": "error302 Studios project study",
+  "license": "Review pending",
+  "permissionsVerified": false,
+  "budgetsMeasured": {
+    "triangles": {
+      "body": 10188,
+      "fpsArms": 3340,
+      "arc7GripProxy": 508
+    },
+    "uniqueMaterials": 1,
+    "textureBytes": 192248
+  },
+  "reviewEvidence": [
+    "docs/evidence/A-02/v002/a02_blender.json",
+    "docs/evidence/A-02/v002/verified.json",
+    "docs/evidence/A-02/v002/poses.json"
+  ],
+  "knownIssues": [
+    "Grip proxy only. Hand landmarks do not prove finger clearance.",
+    "Pose studies only. No exported Actions or Studio verification.",
+    "Check stock R15 envelope before considering integration.",
+    "Identity and material approval pending."
+  ],
+  "lastVerifiedCommit": null
+}
