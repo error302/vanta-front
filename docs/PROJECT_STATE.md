@@ -1,3 +1,7 @@
+# GitHub sync checkpoint | 9cac6af | 2026-12-18
+
+Owner authorized pushing to `error302/vanta-front`. Implementation commit `9cac6af` captured all pending source, art, scripts and evidence; working tree clean. `.gitignore` excludes `__pycache__/` and `*.pyc`. No Roblox save/publish/release. Gates unchanged: M1-02-C focus-loss/mixed-input checks NOT RUN (MCP cannot synthesize InputAction events); A-02 needs private place 125122094923832; A-00-B offline audit PASS; A-02-B Blender checks PASS with Studio preview open.
+
 # Studio checkpoint | f362294 | 2026-12-18
 
 Connected place 85291622942077 returned to Edit. `Inputs` was stale at `06f8ebd`; owner approved syncing only that script to HEAD (`1915d9dd`, 7,709 bytes) via `28fc82e` and `f362294`. Running client copy verified at the same hash after Play restart; uncommitted Pulse/ControlMath/TrainingView work untouched. MCP keyboard injection cannot synthesize InputAction events, so M1-02-C focus-loss/mixed-input checks remain NOT RUN. No save/publish/push. Next: owner-run manual window-switch and slide-to-C checks in this window; A-02 still needs private place 125122094923832.

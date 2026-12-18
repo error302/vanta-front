@@ -1,3 +1,7 @@
+# GitHub sync checkpoint | 9cac6af | 2026-12-18
+
+Owner authorized pushing to `error302/vanta-front`. Implementation commit `9cac6af` landed all previously pending work: the production/operator bible, art locks, quality benchmarks, ZERO v001 bound body/FPS arms/proxy sources and exports, M1-04-E/F evidence, the uncommitted M1 presentation changes in `Pulse`, `ControlMath` and `TrainingView`, the art/build/audit scripts, and continuity docs. `.gitignore` now excludes Python bytecode. Working tree was clean before this docs note. No save, publish or Roblox release action accompanied this sync. Older entries below are historical.
+
 # Studio checkpoint | f362294 | 2026-12-18
 
 Studio reconnected on 85291622942077 (was in Play, now returned to Edit). Read-only source-fidelity check found `Inputs` at the stale `06f8ebd` revision while HEAD has the M1-02-C fix; owner approved sync. Commit `28fc82e` records the check, `f362294` records the sync: seven surgical edits brought Edit `Inputs` to hash `1915d9dd`, Play was restarted and the running client copy matched, then Play was stopped. Pulse/ControlMath/TrainingView uncommitted work was NOT synced. MCP `user_keyboard_input` set `IsKeyDown` but produced no `InputAction` events, so the focus-loss and mixed-input checks remain NOT RUN. No save, publish, upload or push. Exact next manual action: in this window hold Shift, switch windows, release outside, return; then test tap-slide to C within 0.62 s. A-02 still needs private place 125122094923832. Older entries below are historical.
