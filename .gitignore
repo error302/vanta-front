@@ -2,6 +2,10 @@
 Thumbs.db
 Desktop.ini
 
+# Python bytecode
+__pycache__/
+*.pyc
+
 # Agent/application-local diagnostics
 .blender-toolkit/
 *.tmp

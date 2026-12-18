@@ -1,6 +1,8 @@
-# A-01 · Blender calibration source · BLOCKED ON STUDIO IMPORT
+# A-01 · Calibration · READY FOR REVIEW (Studio measurement done)
 
-Status: Blender half PASS, Studio half NOT RUN. A-01 stays OPEN until the FBX is imported into a private Studio test place and `studsPerBlenderUnit` is measured.
+Status: Blender half PASS. Studio measurement PASS for cube, dummy, axes, origin and joint rest transforms. Studio 3D Importer test: Action import is PASS (KeyframeSequence preserved). Material color is still OPEN: plain Blender colors do not import; a textured FBX variant assigns Approved texture IDs, but rendered color is not visually confirmed yet. A-01 is READY FOR REVIEW, not DONE.
+
+Studio test: place 125122094923832 (`VANTA FRONT - S22 Test`), universe 10789359474, Studio 0.751.0.7511587, Edit mode. Private place, place version 0 at measurement, unsaved, not published. Model asset 86247066234035 was uploaded to the owner account (moderation Approved) and inserted into `Workspace.A01_Calibration_Test`.
 
 ## Built files
 
@@ -9,10 +11,13 @@ Status: Blender half PASS, Studio half NOT RUN. A-01 stays OPEN until the FBX is
 | assets/art/_shared/calibration/vf_calibration_v001.blend | 7cf8abaf3ccfea023a83a2f87e792d34a97734dad6a5cb1de80ca912004f5bab | Editable source, Blender 5.3.0 |
 | assets/art/_shared/calibration/vf_calibration_v001.fbx | 1a8de13cd7ff4b8de875160743a577bfd779ef810b4909122ebf8056c159c1c9 | Export copy, 238716 bytes |
 | assets/art/_shared/export_presets/vf_fbx_calibration_v001.json | see docs/evidence/A-01/calibration_blender.json | Exact FBX properties and invocation |
-| assets/art/_shared/import_calibration.json | — | Contract; Studio fields still null |
+| assets/art/_shared/import_calibration.json | — | Contract; `studioMeasured` filled from this test |
 | assets/art/_shared/rig_contract.json | — | Proposed contract plus measured CyberDistrict bone inventory |
 | assets/art/_shared/palette.json | — | Material keys, sRGB hex, starting roughness/metalness from bible §2.4 |
 | assets/art/_shared/animation_catalogue.json | — | Proposed clip names, frames, loops, priorities and events from bible §5.2 |
+| docs/evidence/A-01/studio_3d_importer_test.json | — | 3D Importer test result (original FBX and textured variant) |
+| docs/evidence/A-01/vf_calibration_v001_textured_test.fbx | 3a93cb01af474c7aa92680d47820bfb36cf2bdaad0e107bed96a858867d252b8 | Test-only textured FBX variant with UVs and embedded solid-color PNGs |
+| docs/evidence/A-01/make_textured_fbx.py | — | Blender script that builds the textured test variant |
 
 ## Exact command run
 
@@ -35,14 +40,30 @@ Output: `CALIBRATION OK {"blend": "7cf8abaf3ccf", "fbx": "1a8de13cd7ff", "cube":
 
 Full JSON: `docs/evidence/A-01/calibration_blender.json`.
 
-## Not verified
+## Measured in Roblox Studio (actual)
 
-- Roblox Studio import, actual axis mapping in Studio, object origin behavior, joint rest transforms, and the conversion factor S (studs per Blender unit).
-- `bake_space_transform` and `apply_scale_options` are starting exporter values; they are accepted only after Studio confirms them.
+Full JSON: `docs/evidence/A-01/studio_measurements.json`. Screenshot: `docs/evidence/A-01/studio_import.png`.
 
-## Next step (Studio needed)
+- **Scale S = 1.0 stud per Blender unit.** `MESH_Cal_Cube_1u` size = 1.0 × 1.0 × 1.0 studs, same as the Studio 1×1×1 Part `A01_Studio_1x1x1_Part` placed beside it. Dummy size = 0.16 × 1.8 × 0.16 studs, height 1.8. Model scale = 1.0. No hand rescale.
+- **Axis mapping:** Blender +X → Studio −X, Blender +Y → Studio +Z, Blender +Z → Studio +Y (up). Blender front −Y → Studio −Z. The mapping is a proper rotation, not a mirror. Checked by the amber +X and +Y markers and the three axis boxes.
+- **Origin behavior:** importer adds transparent `RootPart` (2×2×1, PrimaryPart) and `PackageLink`. Model pivot = Blender world origin. MeshParts keep their Blender object origins: origin marker at pivot, cube center 0.5 above pivot, dummy 0 to 1.8 above pivot, tick bars 0.1 toward −Z. The model arrived at world (0, 1.0, −5.139998).
+- **Joint rest transforms preserved:** `RootPart > CalRoot > CalJoint1 > CalJoint2`. Local offsets match the axis mapping: CalJoint1 at (0, 1, 0), CalJoint2 at (−0.3, 0.5, 0). `MESH_Cal_Weighted` sits at the CalJoint2 rest position (−0.3, 2.5, −5.139998).
 
-1. In a private Roblox test place (not the published game), import `assets/art/_shared/calibration/vf_calibration_v001.fbx` with default Avatar/General import. No hand rescaling.
-2. Put one 1×1×1 Studio Part next to `MESH_Cal_Cube_1u`. Record cube edge in studs = S, the axis that points up, and where the +X/+Y amber markers land.
-3. Check `MESH_Cal_Dummy_180` height, tick order, and that the Action moves only `MESH_Cal_Weighted`. Capture one screenshot/log here.
-4. Fill `studioMeasured` in `assets/art/_shared/import_calibration.json` with real values and the Studio build. Only then set A-01 to READY FOR REVIEW.
+## 3D Importer test (2026-12-18)
+
+Full JSON: `docs/evidence/A-01/studio_3d_importer_test.json`. Path: Studio built-in 3D Importer (`MeshImporter` / Toggle, Import Preview, Studio Default preset, Upload to Roblox checked). Private place 125122094923832, Edit, unsaved, not published. The importer uploaded new mesh and image assets to the owner account (userId 5772843256).
+
+- **Action: PASS.** Import of the original `vf_calibration_v001.fbx` created a `KeyframeSequence` named `Scene` at `ServerStorage.RBX_ANIMSAVES.vf_calibration_v001` (from the model's `AnimSaves` ObjectValue). It has 31 keyframes from 0 to 1.0 s at 30 fps, `Loop = true`, `Priority = Action`. `CalJoint2` turns 0° at 0 s, 90° about local Y at 0.5 s, and 0° at 1.0 s. No Animation asset ID is created; the sequence is local to the place.
+- **Scale, axes, bones:** same as the Model-upload test (S = 1.0, +X→−X, +Y→+Z, +Z→+Y up, front −Y→−Z, bones keep rest offsets).
+- **Plain color: NOT PRESERVED.** The original FBX has 7 `DiffuseColor` entries, but the 3D Importer also imported every MeshPart as default grey `0.639, 0.635, 0.647`, Plastic, with no texture or SurfaceAppearance. Both tested paths drop plain Blender colors.
+- **Textured FBX variant test:** `vf_calibration_v001_textured_test.fbx` adds six 8×8 solid PNGs from the Base Colors, embeds them (`embed_textures = true`), and adds a trivial UV layer (boxes had no UVs). Import assigned six Approved image assets as `TextureID` on all MeshParts (for example cube `rbxassetid://119516416271780`, dummy `rbxassetid://127309512073908`, marker/ticks `rbxassetid://98108593916642`) and kept the Action (`KeyframeSequence` with 31 keyframes, 90° at 0.5 s). **Rendered color is PENDING:** captured viewport frames still showed grey parts, so color preservation is NOT yet visually confirmed.
+- **Model upload path limits remain:** the Open Cloud Model upload path (asset 86247066234035) still has no Action and no color; use the 3D Importer path for animation.
+- Imported BaseParts arrived unanchored (19 of 19). Three test models stay at workspace root in the unsaved private place: `Workspace.vf_calibration_v001`, `Workspace.vf_calibration_v001_textured_nouv` (superseded) and `Workspace.vf_calibration_v001_textured_uv`. No save or publish was done.
+
+## Next step
+
+2026-12-18 recheck: `Workspace.vf_calibration_v001_textured_uv` was still present with `TextureID` values on the cube and dummy. A Studio viewport capture showed some colored calibration markers, but nearby test copies made attribution uncertain. The Studio bridge disconnected before an isolated screenshot could be saved. Rendered color remains **OPEN**.
+
+1. Open the private test place after a texture reload/reopen and check whether the `TextureID` colors render on `Workspace.vf_calibration_v001_textured_uv`; capture a screenshot that shows the colors. Until then, mark material color as OPEN.
+2. Owner reviews these measurements and the color limit. Then A-02 can start at scale S = 1.0 with the recorded axis mapping.
+3. For future animated assets, use the 3D Importer path (Action preserved) and add baked color textures plus UVs for material color; confirm color rendering in Studio before signoff.

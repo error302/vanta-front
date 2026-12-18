@@ -63,3 +63,6 @@ ADR-036. Treat the second ADR-035 (ControlDesk rollback) as ADR-035b. Default sp
 ADR-037. Update behind-camera peers at 10 Hz maximum beyond six studs behind the camera plane. Re-evaluate visibility each frame, retaining the existing 24 Hz distant cap. Disable shadows on decorative strips and thin trim only. No gameplay geometry change.
 ADR-038. Adopt synthetic street athletes per owner, ZERO first. R15 proportions and hit volumes stay shared. Native client CSG shell avoids EditableMesh permissions. Keep legacy fallbacks and postpone final art approval.
 ADR-039. Expand offscreen pose throttling to the padded camera frustum with staggered intervals and immediate return. Keep primary training Studio-only. Any phone build is separate and owner gated. No upload authorized.
+ADR-040. Masterplan 2.1 adopts FRONTLINES and FRONTLINES VERSUS as technical references. See QUALITY_BENCHMARKS.md and ART_LOCKS.md. The production bible supplements the existing milestones. Establish one playable Training Facility route with ZERO and ARC-7 before expansion. The prior S22 upload permission applied only to the separate timing build.
+
+2026-12-18 A-02-B. Keep the new FBX skeleton and FPS arms separate from the legacy GLB study. Use measured axes (−x,z,y) and S=1.0. No rescaling gameplay collision. Only review may promote the PROPOSED version.

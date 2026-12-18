@@ -1,6 +1,6 @@
 # VANTA FRONT — Master game development manual
 
-**Studio:** error302 Studios | **Platform:** Roblox | **Revision:** 2.0 | **Date:** 2026-12-13
+**Studio:** error302 Studios | **Platform:** Roblox | **Revision:** 2.1 | **Date:** 2026-12-17
 
 **Status:** design specification, not an implemented game. **Owner-selected title:** VANTA FRONT; formal clearance and logo selection pending. Internal project key: `vf`. All weapons, locations, factions, brands, and equipment in this manual are fictional game assets. All numerical balance values and budgets are starting targets, not measured results or real-world equipment specifications.
 
@@ -31,6 +31,19 @@ Do not attempt a one-shot build. Build one vertical slice, test it, commit it, r
 - Closed alpha: 6v6 TDM, one polished map, bot training, basic loadout and match results, at least one complete weapon in each core class.
 - Public 1.0 target: three maps, eight operators, 16 weapons across six families, TDM, Domination and Gridshift (signature mode, rotate rather than split queues), training, perks, scorestreaks, camos, mastery, settings, platform-compliant publishing, verified saves and receipts if store enabled. Defer launch if controls or security fail, or trim content only with owner approval.
 - Later expansion: ranked, extraction, additional maps, spectator/replay enhancements and optional seasonal content. These are not prerequisites for the first public release.
+
+### Roblox quality benchmarks and first playable environment
+
+Adopt MAXIMILLIAN's [FRONTLINES](https://www.roblox.com/games/5938036553/FRONTLINES) and [FRONTLINES VERSUS](https://www.roblox.com/games/123804558118054/FRONTLINES-VERSUS) as technical quality references. Evaluate visible results and response to input. Never extract, trace or reproduce another game's code, meshes, maps, textures, interfaces, animation tracks or recordings. Use original fictional designs and cleared sounds. See the [comparative audit](docs/QUALITY_BENCHMARKS.md) and [production bible v1.1](VANTA_FRONT_OPERATOR_MAP_AND_ANIMATION_BIBLE.md) §§1–6. Record source and approvals in [ART_LOCKS](docs/ART_LOCKS.md). The masterplan governs scope, progression, security and dependencies. The bible supplies proposed production standards until each lock is approved.
+
+**First playable environment.** Keep the working Foundry training range. Use its existing traversal and target routes as the test harness. After A-00 inventory and A-01 calibration, develop ZERO's body, sleeves and ARC-7 in one 16×16 Training Facility cell (A-02/A-03), then integrate that cell into a playable training route (A-04). Prove spawn → sprint → slide → mantle → acquire target → fire → reload → switch perspective → respawn. Review the same route on low and high settings. Preserve training IDs, server outcomes and collision while iterating. A single attractive still cannot close this gate.
+
+1. Finish M1 input, response, camera and traversal checks first. Preserve remappable controls, concurrent touch actions, controller focus, reduced motion, both perspectives and immediate interruption recovery.
+2. Polish one ARC-7 cycle with ZERO. Establish WP-00 matched baseline, WP-01 original audio, WP-02 hand contacts and authored FPS/TPS actions, WP-03 server reconciliation and mixer, WP-04 owner review. Require §5.2 sight alignment, recovery, reload, equip, inspect and Gunsmith proof. Keep Spark as the required M2 companion. No arsenal expansion before M4 and WP-04.
+3. Establish spatial depth through material contrast, directional lighting, legible cover and landmarks. Test silhouette, shoulder clearance, indoor/outdoor sound and multiple approaches in motion. Reuse the approved kit in Dead Harbor, the first competitive map. Validate its M3 TDM blockout before M4 art and final observer/audio sign-off. Training approval precedes content expansion. WP-04 still requires the Dead Harbor comparison.
+4. Retain eight original contenders (§9.5), shared hit volumes, mobile customization, FPS/TPS parity, fair progression, Gunsmith, perks and scorestreaks. NOVA follows the ZERO proof. Keep the remaining six operator tickets, Sector Zero and The Grid in the existing release order. No paid power.
+
+**Evidence gate.** Apply §14 budgets and [acceptance checks](tests/ACCEPTANCE.md). Compare fixed-route footage with matched camera, device, settings and audio levels. Preserve before/after evidence, failure cases and rollback. Separate Studio measurements from physical devices and visual reference impressions from performance data. An untested category stays open.
 
 ## 2. Development environment, source control and architecture
 

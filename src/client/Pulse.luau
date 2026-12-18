@@ -11,6 +11,19 @@ gui.ResetOnSpawn = false
 gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 gui.DisplayOrder = -1
 gui.Parent = player:WaitForChild("PlayerGui")
+-- Keep controls and ammo clear of cutouts. The camera ray uses the whole image.
+local aimLayer = Instance.new("ScreenGui")
+aimLayer.Name = "VF_AimLayer"
+aimLayer.ResetOnSpawn = false
+aimLayer.ScreenInsets = Enum.ScreenInsets.None
+aimLayer.DisplayOrder = gui.DisplayOrder
+aimLayer.Parent = gui.Parent
+gui:GetPropertyChangedSignal("Enabled"):Connect(function()
+	aimLayer.Enabled = gui.Enabled
+end)
+gui.Destroying:Connect(function()
+	aimLayer:Destroy()
+end)
 local aqua = Color3.fromHex("49DFDB")
 local dark = Color3.fromHex("0C1016")
 local function label(size: UDim2, pos: UDim2, fontSize: number): TextLabel
@@ -24,11 +37,25 @@ local function label(size: UDim2, pos: UDim2, fontSize: number): TextLabel
 	t.TextColor3 = Color3.new(1, 1, 1)
 	t.TextStrokeTransparency = 0.5
 	t.Text = ""
-	t.Parent = gui
+	t.Parent = aimLayer
 	return t
 end
 local updateHUD = require(script.Parent.FieldHUD)(gui)
+local controls = require(script.Parent.ControlMath)
 local reticle = label(UDim2.fromOffset(32, 32), UDim2.fromScale(0.5, 0.5), 24)
+reticle.Name = "TrainingReticle"
+local dot = Instance.new("Frame")
+dot.Name = "FocusDot"
+dot.Size = UDim2.fromOffset(5, 5)
+dot.AnchorPoint = Vector2.new(0.5, 0.5)
+dot.Position = UDim2.fromScale(0.5, 0.5)
+dot.BackgroundColor3 = Color3.new(1, 1, 1)
+dot.BorderSizePixel = 0
+dot.Visible = false
+dot.Parent = reticle
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0.5, 0)
+corner.Parent = dot
 local function part(name: string, size: Vector3, color: Color3, glow: boolean): Part
 	local p = Instance.new("Part")
 	p.Name = name
@@ -94,6 +121,7 @@ for i = 0, 4 do
 	piece(v(0, 0.367, -0.36 + 0.061 * i), v(0.09, 0.012, 0.026), dark, false, 0)
 end
 local cyber = require(script.Parent.CyberView)
+local eye = v(0, 0.64, 0.19)
 if cyber.arc then
 	for _, p in model:GetChildren() do
 		if p == base or p == core then
@@ -106,22 +134,18 @@ if cyber.arc then
 	shell.CFrame = CFrame.new(0, -0.02, -0.1627) * cyber.flip
 	shell.Parent = model
 	core.Position = v(0, 0.065, -1.55)
+	-- DEV_ONLY open arch mounted on ARC-7's existing twin posts.
+	local anchor = Instance.new("Attachment")
+	anchor.Name = "FocusCenter"
+	anchor.Position = eye
+	anchor.Parent = base
+	for _, side in { -1, 1 } do
+		piece(eye + v(side * 0.122, -0.043, 0), v(0.041, 0.198, 0.104), alloy, false, 0)
+		piece(eye + v(side * 0.096, 0.077, 0), v(0.04, 0.099, 0.104), alloy, false, side * math.pi / 4)
+		piece(eye + v(side * 0.122, 0, 0.053), v(0.022, 0.009, 0.004), aqua, true, 0)
+	end
+	piece(eye + v(0, 0.107, 0), v(0.146, 0.032, 0.104), dark, false, 0)
 end
-local sight = Instance.new("Frame")
-sight.AnchorPoint = Vector2.new(0.5, 0.5)
-sight.Position = UDim2.fromScale(0.5, 0.5)
-sight.Size = UDim2.fromOffset(82, 64)
-sight.BackgroundTransparency = 0.92
-sight.BackgroundColor3 = aqua
-sight.Visible = false
-sight.Parent = gui
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0.28, 0)
-corner.Parent = sight
-local outline = Instance.new("UIStroke")
-outline.Thickness = 4
-outline.Color = dark
-outline.Parent = sight
 local ads, kick, velocity = 0, 0, 0
 local last = -1
 local hitUntil = 0
@@ -159,7 +183,26 @@ for _, s in { -1, 1 } do
 	detail(v(-s * 0.155, 0.04, -0.055), v(0.115, 0.14, 0.23), dark)
 	hands[s] = hand
 end
+-- DEV_ONLY sleeve follows the cuff toward a camera-relative elbow. The
+-- silhouette continues off screen even while the prop rolls during refill.
+local sleeve = Instance.new("Model")
+sleeve.Name = "VF_SupportSleeve"
+if cyber.arc then
+	local function band(z: number, length: number, diameter: number, color: Color3)
+		local p = part("Cuff", v(length, diameter, diameter), color, false)
+		p.Shape = Enum.PartType.Cylinder
+		p.CFrame = CFrame.new(0, 0, z) * CFrame.Angles(0, math.pi / 2, 0)
+		p.Material = Enum.Material.SmoothPlastic
+		p.Parent = sleeve
+	end
+	band(0.09, 0.33, 0.415, dark)
+	band(0.24, 0.055, 0.43, Color3.fromHex("CF2344"))
+	band(0.33, 0.14, 0.455, alloy)
+	band(1.12, 1.5, 0.49, Color3.fromHex("1F2938"))
+	sleeve.WorldPivot = CFrame.identity
+end
 local function hideHands()
+	sleeve.Parent = nil
 	for _, hand in hands do
 		hand.Parent = nil
 	end
@@ -170,23 +213,25 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local phase = if refill then math.clamp((workspace:GetServerTimeNow() - refill) / 1.45, 0, 1) else 0
 	local sweep = math.sin(math.pi * phase)
 	local dodge = mode == "Mantle" or mode == "Roll" or mode == "Dive"
-	focus = focus and not refill and not dodge and not h:GetAttribute("VFStowed")
 	ads += ((if focus then 1 else 0) - ads) * (1 - math.exp(-dt * 19))
 	local decay = math.exp(-dt * 20)
 	local delta = velocity + 20 * kick
 	kick = (kick + delta * dt) * decay
 	velocity = (velocity - 20 * delta * dt) * decay
-	local pt = if first then cam.ViewportSize / 2 else point(cam)
-	sight.Visible = first and ads > 0.7
-	sight.Position = UDim2.fromOffset(pt.X, pt.Y)
-	reticle.TextSize = if sight.Visible then 15 else 24
-	reticle.Position = UDim2.fromOffset(pt.X, pt.Y)
+	local pt = point(cam)
+	local aligned = first and focus and ads > 0.97 and cyber.arc ~= nil
+	reticle.TextSize = if aligned then 15 else 24
+	reticle.Position = if first or pt == cam.ViewportSize / 2
+		then UDim2.fromScale(0.5, 0.5)
+		else UDim2.fromOffset(pt.X, pt.Y)
 	local hit = os.clock() < hitUntil
-	reticle.Text = if hit then "×" elseif sight.Visible then "●" else "+"
+	dot.Visible = aligned and not hit
+	reticle.Text = if hit then "×" elseif aligned then "" else "+"
 	reticle.TextColor3 = if hit then aqua else Color3.new(1, 1, 1)
 	local stowed = h:GetAttribute("VFStowed") == true
-	updateHUD(cam, mode, hits, charge, stowed, refill ~= nil, phase)
-	reticle.Visible = not stowed
+	local displayedMode = if mode == "Focus" and not focus then "Idle" else mode
+	updateHUD(cam, displayedMode, hits, charge, stowed, refill ~= nil, phase)
+	reticle.Visible = not stowed and not dodge
 	local carry = cyber.draw(h, first, stowed, dt)
 	if not (first and stowed) and not model.Parent then
 		model.Parent = workspace
@@ -205,7 +250,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 			mount = cam.CFrame
 				* CFrame.new(
 					0.54 * (1 - ads),
-					-0.51 - 0.12 * ads - 0.22 * sweep - (if dodge then 0.34 else 0),
+					-0.51 * (1 - ads) - eye.Y * ads - 0.22 * sweep - (if dodge then 0.34 else 0),
 					-1.83 - 0.23 * ads + 0.16 * recoil + 0.23 * sweep
 				)
 				* CFrame.Angles(
@@ -228,6 +273,20 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 					1
 				)
 				hand:PivotTo(cam.CFrame * CFrame.new(s * 0.58, -0.8 + 0.61 * math.sin(t * math.pi), -1.58 + 0.6 * t))
+			elseif s == -1 and cyber.arc and not stowed then
+				-- DEV_ONLY ARC-7 grip relative to the prop, including recoil and ADS.
+				hand.Parent = workspace
+				local reach = controls.exchange(phase)
+				local lift = sweep
+				hand:PivotTo(
+					mount
+						* CFrame.new(-0.19 - 0.11 * lift, -0.13 - 0.15 * reach - 0.17 * lift, -0.82 + 0.54 * reach)
+						* CFrame.Angles(0.22 - 0.46 * reach, -0.15, -0.42 + 0.28 * reach)
+				)
+				local wrist = hand:GetPivot() * v(0, -0.11, 0.39)
+				local elbow = cam.CFrame * v(-0.87, -1.34, -0.66)
+				sleeve:PivotTo(CFrame.lookAt(wrist, wrist + (wrist - elbow), cam.CFrame.UpVector))
+				sleeve.Parent = workspace
 			elseif stowed or s == 1 or refill then
 				hand.Parent = workspace
 				local swing = if mode == "Sprint" and not player:GetAttribute("VFReducedMotion")
@@ -242,6 +301,9 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 			else
 				hand.Parent = nil
 			end
+		end
+		if stowed or mode == "Mantle" then
+			sleeve.Parent = nil
 		end
 	else
 		hideHands()

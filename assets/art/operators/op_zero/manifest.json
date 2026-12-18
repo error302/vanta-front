@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "assetId": "op_zero",
+  "revision": 1,
+  "status": "PROPOSED",
+  "sourcePath": "assets/blender/CyberDistrict.blend",
+  "sourceSha256": "e980ca7aa585ab5ecb9636c8cc9295b962294d358441f69acf0bf82c7320f34b",
+  "specSha256": "e0b88eb813512aef5395dce63903301b91f5ed265f8685486c9c772f43600c6a",
+  "approvedReference": {
+    "path": null,
+    "sha256": null,
+    "approvalDate": null
+  },
+  "directionReferenceSha256": "fc06c68856e6771a6c6d974f03f74fbc2d023e6ebb19ff6dae809ade98a6d35c",
+  "blenderVersion": "5.3.0",
+  "studioBuild": null,
+  "templateRevision": null,
+  "rigContractRevision": null,
+  "unitsPreset": "Study in studs, 0.28 export scale, Y up, -Z forward",
+  "proceduralSeed": null,
+  "exportPreset": "assets/blender/cyber.py",
+  "exportFiles": [
+    {
+      "path": "assets/exports/CyberZero.glb",
+      "sha256": "66d5251ee39545e1241d3717056a961106ee4c301722ed107c5b33a33627ddbe"
+    }
+  ],
+  "materialIds": [
+    "Obsidian",
+    "Graphite",
+    "Titanium",
+    "Pearl",
+    "Vermilion",
+    "Ruby",
+    "Visor",
+    "Red light",
+    "Copper",
+    "Weave",
+    "Ivory light",
+    "Skin",
+    "Hair",
+    "Mouth",
+    "Lip",
+    "Temple",
+    "Shell",
+    "Glass"
+  ],
+  "animationIds": [],
+  "robloxAssetIds": [
+    "101634925921226"
+  ],
+  "creator": "Project study from supplied sheets",
+  "license": "Review pending",
+  "permissionsVerified": false,
+  "budgetsMeasured": {
+    "triangles": 14266,
+    "uniqueMaterials": 1,
+    "textureBytes": 424275
+  },
+  "reviewEvidence": [
+    "docs/evidence/A-00-B",
+    "docs/evidence/M1-04-E/Live.jpg"
+  ],
+  "knownIssues": [
+    "Final identity unresolved",
+    "Rigid preview, no exported skin or Actions",
+    "Above proposed body budget",
+    "Fitting and runtime pivots differ"
+  ],
+  "lastVerifiedCommit": "cd121e7a97eae0d1c5f73ff776d9b264e264cc8e"
+}

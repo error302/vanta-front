@@ -82,3 +82,13 @@ M1-05-I timing build supersedes earlier candidate. Run lune run tests/BuildDevic
 2026-12-17 M1-05-I private upload verified, S22 gameplay BLOCKED by heat. No asset changes. See docs/evidence/M1-05-I.
 
 M1-02-C READY FOR REVIEW | Fixed stale touch slide cancellation across devices. 206 local checks, 10 simulated in Studio. First unfinished M1-02. Rollback 06f8ebd. Next verify Shift focus loss and mixed input in isolated Play per docs/evidence/M1-02-C. Private build unchanged. S22 thermal hold remains.
+
+## Benchmark gates · evidence required in Studio
+
+- M1-04-E/F. In both cameras run the menu remap and reload scenario in docs/evidence/M1-04-E. Compare ready, settled aim, recoil, reload, interrupted reload, stow, mantle and return. Check dot, aperture and projected camera ray within two screen pixels at rest on desktop and notched landscape. Record resolution, inset, FOV and error. Check reduced motion and both shoulders. Current screenshots fail the dot criterion.
+- A-00–04. Compare the inventory with locked originals. Require calibrated import, binding, poses, ZERO cuff contact, low/high material and lighting captures, legible shaded opponent, collision and two connected routes through the first Training cell. Run the masterplan §1 loop with real controls and repeat after respawn. No expansion based on preview geometry.
+- WP-00–04. Follow bible §§5.8.2 and 6.2. Keep matched 10–20 second clips per case with sound and capture settings, local/observer deduplication, handshake and interruption logs, indoor/outdoor and surface identity, voice count, device timings, p50/p95 and source IDs. Require owner review, original assets, Dead Harbor comparison and M4 gate before WP-05. No external benchmark FPS assumptions.
+
+M1-04-F READY FOR REVIEW. Full-screen aiming layer and interrupted focus HUD. 217 local checks. Studio alignment pending. See docs/evidence/M1-04-F.
+
+A-02-B READY FOR REVIEW. Run python tests/check_zero_v002.py and python scripts/art/validate_asset.py assets/art/operators/op_zero/manifest_v002.json. Measured 10188 body and 3340 arm triangles, two influences maximum, normalized weights and no root weights. FBX wrist flex returned to rest. Four still poses met floor and grip tolerances. See docs/evidence/A-02/v002. Studio import, skinning, texture appearance, clearance, runtime movement and owner review open.

@@ -82,7 +82,11 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def add_box(name, size, location, material, collection, fill=(0.0, 0.0, 0.0)):
+def rel(path):
+    return str(path.relative_to(ROOT)).replace("\\", "/")
+
+
+def add_box(name, size, location, material, collection):
     sx, sy, sz = (s / 2 for s in size)
     verts = [(-sx, -sy, -sz), (sx, -sy, -sz), (sx, sy, -sz), (-sx, sy, -sz),
              (-sx, -sy, sz), (sx, -sy, sz), (sx, sy, sz), (-sx, sy, sz)]
@@ -133,7 +137,6 @@ for key, rgba in AXES.items():
     if key == "Z":
         add_box("MESH_Cal_Axis_Z", (0.06, 0.06, 0.6), (0.0, 0.0, 0.3), mat_axis[key], export_col)
     else:
-        sign = 1.0 if key == "X" else 1.0
         size = (0.6, 0.06, 0.06) if key == "X" else (0.06, 0.6, 0.06)
         pos = (0.3, 0.0, 0.03) if key == "X" else (0.0, 0.3, 0.03)
         add_box(f"MESH_Cal_Axis_{key}", size, pos, mat_axis[key], export_col)
@@ -215,10 +218,8 @@ assert "FINISHED" in export_result, export_result
 reset_scene()
 bpy.ops.import_scene.fbx(filepath=str(FBX))
 bpy.context.view_layer.update()
-rt_cube = bpy.data.objects["MESH_Cal_Cube_1u"]
-rt_size, rt_lo, rt_hi = world_bounds(rt_cube)
-rt_dummy = bpy.data.objects["MESH_Cal_Dummy_180"]
-rt_dummy_size, rt_dummy_lo, rt_dummy_hi = world_bounds(rt_dummy)
+rt_size = world_bounds(bpy.data.objects["MESH_Cal_Cube_1u"])[0]
+rt_dummy_size = world_bounds(bpy.data.objects["MESH_Cal_Dummy_180"])[0]
 
 
 def axis_of(vec, names=("X", "Y", "Z")):
@@ -226,11 +227,11 @@ def axis_of(vec, names=("X", "Y", "Z")):
     return ("+" if vec[i] >= 0 else "-") + names[i]
 
 
+AXIS_VECTORS = {"X": Vector((1, 0, 0)), "Y": Vector((0, 1, 0)), "Z": Vector((0, 0, 1))}
 rt_axes = {}
-for key, rgba in AXES.items():
+for key in AXES:
     ob = bpy.data.objects[f"MESH_Cal_Axis_{key}"]
-    local = Vector({"X": (1, 0, 0), "Y": (0, 1, 0), "Z": (0, 0, 1)}[key])
-    rt_axes[key] = axis_of(ob.matrix_world.to_3x3() @ local)
+    rt_axes[key] = axis_of(ob.matrix_world.to_3x3() @ AXIS_VECTORS[key])
 
 # Measured round-trip scale factor inside Blender (expected 1.0).
 rt_scale = round(rt_size[0] / cube_size[0], 6) if cube_size[0] else None
@@ -247,12 +248,12 @@ report = {
     "unitScale": 1.0,
     "fps": 30,
     "source": {
-        "blend": str(BLEND.relative_to(ROOT)).replace("\\", "/"),
+        "blend": rel(BLEND),
         "blendSha256": sha(BLEND),
-        "fbx": str(FBX.relative_to(ROOT)).replace("\\", "/"),
+        "fbx": rel(FBX),
         "fbxSha256": sha(FBX),
         "fbxBytes": FBX.stat().st_size,
-        "preset": str(PRESET.relative_to(ROOT)).replace("\\", "/"),
+        "preset": rel(PRESET),
         "presetSha256": sha(PRESET),
     },
     "blenderSide": {
@@ -267,7 +268,7 @@ report = {
         "bones": ["CalRoot", "CalJoint1", "CalJoint2"],
         "action": action_name,
         "actionFrames": [0, 15, 30],
-        "objects": sorted(o.name for o in bpy.data.objects) if False else sorted([
+        "objects": sorted([
             "MESH_Cal_Cube_1u", "MESH_Cal_Origin", "MESH_Cal_Axis_X", "MESH_Cal_Axis_Y",
             "MESH_Cal_Axis_Z", "MESH_Cal_AxisMarker_PosX", "MESH_Cal_AxisMarker_PosY",
             "EMPTY_Cal_Dummy", "MESH_Cal_Dummy_180", "RIG_Cal", "MESH_Cal_Weighted"]),

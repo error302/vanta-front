@@ -275,6 +275,10 @@ require(script.Parent.ZeroObservers)
 local cameraDepth, slideDepth = 3.22, 0
 local lastRoot = CFrame.identity
 local params = RaycastParams.new()
+local function focusActive(h: Humanoid, mode: string): boolean
+	return Inputs.isHeld("Aim")
+		and controls.canFocus(mode, h:GetAttribute("VFStowed") == true, h:GetAttribute("VFRefill") ~= nil)
+end
 run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, function(dt)
 	local cam = workspace.CurrentCamera
 	local h = body
@@ -334,11 +338,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		Inputs.touch.Reload.Visible = not stowed
 		Inputs.touch.motion(mode, tactical, Inputs.isHeld("Sprint"), h:GetAttribute("VFStayLow") == true)
 	end
-	local focus = Inputs.isHeld("Aim")
-		and not stowed
-		and not h:GetAttribute("VFRefill")
-		and mode ~= "Dive"
-		and mode ~= "Roll"
+	local focus = focusActive(h, mode)
 	local reduced = player:GetAttribute("VFReducedMotion") == true
 	if not reduced then
 		low += impact * 0.56 * ((player:GetAttribute("VFCameraMotion") or 100) / 100)
@@ -385,21 +385,17 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 	local cam = workspace.CurrentCamera
 	local h = body
 	if cam and h and h.Health > 0 then
-		desk.finish(cam, Inputs.isHeld("Aim") and not h:GetAttribute("VFStowed"))
-		effects.after(
-			cam,
-			h,
-			first,
-			dt,
-			desk.active() or Inputs.isHeld("Aim") or player:GetAttribute("VFReducedMotion") == true
-		)
+		local mode = h:GetAttribute("VFMode") or "Idle"
+		local focus = focusActive(h, mode)
+		desk.finish(cam, focus)
+		effects.after(cam, h, first, dt, desk.active() or focus or player:GetAttribute("VFReducedMotion") == true)
 		if cam.CameraType == Enum.CameraType.Custom then
 			lastLiveView = cam.CFrame
 		end
 		if Inputs.isHeld("Pulse") and not h:GetAttribute("VFStowed") then
 			Pulse.pulse(request)
 		end
-		Pulse.render(cam, h, first, side, h:GetAttribute("VFMode") or "Idle", Inputs.isHeld("Aim"), dt)
+		Pulse.render(cam, h, first, side, mode, focus, dt)
 	elseif cam and lastLiveView and cam.CameraType == Enum.CameraType.Custom then
 		-- Hold the last live view while the native character is being replaced.
 		cam.CFrame = lastLiveView

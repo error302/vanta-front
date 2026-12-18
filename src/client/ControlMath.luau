@@ -1,5 +1,16 @@
 --!strict
 local M = {}
+-- A held binding survives interruptions. Camera and prop resume together.
+function M.canFocus(mode: string, stowed: boolean, refilling: boolean): boolean
+	return not stowed and not refilling and mode ~= "Mantle" and mode ~= "Roll" and mode ~= "Dive"
+end
+
+-- Normalized support-hand reach, exchange and return on the server refill clock.
+function M.exchange(phase: number): number
+	local u = math.clamp(math.min((phase - 0.05) / 0.32, (0.94 - phase) / 0.29), 0, 1)
+	return u * u * (3 - 2 * u)
+end
+
 function M.mapSize(height: number, top: number): number
 	local scale = math.clamp(height / 375, 0.8, 1.12)
 	local available = height - 210 * scale - top - 24

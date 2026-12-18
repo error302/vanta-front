@@ -66,4 +66,24 @@ for _, active in { false, true } do
 	check(m.nextHeld(active, true, true) ~= active, "press flips toggle")
 	check(m.nextHeld(active, false, true) == active, "release preserves toggle")
 end
+for _, mode in { "Mantle", "Roll", "Dive" } do
+	check(not m.canFocus(mode, false, false), mode .. " interrupts focus")
+end
+check(not m.canFocus("Idle", true, false), "stow interrupts focus")
+check(not m.canFocus("Focus", false, true), "refill interrupts focus")
+check(m.canFocus("Crouch", false, false), "crouched focus resumes")
+check(m.exchange(0) == 0 and m.exchange(1) == 0, "support starts and ends on grip")
+check(m.exchange(0.4) == 1 and m.exchange(0.6) == 1, "support at exchange")
+for _, hz in { 30, 60, 120 } do
+	local previous = 0
+	for frame = 1, hz do
+		local current = m.exchange(frame / hz)
+		assert(
+			current >= 0 and current <= 1 and math.abs(current - previous) <= 5.2 / hz,
+			"Support reach exceeded its rate or bounds"
+		)
+		previous = current
+	end
+	check(previous == 0, "bounded return at " .. hz)
+end
 print(`controls.spec.luau: {count} checks passed`)

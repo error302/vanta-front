@@ -1,0 +1,59 @@
+{
+  "ticket": "A-02",
+  "status": "PROPOSED",
+  "checkedOn": "2026-12-18",
+  "placeId": 125122094923832,
+  "dataModel": "Edit",
+  "scope": "Existing v001 models found in the connected private Studio session; inspected through Roblox Studio MCP. No new import or place save in this check.",
+  "source": {
+    "blenderEvidence": "docs/evidence/A-02/a02_blender.json",
+    "bodyFbx": "assets/art/operators/op_zero/exports/vf_op_zero_bound_v001.fbx",
+    "bodySha256": "a698b9d24b4e8d5c5b220c7fa984998c5141d946d7a26c3b3dddb9c007161e13",
+    "fpsFbx": "assets/art/operators/op_zero/exports/vf_op_zero_fps_arms_v001.fbx",
+    "fpsSha256": "e2707382b006452698b8cd6091adc72f77a550555ade365f5e439ad901af3ec5",
+    "expectedScaleStudsPerBlenderUnit": 1.0,
+    "expectedAxisMap": "Blender (x,y,z) to Studio (-x,z,y)"
+  },
+  "body": {
+    "studioPath": "Workspace.vf_op_zero_bound_v001",
+    "meshParts": 1,
+    "meshId": "rbxassetid://77476755528813",
+    "textureId": "rbxassetid://76764817297876",
+    "modelScale": 1,
+    "blenderBoundsXYZ": [0.998934, 0.332, 1.798],
+    "studioWorldBoundsXYZ": [0.9989333153, 1.7979781628, 0.3320005238],
+    "scaleAndUpAxis": "PASS: body height is 1.798 studs; Blender Z is Studio Y by bounds.",
+    "bonesFound": 16,
+    "animationControllerFound": true,
+    "animationClipFound": false,
+    "anchored": false,
+    "canCollide": true,
+    "visual": "A Studio viewport capture showed the standing dark atlas-textured ZERO blockout. No screenshot was saved before the bridge disconnected."
+  },
+  "fpsArms": {
+    "studioPath": "Workspace.vf_op_zero_fps_arms_v001",
+    "meshParts": 1,
+    "meshId": "rbxassetid://136026955357400",
+    "textureId": "rbxassetid://76764817297876",
+    "modelScale": 1,
+    "blenderBoundsXYZ": [0.615409, 0.557211, 0.274223],
+    "studioWorldBoundsXYZ": [0.6154090166, 0.557204247, 0.2742107511],
+    "axisCheck": "OPEN: world bounds retained the source Y and Z order, while the A-01 mapping predicts Studio Y about 0.274 and Z about 0.557. Verify source object transforms and reimport orientation before use.",
+    "bonesFound": 7,
+    "attachmentInstancesFound": 0,
+    "expectedSourceEmptyAnchors": 7,
+    "animationControllerFound": true,
+    "animationClipFound": false,
+    "anchored": false,
+    "canCollide": true,
+    "visual": "A Studio viewport capture showed the separate textured arms; no screenshot was saved before the bridge disconnected."
+  },
+  "limits": [
+    "Grip anchors from Blender empties were not present as Studio Attachments; Studio grip alignment is unverified.",
+    "Static FBX exports used bake_anim=false. Bone hierarchy imported, but deformation, motion and FPS camera fit were not tested in Play.",
+    "No mesh triangle count was read from Studio. Triangle counts of 6106 and 2504 come from the Blender export evidence.",
+    "Model asset moderation and approval state were not checked in this pass.",
+    "The Studio MCP bridge disconnected during the screenshot step. The connected session's unsaved and cloud-published state could not be rechecked afterward. This pass did not call save or publish."
+  ],
+  "nextStep": "Reconnect to private place 125122094923832, capture isolated Studio images, correct and recheck FPS arms axis mapping and grip anchors, then test bone deformation. Keep all results PROPOSED pending owner review."
+}

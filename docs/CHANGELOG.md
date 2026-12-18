@@ -70,3 +70,16 @@ M1-05-I timing build supersedes earlier candidate. Run lune run tests/BuildDevic
 2026-12-17 M1-05-I private upload verified, S22 gameplay BLOCKED by heat. No asset changes. See docs/evidence/M1-05-I.
 
 M1-02-C READY FOR REVIEW | Fixed stale touch slide cancellation across devices. 206 local checks, 10 simulated in Studio. First unfinished M1-02. Rollback 06f8ebd. Next verify Shift focus loss and mixed input in isolated Play per docs/evidence/M1-02-C. Private build unchanged. S22 thermal hold remains.
+2026-12-17 M1-04-E. Adopted masterplan 2.1 and production bible audit. Added local Studio packaging, model-mounted ARC-7 sight, support sleeve and shared focus rules. See docs/evidence/M1-04-E for offset and limits.
+
+M1-04-F READY FOR REVIEW. Full-screen aiming layer and interrupted focus HUD. 217 local checks. Studio alignment pending. See docs/evidence/M1-04-F.
+
+2026-12-17 A-01 BLOCKED ON STUDIO IMPORT. Added Blender calibration source, FBX export preset, shared palette/animation/rig JSON (PROPOSED) and validate_asset.py. Blender 5.3.0 headless run and FBX reimport pass; Studio scale measurement not run. See docs/evidence/A-01.
+
+2026-12-18 A-01 READY FOR REVIEW. Imported calibration FBX into private Studio test place 125122094923832 via Model asset 86247066234035. Measured S = 1.0 stud per Blender unit, cube 1x1x1 vs Studio Part, axis map (+X to -X, +Y to +Z, +Z to +Y up), origin pivot behavior and bone rest transforms. Limits: Action not imported via Model upload path; plain colors default grey. See docs/evidence/A-01. No publish, no push.
+
+2026-12-18 A-01 3D IMPORTER TEST (READY FOR REVIEW). Tested Studio built-in 3D Importer (MeshImporter Toggle) in private unsaved place 125122094923832. Original FBX: Action preserved as KeyframeSequence `Scene` in ServerStorage.RBX_ANIMSAVES (31 keyframes, Loop true, Priority Action, CalJoint2 90° at 0.5 s); scale, axes and bone rest offsets match prior values; plain DiffuseColor still grey (no texture/SurfaceAppearance). Textured test variant (6 solid 8x8 PNGs embedded + trivial UV layer) assigns six Approved image assets as MeshPart TextureID and keeps the Action, but rendered color is PENDING visual confirmation. Uploaded 34 mesh assets and 6 image assets to owner account. No save or publish. See docs/evidence/A-01/studio_3d_importer_test.json.
+
+2026-12-18 A-02-B. Added PROPOSED v002 alongside intact v001, corrected atlas layout and visor, bound sleeves and gloves, tested four still poses, verified FBX weights and anchors, fixed relative-path manifest validation. See docs/evidence/A-02/v002.
+
+2026-12-18 A-02 Studio v001 check (IN PROGRESS, PROPOSED). Existing ZERO body and FPS arms in private Edit place 125122094923832 were measured through Studio MCP. One textured MeshPart each; 16 and 7 Bones. Body height 1.798 studs follows A-01 scale/up axis. FPS arms Y/Z extents differ from the A-01 axis prediction; Blender empty grip anchors did not import as Attachments. No animation clip, Play skinning test, saved screenshot, place save or publish in this pass. Bridge disconnected during capture. See docs/evidence/A-02/studio_v001_check.json.

@@ -1,0 +1,227 @@
+diff --git a/src/client/ControlMath.luau b/src/client/ControlMath.luau
+index 255c456..a017572 100644
+--- a/src/client/ControlMath.luau
++++ b/src/client/ControlMath.luau
+@@ -1,5 +1,16 @@
+ --!strict
+ local M = {}
++-- A held binding survives interruptions. Camera and prop resume together.
++function M.canFocus(mode: string, stowed: boolean, refilling: boolean): boolean
++	return not stowed and not refilling and mode ~= "Mantle" and mode ~= "Roll" and mode ~= "Dive"
++end
++
++-- Normalized support-hand reach, exchange and return on the server refill clock.
++function M.exchange(phase: number): number
++	local u = math.clamp(math.min((phase - 0.05) / 0.32, (0.94 - phase) / 0.29), 0, 1)
++	return u * u * (3 - 2 * u)
++end
++
+ function M.mapSize(height: number, top: number): number
+ 	local scale = math.clamp(height / 375, 0.8, 1.12)
+ 	local available = height - 210 * scale - top - 24
+diff --git a/src/client/Pulse.luau b/src/client/Pulse.luau
+index f31a9a0..1d5c535 100644
+--- a/src/client/Pulse.luau
++++ b/src/client/Pulse.luau
+@@ -28,7 +28,9 @@ local function label(size: UDim2, pos: UDim2, fontSize: number): TextLabel
+ 	return t
+ end
+ local updateHUD = require(script.Parent.FieldHUD)(gui)
++local controls = require(script.Parent.ControlMath)
+ local reticle = label(UDim2.fromOffset(32, 32), UDim2.fromScale(0.5, 0.5), 24)
++reticle.Name = "TrainingReticle"
+ local function part(name: string, size: Vector3, color: Color3, glow: boolean): Part
+ 	local p = Instance.new("Part")
+ 	p.Name = name
+@@ -94,6 +96,7 @@ for i = 0, 4 do
+ 	piece(v(0, 0.367, -0.36 + 0.061 * i), v(0.09, 0.012, 0.026), dark, false, 0)
+ end
+ local cyber = require(script.Parent.CyberView)
++local eye = v(0, 0.64, 0.19)
+ if cyber.arc then
+ 	for _, p in model:GetChildren() do
+ 		if p == base or p == core then
+@@ -106,22 +109,18 @@ if cyber.arc then
+ 	shell.CFrame = CFrame.new(0, -0.02, -0.1627) * cyber.flip
+ 	shell.Parent = model
+ 	core.Position = v(0, 0.065, -1.55)
++	-- DEV_ONLY open arch mounted on ARC-7's existing twin posts.
++	local anchor = Instance.new("Attachment")
++	anchor.Name = "FocusCenter"
++	anchor.Position = eye
++	anchor.Parent = base
++	for _, side in { -1, 1 } do
++		piece(eye + v(side * 0.122, -0.043, 0), v(0.041, 0.198, 0.104), alloy, false, 0)
++		piece(eye + v(side * 0.096, 0.077, 0), v(0.04, 0.099, 0.104), alloy, false, side * math.pi / 4)
++		piece(eye + v(side * 0.122, 0, 0.053), v(0.022, 0.009, 0.004), aqua, true, 0)
++	end
++	piece(eye + v(0, 0.107, 0), v(0.146, 0.032, 0.104), dark, false, 0)
+ end
+-local sight = Instance.new("Frame")
+-sight.AnchorPoint = Vector2.new(0.5, 0.5)
+-sight.Position = UDim2.fromScale(0.5, 0.5)
+-sight.Size = UDim2.fromOffset(82, 64)
+-sight.BackgroundTransparency = 0.92
+-sight.BackgroundColor3 = aqua
+-sight.Visible = false
+-sight.Parent = gui
+-local corner = Instance.new("UICorner")
+-corner.CornerRadius = UDim.new(0.28, 0)
+-corner.Parent = sight
+-local outline = Instance.new("UIStroke")
+-outline.Thickness = 4
+-outline.Color = dark
+-outline.Parent = sight
+ local ads, kick, velocity = 0, 0, 0
+ local last = -1
+ local hitUntil = 0
+@@ -159,7 +158,26 @@ for _, s in { -1, 1 } do
+ 	detail(v(-s * 0.155, 0.04, -0.055), v(0.115, 0.14, 0.23), dark)
+ 	hands[s] = hand
+ end
++-- DEV_ONLY sleeve follows the cuff toward a camera-relative elbow. The
++-- silhouette continues off screen even while the prop rolls during refill.
++local sleeve = Instance.new("Model")
++sleeve.Name = "VF_SupportSleeve"
++if cyber.arc then
++	local function band(z: number, length: number, diameter: number, color: Color3)
++		local p = part("Cuff", v(length, diameter, diameter), color, false)
++		p.Shape = Enum.PartType.Cylinder
++		p.CFrame = CFrame.new(0, 0, z) * CFrame.Angles(0, math.pi / 2, 0)
++		p.Material = Enum.Material.SmoothPlastic
++		p.Parent = sleeve
++	end
++	band(0.09, 0.33, 0.415, dark)
++	band(0.24, 0.055, 0.43, Color3.fromHex("CF2344"))
++	band(0.33, 0.14, 0.455, alloy)
++	band(1.12, 1.5, 0.49, Color3.fromHex("1F2938"))
++	sleeve.WorldPivot = CFrame.identity
++end
+ local function hideHands()
++	sleeve.Parent = nil
+ 	for _, hand in hands do
+ 		hand.Parent = nil
+ 	end
+@@ -170,23 +188,21 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
+ 	local phase = if refill then math.clamp((workspace:GetServerTimeNow() - refill) / 1.45, 0, 1) else 0
+ 	local sweep = math.sin(math.pi * phase)
+ 	local dodge = mode == "Mantle" or mode == "Roll" or mode == "Dive"
+-	focus = focus and not refill and not dodge and not h:GetAttribute("VFStowed")
+ 	ads += ((if focus then 1 else 0) - ads) * (1 - math.exp(-dt * 19))
+ 	local decay = math.exp(-dt * 20)
+ 	local delta = velocity + 20 * kick
+ 	kick = (kick + delta * dt) * decay
+ 	velocity = (velocity - 20 * delta * dt) * decay
+ 	local pt = if first then cam.ViewportSize / 2 else point(cam)
+-	sight.Visible = first and ads > 0.7
+-	sight.Position = UDim2.fromOffset(pt.X, pt.Y)
+-	reticle.TextSize = if sight.Visible then 15 else 24
++	local aligned = first and focus and ads > 0.97 and cyber.arc ~= nil
++	reticle.TextSize = if aligned then 15 else 24
+ 	reticle.Position = UDim2.fromOffset(pt.X, pt.Y)
+ 	local hit = os.clock() < hitUntil
+-	reticle.Text = if hit then "×" elseif sight.Visible then "●" else "+"
++	reticle.Text = if hit then "×" elseif aligned then "●" else "+"
+ 	reticle.TextColor3 = if hit then aqua else Color3.new(1, 1, 1)
+ 	local stowed = h:GetAttribute("VFStowed") == true
+ 	updateHUD(cam, mode, hits, charge, stowed, refill ~= nil, phase)
+-	reticle.Visible = not stowed
++	reticle.Visible = not stowed and not dodge
+ 	local carry = cyber.draw(h, first, stowed, dt)
+ 	if not (first and stowed) and not model.Parent then
+ 		model.Parent = workspace
+@@ -205,7 +221,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
+ 			mount = cam.CFrame
+ 				* CFrame.new(
+ 					0.54 * (1 - ads),
+-					-0.51 - 0.12 * ads - 0.22 * sweep - (if dodge then 0.34 else 0),
++					-0.51 * (1 - ads) - eye.Y * ads - 0.22 * sweep - (if dodge then 0.34 else 0),
+ 					-1.83 - 0.23 * ads + 0.16 * recoil + 0.23 * sweep
+ 				)
+ 				* CFrame.Angles(
+@@ -228,6 +244,20 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
+ 					1
+ 				)
+ 				hand:PivotTo(cam.CFrame * CFrame.new(s * 0.58, -0.8 + 0.61 * math.sin(t * math.pi), -1.58 + 0.6 * t))
++			elseif s == -1 and cyber.arc and not stowed then
++				-- DEV_ONLY ARC-7 grip relative to the prop, including recoil and ADS.
++				hand.Parent = workspace
++				local reach = controls.exchange(phase)
++				local lift = sweep
++				hand:PivotTo(
++					mount
++						* CFrame.new(-0.19 - 0.11 * lift, -0.13 - 0.15 * reach - 0.17 * lift, -0.82 + 0.54 * reach)
++						* CFrame.Angles(0.22 - 0.46 * reach, -0.15, -0.42 + 0.28 * reach)
++				)
++				local wrist = hand:GetPivot() * v(0, -0.11, 0.39)
++				local elbow = cam.CFrame * v(-0.87, -1.34, -0.66)
++				sleeve:PivotTo(CFrame.lookAt(wrist, wrist + (wrist - elbow), cam.CFrame.UpVector))
++				sleeve.Parent = workspace
+ 			elseif stowed or s == 1 or refill then
+ 				hand.Parent = workspace
+ 				local swing = if mode == "Sprint" and not player:GetAttribute("VFReducedMotion")
+@@ -243,6 +273,9 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
+ 				hand.Parent = nil
+ 			end
+ 		end
++		if stowed or mode == "Mantle" then
++			sleeve.Parent = nil
++		end
+ 	else
+ 		hideHands()
+ 		if carry and cyber.arc then
+diff --git a/src/client/TrainingView.luau b/src/client/TrainingView.luau
+index b8a1fea..2bcc757 100644
+--- a/src/client/TrainingView.luau
++++ b/src/client/TrainingView.luau
+@@ -275,6 +275,10 @@ require(script.Parent.ZeroObservers)
+ local cameraDepth, slideDepth = 3.22, 0
+ local lastRoot = CFrame.identity
+ local params = RaycastParams.new()
++local function focusActive(h: Humanoid, mode: string): boolean
++	return Inputs.isHeld("Aim")
++		and controls.canFocus(mode, h:GetAttribute("VFStowed") == true, h:GetAttribute("VFRefill") ~= nil)
++end
+ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, function(dt)
+ 	local cam = workspace.CurrentCamera
+ 	local h = body
+@@ -334,11 +338,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
+ 		Inputs.touch.Reload.Visible = not stowed
+ 		Inputs.touch.motion(mode, tactical, Inputs.isHeld("Sprint"), h:GetAttribute("VFStayLow") == true)
+ 	end
+-	local focus = Inputs.isHeld("Aim")
+-		and not stowed
+-		and not h:GetAttribute("VFRefill")
+-		and mode ~= "Dive"
+-		and mode ~= "Roll"
++	local focus = focusActive(h, mode)
+ 	local reduced = player:GetAttribute("VFReducedMotion") == true
+ 	if not reduced then
+ 		low += impact * 0.56 * ((player:GetAttribute("VFCameraMotion") or 100) / 100)
+@@ -385,21 +385,17 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
+ 	local cam = workspace.CurrentCamera
+ 	local h = body
+ 	if cam and h and h.Health > 0 then
+-		desk.finish(cam, Inputs.isHeld("Aim") and not h:GetAttribute("VFStowed"))
+-		effects.after(
+-			cam,
+-			h,
+-			first,
+-			dt,
+-			desk.active() or Inputs.isHeld("Aim") or player:GetAttribute("VFReducedMotion") == true
+-		)
++		local mode = h:GetAttribute("VFMode") or "Idle"
++		local focus = focusActive(h, mode)
++		desk.finish(cam, focus)
++		effects.after(cam, h, first, dt, desk.active() or focus or player:GetAttribute("VFReducedMotion") == true)
+ 		if cam.CameraType == Enum.CameraType.Custom then
+ 			lastLiveView = cam.CFrame
+ 		end
+ 		if Inputs.isHeld("Pulse") and not h:GetAttribute("VFStowed") then
+ 			Pulse.pulse(request)
+ 		end
+-		Pulse.render(cam, h, first, side, h:GetAttribute("VFMode") or "Idle", Inputs.isHeld("Aim"), dt)
++		Pulse.render(cam, h, first, side, mode, focus, dt)
+ 	elseif cam and lastLiveView and cam.CameraType == Enum.CameraType.Custom then
+ 		-- Hold the last live view while the native character is being replaced.
+ 		cam.CFrame = lastLiveView

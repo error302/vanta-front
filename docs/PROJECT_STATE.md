@@ -1,3 +1,29 @@
+# Studio checkpoint | f362294 | 2026-12-18
+
+Connected place 85291622942077 returned to Edit. `Inputs` was stale at `06f8ebd`; owner approved syncing only that script to HEAD (`1915d9dd`, 7,709 bytes) via `28fc82e` and `f362294`. Running client copy verified at the same hash after Play restart; uncommitted Pulse/ControlMath/TrainingView work untouched. MCP keyboard injection cannot synthesize InputAction events, so M1-02-C focus-loss/mixed-input checks remain NOT RUN. No save/publish/push. Next: owner-run manual window-switch and slide-to-C checks in this window; A-02 still needs private place 125122094923832.
+
+# A-47 resume drill | 17e0af5 | 2026-12-18
+
+Offline recovery PASS: `main` at `6543bd7`, 217 pure checks, selene/stylua clean, Rojo build hash `7F25049B…`, A-02-B Python checks green. Commit `17e0af5` holds only the StyLua fix and `docs/evidence/A-47/resume-drill.md`. A-02-B READY FOR REVIEW (offline checks pass, Studio import BLOCKED). Commit `dec8594` records A-00-B offline AuditPreview PASS (17 mesh bounds ≤2.4e-7 studs, 15 joints) and the A-02 v001 axis diagnosis (source identity transforms, identical FBX props → Studio-side issue). A-02 IN PROGRESS and M1-02-C remain BLOCKED on a connected Studio (no instances detected). All pre-existing uncommitted work preserved. Next: reconnect private place 125122094923832, read both v001 model CFrames, then run the A-02-B 3D Importer preview. No save/publish/push.
+
+# ZERO A-02 review
+
+A-02 IN PROGRESS · PROPOSED · 2026-12-18 Studio check. Existing v001 ZERO body and FPS arms were found in private place 125122094923832 and measured through the Studio MCP bridge. Body is upright at 1.798 studs with 16 Bones and atlas TextureID. Arms have seven Bones and atlas TextureID, but their Y/Z extents do not match the A-01 axis map. Blender empty grip anchors were not Studio Attachments. No animation clip or Play deformation test. Bridge disconnected before an isolated screenshot could be saved. No save or publish call in this pass. v002 remains Blender-only. See docs/evidence/A-02/README.md.
+
+A-02-B implementation 7b560ca. Manifest hash normalized in follow-up. PROPOSED. Shared checkout contains separate uncommitted calibration, production bible, v001, M1 and documentation changes. Do not reset or sync over them.
+
+2026-12-18 · A-02-B READY FOR REVIEW · PROPOSED. Bound ZERO v002 and dedicated FPS arms use the measured A-01 mapping and S=1.0. Blender only. Run python tests/check_zero_v002.py and read docs/evidence/A-02/v002/README.md before Studio work. Inspect local 3D Importer preview in an isolated place, preserving the unsaved private editor. Verify 1.80-stud fit, texture colors, bones and anchors. No approval, upload, gameplay replacement or publishing. Owner identity review and M1-02 hardware checks remain open. Rollback f3d69a9 plus preserved v001 and A-01 measurements.
+
+# Reticle verification pending
+
+A-01 READY FOR REVIEW | 2026-12-18. Studio measurement done in private test place 125122094923832 (Studio 0.751.0.7511587, Edit, unsaved, not published). Model asset 86247066234035 inserted in Workspace.A01_Calibration_Test. S = 1.0 stud per Blender unit; cube 1×1×1 matches a 1×1×1 Studio Part; dummy 1.8 studs; axis map Blender +X→Studio −X, +Y→+Z, +Z→+Y up, front −Y→−Z, not mirrored; pivot at Blender world origin with transparent RootPart; bones CalRoot→CalJoint1→CalJoint2 keep rest offsets. Model upload drops Action and plain colors. Studio built-in 3D Importer test (2026-12-18, same unsaved place): Action PASS as local KeyframeSequence `Scene` in ServerStorage.RBX_ANIMSAVES (31 keyframes, Loop true, Priority Action, CalJoint2 90° at 0.5 s); scale/axes/bones match. Plain colors still grey; textured test FBX variant with UVs assigns 6 Approved image TextureIDs, but rendered color is PENDING visual check. Material color stays OPEN. studioMeasured filled in assets/art/_shared/import_calibration.json. See docs/evidence/A-01/studio_3d_importer_test.json. Blender half unchanged: 5.3.0 headless, cube 1.0, dummy 1.80, +X/+Y/+Z on reimport. M1-04-F remains READY FOR REVIEW. Next: owner review of A-01 limits, then A-02.
+
+M1-04-F READY FOR REVIEW | cd121e7 plus uncommitted changes. E screenshots and exact tested.patch in docs/evidence/M1-04-E. Studio Edit 125122094923832 may retain temporary E source. Automatic approval review disconnected before restore, lint recheck and commit. First compare the three scripts against E and restore only matching temporary changes to cd121e7. Then open places/Vanta-Studio-M1-04-F.rbxl locally. See docs/evidence/M1-04-F. F has 217 local checks, Studio alignment pending.
+
+# Quality benchmark checkpoint
+
+M1-04-E READY FOR REVIEW | rollback cd121e7. Read VANTA_FRONT_OPERATOR_MAP_AND_ANIMATION_BIBLE.md and docs/ART_LOCKS.md. A-00 and WP-00 incomplete. First core gap M1-02 focus loss. M1-04-F next. Studio stopped in Edit after testing temporary scripts. Check docs/evidence/M1-04-E before sync. Do not publish. Keep S22 idle.
+
 # Controls checkpoint | 808064a
 
 M1-02-C READY FOR REVIEW | Fixed stale touch slide cancellation across devices. 206 local checks, 10 simulated in Studio. First unfinished M1-02. Rollback 06f8ebd. Next verify Shift focus loss and mixed input in isolated Play per docs/evidence/M1-02-C. Private build unchanged. S22 thermal hold remains.

@@ -2,11 +2,14 @@
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
 local luau = require("@lune/luau")
-local base = roblox.deserializePlace(fs.readFile("places/M1-05-I.rbxl"))
-local original = roblox.deserializePlace(fs.readFile("places/M1-05-H-recovery-candidate.rbxl"))
-local tag = require("@lune/process").args[1] or "test"
+local args = require("@lune/process").args
+local tag = args[1] or "test"
 assert(tag:match("^[%w_-]+$"), "Use an alphanumeric build tag")
-local output = "places/Vanta-S22-private-" .. tag .. ".rbxl"
+assert(args[2] == nil or args[2] == "studio", "Optional second argument must be studio")
+local studioOnly = args[2] == "studio"
+local base = roblox.deserializePlace(fs.readFile("places/" .. (if studioOnly then tag else "M1-05-I") .. ".rbxl"))
+local original = roblox.deserializePlace(fs.readFile("places/M1-05-H-recovery-candidate.rbxl"))
+local output = (if studioOnly then "places/Vanta-Studio-" else "places/Vanta-S22-private-") .. tag .. ".rbxl"
 local function copy(source, destination)
 	assert(not destination:FindFirstChild(source.Name), "Duplicate " .. source.Name)
 	for _, x in source:GetDescendants() do
@@ -30,6 +33,21 @@ local timing = roblox.Instance.new("LocalScript")
 timing.Name = "DeviceTiming"
 timing.Source = fs.readFile("tests/DeviceTiming.client.luau")
 timing.Parent = client
+if studioOnly then
+	assert(not fs.isFile(output), "Existing Studio candidate preserved. Supply a new tag.")
+	assert(
+		#world.VF_Training:GetChildren() == 126 and #world.VF_Foundry:GetChildren() == 327,
+		"Incomplete Studio training environment"
+	)
+	for _, x in base:GetDescendants() do
+		if x:IsA("LuaSourceContainer") then
+			luau.load(x.Source)
+		end
+	end
+	fs.writeFile(output, roblox.serializePlace(base))
+	print("Local Studio build with original access guards", output)
+	return
+end
 -- An isolated user-owned test experience only. Never enable this in the main universe.
 local gate = [=[
 local studio = game:GetService("RunService"):IsStudio()

@@ -1,0 +1,415 @@
+{
+  "ticket": "A-02",
+  "status": "PROPOSED_BLOCKOUT_BLENDER_MEASURED",
+  "blenderVersion": "5.3.0",
+  "proposalNote": "PROPOSED until owner review. A-00 identity and primary ZERO reference remain unresolved. This blockout does not lock the ZERO identity, palette or rig contract.",
+  "calibration": {
+    "source": "docs/evidence/A-01/studio_measurements.json",
+    "studsPerBlenderUnit": 1.0,
+    "authoringHeightBlenderUnits": 1.8,
+    "blenderUpAxis": "+Z",
+    "characterFront": "-Y",
+    "exportPreset": "A-01 preset properties plus embed_textures=true and path_mode=COPY; bake_anim=false for the static A-02 blockout"
+  },
+  "files": {
+    "sourceBlend": "assets/art/operators/op_zero/source/vf_op_zero_bound_v001.blend",
+    "sourceBlendSha256": "af6634b40e97e36d41bda4e83cf23d0eb018a6504020c857696c4af48755064e",
+    "atlasPng": "assets/art/operators/op_zero/source/vf_op_zero_atlas_v001.png",
+    "atlasPngSha256": "7a0aab67965b930cec1f7ae0de24dab8385ecf09f796c5f5214db5c6f12b5a72",
+    "bodyFbx": "assets/art/operators/op_zero/exports/vf_op_zero_bound_v001.fbx",
+    "bodyFbxSha256": "a698b9d24b4e8d5c5b220c7fa984998c5141d946d7a26c3b3dddb9c007161e13",
+    "fpsFbx": "assets/art/operators/op_zero/exports/vf_op_zero_fps_arms_v001.fbx",
+    "fpsFbxSha256": "e2707382b006452698b8cd6091adc72f77a550555ade365f5e439ad901af3ec5",
+    "arcFbx": "assets/art/operators/op_zero/exports/vf_arc7_grip_proxy_v001.fbx",
+    "arcFbxSha256": "43cedfd19ccc7549769ce3c6fc497b400d1a4c2b6d6148df70f75b4cf47df3f2"
+  },
+  "body": {
+    "mesh": "vf_op_zero_bound",
+    "rig": "RIG_ZeroA02",
+    "vertices": 3144,
+    "triangles": 6106,
+    "proposedTriangleTarget": [
+      6000,
+      12000
+    ],
+    "bounds": {
+      "min": [
+        -0.499467,
+        -0.187,
+        0.002
+      ],
+      "max": [
+        0.499467,
+        0.145,
+        1.8
+      ],
+      "size": [
+        0.998934,
+        0.332,
+        1.798
+      ]
+    },
+    "bones": [
+      "Root",
+      "LowerTorso",
+      "UpperTorso",
+      "Head",
+      "LeftUpperArm",
+      "LeftLowerArm",
+      "LeftHand",
+      "RightUpperArm",
+      "RightLowerArm",
+      "RightHand",
+      "LeftUpperLeg",
+      "LeftLowerLeg",
+      "LeftFoot",
+      "RightUpperLeg",
+      "RightLowerLeg",
+      "RightFoot"
+    ],
+    "nonDeformingBones": [
+      "Root"
+    ],
+    "weights": {
+      "maxInfluences": 2,
+      "nonNormalizedOrDisallowedVertices": 0,
+      "weightedVertices": 3144
+    },
+    "uvLayers": 1,
+    "materials": [
+      "mat_zero_atlas_a02 (8 palette tiles from assets/art/_shared/palette.json)"
+    ],
+    "paletteKeys": [
+      "mat_fabric_graphite",
+      "mat_fabric_vanta",
+      "mat_fabric_crimson",
+      "mat_fabric_silver",
+      "mat_polymer_charcoal",
+      "mat_rubber_dark",
+      "mat_clearcoat_dark",
+      "mat_signal_amber"
+    ],
+    "landmarksProposed": {
+      "sole": 0.0,
+      "ankle": 0.081,
+      "knee": 0.513,
+      "hip": 0.88,
+      "waist": 1.08,
+      "shoulderLine": 1.42,
+      "chin": 1.575,
+      "eye": 1.701,
+      "crown": 1.8
+    }
+  },
+  "fpsArms": {
+    "mesh": "vf_op_zero_fps_arms",
+    "rig": "VMF_ZeroA02",
+    "vertices": 1304,
+    "triangles": 2504,
+    "proposedTriangleTarget": [
+      2000,
+      5000
+    ],
+    "bounds": {
+      "min": [
+        -0.299553,
+        -0.578978,
+        -0.325876
+      ],
+      "max": [
+        0.315856,
+        -0.021767,
+        -0.051653
+      ],
+      "size": [
+        0.615409,
+        0.557211,
+        0.274223
+      ]
+    },
+    "bones": [
+      "VMF_Root",
+      "VMF_RightUpperArm",
+      "VMF_RightLowerArm",
+      "VMF_RightHand",
+      "VMF_LeftUpperArm",
+      "VMF_LeftLowerArm",
+      "VMF_LeftHand"
+    ],
+    "uvLayers": 1,
+    "weights": {
+      "maxInfluences": 2,
+      "nonNormalizedOrDisallowedVertices": 0,
+      "weightedVertices": 1304
+    },
+    "anchors": {
+      "GripAnchor": [
+        -0.04500000178813934,
+        -0.36000001430511475,
+        -0.10499999672174454
+      ],
+      "SupportGripAnchor": [
+        0.04500000178813934,
+        -0.5,
+        -0.08500000089406967
+      ],
+      "ViewAnchor": [
+        -0.02,
+        -0.55,
+        0.02
+      ],
+      "EffectAnchor": [
+        -0.02,
+        -0.882,
+        -0.035
+      ],
+      "AudioAnchor": [
+        -0.02,
+        -0.3,
+        -0.06
+      ],
+      "CosmeticSlotA": [
+        -0.02,
+        -0.47,
+        -0.005
+      ],
+      "CosmeticSlotB": [
+        0.03,
+        -0.58,
+        -0.06
+      ]
+    },
+    "palmCenters": {
+      "Right": [
+        -0.04500000178813934,
+        -0.36000001430511475,
+        -0.10499999672174454
+      ],
+      "Left": [
+        0.04500000178813934,
+        -0.5,
+        -0.08500000089406967
+      ]
+    }
+  },
+  "arc7GripProxy": {
+    "mesh": "vf_arc7_grip_proxy",
+    "root": "ARC7_GripProxyRoot",
+    "vertices": 160,
+    "triangles": 272,
+    "note": "Nonfunctional fictional exterior blockout for grip alignment only. Not a final ARC-7 model, no internals, no audio/animations.",
+    "bounds": {
+      "min": [
+        -0.055,
+        -0.882,
+        -0.255655
+      ],
+      "max": [
+        0.04,
+        -0.24,
+        0.048
+      ],
+      "size": [
+        0.095,
+        0.642,
+        0.303655
+      ]
+    },
+    "anchors": {
+      "ARC7_GripRear": [
+        -0.04500000178813934,
+        -0.36000001430511475,
+        -0.10499999672174454
+      ],
+      "ARC7_GripFront": [
+        0.04500000178813934,
+        -0.5,
+        -0.08500000089406967
+      ],
+      "ARC7_SightRef": [
+        -0.02,
+        -0.55,
+        0.02
+      ],
+      "ARC7_MuzzleRef": [
+        -0.02,
+        -0.882,
+        -0.035
+      ],
+      "ARC7_CosmeticA": [
+        -0.02,
+        -0.47,
+        0.05
+      ],
+      "ARC7_CosmeticB": [
+        0.042,
+        -0.56,
+        -0.08
+      ]
+    },
+    "uvLayers": 1
+  },
+  "gripAlignment": {
+    "fpsGripAnchorToArc7GripRear": 0.0,
+    "fpsSupportGripAnchorToArc7GripFront": 0.0,
+    "viewAnchorToArc7SightRef": 0.0,
+    "effectAnchorToArc7MuzzleRef": 0.0,
+    "rightPalmToGripRear": 0.0,
+    "leftPalmToGripFront": 0.0,
+    "tolerance": 0.001,
+    "pass": true
+  },
+  "renders": [
+    "zero_front.png",
+    "zero_back.png",
+    "zero_left.png",
+    "zero_right.png",
+    "zero_three_quarter.png",
+    "zero_pose_crouch_aim_test.png",
+    "fps_arms_arc7_grips.png"
+  ],
+  "rendersNote": "Blender Cycles preview renders, 512x512, no Studio runtime claim. The crouch/aim pose is a skinning check only.",
+  "fbxRoundtrip": {
+    "body": {
+      "kind": "body",
+      "meshes": [
+        "vf_op_zero_bound"
+      ],
+      "triangles": 6106,
+      "armatures": [
+        "RIG_ZeroA02"
+      ],
+      "bones": [
+        "Head",
+        "LeftFoot",
+        "LeftHand",
+        "LeftLowerArm",
+        "LeftLowerLeg",
+        "LeftUpperArm",
+        "LeftUpperLeg",
+        "LowerTorso",
+        "RightFoot",
+        "RightHand",
+        "RightLowerArm",
+        "RightLowerLeg",
+        "RightUpperArm",
+        "RightUpperLeg",
+        "Root",
+        "UpperTorso"
+      ],
+      "empties": [],
+      "boundsMin": [
+        -0.499467,
+        -0.187,
+        0.002
+      ],
+      "boundsMax": [
+        0.499467,
+        0.145,
+        1.8
+      ],
+      "size": [
+        0.998934,
+        0.332,
+        1.798
+      ],
+      "uvLayers": [
+        1
+      ]
+    },
+    "fpsArms": {
+      "kind": "fps_arms",
+      "meshes": [
+        "vf_op_zero_fps_arms"
+      ],
+      "triangles": 2504,
+      "armatures": [
+        "VMF_ZeroA02"
+      ],
+      "bones": [
+        "VMF_LeftHand",
+        "VMF_LeftLowerArm",
+        "VMF_LeftUpperArm",
+        "VMF_RightHand",
+        "VMF_RightLowerArm",
+        "VMF_RightUpperArm",
+        "VMF_Root"
+      ],
+      "empties": [
+        "AudioAnchor",
+        "CosmeticSlotA",
+        "CosmeticSlotB",
+        "EffectAnchor",
+        "GripAnchor",
+        "SupportGripAnchor",
+        "ViewAnchor"
+      ],
+      "boundsMin": [
+        -0.299553,
+        -0.578978,
+        -0.325876
+      ],
+      "boundsMax": [
+        0.315856,
+        -0.021767,
+        -0.051653
+      ],
+      "size": [
+        0.615409,
+        0.557211,
+        0.274223
+      ],
+      "uvLayers": [
+        1
+      ]
+    },
+    "arc7GripProxy": {
+      "kind": "arc7_grip_proxy",
+      "meshes": [
+        "vf_arc7_grip_proxy"
+      ],
+      "triangles": 272,
+      "armatures": [],
+      "bones": [],
+      "empties": [
+        "ARC7_CosmeticA",
+        "ARC7_CosmeticB",
+        "ARC7_GripFront",
+        "ARC7_GripProxyRoot",
+        "ARC7_GripRear",
+        "ARC7_MuzzleRef",
+        "ARC7_SightRef"
+      ],
+      "boundsMin": [
+        -0.055,
+        -0.882,
+        -0.255655
+      ],
+      "boundsMax": [
+        0.04,
+        -0.24,
+        0.048
+      ],
+      "size": [
+        0.095,
+        0.642,
+        0.303655
+      ],
+      "uvLayers": [
+        1
+      ]
+    }
+  },
+  "studio": {
+    "imported": true,
+    "note": "Existing v001 body and FPS arms found and inspected in private Studio Edit place 125122094923832. Body scale/up axis passed; FPS axis and grip Attachments remain OPEN. See studio_v001_check.json. No save or publish in this check."
+  },
+  "ownerReview": {
+    "required": true,
+    "open": [
+      "A-00 primary ZERO reference sheet and identity lock",
+      "Confirm proposed 1.8u rest rig and polygon targets",
+      "Confirm blockout silhouette and palette mapping before source lock"
+    ]
+  }
+}

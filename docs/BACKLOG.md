@@ -102,3 +102,37 @@ M1-05-I device timing build READY FOR REVIEW. Local Studio pass. Phone access an
 M1-02-C IN PROGRESS | 06f8ebd. A02/A03 cancellation in src/client/Inputs.luau. Exercise focus loss and stale touch gestures with tests/inputs.spec.luau. Baseline lune run tests/controls.spec.luau passed 57.
 
 M1-02-C READY FOR REVIEW | Fixed stale touch slide cancellation across devices. 206 local checks, 10 simulated in Studio. First unfinished M1-02. Rollback 06f8ebd. Next verify Shift focus loss and mixed input in isolated Play per docs/evidence/M1-02-C. Private build unchanged. S22 thermal hold remains.
+
+M1-04-E IN PROGRESS | cd121e7. Audit ZERO/Arc-7 against the two public references, improve first-person presentation and interruption handling in Pulse, ControlMath and TrainingView. Baseline lune run tests/controls.spec.luau 57.
+
+## Benchmark order · masterplan 2.1 and production bible 1.1
+
+| Ticket | Dependency | Next proof | Status |
+|---|---|---|---|
+| A-00 | existing art | docs/ART_LOCKS.md inventory, primary ZERO sheet and rig comparison | IN PROGRESS |
+| WP-00 | existing range | docs/QUALITY_BENCHMARKS.md and M1-04-E stills, matched §5.8.2 clips with sound outstanding | IN PROGRESS |
+| M1-04-E | M1-02 partial, existing range | ARC-7 arch, glove, sleeve, focus interruptions, evidence/M1-04-E. Offset remains open | READY FOR REVIEW |
+| M1-04-F | M1-04-E | Align reticle on safe-area displays. Confirm actual ray and camera recovery in Play | IN PROGRESS |
+| A-01 | A-00 | Calibration cube, skeleton and reproducible export | READY FOR REVIEW: Studio S=1.0, axes/origin/rest measured. Action imports via 3D Importer as KeyframeSequence; plain color still grey; textured variant visual check pending |
+| A-02 | A-01 | Bound ZERO and dedicated arms, ARC-7 grips | IN PROGRESS: v001 body/arms found in private Studio Edit and measured; FPS axis and grip anchors OPEN. v002 Blender proposal awaits Studio test and owner review |
+| A-03 | A-02 | 16×16 Training cell, two perspectives and low graphics | NOT STARTED |
+| WP-01 | WP-00 | Original audio sources, variations, tails and rights | NOT STARTED |
+| WP-02 | WP-00, A-02 | Authored FPS/TPS actions and sockets | NOT STARTED |
+| WP-03 | WP-01/02, M2-02 | Mixer and marker integration, dedupe and observer tests | NOT STARTED |
+| A-04 | A-02/03, WP-03 | Playable ZERO and ARC-7 training loop, mixed audio and movement | NOT STARTED |
+| WP-04 | A-04, M4-04/05 | Matched Training and Dead Harbor QA, performance and owner review | NOT STARTED |
+| WP-05 | WP-04, M4 gate | Independent class presentation, preserve Spark companion gate | DEFERRED |
+
+A-05 through A-12 follow bible §6.1 inside M3–M6 and postlaunch. A-05 can use training proof before final WP-04, which requires A-06 Dead Harbor. M1-02 physical focus loss remains open. Keep M2-01 gated on M1-06.
+
+M1-04-F READY FOR REVIEW. Full-screen aiming layer and interrupted focus HUD. 217 local checks. Studio alignment pending. See docs/evidence/M1-04-F.
+
+A-00-B IN PROGRESS | cd121e7 plus M1-04-F. Compare saved Blender meshes, GLBs, CyberRig pivots and packaged Studio assets. Baseline python assets/blender/check_glb.py passed both atlas checks. Live Studio comparison blocked by review transport.
+
+A-01 READY FOR REVIEW | 2026-12-18. Studio measurement in private place 125122094923832 (Studio 0.751.0.7511587, Edit, unsaved, not published): asset 86247066234035 inserted. S=1.0 stud per Blender unit; cube 1×1×1 matches Studio Part; dummy 1.8; axis map +X→−X, +Y→+Z, +Z→+Y up, front −Y→−Z, not mirrored; pivot at Blender world origin; CalRoot→CalJoint1→CalJoint2 rest offsets kept. Model upload drops Action and plain colors. Studio built-in 3D Importer test (2026-12-18, same unsaved place): Action PASS as local KeyframeSequence `Scene` in ServerStorage.RBX_ANIMSAVES (31 keyframes, Loop true, Priority Action, CalJoint2 90° at 0.5 s); plain colors still grey. Textured test FBX variant (UVs + solid PNGs) assigns 6 Approved image TextureIDs; rendered color PENDING visual check. studioMeasured filled. See docs/evidence/A-01/studio_3d_importer_test.json. Next: verify textured variant color on reopen, then owner review, then A-02.
+
+A-02-B IN PROGRESS | f3d69a9 plus existing DeepSeek A-01 and A-02 files. Preserve v001. Blender v002 bound ZERO, dedicated arms, UV correction, presentation and pose review. PROPOSED. Baseline 6106 body and 2504 FPS triangles.
+
+2026-12-18 · A-02-B READY FOR REVIEW · PROPOSED. Bound ZERO v002 and dedicated FPS arms use the measured A-01 mapping and S=1.0. Blender only. Run python tests/check_zero_v002.py and read docs/evidence/A-02/v002/README.md before Studio work. Inspect local 3D Importer preview in an isolated place, preserving the unsaved private editor. Verify 1.80-stud fit, texture colors, bones and anchors. No approval, upload, gameplay replacement or publishing. Owner identity review and M1-02 hardware checks remain open. Rollback f3d69a9 plus preserved v001 and A-01 measurements.
+
+A-02 IN PROGRESS · PROPOSED · 2026-12-18. Studio MCP check of existing v001 body and arms in private place 125122094923832: one textured MeshPart each, 16 and 7 Bones, body 1.798 studs high at scale 1. Arms Y/Z extents do not follow the A-01 mapping, Blender empty anchors are absent as Studio Attachments, and no animation clip was exported. Bridge disconnected before screenshot save. See docs/evidence/A-02/studio_v001_check.json. v002 remains Blender-only.

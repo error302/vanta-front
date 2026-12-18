@@ -1,0 +1,197 @@
+{
+  "ticket": "A-01",
+  "status": "TESTED_PARTIAL",
+  "testedAt": "2026-12-18",
+  "purpose": "Find a Studio import path that preserves the Blender Action and material colors for the A-01 calibration FBX. Test in private place 125122094923832. Do not publish.",
+  "studio": {
+    "version": "0.751.0.7511587",
+    "mode": "Edit",
+    "placeId": 125122094923832,
+    "universeId": 10789359474,
+    "placeName": "VANTA FRONT - S22 Test",
+    "placeVersionAtMeasure": 0,
+    "privateTestPlace": true,
+    "saved": false,
+    "published": false
+  },
+  "sourceFbx": {
+    "path": "assets/art/_shared/calibration/vf_calibration_v001.fbx",
+    "sha256": "1a8de13cd7ff4b8de875160743a577bfd779ef810b4909122ebf8056c159c1c9",
+    "diffuseColorEntriesInBinary": 7,
+    "note": "Binary check finds DiffuseColor entries and material names mat_cal_white, mat_cal_dark, mat_cal_axis_x/y/z and mat_cal_asym_marker. The FBX has no texture maps and no UV layers."
+  },
+  "importPath": {
+    "name": "Roblox Studio built-in 3D Importer",
+    "tool": "open_plugin MeshImporter / Toggle (Standalone feature), file dialog 'Open 3D File (FBX, OBJ, GLB, GLTF)', Import Preview window",
+    "settings": "Studio Default preset, Rig Type Custom, Rest Pose Animation 'Default with rotations', Upload to Roblox checked, Add to Workspace checked, Set Pivot to Scene Origin checked. No hand rescale or rotation.",
+    "uploadEffect": "With Upload to Roblox checked, Studio uploads mesh and image assets to the owner account (userId 5772843256). The place itself was not saved or published."
+  },
+  "testA_originalFbx": {
+    "modelPath": "Workspace.vf_calibration_v001",
+    "modelPivotWorldStuds": [-1.0, 3.000031, -6.0],
+    "basePartCount": 19,
+    "rootPart": "Part RootPart (transparent, 2x2x1)",
+    "meshPartCount": 18,
+    "scaleAndAxes": "Cube MeshPart size 1 x 1.0000002 x 1.0000001 studs. Dummy 1.8 studs. Axis markers and rest bone offsets match the Model-upload measurements (S = 1.0, +X to -X, +Y to +Z, +Z to +Y up, front -Y to -Z).",
+    "bones": "RootPart > CalRoot > CalJoint1 > CalJoint2; local rest offsets (0,0,0), (0,1,0), (-0.3,0.5,0).",
+    "animation": {
+      "preserved": true,
+      "location": "ServerStorage.RBX_ANIMSAVES.vf_calibration_v001.Scene",
+      "className": "KeyframeSequence",
+      "objectValueInModel": "AnimSaves -> ServerStorage.RBX_ANIMSAVES.vf_calibration_v001",
+      "nameNote": "The sequence is named 'Scene' after the Blender scene, not 'vf_anim_cal_probe_v001'. No Animation asset ID is created.",
+      "loop": true,
+      "priority": "Enum.AnimationPriority.Action",
+      "keyframeCount": 31,
+      "firstTime": 0,
+      "lastTime": 1.0,
+      "sampleStepSeconds": 0.033333,
+      "calJoint2Samples": [
+        {"time": 0.0, "name": "Keyframe", "axis": [1, 0, 0], "angleDeg": 0},
+        {"time": 0.5, "name": "Keyframe", "axis": [0, 1, 0], "angleDeg": 90},
+        {"time": 1.0, "name": "End", "axis": [1, 0, 0], "angleDeg": 0}
+      ],
+      "conclusion": "The 3D Importer preserves the Blender Action as a local KeyframeSequence. CalJoint2 turns 90 degrees about local Y at 0.5 s and returns to 0 at 1.0 s. This fixes the animation limit of the Model asset upload path."
+    },
+    "materials": {
+      "preserved": false,
+      "allMeshPartsColor": [0.639216, 0.635294, 0.647059],
+      "allMeshPartsMaterial": "Enum.Material.Plastic",
+      "textureIds": [],
+      "surfaceAppearance": false,
+      "conclusion": "Plain Blender DiffuseColor is ignored by the 3D Importer. All MeshParts stay default grey with no texture."
+    },
+    "uploadedMeshAssets": [
+      "rbxassetid://139628518803305",
+      "rbxassetid://96361287835932",
+      "rbxassetid://99805544252726",
+      "rbxassetid://71465064353313",
+      "rbxassetid://123947222735185",
+      "rbxassetid://73321782002986",
+      "rbxassetid://78751368947416",
+      "rbxassetid://88123979440072",
+      "rbxassetid://78204533062493",
+      "rbxassetid://83212778926231",
+      "rbxassetid://88853392105181",
+      "rbxassetid://77014847634371",
+      "rbxassetid://103845691791858",
+      "rbxassetid://125559754776013",
+      "rbxassetid://126643983338442",
+      "rbxassetid://118868018836186",
+      "rbxassetid://79569679880451"
+    ]
+  },
+  "testB_texturedFbxVariant": {
+    "purpose": "Test whether baked solid-color textures let the 3D Importer keep material colors.",
+    "variantFbx": "docs/evidence/A-01/vf_calibration_v001_textured_test.fbx",
+    "variantFbxSha256": "3a93cb01af474c7aa92680d47820bfb36cf2bdaad0e107bed96a858867d252b8",
+    "builderScript": "docs/evidence/A-01/make_textured_fbx.py",
+    "variantChanges": [
+      "For each of the 6 materials, create one 8x8 solid PNG from the Principled Base Color and connect it to Base Color with an Image Texture node.",
+      "Export with embed_textures = true and path_mode = 'COPY' (all other export preset properties unchanged).",
+      "Add a UV layer with UV (0.5, 0.5) on every loop of every mesh, because add_box meshes have no UV map."
+    ],
+    "variantPngs": {
+      "tex_mat_cal_white.png": "0fcd1d34c0cb7519fc718d40183b280fa0b8dcf2e96281c094c0b5529d3c76a3",
+      "tex_mat_cal_dark.png": "248e52544a3273fa72703d2012575dec0a7071a00f262d0383872e9dff565cc4",
+      "tex_mat_cal_axis_x.png": "adf45aa391f7628f16a90523d440afa012c059c32c5114c0bafb799f00523f46",
+      "tex_mat_cal_axis_y.png": "674658d0ce5f933a865e94f1faa080cfe873ab266984bb73446008895c39b5fd",
+      "tex_mat_cal_axis_z.png": "bdf9a40e62d67078b05f4eede2ddc3df81f2c8f1ebde25a369092374ab71f101",
+      "tex_mat_cal_asym_marker.png": "a8aee5b8bc9401041135dbe7da64107048d2563c0d23ed90f4accbe9eeb3cf76"
+    },
+    "stepB1_noUv": {
+      "modelPathBeforeRename": "Workspace.vf_calibration_v001_textured",
+      "modelPathAfterRename": "Workspace.vf_calibration_v001_textured_nouv",
+      "modelPivotWorldStuds": [-1.0, 5.845042, -6.0],
+      "result": "Same mesh asset IDs as testA were reused. TextureIDs for the 6 uploaded images were assigned to MeshParts, but meshes had no UV data. Superseded by step B2."
+    },
+    "stepB2_withUv": {
+      "modelPath": "Workspace.vf_calibration_v001_textured_uv",
+      "modelPivotWorldStuds": [0.085166, 3.845012, -4.858056],
+      "basePartCount": 19,
+      "meshPartCount": 18,
+      "textureIds": [
+        "rbxassetid://119516416271780",
+        "rbxassetid://127309512073908",
+        "rbxassetid://96830388922757",
+        "rbxassetid://89341376191582",
+        "rbxassetid://115568323075006",
+        "rbxassetid://98108593916642"
+      ],
+      "textureMetadata": "All 6 image assets checked with Open Cloud GET /assets/v1/assets/{id}: assetType Image, displayName base_color_texture, moderationState Approved, state Active, creator userId 5772843256, revisionCreateTime 2026-12-18T02:43:39Z.",
+      "partTextureMap": {
+        "MESH_Cal_Cube_1u": "rbxassetid://119516416271780",
+        "MESH_Cal_Dummy_180": "rbxassetid://127309512073908",
+        "MESH_Cal_Origin": "rbxassetid://127309512073908",
+        "MESH_Cal_Axis_X": "rbxassetid://96830388922757",
+        "MESH_Cal_Axis_Y": "rbxassetid://89341376191582",
+        "MESH_Cal_Axis_Z": "rbxassetid://115568323075006",
+        "MESH_Cal_Weighted": "rbxassetid://115568323075006",
+        "MESH_Cal_AxisMarker_PosX": "rbxassetid://98108593916642",
+        "MESH_Cal_AxisMarker_PosY": "rbxassetid://98108593916642",
+        "MESH_Cal_Tick_0_sole to MESH_Cal_Tick_8_crown": "rbxassetid://98108593916642"
+      },
+      "partMeshMap": {
+        "MESH_Cal_Cube_1u": "rbxassetid://115518788213001",
+        "MESH_Cal_Dummy_180": "rbxassetid://118624938855758",
+        "MESH_Cal_Origin": "rbxassetid://127244664681063",
+        "MESH_Cal_Axis_X": "rbxassetid://89023931550334",
+        "MESH_Cal_Axis_Y": "rbxassetid://102324152457300",
+        "MESH_Cal_Axis_Z": "rbxassetid://73768743126635",
+        "MESH_Cal_Weighted": "rbxassetid://119306766641305",
+        "MESH_Cal_AxisMarker_PosX": "rbxassetid://89377792146835",
+        "MESH_Cal_AxisMarker_PosY": "rbxassetid://138693696462661",
+        "MESH_Cal_Tick_0_sole": "rbxassetid://134972815278033",
+        "MESH_Cal_Tick_1_ankle": "rbxassetid://89132336244508",
+        "MESH_Cal_Tick_2_knee": "rbxassetid://93256110410288",
+        "MESH_Cal_Tick_3_hip": "rbxassetid://98937560208093",
+        "MESH_Cal_Tick_4_waist": "rbxassetid://109394072825537",
+        "MESH_Cal_Tick_5_shoulder": "rbxassetid://87082734807646",
+        "MESH_Cal_Tick_6_chin": "rbxassetid://133107275036896",
+        "MESH_Cal_Tick_7_eye": "rbxassetid://126075510655899",
+        "MESH_Cal_Tick_8_crown": "rbxassetid://126075510655899"
+      },
+      "animation": {
+        "preserved": true,
+        "location": "ServerStorage.RBX_ANIMSAVES.vf_calibration_v001_textured_uv.Scene",
+        "className": "KeyframeSequence",
+        "loop": true,
+        "priority": "Enum.AnimationPriority.Action",
+        "keyframeCount": 31,
+        "firstTime": 0,
+        "lastTime": 1.0,
+        "calJoint2AngleDegAt": {"0.0": 0, "0.5": 90, "1.0": 0}
+      },
+      "materials": {
+        "textureAssignments": "CONFIRMED: every MeshPart has a TextureID that points to one of the 6 Approved image assets above. MeshPart.Color stays default grey (texture supplies the color).",
+        "visualConfirmation": "PENDING: captured Studio viewport frames still showed grey parts after texture assignment and did not confirm the rendered colors. Do not mark material color as visually PASS until the textures display in Studio (for example after texture reload or reopening the place) and a screenshot confirms the colors."
+      },
+      "uploadedMeshAssets": [
+        "rbxassetid://118624938855758",
+        "rbxassetid://89377792146835",
+        "rbxassetid://87082734807646",
+        "rbxassetid://89023931550334",
+        "rbxassetid://138693696462661",
+        "rbxassetid://73768743126635",
+        "rbxassetid://102324152457300",
+        "rbxassetid://127244664681063",
+        "rbxassetid://115518788213001",
+        "rbxassetid://109394072825537",
+        "rbxassetid://119306766641305",
+        "rbxassetid://133107275036896",
+        "rbxassetid://126075510655899",
+        "rbxassetid://98937560208093",
+        "rbxassetid://93256110410288",
+        "rbxassetid://89132336244508",
+        "rbxassetid://134972815278033"
+      ]
+    }
+  },
+  "conclusion": {
+    "actionImportPath": "Studio built-in 3D Importer (MeshImporter Toggle) with the original calibration FBX preserves the Blender Action as a 31-keyframe KeyframeSequence in ServerStorage.RBX_ANIMSAVES. No publish needed. This is a PASS for Action import.",
+    "materialColor": "Studio 3D Importer also drops plain Blender DiffuseColor from the original FBX (all grey). A textured FBX variant (solid-color PNGs + UVs + embed_textures) makes Studio assign Approved texture image IDs to every MeshPart, but the rendered colors are not visually confirmed yet. Material color preservation stays OPEN until visual check passes.",
+    "ticketStatus": "A-01 stays READY FOR REVIEW. Do not call color preservation PASS.",
+    "uploadedAssetsNote": "The 3D Importer uploaded new mesh and image assets to the owner account (userId 5772843256). New mesh assets: 17 from testA, 17 from step B2 (step B1 reused testA mesh IDs). New image assets: 6. These are account assets, not a published place.",
+    "workspaceLeftOvers": "Private place 125122094923832 (unsaved) now holds three test models at workspace root: Workspace.vf_calibration_v001 (original FBX, grey, Action), Workspace.vf_calibration_v001_textured_nouv (textured FBX without UVs, superseded) and Workspace.vf_calibration_v001_textured_uv (textured FBX with UVs). Each has an AnimSaves ObjectValue and keyframe sequence in ServerStorage.RBX_ANIMSAVES. The earlier Model-upload copy stays in Workspace.A01_Calibration_Test. No save or publish was done."
+  }
+}
