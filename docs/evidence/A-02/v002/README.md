@@ -1,5 +1,7 @@
 # ZERO · A-02-B · PROPOSED · 18 December 2026
 
+A-02-B implementation 7b560ca. Manifest hash normalized in follow-up. PROPOSED. Shared checkout contains separate uncommitted calibration, production bible, v001, M1 and documentation changes. Do not reset or sync over them.
+
 Codex on Windows, main, baseline f3d69a9 plus the existing A-01 measurement and uncommitted v001 work. No approval, upload, asset ID, gameplay integration or publish. Blender 5.3.0 and Python 3.14.10. The v001 source, atlas and three FBXs still match all five original hashes. Do not rebuild over the originals.
 
 ## Review in this order

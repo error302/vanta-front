@@ -1,0 +1,2 @@
+# Preserve the byte hash shared by ZERO art manifests.
+assets/art/operators/op_zero/spec.json text eol=lf
