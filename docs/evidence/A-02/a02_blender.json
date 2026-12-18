@@ -402,7 +402,7 @@
   },
   "studio": {
     "imported": true,
-    "note": "Existing v001 body and FPS arms found and inspected in private Studio Edit place 125122094923832. Body scale/up axis passed; FPS axis and grip Attachments remain OPEN. See studio_v001_check.json. No save or publish in this check."
+    "note": "Existing v001 body and FPS arms found and inspected in private Studio Edit place 125122094923832. MeshPart sizes pass A-01 scale and unsigned X/Z/Y extent mapping for both. Earlier FPS axis warning used pivot-space GetBoundingBox size in error. Signed directions, grip Attachments and skinning remain OPEN. See studio_v001_check.json and axis_diagnosis.md. No save or publish in this check."
   },
   "ownerReview": {
     "required": true,

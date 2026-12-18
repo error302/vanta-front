@@ -326,10 +326,13 @@ local function pulse(remote: RemoteEvent)
 	local h = character:FindFirstChildOfClass("Humanoid")
 	if
 		not h
-		or h:GetAttribute("VFRefill")
-		or h:GetAttribute("VFStowed")
-		or h:GetAttribute("VFMode") == "Dive"
-		or h:GetAttribute("VFMode") == "Roll"
+		or h.Health <= 0
+		or not controls.canFocus(
+			h:GetAttribute("VFMode") or "Idle",
+			h:GetAttribute("VFStowed") == true,
+			h:GetAttribute("VFRefill") ~= nil,
+			h:GetAttribute("VFMantle") ~= nil
+		)
 	then
 		return
 	end

@@ -1,3 +1,9 @@
+# ARC-7 recovery and ZERO measurement correction
+
+M1-04-G READY FOR REVIEW | ARC-7 now suppresses local shots during mantle and requests held Aim once after mantle or equip. 71 controls checks passed. Local Studio solo at 873 × 524 showed one aim layer and less than 0.001 px sight error at 45/55/65 degrees using scripted first-person rendering. See docs/evidence/M1-04-G. Rollback 246500a. M1-02-C remains first unfinished. Next run the Shift focus-loss and touch-to-C checks, then verify held Aim recovery against the server and repeat projection in notched landscape.
+
+A-02 correction | Both v001 meshes match calibrated extents. The earlier comparison used pivot coordinates. Verify signed axes, grips and skinning before approval. See docs/evidence/A-02/axis_diagnosis.md. ZERO remains PROPOSED.
+
 # GitHub sync checkpoint | 9cac6af | 2026-12-18
 
 Owner authorized pushing to `error302/vanta-front`. Implementation commit `9cac6af` captured all pending source, art, scripts and evidence; working tree clean. `.gitignore` excludes `__pycache__/` and `*.pyc`. No Roblox save/publish/release. Gates unchanged: M1-02-C focus-loss/mixed-input checks NOT RUN (MCP cannot synthesize InputAction events); A-02 needs private place 125122094923832; A-00-B offline audit PASS; A-02-B Blender checks PASS with Studio preview open.
@@ -12,7 +18,7 @@ Offline recovery PASS: `main` at `6543bd7`, 217 pure checks, selene/stylua clean
 
 # ZERO A-02 review
 
-A-02 IN PROGRESS · PROPOSED · 2026-12-18 Studio check. Existing v001 ZERO body and FPS arms were found in private place 125122094923832 and measured through the Studio MCP bridge. Body is upright at 1.798 studs with 16 Bones and atlas TextureID. Arms have seven Bones and atlas TextureID, but their Y/Z extents do not match the A-01 axis map. Blender empty grip anchors were not Studio Attachments. No animation clip or Play deformation test. Bridge disconnected before an isolated screenshot could be saved. No save or publish call in this pass. v002 remains Blender-only. See docs/evidence/A-02/README.md.
+A-02 IN PROGRESS · PROPOSED · 2026-12-18 Studio check. Existing v001 ZERO body and FPS arms were found in private place 125122094923832 and measured through the Studio MCP bridge. Body is upright at 1.798 studs with 16 Bones and atlas TextureID. Arms have seven Bones and atlas TextureID, and their mesh dimensions match the A-01 axis map. Blender empty grip anchors were not Studio Attachments. No animation clip or Play deformation test. Bridge disconnected before an isolated screenshot could be saved. No save or publish call in this pass. v002 remains Blender-only. See docs/evidence/A-02/README.md.
 
 A-02-B implementation 7b560ca. Manifest hash normalized in follow-up. PROPOSED. Shared checkout contains separate uncommitted calibration, production bible, v001, M1 and documentation changes. Do not reset or sync over them.
 

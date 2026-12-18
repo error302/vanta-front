@@ -1,8 +1,14 @@
 --!strict
 local M = {}
 -- A held binding survives interruptions. Camera and prop resume together.
-function M.canFocus(mode: string, stowed: boolean, refilling: boolean): boolean
-	return not stowed and not refilling and mode ~= "Mantle" and mode ~= "Roll" and mode ~= "Dive"
+function M.canFocus(mode: string, stowed: boolean, refilling: boolean, mantling: boolean?): boolean
+	return not mantling and not stowed and not refilling and mode ~= "Mantle" and mode ~= "Roll" and mode ~= "Dive"
+end
+
+-- The server drops Aim presses during a climb and clears Aim on stow.
+-- Only replay a still-held press on the first available frame.
+function M.resumeAim(wasBlocked: boolean, blocked: boolean, held: boolean): boolean
+	return wasBlocked and not blocked and held
 end
 
 -- Normalized support-hand reach, exchange and return on the server refill clock.

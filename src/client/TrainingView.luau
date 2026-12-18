@@ -15,6 +15,7 @@ require(script.Parent:WaitForChild("TrialDisplay"))
 local first = false
 local side = 1
 local body: Humanoid? = nil
+local aimBlocked = false
 local controls = require(script.Parent.ControlMath)
 local ticket, deadline = 0, 0
 local previewLow: boolean? = nil
@@ -40,6 +41,7 @@ local function spawnView(character: Model)
 	local h = character:WaitForChild("Humanoid", 10)
 	if h and h:IsA("Humanoid") and player.Character == character then
 		body = h
+		aimBlocked = false
 		apply()
 	end
 end
@@ -86,8 +88,12 @@ Inputs.changed:Connect(function(name: string, pressed: boolean)
 		end
 	elseif name == "Stow" and pressed and body then
 		request:FireServer("Stow", not body:GetAttribute("VFStowed"))
-	elseif name == "Sprint" or name == "Crouch" or name == "Aim" then
-		if pressed and name ~= "Aim" then
+	elseif name == "Aim" then
+		if not pressed or not aimBlocked then
+			request:FireServer(name, pressed)
+		end
+	elseif name == "Sprint" or name == "Crouch" then
+		if pressed then
 			previewLow = nil
 		end
 		request:FireServer(name, pressed)
@@ -277,7 +283,12 @@ local lastRoot = CFrame.identity
 local params = RaycastParams.new()
 local function focusActive(h: Humanoid, mode: string): boolean
 	return Inputs.isHeld("Aim")
-		and controls.canFocus(mode, h:GetAttribute("VFStowed") == true, h:GetAttribute("VFRefill") ~= nil)
+		and controls.canFocus(
+			mode,
+			h:GetAttribute("VFStowed") == true,
+			h:GetAttribute("VFRefill") ~= nil,
+			h:GetAttribute("VFMantle") ~= nil
+		)
 end
 run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, function(dt)
 	local cam = workspace.CurrentCamera
@@ -331,6 +342,11 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	end
 	low += (cameraDepth - low) * depth * depth * (3 - 2 * depth)
 	local stowed = h:GetAttribute("VFStowed") == true
+	local blocked = stowed or mode == "Mantle" or h:GetAttribute("VFMantle") ~= nil
+	if controls.resumeAim(aimBlocked, blocked, Inputs.isHeld("Aim")) then
+		request:FireServer("Aim", true)
+	end
+	aimBlocked = blocked
 	if Inputs.touch then
 		Inputs.touch.Stow.Text = if stowed then "EQUIP" else "FISTS"
 		Inputs.touch.Pulse.Visible = not stowed

@@ -72,6 +72,17 @@ end
 check(not m.canFocus("Idle", true, false), "stow interrupts focus")
 check(not m.canFocus("Focus", false, true), "refill interrupts focus")
 check(m.canFocus("Crouch", false, false), "crouched focus resumes")
+check(not m.canFocus("Idle", false, false, true), "mantle timestamp arrives before mode")
+check(not m.canFocus("Mantle", false, false, false), "mode outlasts mantle timestamp")
+local blocked = false
+local resumes = 0
+for _, frame in { { true, true }, { true, true }, { false, true }, { false, true }, { true, true }, { false, false } } do
+	if m.resumeAim(blocked, frame[1], frame[2]) then
+		resumes += 1
+	end
+	blocked = frame[1]
+end
+check(resumes == 1, "one held aim resumes and released aim stays off")
 check(m.exchange(0) == 0 and m.exchange(1) == 0, "support starts and ends on grip")
 check(m.exchange(0.4) == 1 and m.exchange(0.6) == 1, "support at exchange")
 for _, hz in { 30, 60, 120 } do

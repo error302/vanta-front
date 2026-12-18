@@ -1,5 +1,7 @@
 # Implementation backlog — live dependency order
 
+M1-04-G READY FOR REVIEW | 246500a. Prevent rejected mantle shots from causing local recoil and restore held aim after mantle or equip. Check ControlMath, TrainingView and Pulse. Baseline controls.spec passed 68 checks. M1-02-C still needs physical input.
+
 All tickets NOT STARTED unless marked otherwise. Use exact IDs in commits and evidence. Split a ticket into child IDs when necessary; keep parent incomplete until children pass. Dependencies separated by commas. Milestone gates in manual override individual completion. Do not mark DONE with unrun required tests.
 
 | Ticket | Depends on | Deliverable / acceptance | Status |
@@ -114,7 +116,7 @@ M1-04-E IN PROGRESS | cd121e7. Audit ZERO/Arc-7 against the two public reference
 | M1-04-E | M1-02 partial, existing range | ARC-7 arch, glove, sleeve, focus interruptions, evidence/M1-04-E. Offset remains open | READY FOR REVIEW |
 | M1-04-F | M1-04-E | Align reticle on safe-area displays. Confirm actual ray and camera recovery in Play | IN PROGRESS |
 | A-01 | A-00 | Calibration cube, skeleton and reproducible export | READY FOR REVIEW: Studio S=1.0, axes/origin/rest measured. Action imports via 3D Importer as KeyframeSequence; plain color still grey; textured variant visual check pending |
-| A-02 | A-01 | Bound ZERO and dedicated arms, ARC-7 grips | IN PROGRESS: v001 body/arms found in private Studio Edit and measured; FPS axis and grip anchors OPEN. v002 Blender proposal awaits Studio test and owner review |
+| A-02 | A-01 | Bound ZERO and dedicated arms, ARC-7 grips | IN PROGRESS: v001 body/arms found in private Studio Edit and measured; extents PASS, signed axes and grip anchors OPEN. v002 Blender proposal awaits Studio test and owner review |
 | A-03 | A-02 | 16×16 Training cell, two perspectives and low graphics | NOT STARTED |
 | WP-01 | WP-00 | Original audio sources, variations, tails and rights | NOT STARTED |
 | WP-02 | WP-00, A-02 | Authored FPS/TPS actions and sockets | NOT STARTED |
@@ -135,4 +137,6 @@ A-02-B IN PROGRESS | f3d69a9 plus existing DeepSeek A-01 and A-02 files. Preserv
 
 2026-12-18 · A-02-B READY FOR REVIEW · PROPOSED. Bound ZERO v002 and dedicated FPS arms use the measured A-01 mapping and S=1.0. Blender only. Run python tests/check_zero_v002.py and read docs/evidence/A-02/v002/README.md before Studio work. Inspect local 3D Importer preview in an isolated place, preserving the unsaved private editor. Verify 1.80-stud fit, texture colors, bones and anchors. No approval, upload, gameplay replacement or publishing. Owner identity review and M1-02 hardware checks remain open. Rollback f3d69a9 plus preserved v001 and A-01 measurements.
 
-A-02 IN PROGRESS · PROPOSED · 2026-12-18. Studio MCP check of existing v001 body and arms in private place 125122094923832: one textured MeshPart each, 16 and 7 Bones, body 1.798 studs high at scale 1. Arms Y/Z extents do not follow the A-01 mapping, Blender empty anchors are absent as Studio Attachments, and no animation clip was exported. Bridge disconnected before screenshot save. See docs/evidence/A-02/studio_v001_check.json. v002 remains Blender-only.
+A-02 IN PROGRESS · PROPOSED · 2026-12-18. Studio MCP check of existing v001 body and arms in private place 125122094923832: one textured MeshPart each, 16 and 7 Bones, body 1.798 studs high at scale 1. Arms mesh dimensions match the A-01 mapping, Blender empty anchors are absent as Studio Attachments, and no animation clip was exported. Bridge disconnected before screenshot save. See docs/evidence/A-02/studio_v001_check.json. v002 remains Blender-only.
+
+M1-04-G READY FOR REVIEW | ARC-7 now suppresses local shots during mantle and requests held Aim once after mantle or equip. 71 controls checks passed. Local Studio solo at 873 × 524 showed one aim layer and less than 0.001 px sight error at 45/55/65 degrees using scripted first-person rendering. See docs/evidence/M1-04-G. Rollback 246500a. M1-02-C remains first unfinished. Next run the Shift focus-loss and touch-to-C checks, then verify held Aim recovery against the server and repeat projection in notched landscape.

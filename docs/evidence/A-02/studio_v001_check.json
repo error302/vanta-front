@@ -21,8 +21,10 @@
     "textureId": "rbxassetid://76764817297876",
     "modelScale": 1,
     "blenderBoundsXYZ": [0.998934, 0.332, 1.798],
-    "studioWorldBoundsXYZ": [0.9989333153, 1.7979781628, 0.3320005238],
-    "scaleAndUpAxis": "PASS: body height is 1.798 studs; Blender Z is Studio Y by bounds.",
+    "meshPartSizeXYZ": [0.9989333153, 1.7979999781, 0.3320002258],
+    "modelPivotBoundingBoxSizeXYZ": [0.9989333153, 0.3320005238, 1.7979781628],
+    "meshPartCFrameAxes": {"right": [1, 0, 0], "up": [0, 1, 0], "look": [0, 0, -1]},
+    "scaleAndExtentMapping": "PASS: the axis-aligned MeshPart has 1.798-stud Y height. Its X/Y/Z size matches the A-01 predicted extents from Blender X/Z/Y at S=1.0. Full signed axis and handedness checks remain open.",
     "bonesFound": 16,
     "animationControllerFound": true,
     "animationClipFound": false,
@@ -37,8 +39,10 @@
     "textureId": "rbxassetid://76764817297876",
     "modelScale": 1,
     "blenderBoundsXYZ": [0.615409, 0.557211, 0.274223],
-    "studioWorldBoundsXYZ": [0.6154090166, 0.557204247, 0.2742107511],
-    "axisCheck": "OPEN: world bounds retained the source Y and Z order, while the A-01 mapping predicts Studio Y about 0.274 and Z about 0.557. Verify source object transforms and reimport orientation before use.",
+    "meshPartSizeXYZ": [0.6154090166, 0.2742226124, 0.5572109222],
+    "modelPivotBoundingBoxSizeXYZ": [0.6154090166, 0.557204247, 0.2742107511],
+    "meshPartCFrameAxes": {"right": [1, 0, 0], "up": [0, 1, 0], "look": [0, 0, -1]},
+    "axisCheck": "PASS for scale and unsigned X/Z/Y extents: the axis-aligned MeshPart.Size matches the A-01 prediction of about 0.615 x 0.274 x 0.557 studs. The earlier OPEN finding compared Model:GetBoundingBox() in pivot coordinates with world axes and was incorrect. Signed direction, mirroring, grip alignment and camera fit remain unverified.",
     "bonesFound": 7,
     "attachmentInstancesFound": 0,
     "expectedSourceEmptyAnchors": 7,
@@ -55,5 +59,5 @@
     "Model asset moderation and approval state were not checked in this pass.",
     "The Studio MCP bridge disconnected during the screenshot step. The connected session's unsaved and cloud-published state could not be rechecked afterward. This pass did not call save or publish."
   ],
-  "nextStep": "Reconnect to private place 125122094923832, capture isolated Studio images, correct and recheck FPS arms axis mapping and grip anchors, then test bone deformation. Keep all results PROPOSED pending owner review."
+  "nextStep": "Reconnect to private place 125122094923832, capture isolated Studio images, verify signed axes with asymmetric landmarks, build or verify grip Attachments, then test bone deformation and FPS camera fit. Keep all results PROPOSED pending owner review."
 }
