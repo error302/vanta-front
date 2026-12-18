@@ -3,7 +3,7 @@ local preparedAt = 0 -- MEMORY_PREFLIGHT
 local age = os.time() - preparedAt
 assert(age >= 0 and age <= 60, "Run Prepare-ZeroMultiplayer.ps1 on the Studio host before testing")
 assert(game.PlaceId == 85291622942077 and not game:GetService("RunService"):IsRunning(), "Open VANTA FRONT in Edit")
-assert(workspace:GetAttribute("VF05DResult")==nil, "Archive the previous result first")
+assert(workspace:GetAttribute("VF05DResult") == nil, "Archive the previous result first")
 local st = game:GetService("StudioTestService")
 local root = game.ServerScriptService
 local sc = game.StarterPlayer.StarterPlayerScripts
