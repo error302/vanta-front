@@ -13,6 +13,9 @@ response.OnClientEvent:Connect(Pulse.response)
 require(script.Parent:WaitForChild("TrainingPose"))
 require(script.Parent:WaitForChild("TrialDisplay"))
 local first = false
+task.spawn(function()
+	require(script.Parent:WaitForChild("HarborWeather"))()
+end)
 local side = 1
 local body: Humanoid? = nil
 local aimBlocked = false
@@ -31,7 +34,7 @@ end
 local lastLiveView: CFrame? = nil
 local function apply()
 	player.CameraMode = if first then Enum.CameraMode.LockFirstPerson else Enum.CameraMode.Classic
-	player.CameraMaxZoomDistance = if first then 0.5 else 9
+	player.CameraMaxZoomDistance = if first then 0.5 else 4.65
 	player.CameraMinZoomDistance = player.CameraMaxZoomDistance
 	if Inputs.touch then
 		Inputs.touch.update(first, side)
@@ -279,6 +282,7 @@ end)
 local feet = require(script.Parent.Footwork).localFeet
 require(script.Parent.ZeroObservers)
 local cameraDepth, slideDepth = 3.22, 0
+local openingView = true
 local lastRoot = CFrame.identity
 local params = RaycastParams.new()
 local function focusActive(h: Humanoid, mode: string): boolean
@@ -369,7 +373,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	end
 	cam.FieldOfView += (target - cam.FieldOfView) * blend
 	local offset =
-		Vector3.new(if first then 0 else side * (if focus then 1.15 else 1.6), (if first then 0 else 0.45) - low, 0)
+		Vector3.new(if first then 0 else side * (if focus then 1.25 else 1.72), (if first then 0 else -0.1) - low, 0)
 	-- Third-person offset stays on the chosen screen side even when running in reverse.
 	local root = h.RootPart
 	local flat = cam.CFrame.LookVector * Vector3.new(1, 0, 1)
@@ -401,6 +405,17 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 	local cam = workspace.CurrentCamera
 	local h = body
 	if cam and h and h.Health > 0 then
+		-- Let the native camera set its spawn transform before framing the lane once.
+		if openingView and cam.CameraType == Enum.CameraType.Custom and cam.CameraSubject == h and h.RootPart then
+			local distance = (cam.CFrame.Position - h.RootPart.Position).Magnitude
+			if first or distance < 9 then
+				openingView = false
+				if not first then
+					local target = cam.Focus.Position
+					cam.CFrame = CFrame.lookAt(target + Vector3.new(0, 0.26, 4.65), target)
+				end
+			end
+		end
 		local mode = h:GetAttribute("VFMode") or "Idle"
 		local focus = focusActive(h, mode)
 		desk.finish(cam, focus)

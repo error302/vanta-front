@@ -12,6 +12,7 @@ local slate = Color3.fromHex("2B3A4E")
 local armor = Color3.fromHex("44566E")
 local amber = Color3.fromHex("FFC15C")
 local coral = Color3.fromHex("FF6B5A")
+local safety = Color3.fromHex("DB562B")
 
 local PracticeBot = {}
 local MODEL_NAME = "VF_PracticeBot"
@@ -31,6 +32,7 @@ local model: Model? = nil
 local fill: Frame? = nil
 local status: TextLabel? = nil
 local hitParts: { BasePart } = {}
+local trim: { Part } = {}
 local health = MAX_HEALTH
 local down = false
 local nextShot = 0
@@ -92,6 +94,36 @@ local function tracer(from: Vector3, to: Vector3, color: Color3)
 	debris:AddItem(beam, 0.12)
 end
 
+-- The range unit faces +Z. Keep its decorative shell out of all ray queries.
+local function fitShell(bot: Model)
+	local ceramic = Color3.fromHex("ABBAC4")
+	local function panel(name: string, size: Vector3, pos: Vector3, color: Color3, angle: number, neon: boolean?)
+		local p = part(bot, name, size, pos, color, neon)
+		p.CanQuery = false
+		p.CastShadow = false
+		p.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(angle))
+		if not neon then
+			p.Material = Enum.Material.Metal
+		end
+		table.insert(trim, p)
+	end
+	panel("Brow", v(1.32, 0.2, 0.35), v(0, 5.93, 0.56), ceramic, 0)
+	panel("Optic", v(0.58, 0.075, 0.08), v(0, 5.65, 0.76), amber, 0, true)
+	panel("Chin", v(0.6, 0.34, 0.21), v(0, 5.26, 0.64), armor, 0)
+	panel("CoreBezel", v(0.86, 0.86, 0.09), v(0, 3.9, 0.76), ink, 45)
+	panel("Beacon", v(0.48, 0.48, 0.09), v(0, 3.9, 0.82), coral, 45, true)
+	panel("HipRail", v(2.06, 0.34, 1.05), v(0, 2.32, 0.1), armor, 0)
+	for _, s in { -1, 1 } do
+		panel("Cheek", v(0.31, 0.45, 0.27), v(s * 0.46, 5.34, 0.63), ceramic, -28 * s)
+		panel("Collar", v(1.15, 0.4, 0.24), v(s * 0.58, 4.67, 0.54), ceramic, 14 * s)
+		panel("Rib", v(0.42, 1.48, 0.2), v(s * 0.86, 3.56, 0.56), armor, -16 * s)
+		panel("Pauldron", v(0.73, 0.8, 0.85), v(s * 1.63, 4.23, 0), safety, 13 * s)
+		panel("Bracer", v(0.65, 0.84, 0.76), v(s * 1.65, 2.95, 0.05), armor, 0)
+		panel("Knee", v(0.62, 0.57, 0.2), v(s * 0.62, 1.41, 0.42), ceramic, 12 * s)
+		panel("Greave", v(0.73, 0.7, 0.91), v(s * 0.62, 0.65, 0.02), armor, 0)
+	end
+end
+
 local function build(): Model
 	local bot = Instance.new("Model")
 	bot.Name = MODEL_NAME
@@ -122,11 +154,17 @@ local function build(): Model
 	local tip = part(bot, "Tip", v(0.28, 0.28, 0.16), v(1.65, 3.0, 1.45), coral, true)
 	local halo = part(bot, "Halo", v(2.7, 0.16, 1.4), v(0, 0.08, 0), ink)
 	hitParts = { torso, core, headPart, visor, armL, armR, legL, legR, cannon, tip, halo }
+	for _, joint in { headPart, armL, armR, legL, legR } do
+		joint.Color = ink
+	end
+	core.Color = safety
+	core.Material = Enum.Material.Metal
+	fitShell(bot)
 
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "BotStatus"
 	gui.Adornee = headPart
-	gui.Size = UDim2.fromOffset(162, 40)
+	gui.Size = UDim2.fromOffset(92, 21)
 	gui.StudsOffset = v(0, 1.15, 0)
 	gui.MaxDistance = 140
 	gui.Parent = headPart
@@ -137,26 +175,23 @@ local function build(): Model
 	plate.BorderSizePixel = 0
 	plate.Parent = gui
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 6)
+	corner.CornerRadius = UDim.new(0, 2)
 	corner.Parent = plate
 	local label = Instance.new("TextLabel")
-	label.Size = UDim2.new(1, 0, 0, 22)
-	label.Position = UDim2.fromOffset(0, 2)
+	label.Size = UDim2.new(1, 0, 0, 17)
 	label.BackgroundTransparency = 1
 	label.Font = Enum.Font.GothamBold
-	label.TextSize = 13
-	label.TextColor3 = amber
-	label.Text = "PRACTICE BOT"
+	label.TextSize = 11
 	label.Parent = plate
 	local back = Instance.new("Frame")
-	back.Size = UDim2.new(1, -16, 0, 4)
-	back.Position = UDim2.new(0, 8, 1, -10)
+	back.Size = UDim2.new(1, 0, 0, 3)
+	back.Position = UDim2.new(0, 0, 1, -3)
 	back.BackgroundColor3 = slate
 	back.BorderSizePixel = 0
 	back.Parent = plate
 	fill = Instance.new("Frame")
 	fill.Size = UDim2.fromScale(1, 1)
-	fill.BackgroundColor3 = amber
+	fill.BackgroundColor3 = coral
 	fill.BorderSizePixel = 0
 	fill.Parent = back
 	status = label
@@ -168,11 +203,14 @@ local function updateBar()
 		return
 	end
 	fill.Size = UDim2.fromScale(math.clamp(health / MAX_HEALTH, 0, 1), 1)
-	status.Text = if down then "TARGET DOWN   /   RESETTING" else `PRACTICE BOT   {health}`
-	status.TextColor3 = if down then coral else amber
+	status.Text = if down then "RESETTING" else `BOT  01   /   {health}`
+	status.TextColor3 = if down then coral else Color3.new(1, 1, 1)
 end
 
 local function setTargetable(on: boolean)
+	for _, panel in trim do
+		panel.Transparency = if on then 0 else 1
+	end
 	for _, p in hitParts do
 		p.CanQuery = on
 		p.Transparency = if on then 0 else 0.78
@@ -300,6 +338,7 @@ function PracticeBot.Stop()
 	fill = nil
 	status = nil
 	table.clear(hitParts)
+	table.clear(trim)
 	health = MAX_HEALTH
 	down = false
 	if bot then

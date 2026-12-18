@@ -42,11 +42,13 @@ local function swing(axis: Vector3, target: Vector3)
 	end
 	return CFrame.fromAxisAngle(n.Unit, axis:Angle(target))
 end
-local function carry(frames: { [string]: CFrame }, alpha: number, prone: number): CFrame
+local function carry(frames: { [string]: CFrame }, alpha: number, prone: number, pack: boolean?): CFrame
 	local back = frames.UpperTorso
 	local shoulder = v(0, 4.31, 0)
 	local torso = back * CFrame.new(shoulder) * CFrame.Angles(1.5 * prone, 0, 0) * CFrame.new(-shoulder)
-	local holster = CFrame.new(0.03, 3.84, 0.594) * CFrame.Angles(0, 0, -0.81) * CFrame.Angles(0, math.pi / 2, 0)
+	local holster = CFrame.new(0.03, 3.84, if pack then 1.065 else 0.594)
+		* CFrame.Angles(0, 0, -0.81)
+		* CFrame.Angles(0, math.pi / 2, 0)
 	local equipped = CFrame.new(0.32, 4.16, -1.04) * CFrame.Angles(-0.16, 0.1, 0)
 	if alpha > 0.001 then
 		for _, side in { "Left", "Right" } do

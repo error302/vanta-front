@@ -3,7 +3,6 @@
 local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
 local players = game:GetService("Players")
 local user = game:GetService("UserInputService")
-local tween = game:GetService("TweenService")
 local player = players.LocalPlayer
 local gui = Instance.new("ScreenGui")
 gui.Name = "VF_Range"
@@ -56,6 +55,37 @@ dot.Parent = reticle
 local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0.5, 0)
 corner.Parent = dot
+local function outline(frame: Frame)
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = dark
+	stroke.Transparency = 0.32
+	stroke.Parent = frame
+end
+outline(dot)
+local function ticks(name: string, angle: number, radius: number, length: number, width: number, color: Color3)
+	local group = Instance.new("Frame")
+	group.Name = name
+	group.BackgroundTransparency = 1
+	group.Size = UDim2.fromScale(1, 1)
+	group.Visible = false
+	group.Parent = reticle
+	for i = 0, 3 do
+		local degrees = i * 90 + angle
+		local a = math.rad(degrees)
+		local line = Instance.new("Frame")
+		line.AnchorPoint = Vector2.new(0.5, 0.5)
+		line.Position = UDim2.new(0.5, math.cos(a) * radius, 0.5, math.sin(a) * radius)
+		line.Rotation = degrees
+		line.Size = UDim2.fromOffset(length, width)
+		line.BackgroundColor3 = color
+		line.BorderSizePixel = 0
+		line.Parent = group
+		outline(line)
+	end
+	return group
+end
+local crosshair = ticks("Crosshair", 0, 14, 8, 2, Color3.fromHex("F1F4F8"))
+local confirm = ticks("ConfirmedHit", 45, 10, 9, 3, Color3.fromHex("FF634E"))
 local function part(name: string, size: Vector3, color: Color3, glow: boolean): Part
 	local p = Instance.new("Part")
 	p.Name = name
@@ -89,6 +119,49 @@ end
 local silver = Color3.fromHex("B7CED9")
 local alloy = Color3.fromHex("425365")
 local orange = Color3.fromHex("FF9D36")
+-- One short-lived local trace per accepted shot. Reuse the geometry even
+-- when multiple replies arrive in a single network frame.
+local hot = Color3.fromHex("FFF1C2")
+local function effect(name: string, size: Vector3, color: Color3)
+	local p = part(name, size, color, true)
+	p.Transparency = 1
+	return p
+end
+local trail = effect("PulseTrail", v(0.04, 0.04, 1), hot)
+local halo = effect("PulseHalo", v(0.12, 0.12, 1), orange)
+local flare = effect("ArcFlare", v(0.26, 0.26, 0.26), hot)
+flare.Shape = Enum.PartType.Ball
+local sparks: { Part } = {}
+for i = 1, 5 do
+	sparks[i] = effect("PulseSpark", v(0.04, 0.04, 0.24), if i % 2 == 0 then hot else orange)
+end
+local traceAt = -1
+local impact: CFrame? = nil
+local function fadeTrace(now: number)
+	if traceAt < 0 then
+		return
+	end
+	local t = math.clamp((now - traceAt) / 0.12, 0, 1)
+	trail.Transparency = math.min(1, t * 1.35)
+	halo.Transparency = 0.72 + 0.28 * t
+	flare.Transparency = math.min(1, t * 2.1)
+	local frame = impact
+	if frame then
+		for i, spark in sparks do
+			local angle = i * 2 * math.pi / #sparks + traceAt % 6
+			local distance = (0.12 + t * (0.55 + 0.15 * (i % 3)))
+			spark.CFrame = frame
+				* CFrame.Angles(0, 0, angle)
+				* CFrame.new(distance, 0, 0.09 + t * 0.38)
+				* CFrame.Angles(0, 1.1, 0)
+			spark.Transparency = t * t
+		end
+	end
+	if t == 1 then
+		traceAt = -1
+		impact = nil
+	end
+end
 local base = piece(v(0, 0, 0), v(0.06, 0.06, 0.06), dark, false, 0)
 model.PrimaryPart = base
 local core = piece(v(0, 0, -0.93), v(0.38, 0.38, 0.38), aqua, true, 0)
@@ -150,6 +223,11 @@ local ads, kick, velocity = 0, 0, 0
 local last = -1
 local hitUntil = 0
 local hits = 0
+-- ViewportSize excludes safe insets. Its midpoint can miss the optical axis.
+local function opticalCenter(cam: Camera): Vector2
+	local p = cam:WorldToViewportPoint(cam.CFrame.Position + cam.CFrame.LookVector * 50)
+	return Vector2.new(p.X, p.Y)
+end
 local function point(cam: Camera): Vector2
 	if
 		not user.TouchEnabled
@@ -157,9 +235,13 @@ local function point(cam: Camera): Vector2
 		and player.CameraMode ~= Enum.CameraMode.LockFirstPerson
 		and user.MouseBehavior ~= Enum.MouseBehavior.LockCenter
 	then
-		return user:GetMouseLocation()
+		local mouse = user:GetMouseLocation()
+		local viewport = cam.ViewportSize
+		if mouse.X >= 0 and mouse.Y >= 0 and mouse.X < viewport.X and mouse.Y < viewport.Y then
+			return mouse
+		end
 	end
-	return cam.ViewportSize / 2
+	return opticalCenter(cam)
 end
 local hands: { [number]: Model } = {}
 for _, s in { -1, 1 } do
@@ -202,6 +284,9 @@ if cyber.arc then
 	sleeve.WorldPivot = CFrame.identity
 end
 local function hideHands()
+	if not gui.Enabled then
+		fadeTrace(math.huge)
+	end
 	sleeve.Parent = nil
 	for _, hand in hands do
 		hand.Parent = nil
@@ -218,16 +303,19 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local delta = velocity + 20 * kick
 	kick = (kick + delta * dt) * decay
 	velocity = (velocity - 20 * delta * dt) * decay
-	local pt = point(cam)
+	local pt = if first then opticalCenter(cam) else point(cam)
 	local aligned = first and focus and ads > 0.97 and cyber.arc ~= nil
-	reticle.TextSize = if aligned then 15 else 24
-	reticle.Position = if first or pt == cam.ViewportSize / 2
-		then UDim2.fromScale(0.5, 0.5)
-		else UDim2.fromOffset(pt.X, pt.Y)
-	local hit = os.clock() < hitUntil
-	dot.Visible = aligned and not hit
-	reticle.Text = if hit then "×" elseif aligned then "" else "+"
-	reticle.TextColor3 = if hit then aqua else Color3.new(1, 1, 1)
+	local localPoint = pt + gui.AbsolutePosition - aimLayer.AbsolutePosition
+	-- Offsets round half-pixels. Preserve the center of odd-sized viewports.
+	local bounds = aimLayer.AbsoluteSize
+	if bounds.X > 0 and bounds.Y > 0 then
+		reticle.Position = UDim2.fromScale(localPoint.X / bounds.X, localPoint.Y / bounds.Y)
+	end
+	local now = os.clock()
+	fadeTrace(now)
+	dot.Visible = aligned
+	crosshair.Visible = not aligned
+	confirm.Visible = now < hitUntil
 	local stowed = h:GetAttribute("VFStowed") == true
 	local displayedMode = if mode == "Focus" and not focus then "Idle" else mode
 	updateHUD(cam, displayedMode, hits, charge, stowed, refill ~= nil, phase)
@@ -338,7 +426,7 @@ local function pulse(remote: RemoteEvent)
 	end
 	velocity += 36
 	last = os.clock()
-	local p = if player.CameraMode == Enum.CameraMode.LockFirstPerson then cam.ViewportSize / 2 else point(cam)
+	local p = point(cam)
 	local ray = cam:ViewportPointToRay(p.X, p.Y)
 	local params = RaycastParams.new()
 	params.FilterDescendantsInstances = { character }
@@ -353,17 +441,23 @@ local function response(character: Model, pos: Vector3, hit: boolean, total: num
 	if hit then
 		hitUntil = os.clock() + 0.22
 	end
+	fadeTrace(math.huge)
+	if not gui.Enabled or not model.Parent or player:GetAttribute("VFReducedMotion") then
+		return
+	end
 	local start = core.Position
-	local beam = part("PulseTrail", v(0.07, 0.07, math.max(0.01, (pos - start).Magnitude)), aqua, true)
-	beam.CFrame = CFrame.lookAt((start + pos) * 0.5, pos)
-	local flash = part("PulseRing", v(0.32, 0.32, 0.32), if hit then aqua else Color3.fromHex("F1B65C"), true)
-	flash.Shape = Enum.PartType.Ball
-	flash.Position = pos
-	local info = TweenInfo.new(0.18)
-	tween:Create(beam, info, { Transparency = 1 }):Play()
-	tween:Create(flash, info, { Transparency = 1, Size = v(1, 1, 1) * (if hit then 2 else 0.65) }):Play()
-	game:GetService("Debris"):AddItem(beam, 0.21)
-	game:GetService("Debris"):AddItem(flash, 0.21)
+	local length = (pos - start).Magnitude
+	if length < 0.01 then
+		return
+	end
+	trail.Size = v(0.04, 0.04, length)
+	halo.Size = v(0.12, 0.12, length)
+	trail.CFrame = CFrame.lookAt((start + pos) * 0.5, pos)
+	halo.CFrame = trail.CFrame
+	flare.Position = start
+	traceAt = os.clock()
+	impact = if hit then CFrame.new(pos) * trail.CFrame.Rotation else nil
+	fadeTrace(traceAt)
 end
 player.CharacterAdded:Connect(function()
 	hits = 0

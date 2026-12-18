@@ -1,5 +1,7 @@
 # Implementation backlog — live dependency order
 
+M1-04-H READY FOR REVIEW | 2026-12-18. Local Foundry harbor study with PROPOSED ZERO gear. Desktop and iPhone 17 Pro simulation passed scripted equip recovery and optical alignment at 45/55/65 degrees. Two confirmed feedback hits and a five-hit bot down with respawn passed in solo Play. 220 offline checks passed. See docs/evidence/M1-04-H. Physical device and visual review pending.
+
 M1-04-G READY FOR REVIEW | 246500a. Prevent rejected mantle shots from causing local recoil and restore held aim after mantle or equip. Check ControlMath, TrainingView and Pulse. Baseline controls.spec passed 68 checks. M1-02-C still needs physical input.
 
 All tickets NOT STARTED unless marked otherwise. Use exact IDs in commits and evidence. Split a ticket into child IDs when necessary; keep parent incomplete until children pass. Dependencies separated by commas. Milestone gates in manual override individual completion. Do not mark DONE with unrun required tests.

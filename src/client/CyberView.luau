@@ -26,6 +26,9 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		local head = shell(parts, centers, bones)
 		head.Parent = suit
 		skins.Head = head
+		if not observer then
+			require(script.Parent.ZeroGear)(suit, parts, centers, bones)
+		end
 		for _, p in body:GetDescendants() do
 			if p:IsA("MeshPart") and p.Name ~= "Head" then
 				local copy = p:Clone()
@@ -301,7 +304,7 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 			end
 		end
 		transition(mode or "Idle", root, dt)
-		local prop = rig.carry(frames, blend * blend * (3 - 2 * blend), prone)
+		local prop = rig.carry(frames, blend * blend * (3 - 2 * blend), prone, not observer)
 		for index, name in bones do
 			poses[index] = frames[name] * centers[index]
 		end

@@ -1,4 +1,12 @@
-# ARC-7 recovery and ZERO measurement correction
+# Harbor training study and ARC-7 alignment
+
+M1-04-H READY FOR REVIEW | 2026-12-18. Local Foundry harbor study with PROPOSED ZERO gear. Desktop and iPhone 17 Pro simulation passed scripted equip recovery and optical alignment at 45/55/65 degrees. Two confirmed feedback hits and a five-hit bot down with respawn passed in solo Play. 220 offline checks passed. See docs/evidence/M1-04-H.
+
+Local build places/Vanta-Studio-M1-04-H-r4.rbxl. Rollback 72a5d0e. No push or publish. M1-02-C is first unfinished. Open the local build in Studio Play. Hold Shift, switch windows, release outside and return. Then switch from touch slide to held C within 0.62 s. Check both finger release orders. See docs/evidence/M1-02-C. Controller, S22, multiplayer and mantle recovery remain open. A-02 needs the private Studio session and owner reference selection. A-01 rendered colors remain OPEN.
+
+## Previous checkpoint
+
+### ARC-7 recovery and ZERO measurement correction
 
 Local implementation 08c0c18. No push or publish.
 
