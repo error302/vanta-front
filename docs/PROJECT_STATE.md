@@ -1,5 +1,7 @@
 # ARC-7 recovery and ZERO measurement correction
 
+Local implementation 08c0c18. No push or publish.
+
 M1-04-G READY FOR REVIEW | ARC-7 now suppresses local shots during mantle and requests held Aim once after mantle or equip. 71 controls checks passed. Local Studio solo at 873 × 524 showed one aim layer and less than 0.001 px sight error at 45/55/65 degrees using scripted first-person rendering. See docs/evidence/M1-04-G. Rollback 246500a. M1-02-C remains first unfinished. Next run the Shift focus-loss and touch-to-C checks, then verify held Aim recovery against the server and repeat projection in notched landscape.
 
 A-02 correction | Both v001 meshes match calibrated extents. The earlier comparison used pivot coordinates. Verify signed axes, grips and skinning before approval. See docs/evidence/A-02/axis_diagnosis.md. ZERO remains PROPOSED.
