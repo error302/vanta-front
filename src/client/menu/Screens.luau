@@ -150,8 +150,8 @@ local function statTile(
 	accent: string?
 ): Frame
 	local tile = Components.Frame(parent, {
-		size = UDim2.new(width, 0, 1, 0),
-		position = UDim2.new(x, 0, 0, 0),
+		size = UDim2.fromScale(width, 1),
+		position = UDim2.fromScale(x, 0),
 		color = MenuTheme.Color.Raised,
 		transparency = 0.05,
 		radius = MenuTheme.Radius.Tile,
@@ -180,7 +180,7 @@ end
 local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	if ctx.placeMap() == "DeadHarbor" and not ctx.queueEnabled() then
 		local panel = Components.Frame(parent, {
-			size = UDim2.new(0.46, 0, 0.9, 0),
+			size = UDim2.fromScale(0.46, 0.9),
 			position = UDim2.fromScale(0.025, 0.05),
 			transparency = 1,
 			color = MenuTheme.Color.Void,
@@ -302,14 +302,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 				textSize = fs(ctx, 12),
 				wrap = true,
 			})
-			chip(
-				ctx,
-				box,
-				string.upper(map.mode) .. "  /  " .. string.upper(map.status),
-				map.accent,
-				16,
-				if available then 84 else 84
-			)
+			chip(ctx, box, string.upper(map.mode) .. "  /  " .. string.upper(map.status), map.accent, 16, 84)
 			if available then
 				Components.Button(box, {
 					text = "DEPLOY",
@@ -358,7 +351,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 end
 
 -- LOADOUT ------------------------------------------------------------------
-local function loadoutScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+local function loadoutScreen(ctx: Context, parent: Instance)
 	local list = scroll(parent)
 	local profile = ctx.profile()
 	header(ctx, list, "Loadout", "Current training build. Select a weapon to inspect it.", MenuTheme.Color.Cyan)
@@ -658,7 +651,7 @@ local function operatorsScreen(ctx: Context, parent: Instance)
 			hit.Size = UDim2.fromScale(1, 1)
 			hit.ZIndex = 3
 			hit.Selectable = true
-			hit.Activated:Connect(function()
+			Components.Bind(hit, function()
 				ctx.actions.selectOperator(operator.id)
 			end)
 			hit.MouseEnter:Connect(function()
@@ -1005,7 +998,7 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			font = MenuTheme.Font.Body,
 			textSize = fs(ctx, 10),
 		})
-		local valueLabel = Components.Label(box, {
+		Components.Label(box, {
 			text = settingText(row, value),
 			size = UDim2.fromOffset(px(ctx, 110) + 20, 36),
 			position = UDim2.new(1, -px(ctx, 170) - 20, 0.5, 0),
@@ -1021,7 +1014,7 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		Components.Button(box, {
 			text = "-",
 			size = UDim2.fromOffset(btn, 36),
-			position = UDim2.new(minusX, 0, 0.5, 0),
+			position = UDim2.fromScale(minusX, 0.5),
 			anchor = Vector2.new(0, 0.5),
 			textSize = fs(ctx, 16),
 			accent = MenuTheme.Color.Cyan,
@@ -1042,7 +1035,6 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 				rebuild()
 			end,
 		})
-		valueLabel.Visible = true
 	end
 
 	-- Input reference: read-only truth about the current session bindings.
@@ -1109,7 +1101,7 @@ function Screens.Build(destination: string, parent: Instance, ctx: Context, rebu
 	if destination == "play" then
 		playScreen(ctx, parent, rebuild)
 	elseif destination == "loadout" then
-		loadoutScreen(ctx, parent, rebuild)
+		loadoutScreen(ctx, parent)
 	elseif destination == "operators" then
 		operatorsScreen(ctx, parent)
 	elseif destination == "career" then

@@ -102,3 +102,11 @@ M1-04-H READY FOR REVIEW | 2026-12-18. Local Foundry harbor study with PROPOSED 
 - Not run: Studio Play visual/input/touch/gamepad checks, device performance, footage capture. MENU-07/08 remain open.
 
 DH-01 READY FOR REVIEW | 2026-12-19. Local Studio only. DH01g follows the DH01f combat test. PROPOSED ZERO kit, provisional concept 02 logo, three roster patrols and a 90 second relay. NOVA returned fire, took five hits, awarded one down and respawned. KIFARU and ECHO live combat, multiplayer, S22 and full traversal are pending. See docs/evidence/DH-01.
+
+## 2026-12-19 - Offline hardening pass (DH-02, MENU-07/08, A-02)
+
+- DH-02 (IN PROGRESS, offline): added pure `HarborMath` (swing, two-bone leg, wet-deck mirror) and wired `HarborOpponents` / `HarborReflections` to it; fixed three latent NaN/robustness paths; new `tests/HarborMath.spec.luau` (369 checks). Packaged `places/DeadHarbor-DH02b.rbxl` and `DH02c`, `places/Roster-DH02b.rbxl` and `DH02c`; Studio Play and KIFARU/ECHO probe NOT RUN. See `docs/evidence/DH-02`.
+- MENU-07/08 (IN PROGRESS, static audit): fixed 8 menu defects - repeatable startup Retry, shared `MenuTheme.Timeout` (Startup 14 s / Deploy 8 s), failure render freeze, hidden Retry/Return selection, keyboard Return on operator cards, weak-key handler cache, deploy fade cancel guard, menu teardown restore. Menu spec 89 -> 108 checks. See `docs/evidence/MENU-08/audit-2026-12-19.md`.
+- A-02 (PROPOSED): offline verification of all five v002 files against manifest and Blender evidence; `tests/check_zero_v002.py` now parses FBX binary content (embedded atlas, UV tile insets, bones/anchors, no animation); plain-color vs textured-UV conclusion documented. Studio preview still required. See `docs/evidence/A-02/offline-verification-2026-12-19.md`.
+- Lint hygiene: added assertion messages across harbor test/support files; `selene src tests` now exits 0 (0 errors, 0 warnings). All 14 Lune specs pass; StyLua and Rojo build clean.
+- No Studio session was connected: every runtime/visual/device claim remains NOT RUN. No save, publish, upload or push.

@@ -4,7 +4,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MenuTheme = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme"))
 
 local Components = {}
-local handlers: { [TextButton]: () -> () } = {}
+-- Weak keys: destroyed screen buttons must not be kept alive by this table.
+local handlers: { [TextButton]: () -> () } = setmetatable({}, { __mode = "k" }) :: any
 
 -- Programmatic activation for keyboard Return on the focused button.
 function Components.Invoke(button: GuiObject): boolean
@@ -17,6 +18,12 @@ function Components.Invoke(button: GuiObject): boolean
 	end
 	handler()
 	return true
+end
+
+-- Register a programmatic handler for a TextButton built outside this module.
+function Components.Bind(button: TextButton, onActivate: () -> ())
+	handlers[button] = onActivate
+	button.Activated:Connect(onActivate)
 end
 
 export type LabelOptions = {
@@ -231,14 +238,7 @@ function Components.Button(parent: Instance, opts: ButtonOptions): TextButton
 	end)
 	button.SelectionLost:Connect(restore)
 	if not opts.disabled and opts.onActivate then
-		handlers[button] = opts.onActivate
-	end
-	if not opts.disabled then
-		button.Activated:Connect(function()
-			if opts.onActivate then
-				opts.onActivate()
-			end
-		end)
+		Components.Bind(button, opts.onActivate)
 	end
 	button.Parent = parent
 	return button

@@ -387,7 +387,12 @@ local function setStage(text: string, fraction: number?)
 	end
 end
 
+local dismissStarted = false
 local function dismiss()
+	if dismissStarted then
+		return
+	end
+	dismissStarted = true
 	local frame = loading
 	loading = nil
 	local time = if reduced then 0.12 else MenuTheme.Motion.LoadingFade
@@ -438,7 +443,7 @@ end
 local function waitForReady(): boolean
 	-- Wait until MenuApp announces readiness and the character exists.
 	local started = os.clock()
-	local timeout = 14
+	local timeout = MenuTheme.Timeout.Startup
 	local menuReady = false
 	local characterReady = false
 	setStage("BUILDING LOBBY", 0.55)
@@ -501,10 +506,14 @@ task.spawn(function()
 		stopLoadingAnimation()
 		dismiss()
 	end)
-	while not retryNow and loading do
-		task.wait(0.1)
-	end
-	if retryNow and loading then
+	while loading do
+		while not retryNow and loading do
+			task.wait(0.1)
+		end
+		if not loading then
+			break
+		end
+		retryNow = false
 		problem.Visible = false
 		retryButton.Visible = false
 		continueButton.Visible = false
@@ -513,12 +522,12 @@ task.spawn(function()
 		stopLoadingAnimation()
 		if again then
 			dismiss()
-		else
-			problem.Text = "Still not ready. Retry again or continue."
-			problem.Visible = true
-			retryButton.Visible = true
-			continueButton.Visible = true
+			break
 		end
+		problem.Text = "Still not ready. Retry again or continue."
+		problem.Visible = true
+		retryButton.Visible = true
+		continueButton.Visible = true
 	end
 end)
 

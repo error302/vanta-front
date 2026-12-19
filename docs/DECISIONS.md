@@ -82,3 +82,9 @@ ADR-040. Masterplan 2.1 adopts FRONTLINES and FRONTLINES VERSUS as technical ref
 ## DH01g local map and identity
 
 Use Dead Harbor as the first local map outside practice. Keep practice separate. Use VANTA FRONT operators and ARC-7. Follow the supplied harbor references for light and armor. Keep operator geometry, logo and balance PROPOSED. No production combat or public map activation.
+
+## 2026-12-19 | Offline hardening pass (DH-02, MENU-07/08, A-02)
+
+- ADR-018 (DH-02): Extract harbor rig/reflection geometry into the pure `src/client/HarborMath.luau` module (swing, two-bone leg, wet-deck mirror) so offline Lune checks drive the same code as Studio. Numeric fallbacks must keep every frame finite (zero/parallel/opposite vectors, zero-length reach targets). No gameplay collision, hit volumes or server authority change; the harbor visuals remain DEV_ONLY PROPOSED until Studio visual review and the KIFARU/ECHO roster probe pass.
+- ADR-019 (MENU-07/08): Loading timeouts live in `MenuTheme.Timeout` (`Startup = 14`, `Deploy = 8`) and are shared by Startup, DeployScreen and MenuApp. Failure UI must be reachable by keyboard/gamepad (hidden Retry/Return are not selectable) and failure states freeze progress renders. Startup Retry is repeatable. Menu teardown (`script.Destroying`) closes the menu and restores camera/character/Inputs before destroying the GUI. Menu pads, settings and profile remain session-only until M7-01.
+- ADR-020 (A-02): Rely on the FBX textured-UV atlas path (embedded 512x512 PNG through one shared material) for operator color rather than plain Blender material colors, which the Studio 3D Importer dropped in the A-01 test. `tests/check_zero_v002.py` asserts FBX binary content (embedded atlas identity, UV tile insets, bone/anchor names, no animation) in addition to manifest hashes. v002 remains PROPOSED until the documented Studio preview measures fit, signed axes and rendered color.

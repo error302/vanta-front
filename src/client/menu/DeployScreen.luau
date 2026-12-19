@@ -28,7 +28,7 @@ export type Handle = {
 	destroy: () -> (),
 }
 
-local TIMEOUT = 14
+local TIMEOUT = MenuTheme.Timeout.Deploy
 
 function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () -> (), onRetry: () -> ()): Handle
 	local player = Players.LocalPlayer
@@ -236,6 +236,8 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	})
 	retryButton.Visible = false
 	returnBtn.Visible = false
+	retryButton.Selectable = false
+	returnBtn.Selectable = false
 
 	local handle: Handle = nil :: any
 	local started = os.clock()
@@ -243,10 +245,14 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	local spinning = true
 	local fraction: number? = nil
 	local done = false
+	local cancelled = false
 	local failureMessage = ""
 	local timeoutAt = TIMEOUT
 
 	local function showFailure(message: string)
+		if done then
+			return
+		end
 		failureMessage = message
 		failure.Text = message
 		stage.Text = "DEPLOYMENT PAUSED"
@@ -255,6 +261,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 		retryButton.Visible = true
 		returnBtn.Visible = true
 		retryButton.Selectable = true
+		returnBtn.Selectable = true
 	end
 
 	handle = {
@@ -266,6 +273,8 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 			failure.Text = ""
 			retryButton.Visible = false
 			returnBtn.Visible = false
+			retryButton.Selectable = false
+			returnBtn.Selectable = false
 			stage.Text = text
 			fraction = value
 			spinning = value == nil
@@ -287,29 +296,36 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 			task.spawn(function()
 				local steps = 8
 				for i = 1, steps do
+					if cancelled or not gui.Parent then
+						return
+					end
 					fill.Size = UDim2.fromScale(1 - i / steps * 0.001, 1)
 					root.BackgroundTransparency = i / steps * 0.85
 					art.BackgroundTransparency = i / steps * 0.85
 					task.wait(MenuTheme.Motion.Deploy * 0.06)
 				end
 				task.wait(0.18)
+				if cancelled or not gui.Parent then
+					return
+				end
 				gui:Destroy()
 				onDone()
 			end)
 		end,
 		destroy = function()
 			done = true
+			cancelled = true
 			spinning = false
 			gui:Destroy()
 		end,
 	}
 
 	local connection = RunService.RenderStepped:Connect(function(dt: number)
-		if done then
+		if done or failureMessage ~= "" then
 			return
 		end
 		phase += dt
-		if failureMessage == "" and os.clock() - started > timeoutAt then
+		if os.clock() - started > timeoutAt then
 			showFailure("Deployment is taking longer than expected. Check your connection and retry.")
 			return
 		end

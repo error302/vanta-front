@@ -3,8 +3,8 @@ local fs = require("@lune/fs")
 local rb = require("@lune/roblox")
 local luau = require("@lune/luau")
 local dh = require("../src/shared/DeadHarbor")
-local tag = assert(require("@lune/process").args[1])
-assert(tag:match("^[%w_-]+$"))
+local tag = assert(require("@lune/process").args[1], "Supply a fresh build tag")
+assert(tag:match("^[%w_-]+$"), "Tag must be alphanumeric")
 local out = "places/DeadHarbor-" .. tag .. ".rbxl"
 assert(not fs.isFile(out), "Use a new local tag")
 local place = rb.deserializePlace(fs.readFile("places/" .. tag .. ".rbxl"))
@@ -115,7 +115,7 @@ for _, p in art:GetDescendants() do
 		details += 1
 	end
 end
-assert(details > 900)
+assert(details > 900, "Expected baked harbor detail budget")
 local camera = rb.Instance.new("Camera")
 camera.Name = "Camera"
 camera.CFrame = rb.CFrame.lookAt(v(55, 6, 74), v(55, 6, 0))

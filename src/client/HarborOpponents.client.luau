@@ -8,14 +8,11 @@ end
 local root = workspace:WaitForChild("VF_Opponents")
 local rig = require(script.Parent.CyberRig)
 local cyber = require(script.Parent.CyberView)
+local geometry = require(script.Parent.HarborMath)
 local roster = require(storage.shared.MenuData)
 local body = storage:WaitForChild("VF_Cyber"):WaitForChild("CyberZero")
 local pelvis = body:FindFirstChild("LowerTorso", true) :: BasePart
 local cf, rot = CFrame.new, CFrame.Angles
-local function swing(from: Vector3, to: Vector3): CFrame
-	local axis = from:Cross(to)
-	return if axis.Magnitude < 0.000001 then CFrame.identity else CFrame.fromAxisAngle(axis.Unit, from:Angle(to))
-end
 local function attach(proxy: Instance)
 	if not proxy:IsA("Model") then
 		return
@@ -134,20 +131,19 @@ local function attach(proxy: Instance)
 			local aim = heading * reach * speed
 			local ankle = c + aim + Vector3.new(0, 0.27 * math.sin(math.pi * u) * speed, 0.09 * sign)
 			local hip = floor:PointToObjectSpace(bodyFrame * a)
-			local delta = ankle - hip
-			local d = math.clamp(delta.Magnitude, 0.5, (b - a).Magnitude + (c - b).Magnitude - 0.001)
-			local axis = delta.Unit
-			local pole = Vector3.new(0.12 * sign, 0, -1)
-			local along = ((b - a).Magnitude ^ 2 - (c - b).Magnitude ^ 2 + d * d) / (2 * d)
-			local knee = hip
-				+ axis * along
-				+ (pole - axis * axis:Dot(pole)).Unit * math.sqrt(math.max(0, (b - a).Magnitude ^ 2 - along ^ 2))
-			frames[side .. "UpperLeg"] = floor * cf(hip) * swing(b - a, knee - hip) * cf(-a)
-			frames[side .. "LowerLeg"] = floor * cf(knee) * swing(c - b, hip + axis * d - knee) * cf(-b)
-			frames[side .. "Foot"] = floor
-				* cf(hip + axis * d)
-				* rot(-0.19 * math.sin(math.pi * u) * speed, -0.08 * sign, 0)
-				* cf(-c)
+			local upper, lower, foot = geometry.leg(
+				floor,
+				hip,
+				ankle,
+				Vector3.new(0.12 * sign, 0, -1),
+				a,
+				b,
+				c,
+				rot(-0.19 * math.sin(math.pi * u) * speed, -0.08 * sign, 0)
+			)
+			frames[side .. "UpperLeg"] = upper
+			frames[side .. "LowerLeg"] = lower
+			frames[side .. "Foot"] = foot
 			for _, segment in { "UpperArm", "LowerArm", "Hand" } do
 				frames[side .. segment] = frames.UpperTorso
 			end

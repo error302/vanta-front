@@ -6,7 +6,7 @@ local tag = assert(require("@lune/process").args[1], "Supply the local build tag
 assert(tag:match("^[%w_-]+$"))
 local place = roblox.deserializePlace(fs.readFile("places/Vanta-Studio-" .. tag .. ".rbxl"))
 local starter = place.StarterPlayer.StarterPlayerScripts
-assert(not starter:FindFirstChild("VF_ReviewH"))
+assert(not starter:FindFirstChild("VF_ReviewH"), "Preserve the Studio starter contents")
 local function clean(s)
 	return (s:gsub("\r", ""):gsub("%s+$", ""))
 end

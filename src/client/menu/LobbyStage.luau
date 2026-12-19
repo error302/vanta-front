@@ -3,7 +3,6 @@
 -- original primitives. It uses no uploaded assets and no gameplay state.
 -- A low graphics preset replaces drift and idle animation with a static view.
 local Lighting = game:GetService("Lighting")
-local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MenuTheme = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme"))
 
@@ -297,9 +296,9 @@ function LobbyStage.Build(): Stage
 	limb("LeftUpperArm", Vector3.new(0.46, 1.24, 0.5), CFrame.new(-0.98, 3.9, 0), jacket)
 	limb("RightUpperArm", Vector3.new(0.46, 1.24, 0.5), CFrame.new(0.98, 3.9, 0), jacket)
 	limb("LeftLowerArm", Vector3.new(0.42, 1.08, 0.46), CFrame.new(-1.0, 2.86, -0.04), jacketLight)
-	local rightLower = limb("RightLowerArm", Vector3.new(0.42, 1.08, 0.46), CFrame.new(1.0, 2.86, -0.04), jacketLight)
+	limb("RightLowerArm", Vector3.new(0.42, 1.08, 0.46), CFrame.new(1.0, 2.86, -0.04), jacketLight)
 	limb("LeftGlove", Vector3.new(0.4, 0.42, 0.44), CFrame.new(-1.0, 2.26, -0.06), hex("141920"))
-	local rightGlove = limb("RightGlove", Vector3.new(0.4, 0.42, 0.44), CFrame.new(1.0, 2.26, -0.06), hex("141920"))
+	limb("RightGlove", Vector3.new(0.4, 0.42, 0.44), CFrame.new(1.0, 2.26, -0.06), hex("141920"))
 	limb("Head", Vector3.new(0.78, 0.86, 0.8), CFrame.new(0, 4.78, 0), skin)
 	limb("Hair", Vector3.new(0.86, 0.36, 0.88), CFrame.new(0, 5.18, 0.02), hex("141A22"))
 	limb("Headset", Vector3.new(0.94, 0.22, 0.2), CFrame.new(0, 4.86, 0.34), hex("2A3340"), Enum.Material.Metal)
@@ -355,7 +354,6 @@ function LobbyStage.Build(): Stage
 			local name = item.part.Name
 			if animate then
 				local breath = math.sin(t * 1.7)
-				local sway = math.sin(t * 0.52)
 				if
 					name == "UpperTorso"
 					or name == "ChestPlate"

@@ -3,7 +3,7 @@ local map = require("../src/shared/DeadHarbor")
 local roster = require("../src/shared/MenuData")
 local seen = {}
 for i, lane in patrol.lanes do
-	assert(not seen[lane.id] and roster.Operator(lane.id))
+	assert(not seen[lane.id] and roster.Operator(lane.id), "Lane id must be unique and in the roster")
 	seen[lane.id] = true
 	for frame = 0, 900 do
 		local x, z = patrol.position(i, frame / 10)
@@ -15,5 +15,5 @@ for i, lane in patrol.lanes do
 		end
 	end
 end
-assert(#patrol.lanes == 3)
+assert(#patrol.lanes == 3, "Expected three patrol lanes")
 print("Harbor roster and 3 x 901 patrol samples clear of cargo and crates")

@@ -34,11 +34,6 @@ local function numberAttr(name: string, fallback: number): number
 	return if typeof(value) == "number" then value else fallback
 end
 
-local function boolAttr(name: string, fallback: boolean): boolean
-	local value = player:GetAttribute(name)
-	return if typeof(value) == "boolean" then value else fallback
-end
-
 -- Client-side defaults for settings attributes. The server owns profile data.
 local DEFAULTS: { [string]: any } = {
 	VFGraphicsPreset = "Medium",
@@ -454,7 +449,7 @@ local function deploy(mapId: string)
 		handle.setStage("WAITING FOR MATCH STATE", 0.58)
 		local started = os.clock()
 		local ready = false
-		while os.clock() - started < 8 and valid() do
+		while os.clock() - started < MenuTheme.Timeout.Deploy and valid() do
 			if player:GetAttribute("VFDeployReady") == mapId then
 				ready = true
 				break
@@ -858,7 +853,6 @@ player.CharacterAdded:Connect(function()
 end)
 
 -- React to server profile and queue changes.
-local refreshSignal = Instance.new("BindableEvent")
 local queuedRefresh = false
 local function scheduleRefresh()
 	if queuedRefresh or not menuOpen then
@@ -900,7 +894,6 @@ for _, attribute in
 do
 	player:GetAttributeChangedSignal(attribute):Connect(scheduleRefresh)
 end
-refreshSignal.Event:Connect(scheduleRefresh)
 
 root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	if menuOpen then
@@ -947,6 +940,9 @@ end)
 
 script.Destroying:Connect(function()
 	destroyed = true
+	if menuOpen then
+		closeMenu()
+	end
 	stopRender()
 	if stage then
 		stage.destroy()
@@ -962,6 +958,7 @@ script.Destroying:Connect(function()
 	if ambience then
 		ambience:Destroy()
 	end
+	gui:Destroy()
 end)
 
 return {

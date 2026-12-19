@@ -9,7 +9,7 @@ local input = "places/DeadHarbor-" .. tag .. ".rbxl"
 local output = "places/Probe-" .. tag .. ".rbxl"
 assert(not fs.isFile(output), "Existing probe preserved. Use a fresh tag.")
 local place = rb.deserializePlace(fs.readFile(input))
-assert(place.ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor")
+assert(place.ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor", "Expected the Dead Harbor build")
 assert(place.ServerScriptService.server:FindFirstChild("HarborOpponents"), "Rebuild with harbor opponents")
 local probe = rb.Instance.new("LocalScript")
 probe.Name = "DEV_ONLY_NovaProbe"

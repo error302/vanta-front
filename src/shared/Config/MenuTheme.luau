@@ -88,6 +88,12 @@ MenuTheme.Motion = table.freeze({
 	CardRise = 0.24,
 })
 
+-- Loading timeouts in seconds. Deploy matches the MENU-07 8 s failure check.
+MenuTheme.Timeout = table.freeze({
+	Startup = 14,
+	Deploy = 8,
+})
+
 -- Verified test viewports from the brief and the M1-04-H device captures.
 MenuTheme.Viewports = table.freeze({
 	Desktop = table.freeze({ width = 1920, height = 1080 }),

@@ -39,6 +39,15 @@ check(mobile.compact and mobile.navWidth == 0, "mobile landscape uses compact to
 local notched = theme.Layout(873, 401, { top = 0, bottom = 21, left = 44, right = 44 })
 check(notched.compact and notched.width == 785, "safe-area insets reduce the canvas")
 check(theme.Ease(0, 0, 0.2) == 0 and theme.Ease(0.2, 0, 0.2) == 1 and theme.Ease(1, 0, 0) == 1, "ease boundaries")
+check(theme.Timeout.Startup == 14 and theme.Timeout.Deploy == 8, "timeouts match startup 14 s and deploy 8 s")
+check(theme.Timeout.Deploy < theme.Timeout.Startup, "deploy failure precedes startup timeout")
+local tiny = theme.Layout(320, 200, nil)
+check(tiny.compact and tiny.scale >= 0.45 and tiny.columns == 2, "minimum viewport stays usable")
+local wide = theme.Layout(3840, 2160, nil)
+check(wide.scale <= 1.25 and wide.columns == 3 and not wide.compact, "large viewport clamps scale")
+local clamped = theme.Layout(1000, 400, { top = 50, bottom = 50, left = 300, right = 300 })
+check(clamped.width == 400 and clamped.height == 300, "insets clamp to minimum canvas")
+check(theme.Ease(0, 1, 1) == 0 and theme.Ease(2, 1, 0) == 1, "ease before start and zero duration")
 
 -- Destinations.
 local ids: { [string]: boolean } = {}
@@ -77,6 +86,13 @@ check(not data.InBuild("DeadHarbor", nil), "no harbor in Training")
 check(not data.InBuild("TrainingFacility", "DeadHarbor"), "no practice deployment in harbor")
 check(not data.InBuild("SectorZero", "SectorZero"), "unknown packages remain closed")
 check(not data.Map("SectorZero").playable and not data.Map("TheGrid").playable, "unbuilt maps are not playable")
+check(#data.Weapons == 2 and data.Weapon("ar_01") ~= nil and data.Weapon("side_01") ~= nil, "two loadout weapons")
+local arc = data.Weapon("ar_01")
+local spark = data.Weapon("side_01")
+check(arc ~= nil and arc.name == "ARC-7" and arc.capacity == 24, "ARC-7 facts are truthful")
+check(spark ~= nil and spark.status:find("Not implemented") ~= nil, "Spark marked not implemented")
+check(data.Weapon("missing") == nil, "unknown weapon returns nil")
+check(#data.GunsmithSlots == 9 and table.find(data.GunsmithSlots, "Optic") ~= nil, "nine Gunsmith categories")
 
 -- Truthful profile defaults.
 local profile = data.NewProfile()
@@ -89,6 +105,9 @@ for key, value in data.DefaultProfile do
 end
 check(profile.xp == 0 and profile.shots == 0 and profile.hits == 0 and profile.matches == 0, "no fabricated stats")
 check(profile.owned.op_zero and profile.owned.op_nova and not profile.owned.op_ghost, "only starters are owned")
+local freshProfile = data.NewProfile()
+freshProfile.owned.op_nova = false
+check(data.NewProfile().owned.op_nova == true, "profile owned tables are independent")
 check(#data.Products == 0, "store has no unapproved products")
 check(#data.Challenges == 2, "challenge list present")
 
@@ -97,6 +116,9 @@ local p0 = data.Progress(0)
 check(p0.level == 1 and p0.into == 0 and p0.fraction == 0 and p0.tier == "Recruit", "zero XP is level 1 recruit")
 local p1500 = data.Progress(1500)
 check(p1500.level == 2 and p1500.into == 500 and p1500.fraction == 0.5, "XP splits into levels")
+check(p1500.tier == "Contender", "level 2 displays Contender tier")
+local pNear = data.Progress(999)
+check(pNear.level == 1 and pNear.into == 999 and pNear.fraction < 1, "XP below threshold stays level 1")
 local pBig = data.Progress(999999)
 check(pBig.level > 1 and pBig.fraction >= 0 and pBig.fraction <= 1, "large XP stays bounded")
 local pneg = data.Progress(-50)
@@ -116,6 +138,17 @@ check(data.QueueStatus("queued", true):find("Searching") ~= nil, "enabled queue 
 -- Navigation state machine.
 local s = state.New()
 check(s.destination == "play" and s.operator == "op_zero", "state starts on PLAY with ZERO")
+check(state.IsDestination("play") and not state.IsDestination("nope"), "destination validation")
+local s2 = state.New("op_nova")
+s2.owned.op_nova = false
+check(
+	s2.operator == "op_nova" and state.New().owned.op_nova == true,
+	"new state uses supplied operator and fresh owned"
+)
+check(not state.Select(s2, "nope") and s2.destination == "play" and #s2.history == 0, "invalid select leaves state")
+check(state.Owns(s2, "op_zero") and not state.Owns(s2, "op_phantom"), "ownership checks")
+s2.history = { "ghost" }
+check(state.Back(s2) == "play" and s2.destination == "play" and #s2.history == 0, "back resets invalid history")
 check(not state.Select(s, "nope"), "unknown destination rejected")
 check(state.Select(s, "loadout") and s.destination == "loadout" and s.history[1] == "play", "select pushes history")
 check(state.Select(s, "loadout") and #s.history == 1, "repeat select does not duplicate history")

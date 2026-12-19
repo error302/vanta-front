@@ -9,7 +9,7 @@ local h = { Health = 0, RootPart = {} }
 local ready = nil
 local player = {
 	GetAttribute = function(_, key)
-		assert(key == "VFDeployReady")
+		assert(key == "VFDeployReady", "Unexpected attribute read: " .. tostring(key))
 		return ready
 	end,
 	Character = {
@@ -91,20 +91,20 @@ local function walk(i, ticks, y)
 end
 h.Health = 100
 walk(1, 30)
-assert(attrs.RelayDeadline == 0 and attrs.RelayHold == 0)
+assert(attrs.RelayDeadline == 0 and attrs.RelayHold == 0, "Undeployed player must not start a hold")
 ready = "TrainingFacility"
 walk(1, 30)
-assert(attrs.RelayDeadline == 0)
+assert(attrs.RelayDeadline == 0, "Other map must not advance relay")
 ready = "DeadHarbor"
 h.Health = 0
 walk(1, 30)
-assert(attrs.RelayDeadline == 0)
+assert(attrs.RelayDeadline == 0, "Dead player must not advance relay")
 h.Health = 100
 walk(1, 21)
-assert(attrs.RelayIndex == 2)
+assert(attrs.RelayIndex == 2, "Expected relay index 2 after holding terminal 1")
 ready = nil
 walk(2, 2)
-assert(attrs.RelayDeadline == 0 and attrs.RelayIndex == 1 and attrs.RelayHold == 0)
+assert(attrs.RelayDeadline == 0 and attrs.RelayIndex == 1 and attrs.RelayHold == 0, "Lobby reset must clear hold")
 ready = "DeadHarbor"
 spectator.Character = {
 	FindFirstChildOfClass = function()
@@ -112,27 +112,27 @@ spectator.Character = {
 	end,
 }
 walk(2, 25)
-assert(attrs.RelayIndex == 1 and attrs.RelayHold == 0)
+assert(attrs.RelayIndex == 1 and attrs.RelayHold == 0, "Spectator must not advance the relay")
 walk(1, 10)
-assert(attrs.RelayHold >= 49 and attrs.RelayHold <= 51)
+assert(attrs.RelayHold >= 49 and attrs.RelayHold <= 51, "Expected about 5 seconds of hold")
 walk(1, 1, 10)
-assert(attrs.RelayHold == 0)
+assert(attrs.RelayHold == 0, "Standing outside the terminal must clear hold")
 walk(1, 10)
 h.Health = 0
 walk(1, 10)
-assert(attrs.RelayHold == 0)
+assert(attrs.RelayHold == 0, "Death must clear hold")
 h.Health = 100
 for i = 1, 3 do
-	assert(attrs.RelayIndex == i)
+	assert(attrs.RelayIndex == i, "Expected sequential relay index " .. i)
 	walk(i, 21)
 end
-assert(attrs.RelayResult == "ALL RELAYS ONLINE" and attrs.RelayIndex == 0)
+assert(attrs.RelayResult == "ALL RELAYS ONLINE" and attrs.RelayIndex == 0, "Completion must reset the relay")
 walk(3, 61)
-assert(respawns == 1 and attrs.RelayIndex == 1 and not attrs.RelayResult)
+assert(respawns == 1 and attrs.RelayIndex == 1 and not attrs.RelayResult, "Death must respawn and restart the relay")
 walk(3, 902)
-assert(attrs.RelayResult == "TIME EXPIRED" and attrs.RelayIndex == 0)
+assert(attrs.RelayResult == "TIME EXPIRED" and attrs.RelayIndex == 0, "90 second timer must expire the relay")
 walk(3, 61)
-assert(respawns == 2 and attrs.RelayIndex == 1 and not attrs.RelayResult)
+assert(respawns == 2 and attrs.RelayIndex == 1 and not attrs.RelayResult, "Timeout must respawn and restart the relay")
 print(
 	"Harbor relay passed deployment, spectator isolation, lobby reset, order, interrupted hold, death, completion, timeout and both resets"
 )

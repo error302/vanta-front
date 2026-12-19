@@ -5,6 +5,7 @@ local player = game.Players.LocalPlayer
 local run = game:GetService("RunService")
 local v = Vector3.new
 local flat = v(1, 0, 1)
+local mirror = require(script.Parent.HarborMath).mirror
 return function(scene: Folder, lights: { BasePart })
 	local strips: { Part } = {}
 	local count = 12
@@ -68,10 +69,7 @@ return function(scene: Folder, lights: { BasePart })
 			end
 		end
 		for slot, light in selected do
-			local delta = (light.Position - eye) * flat
-			local length = delta.Magnitude
-			local axis = delta / math.max(length, 0.001)
-			local center = eye * flat + delta * (eye.Y / math.max(eye.Y + light.Position.Y, 1))
+			local center, axis, length = mirror(eye, light.Position)
 			local sideways = v(axis.Z, 0, -axis.X)
 			for j = 1, count do
 				local i = (slot - 1) * count + j
