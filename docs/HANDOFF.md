@@ -1,3 +1,41 @@
+# OFF-2026-12-19 | Offline hardening pass | IN PROGRESS
+
+Implementation commit `1fbf468` (rollback point `9c50811`; checkpoints `81823dd`, `aa90ad4`, `3ca5063` precede it). Last tested build for Studio/runtime remains DH01g `f499b4f` / MENU `5cd6be7` evidence; this pass connected to no Studio, so all run/visual/device checks in this section are NOT RUN. Working tree clean after the follow-up docs commit. No push, publish, save or upload.
+
+First unfinished core ticket: M1-02-C (physical Shift focus-loss; touch slide-to-C and both finger release orders). First unfinished menu ticket: MENU-07 8-step Studio checklist. First unfinished harbor ticket: DH-02 Studio Play and KIFARU/ECHO roster probe. M1-06 stays gated on physical input; M2-01 gated on M1-06.
+
+## What changed in `1fbf468`
+- Harbor: new `src/client/HarborMath.luau` (pure `swing`, two-bone `leg`, wet-deck `mirror`); `src/client/HarborOpponents.client.luau` and `src/client/HarborReflections.luau` call it; fixed latent NaN/robustness cases; new `tests/HarborMath.spec.luau` (369 checks). Evidence `docs/evidence/DH-02/README.md`.
+- Menu: `src/replicatedFirst/Startup.client.luau` (repeatable Retry, dismiss guard), `src/client/menu/DeployScreen.luau` (8 s timeout from `MenuTheme.Timeout`, failure render freeze, hidden buttons not selectable, fade cancel guard), `src/client/menu/Components.luau` (`Bind` helper, weak-key handlers), `src/client/menu/MenuApp.luau` (shared timeout, teardown restore), `src/client/menu/Screens.luau` (operator Return activation, dead code), `src/client/menu/LobbyStage.luau` (dead locals), `src/shared/Config/MenuTheme.luau` (`Timeout`), `tests/menu.spec.luau` (108 checks). Evidence `docs/evidence/MENU-08/audit-2026-12-19.md`, `docs/evidence/MENU-07/README.md`.
+- A-02: `tests/check_zero_v002.py` FBX binary assertions; evidence `docs/evidence/A-02/offline-verification-2026-12-19.md` (also `docs/evidence/A-01/README.md`, `docs/evidence/A-02/v002/README.md` pointers; commit `3ca5063`).
+- Harbor test/support asserts now carry messages; repo-wide `selene src tests` exits 0.
+
+## Verified offline (2026-12-19, run from repo root)
+- `Get-ChildItem tests/*.spec.luau | ForEach-Object { lune run $_.FullName }`: 14/14 exit 0 (counts above; menu 108, HarborMath 369, HarborOpponents 3x901, HarborRelay pass, weapon 586, controls 71, motion 61, zero 20, bootstrap 22, config 32, inputs 10, practice 10, momentum 9, HarborMap output pass).
+- `stylua --check src tests`: exit 0. `selene src tests`: 0 errors, 0 warnings, 0 parse errors, exit 0. `rojo build default.project.json -o places/DH02c.rbxl`: exit 0.
+- `lune run tests/BuildHarbor.luau DH02c` (1065 details, 64 map objects), `lune run tests/HarborMap.spec.luau DH02c`, `lune run tests/ProbeRoster.luau DH02c`: all exit 0.
+- `python tests/check_zero_v002.py`, `python tests/check_zero_manifest.py`, `python scripts/art/validate_asset.py assets/art/operators/op_zero/manifest_v002.json`: all exit 0.
+- `luau-lsp analyze --platform=standard` on `MenuTheme`, `MenuState`, `MenuData`, `BrandAssets`: exit 0 (no definitions-file warning only); `tests/menu.spec.luau` keeps 5 pre-existing type errors.
+
+## Artifacts (local only, places/ is gitignored)
+- `places/DH02c.rbxl` SHA-256 `8E8931982695D98F697ADE218D653FB18ADF798BED924E26450E59DD255E8D85` (same bytes as `places/DH02b.rbxl`).
+- `places/DeadHarbor-DH02c.rbxl` SHA-256 `D53B5A722B3FEE56DE5C8907741A15C158D8764230775F6EDA60355B66D692B1`.
+- `places/Roster-DH02c.rbxl` SHA-256 `B7E545AE7FFC5539C495DABA4E69BEF851FB2CA073E78A9BA7D72EA217B0AA03`.
+- `places/MENU-07b.rbxl` (250,045 bytes) and DH02b/DH01g artifacts preserved. DH02b and DH02c DeadHarbor/Roster hashes differ despite identical sources (cause not investigated; use one tag consistently).
+
+## Exact next steps (in order)
+1. Studio: open `places/DeadHarbor-DH02c.rbxl`, Play, Deploy. Watch NOVA/KIFARU/ECHO patrol and strafing (planted feet, no stretched legs), stow F2 lobby, and wet-deck lamp glints (should hide on Low graphics and when menu open). Record observations in docs/evidence/DH-02.
+2. Studio: open `places/Roster-DH02c.rbxl`, Play, Deploy manually, leave controls untouched. Capture `[DEV_ONLY] ROSTER KIFARU ... result=PASS` and `ECHO ... result=PASS` output into docs/evidence/DH-02; then consider DH-02 READY FOR REVIEW.
+3. Studio: run the 8-step MENU-07 checklist on a fresh `rojo build` place or `places/MENU-07b.rbxl`; pay attention to keyboard Return double-activation, gamepad B/Back, repeated Retry on startup failure, 8 s deploy failure wording, reduced-motion restart. Capture before/after screenshots for MENU-08.
+4. Studio private place `125122094923832`: follow docs/evidence/A-02/offline-verification-2026-12-19.md section 7 for v002 3D Importer preview (preserve unsaved work; upload only if owner approved). Do not save/publish.
+5. Physical gates unchanged: M1-02-C Shift focus-loss and touch-to-C in the original place; controller, S22 thermals, multiplayer.
+
+## Known gaps carried forward
+- Lobby/operator/weapon previews are procedural DEV_ONLY placeholders; BrandAssets IDs are 0 (silent audio, no uploaded logo); settings and reduced-motion persist for the session only (M7-01); STORE closed; Spark and Gunsmith not implemented; canonical ZERO rig not attached to lobby.
+- Reduced-motion restart expectation in MENU-07 step 2 cannot pass until profile persistence exists.
+- Deploy failure has two 8 s watchdogs (DeployScreen and MenuApp) that may race.
+- A-02 v002 color, 1.80-stud fit, signed axes, anchors-as-Attachments and Play skinning are unverified until Studio import.
+
 # Dead Harbor local playtest
 
 Implementation checkpoint `f499b4f`. The tested DH01g tree also needs the six uncommitted files in src/client/menu (Components, DeployScreen, LobbyStage, MenuApp, Screens) and src/replicatedFirst (Startup). They contain earlier work mixed with the lobby and brand integration. Preserve them. Use the local package for exact playback.
