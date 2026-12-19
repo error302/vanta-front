@@ -67,7 +67,17 @@ local gates: { { BasePart } } = {}
 local bars: { Frame } = {}
 local track = Instance.new("Folder")
 track.Name = "VF_Splits"
-track.Parent = workspace
+-- Gate markers belong to the map, so replacing or tearing down the map also
+-- removes them. Keep a GUI teardown path for the workspace fallback.
+local map = workspace:FindFirstChild("VF_Training") or workspace:FindFirstChild("VF_MovementLab")
+local stale = (map or workspace):FindFirstChild("VF_Splits")
+if stale then
+	stale:Destroy()
+end
+track.Parent = map or workspace
+gui.Destroying:Connect(function()
+	track:Destroy()
+end)
 for i, p in { v(-25, 0.2, -14), v(-25, 4.7, -40), v(-23, 4.7, -53), v(-28, 4.7, -65), v(-23, 4.7, -77) } do
 	local bar = Instance.new("Frame")
 	bar.BorderSizePixel = 0

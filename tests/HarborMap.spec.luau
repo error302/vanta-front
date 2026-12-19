@@ -56,8 +56,11 @@ if tag then
 	for i, relay in dh.relays do
 		local marker = map["Relay" .. i]
 		assert(not marker.CanCollide and not marker.CanQuery and marker.Anchored, "Invalid relay flags")
+		assert(marker:GetAttribute("Label") == relay.name, "Relay must publish its name for signage")
 		at(marker, relay.x, 0.012, relay.z)
 	end
+	local static = world:FindFirstChild("DH_Static")
+	assert(static and static:FindFirstChild("SpawnDressing"), "Missing baked harbor dressing")
 	local crates, seen = {}, {}
 	for _, a in dh.crates do
 		crates[cell(a[1], a[2])] = true

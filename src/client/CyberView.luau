@@ -5,7 +5,13 @@ local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):
 local rig = require(script.Parent.CyberRig)
 local controls = require(script.Parent.ControlMath)
 local shell = require(script.Parent.ZeroShell)
-local folder = game.ReplicatedStorage:WaitForChild("VF_Cyber", 3)
+local folder: Instance? = game.ReplicatedStorage:WaitForChild("VF_Cyber", 3)
+local function resolve(): Instance?
+	if not folder then
+		folder = game.ReplicatedStorage:FindFirstChild("VF_Cyber")
+	end
+	return folder
+end
 local flip = CFrame.Angles(0, math.pi, 0)
 local v = Vector3.new
 local function tone(mesh: MeshPart)
@@ -47,8 +53,9 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	local last: Model? = nil
 	local suit = Instance.new("Model")
 	suit.Name = "VF_CyberZero"
-	local body = folder and folder:FindFirstChild("CyberZero")
-	local art = folder and folder:FindFirstChild("CyberArc")
+	local sourceFolder = resolve()
+	local body = sourceFolder and sourceFolder:FindFirstChild("CyberZero")
+	local art = sourceFolder and sourceFolder:FindFirstChild("CyberArc")
 	local arc = art and art:FindFirstChild("ARC7", true)
 	local pelvis = body and body:FindFirstChild("LowerTorso", true)
 	if body and pelvis and pelvis:IsA("BasePart") then
@@ -404,9 +411,46 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		end,
 		draw = draw,
 		suit = suit,
+		ready = body ~= nil,
 		arc = if arc and arc:IsA("MeshPart") then arc else nil,
 		flip = flip,
 	}
 end
 local own = create(Footwork.localFeet, false)
-return { draw = own.draw, suit = own.suit, arc = own.arc, flip = flip, create = create, tone = tone }
+if not own.ready then
+	-- VF_Cyber can replicate after this module loads. Try again when it
+	-- appears or the character respawns, and stop as soon as a build succeeds.
+	local retry: RBXScriptConnection? = nil
+	local storageRetry: RBXScriptConnection? = nil
+	local function attempt()
+		if own.ready then
+			return
+		end
+		local replacement = create(Footwork.localFeet, false)
+		if not replacement.ready then
+			replacement.destroy()
+			return
+		end
+		own.destroy()
+		own = replacement
+		if retry then
+			retry:Disconnect()
+		end
+		if storageRetry then
+			storageRetry:Disconnect()
+		end
+	end
+	retry = game.Players.LocalPlayer.CharacterAdded:Connect(attempt)
+	storageRetry = game.ReplicatedStorage.ChildAdded:Connect(function(child)
+		if child.Name == "VF_Cyber" then
+			attempt()
+		end
+	end)
+end
+-- Read through `own` so a late build is visible without changing the
+-- identity of the table returned to callers.
+return setmetatable({ flip = flip, create = create, tone = tone }, {
+	__index = function(_, key)
+		return (own :: any)[key]
+	end,
+}) :: any

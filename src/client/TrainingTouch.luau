@@ -78,6 +78,10 @@ local function ring(p: GuiObject, d: number, color: Color3)
 end
 local view = button("View", 54, -39, 34, true)
 local shoulder = button("Shoulder", 64, -105, 34, true)
+-- Pause/menu parity with F2 and the gamepad Start button. MenuApp wires the
+-- activation so the menu's own open guards stay in one place.
+local menu = button("MENU", 54, 39, 84, true)
+menu.Text = "MENU"
 local stow = button("FISTS", 66, -201, -40, true)
 local evade = button("Evade", 53, -185, -108)
 evade.Text = "DIVE"
@@ -211,6 +215,8 @@ local function layout()
 	local tight = size.X < 555
 	place(view, -37, 34, 49, true)
 	place(shoulder, -101, 34, 58, true)
+	-- Top-left but below the Roblox top bar so it never covers the core menu.
+	place(menu, 39, 84, 54, true)
 	place(stow, if size.X < 680 then -200 else -176, if size.X < 680 then 83 else 34, 59, true)
 	place(reload, -136, -212, 48)
 	place(aim, -55, if tight then -224 else -216, 53)
@@ -241,6 +247,7 @@ return {
 	Pulse = pulse,
 	View = view,
 	Shoulder = shoulder,
+	Menu = menu,
 	motion = motion,
 	update = update,
 	lock = lock,

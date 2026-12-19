@@ -41,14 +41,14 @@ local function new()
 			lead = if phase < 0.5 then -1 else 1
 		end
 		slide = math.clamp(
-			slide + (if mode == "Slide" then dt / 0.18 else -dt / (if mode == "Prone" then 0.40 else 0.19)),
+			slide + (if mode == "Slide" then dt / 0.15 else -dt / (if mode == "Prone" then 0.40 else 0.22)),
 			0,
 			1
 		)
 		if mode ~= "Prone" or depth == 1 then
 			slideSink = slide
 		end
-		crouch += ((if mode == "Crouch" then 1 else 0) - crouch) * (1 - math.exp(-14 * dt))
+		crouch += ((if mode == "Crouch" then 1 else 0) - crouch) * (1 - math.exp(-16 * dt))
 		if mode == "Airborne" then
 			fall = math.max(fall, -(vertical or 0))
 			elapsed = 0
@@ -107,7 +107,7 @@ local function new()
 			phase = (phase + dt * speed / math.clamp(2.5 + speed * 0.21, 2.5, 7.8)) % 1
 			return 0
 		end
-		weight = math.min(1, weight + dt * 9)
+		weight = math.min(1, weight + dt * 11)
 
 		local low = smooth(extension)
 		local skid = smooth(slide)
@@ -115,7 +115,7 @@ local function new()
 		local facing = CFrame.lookAt(Vector3.zero, view)
 		local floor = root.Position - up * (h.HipHeight + root.Size.Y / 2)
 		local planar = root.AssemblyLinearVelocity * flat
-		velocity = velocity:Lerp(planar, 1 - math.exp(-22 * dt))
+		velocity = velocity:Lerp(planar, 1 - math.exp(-26 * dt))
 		local speed = math.min(26, velocity.Magnitude)
 		local travel = if speed > 0.25 then velocity.Unit else Vector3.zero
 		local amount = math.min(1, speed / 5)

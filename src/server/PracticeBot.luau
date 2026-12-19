@@ -394,7 +394,12 @@ function PracticeBot.IsTarget(instance: Instance): boolean
 	return bot ~= nil and not down and instance:IsDescendantOf(bot)
 end
 
-function PracticeBot.Hit(damage: number, _attacker: Player?, position: Vector3?): boolean
+-- Shared practice-bot contract, implemented here and by HarborOpponents:
+--   IsTarget(instance: Instance): boolean
+--   Hit(damage: number, attacker: Player?, position: Vector3?, target: Instance?): boolean
+-- `target` is the hit instance. Single-bot ranges ignore it; multi-bot implementations
+-- (Harbor) use it to select the bot, so callers always pass all four arguments.
+function PracticeBot.Hit(damage: number, _attacker: Player?, position: Vector3?, _target: Instance?): boolean
 	local bot = model
 	if not bot or down then
 		return false

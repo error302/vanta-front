@@ -16,6 +16,21 @@ Dead Harbor and Foundry share one project. The Edit view retains the original Fo
 
 Both maps deployed in the main Studio session. KIFARU and ECHO passed return fire, damage, down credit and respawn checks. See docs/evidence/DH-02. Next check the occasional compact minimap overlap and full relay traversal in this same place. M1-02-C still needs physical input evidence. No multiplayer or device acceptance yet. Git rollback base 55eeb85. Preserve Studio-only changes when rolling back. The following entries are historical.
 
+# AAA polish pass | 2026-12-19 | IN PROGRESS
+
+Base `2857a5a` plus this pass's uncommitted work. Read `docs/AAA_GAP_TRACKER.md` first, then `docs/evidence/MENU-09/README.md` for the Studio checks that were actually run. Offline gate: 18 Lune specs pass, selene 0/0/0, stylua clean. Rojo live-syncs the repo into `vanta front` 85291622942077 (all mapped scripts matched at the last check).
+
+Verified in Studio: camera recoil no longer moves the aim (0.00 deg drift over a 5-shot burst); rank badge; HUD hidden in menu; settings steppers; store empty state; map selector states; error302 intro; return-to-menu on death. NOT RUN: S22/mobile, multiplayer, 750x381, full MENU-07 checklist, MENU-08 footage, map activation without restart.
+
+First unfinished core ticket stays M1-02-C (physical Shift focus-loss and touch slide-to-C). First open map task: runtime map switching (ADR-021) or verifying the staged Training Facility by restarting Play with `PreviewMap = TrainingFacility` in Edit.
+
+Exact next steps:
+1. In Studio Edit, set `ServerStorage.VF_Maps` attribute `PreviewMap = TrainingFacility`, Play, and run the practice-arena checks (Foundry, bot, trial display, movement). Then set it back to `DeadHarbor` and verify the relay path.
+2. Owner manual camera check: aim, fire a magazine while moving the mouse; the view must follow the mouse. Repeat touch/controller.
+3. Verify the LOADOUT page visual at 873x484 and 750x381 after the redesign, plus the operator previews.
+4. Profile frame times on S22/low graphics before any FPS claim (desktop Studio measured avg 27.32 ms, p95 40.13 ms).
+5. Do not publish or upload. `main` is ahead of `origin/main`; no push without owner authorization.
+
 # OFF-2026-12-19 | Offline hardening pass | IN PROGRESS
 
 Implementation commit `1fbf468` (rollback point `9c50811`; checkpoints `81823dd`, `aa90ad4`, `3ca5063` precede it). Last tested build for Studio/runtime remains DH01g `f499b4f` / MENU `5cd6be7` evidence; this pass connected to no Studio, so all run/visual/device checks in this section are NOT RUN. Working tree clean after the follow-up docs commit. No push, publish, save or upload.

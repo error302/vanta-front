@@ -36,6 +36,7 @@ export type LabelOptions = {
 	textSize: number?,
 	align: Enum.TextXAlignment?,
 	wrap: boolean?,
+	truncate: Enum.TextTruncate?,
 	zIndex: number?,
 	name: string?,
 }
@@ -134,6 +135,7 @@ function Components.Label(parent: Instance, opts: LabelOptions): TextLabel
 	label.TextXAlignment = opts.align or Enum.TextXAlignment.Left
 	label.TextYAlignment = Enum.TextYAlignment.Center
 	label.TextWrapped = opts.wrap == true
+	label.TextTruncate = opts.truncate or Enum.TextTruncate.None
 	label.Text = opts.text or ""
 	label.RichText = false
 	if opts.zIndex then
@@ -183,6 +185,7 @@ function Components.Button(parent: Instance, opts: ButtonOptions): TextButton
 	button.Selectable = true
 	button.Active = not opts.disabled
 	button.AutoLocalize = false
+	button.TextTruncate = Enum.TextTruncate.AtEnd
 	-- Empty focus template: focus feedback comes from the accent stroke.
 	local selection = Instance.new("Frame")
 	selection.BackgroundTransparency = 1
@@ -196,47 +199,129 @@ function Components.Button(parent: Instance, opts: ButtonOptions): TextButton
 	local stroke = Components.Stroke(button, accent, if opts.primary then 0.15 else 0.55, 1)
 	button.BackgroundColor3 = if opts.primary then Color3.fromHex(MenuTheme.Color.Amber) else button.BackgroundColor3
 	button.TextColor3 = Color3.fromHex(if opts.primary then MenuTheme.Color.Ink else MenuTheme.Color.Text)
-	local function restore()
-		if opts.disabled then
-			stroke.Color = Color3.fromHex(MenuTheme.Color.Line)
-			stroke.Transparency = 0.8
-			button.BackgroundTransparency = 0.55
-			button.TextTransparency = 0.5
-			return
-		end
-		stroke.Color = Color3.fromHex(accent)
-		stroke.Transparency = if opts.primary then 0.05 else 0.55
-		stroke.Thickness = 1
-		button.TextTransparency = 0
-	end
-	restore()
+
 	if opts.disabled then
 		button.Selectable = false
+		stroke.Color = Color3.fromHex(MenuTheme.Color.Line)
+		stroke.Transparency = 0.8
+		button.BackgroundTransparency = 0.55
+		button.TextTransparency = 0.5
+	else
+		stroke.Color = Color3.fromHex(accent)
+		stroke.Transparency = if opts.primary then 0.05 else 0.55
 	end
+
+	-- Hover and focus share one stroke. Remember the resting look and only
+	-- restore properties nobody else changed meanwhile, because the nav rail
+	-- restyles its buttons on every rebuild.
+	local restColor = stroke.Color
+	local restTransparency = stroke.Transparency
+	local restThickness = stroke.Thickness
+	local restBackground = button.BackgroundColor3
+	local hovered = false
+	local focused = false
+	local appliedBackground: Color3? = nil
+	local appliedColor: Color3? = nil
+	local appliedTransparency: number? = nil
+	local appliedThickness: number? = nil
+
+	local function rememberRest()
+		if hovered or focused then
+			return
+		end
+		restColor = stroke.Color
+		restTransparency = stroke.Transparency
+		restThickness = stroke.Thickness
+		restBackground = button.BackgroundColor3
+	end
+
+	local function paint(background: Color3?, color: Color3, transparency: number, thickness: number)
+		if background then
+			button.BackgroundColor3 = background
+			appliedBackground = background
+		end
+		stroke.Color = color
+		stroke.Transparency = transparency
+		stroke.Thickness = thickness
+		appliedColor = color
+		appliedTransparency = transparency
+		appliedThickness = thickness
+	end
+
+	local function paintRest()
+		if opts.disabled then
+			return
+		end
+		if appliedBackground and button.BackgroundColor3 == appliedBackground then
+			button.BackgroundColor3 = restBackground
+		end
+		if appliedColor and stroke.Color == appliedColor then
+			stroke.Color = restColor
+		end
+		if appliedTransparency and stroke.Transparency == appliedTransparency then
+			stroke.Transparency = restTransparency
+		end
+		if appliedThickness and stroke.Thickness == appliedThickness then
+			stroke.Thickness = restThickness
+		end
+		appliedBackground = nil
+		appliedColor = nil
+		appliedTransparency = nil
+		appliedThickness = nil
+	end
+
+	local function paintHover()
+		paint(if opts.primary then nil else Color3.fromHex(MenuTheme.Color.Line), Color3.fromHex(accent), 0, 1.5)
+	end
+
+	local function paintFocus()
+		-- Ink keeps the ring visible on the amber primary fill; every other
+		-- button rings in its own accent instead of a fixed amber.
+		local focus = if opts.primary then MenuTheme.Color.Ink else accent
+		paint(nil, Color3.fromHex(focus), 0, 2)
+	end
+
 	button.MouseEnter:Connect(function()
 		if opts.disabled then
 			return
 		end
-		stroke.Color = Color3.fromHex(accent)
-		stroke.Transparency = 0
-		stroke.Thickness = 1.5
-		if not opts.primary then
-			button.BackgroundColor3 = Color3.fromHex(MenuTheme.Color.Line)
-		end
+		rememberRest()
+		hovered = true
+		paintHover()
 		if opts.onHover then
 			opts.onHover()
 		end
 	end)
-	button.MouseLeave:Connect(restore)
+	button.MouseLeave:Connect(function()
+		if opts.disabled then
+			return
+		end
+		hovered = false
+		if focused then
+			paintFocus()
+		else
+			paintRest()
+		end
+	end)
 	button.SelectionGained:Connect(function()
 		if opts.disabled then
 			return
 		end
-		stroke.Color = Color3.fromHex(MenuTheme.Color.Amber)
-		stroke.Transparency = 0
-		stroke.Thickness = 2
+		rememberRest()
+		focused = true
+		paintFocus()
 	end)
-	button.SelectionLost:Connect(restore)
+	button.SelectionLost:Connect(function()
+		if opts.disabled then
+			return
+		end
+		focused = false
+		if hovered then
+			paintHover()
+		else
+			paintRest()
+		end
+	end)
 	if not opts.disabled and opts.onActivate then
 		Components.Bind(button, opts.onActivate)
 	end

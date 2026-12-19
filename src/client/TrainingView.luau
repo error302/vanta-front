@@ -50,7 +50,10 @@ player:GetAttributeChangedSignal("VFMenuOpen"):Connect(function()
 	if not player:GetAttribute("VFMenuOpen") then
 		first = player:GetAttribute("VFMenuPerspective") == "FPS"
 		apply()
-		openingView = true
+		-- The menu restores the saved camera frame. Reopening the view here
+		-- would overwrite the player's look direction with a fixed heading.
+		openingView = false
+		desk.reset()
 	end
 end)
 local function spawnView(character: Model)
@@ -337,7 +340,6 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	end
 	local mode = previewMode(h)
 	effects.before(cam)
-	desk.start(cam)
 	local diveTime = if mode == "Dive"
 		then (workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)) / cfg.DiveTime
 		else nil
@@ -399,9 +401,13 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		Vector3.new(if first then 0 else side * (if focus then 1.25 else 1.72), (if first then 0 else -0.1) - low, 0)
 	-- Third-person offset stays on the chosen screen side even when running in reverse.
 	local root = h.RootPart
-	local flat = cam.CFrame.LookVector * Vector3.new(1, 0, 1)
-	if root and not first and flat.Magnitude > 0.01 then
-		offset = root.CFrame:VectorToObjectSpace(CFrame.lookAt(Vector3.zero, flat):VectorToWorldSpace(offset))
+	-- Project the camera's right vector instead of its look vector. The look
+	-- projection collapses when aiming near straight up or down and makes the
+	-- shoulder offset swing between frames.
+	local right = cam.CFrame.RightVector * Vector3.new(1, 0, 1)
+	if root and not first and right.Magnitude > 0.01 then
+		right = right.Unit
+		offset = root.CFrame:VectorToObjectSpace(right * offset.X + Vector3.yAxis * offset.Y)
 	end
 	local previous = if root
 		then root.CFrame:VectorToObjectSpace(lastRoot:VectorToWorldSpace(h.CameraOffset))
@@ -414,12 +420,17 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		elseif mode == "Dive" or mode == "Roll" then 26
 		else 17
 	local nextOffset = previous:Lerp(offset, if reduced then 1 else 1 - math.exp(-cameraRate * dt))
-	if root and h.Parent and nextOffset.Magnitude > 0.05 then
+	-- Only the shoulder offset needs wall clearance. Casting the full offset
+	-- let the vertical stance drop hit the floor and shortened it, so crouch
+	-- and prone never reached their camera depth and popped near walls.
+	local horizontal = if first then Vector3.zero else nextOffset * Vector3.new(1, 0, 1)
+	if root and h.Parent and horizontal.Magnitude > 0.05 then
 		params.FilterDescendantsInstances = { h.Parent }
-		local dir = root.CFrame:VectorToWorldSpace(nextOffset)
-		local wall = workspace:Raycast(root.Position + Vector3.yAxis * 1.5, dir, params)
+		local world = root.CFrame:VectorToWorldSpace(horizontal)
+		local wall = workspace:Raycast(root.Position + Vector3.yAxis * 1.5, world, params)
 		if wall then
-			nextOffset = nextOffset.Unit * math.max(0, wall.Distance - 0.3)
+			local x, y, z = controls.clearance(horizontal.X, horizontal.Z, nextOffset.Y, wall.Distance)
+			nextOffset = Vector3.new(x, y, z)
 		end
 	end
 	h.CameraOffset = nextOffset
@@ -434,15 +445,28 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 		-- The lobby may have taken the camera before a native subject existed.
 		if openingView and h.RootPart then
 			openingView = false
+			desk.reset()
+			local root = h.RootPart
+			local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+			if look.Magnitude < 0.01 then
+				look = Vector3.new(0, 0, -1)
+			end
+			look = look.Unit
+			local head = root.Position + Vector3.yAxis * 1.5
+			local target = head + (if first then Vector3.zero else look:Cross(Vector3.yAxis) * (side * 1.65))
 			cam.CameraSubject = h
-			local target = h.RootPart.Position + Vector3.new(if first then 0 else side * 1.65, 1.5, 0)
-			cam.Focus = CFrame.new(target)
-			cam.CFrame =
-				CFrame.lookAt(target + (if first then Vector3.new(0, 0, 0.1) else Vector3.new(0, 0.18, 4.65)), target)
+			cam.Focus = CFrame.new(head)
+			cam.CFrame = if first
+				then CFrame.lookAt(head, head + look)
+				else CFrame.lookAt(target - look * 4.65 + Vector3.yAxis * 0.18, target)
 			cam.CameraType = Enum.CameraType.Custom
 		end
 		local mode = h:GetAttribute("VFMode") or "Idle"
 		local focus = focusActive(h, mode)
+		-- Sample consecutive native camera frames. Presentation layers run
+		-- after this step, so the previous presented frame must not be used as
+		-- the baseline or their offsets feed back into the sensitivity gain.
+		desk.start(cam)
 		desk.finish(cam, focus)
 		local blocked = h:GetAttribute("VFStowed") == true or mode == "Mantle" or h:GetAttribute("VFMantle") ~= nil
 		Pulse.camera(cam, dt, blocked)

@@ -1,11 +1,11 @@
 --!strict
 -- Pool a few broken highlights. Mirror each visible lamp below the deck and
 -- intersect its sightline with the wet surface. No extra camera or render pass.
-local player = game.Players.LocalPlayer
 local run = game:GetService("RunService")
 local v = Vector3.new
 local flat = v(1, 0, 1)
 local mirror = require(script.Parent.HarborMath).mirror
+local quality = require(script.Parent.HarborQuality)
 return function(scene: Folder, lights: { BasePart })
 	local strips: { Part } = {}
 	local count = 12
@@ -44,7 +44,7 @@ return function(scene: Folder, lights: { BasePart })
 		if elapsed >= 0.16 then
 			elapsed = 0
 			table.clear(selected)
-			if not player:GetAttribute("VFMenuOpen") and player:GetAttribute("VFGraphicsPreset") ~= "Low" then
+			if not quality.menuOpen() and not quality.low() and not quality.reduced() then
 				for _, lamp in lights do
 					local delta = lamp.Position - eye
 					if
@@ -74,7 +74,7 @@ return function(scene: Folder, lights: { BasePart })
 			for j = 1, count do
 				local i = (slot - 1) * count + j
 				local p = strips[i]
-				local spread = (j - 5) / 6
+				local spread = (j - (count + 1) / 2) / count
 				local pos = center
 					+ axis * (spread * math.min(10, length * 0.24))
 					+ sideways * (math.sin(i * 8.7) * 0.63)

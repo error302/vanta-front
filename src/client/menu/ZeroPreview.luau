@@ -54,6 +54,7 @@ return function(folder: Folder, base: CFrame): Draw?
 	local head = require(client.ZeroShell)(parts, offsets, bones)
 	head.Parent = model
 	require(client.ZeroGear)(model, parts, offsets, bones)
+	-- One owner for the preview lifetime: the folder removes every cloned part.
 	folder.Destroying:Connect(function()
 		model:Destroy()
 	end)
@@ -74,17 +75,11 @@ return function(folder: Folder, base: CFrame): Draw?
 		local t = if animate then time else 0
 		local breath = math.sin(t * 1.72)
 		local glance = math.sin(t * 0.48)
-		for _, link in rig.links do
-			local parent = if link.parent == "" then floor else frames[link.parent]
-			local angle = CFrame.identity
-			if link.name == "UpperTorso" then
-				angle = rot(-0.055 + 0.014 * breath, -0.22 + 0.025 * glance, 0.03)
-			elseif link.name == "Head" then
-				angle = rot(0.025, 0.24 + 0.11 * glance, -0.03)
-			end
-			frames[link.name] = parent * cf(link.pivot) * angle * cf(-link.pivot)
-		end
-		local mount = cf(0, 4.31, 0) * rot(-0.36 + 0.018 * breath, 0.64, -0.12) * cf(0.36, -0.23, -0.89)
+		rig.idle(frames, floor, breath, glance)
+		-- The prop follows the same breath so hands and weapon never separate.
+		local mount = cf(0, 4.31, 0)
+			* rot(-0.36 + 0.018 * breath, 0.64 + 0.02 * glance, -0.12 + 0.008 * breath)
+			* cf(0.36, -0.23 + 0.008 * breath, -0.89)
 		frames.ARC7 = rig.carry(frames, 1, 0, true, mount)
 		for index, bone in bones do
 			poses[index] = frames[bone] * offsets[index]

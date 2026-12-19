@@ -438,6 +438,17 @@ input.InputChanged:Connect(function(i)
 		end
 	end
 end)
+local function releaseDrag()
+	if not drag then
+		return
+	end
+	drag = nil
+	for b in hits do
+		if b.Name == chosen then
+			validate(b)
+		end
+	end
+end
 input.InputEnded:Connect(function(i)
 	if
 		not drag
@@ -451,14 +462,33 @@ input.InputEnded:Connect(function(i)
 	then
 		return
 	end
-	drag = nil
-	for b in hits do
-		if b.Name == chosen then
-			validate(b)
-		end
-	end
+	releaseDrag()
 end)
+-- A pointer released outside the window never sends InputEnded. Clear the drag
+-- so the tab switch and APPLY do not stay silently blocked.
+input.WindowFocusReleased:Connect(releaseDrag)
 local frozen: CFrame? = nil
+local frozenType: Enum.CameraType? = nil
+local frozenCamera: Camera? = nil
+local function menuOpen(): boolean
+	return player:GetAttribute("VFMenuOpen") == true
+end
+-- The lobby menu owns the screen while it is open. Hiding the whole desk keeps
+-- the HUD launcher and an open settings layer from bleeding over the menu.
+local function syncMenuVisibility()
+	local open = menuOpen()
+	gui.Enabled = not open
+	if not open and not layer.Visible and frozenType then
+		local cam = workspace.CurrentCamera
+		if cam and cam == frozenCamera and cam.CameraType == Enum.CameraType.Scriptable then
+			cam.CameraType = frozenType
+		end
+		frozenType = nil
+		frozenCamera = nil
+	end
+end
+player:GetAttributeChangedSignal("VFMenuOpen"):Connect(syncMenuVisibility)
+syncMenuVisibility()
 local function close(commit: boolean)
 	if not layer.Visible then
 		return
@@ -484,11 +514,58 @@ local function close(commit: boolean)
 	feedback = nil
 	layer.Visible = false
 	frozen = nil
+	-- Restore the camera only if the menu did not take it over in the meantime.
+	-- While the menu is open the saved type is kept for syncMenuVisibility.
+	local cam = workspace.CurrentCamera
+	if frozenType and cam and cam == frozenCamera and cam.CameraType == Enum.CameraType.Scriptable then
+		if not menuOpen() then
+			cam.CameraType = frozenType
+			frozenType = nil
+			frozenCamera = nil
+		end
+	else
+		frozenType = nil
+		frozenCamera = nil
+	end
 	launcher.Visible = true
 	if touch then
 		touch.configure(saved)
 	end
 	inputs.setContext("Training")
+end
+-- Settings live in player attributes shared with the lobby menu. Seed them
+-- before cloning the draft so APPLY never writes back stale defaults.
+local settingAttributes = { "VFReducedMotion", "VFFieldView", "VFCameraMotion", "VFSprintToggle", "VFFocusToggle" }
+local function readSettings(target: { number })
+	for offset, attribute in settingAttributes do
+		local value = player:GetAttribute(attribute)
+		if typeof(value) == "boolean" then
+			target[offset + 3] = if value then 1 else 0
+		elseif typeof(value) == "number" then
+			target[offset + 3] = value
+		end
+	end
+end
+for _, attribute in settingAttributes do
+	player:GetAttributeChangedSignal(attribute):Connect(function()
+		local before = table.clone(live)
+		readSettings(live)
+		if not layer.Visible then
+			return
+		end
+		-- Follow the change unless that row was adjusted by hand in the panel.
+		local dirty = false
+		for offset in settingAttributes do
+			local index = offset + 3
+			if draft[index] == before[index] and draft[index] ~= live[index] then
+				draft[index] = live[index]
+				dirty = true
+			end
+		end
+		if dirty and not editing then
+			redraw()
+		end
+	end)
 end
 local function open()
 	if layer.Visible or not inputs.enabled() then
@@ -497,9 +574,17 @@ local function open()
 	inputs.setContext("Menu")
 	local cam = workspace.CurrentCamera
 	frozen = if cam then cam.CFrame else nil
+	frozenType = if cam then cam.CameraType else nil
+	frozenCamera = cam
+	-- Stop the native camera while the panel is open. Otherwise mouse movement
+	-- over the panel keeps turning the camera and it jumps when the panel closes.
+	if cam and cam.CameraType ~= Enum.CameraType.Scriptable then
+		cam.CameraType = Enum.CameraType.Scriptable
+	end
 	launcher.Visible = false
 	layer.Visible = true
 	selected = 1
+	readSettings(live)
 	draft = table.clone(live)
 	layout = clone(saved)
 	side = false
@@ -575,6 +660,11 @@ input.InputBegan:Connect(function(i, processed)
 			open()
 		end
 		return
+	end
+	-- A new press means the previous drag lost its release; recover it first so
+	-- the press is handled normally instead of being swallowed.
+	if drag and i ~= drag then
+		releaseDrag()
 	end
 	if k == key.F4 or k == key.ButtonB then
 		close(false)
@@ -680,8 +770,23 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 end)
 position()
 local before: CFrame? = nil
+local lastNative: CFrame? = nil
+local pitchLead, yawLead = 0, 0
+local function clear()
+	before = nil
+	lastNative = nil
+	pitchLead, yawLead = 0, 0
+end
 local function start(cam: Camera)
-	before = cam.CFrame
+	if cam.CameraType ~= Enum.CameraType.Custom then
+		clear()
+		return
+	end
+	-- Compare consecutive native camera frames. This runs after the native
+	-- camera update and before any presentation layer, so offsets applied last
+	-- frame are never mistaken for player look input.
+	before = lastNative
+	lastNative = cam.CFrame
 	sync()
 end
 local function finish(cam: Camera, focus: boolean)
@@ -697,13 +802,21 @@ local function finish(cam: Camera, focus: boolean)
 	local adsSensitivity = (player:GetAttribute("VFAdsSensitivity") or 100) / 100
 	local factor = (if focus then live[3] / 100 * adsSensitivity else 1) * menuSensitivity
 	local x, y = live[1] * factor / 100, live[2] * factor / 100
-	if x == 1 and y == 1 then
-		return
-	end
 	local p0, y0 = cf:ToOrientation()
 	local p1, y1, r = cam.CFrame:ToOrientation()
-	local pitch = math.clamp(mathControl.look(p0, p1, y), -math.rad(80), math.rad(80))
-	local yaw = mathControl.look(y0, y1, x)
+	if x == 1 and y == 1 then
+		pitchLead, yawLead = 0, 0
+		return
+	end
+	-- Accumulate the extra rotation instead of feeding the presented frame
+	-- back in. The old loop alternated or diverged once the gain reached 2.
+	pitchLead = mathControl.lead(pitchLead, p0, p1, y)
+	yawLead = mathControl.lead(yawLead, y0, y1, x)
+	-- Do not bank extra pitch past the native limit. Keeping it would hold the
+	-- view at the clamp long after the player reverses.
+	pitchLead = math.clamp(pitchLead, -math.rad(80) - p1, math.rad(80) - p1)
+	local pitch = math.clamp(p1 + pitchLead, -math.rad(80), math.rad(80))
+	local yaw = y1 + yawLead
 	local rot = CFrame.fromOrientation(pitch, yaw, r)
 	local delta = rot * cam.CFrame.Rotation:Inverse()
 	local pivot = cam.Focus.Position
@@ -712,6 +825,7 @@ end
 return {
 	start = start,
 	finish = finish,
+	reset = clear,
 	active = function()
 		return layer.Visible
 	end,

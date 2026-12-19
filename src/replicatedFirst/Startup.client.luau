@@ -9,14 +9,15 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
-ReplicatedFirst:RemoveDefaultLoadingScreen()
-
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local shared = ReplicatedStorage:WaitForChild("shared", 30)
 if not shared then
+	-- Keep the Roblox loading screen rather than returning to a blank viewport.
 	return
 end
+-- Only drop the default loading screen once the shared modules exist.
+ReplicatedFirst:RemoveDefaultLoadingScreen()
 local MenuTheme = require(shared:WaitForChild("Config"):WaitForChild("MenuTheme"))
 local BrandAssets = require(shared:WaitForChild("Config"):WaitForChild("BrandAssets"))
 
@@ -48,79 +49,102 @@ intro.BackgroundTransparency = 1
 intro.Size = UDim2.fromScale(1, 1)
 intro.Parent = root
 
-local emblem = Instance.new("Frame")
-emblem.Name = "StudioMark"
-emblem.AnchorPoint = Vector2.new(0.5, 0.5)
-emblem.Position = UDim2.fromScale(0.5, 0.46)
-emblem.Size = UDim2.fromOffset(86, 86)
-emblem.BackgroundTransparency = 1
-emblem.Parent = intro
-local emblemStroke = Instance.new("UIStroke")
-emblemStroke.Color = hex(MenuTheme.Color.Amber)
-emblemStroke.Thickness = 2
-emblemStroke.Transparency = 1
-emblemStroke.Parent = emblem
-emblem.Rotation = 45
-local emblemInner = Instance.new("Frame")
-emblemInner.Name = "Inner"
-emblemInner.AnchorPoint = Vector2.new(0.5, 0.5)
-emblemInner.Position = UDim2.fromScale(0.5, 0.5)
-emblemInner.Size = UDim2.fromOffset(28, 28)
-emblemInner.BackgroundColor3 = hex(MenuTheme.Color.Amber)
-emblemInner.BackgroundTransparency = 1
-emblemInner.BorderSizePixel = 0
-emblemInner.Parent = emblem
+-- Centred vertical lockup: mark, name, STUDIOS, provisional note. Auto-sized so
+-- the hierarchy cannot overlap on short landscape phones.
+local lockup = Instance.new("Frame")
+lockup.Name = "Lockup"
+lockup.AnchorPoint = Vector2.new(0.5, 0.5)
+lockup.Position = UDim2.fromScale(0.5, 0.48)
+lockup.Size = UDim2.fromScale(0.9, 0)
+lockup.AutomaticSize = Enum.AutomaticSize.Y
+lockup.BackgroundTransparency = 1
+lockup.Parent = intro
+local stack = Instance.new("UIListLayout")
+stack.Padding = UDim.new(0, 8)
+stack.HorizontalAlignment = Enum.HorizontalAlignment.Center
+stack.SortOrder = Enum.SortOrder.LayoutOrder
+stack.Parent = lockup
+
+local markArea = Instance.new("Frame")
+markArea.Name = "StudioMarkArea"
+markArea.LayoutOrder = 1
+markArea.Size = UDim2.fromOffset(92, 92)
+markArea.BackgroundTransparency = 1
+markArea.Parent = lockup
+local StudioMark = require(shared:WaitForChild("StudioMark"))
+local emblem = StudioMark(markArea)
+local markScale = Instance.new("UIScale")
+markScale.Parent = emblem
 
 local studioLogo = BrandAssets.LogoStudio
+local studioImage: ImageLabel? = nil
 if typeof(studioLogo) == "number" and studioLogo > 0 then
-	local image = Instance.new("ImageLabel")
-	image.Name = "StudioImage"
-	image.AnchorPoint = Vector2.new(0.5, 0.5)
-	image.Position = UDim2.fromScale(0.5, 0.44)
-	image.Size = UDim2.fromOffset(260, 110)
-	image.BackgroundTransparency = 1
-	image.Image = "rbxassetid://" .. tostring(studioLogo)
-	image.ImageTransparency = 1
-	image.ScaleType = Enum.ScaleType.Fit
-	image.Parent = intro
+	studioImage = Instance.new("ImageLabel")
+	studioImage.Name = "StudioImage"
+	studioImage.AnchorPoint = Vector2.new(0.5, 0.5)
+	studioImage.Position = UDim2.fromScale(0.5, 0.5)
+	studioImage.Size = UDim2.fromScale(1, 1)
+	studioImage.BackgroundTransparency = 1
+	studioImage.Image = "rbxassetid://" .. tostring(studioLogo)
+	studioImage.ImageTransparency = 1
+	studioImage.ScaleType = Enum.ScaleType.Fit
+	studioImage.Parent = markArea
+	emblem.Visible = false
 end
 
 local studioName = Instance.new("TextLabel")
 studioName.Name = "StudioName"
-studioName.AnchorPoint = Vector2.new(0.5, 0)
-studioName.Position = UDim2.fromScale(0.5, 0.56)
-studioName.Size = UDim2.new(0.9, 0, 0, 48)
+studioName.LayoutOrder = 2
+studioName.Size = UDim2.new(0.9, 0, 0, 42)
 studioName.BackgroundTransparency = 1
 studioName.Font = Enum.Font.GothamBlack
-studioName.Text = "error302"
+studioName.RichText = true
+studioName.Text = string.format('error<font color="#%s">302</font>', MenuTheme.Color.Signal)
 studioName.TextColor3 = hex(MenuTheme.Color.Text)
 studioName.TextSize = 40
+studioName.TextScaled = true
 studioName.TextTransparency = 1
-studioName.Parent = intro
+studioName.Parent = lockup
+local nameLimit = Instance.new("UITextSizeConstraint")
+nameLimit.MaxTextSize = 40
+nameLimit.Parent = studioName
+
 local studioWord = Instance.new("TextLabel")
 studioWord.Name = "StudioWord"
-studioWord.AnchorPoint = Vector2.new(0.5, 0)
-studioWord.Position = UDim2.fromScale(0.5, 0.64)
-studioWord.Size = UDim2.new(0.9, 0, 0, 22)
+studioWord.LayoutOrder = 3
+studioWord.Size = UDim2.new(0.9, 0, 0, 18)
 studioWord.BackgroundTransparency = 1
 studioWord.Font = Enum.Font.GothamBold
-studioWord.Text = "S T U D I O S"
-studioWord.TextColor3 = hex(MenuTheme.Color.Amber)
+studioWord.RichText = true
+studioWord.Text = string.format(
+	'<font color="#%s">——</font>  S T U D I O S  <font color="#%s">——</font>',
+	MenuTheme.Color.Signal,
+	MenuTheme.Color.Signal
+)
+studioWord.TextColor3 = hex(MenuTheme.Color.Muted)
 studioWord.TextSize = 14
+studioWord.TextScaled = true
 studioWord.TextTransparency = 1
-studioWord.Parent = intro
+studioWord.Parent = lockup
+local wordLimit = Instance.new("UITextSizeConstraint")
+wordLimit.MaxTextSize = 14
+wordLimit.Parent = studioWord
+
 local studioPreset = Instance.new("TextLabel")
 studioPreset.Name = "Preset"
-studioPreset.AnchorPoint = Vector2.new(0.5, 0)
-studioPreset.Position = UDim2.fromScale(0.5, 0.72)
-studioPreset.Size = UDim2.new(0.9, 0, 0, 18)
+studioPreset.LayoutOrder = 4
+studioPreset.Size = UDim2.new(0.9, 0, 0, 16)
 studioPreset.BackgroundTransparency = 1
 studioPreset.Font = Enum.Font.Gotham
 studioPreset.Text = "P R E S E N T S   /   P R O V I S I O N A L   M A R K"
 studioPreset.TextColor3 = hex(MenuTheme.Color.Dim)
 studioPreset.TextSize = 11
+studioPreset.TextScaled = true
 studioPreset.TextTransparency = 1
-studioPreset.Parent = intro
+studioPreset.Parent = lockup
+local presetLimit = Instance.new("UITextSizeConstraint")
+presetLimit.MaxTextSize = 11
+presetLimit.Parent = studioPreset
 
 local skip = Instance.new("TextButton")
 skip.Name = "Skip"
@@ -210,12 +234,11 @@ introRender = RunService.RenderStepped:Connect(function(dt: number)
 	if reduced then
 		alpha = math.min(1, u * 4) * math.clamp((1 - u) * 6, 0, 1)
 	end
-	local glow = 0.25 + 0.45 * math.sin(math.pi * u)
-	emblemStroke.Transparency = 1 - alpha * (if reduced then 0.25 else 0.85)
-	emblemInner.BackgroundTransparency = 1 - alpha * glow
-	emblem.BackgroundTransparency = 1
-	local scale = if reduced then 1 else 0.94 + 0.06 * (u * u * (3 - 2 * u))
-	emblem.Size = UDim2.fromOffset(math.round(86 * scale), math.round(86 * scale))
+	emblem.GroupTransparency = 1 - alpha
+	if studioImage then
+		studioImage.ImageTransparency = 1 - alpha
+	end
+	markScale.Scale = if reduced then 1 else 0.94 + 0.06 * (u * u * (3 - 2 * u))
 	studioName.TextTransparency = 1 - alpha
 	studioWord.TextTransparency = 1 - alpha
 	studioPreset.TextTransparency = 1 - alpha * 0.8
@@ -387,6 +410,29 @@ local function setStage(text: string, fraction: number?)
 	end
 end
 
+-- Fades every visible element, including the opaque root and atmosphere, so the
+-- menu is revealed instead of popping when the loading screen is destroyed.
+local function collectFade(container: Instance, info: TweenInfo, tweens: { Tween })
+	local objects: { Instance } = { container }
+	for _, descendant in container:GetDescendants() do
+		table.insert(objects, descendant)
+	end
+	for _, object in objects do
+		if object:IsA("GuiObject") then
+			local properties: { [string]: any } = { BackgroundTransparency = 1 }
+			if object:IsA("TextLabel") or object:IsA("TextButton") then
+				properties.TextTransparency = 1
+				properties.TextStrokeTransparency = 1
+			elseif object:IsA("ImageLabel") or object:IsA("ImageButton") then
+				properties.ImageTransparency = 1
+			end
+			table.insert(tweens, TweenService:Create(object, info, properties))
+		elseif object:IsA("UIStroke") then
+			table.insert(tweens, TweenService:Create(object, info, { Transparency = 1 }))
+		end
+	end
+end
+
 local dismissStarted = false
 local function dismiss()
 	if dismissStarted then
@@ -397,11 +443,12 @@ local function dismiss()
 	loading = nil
 	local time = if reduced then 0.12 else MenuTheme.Motion.LoadingFade
 	if frame then
-		local tween = TweenService:Create(frame, TweenInfo.new(time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			BackgroundTransparency = 1,
-		})
-		tween:Play()
-		tween.Completed:Wait()
+		local tweens: { Tween } = {}
+		collectFade(root, TweenInfo.new(time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), tweens)
+		for _, tween in tweens do
+			tween:Play()
+		end
+		task.wait(time)
 	end
 	gui:Destroy()
 end

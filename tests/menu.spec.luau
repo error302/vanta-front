@@ -94,6 +94,32 @@ check(spark ~= nil and spark.status:find("Not implemented") ~= nil, "Spark marke
 check(data.Weapon("missing") == nil, "unknown weapon returns nil")
 check(#data.GunsmithSlots == 9 and table.find(data.GunsmithSlots, "Optic") ~= nil, "nine Gunsmith categories")
 
+-- Loadout screen contracts: the active-slot switch only accepts Primary and
+-- Secondary, every default weapon fills its own slot, and the planning lists
+-- the screen renders contain no blanks or duplicates.
+local weaponIds: { [string]: boolean } = {}
+for _, weapon in data.Weapons do
+	check(not weaponIds[weapon.id], "unique weapon " .. weapon.id)
+	weaponIds[weapon.id] = true
+	check(weapon.slot == "Primary" or weapon.slot == "Secondary", "weapon slot is selectable " .. weapon.id)
+	check(weapon.capacity > 0 and weapon.role ~= "", "weapon readout is complete " .. weapon.id)
+end
+local defaultPrimary = data.Weapon(data.DefaultProfile.primary)
+local defaultSecondary = data.Weapon(data.DefaultProfile.secondary)
+check(defaultPrimary ~= nil and defaultPrimary.slot == "Primary", "default primary fills the primary slot")
+check(defaultSecondary ~= nil and defaultSecondary.slot == "Secondary", "default secondary fills the secondary slot")
+local reticleSeen: { [string]: boolean } = {}
+for _, reticle in data.ReticleOptions do
+	check(not reticleSeen[reticle], "unique reticle " .. reticle)
+	reticleSeen[reticle] = true
+end
+check(reticleSeen[state.New().reticle] == true, "default reticle is a listed option")
+local gunsmithSeen: { [string]: boolean } = {}
+for _, name in data.GunsmithSlots do
+	check(name ~= "" and not gunsmithSeen[name], "unique Gunsmith slot " .. name)
+	gunsmithSeen[name] = true
+end
+
 -- Truthful profile defaults.
 local profile = data.NewProfile()
 for key, value in data.DefaultProfile do
@@ -170,5 +196,34 @@ check(not state.Queue(s, "queue", false) and s.queue == "unavailable", "queue re
 check(state.Queue(s, "queue", true) and s.queue == "queued", "queue when enabled")
 check(state.Queue(s, "cancel", true) and s.queue == "idle", "cancel queue clears state")
 check(not state.Queue(s, "bogus", true) and s.queue == "idle", "unknown queue action ignored")
+
+-- Lobby lifecycle: the menu is open exactly when the player is not deployed.
+check(state.MenuAction(false, false, false, false) == "open", "undeployed with menu closed opens it")
+check(state.MenuAction(false, true, false, false) == "none", "undeployed with menu open does nothing")
+check(state.MenuAction(true, true, false, false) == "close", "deployed with menu open closes it")
+check(state.MenuAction(true, false, false, false) == "none", "deployed with menu closed does nothing")
+check(state.MenuAction(false, false, true, false) == "none", "deploy in flight is never interrupted")
+check(state.MenuAction(true, true, true, false) == "none", "deploy in flight blocks closing")
+check(state.MenuAction(false, false, false, true) == "none", "destroyed menu never opens")
+check(state.MenuAction(true, true, false, true) == "none", "destroyed menu never closes")
+
+-- Focus ring: index 0 means nothing is selected, so a backward step must land
+-- on the last item instead of the second-to-last.
+check(state.FocusIndex(0, 1, 7) == 1, "focus forward from nothing starts at first")
+check(state.FocusIndex(0, -1, 7) == 7, "focus backward from nothing starts at last")
+check(state.FocusIndex(1, -1, 7) == 7, "focus wraps backward")
+check(state.FocusIndex(7, 1, 7) == 1, "focus wraps forward")
+check(state.FocusIndex(3, -1, 7) == 2, "focus steps backward")
+check(state.FocusIndex(3, 1, 7) == 4, "focus steps forward")
+check(state.FocusIndex(99, 1, 7) == 1, "out-of-range focus restarts at first")
+check(state.FocusIndex(2, 1, 0) == 0, "empty focus ring has no index")
+
+-- Header wordmark degrades instead of overlapping the profile block.
+check(state.BrandText(1920, 182) == "VANTA FRONT", "wide header keeps the full wordmark")
+check(state.BrandText(560, 182) == "VANTA FRONT", "560 px header keeps the full wordmark")
+check(state.BrandText(470, 182) == "VANTA", "narrow header shortens the wordmark")
+check(state.BrandText(399, 182) == nil, "tiny header hides the wordmark")
+check(state.BrandText(900, 80) == "VANTA", "tight room shortens the wordmark")
+check(state.BrandText(900, 60) == nil, "no room hides the wordmark")
 
 print(`menu.spec.luau: {count} checks passed`)

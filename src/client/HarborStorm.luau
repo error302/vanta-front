@@ -2,8 +2,11 @@
 -- DEV_ONLY. Coastal lighting, deck lamps and wind-driven rain in the harbor fixture.
 local lighting = game:GetService("Lighting")
 local player = game.Players.LocalPlayer
+local tween = game:GetService("TweenService")
 local v, rgb = Vector3.new, Color3.fromHex
+local quality = require(script.Parent.HarborQuality)
 local warm, steel = rgb("FFBE74"), rgb("374652")
+
 local function sky()
 	lighting.ClockTime = 19.05
 	lighting.Brightness = 1.85
@@ -13,28 +16,44 @@ local function sky()
 	lighting.EnvironmentDiffuseScale = 0.5
 	lighting.EnvironmentSpecularScale = 1
 	lighting.GlobalShadows = true
+	local low = quality.low()
 	local air = Instance.new("Atmosphere")
-	air.Density = 0.46
+	-- Start thin and settle in so deploying does not snap the fog on.
+	air.Density = 0.02
 	air.Offset = 0.05
 	air.Color = rgb("9BAEC1")
 	air.Decay = rgb("66748B")
-	air.Haze = 3.25
+	air.Haze = if low then 2.4 else 3.25
 	air.Glare = 0
 	air.Parent = lighting
 	local bloom = Instance.new("BloomEffect")
 	bloom.Threshold = 0.98
-	bloom.Intensity = 0.64
-	bloom.Size = 32
+	bloom.Intensity = 0
+	bloom.Size = if low then 20 else 32
 	bloom.Parent = lighting
-	local clouds = Instance.new("Clouds")
-	clouds.Cover = 0.94
-	clouds.Density = 0.87
-	clouds.Color = rgb("465364")
-	clouds.Parent = workspace.Terrain
+	if not low then
+		local clouds = Instance.new("Clouds")
+		clouds.Cover = 0.94
+		clouds.Density = 0.87
+		clouds.Color = rgb("465364")
+		clouds.Parent = workspace.Terrain
+	end
 	local grade = Instance.new("ColorCorrectionEffect")
 	grade.Contrast = 0.02
-	grade.Saturation = -0.21
+	grade.Saturation = 0
 	grade.Parent = lighting
+	local density = if low then 0.34 else 0.46
+	local glow = if low then 0.34 else 0.64
+	local saturation = if low then -0.12 else -0.21
+	if quality.reduced() then
+		air.Density, bloom.Intensity, grade.Saturation = density, glow, saturation
+	else
+		local info = TweenInfo.new(2.4, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+		tween:Create(air, info, { Density = density }):Play()
+		tween:Create(bloom, info, { Intensity = glow }):Play()
+		tween:Create(grade, info, { Saturation = saturation }):Play()
+	end
+	return bloom, glow
 end
 
 return function()
@@ -42,7 +61,7 @@ return function()
 	if workspace:FindFirstChild("VF_Port") then
 		return
 	end
-	sky()
+	local bloom, bloomTarget = sky()
 	local scene = Instance.new("Folder")
 	scene.Name = "VF_Port"
 	scene.Parent = workspace
@@ -101,19 +120,21 @@ return function()
 			local lamp = part("Flood", center - v(0, 0.195, 0), v(1.28, 0.12, 1.08), hue)
 			lamp.Material = Enum.Material.Neon
 			lamp.Orientation = v(-18, 0, 14 * s)
-			local glow = Instance.new("BillboardGui")
-			glow.Size = UDim2.fromScale(14, 14)
-			glow.StudsOffsetWorldSpace = v(0, -0.18, 0)
-			glow.LightInfluence = 0
-			glow.MaxDistance = 145
-			glow.Parent = lamp
-			local halo = Instance.new("ImageLabel")
-			halo.Image = "rbxasset://textures/particles/forcefield_glow_main.dds"
-			halo.Size = UDim2.fromScale(1, 1)
-			halo.BackgroundTransparency = 1
-			halo.ImageColor3 = hue
-			halo.ImageTransparency = 0.23
-			halo.Parent = glow
+			if not quality.low() then
+				local glow = Instance.new("BillboardGui")
+				glow.Size = UDim2.fromScale(14, 14)
+				glow.StudsOffsetWorldSpace = v(0, -0.18, 0)
+				glow.LightInfluence = 0
+				glow.MaxDistance = 145
+				glow.Parent = lamp
+				local halo = Instance.new("ImageLabel")
+				halo.Image = "rbxasset://textures/particles/forcefield_glow_main.dds"
+				halo.Size = UDim2.fromScale(1, 1)
+				halo.BackgroundTransparency = 1
+				halo.ImageColor3 = hue
+				halo.ImageTransparency = 0.23
+				halo.Parent = glow
+			end
 			if s == 1 then
 				table.insert(sources, lamp)
 				local light = Instance.new("PointLight")
@@ -124,17 +145,105 @@ return function()
 			end
 		end
 	end
-	for _, s in { -1, 1 } do
-		for i = -6, 6 do
-			local x, z = 99.6 * s, i * 13
-			part("Railing", v(x, 4.6, z), v(0.13, 2.6, 0.14), steel)
-			for _, y in { 4.3, 5.85 } do
-				part("Rail", v(x, y, z), v(0.16, 0.14, 13), steel)
+	require(script.Parent.HarborReflections)(scene, sources)
+	-- Readable signage is built on the client: the baked plates carry the text
+	-- as attributes so the static place stays asset-free and font-free.
+	local static = workspace:FindFirstChild("DH_Static")
+	local function sign(plate: BasePart, caption: string, detail: string?)
+		for _, side in { Enum.NormalId.Back, Enum.NormalId.Front } do
+			local face = Instance.new("SurfaceGui")
+			face.Face = side
+			face.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			face.PixelsPerStud = 24
+			face.LightInfluence = 0.4
+			face.Parent = plate
+			local title = Instance.new("TextLabel")
+			title.Size = UDim2.fromScale(0.92, if detail then 0.42 else 0.72)
+			title.Position = UDim2.fromScale(0.04, 0.12)
+			title.BackgroundTransparency = 1
+			title.Font = Enum.Font.GothamBold
+			title.TextScaled = true
+			title.TextColor3 = rgb("E8DFC8")
+			title.Text = caption
+			title.Parent = face
+			local rule = Instance.new("Frame")
+			rule.BorderSizePixel = 0
+			rule.BackgroundColor3 = rgb("C99A3F")
+			rule.Position = UDim2.fromScale(0.06, if detail then 0.58 else 0.86)
+			rule.Size = UDim2.fromScale(0.88, 0.045)
+			rule.Parent = face
+			if detail then
+				local sub = Instance.new("TextLabel")
+				sub.Size = UDim2.fromScale(0.92, 0.26)
+				sub.Position = UDim2.fromScale(0.04, 0.66)
+				sub.BackgroundTransparency = 1
+				sub.Font = Enum.Font.Code
+				sub.TextScaled = true
+				sub.TextColor3 = rgb("C99A3F")
+				sub.Text = detail
+				sub.Parent = face
 			end
-			part("Edge", v(x - s * 0.64, 3.1, z), v(0.4, 0.23, 2.6), rgb("C4883E"))
 		end
 	end
-	require(script.Parent.HarborReflections)(scene, sources)
+	if static then
+		local plates: { any } = {}
+		for _, item in static:GetDescendants() do
+			if item:IsA("BasePart") then
+				local caption = item:GetAttribute("Label")
+				if type(caption) == "string" then
+					local detail = item:GetAttribute("Detail")
+					table.insert(plates, { item, caption, if type(detail) == "string" then detail else nil })
+				end
+			end
+		end
+		for _, entry in plates do
+			sign(entry[1], entry[2], entry[3])
+		end
+	end
+	-- Drop baked detail cost on Low without changing geometry or collision.
+	type Overlay = SurfaceGui | BillboardGui
+	local tracked: { [Instance]: boolean } = {}
+	local savedGui: { [Overlay]: boolean } = {}
+	local savedReflect: { [BasePart]: number } = {}
+	local function collect(root: Instance)
+		for _, item in root:GetDescendants() do
+			if tracked[item] then
+				continue
+			end
+			if item:IsA("SurfaceGui") or item:IsA("BillboardGui") then
+				tracked[item] = true
+				savedGui[item] = item.Enabled
+			elseif item:IsA("BasePart") then
+				tracked[item] = true
+				savedReflect[item] = item.Reflectance
+			end
+		end
+	end
+	collect(scene)
+	if static then
+		collect(static)
+	end
+	local function applyPreset(first: boolean)
+		local low = quality.low()
+		for gui, enabled in savedGui do
+			if gui.Parent then
+				gui.Enabled = if low then false else enabled
+			end
+		end
+		for p, reflect in savedReflect do
+			if p.Parent then
+				p.Reflectance = if low then 0 else reflect
+			end
+		end
+		sea.Material = if low then Enum.Material.SmoothPlastic else Enum.Material.Glass
+		if not first then
+			bloom.Intensity = if low then math.min(bloomTarget, 0.34) else bloomTarget
+		end
+	end
+	applyPreset(true)
+	player:GetAttributeChangedSignal("VFGraphicsPreset"):Connect(function()
+		applyPreset(false)
+	end)
 	local source = part("Squall", v(55, 22, 70), v(55, 0.1, 55), steel)
 	source.Transparency = 1
 	local rain = Instance.new("ParticleEmitter")
@@ -144,7 +253,8 @@ return function()
 	rain.Size = NumberSequence.new(0.48)
 	rain.Transparency = NumberSequence.new(0.64)
 	rain.Color = ColorSequence.new(rgb("ADBFD3"))
-	rain.Rate = if game:GetService("UserInputService").TouchEnabled then 185 else 410
+	local base = if game:GetService("UserInputService").TouchEnabled then 185 else 410
+	rain.Rate = quality.rate(base)
 	rain.Lifetime = NumberRange.new(0.46)
 	rain.Speed = NumberRange.new(47, 53)
 	rain.EmissionDirection = Enum.NormalId.Bottom
@@ -152,10 +262,11 @@ return function()
 	rain.Parent = source
 	while source.Parent do
 		local cam = workspace.CurrentCamera
-		rain.Enabled = player:GetAttribute("VFReducedMotion") ~= true and player:GetAttribute("VFMenuOpen") ~= true
-		if cam and rain.Enabled then
-			source.Position = cam.CFrame.Position + v(0, 18, 0) + cam.CFrame.LookVector * v(10, 0, 10)
+		-- Fade the squall instead of popping it off when the menu opens.
+		rain.Rate += (quality.rate(base) - rain.Rate) * 0.3
+		if cam and rain.Rate > 0.5 then
+			source.Position = cam.CFrame.Position + v(0, 18, 0) + cam.CFrame.LookVector * 10
 		end
-		task.wait(0.2)
+		task.wait(0.12)
 	end
 end

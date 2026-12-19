@@ -48,11 +48,17 @@ local mode = "Training"
 local alive = false
 local crouchFinger: InputObject? = nil
 local slideSequence = 0
+-- Crouch keeps one hold per source so a keyboard release cannot free a touch
+-- hold, or the reverse.
+local actionCrouch = false
+local touchCrouch = false
 local function release(name: string)
 	-- A device switch can cancel a gesture without disabling the context.
 	if name == "Crouch" then
 		crouchFinger = nil
 		slideSequence += 1
+		actionCrouch = false
+		touchCrouch = false
 	end
 	if name == "Sprint" and touch then
 		touch.lock(false)
@@ -60,6 +66,18 @@ local function release(name: string)
 	if held[name] then
 		held[name] = nil
 		changed:Fire(name, false)
+	end
+end
+local function setCrouch()
+	local nextHeld = actionCrouch or touchCrouch
+	if held.Crouch == nextHeld then
+		return
+	end
+	if nextHeld then
+		held.Crouch = true
+		changed:Fire("Crouch", true)
+	else
+		release("Crouch")
 	end
 end
 local function cancel()
@@ -165,6 +183,14 @@ for name, key in defaults do
 		if not context.Enabled then
 			return
 		end
+		if name == "Crouch" then
+			if actionCrouch == pressed then
+				return
+			end
+			actionCrouch = pressed
+			setCrouch()
+			return
+		end
 		local toggle = (name == "Aim" and player:GetAttribute("VFFocusToggle") == true)
 			or (name == "Sprint" and player:GetAttribute("VFSprintToggle") == true)
 		local active = held[name] == true
@@ -208,8 +234,9 @@ if touch then
 		if i.UserInputType ~= Enum.UserInputType.Touch or crouchFinger or not context.Enabled then
 			return
 		end
-		if held.Crouch then
-			release("Crouch")
+		if touchCrouch then
+			touchCrouch = false
+			setCrouch()
 			return
 		end
 		local c = player.Character
@@ -217,8 +244,8 @@ if touch then
 		local movement = h and h:GetAttribute("VFMode")
 		crouchFinger = i
 		pressedAt = if movement == "Sprint" or movement == "Tactical" then os.clock() else -1
-		held.Crouch = true
-		changed:Fire("Crouch", true)
+		touchCrouch = true
+		setCrouch()
 	end)
 	input.InputEnded:Connect(function(i)
 		if crouchFinger ~= i then
@@ -229,12 +256,14 @@ if touch then
 		local elapsed = os.clock() - pressedAt
 		if elapsed < 0.16 then
 			task.delay(0.62 - elapsed, function()
-				if token == slideSequence and held.Crouch then
-					release("Crouch")
+				if token == slideSequence and touchCrouch then
+					touchCrouch = false
+					setCrouch()
 				end
 			end)
 		else
-			release("Crouch")
+			touchCrouch = false
+			setCrouch()
 		end
 	end)
 	touch.Sprint.Activated:Connect(function()

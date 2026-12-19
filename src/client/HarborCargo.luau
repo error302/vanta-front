@@ -6,6 +6,7 @@ local frame, hardware, hazard = rgb("243139"), rgb("919E9E"), rgb("D0983F")
 local function stencil(panel: BasePart, caption: string, detail: string)
 	local face = Instance.new("SurfaceGui")
 	face.Face = Enum.NormalId.Back
+	face.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	face.CanvasSize = Vector2.new(696, 204)
 	face.LightInfluence = 0.54
 	face.MaxDistance = 90

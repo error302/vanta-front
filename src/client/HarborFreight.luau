@@ -4,6 +4,7 @@ local v, rgb, cf = Vector3.new, Color3.fromHex, CFrame.new
 local iron, seam, zinc = rgb("344044"), rgb("152027"), rgb("879496")
 local amber, chalk = rgb("D5A446"), rgb("D5D5C6")
 local rust = rgb("684732")
+local warm = rgb("FFD39B")
 local back, left, right = Enum.NormalId.Back, Enum.NormalId.Left, Enum.NormalId.Right
 
 local function paint(p: BasePart, side: Enum.NormalId, distance: number): SurfaceGui
@@ -208,6 +209,24 @@ return function(scene: Instance, map: Instance)
 				bar("Fascia", base * cf(0, 0, s * size.Z / 2), v(size.X, 0.83, 0.166), iron)
 				bar("Gutter", base * cf(s * size.X / 2, 0, 0), v(0.166, 0.83, size.Z), rust, true)
 				bar("Rafter", base * cf(s * size.X * 0.346, -0.44, 0), v(0.393, 0.35, size.Z), iron)
+			end
+			-- A service lamp under each shelter keeps the bays readable in the storm.
+			bar("LampRod", base * cf(0, -size.Y / 2 - 0.34, 0), v(0.1, 0.68, 0.1), iron)
+			local lamp = bar("BayLamp", base * cf(0, -size.Y / 2 - 0.75, 0), v(2.8, 0.14, 0.52), warm)
+			lamp.Material = Enum.Material.Neon
+			for _, s in { -1, 1 } do
+				bar("LampBrace", base * cf(s * 1.2, -size.Y / 2 - 0.52, 0), v(0.08, 0.4, 0.08), iron)
+			end
+		elseif p.Name:match("^Relay%d+$") then
+			local caption = p:GetAttribute("Label")
+			if type(caption) == "string" then
+				bar("SignFoot", base * cf(3.45, 0.11, 3.45), v(0.72, 0.22, 0.72), seam)
+				bar("SignPost", base * cf(3.45, 1.3, 3.45), v(0.22, 2.6, 0.22), iron)
+				local plate = bar("SignPlate", base * cf(3.45, 2.35, 3.45), v(3.3, 0.78, 0.16), seam, true)
+				plate:SetAttribute("Label", caption)
+				plate:SetAttribute("Detail", "RELAY  /  HOLD ZONE")
+				local cap = bar("SignLamp", base * cf(3.45, 2.82, 3.45), v(0.34, 0.2, 0.34), amber)
+				cap.Material = Enum.Material.Neon
 			end
 		end
 	end

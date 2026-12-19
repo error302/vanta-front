@@ -49,6 +49,19 @@ local function session(p: Player): Session?
 	end
 	local s = sessions[p]
 	if s then
+		-- Pausing on undeploy is intentional; resuming must not carry a stale combat cycle.
+		if s.paused and s.body == body then
+			s.state = motion.new()
+			s.hits = 0
+			s.count = 0
+			s.untilReset = 0
+			s.ammo = 24
+			s.refill = 0
+			s.shotIndex = 0
+			s.lastShot = -10
+			body:SetAttribute("VFCharge", 24)
+			body:SetAttribute("VFRefill", nil)
+		end
 		s.paused = false
 	end
 	if not s or s.body ~= body then
@@ -144,11 +157,12 @@ local function start()
 				s.count = 0
 				s.untilReset = now + 1
 			end
-			s.count += 1
-			if s.count > 40 then
-				s.state = motion.new()
+			if s.count >= 40 then
+				-- Drop excess requests. Resetting the state here would desync the client,
+				-- which still holds its stance keys.
 				return
 			end
+			s.count += 1
 			if
 				key == "Mantle"
 				and typeof(value) == "Vector3"
@@ -278,6 +292,8 @@ local function start()
 				s.hits += 1
 			end
 			if botHit and ray then
+				-- Shared bot contract: Hit(damage, attacker, position, target). PracticeBot
+				-- ignores target; Harbor uses it to select the bot that was hit.
 				PracticeBot.Hit(20, p, ray.Position, ray.Instance)
 			end
 			MenuService.RecordShot(p, hit)

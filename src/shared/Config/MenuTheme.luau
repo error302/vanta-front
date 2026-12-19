@@ -28,7 +28,8 @@ MenuTheme.Color = table.freeze({
 	Ink = "05080E",
 	Text = "F2F6FC",
 	Muted = "9FB1C6",
-	Dim = "60738A",
+	-- Dim is still text (hints, briefs), so it clears 4.5:1 on Panel and Raised.
+	Dim = "7C90A5",
 	Amber = "FFB454",
 	AmberDeep = "7A4A12",
 	Cyan = "4FD8E8",

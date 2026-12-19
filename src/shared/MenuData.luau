@@ -302,6 +302,79 @@ function MenuData.InBuild(id: string, loaded: string?): boolean
 	return id == (loaded or "TrainingFacility") and (id == "DeadHarbor" or id == "TrainingFacility")
 end
 
+-- What the lobby may say about a map. The server stages one runtime map per
+-- server session (see MainMap), so a playable map that is not active can be
+-- listed but not deployed until the session restarts with it.
+export type MapAccess = "active" | "standby" | "unavailable" | "planned"
+
+-- Server-published pool: a comma-separated list of staged map ids.
+function MenuData.IsStaged(pool: string?, id: string): boolean
+	if not pool then
+		return false
+	end
+	for entry in string.gmatch(pool, "[^,]+") do
+		if entry == id then
+			return true
+		end
+	end
+	return false
+end
+
+function MenuData.MapAccess(map: MapInfo, activeMap: string?, pool: string?): MapAccess
+	if not map.playable then
+		return "planned"
+	end
+	if map.id == activeMap then
+		return "active"
+	end
+	if MenuData.IsStaged(pool, map.id) then
+		return "standby"
+	end
+	return "unavailable"
+end
+
+function MenuData.MapAccessLabel(access: MapAccess): string
+	if access == "active" then
+		return "ACTIVE"
+	elseif access == "standby" then
+		return "STAGED"
+	elseif access == "unavailable" then
+		return "UNAVAILABLE"
+	end
+	return "PLANNED"
+end
+
+function MenuData.MapAccessHint(map: MapInfo, access: MapAccess, activeMap: string?): string
+	if access == "active" then
+		return map.tip
+	elseif access == "standby" then
+		local current = MenuData.Map(activeMap or "")
+		return string.format(
+			"Staged here. This session runs %s; restart Play with PreviewMap %s to deploy.",
+			if current then current.name else (activeMap or "the active map"),
+			map.id
+		)
+	elseif access == "unavailable" then
+		return "Not staged in this build."
+	end
+	return map.tip
+end
+
+-- Selecting a map only changes the lobby readout. Planned maps are not
+-- selectable; a standby map can be inspected but not deployed.
+function MenuData.SelectMap(current: string?, requested: string): string?
+	local map = MenuData.Map(requested)
+	if map and map.playable then
+		return map.id
+	end
+	return current
+end
+
+function MenuData.CanDeploy(selected: string?, activeMap: string?): boolean
+	local map = if selected then MenuData.Map(selected) else nil
+	return map ~= nil and map.playable and map.id == (activeMap or "TrainingFacility")
+end
+
 function MenuData.Map(id: string): MapInfo?
 	return MenuData.Find(MenuData.Maps, id)
 end
@@ -321,9 +394,9 @@ export type Progress = {
 
 function MenuData.Progress(xp: number): Progress
 	local safe = math.max(0, math.floor(xp))
-	local firstTier = #MenuData.TierNames - 1
 	local level = 1 + math.floor(safe / MenuData.TierXP)
-	local tierIndex = math.min(level, firstTier)
+	-- The final tier is a cap, not an exclusive bound: level 6 is MERIDIAN.
+	local tierIndex = math.min(level, #MenuData.TierNames)
 	local from = (level - 1) * MenuData.TierXP
 	local into = safe - from
 	return {

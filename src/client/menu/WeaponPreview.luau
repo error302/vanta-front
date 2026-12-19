@@ -35,26 +35,77 @@ local function part(parent: Instance, size: Vector3, color: Color3, material: En
 end
 
 -- Procedural ARC-7 style shell: compact stock, receiver, barrel shroud, optic.
+-- All parts are anchored and few enough for a menu ViewportFrame.
 local function buildArc(parent: Instance)
 	local body = Instance.new("Model")
 	body.Name = "Proc_Arc7"
-	local dark = hex("1B2432")
-	local steel = hex("44556B")
+	local dark = hex("161C26")
+	local graphite = hex("2B3543")
+	local steel = hex("5B6B7E")
+	local polymer = hex("232830")
 	local accent = hex("4FD8E8")
 	local amber = hex("FFB454")
-	part(body, Vector3.new(0.34, 0.3, 1.55), dark, Enum.Material.Metal).CFrame = CFrame.new(0, 0, 0)
-	part(body, Vector3.new(0.4, 0.44, 0.5), steel, Enum.Material.Metal).CFrame = CFrame.new(0, -0.04, -0.62)
-	part(body, Vector3.new(0.24, 0.24, 1.05), steel, Enum.Material.Metal).CFrame = CFrame.new(0, 0.08, -1.28)
-	part(body, Vector3.new(0.16, 0.16, 0.52), dark).CFrame = CFrame.new(0, 0.3, -0.28)
-	part(body, Vector3.new(0.2, 0.05, 0.34), accent, Enum.Material.Neon).CFrame = CFrame.new(0, 0.4, -0.28)
-	part(body, Vector3.new(0.28, 0.42, 0.42), steel, Enum.Material.Metal).CFrame = CFrame.new(0, 0.02, 0.86)
-	part(body, Vector3.new(0.24, 0.5, 0.3), dark).CFrame = CFrame.new(0, -0.38, 0.28) * CFrame.Angles(-0.22, 0, 0)
-	part(body, Vector3.new(0.2, 0.44, 0.26), dark).CFrame = CFrame.new(0, -0.36, -0.28) * CFrame.Angles(0.14, 0, 0)
-	part(body, Vector3.new(0.12, 0.12, 0.62), accent, Enum.Material.Neon).CFrame = CFrame.new(0, -0.1, -1.84)
-	part(body, Vector3.new(0.1, 0.1, 0.2), amber, Enum.Material.Neon).CFrame = CFrame.new(0, 0.12, 1.12)
+	local silver = hex("C6D0DA")
+	local metal, plastic, neon = Enum.Material.Metal, Enum.Material.SmoothPlastic, Enum.Material.Neon
+
+	local function block(size: Vector3, at: CFrame, color: Color3, material: Enum.Material?)
+		part(body, size, color, material).CFrame = at
+	end
+	local function tube(diameter: number, length: number, at: CFrame, color: Color3, material: Enum.Material?)
+		local p = part(body, Vector3.new(length, diameter, diameter), color, material)
+		p.Shape = Enum.PartType.Cylinder
+		p.CFrame = at * CFrame.Angles(0, math.pi / 2, 0)
+	end
+
+	-- Receiver, lower and handguard.
+	block(Vector3.new(0.3, 0.24, 1.02), CFrame.new(0, 0.04, 0.02), graphite, metal)
+	block(Vector3.new(0.29, 0.2, 0.58), CFrame.new(0, -0.14, 0.2), dark, metal)
+	block(Vector3.new(0.26, 0.22, 0.9), CFrame.new(0, 0.02, -1.02), dark, metal)
+	block(Vector3.new(0.13, 0.05, 0.92), CFrame.new(0, 0.17, -1.02), steel, metal)
+	block(Vector3.new(0.2, 0.06, 0.5), CFrame.new(0, -0.1, -0.62), graphite, metal)
+	-- Barrel, shroud, muzzle and front sight.
+	tube(0.11, 0.72, CFrame.new(0, 0.04, -1.72), steel, metal)
+	block(Vector3.new(0.2, 0.2, 0.5), CFrame.new(0, 0.04, -1.45), graphite, metal)
+	tube(0.16, 0.2, CFrame.new(0, 0.04, -2.12), dark, metal)
+	block(Vector3.new(0.1, 0.12, 0.1), CFrame.new(0, 0.06, -1.6), steel, metal)
+	block(Vector3.new(0.05, 0.14, 0.06), CFrame.new(0, 0.2, -1.55), dark, metal)
+	-- Top rail teeth.
+	for i = 0, 2 do
+		block(Vector3.new(0.14, 0.035, 0.1), CFrame.new(0, 0.2, -0.52 - i * 0.15), steel, metal)
+	end
+	-- Optic with one restrained emissive lens.
+	block(Vector3.new(0.14, 0.08, 0.34), CFrame.new(0, 0.23, -0.08), dark, metal)
+	tube(0.15, 0.36, CFrame.new(0, 0.33, -0.1), graphite, metal)
+	tube(0.12, 0.02, CFrame.new(0, 0.33, -0.29), accent, neon)
+	tube(0.1, 0.02, CFrame.new(0, 0.33, 0.09), dark, plastic)
+	-- Charging handle and ejection port.
+	block(Vector3.new(0.1, 0.06, 0.22), CFrame.new(0.17, 0.1, 0.5), steel, metal)
+	block(Vector3.new(0.02, 0.09, 0.22), CFrame.new(0.155, 0.05, 0.05), dark, plastic)
+	-- Curved magazine, grip and trigger guard.
+	local mag = CFrame.new(0, -0.36, 0.24) * CFrame.Angles(-0.18, 0, 0)
+	block(Vector3.new(0.2, 0.44, 0.26), mag, polymer, plastic)
+	block(Vector3.new(0.19, 0.3, 0.25), mag * CFrame.new(0, -0.34, 0.06) * CFrame.Angles(-0.28, 0, 0), polymer, plastic)
+	block(Vector3.new(0.21, 0.05, 0.28), mag * CFrame.new(0, -0.52, 0.12) * CFrame.Angles(-0.28, 0, 0), steel, metal)
+	local grip = CFrame.new(0, -0.34, 0.5) * CFrame.Angles(-0.32, 0, 0)
+	block(Vector3.new(0.18, 0.44, 0.22), grip, polymer, plastic)
+	block(Vector3.new(0.19, 0.05, 0.23), grip * CFrame.new(0, -0.24, 0), steel, metal)
+	block(Vector3.new(0.04, 0.16, 0.05), CFrame.new(0, -0.3, 0.08), steel, metal)
+	block(Vector3.new(0.04, 0.04, 0.3), CFrame.new(0, -0.37, 0.2), steel, metal)
+	block(Vector3.new(0.04, 0.1, 0.05), CFrame.new(0, -0.32, 0.34), steel, metal)
+	block(Vector3.new(0.035, 0.1, 0.04), CFrame.new(0, -0.28, 0.18) * CFrame.Angles(0.2, 0, 0), dark, metal)
+	-- Stock tube, cheek rest, butt pad and sling loop.
+	tube(0.1, 0.5, CFrame.new(0, 0.02, 0.78), steel, metal)
+	block(Vector3.new(0.26, 0.3, 0.5), CFrame.new(0, -0.02, 1.02), polymer, plastic)
+	block(Vector3.new(0.2, 0.08, 0.4), CFrame.new(0, 0.16, 0.96), polymer, plastic)
+	block(Vector3.new(0.24, 0.34, 0.08), CFrame.new(0, -0.02, 1.3), dark, plastic)
+	block(Vector3.new(0.05, 0.12, 0.05), CFrame.new(-0.15, -0.1, 1.24), silver, metal)
+	-- Asymmetric cyan seam and a small amber status dot.
+	block(Vector3.new(0.02, 0.09, 0.46), CFrame.new(-0.16, 0.04, -0.5), accent, neon)
+	block(Vector3.new(0.04, 0.04, 0.04), CFrame.new(0.15, -0.08, 0.42), amber, neon)
+	-- Canted foregrip and handguard vents.
+	block(Vector3.new(0.12, 0.28, 0.16), CFrame.new(0, -0.24, -0.9) * CFrame.Angles(0.14, 0, 0), polymer, plastic)
 	for _, side in { -1, 1 } do
-		part(body, Vector3.new(0.06, 0.2, 0.34), steel, Enum.Material.Metal).CFrame =
-			CFrame.new(side * 0.14, 0.1, -1.38)
+		block(Vector3.new(0.02, 0.06, 0.18), CFrame.new(side * 0.13, 0.03, -0.82), dark, plastic)
 	end
 	body.Parent = parent
 	return body
@@ -64,13 +115,41 @@ end
 local function buildSpark(parent: Instance)
 	local body = Instance.new("Model")
 	body.Name = "Proc_Spark"
-	local dark = hex("1B2432")
-	local steel = hex("44556B")
+	local dark = hex("161C26")
+	local graphite = hex("2B3543")
+	local steel = hex("5B6B7E")
+	local polymer = hex("232830")
+	local accent = hex("4FD8E8")
 	local amber = hex("FFB454")
-	part(body, Vector3.new(0.3, 0.28, 1.05), dark, Enum.Material.Metal).CFrame = CFrame.new(0, 0.12, -0.2)
-	part(body, Vector3.new(0.22, 0.2, 0.42), steel, Enum.Material.Metal).CFrame = CFrame.new(0, 0.1, -0.86)
-	part(body, Vector3.new(0.24, 0.62, 0.3), steel).CFrame = CFrame.new(0, -0.3, 0.12) * CFrame.Angles(-0.24, 0, 0)
-	part(body, Vector3.new(0.08, 0.08, 0.2), amber, Enum.Material.Neon).CFrame = CFrame.new(0, 0.22, 0.22)
+	local metal, plastic, neon = Enum.Material.Metal, Enum.Material.SmoothPlastic, Enum.Material.Neon
+
+	local function block(size: Vector3, at: CFrame, color: Color3, material: Enum.Material?)
+		part(body, size, color, material).CFrame = at
+	end
+	local function tube(diameter: number, length: number, at: CFrame, color: Color3, material: Enum.Material?)
+		local p = part(body, Vector3.new(length, diameter, diameter), color, material)
+		p.Shape = Enum.PartType.Cylinder
+		p.CFrame = at * CFrame.Angles(0, math.pi / 2, 0)
+	end
+
+	block(Vector3.new(0.26, 0.22, 0.95), CFrame.new(0, 0.18, -0.15), graphite, metal)
+	block(Vector3.new(0.22, 0.16, 0.7), CFrame.new(0, 0.02, 0), dark, metal)
+	local grip = CFrame.new(0, -0.28, 0.24) * CFrame.Angles(-0.24, 0, 0)
+	block(Vector3.new(0.22, 0.55, 0.3), grip, polymer, plastic)
+	block(Vector3.new(0.23, 0.06, 0.31), grip * CFrame.new(0, -0.3, 0), steel, metal)
+	tube(0.07, 0.26, CFrame.new(0, 0.18, -0.7), steel, metal)
+	tube(0.09, 0.08, CFrame.new(0, 0.18, -0.82), dark, metal)
+	-- Trigger guard and trigger.
+	block(Vector3.new(0.04, 0.14, 0.05), CFrame.new(0, -0.12, -0.16), steel, metal)
+	block(Vector3.new(0.04, 0.04, 0.26), CFrame.new(0, -0.18, -0.04), steel, metal)
+	block(Vector3.new(0.035, 0.08, 0.04), CFrame.new(0, -0.12, -0.06) * CFrame.Angles(0.2, 0, 0), dark, metal)
+	-- Sights and a single status accent.
+	block(Vector3.new(0.04, 0.06, 0.05), CFrame.new(0, 0.31, -0.5), steel, metal)
+	for _, side in { -1, 1 } do
+		block(Vector3.new(0.04, 0.05, 0.04), CFrame.new(side * 0.07, 0.31, 0.18), steel, metal)
+	end
+	block(Vector3.new(0.02, 0.04, 0.36), CFrame.new(0.13, 0.18, -0.2), accent, neon)
+	block(Vector3.new(0.05, 0.05, 0.05), CFrame.new(0, 0.28, 0.26), amber, neon)
 	body.Parent = parent
 	return body
 end
@@ -81,7 +160,7 @@ function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 	frame.Size = size
 	frame.BackgroundColor3 = hex(MenuTheme.Color.Backdrop)
 	frame.BorderSizePixel = 0
-	frame.Ambient = Color3.fromRGB(150, 160, 175)
+	frame.Ambient = Color3.fromRGB(118, 128, 142)
 	frame.LightColor = Color3.fromRGB(255, 236, 210)
 	frame.LightDirection = Vector3.new(-0.4, -0.8, -0.6)
 	frame.Parent = parent
@@ -108,10 +187,9 @@ function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 		if not current then
 			return
 		end
-		local pivot = CFrame.new(0, 0, 0) * CFrame.Angles(pitch, yaw, 0)
+		local pivot = CFrame.Angles(pitch, yaw, 0)
 		current:PivotTo(pivot)
-		local eye = CFrame.new(0, 0.35, distance) * CFrame.Angles(-0.05, 0, 0)
-		camera.CFrame = eye * CFrame.new(0, 0, 0)
+		camera.CFrame = CFrame.lookAt(Vector3.new(0, 0.3, distance), Vector3.new(0, -0.02, 0))
 	end
 
 	local preview: Preview = {
@@ -139,7 +217,7 @@ function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 		end,
 		setLow = function(state: boolean)
 			low = state
-			frame.Ambient = if low then Color3.fromRGB(190, 190, 190) else Color3.fromRGB(150, 160, 175)
+			frame.Ambient = if low then Color3.fromRGB(185, 185, 185) else Color3.fromRGB(118, 128, 142)
 		end,
 	}
 	apply()

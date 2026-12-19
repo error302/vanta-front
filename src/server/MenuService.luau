@@ -80,18 +80,27 @@ function MenuService.RecordShot(player: Player, hit: boolean): ()
 	end
 end
 
+local function activeMap(): string
+	local value = ReplicatedStorage:GetAttribute("VFMap")
+	return if typeof(value) == "string" and value ~= "" then value else "TrainingFacility"
+end
+
+-- Server authority: a deploy is accepted only for the runtime map staged in
+-- this server session. The client selector is a convenience, never the check.
 local function allowedMap(mapId: string): boolean
 	local map = MenuData.Map(mapId)
-	if not map then
+	if not map or not map.playable then
+		return false
+	end
+	if mapId ~= activeMap() then
 		return false
 	end
 	if mapId == "TrainingFacility" then
-		return ReplicatedStorage:GetAttribute("VFMap") ~= "DeadHarbor"
+		return true
 	end
 	if mapId == "DeadHarbor" then
 		local mapRoot = workspace:FindFirstChild("VF_Training")
 		return game:GetService("RunService"):IsStudio()
-			and ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor"
 			and mapRoot ~= nil
 			and mapRoot:GetAttribute("MapId") == "DeadHarbor"
 	end

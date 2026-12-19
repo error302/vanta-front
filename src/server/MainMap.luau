@@ -1,6 +1,11 @@
 --!strict
 -- DEV_ONLY. Run before session modules cache VFMap. Only the Play copy changes.
-local function stage(maps: Instance, storage: ReplicatedStorage, server: ServerStorage)
+-- One runtime map is active per server session: the map named by
+-- ServerStorage.VF_Maps PreviewMap (Dead Harbor by default). The other playable
+-- map stays staged in ServerStorage so the lobby can list it honestly; changing
+-- the runtime map needs a Play restart because TrainingSession and the client
+-- presentation modules read VFMap when they load.
+local function prepare(maps: Instance, storage: ReplicatedStorage)
 	local art = storage:FindFirstChild("VF_Cyber")
 	assert(art and art:FindFirstChild("CyberZero") and art:FindFirstChild("CyberArc"), "Missing VF_Cyber rig or ARC-7")
 	local folder = maps:FindFirstChild("DeadHarbor")
@@ -30,6 +35,16 @@ local function stage(maps: Instance, storage: ReplicatedStorage, server: ServerS
 	for _, item in folder:GetDescendants() do
 		assert(not item:IsA("LuaSourceContainer"), "Harbor assets must be inert")
 	end
+end
+
+local function activate(maps: Instance, server: ServerStorage)
+	local folder = maps:FindFirstChild("DeadHarbor")
+	assert(folder and folder:IsA("Folder"), "Missing DeadHarbor folder")
+	local map = folder:FindFirstChild("VF_Training")
+	local scenery = folder:FindFirstChild("DH_Static")
+	local spawnPad = folder:FindFirstChild("SpawnLocation")
+	assert(map and map:IsA("Model") and scenery and scenery:IsA("Folder"), "Harbor assets were not prepared")
+	assert(spawnPad and spawnPad:IsA("SpawnLocation"), "Harbor spawn was not prepared")
 
 	-- Validate all conflicting names before moving any authored objects.
 	local parked: { Instance } = {}
@@ -81,14 +96,24 @@ return function()
 		and storage:GetAttribute("VFMap") == "DeadHarbor"
 	if not baked and (game.PlaceId == 85291622942077 or (game.PlaceId == 0 and maps)) then
 		local choice = "TrainingFacility"
-		if maps and maps:GetAttribute("PreviewMap") == "DeadHarbor" then
-			local ok, message = pcall(stage, maps, storage, server)
-			if ok then
-				choice = "DeadHarbor"
+		local staged = { "TrainingFacility" }
+		if maps then
+			local prepared, message = pcall(prepare, maps, storage)
+			if prepared then
+				table.insert(staged, "DeadHarbor")
 			else
-				warn("[DEV_ONLY] Using practice after harbor preflight failed", message)
+				warn("[DEV_ONLY] Dead Harbor is not staged", message)
+			end
+			if prepared and maps:GetAttribute("PreviewMap") == "DeadHarbor" then
+				local activated, activateMessage = pcall(activate, maps, server)
+				if activated then
+					choice = "DeadHarbor"
+				else
+					warn("[DEV_ONLY] Using practice after harbor preflight failed", activateMessage)
+				end
 			end
 		end
+		storage:SetAttribute("VFMapPool", table.concat(staged, ","))
 		storage:SetAttribute("VFMap", choice)
 	end
 	storage:SetAttribute("VFMainReady", storage:GetAttribute("VFMap") or "TrainingFacility")

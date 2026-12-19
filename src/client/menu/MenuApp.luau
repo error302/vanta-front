@@ -13,7 +13,9 @@ local shared = ReplicatedStorage:WaitForChild("shared")
 local MenuTheme = require(shared:WaitForChild("Config"):WaitForChild("MenuTheme"))
 local MenuData = require(shared:WaitForChild("MenuData"))
 local MenuState = require(shared:WaitForChild("MenuState"))
+local RankData = require(shared:WaitForChild("RankData"))
 local Components = require(script.Parent.Components)
+local RankBadge = require(script.Parent.RankBadge)
 local Screens = require(script.Parent.Screens)
 local LobbyStage = require(script.Parent.LobbyStage)
 local DeployScreen = require(script.Parent.DeployScreen)
@@ -22,8 +24,8 @@ local Inputs = require(script.Parent.Parent:WaitForChild("Inputs"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-local remote = ReplicatedStorage:WaitForChild("VF_Menu", 10)
-local remoteEvent = if remote and remote:IsA("RemoteEvent") then remote else nil
+local remoteEvent: RemoteEvent? = nil
+local say: (text: string) -> ()
 
 local function hex(value: string): Color3
 	return Color3.fromHex(value)
@@ -53,9 +55,26 @@ for name, value in DEFAULTS do
 	end
 end
 
-local function send(action: string, value: any?)
+-- The server's MenuService creates VF_Menu, and it can start after this client
+-- script. Resolve the remote lazily instead of waiting once and staying dead
+-- when that wait expires.
+local function resolveRemote(): RemoteEvent?
 	if remoteEvent then
-		remoteEvent:FireServer(action, value)
+		return remoteEvent
+	end
+	local candidate = ReplicatedStorage:FindFirstChild("VF_Menu")
+	if candidate and candidate:IsA("RemoteEvent") then
+		remoteEvent = candidate
+	end
+	return remoteEvent
+end
+
+local function send(action: string, value: any?)
+	local event = resolveRemote()
+	if event then
+		event:FireServer(action, value)
+	else
+		say("Not connected to the server yet.")
 	end
 end
 
@@ -178,6 +197,8 @@ local profileLabel = Components.Label(topBar, {
 	align = Enum.TextXAlignment.Center,
 	name = "ProfileLine",
 })
+profileLabel.TextTruncate = Enum.TextTruncate.AtEnd
+local rankBadge = RankBadge.Build(topBar, layout)
 local toast = Components.Label(root, {
 	text = "",
 	size = UDim2.fromOffset(320, 26),
@@ -213,22 +234,43 @@ local function sound(cue: string)
 	AudioBus.Cue(cue, "Interface")
 end
 
-local function say(text: string)
+function say(text: string)
 	toast.Text = text
 	toastUntil = os.clock() + 3.2
 end
 
 local function refreshProfileLine()
 	local profile = readProfile()
-	local progress = MenuData.Progress(profile.xp)
 	local operator = MenuData.Operator(profile.operator)
-	profileLabel.Text = string.format(
-		"%s   /   LV %d %s   /   %d CR",
-		if operator then operator.name else string.upper(profile.operator),
-		progress.level,
-		string.upper(progress.tier),
-		profile.credits
-	)
+	local name = if operator then operator.name else string.upper(profile.operator)
+	local detail = RankData.Detail(layout.width)
+	if detail == "full" then
+		local progress = MenuData.Progress(profile.xp)
+		profileLabel.Text = string.format(
+			"%s   /   LV %d %s   /   %d CR",
+			name,
+			progress.level,
+			string.upper(progress.tier),
+			profile.credits
+		)
+	elseif detail == "compact" then
+		-- The rank badge owns level and rank once the header narrows.
+		profileLabel.Text = string.format("%s   /   %d CR", name, profile.credits)
+	else
+		profileLabel.Text = name
+	end
+end
+
+-- Rank changes are announced only when the published VFLevel rises.
+local lastLevel = readProfile().level
+local function refreshRank()
+	local profile = readProfile()
+	local promoted = RankData.Promoted(lastLevel, profile.level)
+	rankBadge.update(profile.level, profile.xp)
+	if profile.level > lastLevel then
+		rankBadge.celebrate(promoted, player:GetAttribute("VFReducedMotion") == true)
+	end
+	lastLevel = profile.level
 end
 
 local rebuild: () -> ()
@@ -248,11 +290,25 @@ local function applyLayout()
 	brandMark.Size = UDim2.fromOffset(layout.topBar, layout.topBar)
 	brandMark.Position = UDim2.fromOffset(14, math.round(layout.topBar * 0.5 - brandMark.Size.Y.Offset * 0.5))
 	local brandLabel = topBar:FindFirstChild("Brand") :: TextLabel
-	brandLabel.Position = UDim2.fromOffset(22 + layout.topBar, math.round(layout.topBar * 0.5 - 11))
+	local brandX = 22 + layout.topBar
+	-- Keep the wordmark clear of the right-anchored profile block and shorten
+	-- it on narrow screens instead of letting the two overlap.
+	local brandRoom = math.max(0, RankData.BrandReserve - RankData.BadgeMargin - brandX)
+	local brandText = MenuState.BrandText(layout.width, brandRoom)
+	brandLabel.Position = UDim2.fromOffset(brandX, math.round(layout.topBar * 0.5 - 11))
+	brandLabel.Size = UDim2.fromOffset(math.min(220, brandRoom), 22)
+	brandLabel.Text = brandText or ""
+	brandLabel.Visible = brandText ~= nil
+	brandLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	local profileLine = topBar:FindFirstChild("ProfileLine") :: TextLabel
-	profileLine.Size = UDim2.new(1, -260, 0, layout.topBar)
-	profileLine.Position = UDim2.new(1, -16, 0, 0)
+	rankBadge.layout(layout)
+	-- Shared with the pure tests: brand reserve on the left, right-anchored
+	-- badge, and an 8 px gap before the profile line.
+	local space = RankData.HeaderSpace(layout.width, layout.scale)
+	profileLine.Size = UDim2.fromOffset(space.profile, layout.topBar)
+	profileLine.Position = UDim2.new(1, -(RankData.BadgeMargin + space.badge + RankData.BadgeGap), 0, 0)
 	profileLine.AnchorPoint = Vector2.new(1, 0)
+	profileLine.Visible = space.profile >= 90
 	profileLine.TextSize = math.max(10, math.round(11 * s))
 	profileLine.TextXAlignment = Enum.TextXAlignment.Right
 
@@ -481,8 +537,9 @@ end
 local ctx: any = nil
 
 rebuild = function()
-	refreshProfileLine()
 	applyLayout()
+	refreshProfileLine()
+	refreshRank()
 	for id, button in navButtons do
 		local active = id == state.destination
 		local accent = if active then MenuTheme.Color.Amber else MenuTheme.Color.Line
@@ -502,12 +559,18 @@ rebuild = function()
 	end
 	Screens.Build(state.destination, content, ctx, rebuild)
 	local destinationButton = navButtons[state.destination]
+	local selected = GuiService.SelectedObject
+	local hasValidSelection = selected ~= nil
+		and selected:IsDescendantOf(gui)
+		and selected.Visible
+		and selected.Selectable
 	if
 		destinationButton
 		and menuOpen
 		and gui.Enabled
 		and UserInputService.GamepadEnabled
 		and destinationButton.Selectable
+		and not hasValidSelection
 	then
 		GuiService.SelectedObject = destinationButton
 	end
@@ -805,8 +868,10 @@ local function moveFocus(step: number)
 			break
 		end
 	end
-	index = (index - 1 + step) % #list + 1
-	GuiService.SelectedObject = list[index]
+	local nextIndex = MenuState.FocusIndex(index, step, #list)
+	if nextIndex > 0 then
+		GuiService.SelectedObject = list[nextIndex]
+	end
 end
 
 local shortcuts = {
@@ -940,13 +1005,13 @@ if player:GetAttribute("VFAutoOpen") == false then
 	closeMenu()
 end
 
--- The menu reopens when the player presses the menu key (M or Backquote) in the
--- range. Gameplay uses M for the map, so the menu key is F2 during training.
-UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-	if menuOpen or destroyed or processed then
-		return
-	end
-	if input.KeyCode ~= Enum.KeyCode.F2 then
+-- The menu reopens from gameplay. Gameplay uses M for the map, so the keyboard
+-- key is F2 during training; gamepad uses Start and touch uses the HUD button.
+-- Every entry point shares these guards so they can never double-open.
+local menuKeys = { Enum.KeyCode.F2, Enum.KeyCode.ButtonStart }
+
+local function tryOpenMenu()
+	if menuOpen or destroyed then
 		return
 	end
 	if not Inputs.enabled() then
@@ -956,7 +1021,58 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
 		return
 	end
 	openMenu()
+end
+
+UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+	if processed or not table.find(menuKeys, input.KeyCode) then
+		return
+	end
+	tryOpenMenu()
 end)
+
+local touch = Inputs.touch
+if touch then
+	touch.Menu.Activated:Connect(tryOpenMenu)
+end
+
+-- Lobby lifecycle: the menu is the lobby, so it is open exactly when the
+-- player is not deployed. Deploying closes it; the server clearing
+-- VFDeployReady (match end, return to lobby) reopens it, and dying leaves the
+-- match the same way. A deploy in flight owns the transition and is never
+-- interrupted.
+local function reconcileMenu()
+	local action =
+		MenuState.MenuAction(player:GetAttribute("VFDeployReady") ~= nil, menuOpen, deployHandle ~= nil, destroyed)
+	if action == "open" then
+		openMenu()
+	elseif action == "close" then
+		closeMenu()
+	end
+end
+
+player:GetAttributeChangedSignal("VFDeployReady"):Connect(reconcileMenu)
+
+local function watchCharacter(character: Model)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		humanoid = character:WaitForChild("Humanoid", 10)
+	end
+	if not humanoid or not humanoid:IsA("Humanoid") then
+		return
+	end
+	humanoid.Died:Connect(function()
+		if destroyed or deployHandle then
+			return
+		end
+		-- openMenu also asks the server to clear the deployment.
+		openMenu()
+	end)
+end
+
+player.CharacterAdded:Connect(watchCharacter)
+if player.Character then
+	task.spawn(watchCharacter, player.Character)
+end
 
 script.Destroying:Connect(function()
 	destroyed = true

@@ -124,9 +124,18 @@ local orange = Color3.fromHex("FF9D36")
 -- One short-lived local trace per accepted shot. Reuse the geometry even
 -- when multiple replies arrive in a single network frame.
 local hot = Color3.fromHex("FFF1C2")
+-- Effects are world-space traces, so they cannot live under the pivoted prop
+-- model. Keep them in one folder owned by this GUI and release it on teardown.
+local effects = Instance.new("Folder")
+effects.Name = "VF_PulseEffects"
+effects.Parent = workspace
+gui.Destroying:Connect(function()
+	effects:Destroy()
+end)
 local function effect(name: string, size: Vector3, color: Color3)
 	local p = part(name, size, color, true)
 	p.Transparency = 1
+	p.Parent = effects
 	return p
 end
 local trail = effect("PulseTrail", v(0.04, 0.04, 1), hot)
@@ -209,6 +218,11 @@ if cyber.arc then
 	end
 	local shell = cyber.arc:Clone()
 	cyber.tone(shell)
+	shell.Anchored = true
+	shell.CanCollide = false
+	shell.CanTouch = false
+	shell.CanQuery = false
+	shell.Massless = true
 	shell.CFrame = CFrame.new(0, -0.02, -0.1627) * cyber.flip
 	shell.Parent = model
 	core.Position = v(0, 0.065, -1.55)
@@ -468,8 +482,10 @@ local function pulse(remote: RemoteEvent)
 	remote:FireServer("Pulse", if result then result.Position else ray.Origin + ray.Direction * 165, shotToken)
 end
 
--- Called by TrainingView after camera input. Presentation only; decays to zero.
-local function camera(cam: Camera, dt: number, blocked: boolean)
+-- Called by TrainingView after camera input. The weapon kick, bloom and flash
+-- carry the shot feedback; the camera itself is never rotated, so the view
+-- stays exactly where the player aims. absorbPitch/absorbYaw decay to zero.
+local function camera(_cam: Camera, dt: number, blocked: boolean)
 	if player:GetAttribute("VFReducedMotion") == true or blocked then
 		absorbPitch, absorbYaw = 0, 0
 		return
@@ -479,9 +495,7 @@ local function camera(cam: Camera, dt: number, blocked: boolean)
 	absorbYaw *= decay
 	if math.abs(absorbPitch) < 0.00002 and math.abs(absorbYaw) < 0.00002 then
 		absorbPitch, absorbYaw = 0, 0
-		return
 	end
-	cam.CFrame = cam.CFrame * CFrame.Angles(absorbPitch, absorbYaw, 0)
 end
 local function response(character: Model, pos: Vector3, hit: boolean, total: number)
 	if player.Character ~= character then

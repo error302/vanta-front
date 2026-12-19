@@ -12,12 +12,15 @@ local cyber = require(script.Parent.CyberView)
 local geometry = require(script.Parent.HarborMath)
 local roster = require(storage.shared.MenuData)
 local body = storage:WaitForChild("VF_Cyber"):WaitForChild("CyberZero")
-local pelvis = body:FindFirstChild("LowerTorso", true) :: BasePart
+local pelvis = assert(body:FindFirstChild("LowerTorso", true), "CyberZero is missing LowerTorso") :: BasePart
 local cf, rot = CFrame.new, CFrame.Angles
+-- ChildAdded and the initial scan can race on the same proxy: attach exactly once.
+local attached: { [Instance]: boolean } = {}
 local function attach(proxy: Instance)
-	if not proxy:IsA("Model") then
+	if not proxy:IsA("Model") or attached[proxy] then
 		return
 	end
+	attached[proxy] = true
 	local torso = proxy:WaitForChild("Torso") :: BasePart
 	local data = assert(roster.Operator(proxy:GetAttribute("VFOperator")))
 	local accent = Color3.fromHex(data.accent)
@@ -45,9 +48,11 @@ local function attach(proxy: Instance)
 		if link.name == "Head" then
 			continue
 		end
-		local mesh = body:FindFirstChild(link.name, true) :: MeshPart
-		local delta = cyber.flip:VectorToWorldSpace(mesh.Position - pelvis.Position)
-		piece(mesh, mesh.Name, cf(Vector3.new(0, 2.927, -0.0169) + delta) * cyber.flip)
+		local mesh = body:FindFirstChild(link.name, true)
+		if mesh and mesh:IsA("MeshPart") then
+			local delta = cyber.flip:VectorToWorldSpace(mesh.Position - pelvis.Position)
+			piece(mesh, mesh.Name, cf(Vector3.new(0, 2.927, -0.0169) + delta) * cyber.flip)
+		end
 	end
 	if cyber.arc then
 		piece(cyber.arc, "ARC7", cf(0, -0.02, -0.1627) * cyber.flip)
@@ -166,6 +171,7 @@ local function attach(proxy: Instance)
 		workspace:BulkMoveTo(parts, poses, Enum.BulkMoveMode.FireCFrameChanged)
 	end)
 	proxy.Destroying:Connect(function()
+		attached[proxy] = nil
 		connection:Disconnect()
 		model:Destroy()
 	end)

@@ -243,6 +243,8 @@ function LobbyStage.Build(): Stage
 	for i = 1, 10 do
 		local anchor = CFrame.new(math.sin(i * 2.3) * 8, 2 + (i % 5) * 0.9, -8 + math.cos(i * 1.7) * 4)
 		local mote = glow(folder, "Mote", Vector3.new(0.05, 0.05, 0.05), anchor, if i % 3 == 0 then amber else cyan)
+		-- Round specks read as dust; cubes can look like stray UI squares.
+		mote.Shape = Enum.PartType.Ball
 		mote.Transparency = 0.55
 		table.insert(motes, mote)
 		table.insert(moteAnchors, anchor)
@@ -327,7 +329,8 @@ function LobbyStage.Build(): Stage
 	local inspect = 0
 	local accentColor = amber
 
-	local function poseRig(t: number, animate: boolean)
+	local function poseRig(t: number, animate: boolean, dt: number?)
+		local step = dt or 1 / 60
 		if drawZero then
 			drawZero(showingZero, t, animate)
 		end
@@ -343,10 +346,11 @@ function LobbyStage.Build(): Stage
 			-- Occasional equipment inspection: right forearm lifts toward the visor.
 			local cycle = t % MenuTheme.Motion.InspectCycle
 			local inspectTarget = if cycle > 3.2 and cycle < 5.6 then 1 else 0
-			inspect += (inspectTarget - inspect) * (1 - math.exp(-4.5 * (1 / 60)))
+			inspect += (inspectTarget - inspect) * (1 - math.exp(-4.5 * step))
 			rigCFrame = rigCFrame * CFrame.Angles(0, 0, 0)
 		else
-			inspect += (0 - inspect) * 0.2
+			-- 0.2 per 60 Hz frame expressed as a frame-rate independent decay.
+			inspect *= 0.8 ^ (step * 60)
 		end
 		rigRoot.CFrame = rigCFrame
 		for _, item in pieces do
@@ -393,7 +397,7 @@ function LobbyStage.Build(): Stage
 			if not camera then
 				return
 			end
-			poseRig(elapsed, not low)
+			poseRig(elapsed, not low, dt)
 			-- Reserve the top of the view for compact navigation and Roblox insets.
 			local viewport = camera.ViewportSize
 			local lift = if viewport.X < 1100 or viewport.Y < 600

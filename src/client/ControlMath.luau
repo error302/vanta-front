@@ -51,6 +51,25 @@ function M.look(before: number, after: number, gain: number): number
 	local delta = (after - before + math.pi) % (math.pi * 2) - math.pi
 	return if math.abs(delta) > 0.6 then after else after + delta * (gain - 1)
 end
+-- Accumulate the extra rotation a sensitivity gain adds. Native input is
+-- measured between frames, so the presented frame never feeds back in.
+function M.lead(lead: number, before: number, after: number, gain: number): number
+	local delta = (after - before + math.pi) % (math.pi * 2) - math.pi
+	if math.abs(delta) > 0.6 then
+		return 0
+	end
+	return lead + (gain - 1) * delta
+end
+-- Shorten only the horizontal shoulder offset against a wall. The vertical
+-- stance drop is not a wall probe and stays intact. distance is the ray hit.
+function M.clearance(x: number, z: number, y: number, distance: number?): (number, number, number)
+	local length = math.sqrt(x * x + z * z)
+	if not distance or length < 0.0001 then
+		return x, y, z
+	end
+	local reach = math.max(0, math.min(length, distance - 0.3))
+	return x / length * reach, y, z / length * reach
+end
 function M.center(x: number, width: number, extent: number): number
 	local edge = math.min(extent * 0.5, width * 0.5 + 4)
 	return math.clamp(x, edge, extent - edge)

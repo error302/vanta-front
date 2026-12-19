@@ -16,6 +16,18 @@ Dead Harbor and Foundry share one project. The Edit view retains the original Fo
 
 Both maps deployed in the main Studio session. KIFARU and ECHO passed return fire, damage, down credit and respawn checks. See docs/evidence/DH-02. Next check the occasional compact minimap overlap and full relay traversal in this same place. M1-02-C still needs physical input evidence. No multiplayer or device acceptance yet. Git rollback base 55eeb85. Preserve Studio-only changes when rolling back. The following entries are historical.
 
+# AAA polish pass | 2026-12-19
+
+Working tree on `main` at `2857a5a` (another session's DH-03/MAIN-01 commits) plus this pass's uncommitted work. Offline gate: 18 Lune specs pass, `selene src tests` 0/0/0, `stylua --check src tests` exit 0. Studio `vanta front` 85291622942077 verified for the items below; device, multiplayer, S22 and 750x381 checks remain NOT RUN. No Roblox publish or upload in this pass.
+
+- Camera (M1-04-E/CAM1): recoil no longer rotates the camera. Measured old 5-shot burst 4.12 -> 77.35 deg stuck, fixed build 0.00 deg drift at a fixed aim. Weapon kick, flash, tracer and bloom still carry feedback. Evidence `docs/evidence/M1-04-E/camera-recoil-fix-2026-12-19.md`.
+- Menu: CoD-style rank badge (procedural emblem, level, rank name, XP bar, responsive detail) in the header; HUD launcher hidden while the menu is open; SETTINGS steppers fixed; STORE empty state composed; touch `MENU` button and gamepad `Start` reopen the lobby; return-to-menu on death verified. LOADOUT redesigned with real weapon data, spec tiles, slot cards and locked Gunsmith modules.
+- Map selection (MENU/MAP): PLAY now lists the server map pool with honest states (ACTIVE / STAGED / PLANNED). Single active map per server is a documented limitation (ADR-021); reaching Training Facility still needs a Play restart with `PreviewMap = TrainingFacility`.
+- Dead Harbor polishing: low-graphics and reduced-motion gates, weather transitions, four-edge quay rails, relay signage, bay lamps, spawn framing, opponent double-attach fix. Evidence `docs/evidence/DH-POLISH/README.md`.
+- Movement: BO6-inspired feel tuning (turn/brake/air/slide response, buffer, slide-cancel), buffered evade on landing, landing dip. `MOVEMENT_SYSTEM.md` updated.
+- AAA gap plan: `docs/AAA_GAP_TRACKER.md` (P0/P1/P2) from a full spec audit. Measured Dead Harbor desktop Studio Play pacing: avg 27.32 ms, p95 40.13 ms, worst 61.75 ms (P1 performance gap).
+- Branding: error302 intro rebuilt from the local concept art; VANTA logo fallback rebuilt toward concept 02 with an icon-only crop for small slots.
+
 # Offline hardening pass | 2026-12-19
 
 Implementation commit `1fbf468` on `main` (rollback point `9c50811`; earlier same-day checkpoints `81823dd`/`aa90ad4` preserved in-progress Codex edits, `3ca5063` verified A-02 offline). No Roblox Studio session was connected in this pass, so every runtime, visual, device and multiplayer check is NOT RUN and no status below is DONE without prior Studio evidence. No Roblox save, publish, upload, push or release action.

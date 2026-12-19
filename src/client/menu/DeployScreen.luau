@@ -107,7 +107,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	local dx = if compact then 0.05 else 0.07
 	local top = if compact then 0.06 else 0.1
 	local titleWidth = if compact then 0.9 else 0.56
-	local mark = logo(safe)
+	local mark = logo(safe, { iconOnly = true })
 	mark.AnchorPoint = Vector2.new(1, 0)
 	mark.Position = UDim2.fromScale(1 - dx, 0.012)
 	local markSize = math.floor(math.min(layout.width * 0.18, layout.height * (if compact then 0.14 else 0.17)))
@@ -299,7 +299,8 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 					if cancelled or not gui.Parent then
 						return
 					end
-					fill.Size = UDim2.fromScale(1 - i / steps * 0.001, 1)
+					-- The bar is already full: keep it at 100% while the screen
+					-- fades instead of shrinking it by a fraction of a pixel.
 					root.BackgroundTransparency = i / steps * 0.85
 					art.BackgroundTransparency = i / steps * 0.85
 					task.wait(MenuTheme.Motion.Deploy * 0.06)

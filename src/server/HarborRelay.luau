@@ -54,13 +54,17 @@ return function(map: Instance)
 			publish()
 			return
 		end
-		local target = map:FindFirstChild("Relay" .. index) :: BasePart
+		local target = map:FindFirstChild("Relay" .. index)
+		if not target then
+			return
+		end
+		local pad = target :: BasePart
 		local occupied = false
 		for _, p in deployed do
 			local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 			local root = h and h.RootPart
 			if root and h and h.Health > 0 then
-				local offset = root.Position - target.Position
+				local offset = root.Position - pad.Position
 				if deadline == 0 then
 					deadline = now + config.seconds
 				end

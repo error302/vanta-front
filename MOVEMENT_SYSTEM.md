@@ -21,12 +21,12 @@ See src/shared/MovementConfig.luau. Values use studs and seconds. The briefs pro
 | --- | --- |
 | Walk, Sprint, Tactical, Focus, Crouch, Prone | Speed caps 14, 20, 24, 10, 9 and 5 |
 | SlideMin, SlideBoost, SlideCap | Require 11, add 3 to entry velocity, cap at 25 or 23 for ordinary sprint |
-| SlideTime, SlideCooldown, CancelCooldown | 0.65 base, 1.25 after full slide and 0.49 after early release |
-| Buffer | A held request up to 0.12 before landing or readiness may start a slide. Release clears it |
+| SlideTime, SlideCooldown, CancelCooldown | 0.65 base, 1.25 after full slide and 0.38 after early release |
+| Buffer | A held request up to 0.18 before landing or readiness may start a slide. Release clears it |
 | DiveTime, RollTime, DiveSpeed, RollSpeed | 0.78 and 0.61 at 23 and 18 |
 | Recovery, DodgeCooldown, MantleTime | 0.22 steer-out, 0.38 lockout and 0.63 climb |
-| Turn, Brake, AirSteer, SlideTurn | Response rates per second 19, 22, 5.5 and angular limit 2.15 radians per second |
-| Acceleration, Deceleration | Server exponential speed response 16 and 21 per second |
+| Turn, Brake, AirSteer, SlideTurn | Response rates per second 21, 26, 7.5 and angular limit 2.4 radians per second |
+| Acceleration, Deceleration | Server exponential speed response 18 and 25 per second |
 | FirstFov, SprintFov, TacticalFov | Default 80 degrees with 5 or 8 degrees of widening |
 
 Slide duration samples surface at entry. Ice subtracts 0.16 drag and sand or grass adds 0.17. Downhill extends travel, uphill shortens it. The duration multiplier is clamped to 0.76–1.25. Airborne speed is latched once between walk and tactical limits.

@@ -54,6 +54,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 	local deadline = storage:GetAttribute("RelayDeadline") or 0
 	local left = math.max(0, math.ceil(deadline - workspace:GetServerTimeNow()))
 	local relay = config.relays[stage]
+	local running = relay ~= nil and stage > 0
 	if stage ~= last then
 		last = stage
 		for i, pad in pads do
@@ -64,8 +65,8 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		end
 	end
 	heading.Text = if relay then "RELAY   /   " .. relay.name else storage:GetAttribute("RelayResult") or ""
-	clock.Text = string.format("%02d:%02d", left // 60, left % 60)
-	progress.Size = UDim2.fromOffset(1.3 * percent, 2)
+	clock.Text = if running then string.format("%02d:%02d", left // 60, left % 60) else "--:--"
+	progress.Size = UDim2.fromOffset(if running then 1.3 * percent else 0, 2)
 	if not relay then
 		hint.Text = "NEXT RUN"
 		return
@@ -84,6 +85,6 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		else "AHEAD"
 	hint.Text = if percent > 0
 		then string.format("LINKING   %d%%", percent)
-		else string.format("%d / 3    %s   %d ST", stage, dir, math.round(delta.Magnitude))
+		else string.format("%d / %d    %s   %d ST", stage, #config.relays, dir, math.round(delta.Magnitude))
 end)
 return true

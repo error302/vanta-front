@@ -64,6 +64,7 @@ return function(world: Instance, dh: any, client: Instance)
 		local p = block("Relay" .. i, relay.x, 0.012, relay.z, 8, 0.02, 8, "334853")
 		p.CanCollide, p.CanQuery = false, false
 		p.Material = Enum.Material.DiamondPlate
+		p:SetAttribute("Label", relay.name)
 	end
 	-- Build the actual static scenery into the local file so Edit opens on the quay.
 	-- The same pure builders also support live previews without a baked scene.
@@ -84,6 +85,47 @@ return function(world: Instance, dh: any, client: Instance)
 	end
 	dress("HarborFreight", art)
 	dress("HarborApron", art)
+	-- Frame the deployment pad so the spawn reads as a staged quay, not empty deck.
+	local marker = Instance.new("Model")
+	marker.Name = "SpawnDressing"
+	marker.Parent = art
+	local function decal(name: string, x: number, y: number, z: number, w: number, h: number, d: number, color: string)
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Anchored = true
+		p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
+		p.CastShadow = false
+		p.Material = Enum.Material.SmoothPlastic
+		p.Color = rgb(color)
+		p.Size = v(w, h, d)
+		p.CFrame = CFrame.new(x, y, z)
+		p.Parent = marker
+		return p
+	end
+	local sx, sz = dh.spawn[1], dh.spawn[2]
+	for _, a in { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } } do
+		decal(
+			"SpawnSeal",
+			sx + a[1] * 4.8,
+			0.03,
+			sz + a[2] * 4.8,
+			if a[1] == 0 then 9.6 else 0.16,
+			0.06,
+			if a[2] == 0 then 9.6 else 0.16,
+			"C99A3F"
+		)
+	end
+	for _, s in { -1, 1 } do
+		decal("SpawnTread", sx + s * 2.4, 0.032, sz, 1.1, 0.06, 6.4, "232F39")
+		decal("SpawnTread", sx, 0.032, sz + s * 2.4, 6.4, 0.06, 1.1, "232F39")
+		decal("Bollard", sx + s * 6.4, 0.45, sz + 5.4, 0.62, 0.9, 0.62, "2E3B44").Material = Enum.Material.CorrodedMetal
+		decal("BollardCap", sx + s * 6.4, 0.98, sz + 5.4, 0.88, 0.24, 0.88, "B9B3A0")
+	end
+	local plinth = decal("SpawnSign", sx, 1.15, sz - 6.8, 6.4, 2.3, 0.28, "1B262F")
+	plinth.Material = Enum.Material.Metal
+	plinth:SetAttribute("Label", "DEAD HARBOR")
+	plinth:SetAttribute("Detail", "QUAY 07  /  STAGING")
+	decal("SpawnLamp", sx, 2.5, sz - 6.8, 0.5, 0.18, 0.5, "FFD39B").Material = Enum.Material.Neon
 	local details = 0
 	for _, p in art:GetDescendants() do
 		if p:IsA("BasePart") then

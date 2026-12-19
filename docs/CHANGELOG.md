@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-19 AAA polish pass (working tree, base 2857a5a) | Camera recoil no longer rotates the view (Studio measured 0.00 deg drift; old build stuck at +77 deg). Rank badge, hidden HUD in menu, fixed settings steppers, composed store empty state, touch/gamepad menu access, return-to-menu on death, LOADOUT redesign, map selector with honest ACTIVE/STAGED/PLANNED states, Dead Harbor low-graphics/reduced-motion finishing pass, movement feel tuning, branding rebuild. 18 Lune specs pass; selene 0/0/0; stylua clean. Desktop Studio pacing measured avg 27.32 ms / p95 40.13 ms. See docs/AAA_GAP_TRACKER.md and docs/evidence/MENU-09.
+
 2026-12-19 DH-03 | Added the active Harbor relay to the minimap, reserved top bar space, cleared stale relay results on startup and verified the three-site route twice in main Studio Play.
 
 ## 2026-12-13 — Planning pack v1.0
