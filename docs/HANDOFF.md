@@ -1,6 +1,6 @@
 # MENU experience pass | 2026-12-19
 
-Last tested build: offline only. Implementation commit is recorded in PROJECT_STATE / BACKLOG after commit; rollback point is the commit before it (`ef03417` plus the uncommitted DH-01/M1-04-H owner work, now committed together). No Roblox save, publish, upload or release action.
+Last tested build: offline only. Implementation commit `5cd6be7` on `main` (rollback point `ef03417`; the previously uncommitted DH-01/M1-04-H owner work is included in `5cd6be7`). Pushed to `origin/main` by owner request. No Roblox save, publish, upload or release action.
 
 What changed: premium lobby/menu stack (`src/replicatedFirst/Startup.client.luau`, `src/client/menu/*`, `src/server/MenuService.luau`, shared `MenuTheme`, `MenuData`, `MenuState`, `WeaponFeel`, `BrandAssets`, `default.project.json` ReplicatedFirst mapping), menu-driven input lock in `Boot`, recoil/bloom/muzzle presentation in `Pulse` and `TrainingView`, sensitivity attributes in `ControlDesk`, prone roll and dive chains in `Motion` and `MovementConfig`, menu-driven Arc-7 cadence/spread and session shot stats in `TrainingSession`, original audio sources and generator under `assets/audio/menu` and `scripts/audio`, docs and evidence.
 

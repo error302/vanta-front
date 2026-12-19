@@ -1,6 +1,6 @@
 # MENU experience and movement/fire pass | 2026-12-19
 
-MENU-01..06 READY FOR REVIEW, MENU-07 IN PROGRESS, MENU-08 IN PROGRESS. M1-05-J and WP-00-F READY FOR REVIEW. This pass preserved the uncommitted DH-01 / M1-04-H owner work and added the lobby experience on top of it. No Studio session was reachable, so every runtime/visual/device check is NOT RUN and nothing here is DONE. No push or publish was done in this pass; the owner asked for a GitHub commit, recorded in HANDOFF.
+MENU-01..06 READY FOR REVIEW, MENU-07 IN PROGRESS, MENU-08 IN PROGRESS. M1-05-J and WP-00-F READY FOR REVIEW. This pass preserved the uncommitted DH-01 / M1-04-H owner work and added the lobby experience on top of it. No Studio session was reachable, so every runtime/visual/device check is NOT RUN and nothing here is DONE. Implementation commit `5cd6be7` on `main`; pushed to `origin/main` by owner request. Rollback point `ef03417`. No Roblox save, publish, upload or release.
 
 Offline gate: 12 Lune specs, 905 checks (menu 84, weapon 586, motion 61, controls 71, inputs 10, zero 20, bootstrap 22, config 32, practice 10, momentum 9, plus HarborRelay pass and HarborMap output). StyLua check, Selene (0 errors), luau-lsp on new shared modules and `rojo build default.project.json` all pass. See docs/MENU_EXPERIENCE.md and docs/evidence/MENU-01, docs/evidence/MENU-07.
 
