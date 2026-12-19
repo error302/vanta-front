@@ -1,5 +1,7 @@
 # Dead Harbor local playtest
 
+Implementation checkpoint `f499b4f` plus the six mixed menu and startup edits listed in HANDOFF. DH01g passed local Play for lobby framing, deployment, firing and receiving damage. The chat hint briefly covers the map and the quay lights appeared late.
+
 DH-01 READY FOR REVIEW | 2026-12-19. Local Studio only. DH01g follows the DH01f combat test. PROPOSED ZERO kit, provisional concept 02 logo, three roster patrols and a 90 second relay. NOVA returned fire, took five hits, awarded one down and respawned. KIFARU and ECHO live combat, multiplayer, S22 and full traversal are pending. See docs/evidence/DH-01.
 
 Open places/DeadHarbor-DH01g.rbxl in Studio. Press Play and Deploy. Test EXCHANGE and NORTH SHED against KIFARU and ECHO. Confirm that F2 removes the player from combat. First physical input gate remains M1-02-C. Rollback base d967e14. No shared save, upload or publish.
