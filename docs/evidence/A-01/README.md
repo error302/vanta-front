@@ -67,3 +67,5 @@ Full JSON: `docs/evidence/A-01/studio_3d_importer_test.json`. Path: Studio built
 1. Open the private test place after a texture reload/reopen and check whether the `TextureID` colors render on `Workspace.vf_calibration_v001_textured_uv`; capture a screenshot that shows the colors. Until then, mark material color as OPEN.
 2. Owner reviews these measurements and the color limit. Then A-02 can start at scale S = 1.0 with the recorded axis mapping.
 3. For future animated assets, use the 3D Importer path (Action preserved) and add baked color textures plus UVs for material color; confirm color rendering in Studio before signoff.
+
+2026-12-19 offline pointer: [A-02 offline verification](../A-02/offline-verification-2026-12-19.md) checked the later A-02 v002 exports (hashes + FBX content, no Studio). A-01 material color remains OPEN pending rendered-color confirmation in Studio.
