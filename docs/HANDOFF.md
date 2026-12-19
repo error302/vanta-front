@@ -1,14 +1,14 @@
 # AAA polish pass 3 | IN PROGRESS | 2026-12-19
 
-Implementation commit `342e9b9` on `main` (not pushed). Working tree will be clean after this docs follow-up commit. Studio: `vanta front` 85291622942077 synced (81 mapped scripts same). No publish/save.
+Latest implementation commit `9000362` on `main` (not pushed). Studio: `vanta front` 85291622942077 synced (82 mapped scripts same). No publish/save.
 
-Done (offline verified): ARC-7 procedural equip/aim/reload/inspect viewmodel state machine + rebuilt FPS hands; AudioMixer/GameAudio + 24 synthesized WAV sources (IDs 0, runtime silent until owner upload/registers); Harbor perf pass (single solver loop, distance-tiered cadence, minimap cull, glint throttle, menu/Low gating, server tracer/RaycastParams reuse); partial facing/aim yaw reconciliation in TrainingSession (MovementReconcile). Gate: 21 Lune specs pass, selene 0/0/0, stylua clean.
+Done (offline verified): ARC-7 procedural equip/aim/reload/inspect viewmodel state machine + rebuilt FPS hands; AudioMixer/GameAudio + 24 synthesized WAV sources (IDs 0, runtime silent until owner upload/registers); Harbor perf pass (single solver loop, distance-tiered cadence, minimap cull, glint throttle, menu/Low gating, server tracer/RaycastParams reuse). Movement: facing yaw + horizontal teleport-scale position correction (MovementReconcile, 44 checks). Dead Harbor: minimal TDM lifecycle (MatchRules/MatchService, 42 checks) wired for Dead Harbor. Gate: 22 Lune specs pass, selene 0/0/0, stylua clean.
 
-NOT RUN: post-pass Studio frame measurement, ARC-7 ADS/reload/inspect/footstep Studio checks, audio audition, 750x381, S22/mobile, multiplayer, full MENU-07/08, M1-02-C physical input.
+Studio smoke (Play, Dead Harbor): match phase Active, clock ticking, scores 0/0, no VF_* Sound instances created (IDs 0). NOT RUN: isolated frame-time comparison, ARC-7 ADS/reload/inspect/footstep visual feel, audio audition, S22/mobile, multiplayer, 750x381, full MENU-07/08, M1-02-C physical input.
 
-Open P0s: Dead Harbor TDM/match lifecycle (blocked by subagent model/provider limit), position reconciliation (only facing done), ARC-7/audio Studio verification, authored weapon art.
+Open P0s: kill/score wiring + match HUD/result flow, position reconciliation beyond horizontal cap (no client report channel), ARC-7/audio Studio verification, authored weapon art.
 
-Exact next action: in Studio Play on 85291622942077 deploy Dead Harbor and (1) measure frame times same route as baseline (target <27ms avg), (2) verify ARC-7 equip/ADS/reload/inspect/footstep behavior and that no sounds play with IDs=0, (3) confirm facing reconcile does not jitter normal play. Then implement minimal Dead Harbor TDM phase/score service (`src/server/MapMatch.luau` or equivalent) with pure tests.
+Exact next action: wire server-side score events (bot/target elimination -> `MatchService.AddScore`) and expose a minimal match HUD; then Studio-verify frame delta vs 27.32 ms baseline and ARC-7 viewmodel states. After that return to M1-02-C physical input gate.
 
 # DH-03 | READY FOR REVIEW | 2026-12-19
 
