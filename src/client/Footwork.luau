@@ -4,8 +4,10 @@ local v = Vector3.new
 local up = Vector3.yAxis
 local flat = v(1, 0, 1)
 local clips = require(game.ReplicatedStorage.shared.ZeroMotion)
+local AudioMixer = require(game.ReplicatedStorage.shared.AudioMixer)
+local GameAudio = require(script.Parent.GameAudio)
 local mathControl = require(script.Parent.ControlMath)
-local function new()
+local function new(emitSteps: boolean?)
 	local params = RaycastParams.new()
 	params.RespectCanCollide = true
 	local phase, weight = 0, 0
@@ -17,6 +19,8 @@ local function new()
 	local ready = 0
 	local breath = 0
 	local crouch, fall, elapsed, landing = 0, 0, 1, 0
+	local contacts: { [string]: boolean } = {}
+	local lastStep = -100
 
 	local function advance(
 		mode: string,
@@ -77,6 +81,8 @@ local function new()
 	local function reset()
 		owner = nil
 		table.clear(plants)
+		table.clear(contacts)
+		lastStep = -100
 		velocity = Vector3.zero
 		phase, weight = 0, 0
 		runBlend = 0
@@ -108,6 +114,7 @@ local function new()
 			return 0
 		end
 		weight = math.min(1, weight + dt * 11)
+		local now = os.clock()
 
 		local low = smooth(extension)
 		local skid = smooth(slide)
@@ -227,6 +234,15 @@ local function new()
 			goal = goal:Lerp(shoe, skid):Lerp(crawl, low)
 			local hit = workspace:Raycast(goal + up * 1.35, -up * 2.55, params)
 			local normal = if hit and hit.Normal.Y > 0.55 then hit.Normal else up
+			-- One surface-tagged footstep per plant. Observer solvers and
+			-- special stances stay silent; this never touches gameplay state.
+			local planted = t < stance and speed > 0.7 and skid < 0.1 and low < 0.5
+			if emitSteps and planted and not contacts[side] and now - lastStep >= AudioMixer.StepInterval(speed) then
+				lastStep = now
+				local surface = AudioMixer.Surface(if hit then hit.Material.Name else "Default")
+				GameAudio.Footstep(surface, speed, crouch > 0.5)
+			end
+			contacts[side] = planted
 			local target = (if hit then hit.Position else goal)
 				+ up
 					* (0.448 + flight * (if s == lead then 1.41 else 1.02) + lift * (0.43 - 0.34 * low) * (1 - skid) + 0.17 * low)
@@ -267,4 +283,4 @@ local function new()
 	end
 	return { pose = pose, reset = reset, advance = advance }
 end
-return { new = new, localFeet = new() }
+return { new = new, localFeet = new(true) }

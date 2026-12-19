@@ -10,12 +10,66 @@ local root = workspace:WaitForChild("VF_Opponents")
 local rig = require(script.Parent.CyberRig)
 local cyber = require(script.Parent.CyberView)
 local geometry = require(script.Parent.HarborMath)
+local quality = require(script.Parent.HarborQuality)
 local roster = require(storage.shared.MenuData)
 local body = storage:WaitForChild("VF_Cyber"):WaitForChild("CyberZero")
 local pelvis = assert(body:FindFirstChild("LowerTorso", true), "CyberZero is missing LowerTorso") :: BasePart
 local cf, rot = CFrame.new, CFrame.Angles
 -- ChildAdded and the initial scan can race on the same proxy: attach exactly once.
 local attached: { [Instance]: boolean } = {}
+-- Hoisted so the per-frame solve allocates no tables, closures or key strings.
+local UPPER = cf(0, 3.09, 0)
+local UPPER_BACK = cf(0, -3.09, 0)
+local HEAD = cf(0, 4.81, 0)
+local HEAD_BACK = cf(0, -4.81, 0)
+type Side = {
+	sign: number,
+	upperLeg: string,
+	lowerLeg: string,
+	foot: string,
+	upperArm: string,
+	lowerArm: string,
+	hand: string,
+}
+local SIDES: { Side } = {
+	{
+		sign = -1,
+		upperLeg = "LeftUpperLeg",
+		lowerLeg = "LeftLowerLeg",
+		foot = "LeftFoot",
+		upperArm = "LeftUpperArm",
+		lowerArm = "LeftLowerArm",
+		hand = "LeftHand",
+	},
+	{
+		sign = 1,
+		upperLeg = "RightUpperLeg",
+		lowerLeg = "RightLowerLeg",
+		foot = "RightFoot",
+		upperArm = "RightUpperArm",
+		lowerArm = "RightLowerArm",
+		hand = "RightHand",
+	},
+}
+type Solver = {
+	step: (dt: number, cam: Camera, now: number) -> (),
+	interval: number,
+	elapsed: number,
+	phase: number,
+}
+-- One render pass for every opponent instead of one connection each.
+local solvers: { [Solver]: boolean } = {}
+local sequence = 0
+run.RenderStepped:Connect(function(dt)
+	local cam = workspace.CurrentCamera
+	if not cam then
+		return
+	end
+	local now = workspace:GetServerTimeNow()
+	for solver in solvers do
+		solver.step(dt, cam, now)
+	end
+end)
 local function attach(proxy: Instance)
 	if not proxy:IsA("Model") or attached[proxy] then
 		return
@@ -78,101 +132,134 @@ local function attach(proxy: Instance)
 	fill.BackgroundColor3 = accent
 	fill.BorderSizePixel = 0
 	fill.Parent = name
-	local stride, speed, priorHP, flinch = 0, 0, 100, 0
+	-- Health and fire time only change on the server's word: cache them.
+	local hp = proxy:GetAttribute("VFBotHealth") or 0
+	local fired = proxy:GetAttribute("VFFired") or 0
+	local healthChanged = proxy:GetAttributeChangedSignal("VFBotHealth"):Connect(function()
+		hp = proxy:GetAttribute("VFBotHealth") or 0
+	end)
+	local firedChanged = proxy:GetAttributeChangedSignal("VFFired"):Connect(function()
+		fired = proxy:GetAttribute("VFFired") or 0
+	end)
+	local stride, speed, priorHP, flinch = 0, 0, -1, 0
 	local floor = torso.CFrame * torso.PivotOffset
 	local travel = Vector3.xAxis
-	local connection = run.RenderStepped:Connect(function(dt)
-		local hp = proxy:GetAttribute("VFBotHealth") or 0
-		local cam = workspace.CurrentCamera
-		local target = torso.CFrame * torso.PivotOffset
-		if hp <= 0 or not cam or not select(2, cam:WorldToViewportPoint(torso.Position)) then
-			model.Parent = nil
-			floor = target
-			speed = 0
-			priorHP = hp
-			return
-		end
-		fill.Size = UDim2.new(hp / 100, 0, 0, 2)
-		local previous = floor.Position
-		floor = floor:Lerp(target, 1 - math.exp(-26 * dt))
-		local step = floor.Position - previous
-		local distance = math.min(step.Magnitude, 0.5)
-		if distance > 0.001 then
-			travel = step.Unit
-		end
-		speed += (math.clamp(distance / math.max(0.001, dt * 3), 0, 1) - speed) * (1 - math.exp(-15 * dt))
-		local heading = floor:VectorToObjectSpace(travel)
-		-- A shorter side step keeps both feet on their own side of the pelvis.
-		local cycle = 3.44 / (1 + 1.75 * math.abs(heading.X))
-		stride = (stride + distance / cycle) % 1
-		if hp < priorHP then
-			flinch = 1
-		end
-		priorHP = hp
-		flinch *= math.exp(-12 * dt)
-		local time = workspace:GetServerTimeNow()
-		local recoil = math.clamp(1 - (time - (proxy:GetAttribute("VFFired") or 0)) * 6, 0, 1) ^ 2
-		local sway = math.sin(stride * 2 * math.pi) * speed
-		local bodyFrame = floor * cf(0.046 * sway, -0.14 - 0.054 * math.cos(4 * math.pi * stride) * speed, 0)
-		local function around(pivot: Vector3, turn: CFrame)
-			return cf(pivot) * turn * cf(-pivot)
-		end
-		frames.LowerTorso = bodyFrame
-		frames.UpperTorso = bodyFrame
-			* around(
-				Vector3.new(0, 3.09, 0),
-				rot(-0.108 + 0.1 * flinch + 0.04 * recoil, -0.22 + 0.057 * sway, 0.028 + 0.04 * flinch)
-			)
-		frames.Head = frames.UpperTorso
-			* around(Vector3.new(0, 4.81, 0), rot(0.085 - 0.06 * flinch, 0.22 - 0.057 * sway, -0.028))
-		for _, sign in { -1, 1 } do
-			local side = if sign < 0 then "Left" else "Right"
-			local phase = (stride + (if sign < 0 then 0 else 0.5)) % 1
-			local u = math.max(0, 2 * phase - 1)
-			local reach = cycle * (if phase < 0.5 then 0.25 - phase else -0.25 + 0.5 * u * u * (3 - 2 * u))
-			local a, b, c =
-				Vector3.new(0.293 * sign, 2.764, 0),
-				Vector3.new(0.392 * sign, 1.56, -0.01),
-				Vector3.new(0.47 * sign, 0.448, 0)
-			local aim = heading * reach * speed
-			local ankle = c + aim + Vector3.new(0, 0.27 * math.sin(math.pi * u) * speed, 0.09 * sign)
-			local hip = floor:PointToObjectSpace(bodyFrame * a)
-			local upper, lower, foot = geometry.leg(
-				floor,
-				hip,
-				ankle,
-				Vector3.new(0.12 * sign, 0, -1),
-				a,
-				b,
-				c,
-				rot(-0.19 * math.sin(math.pi * u) * speed, -0.08 * sign, 0)
-			)
-			frames[side .. "UpperLeg"] = upper
-			frames[side .. "LowerLeg"] = lower
-			frames[side .. "Foot"] = foot
-			for _, segment in { "UpperArm", "LowerArm", "Hand" } do
-				frames[side .. segment] = frames.UpperTorso
+	local shown = false
+	sequence += 1
+	local solver: Solver
+	solver = {
+		interval = 0,
+		elapsed = 0,
+		phase = (sequence * 0.61803398875) % 1,
+		step = function(dt: number, cam: Camera, now: number)
+			local target = torso.CFrame * torso.PivotOffset
+			if hp <= 0 or not select(2, cam:WorldToViewportPoint(torso.Position)) then
+				if shown then
+					model.Parent = nil
+					shown = false
+				end
+				floor = target
+				speed = 0
+				priorHP = hp
+				solver.elapsed = 0
+				return
 			end
-		end
-		frames.ARC7 = rig.carry(
-			frames,
-			1,
-			0,
-			true,
-			cf(0.32, 4.275 + 0.014 * math.sin(time * 2.1) - 0.052 * speed, -1.04 + 0.144 * recoil)
-				* rot(0.075 + 0.096 * recoil - 0.119 * flinch, 0.22 - 0.057 * sway, -0.045 * sway)
-		)
-		for i, bone in bones do
-			poses[i] = frames[bone] * offsets[i]
-		end
-		if not model.Parent then
-			model.Parent = workspace
-		end
-		workspace:BulkMoveTo(parts, poses, Enum.BulkMoveMode.FireCFrameChanged)
-	end)
+			-- Defer far solves and spread opponents across frames. The solve uses the
+			-- accumulated time so stride, lerp and flinch stay time-correct.
+			local period = quality.solveInterval((target.Position - cam.CFrame.Position).Magnitude, false)
+			if period ~= solver.interval then
+				solver.elapsed = if period > solver.interval then solver.phase * period else 0
+				solver.interval = period
+			end
+			solver.elapsed += dt
+			if solver.elapsed < period then
+				return
+			end
+			dt = math.min(solver.elapsed, 0.1)
+			solver.elapsed = 0
+			if hp ~= priorHP then
+				fill.Size = UDim2.new(hp / 100, 0, 0, 2)
+			end
+			local previous = floor.Position
+			floor = floor:Lerp(target, 1 - math.exp(-26 * dt))
+			local step = floor.Position - previous
+			local distance = math.min(step.Magnitude, 0.5)
+			if distance > 0.001 then
+				travel = step.Unit
+			end
+			speed += (math.clamp(distance / math.max(0.001, dt * 3), 0, 1) - speed) * (1 - math.exp(-15 * dt))
+			local heading = floor:VectorToObjectSpace(travel)
+			-- A shorter side step keeps both feet on their own side of the pelvis.
+			local cycle = 3.44 / (1 + 1.75 * math.abs(heading.X))
+			stride = (stride + distance / cycle) % 1
+			if hp < priorHP then
+				flinch = 1
+			end
+			priorHP = hp
+			flinch *= math.exp(-12 * dt)
+			local recoil = math.clamp(1 - (now - fired) * 6, 0, 1) ^ 2
+			local sway = math.sin(stride * 2 * math.pi) * speed
+			local bodyFrame = floor * cf(0.046 * sway, -0.14 - 0.054 * math.cos(4 * math.pi * stride) * speed, 0)
+			local torsoFrame = bodyFrame
+				* UPPER
+				* rot(-0.108 + 0.1 * flinch + 0.04 * recoil, -0.22 + 0.057 * sway, 0.028 + 0.04 * flinch)
+				* UPPER_BACK
+			frames.LowerTorso = bodyFrame
+			frames.UpperTorso = torsoFrame
+			frames.Head = torsoFrame * HEAD * rot(0.085 - 0.06 * flinch, 0.22 - 0.057 * sway, -0.028) * HEAD_BACK
+			for _, side in SIDES do
+				local sign = side.sign
+				local phase = (stride + (if sign < 0 then 0 else 0.5)) % 1
+				local u = math.max(0, 2 * phase - 1)
+				local reach = cycle * (if phase < 0.5 then 0.25 - phase else -0.25 + 0.5 * u * u * (3 - 2 * u))
+				local a, b, c =
+					Vector3.new(0.293 * sign, 2.764, 0),
+					Vector3.new(0.392 * sign, 1.56, -0.01),
+					Vector3.new(0.47 * sign, 0.448, 0)
+				local aim = heading * reach * speed
+				local ankle = c + aim + Vector3.new(0, 0.27 * math.sin(math.pi * u) * speed, 0.09 * sign)
+				local hip = floor:PointToObjectSpace(bodyFrame * a)
+				local upper, lower, foot = geometry.leg(
+					floor,
+					hip,
+					ankle,
+					Vector3.new(0.12 * sign, 0, -1),
+					a,
+					b,
+					c,
+					rot(-0.19 * math.sin(math.pi * u) * speed, -0.08 * sign, 0)
+				)
+				frames[side.upperLeg] = upper
+				frames[side.lowerLeg] = lower
+				frames[side.foot] = foot
+				frames[side.upperArm] = torsoFrame
+				frames[side.lowerArm] = torsoFrame
+				frames[side.hand] = torsoFrame
+			end
+			frames.ARC7 = rig.carry(
+				frames,
+				1,
+				0,
+				true,
+				cf(0.32, 4.275 + 0.014 * math.sin(now * 2.1) - 0.052 * speed, -1.04 + 0.144 * recoil)
+					* rot(0.075 + 0.096 * recoil - 0.119 * flinch, 0.22 - 0.057 * sway, -0.045 * sway)
+			)
+			for i, bone in bones do
+				poses[i] = frames[bone] * offsets[i]
+			end
+			if not shown then
+				model.Parent = workspace
+				shown = true
+			end
+			workspace:BulkMoveTo(parts, poses, Enum.BulkMoveMode.FireCFrameChanged)
+		end,
+	}
+	solvers[solver] = true
 	proxy.Destroying:Connect(function()
 		attached[proxy] = nil
-		connection:Disconnect()
+		solvers[solver] = nil
+		healthChanged:Disconnect()
+		firedChanged:Disconnect()
 		model:Destroy()
 	end)
 end

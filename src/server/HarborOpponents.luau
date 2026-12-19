@@ -3,12 +3,20 @@
 local players = game:GetService("Players")
 local storage = game:GetService("ReplicatedStorage")
 local run = game:GetService("RunService")
-local debris = game:GetService("Debris")
 local roster = require(storage.shared.MenuData)
 local patrol = require(storage.shared.HarborPatrol)
 local v = Vector3.new
 local opponents = {}
-type Bot = { model: Model, health: number, revive: number, fire: number, phase: number }
+type Bot = {
+	model: Model,
+	health: number,
+	revive: number,
+	fire: number,
+	phase: number,
+	params: RaycastParams,
+	beam: Part,
+	trace: number,
+}
 local bots: { Bot } = {}
 local targets: { [Instance]: Bot } = {}
 local folder: Folder? = nil
@@ -32,7 +40,31 @@ local function create(parent: Folder, id: string)
 	local model = Instance.new("Model")
 	model.Name = data.name
 	model:SetAttribute("VFOperator", id)
-	local bot: Bot = { model = model, health = 0, revive = 0, fire = 0, phase = 0 }
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { model }
+	-- One tracer per bot, reused each shot: no per-shot Instance or Debris task.
+	local beam = Instance.new("Part")
+	beam.Name = "HarborTrace"
+	beam.Size = v(0.05, 0.05, 0.05)
+	beam.Color = Color3.fromHex("FFAA4C")
+	beam.Material = Enum.Material.Neon
+	beam.Anchored = true
+	beam.CanCollide = false
+	beam.CanTouch = false
+	beam.CanQuery = false
+	beam.CastShadow = false
+	beam.Transparency = 1
+	beam.Parent = parent
+	local bot: Bot = {
+		model = model,
+		health = 0,
+		revive = 0,
+		fire = 0,
+		phase = 0,
+		params = params,
+		beam = beam,
+		trace = 0,
+	}
 	table.insert(bots, bot)
 	local function volume(name: string, y: number, size: Vector3)
 		local p = Instance.new("Part")
@@ -58,12 +90,11 @@ local function create(parent: Folder, id: string)
 	model.Parent = parent
 end
 
-local function engage(bot: Bot, pos: Vector3, now: number)
+local function engage(bot: Bot, pos: Vector3, now: number, list: { Player })
 	local best, goal, victim = 76, nil :: Vector3?, nil :: Humanoid?
 	local origin = pos + v(0, 4.24, 0)
-	local params = RaycastParams.new()
-	params.FilterDescendantsInstances = { bot.model }
-	for _, p in players:GetPlayers() do
+	local params = bot.params
+	for _, p in list do
 		local c = p.Character
 		local h = c and c:FindFirstChildOfClass("Humanoid")
 		local root = h and h.RootPart
@@ -97,19 +128,10 @@ local function engage(bot: Bot, pos: Vector3, now: number)
 		victim:TakeDamage(7)
 	end
 	local dest = if hit then hit.Position else aim
-	local beam = Instance.new("Part")
-	beam.Name = "HarborTrace"
-	beam.Size = v(0.05, 0.05, math.max(0.05, (dest - origin).Magnitude))
-	beam.CFrame = CFrame.lookAt((origin + dest) / 2, dest)
-	beam.Color = Color3.fromHex("FFAA4C")
-	beam.Material = Enum.Material.Neon
-	beam.Anchored = true
-	beam.CanCollide = false
-	beam.CanTouch = false
-	beam.CanQuery = false
-	beam.CastShadow = false
-	beam.Parent = folder
-	debris:AddItem(beam, 0.09)
+	bot.beam.Size = v(0.05, 0.05, math.max(0.05, (dest - origin).Magnitude))
+	bot.beam.CFrame = CFrame.lookAt((origin + dest) / 2, dest)
+	bot.beam.Transparency = 0
+	bot.trace = now + 0.09
 	bot.model:SetAttribute("VFFired", workspace:GetServerTimeNow())
 end
 
@@ -151,6 +173,8 @@ function opponents.Start()
 					health(bot, 0)
 					bot.revive = 0
 					bot.phase = 0
+					bot.trace = 0
+					bot.beam.Transparency = 1
 				end
 				table.clear(grace)
 			end
@@ -163,7 +187,12 @@ function opponents.Start()
 				grace[p] = nil
 			end
 		end
+		local list = players:GetPlayers()
 		for i, bot in bots do
+			if bot.trace > 0 and now >= bot.trace then
+				bot.trace = 0
+				bot.beam.Transparency = 1
+			end
 			if bot.health == 0 and now >= bot.revive then
 				health(bot, 100)
 				bot.fire = now + 1.6 + i * 0.3
@@ -171,7 +200,7 @@ function opponents.Start()
 			if bot.health > 0 then
 				bot.phase += step
 				local x, z = patrol.position(i, bot.phase)
-				engage(bot, v(x, 0, z), now)
+				engage(bot, v(x, 0, z), now, list)
 			end
 		end
 	end)

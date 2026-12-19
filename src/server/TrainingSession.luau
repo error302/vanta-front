@@ -10,12 +10,14 @@ local harbor = storage:GetAttribute("VFMap") == "DeadHarbor"
 local PracticeBot = if harbor then require(script.Parent.HarborOpponents) else require(script.Parent.PracticeBot)
 local MenuService = require(script.Parent.MenuService)
 local WeaponFeel = require(storage.shared.WeaponFeel)
+local MovementReconcile = require(storage.shared.MovementReconcile)
 type Session = {
 	paused: boolean?,
 	body: Humanoid,
 	state: motion.State,
 	nextPulse: number,
 	nextFacing: number,
+	facing: number?,
 	stanceAck: number?,
 	hits: number,
 	untilReset: number,
@@ -59,6 +61,7 @@ local function session(p: Player): Session?
 			s.refill = 0
 			s.shotIndex = 0
 			s.lastShot = -10
+			s.facing = nil
 			body:SetAttribute("VFCharge", 24)
 			body:SetAttribute("VFRefill", nil)
 		end
@@ -149,7 +152,23 @@ local function start()
 			if key == "Facing" then
 				if now >= s.nextFacing and typeof(value) == "number" and math.abs(value) <= math.pi then
 					s.nextFacing = now + 0.09
-					s.body:SetAttribute("VFFacing", value)
+					local authoritative = s.facing
+					if
+						authoritative == nil
+						or not MovementReconcile.ShouldCorrect(
+							MovementReconcile.YawAngle(authoritative, value),
+							MovementReconcile.AimTolerance
+						)
+					then
+						-- First report, or a report inside the aim tolerance (latency
+						-- jitter): adopt it as the authoritative facing.
+						s.facing = value
+						s.body:SetAttribute("VFFacing", value)
+					else
+						-- The report deviates beyond the aim tolerance: correct
+						-- the client's pose to the authoritative facing.
+						s.body:SetAttribute("VFFacing", s.facing)
+					end
 				end
 				return
 			end

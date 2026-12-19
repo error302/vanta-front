@@ -8,6 +8,7 @@ local cfg = require(storage.shared.MovementConfig)
 local clips = require(storage.shared.ZeroMotion)
 local cyber = require(script.Parent.CyberView)
 local feet = require(script.Parent.Footwork)
+local quality = require(script.Parent.HarborQuality)
 local function create(p: Player, h: Humanoid)
 	local gait = feet.new()
 	local view = cyber.create(gait, true)
@@ -24,13 +25,11 @@ local function create(p: Player, h: Humanoid)
 	local interval, remaining = 0, 0
 	local phase = (p.UserId * 0.61803398875) % 1
 	local initialized = false
-	local function step(dt: number, root: BasePart, distance: number, cam: Camera)
+	local function step(dt: number, root: BasePart, distance: number, cam: Camera, halfTan: number, aspect: number)
 		elapsed += dt
 		local q = cam.CFrame:PointToObjectSpace(root.Position)
-		local size = cam.ViewportSize
-		local aspect = if size.Y > 0 then size.X / size.Y else 0
-		local outside = clips.outside(q.X, q.Y, q.Z, math.tan(math.rad(cam.FieldOfView) / 2), aspect)
-		local period = if outside then 0.1 elseif distance > 90 then 1 / 24 else 0
+		local outside = clips.outside(q.X, q.Y, q.Z, halfTan, aspect)
+		local period = quality.solveInterval(distance, outside)
 		-- Spread deferred solves across frames. A faster tier always draws immediately.
 		if period ~= interval then
 			remaining = if period > interval then phase * period else 0
@@ -61,12 +60,29 @@ local function create(p: Player, h: Humanoid)
 end
 type ReturnPeer = typeof(create(players.LocalPlayer, nil :: any))
 local peers: { [Player]: ReturnPeer } = {}
+-- Character lookups are stable for the life of a character: find them once.
+type Subject = { character: Model?, humanoid: Humanoid?, root: BasePart? }
+local subjects: { [Player]: Subject } = {}
+local function subjectOf(p: Player): Subject
+	local c = p.Character
+	local cached = subjects[p]
+	if cached and cached.character == c and cached.humanoid and cached.root then
+		return cached
+	end
+	local h = c and c:FindFirstChildOfClass("Humanoid")
+	local fresh: Subject = { character = c, humanoid = h, root = h and h.RootPart }
+	if h and fresh.root then
+		subjects[p] = fresh
+	end
+	return fresh
+end
 local function clear(p: Player)
 	local peer = peers[p]
 	if peer then
 		peer.destroy()
 		peers[p] = nil
 	end
+	subjects[p] = nil
 end
 players.PlayerRemoving:Connect(clear)
 local last: Vector3? = nil
@@ -77,8 +93,13 @@ run:BindToRenderStep("VF_ZeroObservers", Enum.RenderPriority.Character.Value + 1
 	if not cam then
 		return
 	end
+	local me = players.LocalPlayer
+	-- The lobby covers the world; freezing the observers there saves the solves.
+	if me and me:GetAttribute("VFMenuOpen") == true then
+		return
+	end
 	local list = players:GetPlayers()
-	local own = players.LocalPlayer.Character
+	local own = me and me.Character
 	if previous ~= own or #list < 2 then
 		last = nil
 		previous = own
@@ -92,13 +113,15 @@ run:BindToRenderStep("VF_ZeroObservers", Enum.RenderPriority.Character.Value + 1
 			request:FireServer("Facing", math.atan2(-flat.X, -flat.Z))
 		end
 	end
+	local size = cam.ViewportSize
+	local aspect = if size.Y > 0 then size.X / size.Y else 0
+	local halfTan = math.tan(math.rad(cam.FieldOfView) / 2)
 	for _, p in list do
-		if p == players.LocalPlayer then
+		if p == me then
 			continue
 		end
-		local c = p.Character
-		local h = c and c:FindFirstChildOfClass("Humanoid")
-		local root = h and h.RootPart
+		local s = subjectOf(p)
+		local c, h, root = s.character, s.humanoid, s.root
 		local peer = peers[p]
 		if
 			not c
@@ -121,7 +144,7 @@ run:BindToRenderStep("VF_ZeroObservers", Enum.RenderPriority.Character.Value + 1
 			peer = create(p, h)
 			peers[p] = peer
 		end
-		peer.step(dt, root, distance, cam)
+		peer.step(dt, root, distance, cam, halfTan, aspect)
 	end
 end)
 return true

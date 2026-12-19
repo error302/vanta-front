@@ -83,6 +83,7 @@ return function()
 	local sea = part("Channel", v(0, -2.6, 0), v(1400, 1, 1400), rgb("214753"))
 	sea.Material = Enum.Material.Glass
 	sea.Reflectance = 0.24
+	local lights: { PointLight } = {}
 	if not workspace:FindFirstChild("DH_Static") then
 		local horizon = Instance.new("Model")
 		horizon.Name = "Wharf"
@@ -142,6 +143,7 @@ return function()
 				light.Range = math.min(40, h + 17)
 				light.Brightness = 2.1
 				light.Parent = lamp
+				table.insert(lights, light)
 			end
 		end
 	end
@@ -223,8 +225,15 @@ return function()
 	if static then
 		collect(static)
 	end
+	local function syncLights()
+		local lit = quality.lights()
+		for _, light in lights do
+			light.Enabled = lit
+		end
+	end
 	local function applyPreset(first: boolean)
 		local low = quality.low()
+		syncLights()
 		for gui, enabled in savedGui do
 			if gui.Parent then
 				gui.Enabled = if low then false else enabled
@@ -244,6 +253,7 @@ return function()
 	player:GetAttributeChangedSignal("VFGraphicsPreset"):Connect(function()
 		applyPreset(false)
 	end)
+	player:GetAttributeChangedSignal("VFMenuOpen"):Connect(syncLights)
 	local source = part("Squall", v(55, 22, 70), v(55, 0.1, 55), steel)
 	source.Transparency = 1
 	local rain = Instance.new("ParticleEmitter")
@@ -264,7 +274,9 @@ return function()
 		local cam = workspace.CurrentCamera
 		-- Fade the squall instead of popping it off when the menu opens.
 		rain.Rate += (quality.rate(base) - rain.Rate) * 0.3
-		if cam and rain.Rate > 0.5 then
+		-- A disabled emitter costs nothing: no particles are simulated or drawn.
+		rain.Enabled = rain.Rate > 0.5
+		if cam and rain.Enabled then
 			source.Position = cam.CFrame.Position + v(0, 18, 0) + cam.CFrame.LookVector * 10
 		end
 		task.wait(0.12)

@@ -83,6 +83,148 @@ local seedA = feel.Scatter(0, 1)
 local seedB = feel.Scatter(0, 1)
 check(seedA == seedB, "zero seed stays deterministic")
 
+-- Viewmodel presentation state machine. Cosmetic only: these clocks never
+-- touch ammo, cadence or aim validation.
+local idle = {
+	ready = true,
+	aim = false,
+	stowed = false,
+	blocked = false,
+	reloading = false,
+	inspect = false,
+	fire = false,
+	reduced = false,
+}
+local function clone(input: any, patch: any): any
+	local copy = table.clone(input)
+	for key, value in patch do
+		copy[key] = value
+	end
+	return copy
+end
+local function run(state: any, input: any, seconds: number, dt: number): any
+	local steps = math.max(1, math.ceil(seconds / dt))
+	for _ = 1, steps do
+		state = feel.StepView(state, input, seconds / steps)
+	end
+	return state
+end
+
+-- The same elapsed time at different frame rates gives the same pose.
+local aimHeld = clone(idle, { aim = true })
+local coarse = run(feel.NewView(), aimHeld, 0.2, 1 / 30)
+local fine = run(feel.NewView(), aimHeld, 0.2, 1 / 240)
+check(math.abs(coarse.aim - fine.aim) < 1e-9, "aim is frame-rate independent")
+local equipCoarse = run(feel.NewView(), idle, 0.2, 1 / 30)
+local equipFine = run(feel.NewView(), idle, 0.2, 1 / 240)
+check(math.abs(equipCoarse.equip - equipFine.equip) < 1e-9, "equip is frame-rate independent")
+
+-- Reversal mid-transition lands on the same value at any subdivision.
+local mixed = { 0.1, -0.05, 0.3 }
+local single = feel.NewView()
+for _, span in mixed do
+	single = feel.StepView(single, clone(idle, { aim = span > 0 }), math.abs(span))
+end
+local split = feel.NewView()
+for _, span in mixed do
+	split = run(split, clone(idle, { aim = span > 0 }), math.abs(span), 1 / 480)
+end
+check(math.abs(single.aim - split.aim) < 1e-9, "reversible aim is frame-rate independent")
+
+check(feel.NewView().aim == 0, "aim starts at hip")
+local fullAim = run(feel.NewView(), aimHeld, feel.Presentation.AimInTime, 1 / 60)
+check(fullAim.aim == 1, "aim reaches exactly one after the authored time")
+local back = run(fullAim, idle, feel.Presentation.AimOutTime, 1 / 60)
+check(back.aim == 0, "aim returns exactly to zero")
+local blockedAim = run(feel.NewView(), clone(aimHeld, { blocked = true }), 1, 1 / 60)
+check(blockedAim.aim == 0, "blocked states never reach the sight pose")
+
+local equipped = run(feel.NewView(), idle, feel.Presentation.EquipTime, 1 / 60)
+check(equipped.equip == 1, "equip completes")
+local stowed = run(equipped, clone(idle, { stowed = true }), 1, 1 / 60)
+check(stowed.equip == 0, "stow lowers the prop")
+
+-- Inspect starts on an edge, runs a bounded sequence and cancels on the
+-- actions that need the hands.
+local inspectStart = feel.StepView(feel.NewView(), clone(idle, { inspect = true }), 1 / 60)
+check(inspectStart.inspecting and inspectStart.inspect > 0, "inspect starts")
+local inspectMid = run(inspectStart, idle, 0.6, 1 / 60)
+check(inspectMid.inspecting and inspectMid.inspect > inspectStart.inspect, "inspect progresses")
+local inspectDone = run(inspectMid, idle, feel.Presentation.InspectTime, 1 / 60)
+check(not inspectDone.inspecting and inspectDone.inspect == 0, "inspect ends neutral")
+for _, cancel in { { fire = true }, { aim = true }, { stowed = true }, { reduced = true }, { reloading = true } } do
+	local cancelled = feel.StepView(inspectMid, clone(idle, cancel), 1 / 60)
+	check(not cancelled.inspecting, "inspect cancels on " .. next(cancel))
+end
+local cancelledMid = feel.StepView(inspectMid, clone(idle, { fire = true }), 1 / 60)
+local returnedMid = feel.StepView(cancelledMid, idle, 1 / 60)
+check(returnedMid.inspect > 0 and returnedMid.inspect < cancelledMid.inspect, "inspect returns rather than snapping")
+local blockedInspect = feel.StepView(feel.NewView(), clone(idle, { inspect = true, reloading = true }), 1 / 60)
+check(not blockedInspect.inspecting, "inspect cannot start during reload")
+local aimingInspect = feel.StepView(feel.NewView(), clone(idle, { inspect = true, aim = true }), 1 / 60)
+check(not aimingInspect.inspecting, "inspect cannot start while aiming")
+
+-- Sight alignment contract: at full aim the eye attachment projects to the
+-- optical center (x = 0, y cancels eyeY) and the prop sits in front.
+local eyeY = 0.64
+local sight = feel.AimMount(1, eyeY)
+check(math.abs(sight.x) < 1e-12, "full aim centers the sight horizontally")
+check(math.abs(sight.y + eyeY) < 1e-12, "full aim cancels the eye height")
+check(sight.z + 0.19 < -1, "sight stays in front of the camera")
+check(sight.pitch == 0 and sight.yaw == 0 and sight.roll == 0, "full aim has no residual angle")
+local hip = feel.AimMount(0, eyeY)
+check(hip.x > 0.5 and hip.y < -0.5, "hip pose keeps the prop off center")
+local half = feel.AimMount(0.5, eyeY)
+check(half.x < hip.x and half.x > sight.x, "aim translation is monotonic")
+
+-- Equip and inspect poses are neutral at their endpoints.
+local up = feel.EquipPose(1)
+check(
+	up.x == 0 and up.y == 0 and up.z == 0 and up.pitch == 0 and up.yaw == 0 and up.roll == 0,
+	"equipped pose is neutral"
+)
+local down = feel.EquipPose(0)
+check(down.y < -0.3 and down.pitch < -0.3, "unequipped pose is lowered")
+check(feel.InspectPose(0, false).yaw == 0 and feel.InspectPose(1, false).yaw == 0, "inspect endpoints are neutral")
+local twist = feel.InspectPose(0.35, false)
+local quiet = feel.InspectPose(0.35, true)
+check(twist.yaw > 0.2, "inspect turns the prop")
+check(quiet.yaw > 0 and quiet.yaw < twist.yaw, "reduced motion shrinks the inspect turn")
+
+-- Reload clock and beats read from the server timestamp.
+check(feel.ReloadPhase(10, 10) == 0, "reload starts at zero")
+check(math.abs(feel.ReloadPhase(10, 10 + feel.ReloadTime / 2) - 0.5) < 1e-9, "reload midpoint")
+check(feel.ReloadPhase(10, 999) == 1, "reload clamps at one")
+check(feel.ReloadPhase(10, 9) == 0, "reload clamps below zero")
+check(feel.ReloadPhase(0 / 0, 1) == 0, "reload rejects NaN start")
+local start = feel.ReloadPose(0)
+check(
+	start.roll == 0 and start.lift == 0 and start.magOut == 0 and start.magIn == 0 and start.seat == 0,
+	"reload starts neutral"
+)
+local finish = feel.ReloadPose(1)
+check(
+	finish.roll == 0 and finish.lift == 0 and finish.magOut == 0 and finish.magIn == 0 and finish.seat == 0,
+	"reload ends neutral"
+)
+local mid = feel.ReloadPose(0.5)
+check(mid.roll > 0.99 and mid.lift > 0.99, "reload tilt peaks mid sequence")
+check(feel.ReloadPose(0.28).magOut > 0.9, "magazine-out beat")
+check(feel.ReloadPose(0.55).magIn > 0.9, "magazine-in beat")
+check(feel.ReloadPose(0.69).seat > 0.9, "seat beat")
+for phase = 0, 1, 0.02 do
+	local pose = feel.ReloadPose(phase)
+	check(
+		pose.roll >= 0 and pose.lift >= 0 and pose.magOut >= 0 and pose.magIn >= 0 and pose.seat >= 0,
+		"reload components stay non-negative"
+	)
+end
+
+-- MoveToward is exact under subdivision and never overshoots.
+check(feel.MoveToward(0.2, 1, 0.3) == 0.5, "move toward adds distance")
+check(math.abs(feel.MoveToward(0.9, 0, 0.3) - 0.6) < 1e-12, "move toward subtracts distance")
+check(feel.MoveToward(0.95, 1, 0.3) == 1, "move toward clamps to target")
+
 -- Aim cone: inside, outside, boundary and degenerate inputs.
 local forward = v(0, 0, -1)
 local function tilt(degrees: number): any

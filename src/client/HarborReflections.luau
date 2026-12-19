@@ -27,7 +27,8 @@ return function(scene: Folder, lights: { BasePart })
 	local check = RaycastParams.new()
 	check.FilterDescendantsInstances = { scene }
 	local selected: { BasePart } = {}
-	local elapsed = 0
+	local elapsed, scanned = 0, 0
+	local hidden = false
 	local connection: RBXScriptConnection
 	connection = run.Heartbeat:Connect(function(dt)
 		if not scene.Parent then
@@ -38,36 +39,56 @@ return function(scene: Folder, lights: { BasePart })
 		if not cam then
 			return
 		end
+		-- Hide once rather than writing every strip every frame while covered.
+		if quality.menuOpen() or quality.low() or quality.reduced() then
+			if not hidden then
+				hidden = true
+				table.clear(selected)
+				for _, p in strips do
+					if p.Transparency ~= 1 then
+						p.Transparency = 1
+					end
+				end
+			end
+			return
+		end
+		hidden = false
 		local eye = cam.CFrame.Position
-		elapsed += dt
+		scanned += dt
 		-- Check visibility at a lower rate than the camera motion.
-		if elapsed >= 0.16 then
-			elapsed = 0
+		if scanned >= 0.16 then
+			scanned = 0
 			table.clear(selected)
-			if not quality.menuOpen() and not quality.low() and not quality.reduced() then
-				for _, lamp in lights do
-					local delta = lamp.Position - eye
-					if
-						delta.Magnitude < 82
-						and delta:Dot(cam.CFrame.LookVector) > 0
-						and not workspace:Raycast(eye, delta, check)
-					then
-						table.insert(selected, lamp)
-						if #selected == limit then
-							break
-						end
+			for _, lamp in lights do
+				local delta = lamp.Position - eye
+				if
+					delta.Magnitude < 82
+					and delta:Dot(cam.CFrame.LookVector) > 0
+					and not workspace:Raycast(eye, delta, check)
+				then
+					table.insert(selected, lamp)
+					if #selected == limit then
+						break
 					end
 				end
 			end
 			for i, p in strips do
 				local light = selected[math.ceil(i / count)]
 				if light then
-					p.Color = light.Color
-				else
+					if p.Color ~= light.Color then
+						p.Color = light.Color
+					end
+				elseif p.Transparency ~= 1 then
 					p.Transparency = 1
 				end
 			end
 		end
+		-- The glints only need to keep up with the camera, not the frame rate.
+		elapsed += dt
+		if elapsed < 1 / 24 then
+			return
+		end
+		elapsed = 0
 		for slot, light in selected do
 			local center, axis, length = mirror(eye, light.Position)
 			local sideways = v(axis.Z, 0, -axis.X)
@@ -81,8 +102,12 @@ return function(scene: Folder, lights: { BasePart })
 				if math.abs(pos.X) < 98 and math.abs(pos.Z) < 84 and (pos - eye * flat):Dot(axis) > 1 then
 					local point = pos + v(0, 0.016, 0)
 					p.CFrame = CFrame.lookAt(point, point + axis)
-					p.Transparency = math.clamp(0.62 + math.abs(spread) * 0.25 + 0.13 * math.sin(i * 3.4), 0.5, 0.95)
-				else
+					local transparency =
+						math.clamp(0.62 + math.abs(spread) * 0.25 + 0.13 * math.sin(i * 3.4), 0.5, 0.95)
+					if p.Transparency ~= transparency then
+						p.Transparency = transparency
+					end
+				elseif p.Transparency ~= 1 then
 					p.Transparency = 1
 				end
 			end

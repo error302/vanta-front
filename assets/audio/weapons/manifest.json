@@ -1,0 +1,155 @@
+{
+  "generator": "scripts/audio/generate_weapon_audio.py",
+  "owner": "error302 Studios",
+  "license": "Original work, generated procedurally by this repository",
+  "rate": 48000,
+  "channels": 1,
+  "peakTarget": 0.7,
+  "note": "Source assets only. No Roblox asset IDs exist; the runtime table keeps ids at 0 until upload.",
+  "files": [
+    {
+      "path": "assets/audio/weapons/arc7/vf_sfx_ar_arc7_fire_local_v001_01.wav",
+      "seconds": 0.5,
+      "rawPeak": 2.2578,
+      "sha256": "e5d76c6297d1882d1cac18d8db5e299a4347e0771aa8ebda0e4b2ca3c0f23141"
+    },
+    {
+      "path": "assets/audio/weapons/arc7/vf_sfx_ar_arc7_fire_local_v001_02.wav",
+      "seconds": 0.5,
+      "rawPeak": 1.8895,
+      "sha256": "f5015b25c956c1b0af0a3fe19dbcb4a6e34db6904a0c448727e2d0d63a15500b"
+    },
+    {
+      "path": "assets/audio/weapons/arc7/vf_sfx_ar_arc7_fire_local_v001_03.wav",
+      "seconds": 0.5,
+      "rawPeak": 2.3116,
+      "sha256": "04faa9d3557edc5ec93c625927c7574b800aa4981dbcdac3e3f51e25bb6e70da"
+    },
+    {
+      "path": "assets/audio/weapons/arc7/vf_sfx_ar_arc7_fire_world_v001_01.wav",
+      "seconds": 0.66,
+      "rawPeak": 1.6042,
+      "sha256": "ccddc8a66782620da7d4522c8900bd9efa11d59fcbb7861cdcb7f6bfdca6daae"
+    },
+    {
+      "path": "assets/audio/weapons/arc7/vf_sfx_ar_arc7_fire_world_v001_02.wav",
+      "seconds": 0.66,
+      "rawPeak": 1.5311,
+      "sha256": "da4eeb25d3e61510aa8d2656fd43db0a1808e7a3a4b2471ffe70260fdc700e7e"
+    },
+    {
+      "path": "assets/audio/weapons/arc7/vf_sfx_ar_arc7_reload_start_v001_01.wav",
+      "seconds": 0.07,
+      "rawPeak": 0.9616,
+      "sha256": "26facd9e4ca7c670f9aca369fe728d9917a6687128fa961c057e6148569f1d43"
+    },
+    {
+      "path": "assets/audio/weapons/arc7/vf_sfx_ar_arc7_reload_magout_v001_01.wav",
+      "seconds": 0.2,
+      "rawPeak": 1.0453,
+      "sha256": "b3f9f22302423038a268ff8ec48e7cf89d3f7e74d2e7da7e30e8f38cf1176c97"
+    },
+    {
+      "path": "assets/audio/weapons/arc7/vf_sfx_ar_arc7_reload_magin_v001_01.wav",
+      "seconds": 0.22,
+      "rawPeak": 0.7081,
+      "sha256": "39ac35eaee3e0bdfe8be78e66393a046119e4f9bdbfa7dd12aa55a356597c026"
+    },
+    {
+      "path": "assets/audio/weapons/arc7/vf_sfx_ar_arc7_reload_seat_v001_01.wav",
+      "seconds": 0.12,
+      "rawPeak": 1.1807,
+      "sha256": "3717ad4ab508aa623d6779dbadcc1d3f4f4c9484aa6c15e7380b1c427844df1d"
+    },
+    {
+      "path": "assets/audio/weapons/arc7/vf_sfx_ar_arc7_equip_v001_01.wav",
+      "seconds": 0.3,
+      "rawPeak": 1.0508,
+      "sha256": "0a99fb45ae8527bcae2683761fec49386ad6bad7e4682699bf40ebab4f2d57cc"
+    },
+    {
+      "path": "assets/audio/weapons/arc7/vf_sfx_ar_arc7_aim_in_v001_01.wav",
+      "seconds": 0.16,
+      "rawPeak": 0.7963,
+      "sha256": "962f8bd50ef9a79877224d55445070967d576b6374f81487428c0d7d2ee59e81"
+    },
+    {
+      "path": "assets/audio/weapons/arc7/vf_sfx_ar_arc7_aim_out_v001_01.wav",
+      "seconds": 0.18,
+      "rawPeak": 0.9167,
+      "sha256": "4bbb30ac582d041c536b4878fe0f61e422b9a9ce17eeb1424700c593c9dbf128"
+    },
+    {
+      "path": "assets/audio/weapons/arc7/vf_sfx_ar_arc7_inspect_v001_01.wav",
+      "seconds": 1.04,
+      "rawPeak": 1.0645,
+      "sha256": "dc68effd797106c88f023cdf190cef326cd8e95d8ce19ad568abc0ba8c9b726b"
+    },
+    {
+      "path": "assets/audio/weapons/footsteps/vf_sfx_step_concrete_v001_01.wav",
+      "seconds": 0.2,
+      "rawPeak": 1.016,
+      "sha256": "6f886d9d3d095ad8fe12514c36dfd4244fda384ca5cacd41d5512761266ebcea"
+    },
+    {
+      "path": "assets/audio/weapons/footsteps/vf_sfx_step_concrete_v001_02.wav",
+      "seconds": 0.2,
+      "rawPeak": 1.0204,
+      "sha256": "4c3fc1c21f8b59df2f0ef9f56ec6a68738b6093808949248e068ac127ca755ff"
+    },
+    {
+      "path": "assets/audio/weapons/footsteps/vf_sfx_step_metal_v001_01.wav",
+      "seconds": 0.3,
+      "rawPeak": 1.4975,
+      "sha256": "ce2c5a6e24d91fbd7c66968a6e2b0db5ef62477e1f68391f1fe3923f34a376e5"
+    },
+    {
+      "path": "assets/audio/weapons/footsteps/vf_sfx_step_metal_v001_02.wav",
+      "seconds": 0.3,
+      "rawPeak": 1.5539,
+      "sha256": "5446a374d7842544bd3883ca7396bea1fe02d672b90a26b58227ca4ad11339fe"
+    },
+    {
+      "path": "assets/audio/weapons/footsteps/vf_sfx_step_grass_v001_01.wav",
+      "seconds": 0.2,
+      "rawPeak": 1.1042,
+      "sha256": "ee822650f74ce5ae3993173d9e3960b05c63268dc24f3179c90485b8aeb43556"
+    },
+    {
+      "path": "assets/audio/weapons/footsteps/vf_sfx_step_grass_v001_02.wav",
+      "seconds": 0.2,
+      "rawPeak": 1.1106,
+      "sha256": "9836c18d0ad88dea2907636c2b428ec731350e200029c5f51c36028b21a357cd"
+    },
+    {
+      "path": "assets/audio/weapons/footsteps/vf_sfx_step_wood_v001_01.wav",
+      "seconds": 0.2,
+      "rawPeak": 1.0037,
+      "sha256": "d804eb3f2c45cf2eaded42c764cd8c3317de3910312fee5f5a65867bbe7f6868"
+    },
+    {
+      "path": "assets/audio/weapons/footsteps/vf_sfx_step_wood_v001_02.wav",
+      "seconds": 0.2,
+      "rawPeak": 0.9312,
+      "sha256": "c5e59baec3d95ef73f6fc0d66d39968f17a4bbf70dbbc9062633626e1258accb"
+    },
+    {
+      "path": "assets/audio/weapons/footsteps/vf_sfx_step_water_v001_01.wav",
+      "seconds": 0.3,
+      "rawPeak": 2.0942,
+      "sha256": "3e5fa3ac28a858a4ca5ab2c28f39cef09c10bf22b1b1b680b44d34da7e992904"
+    },
+    {
+      "path": "assets/audio/weapons/footsteps/vf_sfx_step_default_v001_01.wav",
+      "seconds": 0.2,
+      "rawPeak": 1.019,
+      "sha256": "87c3b74d1c1aaf49f890e72fd9585a4d2bd07615fc828957eb6ff2c960e97d66"
+    },
+    {
+      "path": "assets/audio/weapons/footsteps/vf_sfx_step_default_v001_02.wav",
+      "seconds": 0.2,
+      "rawPeak": 1.0047,
+      "sha256": "3e64212f9f54a959c3e000eb462e4e8602b4cedd9e83bf9be13c32e871db300a"
+    }
+  ]
+}

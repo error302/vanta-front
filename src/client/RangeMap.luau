@@ -2,6 +2,7 @@
 local players = game:GetService("Players")
 local player = players.LocalPlayer
 local controls = require(script.Parent.ControlMath)
+local quality = require(script.Parent.HarborQuality)
 local harbor = game.ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor"
 local guiService = game:GetService("GuiService")
 return function(gui: ScreenGui)
@@ -22,6 +23,13 @@ return function(gui: ScreenGui)
 	lens.FieldOfView = 12
 	map.CurrentCamera = lens
 	local blocks: { [BasePart]: Part } = {}
+	-- The lens sits far above the deck at a narrow FOV, so clones outside its
+	-- footprint can never be seen. Cull them from the viewport's render set.
+	local cullRadius = quality.mapViewRadius(550, lens.FieldOfView) + 20
+	local cullOrigin: Vector3? = nil
+	local function within(position: Vector3): boolean
+		return not cullOrigin or (position - cullOrigin).Magnitude <= cullRadius
+	end
 	local function add(v: Instance)
 		if not v:IsA("BasePart") or not v.CanCollide or blocks[v] or v.Size.Y < 0.25 or v.Size.X * v.Size.Z > 4000 then
 			return
@@ -35,8 +43,25 @@ return function(gui: ScreenGui)
 		b.Color = if v.Size.Y > 4 then Color3.fromHex("93A4B2") else Color3.fromHex("465B70")
 		b.Size = Vector3.new(math.max(1, v.Size.X), v.Size.Y, math.max(1, v.Size.Z))
 		b.CFrame = v.CFrame
-		b.Parent = map
+		b.Parent = if within(v.Position) then map else nil
 		blocks[v] = b
+	end
+	local function cull(position: Vector3)
+		if cullOrigin and (position - cullOrigin).Magnitude < 6 then
+			return
+		end
+		cullOrigin = position
+		for _, b in blocks do
+			local distance = (b.Position - position).Magnitude
+			if b.Parent then
+				-- Hysteresis: only leave once clearly outside the lens footprint.
+				if distance > cullRadius + 12 then
+					b.Parent = nil
+				end
+			elseif distance <= cullRadius then
+				b.Parent = map
+			end
+		end
 	end
 	local function watch(folder: Instance)
 		if folder.Name ~= "VF_Training" and folder.Name ~= "VF_MovementLab" then
@@ -98,9 +123,11 @@ return function(gui: ScreenGui)
 			dots[p] = nil
 		end
 	end)
+	local mapDiameter = 0
 	local function layout()
 		local top = controls.mapTop(gui.AbsolutePosition.Y, guiService:GetGuiInset().Y)
 		local d = controls.mapSize(gui.AbsoluteSize.Y, top)
+		mapDiameter = d
 		map.Size = UDim2.fromOffset(d, d)
 		map.Position = UDim2.fromOffset(9, top + 20)
 		title.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -113,11 +140,31 @@ return function(gui: ScreenGui)
 	local nextTime = 0
 	local lastPosition: Vector3? = nil
 	local lastAngle = 0
+	local relayPad: BasePart? = nil
+	local nextRelay = 0
+	local lastTitle = ""
+	local hidden = false
+	local function refreshRelay()
+		local stage = game.ReplicatedStorage:GetAttribute("RelayIndex") or 0
+		local folder = workspace:FindFirstChild("VF_Training")
+		local pad = folder and folder:FindFirstChild("Relay" .. stage)
+		relayPad = if pad and pad:IsA("BasePart") then pad else nil
+	end
+	if harbor then
+		game.ReplicatedStorage:GetAttributeChangedSignal("RelayIndex"):Connect(refreshRelay)
+	end
 	return function(cam: Camera)
-		if os.clock() < nextTime then
+		local now = os.clock()
+		-- The lobby is an opaque screen; drop the viewport's render pass behind it.
+		local menu = player:GetAttribute("VFMenuOpen") == true
+		if menu ~= hidden then
+			hidden = menu
+			map.Visible = not menu
+		end
+		if menu or now < nextTime then
 			return
 		end
-		nextTime = os.clock() + 1 / 20
+		nextTime = now + 1 / 20
 		local c = player.Character
 		local root = c and c:FindFirstChild("HumanoidRootPart")
 		if not root or not root:IsA("BasePart") then
@@ -133,21 +180,27 @@ return function(gui: ScreenGui)
 			lens.CFrame = CFrame.lookAt(pos + Vector3.yAxis * 550, pos, up)
 			lastPosition, lastAngle = pos, angle
 		end
+		cull(pos)
 		arrow.Rotation = math.deg(heading - angle)
 		local nx, ny = -math.sin(angle), -math.cos(angle)
 		local northRadius = 0.39
 		if harbor then
-			local stage = game.ReplicatedStorage:GetAttribute("RelayIndex") or 0
-			local folder = workspace:FindFirstChild("VF_Training")
-			local pad = folder and folder:FindFirstChild("Relay" .. stage)
-			objective.Visible = pad ~= nil and pad:IsA("BasePart")
-			if pad and pad:IsA("BasePart") then
+			-- Relay parts appear late and move with the map: re-resolve sparingly.
+			if now >= nextRelay then
+				nextRelay = now + 0.5
+				refreshRelay()
+			end
+			local pad = relayPad
+			if objective.Visible ~= (pad ~= nil) then
+				objective.Visible = pad ~= nil
+			end
+			if pad then
 				local delta = pad.Position - pos
 				local x, y = controls.relayPoint(delta:Dot(lens.CFrame.RightVector), delta:Dot(up))
 				objective.Position = UDim2.fromScale(x, y)
 				-- Keep the bearing true when the destination is due north.
 				local dx, dy = x - 0.5 - nx * northRadius, y - 0.5 - ny * northRadius
-				local diameter = map.AbsoluteSize.X
+				local diameter = mapDiameter
 				if (dx * dx + dy * dy) * diameter * diameter < 14 * 14 then
 					northRadius = if diameter >= 105 and (x - 0.5) * nx + (y - 0.5) * ny > 0.3 then 0.16 else 0
 				end
@@ -155,11 +208,15 @@ return function(gui: ScreenGui)
 		end
 		north.Visible = northRadius > 0
 		north.Position = UDim2.fromScale(0.5 + nx * northRadius, 0.5 + ny * northRadius)
-		title.Text = if harbor
+		local text = if harbor
 			then "DEAD HARBOR"
 			elseif pos.X < -42 then "MOTION LAB"
 			elseif pos.X < -9 then "TRAVERSAL"
 			else "FOUNDRY"
+		if text ~= lastTitle then
+			lastTitle = text
+			title.Text = text
+		end
 		for _, p in players:GetPlayers() do
 			if p == player then
 				continue

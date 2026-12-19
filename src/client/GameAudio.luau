@@ -1,0 +1,294 @@
+--!strict
+-- Gameplay audio runtime for ARC-7 and footsteps. Every cue is a no-op while
+-- its Roblox asset ID is 0, so the game is honestly silent until the owner
+-- uploads the WAV sources in assets/audio/weapons and registers the IDs.
+local SoundService = game:GetService("SoundService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local AudioMixer = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("AudioMixer"))
+
+local player = Players.LocalPlayer
+
+export type Source = {
+	bus: AudioMixer.BusName,
+	volume: number,
+	priority: number,
+	pitch: number,
+	spread: number,
+	files: { string },
+	ids: { number },
+}
+
+export type Options = {
+	volume: number?,
+	position: Vector3?,
+}
+
+local function cue(bus: AudioMixer.BusName, volume: number, priority: number, spread: number, files: { string }): Source
+	local ids: { number } = table.create(#files, 0)
+	return { bus = bus, volume = volume, priority = priority, pitch = 1, spread = spread, files = files, ids = ids }
+end
+
+-- Source paths mirror assets/audio/weapons/manifest.json. The id arrays stay
+-- zero until upload; GameAudio.Register fills one slot after owner approval.
+local Sources: { [string]: Source } = {
+	Arc7FireLocal = cue("WEAPON_LOCAL", 0.9, 3, 0.02, {
+		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_fire_local_v001_01.wav",
+		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_fire_local_v001_02.wav",
+		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_fire_local_v001_03.wav",
+	}),
+	Arc7FireWorld = cue("WEAPON_WORLD", 0.8, 2, 0.02, {
+		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_fire_world_v001_01.wav",
+		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_fire_world_v001_02.wav",
+	}),
+	Arc7ReloadStart = cue("FOLEY", 0.7, 2, 0.01, {
+		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_reload_start_v001_01.wav",
+	}),
+	Arc7ReloadMagOut = cue("FOLEY", 0.8, 2, 0.01, {
+		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_reload_magout_v001_01.wav",
+	}),
+	Arc7ReloadMagIn = cue("FOLEY", 0.8, 2, 0.01, {
+		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_reload_magin_v001_01.wav",
+	}),
+	Arc7ReloadSeat = cue("FOLEY", 0.85, 2, 0.01, {
+		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_reload_seat_v001_01.wav",
+	}),
+	Arc7Equip = cue("FOLEY", 0.75, 2, 0.01, {
+		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_equip_v001_01.wav",
+	}),
+	Arc7AimIn = cue("FOLEY", 0.45, 1, 0.01, {
+		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_aim_in_v001_01.wav",
+	}),
+	Arc7AimOut = cue("FOLEY", 0.4, 1, 0.01, {
+		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_aim_out_v001_01.wav",
+	}),
+	Arc7Inspect = cue("FOLEY", 0.7, 1, 0.01, {
+		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_inspect_v001_01.wav",
+	}),
+	FootstepConcrete = cue("FOOTSTEPS", 0.8, 1, 0.03, {
+		"assets/audio/weapons/footsteps/vf_sfx_step_concrete_v001_01.wav",
+		"assets/audio/weapons/footsteps/vf_sfx_step_concrete_v001_02.wav",
+	}),
+	FootstepMetal = cue("FOOTSTEPS", 0.7, 1, 0.03, {
+		"assets/audio/weapons/footsteps/vf_sfx_step_metal_v001_01.wav",
+		"assets/audio/weapons/footsteps/vf_sfx_step_metal_v001_02.wav",
+	}),
+	FootstepGrass = cue("FOOTSTEPS", 0.75, 1, 0.03, {
+		"assets/audio/weapons/footsteps/vf_sfx_step_grass_v001_01.wav",
+		"assets/audio/weapons/footsteps/vf_sfx_step_grass_v001_02.wav",
+	}),
+	FootstepWood = cue("FOOTSTEPS", 0.8, 1, 0.03, {
+		"assets/audio/weapons/footsteps/vf_sfx_step_wood_v001_01.wav",
+		"assets/audio/weapons/footsteps/vf_sfx_step_wood_v001_02.wav",
+	}),
+	FootstepWater = cue("FOOTSTEPS", 0.65, 1, 0.03, {
+		"assets/audio/weapons/footsteps/vf_sfx_step_water_v001_01.wav",
+	}),
+	FootstepDefault = cue("FOOTSTEPS", 0.7, 1, 0.03, {
+		"assets/audio/weapons/footsteps/vf_sfx_step_default_v001_01.wav",
+		"assets/audio/weapons/footsteps/vf_sfx_step_default_v001_02.wav",
+	}),
+}
+
+local groups: { [AudioMixer.BusName]: SoundGroup } = {}
+for _, name in AudioMixer.BusOrder do
+	local group = Instance.new("SoundGroup")
+	group.Name = "VF_Audio_" .. name
+	group.Parent = SoundService
+	groups[name] = group
+end
+
+local watched = {
+	"VFVolumeMaster",
+	"VFVolumeWeapons",
+	"VFVolumeFoley",
+	"VFVolumeFootsteps",
+	"VFVolumeAmbience",
+	"VFVolumeInterface",
+	"VFVolumeMusic",
+}
+local function slider(attribute: string): number
+	local value = player:GetAttribute(attribute)
+	if typeof(value) == "number" and value == value then
+		return value
+	end
+	return 100
+end
+local function apply()
+	local master = slider("VFVolumeMaster")
+	for _, name in AudioMixer.BusOrder do
+		-- MASTER is the scalar every other bus already multiplies in, so it
+		-- must not apply its own slider twice.
+		local sliderValue = 100
+		if name ~= "MASTER" then
+			local attribute = AudioMixer.Attribute[name]
+			sliderValue = if attribute then slider(attribute) else 100
+		end
+		groups[name].Volume = AudioMixer.Gain(name, master, sliderValue)
+	end
+end
+apply()
+for _, attribute in watched do
+	player:GetAttributeChangedSignal(attribute):Connect(apply)
+end
+
+type Active = {
+	sound: Sound,
+	anchor: BasePart?,
+	bus: AudioMixer.BusName,
+	priority: number,
+	startedAt: number,
+}
+
+local active: { Active } = {}
+local rotation: { [string]: number } = {}
+local silent: { [string]: boolean } = {}
+local VoiceCap = 24
+
+local function remove(sound: Sound)
+	for index, voice in active do
+		if voice.sound == sound then
+			table.remove(active, index)
+			return
+		end
+	end
+end
+
+local GameAudio = {}
+
+-- One cue per call. Returns false without creating any instance when the
+-- asset ID is 0, the voice budget is full or the cue name is unknown.
+function GameAudio.Play(name: string, options: Options?): boolean
+	local spec = Sources[name]
+	if not spec then
+		return false
+	end
+	local variant = (rotation[name] or 0) % #spec.ids + 1
+	rotation[name] = variant
+	local id = spec.ids[variant]
+	if typeof(id) ~= "number" or id <= 0 then
+		silent[name] = true
+		return false
+	end
+	local now = os.clock()
+	local slot = AudioMixer.SelectVoice(active, VoiceCap, spec.priority, now)
+	if not slot then
+		return false
+	end
+	local previous = active[slot]
+	if previous then
+		-- Recycle the chosen voice, keeping active a dense array so the next
+		-- SelectVoice call sees the real count.
+		table.remove(active, slot)
+		if previous.anchor then
+			previous.anchor:Destroy()
+		end
+		previous.sound:Destroy()
+	end
+	local sound = Instance.new("Sound")
+	sound.Name = "VF_" .. name
+	sound.SoundId = "rbxassetid://" .. tostring(id)
+	sound.SoundGroup = groups[spec.bus]
+	sound.Volume = spec.volume * (if options and options.volume then options.volume else 1)
+	sound.PlaybackSpeed = spec.pitch * AudioMixer.Pitch(string.len(name), variant, spec.spread)
+	sound.RollOffMode = Enum.RollOffMode.InverseTapered
+	sound.RollOffMinDistance = 18
+	sound.RollOffMaxDistance = 220
+	local anchor: BasePart? = nil
+	local position = options and options.position
+	if position then
+		local part = Instance.new("Part")
+		part.Name = "VF_AudioAnchor"
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanTouch = false
+		part.CanQuery = false
+		part.CastShadow = false
+		part.Transparency = 1
+		part.Size = Vector3.one * 0.2
+		part.CFrame = CFrame.new(position)
+		part.Parent = workspace
+		sound.Parent = part
+		anchor = part
+	else
+		sound.Parent = SoundService
+	end
+	active[#active + 1] = { sound = sound, anchor = anchor, bus = spec.bus, priority = spec.priority, startedAt = now }
+	sound.Ended:Once(function()
+		remove(sound)
+		if anchor then
+			anchor:Destroy()
+		end
+		sound:Destroy()
+	end)
+	sound:Play()
+	return true
+end
+
+function GameAudio.Footstep(surface: string, speed: number, crouch: boolean): boolean
+	local name = "Footstep" .. surface
+	if not Sources[name] then
+		name = "FootstepDefault"
+	end
+	return GameAudio.Play(name, { volume = AudioMixer.FootstepVolume(speed, crouch) })
+end
+
+function GameAudio.Bus(name: AudioMixer.BusName): SoundGroup
+	return groups[name]
+end
+
+function GameAudio.Configured(): boolean
+	for _, spec in Sources do
+		for _, id in spec.ids do
+			if typeof(id) == "number" and id > 0 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Names whose source files exist but no Roblox asset ID is registered yet.
+function GameAudio.Missing(): { string }
+	local names: { string } = {}
+	for name, spec in Sources do
+		local found = false
+		for _, id in spec.ids do
+			if typeof(id) == "number" and id > 0 then
+				found = true
+				break
+			end
+		end
+		if not found then
+			table.insert(names, name)
+		end
+	end
+	table.sort(names)
+	return names
+end
+
+function GameAudio.SilenceNote(): string
+	return if GameAudio.Configured() then "" else "AUDIO: SOURCE-ONLY - NO UPLOADED ASSET IDS"
+end
+
+-- Owner-approved upload registration. Rejects anything that is not a
+-- positive integer so a placeholder can never masquerade as a real asset.
+function GameAudio.Register(name: string, variant: number, id: number): boolean
+	local spec = Sources[name]
+	if not spec or variant < 1 or variant > #spec.ids then
+		return false
+	end
+	if typeof(id) ~= "number" or id <= 0 or id % 1 ~= 0 then
+		return false
+	end
+	spec.ids[variant] = id
+	silent[name] = nil
+	return true
+end
+
+-- Why a cue stayed silent, for the HUD note and Studio checks.
+function GameAudio.IsSilent(name: string): boolean
+	return silent[name] == true
+end
+
+return GameAudio

@@ -43,6 +43,8 @@ return function()
 	if not foundry or workspace:FindFirstChild("VF_Berth") then
 		return
 	end
+	local player = game:GetService("Players").LocalPlayer
+	local lights: { PointLight } = {}
 	local scene = Instance.new("Folder")
 	scene.Name = "VF_Berth"
 	scene.Parent = workspace
@@ -125,6 +127,7 @@ return function()
 			fill.Brightness = 1.65
 			fill.Range = 26
 			fill.Parent = beam
+			table.insert(lights, fill)
 		end
 		for _, x in { 7, 43 } do
 			local lamp = trim(v(s * x, 9.65, -12.18), v(1.5, 0.18, 0.52), warm, neon)
@@ -134,6 +137,7 @@ return function()
 				pool.Brightness = 3.1
 				pool.Range = 19
 				pool.Parent = lamp
+				table.insert(lights, pool)
 			end
 		end
 		for i = 0, 6 do
@@ -145,6 +149,17 @@ return function()
 			trim(v(s * 6, 0.21, -4 - i * 10), v(0.5, 0.016, 9.96), black, Enum.Material.DiamondPlate)
 		end
 	end
+	local function syncLights()
+		local on = quality.lights()
+		for _, point in lights do
+			point.Enabled = on
+		end
+	end
+	if player then
+		player:GetAttributeChangedSignal("VFMenuOpen"):Connect(syncLights)
+		player:GetAttributeChangedSignal("VFGraphicsPreset"):Connect(syncLights)
+	end
+	syncLights()
 	require(script.Parent.HarborBackdrop)(scene)
 	require(script.Parent.HarborCargo)(scene)
 	require(script.Parent.HarborDeck)(scene)
@@ -168,7 +183,9 @@ return function()
 	while source.Parent do
 		local cam = workspace.CurrentCamera
 		rain.Rate += (quality.rate(base) - rain.Rate) * 0.3
-		if cam and rain.Rate > 0.5 then
+		-- A disabled emitter costs nothing: no particles are simulated or drawn.
+		rain.Enabled = rain.Rate > 0.5
+		if cam and rain.Enabled then
 			source.Position = cam.CFrame.Position + v(0, 17, 0)
 		end
 		task.wait(0.12)

@@ -27,10 +27,10 @@ This file tracks *gaps*, not completed tickets; the source of truth for ticket s
 | # | Area | Gap | Evidence | Next step | Status |
 |---|---|---|---|---|---|
 | 1 | Menu/UX | Menu cannot be reopened on touch or gamepad after deploying (F2 only) | `MenuApp.luau` reopen handler | Add touch menu button + gamepad Start/Options binding | Implemented; device check pending |
-| 2 | Combat | ARC-7 presentation is primitives with no authored ADS/reload/equip/inspect | `Pulse.luau`, bible 5.8 | Author `vm_aim_in/out`, `vm_reload`, `vm_equip` on ZERO arms | Open |
-| 3 | Audio | No gameplay audio system (weapon, footsteps, impacts) | no `Sound` in gameplay sources | Build mixer + ARC-7 shot layers + surface footsteps | Open |
-| 4 | Map | Dead Harbor has no competitive loop (teams, objectives, match lifecycle) | `HarborLayout`, `Main.server` | Minimal TDM phase/score service before more art | Open |
-| 5 | Movement | No server reconciliation of character position/aim | `MOVEMENT_SYSTEM.md` | Bounded correction with latency tolerance + tests | Open |
+| 2 | Combat | ARC-7 presentation is primitives with no authored ADS/reload/equip/inspect | `Pulse.luau`, bible 5.8 | Author `vm_aim_in/out`, `vm_reload`, `vm_equip` on ZERO arms | In progress (procedural equip/aim/reload/inspect state machine + FPS hands in code; weapon spec 692; Studio visual NOT RUN) |
+| 3 | Audio | No gameplay audio system (weapon, footsteps, impacts) | no `Sound` in gameplay sources | Build mixer + ARC-7 shot layers + surface footsteps | In progress (AudioMixer/GameAudio + 24 source WAVs; IDs are 0 so runtime silent; audio spec 114; Studio NOT RUN) |
+| 4 | Map | Dead Harbor has no competitive loop (teams, objectives, match lifecycle) | `HarborLayout`, `Main.server` | Minimal TDM phase/score service before more art | Open (subagent attempt blocked by model/provider limit) |
+| 5 | Movement | No server reconciliation of character position/aim | `MOVEMENT_SYSTEM.md` | Bounded correction with latency tolerance + tests | Partial (facing/aim yaw reconciliation wired in TrainingSession with latency tolerance + 31 pure checks; position reconciliation not implemented; Studio NOT RUN) |
 | 6 | Combat | Client-supplied aim target is not validated against the player's view | `TrainingSession` shot path | Validate look direction / legal cone server-side | Done (18 deg shot / 80 deg view cone; Studio: off-cone rejected, charge unchanged) |
 | 7 | Content | Only ZERO has body identity; other 7 operators are data/recolors | `Zero.luau`, `HarborKit` | Finish A-02, then NOVA as the next operator ticket | Open |
 
@@ -45,7 +45,7 @@ This file tracks *gaps*, not completed tickets; the source of truth for ticket s
 - **Weapons:** Spark, swap, melee, equipment, perks, streaks absent; finish M2 before expanding.
 - **Operators:** distinct silhouettes per operator, lobby preview shows only ZERO.
 - **Persistence:** settings, remaps, profile and progression are session-only.
-- **Performance:** no streaming/LOD/budget report; measured Studio Play p50 24.7 ms, p95 40 ms, worst 62 ms (2026-12-19, desktop, full graphics).
+- **Performance:** no streaming/LOD/budget report; measured Studio Play baseline p50 24.7 ms, p95 40 ms, worst 62 ms (2026-12-19, desktop, full graphics). 2026-12-19 pass consolidated Harbor solvers (one RenderStepped loop, distance-tiered cadence), culled minimap draws to lens, throttled glints, gated lights/rain on menu/Low, reused server tracers/RaycastParams; HarborQuality 111 checks. Post-pass Studio frame measurement NOT RUN.
 - **Accessibility:** text scale (100/115/130%) and a color-blind status palette are now in SETTINGS with pure tests; captions, HUD text wiring and gamepad deadzone/inversion are still missing. Studio visual check pending.
 - **Screens:** no pause, results, spectator or first-run tutorial screens.
 - **Menu audio:** 7 original WAVs exist but asset IDs are 0, so the menu is silent.
