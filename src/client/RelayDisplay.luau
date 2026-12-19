@@ -45,6 +45,10 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		return
 	end
 	elapsed = 0
+	gui.Enabled = player:GetAttribute("VFMenuOpen") ~= true and player:GetAttribute("VFDeployReady") == "DeadHarbor"
+	if not gui.Enabled then
+		return
+	end
 	local stage = storage:GetAttribute("RelayIndex") or 1
 	local percent = storage:GetAttribute("RelayHold") or 0
 	local deadline = storage:GetAttribute("RelayDeadline") or 0

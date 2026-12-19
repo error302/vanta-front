@@ -22,11 +22,26 @@ return function(map: Instance)
 		local step = math.min(elapsed, 0.2)
 		elapsed = 0
 		local now = workspace:GetServerTimeNow()
+		local deployed = {}
+		for _, p in players:GetPlayers() do
+			if p:GetAttribute("VFDeployReady") == "DeadHarbor" then
+				table.insert(deployed, p)
+			end
+		end
+		-- A death preserves the running clock. Leaving the last slot resets the run.
+		if #deployed == 0 then
+			if deadline ~= 0 then
+				index, deadline, hold = 1, 0, 0
+				storage:SetAttribute("RelayResult", nil)
+				publish()
+			end
+			return
+		end
 		if index == 0 then
 			if now < deadline then
 				return
 			end
-			for _, p in players:GetPlayers() do
+			for _, p in deployed do
 				if p.Parent == players then
 					task.spawn(function()
 						p:LoadCharacterAsync()
@@ -40,7 +55,7 @@ return function(map: Instance)
 		end
 		local target = map:FindFirstChild("Relay" .. index) :: BasePart
 		local occupied = false
-		for _, p in players:GetPlayers() do
+		for _, p in deployed do
 			local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 			local root = h and h.RootPart
 			if root and h and h.Health > 0 then

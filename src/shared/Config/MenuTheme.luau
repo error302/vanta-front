@@ -19,11 +19,12 @@ MenuTheme.Version = 1
 
 -- Palette. Deep graphite base, amber action accent, cyan instrument accent.
 MenuTheme.Color = table.freeze({
-	Void = "060A11",
-	Backdrop = "0A101A",
-	Panel = "0F1826",
-	Raised = "16233A",
-	Line = "2A3B54",
+	Void = "080A0D",
+	Backdrop = "12161B",
+	Panel = "12161B",
+	Raised = "20262E",
+	Line = "414954",
+	Signal = "D33327",
 	Ink = "05080E",
 	Text = "F2F6FC",
 	Muted = "9FB1C6",
@@ -108,7 +109,7 @@ function MenuTheme.Layout(width: number, height: number, insets: Insets?): Layou
 	local safeH = math.max(200, height - top - bottom)
 	local scale = math.clamp(math.min(safeW / MenuTheme.ReferenceWidth, safeH / MenuTheme.ReferenceHeight), 0.45, 1.25)
 	local compact = safeW < 1100 or safeH < 520
-	local topBar = math.round(52 * scale)
+	local topBar = math.max(40, math.round(52 * scale))
 	local navWidth = if compact then 0 else math.round(226 * scale)
 	return {
 		width = safeW,

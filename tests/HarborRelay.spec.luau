@@ -6,7 +6,12 @@ local config = require("../src/shared/DeadHarbor")
 local now, respawns = 100, 0
 local beat
 local h = { Health = 0, RootPart = {} }
+local ready = nil
 local player = {
+	GetAttribute = function(_, key)
+		assert(key == "VFDeployReady")
+		return ready
+	end,
 	Character = {
 		FindFirstChildOfClass = function()
 			return h
@@ -17,10 +22,18 @@ local player = {
 	end,
 }
 local attrs = {}
+local spectator = {
+	GetAttribute = function()
+		return nil
+	end,
+	LoadCharacterAsync = function()
+		error("Lobby player was respawned")
+	end,
+}
 local services = {
 	Players = {
 		GetPlayers = function()
-			return { player }
+			return { player, spectator }
 		end,
 	},
 	RunService = { Heartbeat = {
@@ -36,6 +49,7 @@ local services = {
 	},
 }
 player.Parent = services.Players
+spectator.Parent = services.Players
 local create = luau.load(
 	"return function(game,workspace,require,Vector2,task)\n" .. fs.readFile("src/server/HarborRelay.luau") .. "\nend"
 )()(
@@ -75,9 +89,28 @@ local function walk(i, ticks, y)
 		beat(0.1)
 	end
 end
+h.Health = 100
+walk(1, 30)
+assert(attrs.RelayDeadline == 0 and attrs.RelayHold == 0)
+ready = "TrainingFacility"
+walk(1, 30)
+assert(attrs.RelayDeadline == 0)
+ready = "DeadHarbor"
+h.Health = 0
 walk(1, 30)
 assert(attrs.RelayDeadline == 0)
 h.Health = 100
+walk(1, 21)
+assert(attrs.RelayIndex == 2)
+ready = nil
+walk(2, 2)
+assert(attrs.RelayDeadline == 0 and attrs.RelayIndex == 1 and attrs.RelayHold == 0)
+ready = "DeadHarbor"
+spectator.Character = {
+	FindFirstChildOfClass = function()
+		return { Health = 100, RootPart = { Position = pos(1, 3) } }
+	end,
+}
 walk(2, 25)
 assert(attrs.RelayIndex == 1 and attrs.RelayHold == 0)
 walk(1, 10)
@@ -100,4 +133,6 @@ walk(3, 902)
 assert(attrs.RelayResult == "TIME EXPIRED" and attrs.RelayIndex == 0)
 walk(3, 61)
 assert(respawns == 2 and attrs.RelayIndex == 1 and not attrs.RelayResult)
-print("Harbor relay passed inactivity, order, interrupted hold, death, completion, timeout and both resets")
+print(
+	"Harbor relay passed deployment, spectator isolation, lobby reset, order, interrupted hold, death, completion, timeout and both resets"
+)

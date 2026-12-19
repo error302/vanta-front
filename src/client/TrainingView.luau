@@ -45,10 +45,19 @@ local function apply()
 		Inputs.touch.update(first, side)
 	end
 end
+local openingView = true
+player:GetAttributeChangedSignal("VFMenuOpen"):Connect(function()
+	if not player:GetAttribute("VFMenuOpen") then
+		first = player:GetAttribute("VFMenuPerspective") == "FPS"
+		apply()
+		openingView = true
+	end
+end)
 local function spawnView(character: Model)
 	local h = character:WaitForChild("Humanoid", 10)
 	if h and h:IsA("Humanoid") and player.Character == character then
 		body = h
+		openingView = true
 		aimBlocked = false
 		first = player:GetAttribute("VFMenuPerspective") == "FPS"
 		apply()
@@ -297,7 +306,6 @@ end)
 local feet = require(script.Parent.Footwork).localFeet
 require(script.Parent.ZeroObservers)
 local cameraDepth, slideDepth = 3.22, 0
-local openingView = true
 local lastRoot = CFrame.identity
 local params = RaycastParams.new()
 local function focusActive(h: Humanoid, mode: string): boolean
@@ -312,7 +320,7 @@ end
 run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, function(dt)
 	local cam = workspace.CurrentCamera
 	local h = body
-	local visible = h ~= nil and h.Health > 0
+	local visible = h ~= nil and h.Health > 0 and not player:GetAttribute("VFMenuOpen")
 	Pulse.gui.Enabled = visible
 	if Inputs.touch then
 		Inputs.touch.screen.Enabled = visible
@@ -417,19 +425,21 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	h.CameraOffset = nextOffset
 end)
 run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	if player:GetAttribute("VFMenuOpen") then
+		return
+	end
 	local cam = workspace.CurrentCamera
 	local h = body
 	if cam and h and h.Health > 0 then
-		-- Let the native camera set its spawn transform before framing the lane once.
-		if openingView and cam.CameraType == Enum.CameraType.Custom and cam.CameraSubject == h and h.RootPart then
-			local distance = (cam.CFrame.Position - h.RootPart.Position).Magnitude
-			if first or distance < 9 then
-				openingView = false
-				if not first then
-					local target = cam.Focus.Position
-					cam.CFrame = CFrame.lookAt(target + Vector3.new(0, 0.26, 4.65), target)
-				end
-			end
+		-- The lobby may have taken the camera before a native subject existed.
+		if openingView and h.RootPart then
+			openingView = false
+			cam.CameraSubject = h
+			local target = h.RootPart.Position + Vector3.new(if first then 0 else side * 1.65, 1.5, 0)
+			cam.Focus = CFrame.new(target)
+			cam.CFrame =
+				CFrame.lookAt(target + (if first then Vector3.new(0, 0, 0.1) else Vector3.new(0, 0.18, 4.65)), target)
+			cam.CameraType = Enum.CameraType.Custom
 		end
 		local mode = h:GetAttribute("VFMode") or "Idle"
 		local focus = focusActive(h, mode)

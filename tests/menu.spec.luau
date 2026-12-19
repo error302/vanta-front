@@ -71,6 +71,11 @@ check(data.Operator("missing") == nil, "unknown operator returns nil")
 check(#data.Maps == 4, "four map entries")
 check(data.Map("TrainingFacility").playable, "training is playable")
 check(data.Map("DeadHarbor").playable, "harbor prototype is deployable when present")
+check(data.InBuild("TrainingFacility", nil), "default build loads Training")
+check(data.InBuild("DeadHarbor", "DeadHarbor"), "dedicated package loads Dead Harbor")
+check(not data.InBuild("DeadHarbor", nil), "no harbor in Training")
+check(not data.InBuild("TrainingFacility", "DeadHarbor"), "no practice deployment in harbor")
+check(not data.InBuild("SectorZero", "SectorZero"), "unknown packages remain closed")
 check(not data.Map("SectorZero").playable and not data.Map("TheGrid").playable, "unbuilt maps are not playable")
 
 -- Truthful profile defaults.

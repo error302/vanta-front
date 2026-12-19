@@ -78,3 +78,7 @@ ADR-040. Masterplan 2.1 adopts FRONTLINES and FRONTLINES VERSUS as technical ref
 | ADR-015 | Deployment requires a server `VFDeployReady` acknowledgement; only Training Facility and the harbor build (when `VFMap == "DeadHarbor"`) are deployable | Avoid spawning into an unfinished environment and avoid claiming unbuilt maps work | Implemented |
 | ADR-016 | Movement: Roll while prone starts a prone roll (0.7 s, 15.5 studs/s); Evade may cancel crouch/slide into a dive | Owner feedback: movement felt unnatural; lying roll and run-to-dive chains were missing | Implemented; feel pending Studio |
 | ADR-017 | ARC-7 fire cadence, reload and spread are shared in `WeaponFeel`; server owns cadence tolerance and seeded spread; client recoil is visual and returns to zero | Server authority for outcomes, predictable client feel, reduced-motion never changes balance | Implemented |
+
+## DH01g local map and identity
+
+Use Dead Harbor as the first local map outside practice. Keep practice separate. Use VANTA FRONT operators and ARC-7. Follow the supplied harbor references for light and armor. Keep operator geometry, logo and balance PROPOSED. No production combat or public map activation.

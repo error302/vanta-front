@@ -7,8 +7,9 @@ local warm, steel = rgb("FFD297"), rgb("374652")
 local function sky()
 	lighting.ClockTime = 18.8
 	lighting.Brightness = 1.85
-	lighting.Ambient = rgb("586576")
-	lighting.OutdoorAmbient = rgb("8392A2")
+	lighting.Ambient = rgb("8693A3")
+	lighting.OutdoorAmbient = rgb("A5B2BF")
+	lighting.ExposureCompensation = 0.45
 	lighting.EnvironmentDiffuseScale = 0.5
 	lighting.EnvironmentSpecularScale = 1
 	lighting.GlobalShadows = true
@@ -31,7 +32,7 @@ local function sky()
 	clouds.Color = rgb("465364")
 	clouds.Parent = workspace.Terrain
 	local grade = Instance.new("ColorCorrectionEffect")
-	grade.Contrast = 0.09
+	grade.Contrast = 0.02
 	grade.Saturation = -0.21
 	grade.Parent = lighting
 end
@@ -105,7 +106,7 @@ return function()
 			glow.MaxDistance = 145
 			glow.Parent = lamp
 			local halo = Instance.new("ImageLabel")
-			halo.Image = "rbxasset://textures/particles/flare_main.dds"
+			halo.Image = "rbxasset://textures/particles/forcefield_glow_main.dds"
 			halo.Size = UDim2.fromScale(1, 1)
 			halo.BackgroundTransparency = 1
 			halo.ImageColor3 = hue
@@ -115,7 +116,7 @@ return function()
 				local light = Instance.new("PointLight")
 				light.Color = hue
 				light.Range = math.min(40, h + 17)
-				light.Brightness = 3.5
+				light.Brightness = 1.9
 				light.Parent = lamp
 			end
 		end
@@ -147,7 +148,7 @@ return function()
 	rain.Parent = source
 	while source.Parent do
 		local cam = workspace.CurrentCamera
-		rain.Enabled = player:GetAttribute("VFReducedMotion") ~= true
+		rain.Enabled = player:GetAttribute("VFReducedMotion") ~= true and player:GetAttribute("VFMenuOpen") ~= true
 		if cam and rain.Enabled then
 			source.Position = cam.CFrame.Position + v(0, 18, 0) + cam.CFrame.LookVector * v(10, 0, 10)
 		end

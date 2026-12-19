@@ -26,3 +26,5 @@ Blender measurements: cube 1.0×1.0×1.0, dummy height 1.80 from ground 0, FBX r
 ## A-02-B · PROPOSED · 2026-12-18
 
 See assets/art/operators/op_zero/manifest_v002.json and docs/evidence/A-02/v002. Preserve the earlier study and v001. The 1.8-stud body is an authoring candidate pending controller fit. The Blender preview rig has a separate non-deforming root. No runtime rig or identity lock. The earlier A-00-B Blender inventory found 15 fitting bones and no Actions in CyberDistrict.blend. All 16 legacy GLB sizes matched the packaged F Studio artifact within 0.001 studs. Runtime pivot offsets reached 0.167 studs at LowerTorso. Do not retarget by name alone.
+
+DH01g PROPOSED | Grounded armor on original ZERO. NOVA, KIFARU and ECHO share the test skeleton and kit with different colors. Concept 02 is the existing replaceable mark. Final art review and A-01 color verification remain open. The packaged CyberZero rig does not establish A-02 FBX acceptance.

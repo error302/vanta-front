@@ -100,3 +100,5 @@ M1-04-H READY FOR REVIEW | 2026-12-18. Local Foundry harbor study with PROPOSED 
 - Tests: new `menu.spec.luau` (84), `weapon.spec.luau` (586); motion spec extended to 61. CI workflow runs the new specs.
 - Preserved and committed the previously uncommitted DH-01 / M1-04-H owner work in the same implementation commit.
 - Not run: Studio Play visual/input/touch/gamepad checks, device performance, footage capture. MENU-07/08 remain open.
+
+DH-01 READY FOR REVIEW | 2026-12-19. Local Studio only. DH01g follows the DH01f combat test. PROPOSED ZERO kit, provisional concept 02 logo, three roster patrols and a 90 second relay. NOVA returned fire, took five hits, awarded one down and respawned. KIFARU and ECHO live combat, multiplayer, S22 and full traversal are pending. See docs/evidence/DH-01.

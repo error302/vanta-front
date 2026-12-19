@@ -96,3 +96,7 @@ A-02-B READY FOR REVIEW. Run python tests/check_zero_v002.py and python scripts/
 M1-04-G READY FOR REVIEW | ARC-7 now suppresses local shots during mantle and requests held Aim once after mantle or equip. 71 controls checks passed. Local Studio solo at 873 × 524 showed one aim layer and less than 0.001 px sight error at 45/55/65 degrees using scripted first-person rendering. See docs/evidence/M1-04-G. Rollback 246500a. M1-02-C remains first unfinished. Next run the Shift focus-loss and touch-to-C checks, then verify held Aim recovery against the server and repeat projection in notched landscape.
 
 M1-04-H READY FOR REVIEW | 2026-12-18. Local Foundry harbor study with PROPOSED ZERO gear. Desktop and iPhone 17 Pro simulation passed scripted equip recovery and optical alignment at 45/55/65 degrees. Two confirmed feedback hits and a five-hit bot down with respawn passed in solo Play. 220 offline checks passed. See docs/evidence/M1-04-H. Check actual touch and Shift focus loss before closing M1.
+
+## DH01g | READY FOR REVIEW
+
+Build and run docs/evidence/DH-01. Confirm no timer or damage before Deploy. Check the three patrols, cover, two-second interrupted holds, one down per elimination, respawn, timeout and F2 lobby reset. Repeat with two clients, both perspectives, gamepad and touch. Only scenarios recorded in evidence have passed.

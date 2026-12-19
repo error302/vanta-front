@@ -6,10 +6,12 @@ local run = game:GetService("RunService")
 local dress = require(script.Parent.Zero)
 local mantle = require(script.Parent.Mantle)
 local motion = require(script.Parent.Motion)
-local PracticeBot = require(script.Parent.PracticeBot)
+local harbor = storage:GetAttribute("VFMap") == "DeadHarbor"
+local PracticeBot = if harbor then require(script.Parent.HarborOpponents) else require(script.Parent.PracticeBot)
 local MenuService = require(script.Parent.MenuService)
 local WeaponFeel = require(storage.shared.WeaponFeel)
 type Session = {
+	paused: boolean?,
 	body: Humanoid,
 	state: motion.State,
 	nextPulse: number,
@@ -30,11 +32,25 @@ local connections: { RBXScriptConnection } = {}
 local function session(p: Player): Session?
 	local character = p.Character
 	local body = character and character:FindFirstChildOfClass("Humanoid")
+	if harbor and p:GetAttribute("VFDeployReady") ~= "DeadHarbor" then
+		if body and body.WalkSpeed ~= 0 then
+			body.WalkSpeed = 0
+		end
+		local paused = sessions[p]
+		if paused and not paused.paused then
+			paused.state = motion.new()
+			paused.paused = true
+		end
+		return nil
+	end
 	if not body or body.Health <= 0 then
 		sessions[p] = nil
 		return nil
 	end
 	local s = sessions[p]
+	if s then
+		s.paused = false
+	end
 	if not s or s.body ~= body then
 		s = {
 			body = body,
@@ -262,7 +278,7 @@ local function start()
 				s.hits += 1
 			end
 			if botHit and ray then
-				PracticeBot.Hit(20, p, ray.Position)
+				PracticeBot.Hit(20, p, ray.Position, ray.Instance)
 			end
 			MenuService.RecordShot(p, hit)
 			result:FireClient(p, character, if ray then ray.Position else value, hit, s.hits)

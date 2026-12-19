@@ -86,10 +86,14 @@ local function allowedMap(mapId: string): boolean
 		return false
 	end
 	if mapId == "TrainingFacility" then
-		return true
+		return ReplicatedStorage:GetAttribute("VFMap") ~= "DeadHarbor"
 	end
 	if mapId == "DeadHarbor" then
-		return ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor"
+		local mapRoot = workspace:FindFirstChild("VF_Training")
+		return game:GetService("RunService"):IsStudio()
+			and ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor"
+			and mapRoot ~= nil
+			and mapRoot:GetAttribute("MapId") == "DeadHarbor"
 	end
 	return false
 end
@@ -129,6 +133,8 @@ function MenuService.Start()
 					return
 				end
 				player:SetAttribute("VFQueue", if action == "Queue" then "queued" else "idle")
+			elseif action == "ReturnLobby" then
+				player:SetAttribute("VFDeployReady", nil)
 			elseif action == "Deploy" then
 				if typeof(value) == "string" and allowedMap(value) then
 					player:SetAttribute("VFDeployReady", value)

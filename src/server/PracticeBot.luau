@@ -242,6 +242,9 @@ local function fire()
 	local center = Vector3.zero
 	local bestGap = SHOT_RANGE
 	for _, p in players:GetPlayers() do
+		if harbor and p:GetAttribute("VFDeployReady") ~= "DeadHarbor" then
+			continue
+		end
 		local character = p.Character
 		local h = character and character:FindFirstChildOfClass("Humanoid")
 		local root = h and h.RootPart
@@ -311,6 +314,15 @@ function PracticeBot.Start()
 			if not bot then
 				return
 			end
+			if harbor and (storage:GetAttribute("RelayDeadline") == 0 or storage:GetAttribute("RelayIndex") == 0) then
+				bot:PivotTo(CFrame.new(0, -60, 0))
+				if down or health ~= MAX_HEALTH then
+					revive()
+				end
+				elapsed = 0
+				nextShot = os.clock() + 1.2
+				return
+			end
 			elapsed += dt
 			if down then
 				if os.clock() >= respawnAt then
@@ -331,6 +343,9 @@ function PracticeBot.Start()
 				local facing = pos + Vector3.zAxis
 				local best = SHOT_RANGE
 				for _, player in players:GetPlayers() do
+					if player:GetAttribute("VFDeployReady") ~= "DeadHarbor" then
+						continue
+					end
 					local character = player.Character
 					local root = character and character:FindFirstChild("HumanoidRootPart")
 					if root and root:IsA("BasePart") then

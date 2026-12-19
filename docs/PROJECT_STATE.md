@@ -1,3 +1,9 @@
+# Dead Harbor local playtest
+
+DH-01 READY FOR REVIEW | 2026-12-19. Local Studio only. DH01g follows the DH01f combat test. PROPOSED ZERO kit, provisional concept 02 logo, three roster patrols and a 90 second relay. NOVA returned fire, took five hits, awarded one down and respawned. KIFARU and ECHO live combat, multiplayer, S22 and full traversal are pending. See docs/evidence/DH-01.
+
+Open places/DeadHarbor-DH01g.rbxl in Studio. Press Play and Deploy. Test EXCHANGE and NORTH SHED against KIFARU and ECHO. Confirm that F2 removes the player from combat. First physical input gate remains M1-02-C. Rollback base d967e14. No shared save, upload or publish.
+
 # MENU experience and movement/fire pass | 2026-12-19
 
 MENU-01..06 READY FOR REVIEW, MENU-07 IN PROGRESS, MENU-08 IN PROGRESS. M1-05-J and WP-00-F READY FOR REVIEW. This pass preserved the uncommitted DH-01 / M1-04-H owner work and added the lobby experience on top of it. No Studio session was reachable, so every runtime/visual/device check is NOT RUN and nothing here is DONE. Implementation commit `5cd6be7` on `main`; pushed to `origin/main` by owner request. Rollback point `ef03417`. No Roblox save, publish, upload or release.

@@ -156,9 +156,9 @@ MenuData.Maps = table.freeze({
 	{
 		id = "DeadHarbor",
 		name = "Dead Harbor",
-		mode = "Training study",
+		mode = "Relay Run",
 		objective = "Cross the freight dock and hold the three relay stops before the timer ends.",
-		tip = "Relay stops pause when you leave the ring.",
+		tip = "Hold each pad for two seconds. Leaving a pad resets its progress.",
 		status = "Local prototype (DH-01)",
 		playable = true,
 		accent = "4FD8E8",
@@ -296,6 +296,10 @@ end
 
 function MenuData.Operator(id: string): Operator?
 	return MenuData.Find(MenuData.Operators, id)
+end
+
+function MenuData.InBuild(id: string, loaded: string?): boolean
+	return id == (loaded or "TrainingFacility") and (id == "DeadHarbor" or id == "TrainingFacility")
 end
 
 function MenuData.Map(id: string): MapInfo?
