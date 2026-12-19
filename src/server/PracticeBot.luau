@@ -242,7 +242,10 @@ local function fire()
 	local center = Vector3.zero
 	local bestGap = SHOT_RANGE
 	for _, p in players:GetPlayers() do
-		if harbor and p:GetAttribute("VFDeployReady") ~= "DeadHarbor" then
+		if p:GetAttribute("VFDeployReady") ~= (if harbor then "DeadHarbor" else "TrainingFacility") then
+			continue
+		end
+		if workspace:GetServerTimeNow() - (p:GetAttribute("VFDeployedAt") or 0) < 4 then
 			continue
 		end
 		local character = p.Character

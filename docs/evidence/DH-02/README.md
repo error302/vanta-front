@@ -1,3 +1,33 @@
+# MAIN-01 / DH-02 | READY FOR REVIEW
+
+Windows Studio 0.751.0.7511598, 2026-12-19, base 55eeb85. Main VANTA FRONT place 85291622942077 in universe 10787650062. The Studio MCP save receipt was Saved, TeamCreate, version 83. No publish. The open session continued to report its loaded PlaceVersion 79. No close or reload was performed.
+
+## One place
+
+1. Verify the main ID in Edit. Use default.project.json as the source mapping. Run ./Start-VantaRojo.ps1 for a local Rojo server if using the plugin. Compare existing Studio scripts and buffers before applying changes. The verified transfer used Studio MCP directly. There is no continuous sync daemon.
+2. Keep the 132 descendants under Workspace.VF_Training, 327 under VF_Foundry and the existing VF_Cyber art. The 35 original scripts were backed up locally under .rojo and all matched Git blobs. Updated 18 and added 38. Checked all 73 saved source strings against local files after normalizing line endings. Zero probe scripts in Edit.
+3. Stop Play. Set the PreviewMap attribute on ServerStorage.VF_Maps to DeadHarbor or TrainingFacility. Start Play and press Deploy. Studio creates the harbor from HarborLayout in Play, using the existing client dressing modules. Stopping restores the original practice area. The empty DeadHarbor folder in Edit is intentional. The default is DeadHarbor.
+4. Review [main lobby](lobby83.jpg), [quay](harbor_fire.jpg), [Foundry lobby](foundry_main.jpg) and [practice](practice_main.jpg).
+
+## Studio solo
+
+The first practice test exposed bot damage while in the menu. After the fix the server showed 100 HP and zero hits while waiting. The client deployed with 100 HP and took damage after the grace period. No harbor bots were present in practice. The earlier shield required EditableImage, which the experience denies. A native provisional shield now works without changing access settings.
+
+For the isolated combat check only, ran the two bodies from tests/ProbeRoster.luau via MCP in the main session's running Server and Client. The temporary guard checked Studio Play, the main place and universe, one player and DeadHarbor. The server placed the player near each patrol. Allowed 2.5 seconds to settle. Client aimed at the torso with the usual Pulse remote. No direct damage writes. This does not test manual aim or traversal.
+
+| Opponent | Return shots before damage | Damage observed | Hits / requests | Target HP | Down credit | Full respawn |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [KIFARU](kifaru83.jpg) | 2 | 7 | 5 / 5 | 0 | 1 | PASS |
+| [ECHO](echo83.jpg) | 1 | 7 | 5 / 5 | 0 | 1 | PASS |
+
+The first run passed both. A repeat that began at 46 HP lost the player before the ECHO respawn check. The final full-health run after saving passed both as shown. Other captures include [KIFARU](kifaru.jpg), [second down](echo.jpg), [ECHO after respawn](echo_live.jpg) and [harbor lobby](harbor_menu.jpg). Stop returned to Edit. The compact minimap sometimes overlaps Roblox controls and the lamp pools can load late. Surface detail, motion quality, full relay, FPS, multiplayer and phone testing remain open. No new Blender import or A-01 color claim.
+
+## Offline checks
+
+Ran all 15 tests/*.spec.luau with lune run, stylua --check src tests, selene src tests, git diff --check, rojo build default.project.json -o places/MainCheck04.rbxl, lune run tests/BuildHarbor.luau MainCheck04 and lune run tests/HarborMap.spec.luau MainCheck04. All passed. Selene reported zero warnings. MainMap exercised 12 cases and both attribute orders. Three fallback warnings are expected test cases. 1,065 inert details, 64 map objects and route legs 54, 82 and 55 studs. Offline files were not opened as development targets.
+
+## Earlier checkpoint
+
 # Dead Harbor DH-02 | IN PROGRESS (offline audit)
 
 Windows, offline only, 2026-12-19. Base `aa90ad4` at session start; HEAD advanced to `3ca5063`

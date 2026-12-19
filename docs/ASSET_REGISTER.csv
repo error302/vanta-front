@@ -49,3 +49,5 @@ dh01g_mark,branding,VANTA FRONT concept 02,vanta front logo.png,src/shared/Vanta
 deadharbor_dh02_roster,operator,Harbor patrol outfits and rigs,src/client/HarborKit.luau,src/client/HarborOpponents.client.luau,,error302 Studios,Project procedural geometry,,,,,1,N/A,Not run in Studio,DH-02,IN PROGRESS,DEV_ONLY PROPOSED
 harbor_dh02_deck,map,Dead Harbor storm and lantern reflections,src/client/HarborStorm.luau,places/DeadHarbor-DH02c.rbxl,,error302 Studios,Project procedural geometry,,,,,1,N/A,Local package only,DH-02,IN PROGRESS,DEV_ONLY PROPOSED
 harbor_dh02_fx,effect,Harbor reflections and rope kit,src/client/HarborReflections.luau,src/client/HarborApron.luau,,error302 Studios,Project procedural geometry,,,,,1,N/A,Not run in Studio,DH-02,IN PROGRESS,DEV_ONLY PROPOSED
+
+vf_shield_main,branding,Main native VF shield,src/shared/VantaLogo.luau,,,error302 Studios,Project concept 02 adaptation,,,,,1,N/A,Main Studio solo,MAIN-01,READY FOR REVIEW,PROPOSED native shapes without uploads

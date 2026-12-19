@@ -19,7 +19,7 @@ return function(scene: Folder, lights: { BasePart })
 		strip.CanQuery = false
 		strip.CanTouch = false
 		strip.CastShadow = false
-		strip.Material = Enum.Material.Neon
+		strip.Material = if i % 5 == 0 then Enum.Material.Neon else Enum.Material.SmoothPlastic
 		strip.Transparency = 1
 		strip.Parent = scene
 		table.insert(strips, strip)
@@ -81,7 +81,7 @@ return function(scene: Folder, lights: { BasePart })
 				if math.abs(pos.X) < 98 and math.abs(pos.Z) < 84 and (pos - eye * flat):Dot(axis) > 1 then
 					local point = pos + v(0, 0.016, 0)
 					p.CFrame = CFrame.lookAt(point, point + axis)
-					p.Transparency = math.clamp(0.4 + math.abs(spread) * 0.37 + 0.14 * math.sin(i * 3.4), 0.28, 0.95)
+					p.Transparency = math.clamp(0.62 + math.abs(spread) * 0.25 + 0.13 * math.sin(i * 3.4), 0.5, 0.95)
 				else
 					p.Transparency = 1
 				end

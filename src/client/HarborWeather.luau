@@ -159,7 +159,7 @@ return function()
 	rain.Parent = source
 	while source.Parent do
 		local cam = workspace.CurrentCamera
-		rain.Enabled = player:GetAttribute("VFReducedMotion") ~= true
+		rain.Enabled = player:GetAttribute("VFReducedMotion") ~= true and player:GetAttribute("VFMenuOpen") ~= true
 		if cam and rain.Enabled then
 			source.Position = cam.CFrame.Position + v(0, 17, 0)
 		end

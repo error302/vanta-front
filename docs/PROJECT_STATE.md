@@ -1,3 +1,11 @@
+# MAIN-01 and DH-02 | READY FOR REVIEW | 2026-12-19
+
+Use the original VANTA FRONT place 85291622942077, universe 10787650062, for ongoing development. Roblox Studio confirmed Team Create save version 83. No publish or audience change. All 73 game sources matched Edit. Keep the PROPOSED art separate from final approval.
+
+Dead Harbor and Foundry share one project. The Edit view retains the original Foundry. Press Play and Deploy for Dead Harbor. To change maps, stop Play and set the PreviewMap attribute of ServerStorage.VF_Maps to TrainingFacility or DeadHarbor. Restart Play. The server stages the selected map in the simulation only. No separate experience or local place is required.
+
+Both maps deployed in the main Studio session. KIFARU and ECHO passed return fire, damage, down credit and respawn checks. See docs/evidence/DH-02. Next check the occasional compact minimap overlap and full relay traversal in this same place. M1-02-C still needs physical input evidence. No multiplayer or device acceptance yet. Git rollback base 55eeb85. Preserve Studio-only changes when rolling back. The following entries are historical.
+
 # Offline hardening pass | 2026-12-19
 
 Implementation commit `1fbf468` on `main` (rollback point `9c50811`; earlier same-day checkpoints `81823dd`/`aa90ad4` preserved in-progress Codex edits, `3ca5063` verified A-02 offline). No Roblox Studio session was connected in this pass, so every runtime, visual, device and multiplayer check is NOT RUN and no status below is DONE without prior Studio evidence. No Roblox save, publish, upload, push or release action.

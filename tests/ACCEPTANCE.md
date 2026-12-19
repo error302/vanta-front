@@ -100,3 +100,7 @@ M1-04-H READY FOR REVIEW | 2026-12-18. Local Foundry harbor study with PROPOSED 
 ## DH01g | READY FOR REVIEW
 
 Build and run docs/evidence/DH-01. Confirm no timer or damage before Deploy. Check the three patrols, cover, two-second interrupted holds, one down per elimination, respawn, timeout and F2 lobby reset. Repeat with two clients, both perspectives, gamepad and touch. Only scenarios recorded in evidence have passed.
+
+## MAIN-01 | READY FOR REVIEW
+
+In main Studio only, run both PreviewMap choices sequentially. Check 100 HP before deployment, active combat after deployment, and unchanged practice geometry in Edit after Stop. Confirm no probe remains. Follow docs/evidence/DH-02. Repeat with two clients and touch before closing.

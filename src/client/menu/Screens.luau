@@ -178,7 +178,9 @@ end
 
 -- PLAY ---------------------------------------------------------------------
 local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
-	if ctx.placeMap() == "DeadHarbor" and not ctx.queueEnabled() then
+	local current = ctx.placeMap() or "TrainingFacility"
+	if MenuData.InBuild(current, current) and not ctx.queueEnabled() then
+		local harbor = current == "DeadHarbor"
 		local panel = Components.Frame(parent, {
 			size = UDim2.fromScale(0.46, 0.9),
 			position = UDim2.fromScale(0.025, 0.05),
@@ -200,11 +202,18 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 				wrap = true,
 			})
 		end
-		line(0.08, 0.1, "DH   /   01      RELAY RUN", 14, MenuTheme.Color.Amber, MenuTheme.Font.Heading)
+		line(
+			0.08,
+			0.1,
+			if harbor then "DH   /   01      RELAY RUN" else "VF   /   00      PRACTICE",
+			14,
+			MenuTheme.Color.Amber,
+			MenuTheme.Font.Heading
+		)
 		line(
 			0.19,
 			0.21,
-			"DEAD HARBOR",
+			if harbor then "DEAD HARBOR" else "THE FOUNDRY",
 			if ctx.layout.compact then 38 else 44,
 			MenuTheme.Color.Text,
 			MenuTheme.Font.Heading
@@ -212,7 +221,9 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		line(
 			0.41,
 			0.26,
-			"Link three terminals in 90 seconds. Hold each pad for two seconds.",
+			if harbor
+				then "Link three terminals in 90 seconds. Hold each pad for two seconds."
+				else "Practice movement and test the ARC-7 against moving targets.",
 			20,
 			MenuTheme.Color.Text,
 			MenuTheme.Font.Body
@@ -224,7 +235,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			primary = true,
 			accent = MenuTheme.Color.Amber,
 			onActivate = function()
-				ctx.actions.deploy("DeadHarbor")
+				ctx.actions.deploy(current)
 			end,
 		})
 		return

@@ -80,3 +80,7 @@ Update `docs/PROJECT_STATE.md`, `docs/BACKLOG.md`, `docs/HANDOFF.md`, `docs/DECI
 
 ## Training build
 Use only the existing vanta front Studio window, place 85291622942077. The tagged course is visible in Edit and reused in Play. Check docs/HANDOFF.md before edits.
+
+## Main Studio workflow
+
+Use VANTA FRONT 85291622942077 for development. See [the main place workflow](docs/evidence/DH-02/README.md) for switching maps, source checks and test limits. Older numbered place files are offline test artifacts.

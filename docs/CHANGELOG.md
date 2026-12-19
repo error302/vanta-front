@@ -110,3 +110,5 @@ DH-01 READY FOR REVIEW | 2026-12-19. Local Studio only. DH01g follows the DH01f 
 - A-02 (PROPOSED): offline verification of all five v002 files against manifest and Blender evidence; `tests/check_zero_v002.py` now parses FBX binary content (embedded atlas, UV tile insets, bones/anchors, no animation); plain-color vs textured-UV conclusion documented. Studio preview still required. See `docs/evidence/A-02/offline-verification-2026-12-19.md`.
 - Lint hygiene: added assertion messages across harbor test/support files; `selene src tests` now exits 0 (0 errors, 0 warnings). All 14 Lune specs pass; StyLua and Rojo build clean.
 - No Studio session was connected: every runtime/visual/device claim remains NOT RUN. No save, publish, upload or push.
+
+2026-12-19 MAIN-01 / DH-02 READY FOR REVIEW. Unified practice and Dead Harbor in main Studio. Shared the map factory with offline checks. Fixed practice lobby damage and added four seconds of deployment protection. Applied a native shield and consistent solo menu. Verified both opponents. Roblox save 83, no publish.

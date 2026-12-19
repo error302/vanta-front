@@ -32,7 +32,7 @@ local connections: { RBXScriptConnection } = {}
 local function session(p: Player): Session?
 	local character = p.Character
 	local body = character and character:FindFirstChildOfClass("Humanoid")
-	if harbor and p:GetAttribute("VFDeployReady") ~= "DeadHarbor" then
+	if p:GetAttribute("VFDeployReady") ~= (if harbor then "DeadHarbor" else "TrainingFacility") then
 		if body and body.WalkSpeed ~= 0 then
 			body.WalkSpeed = 0
 		end

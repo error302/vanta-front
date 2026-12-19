@@ -502,7 +502,13 @@ rebuild = function()
 	end
 	Screens.Build(state.destination, content, ctx, rebuild)
 	local destinationButton = navButtons[state.destination]
-	if destinationButton and menuOpen then
+	if
+		destinationButton
+		and menuOpen
+		and gui.Enabled
+		and UserInputService.GamepadEnabled
+		and destinationButton.Selectable
+	then
 		GuiService.SelectedObject = destinationButton
 	end
 end
@@ -598,11 +604,25 @@ local cameraSave: CameraSave? = nil
 local anchoredRoot: BasePart? = nil
 local rootWasAnchored = false
 local savedCore: { [Enum.CoreGuiType]: boolean } = {}
+local soloHidden: { [Enum.CoreGuiType]: boolean } = {}
+local joinListener = Players.PlayerAdded:Connect(function()
+	for kind in soloHidden do
+		if menuOpen then
+			savedCore[kind] = true
+		else
+			pcall(function()
+				StarterGui:SetCoreGuiEnabled(kind, true)
+			end)
+		end
+	end
+	table.clear(soloHidden)
+end)
 
 local function disableCore()
 	for _, coreType in
 		{
 			Enum.CoreGuiType.Backpack,
+			Enum.CoreGuiType.Chat,
 			Enum.CoreGuiType.Health,
 			Enum.CoreGuiType.PlayerList,
 			Enum.CoreGuiType.EmotesMenu,
@@ -627,11 +647,13 @@ end
 local function restoreCore()
 	for coreType, enabled in savedCore do
 		pcall(function()
-			-- The solo relay has its own instrument panel.
-			StarterGui:SetCoreGuiEnabled(
-				coreType,
-				enabled and not (placeMap() == "DeadHarbor" and coreType == Enum.CoreGuiType.PlayerList)
-			)
+			-- Keep the minimap clear in a solo Studio preview.
+			local solo = RunService:IsStudio() and #Players:GetPlayers() == 1
+			local overlays = coreType == Enum.CoreGuiType.Chat or coreType == Enum.CoreGuiType.PlayerList
+			if solo and overlays and enabled then
+				soloHidden[coreType] = true
+			end
+			StarterGui:SetCoreGuiEnabled(coreType, enabled and not (solo and overlays))
 		end)
 	end
 	table.clear(savedCore)
@@ -698,9 +720,7 @@ local function openMenu()
 	end
 	menuOpen = true
 	player:SetAttribute("VFMenuOpen", true)
-	if placeMap() == "DeadHarbor" then
-		send("ReturnLobby", nil)
-	end
+	send("ReturnLobby", nil)
 	-- Reset the existing table so ctx.state and the UI keep the same reference.
 	state.destination = "play"
 	table.clear(state.history)
@@ -940,6 +960,7 @@ end)
 
 script.Destroying:Connect(function()
 	destroyed = true
+	joinListener:Disconnect()
 	if menuOpen then
 		closeMenu()
 	end

@@ -9,6 +9,7 @@ local flags = FeatureFlags.new()
 print(`[DEV_ONLY] VANTA_FRONT client bootstrap loaded (combat={tostring(flags.CombatEnabled)})`)
 
 if game:GetService("RunService"):IsStudio() then
+	require(script.Parent:WaitForChild("MainMapReady"))
 	require(script.Parent:WaitForChild("TrainingView"))
 end
 

@@ -2,6 +2,7 @@
 -- DEV_ONLY. Original roster studies on the shared field skeleton and ARC-7.
 local storage = game:GetService("ReplicatedStorage")
 local run = game:GetService("RunService")
+require(script.Parent:WaitForChild("MainMapReady"))
 if not run:IsStudio() or storage:GetAttribute("VFMap") ~= "DeadHarbor" then
 	return
 end

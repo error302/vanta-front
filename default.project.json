@@ -1,5 +1,6 @@
 {
   "name": "VANTA_FRONT",
+  "servePlaceIds": [85291622942077],
   "tree": {
     "$className": "DataModel",
     "ReplicatedFirst": {
@@ -12,6 +13,15 @@
       "$className": "ReplicatedStorage",
       "shared": {
         "$path": "src/shared"
+      }
+    },
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "$ignoreUnknownInstances": true,
+      "VF_Maps": {
+        "$className": "Folder",
+        "$attributes": { "PreviewMap": "DeadHarbor" },
+        "DeadHarbor": { "$className": "Folder", "$ignoreUnknownInstances": true }
       }
     },
     "ServerScriptService": {

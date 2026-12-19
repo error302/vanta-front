@@ -1,5 +1,6 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+require(script.Parent.MainMap)()
 
 local shared = ReplicatedStorage:WaitForChild("shared")
 local Kernel = require(shared:WaitForChild("Kernel"))

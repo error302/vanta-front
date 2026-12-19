@@ -137,6 +137,9 @@ function MenuService.Start()
 				player:SetAttribute("VFDeployReady", nil)
 			elseif action == "Deploy" then
 				if typeof(value) == "string" and allowedMap(value) then
+					if player:GetAttribute("VFDeployReady") ~= value then
+						player:SetAttribute("VFDeployedAt", workspace:GetServerTimeNow())
+					end
 					player:SetAttribute("VFDeployReady", value)
 				end
 			end
