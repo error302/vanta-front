@@ -1,5 +1,7 @@
 # Changelog
 
+2026-12-19 DH-03 | Added the active Harbor relay to the minimap, reserved top bar space, cleared stale relay results on startup and verified the three-site route twice in main Studio Play.
+
 ## 2026-12-13 — Planning pack v1.0
 - Original working title proposed after public name search.
 - Master design, production manual, milestone backlog and handoff conventions created.

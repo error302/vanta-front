@@ -1,5 +1,7 @@
 # Implementation backlog — live dependency order
 
+DH-03 READY FOR REVIEW | Two main Studio solo relay runs passed. Controls checks increased from 71 to 77. Core UI overlap on compact devices and co-op remain open. See docs/evidence/DH-03.
+
 ## MENU experience tickets | 2026-12-19
 
 | Ticket | Scope | Status | Evidence |

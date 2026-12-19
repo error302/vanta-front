@@ -1,3 +1,9 @@
+# DH-03 | READY FOR REVIEW | 2026-12-19
+
+Main VANTA FRONT only. [Two solo runs](evidence/DH-03/README.md) completed in Studio. The changed sources match Edit. Last confirmed save 83 predates DH-03. No publish. Rollback base 7d5b2a8. Keep Studio-only work.
+
+Next check compact HUD clearance with Roblox controls visible in main place 85291622942077. Run Studio Play with PreviewMap DeadHarbor, deploy and compare Quay to the reset capture. Repeat with two clients. M1-02-C physical input remains open. Offline reproduction uses a fresh tag in place of MainCheckDH03b.
+
 # MAIN-01 and DH-02 | READY FOR REVIEW | 2026-12-19
 
 Implementation `ff94f95` on main. Studio save 83. Working tree clean after implementation. No push.

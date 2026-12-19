@@ -13,6 +13,7 @@ return function(map: Instance)
 		storage:SetAttribute("RelayDeadline", deadline)
 		storage:SetAttribute("RelayHold", math.floor(100 * hold / config.hold))
 	end
+	storage:SetAttribute("RelayResult", nil)
 	publish()
 	return run.Heartbeat:Connect(function(dt)
 		elapsed += dt

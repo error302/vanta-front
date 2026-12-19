@@ -1,5 +1,7 @@
 # Acceptance matrix — initial status NOT RUN for every row
 
+DH-03 READY FOR REVIEW | Deploy in main Studio. Walk through Quay, Exchange and North Shed in order with two seconds on each pad. Check the diamond advances, clears at completion and returns after reset. Repeat with two clients and a compact touch viewport. Solo evidence in docs/evidence/DH-03.
+
 Record result and evidence per build in `docs/evidence/<ticket>/`. Do not edit expected criteria simply to make a failing test pass. If device/Studio is unavailable, record NOT RUN. Automated pure Luau tests complement but never replace Roblox runtime tests. Use private test universes for cloud behavior. No production purchases in test without permission.
 
 | Test ID | Scenario | Pass criteria |

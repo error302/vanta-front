@@ -17,6 +17,17 @@ function M.exchange(phase: number): number
 	return u * u * (3 - 2 * u)
 end
 
+-- The Roblox controls can load after the first layout pass.
+function M.mapTop(originY: number, insetY: number): number
+	return math.max(58, -originY, insetY)
+end
+
+function M.relayPoint(right: number, forward: number): (number, number)
+	-- Match the 550-stud overhead lens and keep distant objectives inside the rim.
+	local divisor = math.max(115.6, math.sqrt(right * right + forward * forward) / 0.37)
+	return 0.5 + right / divisor, 0.5 - forward / divisor
+end
+
 function M.mapSize(height: number, top: number): number
 	local scale = math.clamp(height / 375, 0.8, 1.12)
 	local available = height - 210 * scale - top - 24

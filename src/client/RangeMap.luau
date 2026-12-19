@@ -3,6 +3,7 @@ local players = game:GetService("Players")
 local player = players.LocalPlayer
 local controls = require(script.Parent.ControlMath)
 local harbor = game.ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor"
+local guiService = game:GetService("GuiService")
 return function(gui: ScreenGui)
 	local map = Instance.new("ViewportFrame")
 	map.Name = "RangeMap"
@@ -72,7 +73,12 @@ return function(gui: ScreenGui)
 	end
 	local arrow = marker("▲", Color3.fromHex("FFC15C"), 15)
 	local north = marker("N", Color3.new(1, 1, 1), 10)
-	local title = marker("FOUNDRY", Color3.new(1, 1, 1), 10)
+	local objective = marker("◇", Color3.fromHex("FFC875"), 18)
+	objective.Name = "ActiveRelay"
+	objective.Visible = false
+	arrow.ZIndex = 2
+	local title = marker(if harbor then "DEAD HARBOR" else "FOUNDRY", Color3.new(1, 1, 1), 10)
+	title.Name = "MapTitle"
 	title.Size = UDim2.fromOffset(105, 14)
 	title.Parent = gui
 	local button = Instance.new("TextButton")
@@ -93,12 +99,13 @@ return function(gui: ScreenGui)
 		end
 	end)
 	local function layout()
-		local top = math.max(0, -gui.AbsolutePosition.Y)
+		local top = controls.mapTop(gui.AbsolutePosition.Y, guiService:GetGuiInset().Y)
 		local d = controls.mapSize(gui.AbsoluteSize.Y, top)
 		map.Size = UDim2.fromOffset(d, d)
 		map.Position = UDim2.fromOffset(9, top + 20)
-		title.Position = UDim2.fromOffset(9 + d / 2, top + 10)
+		title.Position = UDim2.fromOffset(9 + math.max(40, d / 2), top + 10)
 	end
+	guiService:GetPropertyChangedSignal("TopbarInset"):Connect(layout)
 	gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(layout)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	layout()
@@ -126,7 +133,27 @@ return function(gui: ScreenGui)
 			lastPosition, lastAngle = pos, angle
 		end
 		arrow.Rotation = math.deg(heading - angle)
-		north.Position = UDim2.fromScale(0.5 - 0.39 * math.sin(angle), 0.5 - 0.39 * math.cos(angle))
+		local nx, ny = -math.sin(angle), -math.cos(angle)
+		local northRadius = 0.39
+		if harbor then
+			local stage = game.ReplicatedStorage:GetAttribute("RelayIndex") or 0
+			local folder = workspace:FindFirstChild("VF_Training")
+			local pad = folder and folder:FindFirstChild("Relay" .. stage)
+			objective.Visible = pad ~= nil and pad:IsA("BasePart")
+			if pad and pad:IsA("BasePart") then
+				local delta = pad.Position - pos
+				local x, y = controls.relayPoint(delta:Dot(lens.CFrame.RightVector), delta:Dot(up))
+				objective.Position = UDim2.fromScale(x, y)
+				-- Keep the bearing true when the destination is due north.
+				local dx, dy = x - 0.5 - nx * northRadius, y - 0.5 - ny * northRadius
+				local diameter = map.AbsoluteSize.X
+				if (dx * dx + dy * dy) * diameter * diameter < 14 * 14 then
+					northRadius = if diameter >= 105 and (x - 0.5) * nx + (y - 0.5) * ny > 0.3 then 0.16 else 0
+				end
+			end
+		end
+		north.Visible = northRadius > 0
+		north.Position = UDim2.fromScale(0.5 + nx * northRadius, 0.5 + ny * northRadius)
 		title.Text = if harbor
 			then "DEAD HARBOR"
 			elseif pos.X < -42 then "MOTION LAB"
