@@ -26,12 +26,12 @@ This file tracks *gaps*, not completed tickets; the source of truth for ticket s
 
 | # | Area | Gap | Evidence | Next step | Status |
 |---|---|---|---|---|---|
-| 1 | Menu/UX | Menu cannot be reopened on touch or gamepad after deploying (F2 only) | `MenuApp.luau` reopen handler | Add touch menu button + gamepad Start/Options binding | Open |
+| 1 | Menu/UX | Menu cannot be reopened on touch or gamepad after deploying (F2 only) | `MenuApp.luau` reopen handler | Add touch menu button + gamepad Start/Options binding | Implemented; device check pending |
 | 2 | Combat | ARC-7 presentation is primitives with no authored ADS/reload/equip/inspect | `Pulse.luau`, bible 5.8 | Author `vm_aim_in/out`, `vm_reload`, `vm_equip` on ZERO arms | Open |
 | 3 | Audio | No gameplay audio system (weapon, footsteps, impacts) | no `Sound` in gameplay sources | Build mixer + ARC-7 shot layers + surface footsteps | Open |
 | 4 | Map | Dead Harbor has no competitive loop (teams, objectives, match lifecycle) | `HarborLayout`, `Main.server` | Minimal TDM phase/score service before more art | Open |
 | 5 | Movement | No server reconciliation of character position/aim | `MOVEMENT_SYSTEM.md` | Bounded correction with latency tolerance + tests | Open |
-| 6 | Combat | Client-supplied aim target is not validated against the player's view | `TrainingSession` shot path | Validate look direction / legal cone server-side | Open |
+| 6 | Combat | Client-supplied aim target is not validated against the player's view | `TrainingSession` shot path | Validate look direction / legal cone server-side | Done (18 deg shot / 80 deg view cone; Studio: off-cone rejected, charge unchanged) |
 | 7 | Content | Only ZERO has body identity; other 7 operators are data/recolors | `Zero.luau`, `HarborKit` | Finish A-02, then NOVA as the next operator ticket | Open |
 
 ## P1 - noticeable quality ceiling
@@ -46,7 +46,7 @@ This file tracks *gaps*, not completed tickets; the source of truth for ticket s
 - **Operators:** distinct silhouettes per operator, lobby preview shows only ZERO.
 - **Persistence:** settings, remaps, profile and progression are session-only.
 - **Performance:** no streaming/LOD/budget report; measured Studio Play p50 24.7 ms, p95 40 ms, worst 62 ms (2026-12-19, desktop, full graphics).
-- **Accessibility:** captions, color-blind palettes, HUD text scale, gamepad deadzone/inversion missing.
+- **Accessibility:** text scale (100/115/130%) and a color-blind status palette are now in SETTINGS with pure tests; captions, HUD text wiring and gamepad deadzone/inversion are still missing. Studio visual check pending.
 - **Screens:** no pause, results, spectator or first-run tutorial screens.
 - **Menu audio:** 7 original WAVs exist but asset IDs are 0, so the menu is silent.
 

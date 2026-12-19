@@ -1,5 +1,7 @@
 # Implementation backlog — live dependency order
 
+AAA polish pass 2 2026-12-19 (base `895adf9`) | Aim validation implemented and Studio-checked (off-cone shot rejected, charge unchanged); accessibility text scale + color-blind palette added with pure tests; Studio visual check of the settings rows remains manual. See CHANGELOG.
+
 AAA polish pass 2026-12-19 (uncommitted working tree on `2857a5a`) | Broad polish + verified Studio checks; see `docs/AAA_GAP_TRACKER.md` for the prioritized remaining gaps and `docs/evidence/MENU-09/README.md` for what was actually run. Highlights: camera recoil aim-drift fixed; rank badge; LOADOUT redesign; map selector (single active map per server, ADR-021); Dead Harbor finishing; movement tuning; touch/gamepad menu access; return-to-menu on death. Offline gate 18 specs pass. Still open: M1-02-C physical input, S22/mobile, multiplayer, full MENU-07/08 Studio work, runtime map switching.
 
 DH-03 READY FOR REVIEW | Two main Studio solo relay runs passed. Controls checks increased from 71 to 77. Core UI overlap on compact devices and co-op remain open. See docs/evidence/DH-03.

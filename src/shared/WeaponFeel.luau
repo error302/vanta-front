@@ -34,6 +34,38 @@ WeaponFeel.Spread = table.freeze({
 -- Server cadence tolerance for latency between accepted shots.
 WeaponFeel.Tolerance = 0.03
 
+-- Server aim validation for the Pulse payload. The client reports the camera
+-- ray direction; the server re-derives the target direction from the
+-- authoritative head position and rejects anything outside these cones.
+WeaponFeel.AimCone = table.freeze({
+	-- Widest legal scatter is 4.5 degrees (sprint 2.1 + max bloom 2.4). The
+	-- remainder covers camera-to-head parallax in third person and head drift
+	-- over one round trip while moving.
+	Shot = math.rad(18),
+	-- Third-person free look and steep vertical aim stay usable, while shots
+	-- outside a 160-degree arc around the character's facing are rejected.
+	View = math.rad(80),
+})
+
+-- True when toTarget, normalized, lies within maxAngle radians of look.
+-- Zero-length, NaN or negative-angle inputs never pass, so a malformed or
+-- empty payload fails closed.
+function WeaponFeel.AimWithinCone(look: Vector3, toTarget: Vector3, maxAngle: number): boolean
+	if not (maxAngle >= 0) then
+		return false
+	end
+	local lookLength = look.Magnitude
+	local targetLength = toTarget.Magnitude
+	if not (lookLength > 0) or not (targetLength > 0) then
+		return false
+	end
+	local dot = look:Dot(toTarget) / (lookLength * targetLength)
+	if dot ~= dot then
+		return false
+	end
+	return math.acos(math.clamp(dot, -1, 1)) <= maxAngle + 1e-6
+end
+
 function WeaponFeel.CanFire(lastShot: number, now: number): boolean
 	return now - lastShot >= WeaponFeel.FireInterval - WeaponFeel.Tolerance
 end

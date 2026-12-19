@@ -44,6 +44,8 @@ local DEFAULTS: { [string]: any } = {
 	VFVolumeInterface = 80,
 	VFReducedMotion = false,
 	VFCameraMotion = 100,
+	VFTextScale = 100,
+	VFColorblind = false,
 	VFFieldView = 80,
 	VFMenuPerspective = "TPS",
 	VFSensitivity = 100,
@@ -53,6 +55,19 @@ for name, value in DEFAULTS do
 	if player:GetAttribute(name) == nil then
 		player:SetAttribute(name, value)
 	end
+end
+
+-- Accessibility attributes are session-only, like every other setting here.
+local function textScale(): number
+	return math.clamp(
+		numberAttr("VFTextScale", MenuTheme.TextScale.Default),
+		MenuTheme.TextScale.Min,
+		MenuTheme.TextScale.Max
+	)
+end
+
+local function colorblind(): boolean
+	return player:GetAttribute("VFColorblind") == true
 end
 
 -- The server's MenuService creates VF_Menu, and it can start after this client
@@ -297,6 +312,7 @@ local function applyLayout()
 	local brandText = MenuState.BrandText(layout.width, brandRoom)
 	brandLabel.Position = UDim2.fromOffset(brandX, math.round(layout.topBar * 0.5 - 11))
 	brandLabel.Size = UDim2.fromOffset(math.min(220, brandRoom), 22)
+	brandLabel.TextSize = MenuTheme.TextSize(15, s, textScale())
 	brandLabel.Text = brandText or ""
 	brandLabel.Visible = brandText ~= nil
 	brandLabel.TextTruncate = Enum.TextTruncate.AtEnd
@@ -309,7 +325,7 @@ local function applyLayout()
 	profileLine.Position = UDim2.new(1, -(RankData.BadgeMargin + space.badge + RankData.BadgeGap), 0, 0)
 	profileLine.AnchorPoint = Vector2.new(1, 0)
 	profileLine.Visible = space.profile >= 90
-	profileLine.TextSize = math.max(10, math.round(11 * s))
+	profileLine.TextSize = MenuTheme.TextSize(11, s, textScale(), 10)
 	profileLine.TextXAlignment = Enum.TextXAlignment.Right
 
 	if compact then
@@ -324,7 +340,7 @@ local function applyLayout()
 		for _, id in navOrder do
 			local button = navButtons[id]
 			button.Size = UDim2.new(1 / #navOrder, -4, 1, 0)
-			button.TextSize = math.max(10, math.round(11 * s))
+			button.TextSize = MenuTheme.TextSize(11, s, textScale(), 10)
 		end
 		content.Position =
 			UDim2.fromOffset(math.round(layout.padding * 0.5), layout.topBar + 8 + math.max(36, math.round(40 * s)) + 6)
@@ -343,7 +359,7 @@ local function applyLayout()
 		for _, id in navOrder do
 			local button = navButtons[id]
 			button.Size = UDim2.new(1, 0, 0, math.round(52 * s))
-			button.TextSize = math.max(11, math.round(13 * s))
+			button.TextSize = MenuTheme.TextSize(13, s, textScale(), 11)
 		end
 		content.Position =
 			UDim2.fromOffset(layout.padding + layout.navWidth + layout.padding, layout.topBar + math.round(16 * s))
@@ -356,7 +372,7 @@ local function applyLayout()
 	end
 	toast.Position = UDim2.new(0.5, 0, 1, -16)
 	toast.Size = UDim2.new(math.min(0.9, 0.6), 0, 0, 26)
-	toast.TextSize = math.max(11, math.round(11 * s))
+	toast.TextSize = MenuTheme.TextSize(11, s, textScale())
 end
 
 local function clearToasts()
@@ -407,7 +423,7 @@ local function setSetting(id: string, direction: number)
 		sound("confirm")
 		return
 	end
-	if id == "VFReducedMotion" then
+	if id == "VFReducedMotion" or id == "VFColorblind" then
 		player:SetAttribute(id, not (current == true))
 		sound("confirm")
 		return
@@ -417,6 +433,7 @@ local function setSetting(id: string, direction: number)
 		VFVolumeAmbience = { 0, 100, 10 },
 		VFVolumeInterface = { 0, 100, 10 },
 		VFCameraMotion = { 0, 100, 25 },
+		VFTextScale = { 100, 130, 15 },
 		VFFieldView = { 65, 90, 5 },
 		VFSensitivity = { 25, 200, 5 },
 		VFAdsSensitivity = { 25, 200, 5 },
@@ -616,6 +633,8 @@ ctx = setmetatable({
 	end,
 	queueEnabled = queueEnabled,
 	placeMap = placeMap,
+	textScale = textScale,
+	colorblind = colorblind,
 	bindings = function()
 		local out: { [string]: string } = {}
 		for name in Inputs.snapshot() do

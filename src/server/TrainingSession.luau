@@ -140,7 +140,7 @@ local function start()
 	PracticeBot.Start()
 	table.insert(
 		connections,
-		request.OnServerEvent:Connect(function(p: Player, key: unknown, value: unknown, token: unknown)
+		request.OnServerEvent:Connect(function(p: Player, key: unknown, value: unknown, token: unknown, aim: unknown)
 			local s = session(p)
 			if not s then
 				return
@@ -253,6 +253,18 @@ local function start()
 			end
 			local delta = value - head.Position
 			if not (delta.Magnitude > 0.1 and delta.Magnitude < 220) then
+				return
+			end
+			-- Reject silently and before cadence or ammo are consumed. The target
+			-- must lie along the reported camera view, and that view must sit in
+			-- the cone around the server-owned head facing. A spoofed view can
+			-- still pass the first cone but not both, and neither check grants
+			-- damage; the server raycast below stays authoritative.
+			local look = if typeof(aim) == "Vector3" then aim.Unit else Vector3.zero
+			if
+				not WeaponFeel.AimWithinCone(look, delta, WeaponFeel.AimCone.Shot)
+				or not WeaponFeel.AimWithinCone(head.CFrame.LookVector, look, WeaponFeel.AimCone.View)
+			then
 				return
 			end
 			s.nextPulse = now + WeaponFeel.FireInterval - 0.012

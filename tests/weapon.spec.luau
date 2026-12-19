@@ -1,6 +1,8 @@
 --!strict
 -- ARC-7 fire cadence, recoil curve, spread and bloom checks.
+local roblox = require("@lune/roblox")
 local feel = require("../src/shared/WeaponFeel")
+local v = roblox.Vector3.new
 
 local count = 0
 local function check(condition: boolean, name: string)
@@ -80,5 +82,23 @@ check(ax ~= cx or ay ~= cy, "scatter changes per shot")
 local seedA = feel.Scatter(0, 1)
 local seedB = feel.Scatter(0, 1)
 check(seedA == seedB, "zero seed stays deterministic")
+
+-- Aim cone: inside, outside, boundary and degenerate inputs.
+local forward = v(0, 0, -1)
+local function tilt(degrees: number): any
+	local r = math.rad(degrees)
+	return v(0, math.sin(r), -math.cos(r))
+end
+check(feel.AimWithinCone(forward, forward, math.rad(10)), "cone accepts identical aim")
+check(feel.AimWithinCone(forward, tilt(9.9), math.rad(10)), "cone accepts inside the limit")
+check(not feel.AimWithinCone(forward, tilt(10.1), math.rad(10)), "cone rejects outside the limit")
+check(feel.AimWithinCone(forward, tilt(10), math.rad(10)), "cone accepts the boundary")
+check(not feel.AimWithinCone(forward, -forward, math.rad(179)), "cone rejects the opposite direction")
+check(feel.AimWithinCone(v(0, 0, -5), v(0, 0, -0.25), math.rad(1)), "cone normalizes non-unit inputs")
+check(feel.AimWithinCone(v(3, 0, 0), v(0, 9, 0), math.rad(90)), "cone normalizes both axes")
+check(not feel.AimWithinCone(v(0, 0, 0), forward, math.rad(10)), "cone rejects zero-length look")
+check(not feel.AimWithinCone(forward, v(0, 0, 0), math.rad(10)), "cone rejects zero-length target")
+check(not feel.AimWithinCone(forward, forward, -0.1), "cone rejects a negative angle")
+check(not feel.AimWithinCone(v(0 / 0, 0, 0), forward, math.rad(10)), "cone rejects NaN aim")
 
 print(`weapon.spec.luau: {count} checks passed`)

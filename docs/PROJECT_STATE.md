@@ -16,6 +16,13 @@ Dead Harbor and Foundry share one project. The Edit view retains the original Fo
 
 Both maps deployed in the main Studio session. KIFARU and ECHO passed return fire, damage, down credit and respawn checks. See docs/evidence/DH-02. Next check the occasional compact minimap overlap and full relay traversal in this same place. M1-02-C still needs physical input evidence. No multiplayer or device acceptance yet. Git rollback base 55eeb85. Preserve Studio-only changes when rolling back. The following entries are historical.
 
+# AAA polish pass 2 | 2026-12-19
+
+Follow-up to the `895adf9` checkpoint. Offline gate: 18 Lune specs pass, selene 0/0/0, stylua clean.
+
+- Aim validation (P0): the client sends its camera look direction with each shot; the server rejects requests outside an 18 deg shot cone (spread/parallax tolerant) or an 80 deg view cone around the head facing before consuming cadence or ammo. Pure `WeaponFeel.AimWithinCone` has 11 checks (weapon spec 597). Studio verified in Dead Harbor: normal shots decremented `VFCharge` 24 -> 22 -> 20, an off-cone `FireServer` left it at 22. No client damage authority added.
+- Accessibility (P1): `VFTextScale` (100/115/130%) and `VFColorblind` session settings in SETTINGS, `MenuTheme.TextSize`/`StatusColor` helpers, 15 pure checks (menu spec 169). Studio visual verification of the new rows is still manual; synthetic clicks and direct attribute writes do not drive the menu rebuild.
+
 # AAA polish pass | 2026-12-19
 
 Working tree on `main` at `2857a5a` (another session's DH-03/MAIN-01 commits) plus this pass's uncommitted work. Offline gate: 18 Lune specs pass, `selene src tests` 0/0/0, `stylua --check src tests` exit 0. Studio `vanta front` 85291622942077 verified for the items below; device, multiplayer, S22 and 750x381 checks remain NOT RUN. No Roblox publish or upload in this pass.

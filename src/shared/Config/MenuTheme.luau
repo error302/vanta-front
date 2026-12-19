@@ -40,6 +40,22 @@ MenuTheme.Color = table.freeze({
 	Vanta = "4FD8E8",
 })
 
+-- Status is never carried by colour alone: every use pairs one of these with a
+-- text label (ACTIVE, EQUIPPED, LOCKED, x / y). The alternate palette keeps the
+-- labels and swaps the hues that collapse under common colour-vision
+-- deficiencies: green becomes cyan and red becomes white. Amber and the
+-- neutral dim are unchanged because they stay readable in both palettes.
+function MenuTheme.StatusColor(kind: string, colorblind: boolean?): string
+	if kind == "Positive" then
+		return if colorblind then MenuTheme.Color.Cyan else MenuTheme.Color.Green
+	elseif kind == "Warning" then
+		return MenuTheme.Color.Amber
+	elseif kind == "Negative" then
+		return if colorblind then MenuTheme.Color.Text else MenuTheme.Color.Red
+	end
+	return MenuTheme.Color.Dim
+end
+
 -- Typography scale at 1920x1080 reference. Multiply by Layout.scale.
 MenuTheme.Font = table.freeze({
 	Display = "GothamBlack",
@@ -57,6 +73,24 @@ MenuTheme.FontSize = table.freeze({
 	Nav = 14,
 	Button = 12,
 })
+
+-- Accessibility text scale in percent. Session-only until the persistence
+-- service (M7-01) stores settings.
+MenuTheme.TextScale = table.freeze({
+	Default = 100,
+	Min = 100,
+	Max = 130,
+	Step = 15,
+	Options = table.freeze({ 100, 115, 130 }),
+})
+
+-- Menu text size for a reference size: layout scale (never below 0.76), then
+-- the accessibility text scale, then a readable minimum. Pure so Lune tests it.
+function MenuTheme.TextSize(base: number, layoutScale: number, textScale: number?, minimum: number?): number
+	local level = math.clamp(textScale or MenuTheme.TextScale.Default, MenuTheme.TextScale.Min, MenuTheme.TextScale.Max)
+		/ 100
+	return math.max(minimum or 11, math.round(base * math.max(0.76, layoutScale) * level))
+end
 
 -- Spacing scale in reference pixels.
 MenuTheme.Space = table.freeze({

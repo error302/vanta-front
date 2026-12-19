@@ -479,7 +479,12 @@ local function pulse(remote: RemoteEvent)
 	local params = RaycastParams.new()
 	params.FilterDescendantsInstances = { character }
 	local result = workspace:Raycast(ray.Origin, ray.Direction * 165, params)
-	remote:FireServer("Pulse", if result then result.Position else ray.Origin + ray.Direction * 165, shotToken)
+	remote:FireServer(
+		"Pulse",
+		if result then result.Position else ray.Origin + ray.Direction * 165,
+		shotToken,
+		ray.Direction.Unit
+	)
 end
 
 -- Called by TrainingView after camera input. The weapon kick, bloom and flash

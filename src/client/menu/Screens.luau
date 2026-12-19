@@ -33,10 +33,12 @@ export type Context = {
 	bindings: () -> { [string]: string },
 	actions: Actions,
 	lowGraphics: boolean,
+	textScale: () -> number,
+	colorblind: () -> boolean,
 }
 
 local function fs(ctx: Context, base: number): number
-	return math.max(11, math.round(base * math.max(0.76, ctx.layout.scale)))
+	return MenuTheme.TextSize(base, ctx.layout.scale, ctx.textScale())
 end
 
 local function px(ctx: Context, value: number): number
@@ -298,7 +300,9 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			text = MenuData.MapAccessHint(map, access, active),
 			size = UDim2.new(1, -196, 0, 22),
 			position = UDim2.fromOffset(22, 98),
-			color = if access == "active" then MenuTheme.Color.Green else MenuTheme.Color.Dim,
+			color = if access == "active"
+				then MenuTheme.StatusColor("Positive", ctx.colorblind())
+				else MenuTheme.Color.Dim,
 			font = MenuTheme.Font.Body,
 			textSize = fs(ctx, 9),
 			truncate = Enum.TextTruncate.AtEnd,
@@ -307,7 +311,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			text = MenuData.MapAccessLabel(access) .. "   /   " .. string.upper(map.status),
 			size = UDim2.fromOffset(150, 20),
 			position = UDim2.new(1, -166, 0, 10),
-			color = if access == "active" then MenuTheme.Color.Green else map.accent,
+			color = if access == "active" then MenuTheme.StatusColor("Positive", ctx.colorblind()) else map.accent,
 			font = MenuTheme.Font.Mono,
 			textSize = fs(ctx, 9),
 			align = Enum.TextXAlignment.Right,
@@ -368,7 +372,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local operator = MenuData.Operator(profile.operator)
 	local primary = MenuData.Weapon(profile.primary)
 	local secondary = MenuData.Weapon(profile.secondary)
-	chip(ctx, summary, "ACTIVE", MenuTheme.Color.Green, 16, 12)
+	chip(ctx, summary, "ACTIVE", MenuTheme.StatusColor("Positive", ctx.colorblind()), 16, 12)
 	Components.Label(summary, {
 		text = string.format(
 			"%s   /   %s   +   %s   /   LEVEL %d",
@@ -599,7 +603,10 @@ local function loadoutScreen(ctx: Context, parent: Instance)
 			align = Enum.TextXAlignment.Right,
 		})
 		local stateText = if not built then "NOT IMPLEMENTED" elseif equipped then "EQUIPPED" else "AVAILABLE"
-		local stateColor = if not built then MenuTheme.Color.Dim elseif equipped then MenuTheme.Color.Green else accent
+		local stateColor = if not built
+			then MenuTheme.Color.Dim
+			elseif equipped then MenuTheme.StatusColor("Positive", ctx.colorblind())
+			else accent
 		Components.Label(row, {
 			text = if active then "SELECTED  /  " .. stateText else stateText,
 			size = UDim2.fromOffset(200, 16),
@@ -809,7 +816,7 @@ local function loadoutScreen(ctx: Context, parent: Instance)
 			spec(specs, 0, 0.48, "Capacity", tostring(weapon.capacity), accent)
 			spec(specs, 0.52, 0.48, "Runtime", "Not built", MenuTheme.Color.Dim)
 		end
-		local statusColor = if built then MenuTheme.Color.Green else MenuTheme.Color.Dim
+		local statusColor = if built then MenuTheme.StatusColor("Positive", ctx.colorblind()) else MenuTheme.Color.Dim
 		Components.Frame(info, {
 			size = UDim2.fromOffset(6, 6),
 			position = UDim2.fromOffset(padX + 1, 132),
@@ -1256,7 +1263,9 @@ local function challengesScreen(ctx: Context, parent: Instance)
 			text = string.format("%d / %d", value, challenge.target),
 			size = UDim2.fromOffset(100, 22),
 			position = UDim2.new(1, -116, 0, 10),
-			color = if value >= challenge.target then MenuTheme.Color.Green else MenuTheme.Color.Amber,
+			color = if value >= challenge.target
+				then MenuTheme.StatusColor("Positive", ctx.colorblind())
+				else MenuTheme.Color.Amber,
 			font = MenuTheme.Font.Mono,
 			textSize = fs(ctx, 13),
 			align = Enum.TextXAlignment.Right,
@@ -1265,7 +1274,9 @@ local function challengesScreen(ctx: Context, parent: Instance)
 			box,
 			200,
 			math.max(5, px(ctx, 6)),
-			if value >= challenge.target then MenuTheme.Color.Green else MenuTheme.Color.Amber
+			if value >= challenge.target
+				then MenuTheme.StatusColor("Positive", ctx.colorblind())
+				else MenuTheme.Color.Amber
 		)
 		rail.Position = UDim2.fromOffset(16, 66)
 		rail.Size = UDim2.new(1, -32, 0, math.max(5, px(ctx, 6)))
@@ -1320,7 +1331,14 @@ local function storeScreen(ctx: Context, parent: Instance)
 		wrap = true,
 	})
 	local approved = chip(ctx, box, "0 APPROVED ITEMS", MenuTheme.Color.Cyan, 16, 130)
-	chip(ctx, box, "NO RANDOMIZED REWARDS", MenuTheme.Color.Green, 16 + approved.Size.X.Offset + 8, 130)
+	chip(
+		ctx,
+		box,
+		"NO RANDOMIZED REWARDS",
+		MenuTheme.StatusColor("Positive", ctx.colorblind()),
+		16 + approved.Size.X.Offset + 8,
+		130
+	)
 	for _, product in MenuData.Products do
 		local row = card(ctx, list, 78)
 		Components.Label(row, {
@@ -1394,6 +1412,23 @@ local SETTING_ROWS: { Row } = {
 		id = "VFReducedMotion",
 		label = "Reduce motion",
 		hint = "Removes camera bob, recoil kick and intro motion.",
+		min = 0,
+		max = 1,
+		step = 1,
+	},
+	{
+		id = "VFTextScale",
+		label = "Text size",
+		hint = "Scales menu labels and readouts. Session only.",
+		min = 100,
+		max = 130,
+		step = 15,
+		suffix = "%",
+	},
+	{
+		id = "VFColorblind",
+		label = "Color-blind palette",
+		hint = "Status uses cyan and white instead of green and red. Labels stay.",
 		min = 0,
 		max = 1,
 		step = 1,

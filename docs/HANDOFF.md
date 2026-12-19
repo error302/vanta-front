@@ -16,6 +16,12 @@ Dead Harbor and Foundry share one project. The Edit view retains the original Fo
 
 Both maps deployed in the main Studio session. KIFARU and ECHO passed return fire, damage, down credit and respawn checks. See docs/evidence/DH-02. Next check the occasional compact minimap overlap and full relay traversal in this same place. M1-02-C still needs physical input evidence. No multiplayer or device acceptance yet. Git rollback base 55eeb85. Preserve Studio-only changes when rolling back. The following entries are historical.
 
+# AAA polish pass 2 | 2026-12-19 | IN PROGRESS
+
+Follow-up on top of `895adf9`: aim validation and accessibility settings. 18 specs pass, selene 0/0/0, stylua clean. Studio-verified: normal fire decrements charge, off-cone shot rejected without spending ammo, then normal fire works (Dead Harbor). NOT verified: accessibility rows visually at 100/115/130% and color-blind ON (manual check needed; synthetic input cannot drive the menu steppers). No push/publish/save.
+
+Exact next actions: in Play -> SETTINGS, press `+` on Text size and Color-blind palette at 873x484 and 750x381 and confirm redraw without clipping; then continue the first unfinished core ticket M1-02-C.
+
 # AAA polish pass | 2026-12-19 | IN PROGRESS
 
 Base `2857a5a` plus this pass's uncommitted work. Read `docs/AAA_GAP_TRACKER.md` first, then `docs/evidence/MENU-09/README.md` for the Studio checks that were actually run. Offline gate: 18 Lune specs pass, selene 0/0/0, stylua clean. Rojo live-syncs the repo into `vanta front` 85291622942077 (all mapped scripts matched at the last check).

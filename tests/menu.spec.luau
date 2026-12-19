@@ -49,6 +49,49 @@ local clamped = theme.Layout(1000, 400, { top = 50, bottom = 50, left = 300, rig
 check(clamped.width == 400 and clamped.height == 300, "insets clamp to minimum canvas")
 check(theme.Ease(0, 1, 1) == 0 and theme.Ease(2, 1, 0) == 1, "ease before start and zero duration")
 
+-- Accessibility: HUD/menu text scale and colour-independent status.
+check(
+	theme.TextScale.Default == 100
+		and theme.TextScale.Min == 100
+		and theme.TextScale.Max == 130
+		and theme.TextScale.Step == 15,
+	"text scale bounds are 100..130 in 15 point steps"
+)
+check(
+	#theme.TextScale.Options == 3 and theme.TextScale.Options[1] == 100 and theme.TextScale.Options[3] == 130,
+	"text scale offers three steps"
+)
+local textBase = theme.TextSize(13, 1, 100)
+check(textBase == 13, "100 percent text keeps the reference size")
+check(
+	theme.TextSize(13, 1, 115) > textBase and theme.TextSize(13, 1, 130) > theme.TextSize(13, 1, 115),
+	"text scale grows monotonically"
+)
+check(theme.TextSize(13, 1, 130) == 17, "130 percent rounds 13 to 17")
+check(theme.TextSize(13, 1, 500) == theme.TextSize(13, 1, 130), "text scale clamps above the maximum")
+check(theme.TextSize(13, 1, 10) == textBase, "text scale clamps below the minimum")
+check(theme.TextSize(9, 0.45, 100) == 11, "small text keeps the readable minimum")
+check(theme.TextSize(13, 0.45, 100) == theme.TextSize(13, 0.76, 100), "layout scale floors at 0.76")
+check(theme.TextSize(9, 0.45, 100, 8) == 8, "custom minimum is honoured")
+
+check(theme.StatusColor("Positive", false) == theme.Color.Green, "positive status is green by default")
+check(theme.StatusColor("Positive", true) == theme.Color.Cyan, "alternate palette swaps positive to cyan")
+check(
+	theme.StatusColor("Warning", false) == theme.Color.Amber and theme.StatusColor("Warning", true) == theme.Color.Amber,
+	"warning stays amber in both palettes"
+)
+check(
+	theme.StatusColor("Negative", false) == theme.Color.Red and theme.StatusColor("Negative", true) == theme.Color.Text,
+	"negative swaps red for white in the alternate palette"
+)
+check(theme.StatusColor("Neutral", true) == theme.Color.Dim, "neutral stays dim")
+check(theme.StatusColor("bogus", true) == theme.Color.Dim, "unknown status falls back to dim")
+check(
+	theme.StatusColor("Positive", true) ~= theme.StatusColor("Warning", true)
+		and theme.StatusColor("Positive", true) ~= theme.StatusColor("Negative", true),
+	"alternate palette keeps status hues distinct"
+)
+
 -- Destinations.
 local ids: { [string]: boolean } = {}
 for _, d in data.Destinations do
