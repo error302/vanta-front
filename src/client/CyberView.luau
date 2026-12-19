@@ -17,6 +17,25 @@ local function tone(mesh: MeshPart)
 		surface.Color = mesh.Color
 	end
 end
+-- Shoulder loading follows the planted shoe, even on a strafe. Build every
+-- rotation around the bind joint so the existing arm solver retains both grips.
+local function shoulder(frames: { [string]: CFrame }, load: number, focus: number, kick: number, pitch: number)
+	local back = frames.UpperTorso
+	local waist, neck = v(0, 3.09, 0), v(0, 4.81, 0)
+	local brace = CFrame.Angles(0.041 * kick - 0.046 * focus, 0.019 * kick, 0.048 * load - 0.032 * focus)
+	local chest = back * CFrame.new(waist) * brace * CFrame.new(-waist)
+	local shift = chest * back:Inverse()
+	for _, key in { "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand" } do
+		frames[key] = shift * frames[key]
+	end
+	frames.UpperTorso = chest
+	frames.Head = chest
+		* CFrame.new(neck)
+		* CFrame.Angles(0.58 * pitch - 0.026 * kick, 0, -0.039 * load - 0.12 * focus)
+		* CFrame.new(-neck)
+		* back:Inverse()
+		* frames.Head
+end
 local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	local frames: { [string]: CFrame } = {}
 	local drivers: { [string]: BasePart } = {}
@@ -181,6 +200,7 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	end
 	local facingBlend: CFrame? = nil
 	local focus, sprint, pitch = 0, 0, 0
+	local load = 0
 	local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number, recoil: number?): CFrame?
 		local c = h.Parent
 		if last and last ~= c then
@@ -205,6 +225,7 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		end
 		blend = math.clamp(blend + (if stowed or h:GetAttribute("VFMantle") then -1 else 1) * dt * 4.6, 0, 1)
 		if first then
+			load = 0
 			prior = ""
 			feet.reset()
 			suit.Parent = nil
@@ -329,6 +350,28 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		local sweep = math.sin(math.pi * phase)
 		local kick = recoil or 0
 		local ready = (1 - sprint) * (1 - prone)
+		local grounded = mode ~= "Mantle"
+			and mode ~= "Roll"
+			and mode ~= "Slide"
+			and mode ~= "Dive"
+			and mode ~= "Airborne"
+		if grounded and not observer and blend > 0 and not game.Players.LocalPlayer:GetAttribute("VFReducedMotion") then
+			local left = frames.LeftFoot * v(-0.47, 0.448, 0)
+			local right = frames.RightFoot * v(0.47, 0.448, 0)
+			local movement = math.min(1, (root.AssemblyLinearVelocity * v(1, 0, 1)).Magnitude / 6)
+			local weight = math.clamp((left.Y - right.Y) / 0.36, -1, 1) * movement
+			load += (weight - load) * (1 - math.exp(-20 * dt))
+			local raised = ready * blend
+			shoulder(
+				frames,
+				load * (1 - 0.72 * focus) * blend * (1 - prone),
+				focus * raised,
+				kick * raised,
+				pitch * raised
+			)
+		else
+			load = 0
+		end
 		local pivot = v(0, 4.31, 0)
 		local mount = CFrame.new(pivot)
 			* CFrame.Angles(0.14 * ready, 0.34 * ready, 0.05 * ready)

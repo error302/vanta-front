@@ -12,6 +12,10 @@ local roster = require(storage.shared.MenuData)
 local body = storage:WaitForChild("VF_Cyber"):WaitForChild("CyberZero")
 local pelvis = body:FindFirstChild("LowerTorso", true) :: BasePart
 local cf, rot = CFrame.new, CFrame.Angles
+local function swing(from: Vector3, to: Vector3): CFrame
+	local axis = from:Cross(to)
+	return if axis.Magnitude < 0.000001 then CFrame.identity else CFrame.fromAxisAngle(axis.Unit, from:Angle(to))
+end
 local function attach(proxy: Instance)
 	if not proxy:IsA("Model") then
 		return
@@ -19,10 +23,6 @@ local function attach(proxy: Instance)
 	local torso = proxy:WaitForChild("Torso") :: BasePart
 	local data = assert(roster.Operator(proxy:GetAttribute("VFOperator")))
 	local accent = Color3.fromHex(data.accent)
-	local trim = if data.id == "op_nova"
-		then Color3.fromHex("43D5C1")
-		elseif data.id == "op_kifaru" then Color3.fromHex("805530")
-		else Color3.fromHex("9B866A")
 	local model = Instance.new("Model")
 	model.Name = data.name .. "_Rig"
 	local parts: { BasePart } = {}
@@ -54,16 +54,7 @@ local function attach(proxy: Instance)
 	if cyber.arc then
 		piece(cyber.arc, "ARC7", cf(0, -0.02, -0.1627) * cyber.flip)
 	end
-	local head = require(script.Parent.ZeroShell)(parts, offsets, bones)
-	head.Parent = model
-	require(script.Parent.ZeroGear)(model, parts, offsets, bones)
-	for _, p in parts do
-		if p.Name == "Crimson" or p.Name == "ArmBand" or p.Name == "Chevron" then
-			p.Color = trim
-		elseif p.Name == "Mantle" or p.Name == "Guard" or p.Name == "Lamella" or p.Name == "Channel" then
-			p.Color = accent
-		end
-	end
+	local head = require(script.Parent.HarborKit)(data.id, model, parts, offsets, bones)
 	local plate = Instance.new("BillboardGui")
 	plate.Size = UDim2.fromOffset(106, 20)
 	plate.StudsOffsetWorldSpace = Vector3.new(0, 1.32, 0)
@@ -84,35 +75,91 @@ local function attach(proxy: Instance)
 	fill.BackgroundColor3 = accent
 	fill.BorderSizePixel = 0
 	fill.Parent = name
-	local old = torso.Position
-	local stride = 0
-	local connection = run.RenderStepped:Connect(function()
+	local stride, speed, priorHP, flinch = 0, 0, 100, 0
+	local floor = torso.CFrame * torso.PivotOffset
+	local travel = Vector3.xAxis
+	local connection = run.RenderStepped:Connect(function(dt)
 		local hp = proxy:GetAttribute("VFBotHealth") or 0
 		local cam = workspace.CurrentCamera
+		local target = torso.CFrame * torso.PivotOffset
 		if hp <= 0 or not cam or not select(2, cam:WorldToViewportPoint(torso.Position)) then
 			model.Parent = nil
+			floor = target
+			speed = 0
+			priorHP = hp
 			return
 		end
 		fill.Size = UDim2.new(hp / 100, 0, 0, 2)
-		local floor = torso.CFrame * torso.PivotOffset
-		stride += math.min((torso.Position - old).Magnitude, 0.5) * 1.55
-		old = torso.Position
-		local recoil = math.clamp(1 - (workspace:GetServerTimeNow() - (proxy:GetAttribute("VFFired") or 0)) * 6, 0, 1)
-		for _, link in rig.links do
-			local parent = if link.parent == "" then floor else frames[link.parent]
-			local bend = CFrame.identity
-			if link.name == "UpperTorso" then
-				bend = rot(-0.1, -0.22, 0.03)
-			elseif link.name == "Head" then
-				bend = rot(0.09, 0.22, -0.03)
-			elseif link.name == "LeftUpperLeg" or link.name == "RightUpperLeg" then
-				local swing = math.sin(stride) * (if link.name == "LeftUpperLeg" then 1 else -1)
-				bend = rot(0.16 * swing, 0, 0.22 * swing)
-			end
-			frames[link.name] = parent * cf(link.pivot) * bend * cf(-link.pivot)
+		local previous = floor.Position
+		floor = floor:Lerp(target, 1 - math.exp(-26 * dt))
+		local step = floor.Position - previous
+		local distance = math.min(step.Magnitude, 0.5)
+		if distance > 0.001 then
+			travel = step.Unit
 		end
-		frames.ARC7 =
-			rig.carry(frames, 1, 0, true, cf(0.32, 4.23, -1.04 + 0.16 * recoil) * rot(0.07 + 0.1 * recoil, 0.22, 0))
+		speed += (math.clamp(distance / math.max(0.001, dt * 3), 0, 1) - speed) * (1 - math.exp(-15 * dt))
+		local heading = floor:VectorToObjectSpace(travel)
+		-- A shorter side step keeps both feet on their own side of the pelvis.
+		local cycle = 3.44 / (1 + 1.75 * math.abs(heading.X))
+		stride = (stride + distance / cycle) % 1
+		if hp < priorHP then
+			flinch = 1
+		end
+		priorHP = hp
+		flinch *= math.exp(-12 * dt)
+		local time = workspace:GetServerTimeNow()
+		local recoil = math.clamp(1 - (time - (proxy:GetAttribute("VFFired") or 0)) * 6, 0, 1) ^ 2
+		local sway = math.sin(stride * 2 * math.pi) * speed
+		local bodyFrame = floor * cf(0.046 * sway, -0.14 - 0.054 * math.cos(4 * math.pi * stride) * speed, 0)
+		local function around(pivot: Vector3, turn: CFrame)
+			return cf(pivot) * turn * cf(-pivot)
+		end
+		frames.LowerTorso = bodyFrame
+		frames.UpperTorso = bodyFrame
+			* around(
+				Vector3.new(0, 3.09, 0),
+				rot(-0.108 + 0.1 * flinch + 0.04 * recoil, -0.22 + 0.057 * sway, 0.028 + 0.04 * flinch)
+			)
+		frames.Head = frames.UpperTorso
+			* around(Vector3.new(0, 4.81, 0), rot(0.085 - 0.06 * flinch, 0.22 - 0.057 * sway, -0.028))
+		for _, sign in { -1, 1 } do
+			local side = if sign < 0 then "Left" else "Right"
+			local phase = (stride + (if sign < 0 then 0 else 0.5)) % 1
+			local u = math.max(0, 2 * phase - 1)
+			local reach = cycle * (if phase < 0.5 then 0.25 - phase else -0.25 + 0.5 * u * u * (3 - 2 * u))
+			local a, b, c =
+				Vector3.new(0.293 * sign, 2.764, 0),
+				Vector3.new(0.392 * sign, 1.56, -0.01),
+				Vector3.new(0.47 * sign, 0.448, 0)
+			local aim = heading * reach * speed
+			local ankle = c + aim + Vector3.new(0, 0.27 * math.sin(math.pi * u) * speed, 0.09 * sign)
+			local hip = floor:PointToObjectSpace(bodyFrame * a)
+			local delta = ankle - hip
+			local d = math.clamp(delta.Magnitude, 0.5, (b - a).Magnitude + (c - b).Magnitude - 0.001)
+			local axis = delta.Unit
+			local pole = Vector3.new(0.12 * sign, 0, -1)
+			local along = ((b - a).Magnitude ^ 2 - (c - b).Magnitude ^ 2 + d * d) / (2 * d)
+			local knee = hip
+				+ axis * along
+				+ (pole - axis * axis:Dot(pole)).Unit * math.sqrt(math.max(0, (b - a).Magnitude ^ 2 - along ^ 2))
+			frames[side .. "UpperLeg"] = floor * cf(hip) * swing(b - a, knee - hip) * cf(-a)
+			frames[side .. "LowerLeg"] = floor * cf(knee) * swing(c - b, hip + axis * d - knee) * cf(-b)
+			frames[side .. "Foot"] = floor
+				* cf(hip + axis * d)
+				* rot(-0.19 * math.sin(math.pi * u) * speed, -0.08 * sign, 0)
+				* cf(-c)
+			for _, segment in { "UpperArm", "LowerArm", "Hand" } do
+				frames[side .. segment] = frames.UpperTorso
+			end
+		end
+		frames.ARC7 = rig.carry(
+			frames,
+			1,
+			0,
+			true,
+			cf(0.32, 4.275 + 0.014 * math.sin(time * 2.1) - 0.052 * speed, -1.04 + 0.144 * recoil)
+				* rot(0.075 + 0.096 * recoil - 0.119 * flinch, 0.22 - 0.057 * sway, -0.045 * sway)
+		)
 		for i, bone in bones do
 			poses[i] = frames[bone] * offsets[i]
 		end

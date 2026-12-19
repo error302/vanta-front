@@ -7,10 +7,11 @@ local white, warm, red, green = rgb("C7C8B7"), rgb("FFD6A0"), rgb("FF3930"), rgb
 local paints = { rgb("344F62"), rgb("7F4538"), rgb("365650"), rgb("9A744D"), rgb("474B53") }
 
 return function(scene: Instance)
+	local scale, shift = 1.55, v(4, 0, -103 + 112 * 1.55)
 	local function fit(p: BasePart, name: string, pos: Vector3, size: Vector3, color: Color3, lit: boolean?)
 		p.Name = name
-		p.Size = size
-		p.CFrame = CFrame.new(pos)
+		p.Size = size * scale
+		p.CFrame = CFrame.new(pos * scale + shift)
 		p.Anchored = true
 		p.CanCollide = false
 		p.CanTouch = false
@@ -26,7 +27,8 @@ return function(scene: Instance)
 	end
 	local function beam(a: Vector3, b: Vector3, w: number, color: Color3)
 		local mid = (a + b) * 0.5
-		box("Girder", mid, v(w, w, (b - a).Magnitude), color).CFrame = CFrame.lookAt(mid, b)
+		box("Girder", mid, v(w, w, (b - a).Magnitude), color).CFrame =
+			CFrame.lookAt(mid * scale + shift, b * scale + shift)
 	end
 	local function lamp(pos: Vector3, color: Color3)
 		box("Socket", pos, v(0.7, 0.4, 0.7), ink)
@@ -98,13 +100,14 @@ return function(scene: Instance)
 		box("Warning", crane(24 + i * 1.85, 15, 2.55), v(0.65, 1.41, 0.11), ink).CFrame *= CFrame.Angles(0, 0, -0.45)
 	end
 
+	scale, shift = 1, v(0, 0, 24)
 	-- A port-side view of the feeder. Each strake narrows to a pair of horizontal wedges.
 	local function strake(y: number, height: number, half: number, nose: number, color: Color3)
 		box("Hull", v(67, y, -77), v(half * 2, height, 116), color)
 		for _, s in { -1, 1 } do
 			local p = v(67 + s * half / 2, y, (nose - 19) / 2)
 			local wedge = fit(Instance.new("WedgePart"), "Bow", p, v(height, half, nose + 19), color)
-			wedge.CFrame = CFrame.fromMatrix(p, v(0, s, 0), v(s, 0, 0))
+			wedge.CFrame = CFrame.fromMatrix(p + shift, v(0, s, 0), v(s, 0, 0))
 		end
 	end
 	strake(-1.5, 7, 14.5, -2, redLead)
@@ -179,6 +182,7 @@ return function(scene: Instance)
 		lamp(v(x, 39.7, -102), warm)
 	end
 
+	shift = v(0, 0, 0)
 	-- Distant service wharf silhouettes across the channel.
 	for i = 0, 6 do
 		local x, h = -131 + 22 * i, 13 + (i * 17) % 15

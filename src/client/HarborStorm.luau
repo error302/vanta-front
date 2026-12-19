@@ -3,27 +3,27 @@
 local lighting = game:GetService("Lighting")
 local player = game.Players.LocalPlayer
 local v, rgb = Vector3.new, Color3.fromHex
-local warm, steel = rgb("FFD297"), rgb("374652")
+local warm, steel = rgb("FFBE74"), rgb("374652")
 local function sky()
-	lighting.ClockTime = 18.8
+	lighting.ClockTime = 19.05
 	lighting.Brightness = 1.85
-	lighting.Ambient = rgb("8693A3")
-	lighting.OutdoorAmbient = rgb("A5B2BF")
-	lighting.ExposureCompensation = 0.45
+	lighting.Ambient = rgb("687787")
+	lighting.OutdoorAmbient = rgb("8B9BAD")
+	lighting.ExposureCompensation = 0.12
 	lighting.EnvironmentDiffuseScale = 0.5
 	lighting.EnvironmentSpecularScale = 1
 	lighting.GlobalShadows = true
 	local air = Instance.new("Atmosphere")
-	air.Density = 0.38
+	air.Density = 0.46
 	air.Offset = 0.05
 	air.Color = rgb("9BAEC1")
 	air.Decay = rgb("66748B")
-	air.Haze = 2.4
+	air.Haze = 3.25
 	air.Glare = 0
 	air.Parent = lighting
 	local bloom = Instance.new("BloomEffect")
-	bloom.Threshold = 1.16
-	bloom.Intensity = 0.48
+	bloom.Threshold = 0.98
+	bloom.Intensity = 0.64
 	bloom.Size = 32
 	bloom.Parent = lighting
 	local clouds = Instance.new("Clouds")
@@ -73,6 +73,7 @@ return function()
 		require(script.Parent.HarborFreight)(scene, map)
 		require(script.Parent.HarborApron)(scene)
 	end
+	local sources: { BasePart } = {}
 	for _, spec in
 		{
 			{ 68, 45, 18 },
@@ -101,7 +102,8 @@ return function()
 			lamp.Material = Enum.Material.Neon
 			lamp.Orientation = v(-18, 0, 14 * s)
 			local glow = Instance.new("BillboardGui")
-			glow.Size = UDim2.fromScale(10, 10)
+			glow.Size = UDim2.fromScale(14, 14)
+			glow.StudsOffsetWorldSpace = v(0, -0.18, 0)
 			glow.LightInfluence = 0
 			glow.MaxDistance = 145
 			glow.Parent = lamp
@@ -110,13 +112,14 @@ return function()
 			halo.Size = UDim2.fromScale(1, 1)
 			halo.BackgroundTransparency = 1
 			halo.ImageColor3 = hue
-			halo.ImageTransparency = 0.48
+			halo.ImageTransparency = 0.23
 			halo.Parent = glow
 			if s == 1 then
+				table.insert(sources, lamp)
 				local light = Instance.new("PointLight")
 				light.Color = hue
 				light.Range = math.min(40, h + 17)
-				light.Brightness = 1.9
+				light.Brightness = 2.1
 				light.Parent = lamp
 			end
 		end
@@ -131,6 +134,7 @@ return function()
 			part("Edge", v(x - s * 0.64, 3.1, z), v(0.4, 0.23, 2.6), rgb("C4883E"))
 		end
 	end
+	require(script.Parent.HarborReflections)(scene, sources)
 	local source = part("Squall", v(55, 22, 70), v(55, 0.1, 55), steel)
 	source.Transparency = 1
 	local rain = Instance.new("ParticleEmitter")

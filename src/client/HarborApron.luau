@@ -2,7 +2,7 @@
 -- DEV_ONLY. Paint, drainage and rain films on the Dead Harbor quay.
 local v, rgb = Vector3.new, Color3.fromHex
 local tar, iron, chalk, gold = rgb("151F26"), rgb("43515A"), rgb("BAB9AA"), rgb("BF903D")
-local wet, frost, copper, glint = rgb("1D2933"), rgb("869CAC"), rgb("CC8951"), rgb("FFC483")
+local wet, frost = rgb("1D2933"), rgb("869CAC")
 
 return function(scene: Instance)
 	local function patch(
@@ -79,36 +79,14 @@ return function(scene: Instance)
 		end
 	end
 
-	-- Interrupted glints follow the two mast lights toward the entry. Each thin
-	-- run has its own width and pitch in plan so the edges break up in perspective.
-	local function reflection(x: number, z: number, direction: number)
-		for i = 1, 8 do
-			local dx = math.sin(i * 9.7) * 1.16
-			local posX, posZ = x + direction * i * 0.36 + dx, z + i * 2.25
-			local skew = direction * math.cos(i * 4.1) * 0.14
-			local width = 2.7 + math.sin(i * 2.4) * 1.32
-			local film = patch("Runoff", posX, posZ, width + 0.68, 1.49, 0.021, skew, wet, 0.42)
-			film.Reflectance = 0.18
-			patch("Sheen", posX + dx, posZ + 0.55, width, 0.72, 0.024, -skew, frost, 0.8).Reflectance = 0.24
-			patch("LightWash", posX - dx * 0.4, posZ, width * 0.68, 0.63, 0.027, skew, copper, 0.7)
-			local stripe = patch(
-				"Glimmer",
-				posX - dx * 0.56,
-				posZ + 0.05,
-				width * 0.43,
-				0.12 + i % 3 * 0.05,
-				0.03,
-				skew,
-				glint,
-				0.57 + i * 0.039
-			)
-			stripe.Material = Enum.Material.Neon
-			if i % 2 == 1 then
-				patch("Ripple", posX - dx * 0.3, posZ - 0.46, 0.66, 0.078, 0.03, -skew, glint, 0.63).Material =
-					Enum.Material.Neon
-			end
+	-- Broken seams and overlapping pools. The specular highlights are camera-dependent.
+	for _, lane in { { 54, 69 }, { 59, 59 }, { 52, 47 }, { 58, 36 }, { 48, 23 }, { 8, 18 }, { 0, -42 }, { -10, 7 } } do
+		for i = 1, 6 do
+			local x, z = lane[1] + math.sin(i * 4.53 + lane[2]) * 1.4, lane[2] - i * 0.87
+			local width = 2.8 + math.cos(i * 7.73) * 1.2
+			local film = patch("Runoff", x, z, width, 1.74, 0.014 + i * 0.002, 0.15 * math.sin(i), wet, 0.31)
+			film.Reflectance = 0.23
+			patch("Sheen", x + 0.5, z, width * 0.86, 0.27, 0.029, -0.07, frost, 0.8).Reflectance = 0.34
 		end
 	end
-	reflection(65, 48, -1)
-	reflection(49, 34, 1)
 end
