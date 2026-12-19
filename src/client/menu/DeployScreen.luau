@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MenuTheme = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme"))
 local BrandAssets = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("BrandAssets"))
 local Components = require(script.Parent.Components)
+local logo = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("VantaLogo"))
 
 local DeployScreen = {}
 
@@ -32,6 +33,9 @@ local TIMEOUT = 14
 function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () -> (), onRetry: () -> ()): Handle
 	local player = Players.LocalPlayer
 	local scale = layout.scale
+	local function px(value: number): number
+		return math.max(value, math.round(value * scale))
+	end
 	local compact = layout.compact
 	local accent = map.accent
 	local gui = Instance.new("ScreenGui")
@@ -68,8 +72,8 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	gradient.Parent = art
 	for i = 1, 5 do
 		local bar = Components.Frame(art, {
-			size = UDim2.new(0.012, 0, 0.9, 0),
-			position = UDim2.new(0.05 + i * 0.055, 0, 0.05 + (i % 2) * 0.06, 0),
+			size = UDim2.fromScale(0.012, 0.9),
+			position = UDim2.fromScale(0.05 + i * 0.055, 0.05 + (i % 2) * 0.06),
 			anchor = Vector2.new(0.5, 0),
 			color = accent,
 			name = "AccentBar",
@@ -82,7 +86,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 		local height = 0.12 + ((i * 37) % 26) / 100
 		local tower = Components.Frame(art, {
 			size = UDim2.new(1 / blockCount, -6, height, 0),
-			position = UDim2.new((i - 1) / blockCount, 0, 1 - height - 0.02, 0),
+			position = UDim2.fromScale((i - 1) / blockCount, 1 - height - 0.02),
 			color = if i % 3 == 0 then accent else MenuTheme.Color.Panel,
 			name = "Skyline",
 		})
@@ -103,6 +107,11 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	local dx = if compact then 0.05 else 0.07
 	local top = if compact then 0.06 else 0.1
 	local titleWidth = if compact then 0.9 else 0.56
+	local mark = logo(safe)
+	mark.AnchorPoint = Vector2.new(1, 0)
+	mark.Position = UDim2.fromScale(1 - dx, 0.012)
+	local markSize = math.floor(math.min(layout.width * 0.18, layout.height * (if compact then 0.14 else 0.17)))
+	mark.Size = UDim2.fromOffset(markSize, markSize)
 	Components.Label(safe, {
 		text = "DEPLOYMENT",
 		size = UDim2.fromScale(0.4, 0.04),
@@ -113,7 +122,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	})
 	Components.Label(safe, {
 		text = string.upper(map.name),
-		size = UDim2.new(titleWidth, 0, 0.2, 0),
+		size = UDim2.fromScale(titleWidth, 0.2),
 		position = UDim2.fromScale(dx, top + 0.05),
 		color = MenuTheme.Color.Text,
 		font = MenuTheme.Font.Display,
@@ -129,7 +138,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 		textSize = math.max(11, math.round(13 * scale)),
 	})
 	local card = Components.Frame(safe, {
-		size = UDim2.new(titleWidth, 0, if compact then 0.26 else 0.2, 0),
+		size = UDim2.fromScale(titleWidth, if compact then 0.26 else 0.2),
 		position = UDim2.fromScale(dx, top + 0.31),
 		color = MenuTheme.Color.Panel,
 		transparency = 0.14,
@@ -192,7 +201,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	local pct = Components.Label(safe, {
 		text = "WAITING",
 		size = UDim2.fromScale(0.2, 0.04),
-		position = UDim2.new(dx + railWidth, -140 * scale, railY, -4),
+		position = UDim2.new(dx + railWidth, -px(140), railY, -4),
 		color = MenuTheme.Color.Muted,
 		font = MenuTheme.Font.Mono,
 		textSize = math.max(11, math.round(12 * scale)),
@@ -209,13 +218,13 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	})
 	local returnBtn = Components.Button(safe, {
 		text = "RETURN TO LOBBY",
-		size = UDim2.fromOffset(math.round(190 * scale) + 30, math.round(42 * scale)),
-		position = UDim2.new(dx, math.round(170 * scale) + 30, railY + 0.13, 0),
+		size = UDim2.fromOffset(px(190) + 30, px(42)),
+		position = UDim2.new(dx, px(170) + 30, railY + 0.13, 0),
 		onActivate = onReturn,
 	})
 	local retryButton = Components.Button(safe, {
 		text = "RETRY",
-		size = UDim2.fromOffset(math.round(140 * scale) + 30, math.round(42 * scale)),
+		size = UDim2.fromOffset(px(140) + 30, px(42)),
 		position = UDim2.fromScale(dx, railY + 0.13),
 		primary = true,
 		onActivate = function()

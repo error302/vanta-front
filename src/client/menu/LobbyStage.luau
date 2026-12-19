@@ -8,6 +8,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MenuTheme = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme"))
 
 local LobbyStage = {}
+-- Stage the operator above the playable deck, away from world geometry.
+local origin = Vector3.new(0, 420, 0)
 
 export type Stage = {
 	folder: Folder,
@@ -40,7 +42,7 @@ local function block(
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p.Size = size
-	p.CFrame = cframe
+	p.CFrame = cframe + origin
 	p.Color = color
 	p.Material = material or Enum.Material.SmoothPlastic
 	p.Parent = parent
@@ -67,10 +69,10 @@ function LobbyStage.Build(): Stage
 		EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
 		EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale,
 	}
-	Lighting.Ambient = Color3.fromRGB(22, 26, 34)
-	Lighting.OutdoorAmbient = Color3.fromRGB(14, 18, 28)
-	Lighting.Brightness = 1.6
-	Lighting.ClockTime = 20.4
+	Lighting.Ambient = Color3.fromRGB(165, 174, 186)
+	Lighting.OutdoorAmbient = Color3.fromRGB(181, 194, 202)
+	Lighting.Brightness = 2.3
+	Lighting.ClockTime = 15.4
 	Lighting.FogColor = Color3.fromRGB(8, 12, 20)
 	Lighting.FogStart = 28
 	Lighting.FogEnd = 120
@@ -262,7 +264,6 @@ function LobbyStage.Build(): Stage
 	rigRoot.Transparency = 1
 	rigRoot.Size = Vector3.new(2, 5, 1)
 	rigRoot.Parent = rig
-	rig.PivotOffset = CFrame.new(0, -2.5, 0)
 	local pieces: { { part: BasePart, offset: CFrame } } = {}
 	local function limb(name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material?): BasePart
 		local p = Instance.new("Part")
@@ -318,7 +319,9 @@ function LobbyStage.Build(): Stage
 		Enum.Material.Neon
 	)
 
-	local base = CFrame.new(4.1, 0, -3.2) * CFrame.Angles(0, math.rad(-24), 0)
+	local base = CFrame.new(origin) * CFrame.new(5.0, 0, -1.2) * CFrame.Angles(0, math.rad(-41), 0)
+	local drawZero = require(script.Parent.ZeroPreview)(folder, base)
+	local showingZero = false
 	local cam = workspace.CurrentCamera
 	local elapsed = 0
 	local low = false
@@ -326,6 +329,12 @@ function LobbyStage.Build(): Stage
 	local accentColor = amber
 
 	local function poseRig(t: number, animate: boolean)
+		if drawZero then
+			drawZero(showingZero, t, animate)
+		end
+		if showingZero then
+			return
+		end
 		local rigCFrame = base
 		if animate then
 			local breath = math.sin(t * 1.7)
@@ -376,7 +385,8 @@ function LobbyStage.Build(): Stage
 		end
 	end
 
-	local stage: Stage = {
+	local stage: Stage
+	stage = {
 		folder = folder,
 		operator = "op_zero",
 		update = function(dt: number)
@@ -386,21 +396,26 @@ function LobbyStage.Build(): Stage
 				return
 			end
 			poseRig(elapsed, not low)
+			-- Reserve the top of the view for compact navigation and Roblox insets.
+			local viewport = camera.ViewportSize
+			local lift = if viewport.X < 1100 or viewport.Y < 600
+				then math.clamp(630 / math.max(viewport.Y, 1), 0.8, 1.6)
+				else 0
 			if low then
-				camera.CFrame = CFrame.lookAt(Vector3.new(0.4, 2.7, 15.2), Vector3.new(1.6, 2.3, -2.2))
-				camera.FieldOfView = 62
+				camera.CFrame = CFrame.lookAt(Vector3.new(0.4, 3.3, 12), Vector3.new(1.6, 3 + lift, -2.2)) + origin
+				camera.FieldOfView = 40
 			else
 				local drift = math.sin(elapsed / MenuTheme.Motion.CameraDrift * math.pi * 2)
 				local bob = math.sin(elapsed * 0.21)
-				local eye = Vector3.new(drift * 0.55, 2.62 + bob * 0.05, 15.0 - drift * 0.18)
-				local target = Vector3.new(1.7 + drift * 0.2, 2.35, -2.2)
-				camera.CFrame = CFrame.lookAt(eye, target)
-				camera.FieldOfView = 60 + math.sin(elapsed * 0.17) * 0.6
+				local eye = Vector3.new(drift * 0.55, 3.3 + bob * 0.05, 12 - drift * 0.18)
+				local target = Vector3.new(1.7 + drift * 0.2, 3 + lift, -2.2)
+				camera.CFrame = CFrame.lookAt(eye, target) + origin
+				camera.FieldOfView = 40 + math.sin(elapsed * 0.17) * 0.6
 			end
 			if not low then
 				for i, mote in motes do
 					local anchor = moteAnchors[i]
-					mote.CFrame = anchor
+					mote.CFrame = (anchor + origin)
 						* CFrame.new(math.sin(elapsed * 0.22 + i) * 0.5, math.cos(elapsed * 0.18 + i * 1.3) * 0.35, 0)
 				end
 				for _, light in lights do
@@ -410,6 +425,8 @@ function LobbyStage.Build(): Stage
 		end,
 		setOperator = function(operatorId: string, accent: string)
 			stage.operator = operatorId
+			showingZero = operatorId == "op_zero" and drawZero ~= nil
+			rig.Parent = if showingZero then nil else folder
 			accentColor = hex(accent)
 			accentPart.Color = accentColor
 			local name = string.upper(operatorId:gsub("^op_", ""))
@@ -439,6 +456,7 @@ function LobbyStage.Build(): Stage
 			for key, value in lighting do
 				(Lighting :: any)[key] = value
 			end
+			rig:Destroy()
 			folder:Destroy()
 		end,
 	}

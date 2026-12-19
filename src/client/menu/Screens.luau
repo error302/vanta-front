@@ -40,7 +40,9 @@ local function fs(ctx: Context, base: number): number
 end
 
 local function px(ctx: Context, value: number): number
-	return math.round(value * ctx.layout.scale)
+	-- Child offsets inside cards are in reference pixels, so scaled sizes and
+	-- heights must never fall below that reference or the content overlaps.
+	return math.max(value, math.round(value * ctx.layout.scale))
 end
 
 local function clear(parent: Instance)
@@ -176,6 +178,57 @@ end
 
 -- PLAY ---------------------------------------------------------------------
 local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+	if ctx.placeMap() == "DeadHarbor" and not ctx.queueEnabled() then
+		local panel = Components.Frame(parent, {
+			size = UDim2.new(0.46, 0, 0.9, 0),
+			position = UDim2.fromScale(0.025, 0.05),
+			transparency = 1,
+			color = MenuTheme.Color.Void,
+		})
+		Components.Frame(
+			panel,
+			{ size = UDim2.fromOffset(54, 3), position = UDim2.fromScale(0, 0.04), color = MenuTheme.Color.Signal }
+		)
+		local function line(y: number, height: number, text: string, size: number, color: string, font: string)
+			Components.Label(panel, {
+				text = text,
+				size = UDim2.fromScale(1, height),
+				position = UDim2.fromScale(0, y),
+				color = color,
+				font = font,
+				textSize = fs(ctx, size),
+				wrap = true,
+			})
+		end
+		line(0.08, 0.1, "DH   /   01      RELAY RUN", 14, MenuTheme.Color.Amber, MenuTheme.Font.Heading)
+		line(
+			0.19,
+			0.21,
+			"DEAD HARBOR",
+			if ctx.layout.compact then 38 else 44,
+			MenuTheme.Color.Text,
+			MenuTheme.Font.Heading
+		)
+		line(
+			0.41,
+			0.26,
+			"Link three terminals in 90 seconds. Hold each pad for two seconds.",
+			20,
+			MenuTheme.Color.Text,
+			MenuTheme.Font.Body
+		)
+		Components.Button(panel, {
+			text = "DEPLOY",
+			size = UDim2.new(0.8, 0, 0, 44),
+			position = UDim2.fromScale(0, 0.73),
+			primary = true,
+			accent = MenuTheme.Color.Amber,
+			onActivate = function()
+				ctx.actions.deploy("DeadHarbor")
+			end,
+		})
+		return
+	end
 	local list = scroll(parent)
 	local profile = ctx.profile()
 	header(ctx, list, "Play", "Choose a destination. Status below comes from the server.", MenuTheme.Color.Amber)
@@ -206,7 +259,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		local queued = queueState == "queued"
 		Components.Button(quick, {
 			text = if queued then "CANCEL QUEUE" else "FIND MATCH",
-			size = UDim2.fromOffset(math.round(150 * ctx.layout.scale) + 24, 40),
+			size = UDim2.fromOffset(px(ctx, 150) + 24, 40),
 			position = UDim2.new(1, -16, 0.5, 0),
 			anchor = Vector2.new(1, 0.5),
 			primary = not queued,
@@ -218,7 +271,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	else
 		Components.Button(quick, {
 			text = "NOT ACTIVE YET",
-			size = UDim2.fromOffset(math.round(150 * ctx.layout.scale) + 24, 40),
+			size = UDim2.fromOffset(px(ctx, 150) + 24, 40),
 			position = UDim2.new(1, -16, 0.5, 0),
 			anchor = Vector2.new(1, 0.5),
 			disabled = true,
@@ -229,8 +282,8 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local placeMap = ctx.placeMap()
 	for _, map in MenuData.Maps do
 		local isHarbor = map.id == "DeadHarbor"
-		local available = if isHarbor then placeMap == "DeadHarbor" else map.playable
-		if available or map.id == "TrainingFacility" or isHarbor then
+		local available = map.playable and MenuData.InBuild(map.id, placeMap)
+		if available or (isHarbor and not placeMap) then
 			local box = card(ctx, list, 122)
 			Components.Label(box, {
 				text = string.upper(map.name),
@@ -260,11 +313,11 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			if available then
 				Components.Button(box, {
 					text = "DEPLOY",
-					size = UDim2.fromOffset(math.round(150 * ctx.layout.scale) + 24, 42),
+					size = UDim2.fromOffset(px(ctx, 150) + 24, 42),
 					position = UDim2.new(1, -16, 0.5, 0),
 					anchor = Vector2.new(1, 0.5),
 					accent = map.accent,
-					primary = map.id == "TrainingFacility",
+					primary = true,
 					onActivate = function()
 						ctx.actions.deploy(map.id)
 					end,
@@ -272,7 +325,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			else
 				Components.Button(box, {
 					text = "NOT IN THIS BUILD",
-					size = UDim2.fromOffset(math.round(150 * ctx.layout.scale) + 24, 42),
+					size = UDim2.fromOffset(px(ctx, 150) + 24, 42),
 					position = UDim2.new(1, -16, 0.5, 0),
 					anchor = Vector2.new(1, 0.5),
 					disabled = true,
@@ -321,7 +374,7 @@ local function loadoutScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			transparency = 1,
 			name = "Slots",
 		})
-		local tabWidth = math.round(150 * ctx.layout.scale) + 30
+		local tabWidth = px(ctx, 150) + 30
 		Components.Button(tabs, {
 			text = "PRIMARY",
 			size = UDim2.fromOffset(tabWidth, 40),
@@ -361,7 +414,7 @@ local function loadoutScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			transparency = 1,
 			name = "PreviewControls",
 		})
-		local ctrlWidth = math.round(96 * ctx.layout.scale) + 26
+		local ctrlWidth = px(ctx, 96) + 26
 		Components.Button(controlsRow, {
 			text = "ROTATE",
 			size = UDim2.fromOffset(ctrlWidth, 36),
@@ -808,7 +861,7 @@ local function storeScreen(ctx: Context, parent: Instance)
 		})
 		Components.Button(row, {
 			text = string.format("%d %s  /  UNAVAILABLE", product.price, product.currency),
-			size = UDim2.fromOffset(math.round(180 * ctx.layout.scale) + 30, 38),
+			size = UDim2.fromOffset(px(ctx, 180) + 30, 38),
 			position = UDim2.new(1, -16, 0.5, 0),
 			anchor = Vector2.new(1, 0.5),
 			disabled = true,
@@ -954,8 +1007,8 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		})
 		local valueLabel = Components.Label(box, {
 			text = settingText(row, value),
-			size = UDim2.fromOffset(math.round(110 * ctx.layout.scale) + 20, 36),
-			position = UDim2.new(1, -170 * ctx.layout.scale - 20, 0.5, 0),
+			size = UDim2.fromOffset(px(ctx, 110) + 20, 36),
+			position = UDim2.new(1, -px(ctx, 170) - 20, 0.5, 0),
 			anchor = Vector2.new(0, 0.5),
 			color = MenuTheme.Color.Amber,
 			font = MenuTheme.Font.Mono,
@@ -963,8 +1016,8 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			align = Enum.TextXAlignment.Center,
 			name = "Value",
 		})
-		local btn = math.round(44 * ctx.layout.scale) + 16
-		local minusX = 1 - (btn * 2 + 14 + 110 * ctx.layout.scale + 24)
+		local btn = px(ctx, 44) + 16
+		local minusX = 1 - (btn * 2 + 14 + px(ctx, 110) + 24)
 		Components.Button(box, {
 			text = "-",
 			size = UDim2.fromOffset(btn, 36),

@@ -124,7 +124,7 @@ local gui = Instance.new("ScreenGui")
 gui.Name = "VF_Menu"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = false
-gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 gui.DisplayOrder = 60
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Enabled = false
@@ -133,13 +133,14 @@ gui.Parent = playerGui
 local root = Components.Frame(gui, {
 	size = UDim2.fromScale(1, 1),
 	color = MenuTheme.Color.Void,
+	transparency = 1,
 	name = "Root",
 })
 local backdrop = Instance.new("Frame")
 backdrop.Name = "Backdrop"
 backdrop.BorderSizePixel = 0
-backdrop.BackgroundColor3 = hex(MenuTheme.Color.Void)
-backdrop.BackgroundTransparency = 1
+backdrop.BackgroundColor3 = Color3.new(1, 1, 1)
+backdrop.BackgroundTransparency = 0
 backdrop.Size = UDim2.fromScale(1, 1)
 backdrop.Parent = root
 -- A soft left-to-right gradient keeps the 3D lobby readable behind the UI.
@@ -160,13 +161,8 @@ local topBar = Components.Frame(root, {
 	transparency = 0.25,
 	name = "TopBar",
 })
-local brandMark = Components.Frame(topBar, {
-	size = UDim2.fromOffset(24, 24),
-	position = UDim2.fromOffset(16, 12),
-	color = MenuTheme.Color.Amber,
-	name = "BrandMark",
-})
-brandMark.Rotation = 45
+local brandMark = require(shared:WaitForChild("VantaLogo"))(topBar)
+brandMark.Name = "BrandMark"
 Components.Label(topBar, {
 	text = "VANTA FRONT",
 	size = UDim2.fromOffset(220, 22),
@@ -254,10 +250,10 @@ local function applyLayout()
 	local compact = layout.compact
 	topBar.Size = UDim2.new(1, 0, 0, layout.topBar)
 	topBar.Position = UDim2.fromOffset(0, 0)
-	brandMark.Size = UDim2.fromOffset(math.max(16, math.round(20 * s)), math.max(16, math.round(20 * s)))
+	brandMark.Size = UDim2.fromOffset(layout.topBar, layout.topBar)
 	brandMark.Position = UDim2.fromOffset(14, math.round(layout.topBar * 0.5 - brandMark.Size.Y.Offset * 0.5))
 	local brandLabel = topBar:FindFirstChild("Brand") :: TextLabel
-	brandLabel.Position = UDim2.fromOffset(36, math.round(layout.topBar * 0.5 - 11))
+	brandLabel.Position = UDim2.fromOffset(22 + layout.topBar, math.round(layout.topBar * 0.5 - 11))
 	local profileLine = topBar:FindFirstChild("ProfileLine") :: TextLabel
 	profileLine.Size = UDim2.new(1, -260, 0, layout.topBar)
 	profileLine.Position = UDim2.new(1, -16, 0, 0)
@@ -394,9 +390,9 @@ local function deploy(mapId: string)
 		say("This map is not playable yet.")
 		return
 	end
-	if mapId == "DeadHarbor" and placeMap() ~= "DeadHarbor" then
+	if not MenuData.InBuild(mapId, placeMap()) then
 		MenuState.EndDeploy(state)
-		say("Dead Harbor is not in this build.")
+		say("This map is not in the current build.")
 		return
 	end
 	local map = MenuData.Map(mapId)
@@ -420,6 +416,7 @@ local function deploy(mapId: string)
 		layout,
 		function()
 			-- Return to lobby from a failed or slow deployment.
+			send("ReturnLobby", nil)
 			if deployHandle then
 				deployHandle.destroy()
 				deployHandle = nil
@@ -428,11 +425,13 @@ local function deploy(mapId: string)
 			say("Deployment returned to the lobby.")
 		end,
 		function()
-			-- Retry the readiness wait.
+			-- A timed-out worker has returned. Start a fresh readiness wait.
 			if deployHandle then
-				deployHandle.setStage("PREPARING DEPLOYMENT", nil)
+				deployHandle.destroy()
+				deployHandle = nil
 			end
-			send("Deploy", map.id)
+			MenuState.EndDeploy(state)
+			deploy(mapId)
 		end
 	)
 	deployHandle = handle
@@ -441,13 +440,6 @@ local function deploy(mapId: string)
 		return deployHandle == handle and token == deployToken and not destroyed
 	end
 	handle.setStage("CHECKING SERVER READINESS", 0.12)
-	if mapId == "DeadHarbor" then
-		local place = placeMap()
-		if place ~= "DeadHarbor" then
-			handle.fail("Dead Harbor is not in this build.")
-			return
-		end
-	end
 	task.spawn(function()
 		task.wait(0.18)
 		if not valid() then
@@ -606,7 +598,7 @@ ctx = setmetatable({
 })
 
 -- Input lock and camera ------------------------------------------------------
-type CameraSave = { cameraType: Enum.CameraType, fov: number }
+type CameraSave = { cameraType: Enum.CameraType, fov: number, frame: CFrame, focus: CFrame }
 local cameraSave: CameraSave? = nil
 local anchoredRoot: BasePart? = nil
 local rootWasAnchored = false
@@ -631,15 +623,26 @@ local function disableCore()
 			StarterGui:SetCoreGuiEnabled(coreType, false)
 		end)
 	end
+	-- Hide the Roblox top bar buttons so they do not cover the brand strip.
+	pcall(function()
+		StarterGui:SetCore("TopbarEnabled", false)
+	end)
 end
 
 local function restoreCore()
 	for coreType, enabled in savedCore do
 		pcall(function()
-			StarterGui:SetCoreGuiEnabled(coreType, enabled)
+			-- The solo relay has its own instrument panel.
+			StarterGui:SetCoreGuiEnabled(
+				coreType,
+				enabled and not (placeMap() == "DeadHarbor" and coreType == Enum.CoreGuiType.PlayerList)
+			)
 		end)
 	end
 	table.clear(savedCore)
+	pcall(function()
+		StarterGui:SetCore("TopbarEnabled", true)
+	end)
 end
 
 local function freezeCharacter(frozen: boolean)
@@ -663,37 +666,34 @@ local function freezeCharacter(frozen: boolean)
 	end
 end
 
-local renderConnection: RBXScriptConnection? = nil
+local rendering = false
 
 local function startRender()
-	if renderConnection then
+	if rendering then
 		return
 	end
-	renderConnection = RunService:BindToRenderStep(
-		"VF_MenuCamera",
-		Enum.RenderPriority.Camera.Value + 4,
-		function(dt: number)
-			local camera = workspace.CurrentCamera
-			if not menuOpen or not camera then
-				return
-			end
-			if camera.CameraType ~= Enum.CameraType.Scriptable then
-				camera.CameraType = Enum.CameraType.Scriptable
-			end
-			if stage then
-				stage.update(dt)
-			end
-			if os.clock() >= toastUntil and toast.Text ~= "" then
-				toast.Text = ""
-			end
+	rendering = true
+	RunService:BindToRenderStep("VF_MenuCamera", Enum.RenderPriority.Camera.Value + 4, function(dt: number)
+		local camera = workspace.CurrentCamera
+		if not menuOpen or not camera then
+			return
 		end
-	)
+		if camera.CameraType ~= Enum.CameraType.Scriptable then
+			camera.CameraType = Enum.CameraType.Scriptable
+		end
+		if stage then
+			stage.update(dt)
+		end
+		if os.clock() >= toastUntil and toast.Text ~= "" then
+			toast.Text = ""
+		end
+	end)
 end
 
 local function stopRender()
-	if renderConnection then
-		renderConnection:Disconnect()
-		renderConnection = nil
+	if rendering then
+		RunService:UnbindFromRenderStep("VF_MenuCamera")
+		rendering = false
 	end
 end
 
@@ -702,6 +702,10 @@ local function openMenu()
 		return
 	end
 	menuOpen = true
+	player:SetAttribute("VFMenuOpen", true)
+	if placeMap() == "DeadHarbor" then
+		send("ReturnLobby", nil)
+	end
 	-- Reset the existing table so ctx.state and the UI keep the same reference.
 	state.destination = "play"
 	table.clear(state.history)
@@ -715,7 +719,8 @@ local function openMenu()
 	disableCore()
 	local camera = workspace.CurrentCamera
 	if camera then
-		cameraSave = { cameraType = camera.CameraType, fov = camera.FieldOfView }
+		cameraSave =
+			{ cameraType = camera.CameraType, fov = camera.FieldOfView, frame = camera.CFrame, focus = camera.Focus }
 		camera.CameraType = Enum.CameraType.Scriptable
 	end
 	stage = LobbyStage.Build()
@@ -759,6 +764,8 @@ closeMenu = function()
 		if camera then
 			camera.CameraType = cameraSave.cameraType
 			camera.FieldOfView = cameraSave.fov
+			camera.CFrame = cameraSave.frame
+			camera.Focus = cameraSave.focus
 		end
 		cameraSave = nil
 	end
@@ -787,6 +794,15 @@ local function moveFocus(step: number)
 	GuiService.SelectedObject = list[index]
 end
 
+local shortcuts = {
+	Enum.KeyCode.One,
+	Enum.KeyCode.Two,
+	Enum.KeyCode.Three,
+	Enum.KeyCode.Four,
+	Enum.KeyCode.Five,
+	Enum.KeyCode.Six,
+	Enum.KeyCode.Seven,
+}
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 	if not menuOpen or destroyed then
 		return
@@ -807,20 +823,12 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
 		return
 	end
 	local key = input.KeyCode
+	local index = table.find(shortcuts, key)
 	if key == Enum.KeyCode.Up or key == Enum.KeyCode.W then
 		moveFocus(-1)
 	elseif key == Enum.KeyCode.Down or key == Enum.KeyCode.S then
 		moveFocus(1)
-	elseif
-		key == Enum.KeyCode.D1
-		or key == Enum.KeyCode.D2
-		or key == Enum.KeyCode.D3
-		or key == Enum.KeyCode.D4
-		or key == Enum.KeyCode.D5
-		or key == Enum.KeyCode.D6
-		or key == Enum.KeyCode.D7
-	then
-		local index = tonumber(key.Name:sub(2)) or 1
+	elseif index then
 		if navOrder[index] then
 			navigate(navOrder[index])
 		end

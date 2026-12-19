@@ -176,6 +176,12 @@ function Components.Button(parent: Instance, opts: ButtonOptions): TextButton
 	button.Selectable = true
 	button.Active = not opts.disabled
 	button.AutoLocalize = false
+	-- Empty focus template: focus feedback comes from the accent stroke.
+	local selection = Instance.new("Frame")
+	selection.BackgroundTransparency = 1
+	selection.BorderSizePixel = 0
+	selection.Size = UDim2.fromScale(1, 1)
+	button.SelectionImageObject = selection
 	if opts.left then
 		Components.Padding(button, 14, 0, 8, 0)
 	end
@@ -234,6 +240,7 @@ function Components.Button(parent: Instance, opts: ButtonOptions): TextButton
 			end
 		end)
 	end
+	button.Parent = parent
 	return button
 end
 

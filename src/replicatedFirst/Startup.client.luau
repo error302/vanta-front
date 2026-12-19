@@ -60,9 +60,7 @@ emblemStroke.Color = hex(MenuTheme.Color.Amber)
 emblemStroke.Thickness = 2
 emblemStroke.Transparency = 1
 emblemStroke.Parent = emblem
-local emblemRotation = Instance.new("UIRotation")
-emblemRotation.Rotation = 45
-emblemRotation.Parent = emblem
+emblem.Rotation = 45
 local emblemInner = Instance.new("Frame")
 emblemInner.Name = "Inner"
 emblemInner.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -254,7 +252,7 @@ local function buildLoading()
 		beam.Name = "HorizonBeam"
 		beam.AnchorPoint = Vector2.new(0.5, 1)
 		beam.Position = UDim2.fromScale(0.08 + i * 0.13, 1)
-		beam.Size = UDim2.new(0.01, 0, 0.25 + ((i * 29) % 22) / 100, 0)
+		beam.Size = UDim2.fromScale(0.01, 0.25 + ((i * 29) % 22) / 100)
 		beam.BackgroundColor3 = hex(if i % 2 == 0 then MenuTheme.Color.Amber else MenuTheme.Color.Cyan)
 		beam.BackgroundTransparency = 0.86
 		beam.BorderSizePixel = 0
@@ -270,42 +268,17 @@ local function buildLoading()
 	horizon.BorderSizePixel = 0
 	horizon.Parent = frame
 
-	local logo = BrandAssets.LogoVanta
-	if typeof(logo) == "number" and logo > 0 then
-		local image = Instance.new("ImageLabel")
-		image.Name = "VantaLogo"
-		image.AnchorPoint = Vector2.new(0.5, 0.5)
-		image.Position = UDim2.fromScale(0.5, 0.36)
-		image.Size = UDim2.fromOffset(360, 150)
-		image.BackgroundTransparency = 1
-		image.Image = "rbxassetid://" .. tostring(logo)
-		image.ScaleType = Enum.ScaleType.Fit
-		image.Parent = frame
-	else
-		local title = Instance.new("TextLabel")
-		title.Name = "VantaTitle"
-		title.AnchorPoint = Vector2.new(0.5, 0.5)
-		title.Position = UDim2.fromScale(0.5, 0.34)
-		title.Size = UDim2.new(0.9, 0, 0, 64)
-		title.BackgroundTransparency = 1
-		title.Font = Enum.Font.GothamBlack
-		title.Text = "VANTA FRONT"
-		title.TextColor3 = hex(MenuTheme.Color.Text)
-		title.TextSize = 52
-		title.Parent = frame
-		local accent = Instance.new("Frame")
-		accent.Name = "TitleRule"
-		accent.AnchorPoint = Vector2.new(0.5, 0.5)
-		accent.Position = UDim2.fromScale(0.5, 0.42)
-		accent.Size = UDim2.fromOffset(120, 3)
-		accent.BackgroundColor3 = hex(MenuTheme.Color.Amber)
-		accent.BorderSizePixel = 0
-		accent.Parent = frame
-	end
+	local image = require(shared:WaitForChild("VantaLogo"))(frame)
+	image.AnchorPoint = Vector2.new(0.5, 0.5)
+	image.Position = UDim2.fromScale(0.5, 0.32)
+	image.Size = UDim2.fromScale(0.82, 0.55)
+	local square = Instance.new("UIAspectRatioConstraint")
+	square.AspectRatio = 1
+	square.Parent = image
 	local tagline = Instance.new("TextLabel")
 	tagline.Name = "Tagline"
 	tagline.AnchorPoint = Vector2.new(0.5, 0.5)
-	tagline.Position = UDim2.fromScale(0.5, 0.47)
+	tagline.Position = UDim2.fromScale(0.5, 0.58)
 	tagline.Size = UDim2.new(0.9, 0, 0, 22)
 	tagline.BackgroundTransparency = 1
 	tagline.Font = Enum.Font.GothamBold
