@@ -11,6 +11,10 @@ MovementReconcile.PositionTolerance = 4
 MovementReconcile.AimTolerance = math.rad(12)
 -- Pose reports older than this are stale and are never corrected to.
 MovementReconcile.LatencyTolerance = 0.25
+-- Extra movement budget above the speed cap (studs/sec) before a horizontal
+-- correction triggers. Covers acceleration spikes, slide/dive burst and
+-- network jitter without permitting teleport-speed travel.
+MovementReconcile.SpeedMargin = 6
 
 -- Fail closed on anything that is not a vector of finite numbers.
 local function isVector(value: any): boolean
@@ -43,6 +47,32 @@ function MovementReconcile.Distance(a: Vector3?, b: Vector3?): number?
 	local dy = a.Y - b.Y
 	local dz = a.Z - b.Z
 	return math.sqrt(dx * dx + dy * dy + dz * dz)
+end
+
+-- Horizontal distance on the XZ plane (studs). Ignores vertical fall so
+-- normal gravity does not trigger position correction. Returns nil for
+-- missing values and for NaN components so callers fail closed.
+function MovementReconcile.HorizontalDistance(a: Vector3?, b: Vector3?): number?
+	if not isVector(a) or not isVector(b) or hasNaN(a) or hasNaN(b) then
+		return nil
+	end
+	local dx = a.X - b.X
+	local dz = a.Z - b.Z
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+-- Maximum horizontal displacement allowed over dt seconds at speedCap
+-- studs/sec, with a one-time position tolerance and a latency budget.
+-- Returns nil for invalid inputs so callers fail closed (no correction).
+function MovementReconcile.MaxHorizontalDisplacement(speedCap: number?, dt: number?): number?
+	if type(speedCap) ~= "number" or type(dt) ~= "number" then
+		return nil
+	end
+	if speedCap ~= speedCap or dt ~= dt or dt < 0 or speedCap < 0 then
+		return nil
+	end
+	local rate = speedCap + MovementReconcile.SpeedMargin
+	return rate * dt + MovementReconcile.PositionTolerance + rate * MovementReconcile.LatencyTolerance
 end
 
 -- Angle between two direction vectors in radians, in [0, pi]. Returns nil

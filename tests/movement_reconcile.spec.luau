@@ -58,6 +58,42 @@ check(wrapped ~= nil and math.abs(wrapped - 0.1) < 1e-9, "wrapped headings are c
 check(MovementReconcile.YawAngle(0, 0 / 0) == nil, "NaN heading fails closed")
 check(MovementReconcile.YawAngle(0, nil) == nil, "missing heading fails closed")
 
+-- Horizontal position distance ignores vertical fall.
+check(MovementReconcile.HorizontalDistance(v(0, 0, 0), v(3, 99, 4)) == 5, "horizontal distance ignores vertical delta")
+check(MovementReconcile.HorizontalDistance(v(0, 5, 0), v(0, 100, 0)) == 0, "pure vertical move is zero horizontal")
+check(MovementReconcile.HorizontalDistance(nil, v(0, 0, 0)) == nil, "horizontal distance fails closed on nil")
+check(
+	MovementReconcile.HorizontalDistance(v(0 / 0, 0, 0), v(0, 0, 0)) == nil,
+	"horizontal distance fails closed on NaN"
+)
+
+-- Max horizontal displacement: speed cap * dt + tolerance + latency budget.
+local cap = 24
+local dt = 1 / 30
+local allowed = MovementReconcile.MaxHorizontalDisplacement(cap, dt)
+check(allowed ~= nil and allowed > 0, "allowed displacement is positive")
+local expected = (cap + MovementReconcile.SpeedMargin) * dt
+	+ MovementReconcile.PositionTolerance
+	+ (cap + MovementReconcile.SpeedMargin) * MovementReconcile.LatencyTolerance
+check(allowed ~= nil and math.abs(allowed - expected) < 1e-9, "allowed displacement matches formula")
+check(MovementReconcile.MaxHorizontalDisplacement(nil, dt) == nil, "nil speed cap fails closed")
+check(MovementReconcile.MaxHorizontalDisplacement(cap, nil) == nil, "nil dt fails closed")
+check(MovementReconcile.MaxHorizontalDisplacement(cap, -1) == nil, "negative dt fails closed")
+check(MovementReconcile.MaxHorizontalDisplacement(-1, dt) == nil, "negative speed cap fails closed")
+check(MovementReconcile.MaxHorizontalDisplacement(0 / 0, dt) == nil, "NaN speed cap fails closed")
+
+-- ShouldCorrect for position: normal movement inside budget does not correct.
+local normalMove = (cap - 2) * dt
+check(
+	not MovementReconcile.ShouldCorrect(normalMove, MovementReconcile.MaxHorizontalDisplacement(cap, dt)),
+	"normal movement inside speed budget does not correct"
+)
+local teleport = 40
+check(
+	MovementReconcile.ShouldCorrect(teleport, MovementReconcile.MaxHorizontalDisplacement(cap, dt)),
+	"teleport-scale horizontal move corrects"
+)
+
 -- ShouldCorrect: only a deviation beyond the tolerance corrects.
 check(not MovementReconcile.ShouldCorrect(0, MovementReconcile.AimTolerance), "zero deviation never corrects")
 check(

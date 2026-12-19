@@ -36,6 +36,7 @@ kernel:Register({
 })
 
 kernel:Register(require(script.Parent.MenuService))
+kernel:Register(require(script.Parent.MatchService))
 
 if game:GetService("RunService"):IsStudio() then
 	remotes:Register({

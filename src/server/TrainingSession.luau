@@ -18,6 +18,7 @@ type Session = {
 	nextPulse: number,
 	nextFacing: number,
 	facing: number?,
+	lastPos: Vector3?,
 	stanceAck: number?,
 	hits: number,
 	untilReset: number,
@@ -62,6 +63,7 @@ local function session(p: Player): Session?
 			s.shotIndex = 0
 			s.lastShot = -10
 			s.facing = nil
+			s.lastPos = nil
 			body:SetAttribute("VFCharge", 24)
 			body:SetAttribute("VFRefill", nil)
 		end
@@ -358,6 +360,27 @@ local function start()
 						h:SetAttribute("VFRefill", nil)
 					end
 					local now = os.clock()
+					-- Bounded position reconciliation: correct teleport-scale horizontal
+					-- movement (exploits) while tolerating normal speed and latency jitter.
+					-- Vertical motion is ignored so falls do not trigger correction.
+					local root = h.RootPart
+					if root then
+						local pos = root.Position
+						local lastPos = s.lastPos
+						if h:GetAttribute("VFMantle") or not lastPos then
+							s.lastPos = pos
+						else
+							local moved = MovementReconcile.HorizontalDistance(lastPos, pos)
+							local allowed = MovementReconcile.MaxHorizontalDisplacement(24, interval)
+							if MovementReconcile.ShouldCorrect(moved, allowed) then
+								root.CFrame = CFrame.new(lastPos.X, pos.Y, lastPos.Z)
+									* (root.CFrame - root.CFrame.Position)
+								root.AssemblyLinearVelocity = Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
+							else
+								s.lastPos = pos
+							end
+						end
+					end
 					local grounded = h.FloorMaterial ~= Enum.Material.Air
 					local pending = s.state.buffered > 0
 						and now <= s.state.buffered
