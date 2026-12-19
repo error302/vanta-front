@@ -1,5 +1,7 @@
 # MAIN-01 and DH-02 | READY FOR REVIEW | 2026-12-19
 
+Implementation `ff94f95` on main. Studio save 83. Working tree clean after implementation. No push.
+
 Use the original VANTA FRONT place 85291622942077, universe 10787650062, for ongoing development. Roblox Studio confirmed Team Create save version 83. No publish or audience change. All 73 game sources matched Edit. Keep the PROPOSED art separate from final approval.
 
 Dead Harbor and Foundry share one project. The Edit view retains the original Foundry. Press Play and Deploy for Dead Harbor. To change maps, stop Play and set the PreviewMap attribute of ServerStorage.VF_Maps to TrainingFacility or DeadHarbor. Restart Play. The server stages the selected map in the simulation only. No separate experience or local place is required.
