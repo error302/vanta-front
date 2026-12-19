@@ -3,10 +3,20 @@
 local Footwork = require(script.Parent.Footwork)
 local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
 local rig = require(script.Parent.CyberRig)
+local controls = require(script.Parent.ControlMath)
 local shell = require(script.Parent.ZeroShell)
 local folder = game.ReplicatedStorage:WaitForChild("VF_Cyber", 3)
 local flip = CFrame.Angles(0, math.pi, 0)
 local v = Vector3.new
+local function tone(mesh: MeshPart)
+	-- Keep the source texture and its wear, subdue the hot red atlas channel.
+	mesh.Color = Color3.fromRGB(99, 151, 158)
+	mesh.Material = Enum.Material.Metal
+	local surface = mesh:FindFirstChildOfClass("SurfaceAppearance")
+	if surface then
+		surface.Color = mesh.Color
+	end
+end
 local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	local frames: { [string]: CFrame } = {}
 	local drivers: { [string]: BasePart } = {}
@@ -32,6 +42,7 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		for _, p in body:GetDescendants() do
 			if p:IsA("MeshPart") and p.Name ~= "Head" then
 				local copy = p:Clone()
+				tone(copy)
 				copy.Anchored = true
 				copy.CanCollide = false
 				copy.CanTouch = false
@@ -169,11 +180,13 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		end
 	end
 	local facingBlend: CFrame? = nil
-	local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number): CFrame?
+	local focus, sprint, pitch = 0, 0, 0
+	local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number, recoil: number?): CFrame?
 		local c = h.Parent
 		if last and last ~= c then
 			restore()
 			prior = ""
+			focus, sprint, pitch = 0, 0, 0
 		end
 		local root = h.RootPart
 		if not c or not c:IsA("Model") or not root or not c:FindFirstChild("ZERO") or (last ~= c and not bind(c)) then
@@ -304,7 +317,34 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 			end
 		end
 		transition(mode or "Idle", root, dt)
-		local prop = rig.carry(frames, blend * blend * (3 - 2 * blend), prone, not observer)
+		-- Keep both wrists attached to the animated ARC frame, including reload and recoil.
+		local ease = 1 - math.exp(-15 * dt)
+		local running = mode == "Sprint" or mode == "Tactical"
+		focus += ((if mode == "Focus" then 1 else 0) - focus) * ease
+		sprint += ((if running then 1 else 0) - sprint) * ease
+		local aim = if cam and not observer then math.asin(math.clamp(cam.CFrame.LookVector.Y, -0.7, 0.7)) else 0
+		pitch += (aim - pitch) * ease
+		local refill = h:GetAttribute("VFRefill")
+		local phase = if refill then math.clamp((workspace:GetServerTimeNow() - refill) / 1.45, 0, 1) else 0
+		local sweep = math.sin(math.pi * phase)
+		local kick = recoil or 0
+		local ready = (1 - sprint) * (1 - prone)
+		local pivot = v(0, 4.31, 0)
+		local mount = CFrame.new(pivot)
+			* CFrame.Angles(0.14 * ready, 0.34 * ready, 0.05 * ready)
+			* CFrame.Angles(pitch * ready, 0, 0)
+			* CFrame.new(
+				0.42 - 0.10 * focus,
+				-0.06 + 0.15 * focus - 0.27 * sweep - 0.26 * sprint,
+				-0.94 + 0.13 * sweep + 0.12 * kick
+			)
+			* CFrame.Angles(
+				-0.04 + 0.04 * focus + 0.095 * kick + 0.14 * sweep - 0.31 * sprint,
+				0.04 + 0.47 * sprint - 0.19 * sweep,
+				0.55 * sweep - 0.35 * sprint
+			)
+		local prop =
+			rig.carry(frames, blend * blend * (3 - 2 * blend), prone, not observer, mount, controls.exchange(phase))
 		for index, name in bones do
 			poses[index] = frames[name] * centers[index]
 		end
@@ -326,4 +366,4 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	}
 end
 local own = create(Footwork.localFeet, false)
-return { draw = own.draw, suit = own.suit, arc = own.arc, flip = flip, create = create }
+return { draw = own.draw, suit = own.suit, arc = own.arc, flip = flip, create = create, tone = tone }

@@ -1,0 +1,134 @@
+--!strict
+-- MENU-01 design tokens. Pure data and layout math so Lune can test it.
+-- Colours are hex strings; the client converts them with Color3.fromHex.
+export type Insets = { top: number?, bottom: number?, left: number?, right: number? }
+export type Layout = {
+	width: number,
+	height: number,
+	scale: number,
+	compact: boolean,
+	topBar: number,
+	navWidth: number,
+	padding: number,
+	columns: number,
+}
+
+local MenuTheme = {}
+
+MenuTheme.Version = 1
+
+-- Palette. Deep graphite base, amber action accent, cyan instrument accent.
+MenuTheme.Color = table.freeze({
+	Void = "060A11",
+	Backdrop = "0A101A",
+	Panel = "0F1826",
+	Raised = "16233A",
+	Line = "2A3B54",
+	Ink = "05080E",
+	Text = "F2F6FC",
+	Muted = "9FB1C6",
+	Dim = "60738A",
+	Amber = "FFB454",
+	AmberDeep = "7A4A12",
+	Cyan = "4FD8E8",
+	CyanDeep = "124B5A",
+	Red = "FF5D5D",
+	Green = "5FE3A1",
+	Lumen = "FFB454",
+	Vanta = "4FD8E8",
+})
+
+-- Typography scale at 1920x1080 reference. Multiply by Layout.scale.
+MenuTheme.Font = table.freeze({
+	Display = "GothamBlack",
+	Heading = "GothamBold",
+	Body = "Gotham",
+	Mono = "Code",
+})
+
+MenuTheme.FontSize = table.freeze({
+	Display = 40,
+	Title = 24,
+	Heading = 15,
+	Body = 13,
+	Caption = 10,
+	Nav = 14,
+	Button = 12,
+})
+
+-- Spacing scale in reference pixels.
+MenuTheme.Space = table.freeze({
+	xs = 4,
+	sm = 8,
+	md = 12,
+	lg = 18,
+	xl = 26,
+	xxl = 40,
+})
+
+MenuTheme.Radius = table.freeze({
+	Button = 6,
+	Panel = 10,
+	Tile = 8,
+	Pill = 999,
+})
+
+-- Motion durations in seconds. Reduced motion shortens or removes each one.
+MenuTheme.Motion = table.freeze({
+	Intro = 2.4,
+	IntroReduced = 0.45,
+	IntroFade = 0.4,
+	LoadingFade = 0.5,
+	ScreenSwitch = 0.18,
+	Deploy = 0.6,
+	IdleCycle = 7.5,
+	InspectCycle = 7.5,
+	CameraDrift = 26,
+	CardRise = 0.24,
+})
+
+-- Verified test viewports from the brief and the M1-04-H device captures.
+MenuTheme.Viewports = table.freeze({
+	Desktop = table.freeze({ width = 1920, height = 1080 }),
+	Laptop = table.freeze({ width = 1366, height = 768 }),
+	MobileLandscape = table.freeze({ width = 844, height = 390 }),
+	NotchedLandscape = table.freeze({ width = 873, height = 401 }),
+})
+
+-- Reference canvas used by the scale factor.
+MenuTheme.ReferenceWidth = 1600
+MenuTheme.ReferenceHeight = 900
+
+function MenuTheme.Layout(width: number, height: number, insets: Insets?): Layout
+	local top = if insets and insets.top then insets.top else 0
+	local bottom = if insets and insets.bottom then insets.bottom else 0
+	local left = if insets and insets.left then insets.left else 0
+	local right = if insets and insets.right then insets.right else 0
+	local safeW = math.max(320, width - left - right)
+	local safeH = math.max(200, height - top - bottom)
+	local scale = math.clamp(math.min(safeW / MenuTheme.ReferenceWidth, safeH / MenuTheme.ReferenceHeight), 0.45, 1.25)
+	local compact = safeW < 1100 or safeH < 520
+	local topBar = math.round(52 * scale)
+	local navWidth = if compact then 0 else math.round(226 * scale)
+	return {
+		width = safeW,
+		height = safeH,
+		scale = scale,
+		compact = compact,
+		topBar = topBar,
+		navWidth = navWidth,
+		padding = math.round((if compact then 14 else 26) * scale),
+		columns = if compact then 2 else if safeW >= 1500 then 3 else 2,
+	}
+end
+
+-- Alpha helper for staggered entrance. Returns 0..1, always 1 at or after duration.
+function MenuTheme.Ease(elapsed: number, start: number, duration: number): number
+	if duration <= 0 then
+		return if elapsed >= start then 1 else 0
+	end
+	local u = math.clamp((elapsed - start) / duration, 0, 1)
+	return u * u * (3 - 2 * u)
+end
+
+return table.freeze(MenuTheme)

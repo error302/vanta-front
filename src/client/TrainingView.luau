@@ -11,10 +11,15 @@ local request = storage:WaitForChild("VF_Request") :: RemoteEvent
 local response = storage:WaitForChild("VF_Response") :: RemoteEvent
 response.OnClientEvent:Connect(Pulse.response)
 require(script.Parent:WaitForChild("TrainingPose"))
-require(script.Parent:WaitForChild("TrialDisplay"))
+local harbor = storage:GetAttribute("VFMap") == "DeadHarbor"
+if harbor then
+	require(script.Parent:WaitForChild("RelayDisplay"))
+else
+	require(script.Parent:WaitForChild("TrialDisplay"))
+end
 local first = false
 task.spawn(function()
-	require(script.Parent:WaitForChild("HarborWeather"))()
+	require(script.Parent:WaitForChild(if harbor then "HarborStorm" else "HarborWeather"))()
 end)
 local side = 1
 local body: Humanoid? = nil
@@ -45,6 +50,7 @@ local function spawnView(character: Model)
 	if h and h:IsA("Humanoid") and player.Character == character then
 		body = h
 		aimBlocked = false
+		first = player:GetAttribute("VFMenuPerspective") == "FPS"
 		apply()
 	end
 end
@@ -65,6 +71,15 @@ Inputs.changed:Connect(function(name: string, pressed: boolean)
 			local desired = body.MoveDirection
 			if desired.Magnitude > 0.12 and not latched then
 				evadeHeading = desired.Unit
+			elseif name == "Roll" and (body:GetAttribute("VFMode") or "Idle") == "Prone" then
+				-- A roll from prone launches toward the camera unless a direction is held.
+				local cam = workspace.CurrentCamera
+				local look = if cam then cam.CFrame.LookVector * Vector3.new(1, 0, 1) else Vector3.zero
+				if look.Magnitude > 0.01 then
+					evadeHeading = look.Unit
+				elseif body.RootPart then
+					evadeHeading = body.RootPart.CFrame.LookVector * Vector3.new(1, 0, 1)
+				end
 			end
 		end
 		if name == "Prone" and body then
@@ -419,6 +434,8 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 		local mode = h:GetAttribute("VFMode") or "Idle"
 		local focus = focusActive(h, mode)
 		desk.finish(cam, focus)
+		local blocked = h:GetAttribute("VFStowed") == true or mode == "Mantle" or h:GetAttribute("VFMantle") ~= nil
+		Pulse.camera(cam, dt, blocked)
 		effects.after(cam, h, first, dt, desk.active() or focus or player:GetAttribute("VFReducedMotion") == true)
 		if cam.CameraType == Enum.CameraType.Custom then
 			lastLiveView = cam.CFrame

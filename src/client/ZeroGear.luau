@@ -1,9 +1,13 @@
 --!strict
--- DEV_ONLY local ZERO study. Joined to the existing suit's single BulkMoveTo.
+-- DEV_ONLY. Local ZERO protective gear uses the existing suit pose pass.
 local v, rgb = Vector3.new, Color3.fromHex
-local rubber, tape, canvas = rgb("101921"), rgb("35424C"), rgb("26323F")
-local graphite, alloy, orange = rgb("445361"), rgb("839399"), rgb("F3883A")
-local fabric, metal = Enum.Material.SmoothPlastic, Enum.Material.Metal
+local rubber, web, shell = rgb("101A1C"), rgb("263234"), rgb("394849")
+local sage, trim, alloy = rgb("535943"), rgb("626E68"), rgb("91988E")
+local ember = rgb("B85A30")
+local metal = Enum.Material.Metal
+local cf, rot = CFrame.new, CFrame.Angles
+local dome, barrel = Enum.MeshType.Sphere, Enum.MeshType.Cylinder
+
 local function fit(suit: Model, parts: { BasePart }, centers: { CFrame }, bones: { string })
 	local bone = "UpperTorso"
 	local function add(
@@ -11,66 +15,105 @@ local function fit(suit: Model, parts: { BasePart }, centers: { CFrame }, bones:
 		size: Vector3,
 		center: CFrame,
 		color: Color3,
-		surface: Enum.Material?,
-		round: boolean?
+		meshType: Enum.MeshType?,
+		hard: boolean?
 	)
 		local p = Instance.new("Part")
 		p.Name = name
 		p.Size = size
-		if round then
-			p.Shape = Enum.PartType.Cylinder
-		end
 		p.Anchored = true
 		p.CanCollide = false
 		p.CanQuery = false
 		p.CanTouch = false
 		p.CastShadow = false
-		p.Material = surface or fabric
+		p.Material = if hard then metal else Enum.Material.SmoothPlastic
 		p.Color = color
+		if meshType then
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = meshType
+			mesh.Parent = p
+		end
 		p.Parent = suit
 		table.insert(parts, p)
 		table.insert(centers, center)
 		table.insert(bones, bone)
 	end
-	local cf, rot = CFrame.new, CFrame.Angles
-	-- Tapered commuter pack with a rigid top flap and a separate lower roll.
-	add("Liner", v(0.92, 1.22, 0.38), cf(0, 3.89, 0.485), rubber)
-	add("Pack", v(1.06, 1.05, 0.38), cf(0, 3.89, 0.54), canvas)
-	add("Lid", v(0.85, 0.31, 0.45), cf(0, 4.377, 0.56) * rot(-0.17, 0, 0), graphite)
-	add("Fold", v(0.85, 0.062, 0.078), cf(0, 4.235, 0.8), rubber)
-	add("Pocket", v(0.86, 0.54, 0.16), cf(0, 3.918, 0.739), tape)
-	add("Roll", v(0.94, 0.37, 0.37), cf(0, 3.45, 0.6), canvas, fabric, true)
-	add("Collar", v(0.76, 0.16, 0.2), cf(0, 4.707, 0.432) * rot(-0.23, 0, 0), tape)
-	for _, s in { -1, 1 } do
-		add("Harness", v(0.145, 0.235, 0.73), cf(s * 0.525, 4.45, 0.096) * rot(0.42, 0, -s * 0.3), rubber)
-		add("Yoke", v(0.135, 0.56, 0.12), cf(s * 0.52, 4.46, 0.37) * rot(-0.44, 0, s * 0.24), graphite)
-		add("Gusset", v(0.22, 0.24, 0.4), cf(s * 0.404, 4.373, 0.548) * rot(0, 0, s * 0.785), canvas)
-		add("Webbing", v(0.093, 1.08, 0.051), cf(s * 0.335, 3.932, 0.815), rubber)
-		add("Latch", v(0.147, 0.15, 0.05), cf(s * 0.335, 4.178, 0.855), graphite, metal)
-		add("Lock", v(0.088, 0.04, 0.028), cf(s * 0.335, 4.178, 0.886), orange)
-		add("Belt", v(0.093, 0.388, 0.388), cf(s * 0.335, 3.45, 0.6), rubber, fabric, true)
-		add("Chevron", v(0.24, 0.064, 0.025), cf(s * 0.085, 3.935, 0.834) * rot(0, 0, s * 0.73), alloy, metal)
+	-- A tapered frame behind four separate overlapping, rounded back plates.
+	-- Keep all rear ridges below Z 0.87 to clear the holstered ARC-7.
+	add("Liner", v(1.26, 1.65, 0.67), cf(0, 3.89, 0.445), rubber, dome)
+	add("Spine", v(1.01, 1.23, 0.31), cf(0, 3.84, 0.536), web)
+	add("Handle", v(0.44, 0.14, 0.15), cf(0, 4.589, 0.53), rubber, barrel)
+	add("Collar", v(1.07, 0.24, 1.04), cf(0, 4.685, 0.081) * rot(-0.15, 0, 0), web, barrel)
+	for i = 0, 3 do
+		local w = if i == 0 then 0.99 elseif i == 3 then 1.01 else 1.115
+		local row = cf(0, 4.31 - i * 0.285, 0.565) * rot(-0.19, 0, 0)
+		add("Lamella", v(w, 0.34, 0.495), row, if i % 2 == 0 then shell else rgb("303C3E"), barrel, true)
+		add("Seam", v(w * 0.96, 0.038, 0.499), row * cf(0, -0.14, 0), rubber, barrel)
 	end
-	add("Tag", v(0.09, 0.238, 0.05), cf(-0.502, 3.873, 0.757) * rot(0, 0, -0.2), orange)
+	for _, s in { -1, 1 } do
+		add("Harness", v(0.226, 0.25, 0.92), cf(s * 0.508, 4.433, 0.031) * rot(0.36, 0, -s * 0.36), web, dome)
+		add("Yoke", v(0.15, 0.49, 0.168), cf(s * 0.46, 4.393, 0.408) * rot(-0.66, 0, s * 0.22), sage)
+		add("Webbing", v(0.106, 1.17, 0.056), cf(s * 0.331, 3.88, 0.777) * rot(0, s * 0.31, 0), rubber)
+		add("Buckle", v(0.164, 0.148, 0.06), cf(s * 0.331, 4.146, 0.816) * rot(0, s * 0.31, 0), trim, nil, true)
+		add("Slot", v(0.102, 0.057, 0.041), cf(s * 0.343, 4.146, 0.842) * rot(0, s * 0.31, 0), rubber)
+		add("Clip", v(0.12, 0.048, 0.055), cf(s * 0.331, 3.503, 0.81) * rot(0, s * 0.31, 0), alloy, nil, true)
+		add(
+			"Chevron",
+			v(0.244, 0.049, 0.024),
+			cf(s * 0.095, 3.977, 0.836) * rot(0, s * 0.14, s * 0.62),
+			alloy,
+			nil,
+			true
+		)
+		local pouch = cf(s * 0.553, 3.655, 0.436) * rot(-0.14, s * 0.32, s * 0.05)
+		add("Pouch", v(0.291, 0.626, 0.433), pouch, web, barrel)
+		add("Lid", v(0.316, 0.164, 0.466), pouch * cf(0, 0.218, 0), sage, barrel)
+		add("Keeper", v(0.078, 0.288, 0.044), pouch * cf(0, 0.078, 0.224), rubber)
+	end
+	add("Radio", v(0.211, 0.483, 0.245), cf(-0.538, 4.243, 0.457) * rot(-0.14, 0.21, 0), rubber, nil, true)
+	add("Aerial", v(0.04, 0.55, 0.04), cf(-0.614, 4.668, 0.42) * rot(-0.06, 0, 0.14), web, barrel)
+	add("Band", v(0.047, 0.079, 0.047), cf(-0.64, 4.848, 0.41) * rot(-0.06, 0, 0.14), ember, barrel)
 	bone = "Head"
-	-- Padded ear cups, floating bridge and a rear tensioner sit on the faceted shell.
-	add("Bridge", v(0.49, 0.082, 0.179), cf(0, 5.861, 0.032), tape)
-	add("Tensioner", v(0.49, 0.129, 0.12), cf(0, 5.355, 0.449), rubber)
-	add("Adjuster", v(0.23, 0.167, 0.059), cf(0, 5.355, 0.525), graphite, metal)
-	add("Crown", v(0.39, 0.15, 0.46), cf(0, 5.755, 0.17) * rot(0.36, 0, 0), tape, metal)
-	add("RearPad", v(0.38, 0.18, 0.12), cf(0, 5.16, 0.424) * rot(-0.31, 0, 0), tape)
+	-- Nape guard, raised rain channels and a pivoting communications headset.
+	add("Nape", v(0.81, 0.42, 0.36), cf(0, 5.22, 0.364) * rot(-0.29, 0, 0), shell, dome, true)
+	add("Tensioner", v(0.463, 0.147, 0.124), cf(0, 5.315, 0.524), rubber)
+	add("Adjuster", v(0.172, 0.058, 0.172), cf(0, 5.306, 0.589) * rot(math.pi / 2, 0, 0), trim, barrel, true)
+	add("Dial", v(0.11, 0.062, 0.11), cf(0, 5.306, 0.61) * rot(math.pi / 2, 0, 0), web, barrel)
+	local crown = cf(0, 5.777, 0.418) * rot(0.84, 0, 0)
+	add("Patch", v(0.294, 0.157, 0.052), crown, web)
 	for i = -1, 1 do
-		add("Vent", v(0.22, 0.022, 0.027), cf(0, 5.58 + i * 0.052, 0.46 - i * 0.042) * rot(0.68, 0, 0), rubber)
+		add("PatchBar", v(0.207, 0.015, 0.018), crown * cf(0, i * 0.035, 0.026), if i == 0 then sage else trim)
+	end
+	add("Bridge", v(0.266, 0.092, 0.361), cf(0, 5.943, -0.111) * rot(-0.17, 0, 0), web, barrel, true)
+	for _, s in { -1, 1 } do
+		add("RearBand", v(0.414, 0.103, 0.064), cf(s * 0.341, 5.311, 0.41) * rot(0, s * 0.714, 0), rubber)
+		add("Bail", v(0.078, 0.301, 0.09), cf(s * 0.528, 5.367, 0.167) * rot(0.19, 0, -s * 0.193), trim, nil, true)
+		add("Channel", v(0.112, 0.086, 0.576), cf(s * 0.328, 5.78, 0.115) * rot(0.28, 0, s * -0.67), web, dome, true)
+		local ear = cf(s * 0.492, 5.216, 0.066) * rot(-0.24, 0, math.pi / 2)
+		add("Cushion", v(0.485, 0.211, 0.405), ear, rubber, barrel)
+		add("Receiver", v(0.449, 0.178, 0.346), ear * cf(0, -s * 0.101, 0), sage, barrel, true)
+		add("Filter", v(0.261, 0.071, 0.239), ear * cf(0, -s * 0.195, 0), web, barrel, true)
+		add("Bolt", v(0.086, 0.041, 0.086), ear * cf(0, -s * 0.23, 0), trim, barrel, true)
 	end
 	for _, s in { -1, 1 } do
-		add("Headband", v(0.079, 0.406, 0.17), cf(s * 0.352, 5.716, 0.032) * rot(0, 0, s * 0.765), tape)
-		add("Support", v(0.091, 0.28, 0.106), cf(s * 0.471, 5.481, 0.032), graphite, metal)
-		add("Rim", v(0.088, 0.32, 0.24), cf(s * 0.316, 5.642, 0.203) * rot(0.3, 0, s * 0.76), graphite, metal)
-		add("Clip", v(0.072, 0.117, 0.05), cf(s * 0.195, 5.355, 0.522), alloy, metal)
-		add("Cushion", v(0.18, 0.414, 0.414), cf(s * 0.439, 5.253, 0.044), rubber, fabric, true)
-		add("EarCup", v(0.105, 0.324, 0.324), cf(s * 0.546, 5.253, 0.044), graphite, metal, true)
-		add("Insert", v(0.03, 0.225, 0.225), cf(s * 0.602, 5.253, 0.044), rubber, metal, true)
-		add("RearBand", v(0.391, 0.106, 0.077), cf(s * 0.344, 5.355, 0.343) * rot(0, s * 0.82, 0), tape)
+		local side = if s == 1 then "Right" else "Left"
+		bone = side .. "UpperArm"
+		local shoulder = cf(0.796 * s, 4.144, 0) * rot(0, 0, 0.22 * s)
+		add("Mantle", v(0.548, 0.657, 0.685), shoulder, shell, dome, true)
+		add("ShoulderRim", v(0.532, 0.125, 0.639), shoulder * cf(0, -0.151, 0), rubber, barrel)
+		add("ArmBand", v(0.51, 0.179, 0.577), shoulder * cf(0, -0.313, 0), sage, barrel)
+		add("Badge", v(0.049, 0.178, 0.264), shoulder * cf(s * 0.25, 0.043, 0), rubber)
+		add("Insignia", v(0.019, 0.044, 0.159), shoulder * cf(s * 0.279, 0.043, 0) * rot(0.53, 0, 0), alloy)
+		bone = side .. "LowerArm"
+		local arm = cf(s * 0.932, 3.173, -0.009) * rot(0, 0, s * 0.19)
+		add("Forearm", v(0.404, 0.564, 0.434), arm, web, barrel)
+		add("Guard", v(0.204, 0.532, 0.397), arm * cf(s * 0.149, 0.022, 0), shell, dome, true)
+		add("Cuff", v(0.428, 0.094, 0.454), arm * cf(0, -0.253, 0), rubber, barrel)
+		bone = side .. "UpperLeg"
+		local hip = cf(s * 0.334, 2.343, -0.005) * rot(0, 0, s * 0.08)
+		add("ThighLoop", v(0.551, 0.125, 0.628), hip, rubber, barrel)
+		add("HipCase", v(0.241, 0.479, 0.48), hip * cf(s * 0.268, 0.035, 0), shell, barrel)
+		add("HipFlap", v(0.259, 0.113, 0.496), hip * cf(s * 0.268, 0.207, 0), sage, barrel)
 	end
 end
 return fit

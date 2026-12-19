@@ -66,3 +66,15 @@ ADR-039. Expand offscreen pose throttling to the padded camera frustum with stag
 ADR-040. Masterplan 2.1 adopts FRONTLINES and FRONTLINES VERSUS as technical references. See QUALITY_BENCHMARKS.md and ART_LOCKS.md. The production bible supplements the existing milestones. Establish one playable Training Facility route with ZERO and ARC-7 before expansion. The prior S22 upload permission applied only to the separate timing build.
 
 2026-12-18 A-02-B. Keep the new FBX skeleton and FPS arms separate from the legacy GLB study. Use measured axes (−x,z,y) and S=1.0. No rescaling gameplay collision. Only review may promote the PROPOSED version.
+
+## 2026-12-19 | MENU experience and movement/fire pass
+
+| ID | Decision | Rationale | Status |
+|---|---|---|---|
+| ADR-011 | Menu UI is built in Luau under `src/client/menu` with tokens in `src/shared/Config/MenuTheme.luau`; `src/ui` stays unused for now | Matches the existing code-built UI pattern (TrainingTouch, FieldHUD, ControlDesk), keeps one Rojo mapping and pure Lune-testable tokens/layout | Implemented |
+| ADR-012 | `ReplicatedFirst/VantaStartup` renders the studio intro and startup loading screen; `RemoveDefaultLoadingScreen()` replaces the Roblox default | MENU-02 requires early presentation; the script depends only on shared modules and never delays entry beyond the 2.4 s intro | Implemented |
+| ADR-013 | Lobby stage, operator preview and weapon previews are client-only procedural placeholders; `BrandAssets` IDs are 0 until uploads are approved | No approved uploaded logo/map/audio assets exist; placeholder must be replaceable and no asset IDs may be invented | Implemented; placeholders remain |
+| ADR-014 | `MenuService` publishes session-only player attributes and a `VF_Menu` remote; it never saves profile data | No ProfileService exists (M7-01). Session data is truthful and server-owned; settings attributes are client-side and session-only | Implemented |
+| ADR-015 | Deployment requires a server `VFDeployReady` acknowledgement; only Training Facility and the harbor build (when `VFMap == "DeadHarbor"`) are deployable | Avoid spawning into an unfinished environment and avoid claiming unbuilt maps work | Implemented |
+| ADR-016 | Movement: Roll while prone starts a prone roll (0.7 s, 15.5 studs/s); Evade may cancel crouch/slide into a dive | Owner feedback: movement felt unnatural; lying roll and run-to-dive chains were missing | Implemented; feel pending Studio |
+| ADR-017 | ARC-7 fire cadence, reload and spread are shared in `WeaponFeel`; server owns cadence tolerance and seeded spread; client recoil is visual and returns to zero | Server authority for outcomes, predictable client feel, reduced-motion never changes balance | Implemented |

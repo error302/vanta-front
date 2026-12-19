@@ -693,7 +693,9 @@ local function finish(cam: Camera, focus: boolean)
 	if not cf or layer.Visible or not inputs.enabled() or cam.CameraType ~= Enum.CameraType.Custom then
 		return
 	end
-	local factor = if focus then live[3] / 100 else 1
+	local menuSensitivity = (player:GetAttribute("VFSensitivity") or 100) / 100
+	local adsSensitivity = (player:GetAttribute("VFAdsSensitivity") or 100) / 100
+	local factor = (if focus then live[3] / 100 * adsSensitivity else 1) * menuSensitivity
 	local x, y = live[1] * factor / 100, live[2] * factor / 100
 	if x == 1 and y == 1 then
 		return

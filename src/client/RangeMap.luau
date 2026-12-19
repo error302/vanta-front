@@ -2,6 +2,7 @@
 local players = game:GetService("Players")
 local player = players.LocalPlayer
 local controls = require(script.Parent.ControlMath)
+local harbor = game.ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor"
 return function(gui: ScreenGui)
 	local map = Instance.new("ViewportFrame")
 	map.Name = "RangeMap"
@@ -22,6 +23,9 @@ return function(gui: ScreenGui)
 	local blocks: { [BasePart]: Part } = {}
 	local function add(v: Instance)
 		if not v:IsA("BasePart") or not v.CanCollide or blocks[v] or v.Size.Y < 0.25 or v.Size.X * v.Size.Z > 4000 then
+			return
+		end
+		if harbor and (v.Name == "Roof" or v.Name == "Fence") then
 			return
 		end
 		local b = Instance.new("Part")
@@ -123,7 +127,11 @@ return function(gui: ScreenGui)
 		end
 		arrow.Rotation = math.deg(heading - angle)
 		north.Position = UDim2.fromScale(0.5 - 0.39 * math.sin(angle), 0.5 - 0.39 * math.cos(angle))
-		title.Text = if pos.X < -42 then "MOTION LAB" elseif pos.X < -9 then "TRAVERSAL" else "FOUNDRY"
+		title.Text = if harbor
+			then "DEAD HARBOR"
+			elseif pos.X < -42 then "MOTION LAB"
+			elseif pos.X < -9 then "TRAVERSAL"
+			else "FOUNDRY"
 		for _, p in players:GetPlayers() do
 			if p == player then
 				continue

@@ -1,0 +1,450 @@
+--!strict
+-- MENU-03 cinematic staging facility. Client-only placeholder scene built from
+-- original primitives. It uses no uploaded assets and no gameplay state.
+-- A low graphics preset replaces drift and idle animation with a static view.
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MenuTheme = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme"))
+
+local LobbyStage = {}
+
+export type Stage = {
+	folder: Folder,
+	operator: string,
+	update: (dt: number) -> (),
+	setOperator: (operatorId: string, accent: string) -> (),
+	setLow: (low: boolean) -> (),
+	destroy: () -> (),
+}
+
+local function hex(value: string): Color3
+	return Color3.fromHex(value)
+end
+
+local function block(
+	parent: Instance,
+	name: string,
+	size: Vector3,
+	cframe: CFrame,
+	color: Color3,
+	material: Enum.Material?
+): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.CastShadow = false
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Size = size
+	p.CFrame = cframe
+	p.Color = color
+	p.Material = material or Enum.Material.SmoothPlastic
+	p.Parent = parent
+	return p
+end
+
+local function glow(parent: Instance, name: string, size: Vector3, cframe: CFrame, color: Color3): Part
+	local p = block(parent, name, size, cframe, color, Enum.Material.Neon)
+	return p
+end
+
+function LobbyStage.Build(): Stage
+	local folder = Instance.new("Folder")
+	folder.Name = "VF_LobbyStage"
+	folder.Parent = workspace
+	local lighting = {
+		Ambient = Lighting.Ambient,
+		OutdoorAmbient = Lighting.OutdoorAmbient,
+		Brightness = Lighting.Brightness,
+		ClockTime = Lighting.ClockTime,
+		FogColor = Lighting.FogColor,
+		FogEnd = Lighting.FogEnd,
+		FogStart = Lighting.FogStart,
+		EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
+		EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale,
+	}
+	Lighting.Ambient = Color3.fromRGB(22, 26, 34)
+	Lighting.OutdoorAmbient = Color3.fromRGB(14, 18, 28)
+	Lighting.Brightness = 1.6
+	Lighting.ClockTime = 20.4
+	Lighting.FogColor = Color3.fromRGB(8, 12, 20)
+	Lighting.FogStart = 28
+	Lighting.FogEnd = 120
+	Lighting.EnvironmentDiffuseScale = 0.3
+	Lighting.EnvironmentSpecularScale = 0.4
+
+	local concrete = hex("3A3F46")
+	local concreteDark = hex("2C3138")
+	local graphite = hex("1A2029")
+	local graphiteLight = hex("252D3A")
+	local amber = hex("FFB454")
+	local cyan = hex("4FD8E8")
+	local lights: { PointLight } = {}
+	local displays: { { label: TextLabel, part: BasePart, text: string } } = {}
+
+	-- Weathered concrete floor: offset slabs with alternating tone and seams.
+	local floorY = 0
+	for ix = -3, 3 do
+		for iz = -3, 2 do
+			local tone = if (ix + iz) % 2 == 0 then concrete else concreteDark
+			local slab = block(
+				folder,
+				"Floor",
+				Vector3.new(11.6, 1, 9.6),
+				CFrame.new(ix * 11.8, floorY - 0.5 + ((ix * 7 + iz * 3) % 5) * 0.008, iz * 9.8 - 9),
+				tone,
+				Enum.Material.Concrete
+			)
+			slab.Color = tone:Lerp(concreteDark, math.abs(math.sin(ix * 1.3 + iz * 2.1)) * 0.35)
+		end
+	end
+	-- Drain grates and painted guide lanes add scale and depth.
+	for i = -2, 2 do
+		block(
+			folder,
+			"LaneStripe",
+			Vector3.new(0.22, 0.02, 16),
+			CFrame.new(-9.2 + i * 4.6, 0.012, -2.5),
+			hex("6B5B3E"),
+			Enum.Material.SmoothPlastic
+		)
+	end
+	block(folder, "Drain", Vector3.new(30, 0.04, 0.9), CFrame.new(0, 0.02, 5.4), hex("14181E"), Enum.Material.Metal)
+
+	-- Back wall: graphite panels with seams, ribs and a lowered header.
+	for ix = -5, 5 do
+		block(
+			folder,
+			"WallPanel",
+			Vector3.new(5.7, 15, 0.9),
+			CFrame.new(ix * 5.85, 7.2, -25.5 + ((ix * 13) % 3) * 0.14),
+			if ix % 2 == 0 then graphite else graphiteLight,
+			Enum.Material.Metal
+		)
+	end
+	for ix = -5, 5 do
+		block(
+			folder,
+			"WallRib",
+			Vector3.new(0.32, 15, 0.6),
+			CFrame.new(ix * 5.85 + 2.9, 7.2, -24.9),
+			hex("10151C"),
+			Enum.Material.Metal
+		)
+	end
+	block(folder, "Header", Vector3.new(70, 1.4, 4.2), CFrame.new(0, 9.1, -12), graphite, Enum.Material.Metal)
+	-- Side columns frame the operator bay.
+	for _, side in { -1, 1 } do
+		block(
+			folder,
+			"Column",
+			Vector3.new(1.8, 10.4, 1.8),
+			CFrame.new(side * 10.6, 5.2, -11.4),
+			graphiteLight,
+			Enum.Material.Metal
+		)
+		block(
+			folder,
+			"ColumnTrim",
+			Vector3.new(2.0, 0.34, 2.0),
+			CFrame.new(side * 10.6, 2.1, -11.4),
+			hex("3B4656"),
+			Enum.Material.Metal
+		)
+		glow(folder, "BayStrip", Vector3.new(0.16, 5.6, 0.16), CFrame.new(side * 9.62, 5.6, -11.4), cyan)
+	end
+
+	-- Warm amber overhead lights and cyan equipment displays.
+	for i = -2, 2 do
+		local x = i * 7.2
+		local housing = block(
+			folder,
+			"LightHousing",
+			Vector3.new(4.6, 0.32, 0.9),
+			CFrame.new(x, 8.5, -7 + math.abs(i) * 1.2),
+			hex("141920"),
+			Enum.Material.Metal
+		)
+		local bar =
+			glow(folder, "AmberBar", Vector3.new(4.1, 0.14, 0.34), CFrame.new(x, 8.3, housing.Position.Z), amber)
+		if i % 2 == 0 then
+			local light = Instance.new("PointLight")
+			light.Color = amber
+			light.Brightness = 2.4
+			light.Range = 20
+			light.Shadows = false
+			light.Parent = bar
+			table.insert(lights, light)
+		end
+	end
+	-- Equipment racks and displays on the right side behind the operator.
+	for i = 0, 2 do
+		local z = -16 + i * 4.4
+		block(folder, "Rack", Vector3.new(2.2, 4.6, 1.4), CFrame.new(13.6, 2.3, z), hex("161D28"), Enum.Material.Metal)
+		block(
+			folder,
+			"RackCase",
+			Vector3.new(1.6, 1.3, 0.24),
+			CFrame.new(13.0, 3.3, z - 0.72),
+			hex("26303E"),
+			Enum.Material.Metal
+		)
+		local screen = block(
+			folder,
+			"DisplayPanel",
+			Vector3.new(2.4, 1.4, 0.18),
+			CFrame.new(-13.4, 4.4 + i * 0.2, z),
+			hex("0B2530"),
+			Enum.Material.SmoothPlastic
+		)
+		glow(folder, "DisplayEdge", Vector3.new(2.46, 0.06, 0.06), CFrame.new(-13.4, 5.13 + i * 0.2, z - 0.1), cyan)
+		local gui = Instance.new("SurfaceGui")
+		gui.Face = Enum.NormalId.Right
+		gui.CanvasSize = Vector2.new(240, 140)
+		gui.Parent = screen
+		local label = Instance.new("TextLabel")
+		label.BackgroundTransparency = 1
+		label.Size = UDim2.fromScale(1, 1)
+		label.Font = Enum.Font.Code
+		label.TextSize = 20
+		label.TextColor3 = cyan
+		label.TextWrapped = true
+		label.Text = "VANTA FRONT\nBAY 02 // READY"
+		label.Parent = gui
+		table.insert(displays, { label = label, part = screen, text = "" })
+	end
+	-- Low foreground console and safety rail near the camera.
+	block(
+		folder,
+		"ForegroundRail",
+		Vector3.new(26, 0.12, 0.3),
+		CFrame.new(0, 1.05, -9.6),
+		hex("2A3340"),
+		Enum.Material.Metal
+	)
+	for i = -3, 3 do
+		block(
+			folder,
+			"RailPost",
+			Vector3.new(0.14, 1.05, 0.14),
+			CFrame.new(i * 4.1, 0.52, -9.6),
+			hex("2A3340"),
+			Enum.Material.Metal
+		)
+	end
+	-- Restrained dust motes: a few anchored neon specks instead of particles.
+	local motes: { BasePart } = {}
+	local moteAnchors: { CFrame } = {}
+	for i = 1, 10 do
+		local anchor = CFrame.new(math.sin(i * 2.3) * 8, 2 + (i % 5) * 0.9, -8 + math.cos(i * 1.7) * 4)
+		local mote = glow(folder, "Mote", Vector3.new(0.05, 0.05, 0.05), anchor, if i % 3 == 0 then amber else cyan)
+		mote.Transparency = 0.55
+		table.insert(motes, mote)
+		table.insert(moteAnchors, anchor)
+	end
+
+	-- Operator placeholder rig. R15-like proportions, replaceable by the
+	-- canonical rig through attachRig when the approved mesh is in the place.
+	local rig = Instance.new("Model")
+	rig.Name = "OperatorPreview"
+	rig.Parent = folder
+	local rigRoot = Instance.new("Part")
+	rigRoot.Name = "RigRoot"
+	rigRoot.Anchored = true
+	rigRoot.CanCollide = false
+	rigRoot.CanTouch = false
+	rigRoot.CanQuery = false
+	rigRoot.CastShadow = false
+	rigRoot.Transparency = 1
+	rigRoot.Size = Vector3.new(2, 5, 1)
+	rigRoot.Parent = rig
+	rig.PivotOffset = CFrame.new(0, -2.5, 0)
+	local pieces: { { part: BasePart, offset: CFrame } } = {}
+	local function limb(name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material?): BasePart
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanTouch = false
+		p.CanQuery = false
+		p.CastShadow = false
+		p.Size = size
+		p.Color = color
+		p.Material = material or Enum.Material.SmoothPlastic
+		p.Parent = rig
+		table.insert(pieces, { part = p, offset = offset })
+		return p
+	end
+	local jacket = hex("2B323C")
+	local jacketLight = hex("3B4452")
+	local trouser = hex("1D232C")
+	local skin = hex("D9B59A")
+	local accentPart =
+		limb("Visor", Vector3.new(0.62, 0.14, 0.1), CFrame.new(0, 4.72, -0.42), amber, Enum.Material.Neon)
+	limb("LeftLeg", Vector3.new(0.62, 2.2, 0.66), CFrame.new(-0.42, 1.15, 0), trouser)
+	limb("RightLeg", Vector3.new(0.62, 2.2, 0.66), CFrame.new(0.42, 1.15, 0), trouser)
+	limb("LeftBoot", Vector3.new(0.66, 0.42, 0.86), CFrame.new(-0.42, 0.21, -0.08), hex("12161C"))
+	limb("RightBoot", Vector3.new(0.66, 0.42, 0.86), CFrame.new(0.42, 0.21, -0.08), hex("12161C"))
+	limb("LowerTorso", Vector3.new(1.32, 0.8, 0.78), CFrame.new(0, 2.62, 0), jacket)
+	limb("UpperTorso", Vector3.new(1.46, 1.32, 0.82), CFrame.new(0, 3.68, 0), jacketLight)
+	limb("ChestPlate", Vector3.new(0.8, 0.62, 0.14), CFrame.new(0, 3.8, -0.45), hex("1E2632"), Enum.Material.Metal)
+	limb("Backpack", Vector3.new(0.94, 1.16, 0.44), CFrame.new(0, 3.72, 0.62), hex("202833"), Enum.Material.Metal)
+	limb("LeftUpperArm", Vector3.new(0.46, 1.24, 0.5), CFrame.new(-0.98, 3.9, 0), jacket)
+	limb("RightUpperArm", Vector3.new(0.46, 1.24, 0.5), CFrame.new(0.98, 3.9, 0), jacket)
+	limb("LeftLowerArm", Vector3.new(0.42, 1.08, 0.46), CFrame.new(-1.0, 2.86, -0.04), jacketLight)
+	local rightLower = limb("RightLowerArm", Vector3.new(0.42, 1.08, 0.46), CFrame.new(1.0, 2.86, -0.04), jacketLight)
+	limb("LeftGlove", Vector3.new(0.4, 0.42, 0.44), CFrame.new(-1.0, 2.26, -0.06), hex("141920"))
+	local rightGlove = limb("RightGlove", Vector3.new(0.4, 0.42, 0.44), CFrame.new(1.0, 2.26, -0.06), hex("141920"))
+	limb("Head", Vector3.new(0.78, 0.86, 0.8), CFrame.new(0, 4.78, 0), skin)
+	limb("Hair", Vector3.new(0.86, 0.36, 0.88), CFrame.new(0, 5.18, 0.02), hex("141A22"))
+	limb("Headset", Vector3.new(0.94, 0.22, 0.2), CFrame.new(0, 4.86, 0.34), hex("2A3340"), Enum.Material.Metal)
+	-- Held DEV_ONLY ARC-7 silhouette at the right hip.
+	limb(
+		"PropBody",
+		Vector3.new(0.2, 0.28, 1.5),
+		CFrame.new(1.08, 2.62, -0.52) * CFrame.Angles(-0.5, 0.12, 0.1),
+		hex("1B2432"),
+		Enum.Material.Metal
+	)
+	limb(
+		"PropCell",
+		Vector3.new(0.1, 0.1, 0.5),
+		CFrame.new(1.08, 2.82, -0.9) * CFrame.Angles(-0.5, 0.12, 0.1),
+		cyan,
+		Enum.Material.Neon
+	)
+
+	local base = CFrame.new(4.1, 0, -3.2) * CFrame.Angles(0, math.rad(-24), 0)
+	local cam = workspace.CurrentCamera
+	local elapsed = 0
+	local low = false
+	local inspect = 0
+	local accentColor = amber
+
+	local function poseRig(t: number, animate: boolean)
+		local rigCFrame = base
+		if animate then
+			local breath = math.sin(t * 1.7)
+			local sway = math.sin(t * 0.52)
+			local shift = math.clamp(math.sin(t * 0.31) * 1.4, -1, 1)
+			rigCFrame = base * CFrame.new(sway * 0.16, breath * 0.02, 0) * CFrame.Angles(0, 0.14 * sway, 0.012 * shift)
+			-- Occasional equipment inspection: right forearm lifts toward the visor.
+			local cycle = t % MenuTheme.Motion.InspectCycle
+			local inspectTarget = if cycle > 3.2 and cycle < 5.6 then 1 else 0
+			inspect += (inspectTarget - inspect) * (1 - math.exp(-4.5 * (1 / 60)))
+			rigCFrame = rigCFrame * CFrame.Angles(0, 0, 0)
+		else
+			inspect += (0 - inspect) * 0.2
+		end
+		rigRoot.CFrame = rigCFrame
+		for _, item in pieces do
+			local offset = item.offset
+			local name = item.part.Name
+			if animate then
+				local breath = math.sin(t * 1.7)
+				local sway = math.sin(t * 0.52)
+				if
+					name == "UpperTorso"
+					or name == "ChestPlate"
+					or name == "Backpack"
+					or name == "Head"
+					or name == "Hair"
+					or name == "Headset"
+					or name == "Visor"
+				then
+					offset = offset * CFrame.new(0, breath * 0.035, 0)
+				end
+				if name == "Head" or name == "Hair" or name == "Headset" or name == "Visor" then
+					offset = offset * CFrame.Angles(0, math.sin(t * 0.37) * 0.12, 0)
+				end
+				if name == "RightLowerArm" or name == "RightGlove" then
+					offset = offset
+						* CFrame.new(0, 0.34 * inspect, 0.42 * inspect)
+						* CFrame.Angles(-1.15 * inspect, 0.35 * inspect, 0)
+				end
+				if name == "PropBody" or name == "PropCell" then
+					offset = offset
+						* CFrame.new(0, 0.2 * inspect, 0.16 * inspect)
+						* CFrame.Angles(-0.32 * inspect, 0, 0)
+				end
+			end
+			item.part.CFrame = rigCFrame * offset
+		end
+	end
+
+	local stage: Stage = {
+		folder = folder,
+		operator = "op_zero",
+		update = function(dt: number)
+			elapsed += dt
+			local camera = workspace.CurrentCamera or cam
+			if not camera then
+				return
+			end
+			poseRig(elapsed, not low)
+			if low then
+				camera.CFrame = CFrame.lookAt(Vector3.new(0.4, 2.7, 15.2), Vector3.new(1.6, 2.3, -2.2))
+				camera.FieldOfView = 62
+			else
+				local drift = math.sin(elapsed / MenuTheme.Motion.CameraDrift * math.pi * 2)
+				local bob = math.sin(elapsed * 0.21)
+				local eye = Vector3.new(drift * 0.55, 2.62 + bob * 0.05, 15.0 - drift * 0.18)
+				local target = Vector3.new(1.7 + drift * 0.2, 2.35, -2.2)
+				camera.CFrame = CFrame.lookAt(eye, target)
+				camera.FieldOfView = 60 + math.sin(elapsed * 0.17) * 0.6
+			end
+			if not low then
+				for i, mote in motes do
+					local anchor = moteAnchors[i]
+					mote.CFrame = anchor
+						* CFrame.new(math.sin(elapsed * 0.22 + i) * 0.5, math.cos(elapsed * 0.18 + i * 1.3) * 0.35, 0)
+				end
+				for _, light in lights do
+					light.Brightness = 2.25 + math.sin(elapsed * 1.3 + light.Range) * 0.12
+				end
+			end
+		end,
+		setOperator = function(operatorId: string, accent: string)
+			stage.operator = operatorId
+			accentColor = hex(accent)
+			accentPart.Color = accentColor
+			local name = string.upper(operatorId:gsub("^op_", ""))
+			for i, item in displays do
+				if i == 1 then
+					item.text = "CONTENDER // " .. name
+				elseif i == 2 then
+					item.text = "ARC-7 // READY"
+				else
+					item.text = "GRID 0" .. ((#operatorId % 7) + 2) .. " // STANDBY"
+				end
+				item.label.Text = item.text
+			end
+		end,
+		setLow = function(state: boolean)
+			low = state
+			folder:SetAttribute("LowGraphics", state)
+			for _, light in lights do
+				light.Enabled = not state
+			end
+			for _, mote in motes do
+				mote.Transparency = if state then 1 else 0.55
+			end
+			poseRig(elapsed, not state)
+		end,
+		destroy = function()
+			for key, value in lighting do
+				(Lighting :: any)[key] = value
+			end
+			folder:Destroy()
+		end,
+	}
+	stage.setOperator("op_zero", "FFB454")
+	poseRig(0, true)
+	return stage
+end
+
+return LobbyStage

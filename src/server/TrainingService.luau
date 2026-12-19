@@ -7,6 +7,12 @@ local art: Model? = nil
 return {
 	Name = "Training",
 	Start = function()
+		if game.ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor" then
+			local harbor = workspace:FindFirstChild("VF_Training")
+			assert(harbor and harbor:GetAttribute("MapId") == "DeadHarbor", "Missing local harbor layout")
+			trial = require(script.Parent.HarborRelay)(harbor)
+			return
+		end
 		if game:GetService("RunService"):IsStudio() and not workspace:FindFirstChild("VF_MovementLab") then
 			lab = require(script.Parent.MovementLab)()
 		end

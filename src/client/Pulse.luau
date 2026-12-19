@@ -1,6 +1,8 @@
 --!strict
 -- DEV_ONLY: a floating arcade projector, separate from the character and physics.
-local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
+local shared = game:GetService("ReplicatedStorage"):WaitForChild("shared")
+local cfg = require(shared:WaitForChild("MovementConfig"))
+local WeaponFeel = require(shared:WaitForChild("WeaponFeel"))
 local players = game:GetService("Players")
 local user = game:GetService("UserInputService")
 local player = players.LocalPlayer
@@ -135,6 +137,8 @@ local sparks: { Part } = {}
 for i = 1, 5 do
 	sparks[i] = effect("PulseSpark", v(0.04, 0.04, 0.24), if i % 2 == 0 then hot else orange)
 end
+local muzzleFlash = effect("PulseMuzzleFlash", v(0.3, 0.3, 0.3), hot)
+muzzleFlash.Shape = Enum.PartType.Ball
 local traceAt = -1
 local impact: CFrame? = nil
 local function fadeTrace(now: number)
@@ -204,6 +208,7 @@ if cyber.arc then
 		end
 	end
 	local shell = cyber.arc:Clone()
+	cyber.tone(shell)
 	shell.CFrame = CFrame.new(0, -0.02, -0.1627) * cyber.flip
 	shell.Parent = model
 	core.Position = v(0, 0.065, -1.55)
@@ -220,9 +225,18 @@ if cyber.arc then
 	piece(eye + v(0, 0.107, 0), v(0.146, 0.032, 0.104), dark, false, 0)
 end
 local ads, kick, velocity = 0, 0, 0
-local last = -1
+local last = -100
 local hitUntil = 0
 local hits = 0
+-- Virtual recoil presentation: kick decays back to zero, aim is never changed.
+local shotCount, lastShotAt = 0, -100
+local absorbPitch, absorbYaw = 0, 0
+local bloomCharge = 0
+local flashUntil = 0
+local shotToken = 0
+local bloomScale = Instance.new("UIScale")
+bloomScale.Scale = 1
+bloomScale.Parent = crosshair
 -- ViewportSize excludes safe insets. Its midpoint can miss the optical axis.
 local function opticalCenter(cam: Camera): Vector2
 	local p = cam:WorldToViewportPoint(cam.CFrame.Position + cam.CFrame.LookVector * 50)
@@ -258,7 +272,7 @@ for _, s in { -1, 1 } do
 		p.Parent = hand
 	end
 	detail(v(0, -0.13, 0.31), v(0.32, 0.33, 0.58), alloy)
-	detail(v(0, -0.07, 0.15), v(0.36, 0.35, 0.075), Color3.fromHex("F12D49"))
+	detail(v(0, -0.07, 0.15), v(0.36, 0.35, 0.075), Color3.fromHex("65685A"))
 	for i = -1, 2 do
 		detail(v((i - 0.5) * 0.079, 0.055, -0.13), v(0.075, 0.2, 0.18), alloy)
 	end
@@ -278,9 +292,12 @@ if cyber.arc then
 		p.Parent = sleeve
 	end
 	band(0.09, 0.33, 0.415, dark)
-	band(0.24, 0.055, 0.43, Color3.fromHex("CF2344"))
+	band(0.24, 0.055, 0.43, Color3.fromHex("827355"))
 	band(0.33, 0.14, 0.455, alloy)
-	band(1.12, 1.5, 0.49, Color3.fromHex("1F2938"))
+	band(1.12, 1.5, 0.49, Color3.fromHex("333B39"))
+	for i = 0, 4 do
+		band(0.49 + i * 0.115, 0.06, 0.51 + 0.007 * i, Color3.fromHex("262D2E"))
+	end
 	sleeve.WorldPivot = CFrame.identity
 end
 local function hideHands()
@@ -299,6 +316,8 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local sweep = math.sin(math.pi * phase)
 	local dodge = mode == "Mantle" or mode == "Roll" or mode == "Dive"
 	ads += ((if focus then 1 else 0) - ads) * (1 - math.exp(-dt * 19))
+	bloomCharge = WeaponFeel.Bloom(bloomCharge, false, dt)
+	bloomScale.Scale = 1 + bloomCharge * 0.42
 	local decay = math.exp(-dt * 20)
 	local delta = velocity + 20 * kick
 	kick = (kick + delta * dt) * decay
@@ -313,6 +332,9 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	end
 	local now = os.clock()
 	fadeTrace(now)
+	-- Muzzle flash is local feedback; the tracer still follows the server reply.
+	muzzleFlash.Transparency = if now < flashUntil and not player:GetAttribute("VFReducedMotion") then 0.05 else 1
+	muzzleFlash.CFrame = CFrame.new(core.Position) * CFrame.Angles(0, now * 31, 0)
 	dot.Visible = aligned
 	crosshair.Visible = not aligned
 	confirm.Visible = now < hitUntil
@@ -320,7 +342,8 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local displayedMode = if mode == "Focus" and not focus then "Idle" else mode
 	updateHUD(cam, displayedMode, hits, charge, stowed, refill ~= nil, phase)
 	reticle.Visible = not stowed and not dodge
-	local carry = cyber.draw(h, first, stowed, dt)
+	local recoil = if player:GetAttribute("VFReducedMotion") then 0 else kick * (1 - ads * 0.66)
+	local carry = cyber.draw(h, first, stowed, dt, recoil)
 	if not (first and stowed) and not model.Parent then
 		model.Parent = workspace
 	end
@@ -328,7 +351,6 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local character = h.Parent
 	local right = character and character:FindFirstChild("RightHand")
 	local back = character and character:FindFirstChild("UpperTorso")
-	local recoil = if player:GetAttribute("VFReducedMotion") then 0 else kick * (1 - ads * 0.66)
 
 	if first then
 		local mount = cam.CFrame
@@ -396,7 +418,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	else
 		hideHands()
 		if carry and cyber.arc then
-			model:PivotTo(carry * CFrame.Angles(0.035 * recoil, 0.0, 0.47 * sweep))
+			model:PivotTo(carry)
 		elseif stowed and back and back:IsA("BasePart") then
 			model:PivotTo(back.CFrame * CFrame.new(0.22, 0, back.Size.Z / 2 + 0.32) * CFrame.Angles(0.97, 0, -0.6))
 		elseif root and right and right:IsA("BasePart") then
@@ -408,7 +430,8 @@ end
 local function pulse(remote: RemoteEvent)
 	local cam = workspace.CurrentCamera
 	local character = player.Character
-	if not cam or not character or os.clock() - last < 0.13 then
+	local now = os.clock()
+	if not cam or not character or not WeaponFeel.CanFire(last, now) then
 		return
 	end
 	local h = character:FindFirstChildOfClass("Humanoid")
@@ -424,14 +447,41 @@ local function pulse(remote: RemoteEvent)
 	then
 		return
 	end
-	velocity += 36
-	last = os.clock()
+	velocity += WeaponFeel.Recoil.Kick * 38
+	last = now
+	if now - lastShotAt > WeaponFeel.BurstReset then
+		shotCount = 0
+	end
+	shotCount += 1
+	lastShotAt = now
+	local pitchKick, yawKick = WeaponFeel.Kick(shotCount)
+	absorbPitch += pitchKick
+	absorbYaw += yawKick
+	bloomCharge = math.min(WeaponFeel.Spread.MaxBloom, bloomCharge + WeaponFeel.Spread.PerShot)
+	flashUntil = now + 0.055
+	shotToken += 1
 	local p = point(cam)
 	local ray = cam:ViewportPointToRay(p.X, p.Y)
 	local params = RaycastParams.new()
 	params.FilterDescendantsInstances = { character }
 	local result = workspace:Raycast(ray.Origin, ray.Direction * 165, params)
-	remote:FireServer("Pulse", if result then result.Position else ray.Origin + ray.Direction * 165)
+	remote:FireServer("Pulse", if result then result.Position else ray.Origin + ray.Direction * 165, shotToken)
+end
+
+-- Called by TrainingView after camera input. Presentation only; decays to zero.
+local function camera(cam: Camera, dt: number, blocked: boolean)
+	if player:GetAttribute("VFReducedMotion") == true or blocked then
+		absorbPitch, absorbYaw = 0, 0
+		return
+	end
+	local decay = math.exp(-dt * WeaponFeel.Recoil.Return)
+	absorbPitch *= decay
+	absorbYaw *= decay
+	if math.abs(absorbPitch) < 0.00002 and math.abs(absorbYaw) < 0.00002 then
+		absorbPitch, absorbYaw = 0, 0
+		return
+	end
+	cam.CFrame = cam.CFrame * CFrame.Angles(absorbPitch, absorbYaw, 0)
 end
 local function response(character: Model, pos: Vector3, hit: boolean, total: number)
 	if player.Character ~= character then
@@ -462,13 +512,19 @@ end
 player.CharacterAdded:Connect(function()
 	hits = 0
 	hitUntil = 0
-	last = -1
+	last = -100
+	shotCount = 0
+	lastShotAt = -100
+	absorbPitch, absorbYaw = 0, 0
+	bloomCharge = 0
+	flashUntil = 0
 end)
 return {
 	suit = cyber.suit,
 	hideHands = hideHands,
 	render = render,
 	pulse = pulse,
+	camera = camera,
 	response = response,
 	model = model,
 	gui = gui,

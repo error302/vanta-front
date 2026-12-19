@@ -87,3 +87,16 @@ M1-04-F READY FOR REVIEW. Full-screen aiming layer and interrupted focus HUD. 21
 M1-04-G READY FOR REVIEW | ARC-7 now suppresses local shots during mantle and requests held Aim once after mantle or equip. 71 controls checks passed. Local Studio solo at 873 × 524 showed one aim layer and less than 0.001 px sight error at 45/55/65 degrees using scripted first-person rendering. See docs/evidence/M1-04-G. Rollback 246500a. M1-02-C remains first unfinished. Next run the Shift focus-loss and touch-to-C checks, then verify held Aim recovery against the server and repeat projection in notched landscape.
 
 M1-04-H READY FOR REVIEW | 2026-12-18. Local Foundry harbor study with PROPOSED ZERO gear. Desktop and iPhone 17 Pro simulation passed scripted equip recovery and optical alignment at 45/55/65 degrees. Two confirmed feedback hits and a five-hit bot down with respawn passed in solo Play. 220 offline checks passed. See docs/evidence/M1-04-H. Check actual touch and Shift focus loss before closing M1.
+
+## 2026-12-19 — MENU-01..08 slice, M1-05-J, WP-00-F
+
+- Added MENU-01 design tokens (`MenuTheme`), truthful catalog/navigation state (`MenuData`, `MenuState`) and brand/audio ID placeholders (`BrandAssets`).
+- Added `ReplicatedFirst` studio intro and startup loading screen with skip, reduced motion, stage text, timeout, retry and continue paths.
+- Added client menu stack: cinematic procedural lobby stage, seven destinations, secondary screens, interactive ViewportFrame weapon preview, map deployment loading with server ack, audio bus, keyboard/gamepad/touch focus and gameplay input lock.
+- Added `MenuService` session profile attributes, queue/cancel guard, deploy acknowledgement and session shot/hit counters.
+- Movement: prone roll, slide/crouch to dive, roll heading from camera; config additions `RollProneTime`, `ProneRollSpeed`.
+- Fire: shared `WeaponFeel` (cadence 0.108 s, reload 1.45 s, recoil, stance spread, bloom, deterministic scatter), server spread/cadence, client virtual recoil, bloom reticle, muzzle flash.
+- Added original synthesized menu audio sources and generator; registered as SOURCE READY, not uploaded.
+- Tests: new `menu.spec.luau` (84), `weapon.spec.luau` (586); motion spec extended to 61. CI workflow runs the new specs.
+- Preserved and committed the previously uncommitted DH-01 / M1-04-H owner work in the same implementation commit.
+- Not run: Studio Play visual/input/touch/gamepad checks, device performance, footage capture. MENU-07/08 remain open.

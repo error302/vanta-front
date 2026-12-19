@@ -2,6 +2,12 @@
   "name": "VANTA_FRONT",
   "tree": {
     "$className": "DataModel",
+    "ReplicatedFirst": {
+      "$className": "ReplicatedFirst",
+      "VantaStartup": {
+        "$path": "src/replicatedFirst"
+      }
+    },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "shared": {

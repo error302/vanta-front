@@ -34,6 +34,8 @@ kernel:Register({
 	end,
 })
 
+kernel:Register(require(script.Parent.MenuService))
+
 if game:GetService("RunService"):IsStudio() then
 	remotes:Register({
 		Id = "vf_request",

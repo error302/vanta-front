@@ -14,6 +14,8 @@ local function new()
 	local lead = 1
 	local slideSink = 0
 	local runBlend = 0
+	local ready = 0
+	local breath = 0
 	local crouch, fall, elapsed, landing = 0, 0, 1, 0
 
 	local function advance(
@@ -78,6 +80,7 @@ local function new()
 		velocity = Vector3.zero
 		phase, weight = 0, 0
 		runBlend = 0
+		ready = 0
 	end
 	local function pose(
 		f: { [string]: CFrame },
@@ -126,6 +129,16 @@ local function new()
 		local height = 2.93 - sink + 0.052 * amount * math.cos(2 * beat)
 		runBlend += (clips.sprint(speed) - runBlend) * (1 - math.exp(-16 * dt))
 		local run = runBlend * (1 - skid) * (1 - low)
+		-- Left shoulder leads. Leave the native rig and its movement inputs untouched.
+		local armed = not h:GetAttribute("VFStowed") and not h:GetAttribute("VFMantle")
+		ready += ((if armed then 1 else 0) - ready) * (1 - math.exp(-14 * dt))
+		local brace = ready * (1 - skid) * (1 - low)
+		local hold = brace * (1 - run)
+		breath = (breath + dt * 2.35) % (2 * math.pi)
+		local rise = if game.Players.LocalPlayer:GetAttribute("VFReducedMotion")
+			then 0
+			else math.sin(breath) * (1 - amount)
+		height -= 0.105 * hold * (1 - crouch)
 		height += (0.95 - height) * smooth(slideSink) + 0.24 * flight
 		local hip = v(0, 2.93, 0)
 		local pivot = floor + up * (height + (0.62 - height) * ground) + facing.RightVector * 0.058 * sway
@@ -146,14 +159,18 @@ local function new()
 		local waist = v(0, 3.09, 0)
 		local drive = base
 			* CFrame.new(waist)
-			* CFrame.Angles(-0.11 * run - 0.14 * skid, -0.21 * run * sway, -0.045 * run * sway)
+			* CFrame.Angles(
+				-0.11 * run - 0.14 * skid - 0.14 * hold + 0.012 * rise * hold,
+				-0.21 * run * sway - 0.34 * hold - 0.11 * hold * sway,
+				-0.045 * run * sway - 0.052 * hold
+			)
 			* CFrame.new(-waist)
-		local chest = f.UpperTorso:Lerp(drive, math.max(low, skid, run))
+		local chest = f.UpperTorso:Lerp(drive, math.max(low, skid, run, brace) * weight)
 		local shift = chest * f.UpperTorso:Inverse()
 		local neck = v(0, 4.81, 0)
 		f.Head = chest
 			* CFrame.new(neck)
-			* CFrame.Angles(1.14 * low, 0, 0)
+			* CFrame.Angles(1.14 * low + 0.075 * hold, 0.31 * hold + 0.09 * hold * sway, -0.05 * hold)
 			* CFrame.new(-neck)
 			* f.UpperTorso:Inverse()
 			* f.Head
@@ -161,7 +178,7 @@ local function new()
 		for _, side in { "Left", "Right" } do
 			local s = if side == "Left" then -1 else 1
 			local a, b, c = v(0.293 * s, 2.764, 0), v(0.392 * s, 1.56, -0.01), v(0.47 * s, 0.448, 0)
-			if math.max(low, skid, run) > 0 then
+			if math.max(low, skid, run, brace) > 0 then
 				local shoulder = v(0.687 * s, 4.31, 0)
 				local elbow = v(0.84 * s, 3.54, 0)
 				local wrist = v(s, 2.72, -0.035)
@@ -186,6 +203,7 @@ local function new()
 			local lift = math.sin(math.pi * u) * amount
 			local reach = stride * stance * 0.5 * amount
 			local home = floor + facing.RightVector * (0.43 * s)
+			home += (facing.RightVector * 0.105 - facing.LookVector * 0.32) * s * hold * (1 - amount)
 			local lane = home + (facing.RightVector * 0.24 + facing.LookVector * 0.34) * s * lateral
 			local goal = lane + travel * (reach * (if t < stance then 1 - 2 * t / stance else 2 * smooth(u) - 1))
 			-- Separate the passing shoe from the supporting ankle during a side step.

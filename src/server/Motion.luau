@@ -26,6 +26,7 @@ export type State = {
 	evadeReady: number,
 	slideSpeed: number,
 	dive: boolean,
+	proneRoll: boolean,
 	finishLow: boolean,
 }
 function Motion.new(): State
@@ -45,6 +46,7 @@ function Motion.new(): State
 		evadeReady = 0,
 		slideSpeed = 23,
 		dive = false,
+		proneRoll = false,
 		finishLow = false,
 	}
 end
@@ -70,20 +72,34 @@ function Motion.input(
 		s.tactical = false
 		s.untilTime = 0
 		s.ready = math.max(s.ready, t + 0.36)
+	elseif key == "Roll" and down and s.prone and grounded and not s.aim and t >= s.evadeReady and t >= s.dodgeEnd then
+		-- Roll out of prone: rise into a roll instead of staying stuck on the floor.
+		s.buffered = 0
+		s.prone = false
+		s.crouch = false
+		s.tactical = false
+		s.untilTime = 0
+		s.finishLow = false
+		s.dive = false
+		s.proneRoll = true
+		s.dodgeEnd = t + cfg.RollProneTime
+		s.evadeReady = s.dodgeEnd + cfg.DodgeCooldown
+		s.ready = math.max(s.ready, s.dodgeEnd + 0.08)
 	elseif
 		(key == "Evade" or key == "Roll")
 		and down
 		and grounded
 		and moving
 		and not s.aim
-		and not s.crouch
 		and not s.prone
 		and t >= s.evadeReady
 		and t >= s.dodgeEnd
 	then
 		s.buffered = 0
 		s.finishLow = false
+		s.untilTime = 0
 		s.dive = key == "Evade"
+		s.proneRoll = false
 		s.dodgeEnd = t + (if s.dive then cfg.DiveTime else cfg.RollTime)
 		s.evadeReady = s.dodgeEnd + cfg.DodgeCooldown
 		s.ready = math.max(s.ready, s.dodgeEnd + 0.08)
@@ -142,7 +158,7 @@ function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean, 
 		Motion.input(s, "Crouch", true, t, true, true, contact)
 	end
 	if t < s.dodgeEnd then
-		local launch = if s.dive then cfg.DiveSpeed else cfg.RollSpeed
+		local launch = if s.dive then cfg.DiveSpeed elseif s.proneRoll then cfg.ProneRollSpeed else cfg.RollSpeed
 		local exit = if s.finishLow
 			then cfg.Prone
 			elseif s.aim then cfg.Focus
@@ -158,6 +174,9 @@ function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean, 
 		s.crouch = false
 		s.tactical = false
 		s.untilTime = 0
+	end
+	if t >= s.dodgeEnd then
+		s.proneRoll = false
 	end
 	if not grounded and t < s.untilTime then
 		-- Jump-cancel consumes the slide, even if the button stays down.

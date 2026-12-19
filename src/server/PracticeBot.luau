@@ -21,6 +21,7 @@ local LANE_MIN_X = -4
 local LANE_MAX_X = 24
 local LANE_Y = 0.2
 local LANE_SPEED = 7
+local harbor = if storage:GetAttribute("VFMap") == "DeadHarbor" then require(storage.shared.DeadHarbor) else nil
 local MAX_HEALTH = 100
 local SHOT_DAMAGE = 8
 local SHOT_INTERVAL = 1.35
@@ -166,7 +167,7 @@ local function build(): Model
 	gui.Adornee = headPart
 	gui.Size = UDim2.fromOffset(92, 21)
 	gui.StudsOffset = v(0, 1.15, 0)
-	gui.MaxDistance = 140
+	gui.MaxDistance = if harbor then 32 else 140
 	gui.Parent = headPart
 	local plate = Instance.new("Frame")
 	plate.Size = UDim2.fromScale(1, 1)
@@ -319,7 +320,31 @@ function PracticeBot.Start()
 			end
 			local x = PracticeMath.laneX(elapsed, LANE_MIN_X, LANE_MAX_X, LANE_SPEED)
 			local bob = math.sin(elapsed * 3.1) * 0.1
-			bot:PivotTo(CFrame.new(x, LANE_Y + bob, LANE_Z))
+			if harbor then
+				local index = storage:GetAttribute("RelayIndex") or 1
+				local relay = harbor.relays[index]
+				if not relay then
+					bot:PivotTo(CFrame.new(0, -60, 0))
+					return
+				end
+				local pos = v(relay.x + PracticeMath.laneX(elapsed, -7, 7, 5), bob, relay.z - 5)
+				local facing = pos + Vector3.zAxis
+				local best = SHOT_RANGE
+				for _, player in players:GetPlayers() do
+					local character = player.Character
+					local root = character and character:FindFirstChild("HumanoidRootPart")
+					if root and root:IsA("BasePart") then
+						local delta = (root.Position - pos) * v(1, 0, 1)
+						if delta.Magnitude > 0.1 and delta.Magnitude < best then
+							facing = pos - delta
+							best = delta.Magnitude
+						end
+					end
+				end
+				bot:PivotTo(CFrame.lookAt(pos, facing))
+			else
+				bot:PivotTo(CFrame.new(x, LANE_Y + bob, LANE_Z))
+			end
 			if os.clock() >= nextShot then
 				nextShot = os.clock() + SHOT_INTERVAL
 				fire()

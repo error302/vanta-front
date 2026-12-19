@@ -1,0 +1,330 @@
+--!strict
+-- MENU-05 map deployment loading screen. Map-specific layout, real stage text,
+-- determinate or indeterminate progress, timeout and return handling.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MenuTheme = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme"))
+local BrandAssets = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("BrandAssets"))
+local Components = require(script.Parent.Components)
+
+local DeployScreen = {}
+
+export type MapView = {
+	id: string,
+	name: string,
+	mode: string,
+	objective: string,
+	tip: string,
+	status: string,
+	accent: string,
+}
+
+export type Handle = {
+	setStage: (text: string, fraction: number?) -> (),
+	fail: (message: string) -> (),
+	finish: (onDone: () -> ()) -> (),
+	destroy: () -> (),
+}
+
+local TIMEOUT = 14
+
+function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () -> (), onRetry: () -> ()): Handle
+	local player = Players.LocalPlayer
+	local scale = layout.scale
+	local compact = layout.compact
+	local accent = map.accent
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "VF_Deploy"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 90
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Parent = player:WaitForChild("PlayerGui")
+
+	local root = Components.Frame(gui, {
+		size = UDim2.fromScale(1, 1),
+		color = MenuTheme.Color.Void,
+		name = "Root",
+	})
+	local safe = Components.Frame(root, {
+		size = UDim2.fromScale(1, 1),
+		color = MenuTheme.Color.Void,
+		transparency = 1,
+		name = "Safe",
+	})
+	safe.AnchorPoint = Vector2.new(0.5, 0.5)
+	safe.Position = UDim2.fromScale(0.5, 0.5)
+	safe.Size = UDim2.fromScale(1, 1)
+	-- Ambient backdrop: large diagonal accent bars and a procedural skyline.
+	local art = Components.Frame(safe, {
+		size = UDim2.fromScale(1, 1),
+		color = MenuTheme.Color.Backdrop,
+		name = "Art",
+	})
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = 35
+	gradient.Color = ColorSequence.new(Color3.fromHex(MenuTheme.Color.Backdrop), Color3.fromHex(MenuTheme.Color.Void))
+	gradient.Parent = art
+	for i = 1, 5 do
+		local bar = Components.Frame(art, {
+			size = UDim2.new(0.012, 0, 0.9, 0),
+			position = UDim2.new(0.05 + i * 0.055, 0, 0.05 + (i % 2) * 0.06, 0),
+			anchor = Vector2.new(0.5, 0),
+			color = accent,
+			name = "AccentBar",
+		})
+		bar.BackgroundTransparency = 0.86
+		bar.Rotation = 14
+	end
+	local blockCount = 12
+	for i = 1, blockCount do
+		local height = 0.12 + ((i * 37) % 26) / 100
+		local tower = Components.Frame(art, {
+			size = UDim2.new(1 / blockCount, -6, height, 0),
+			position = UDim2.new((i - 1) / blockCount, 0, 1 - height - 0.02, 0),
+			color = if i % 3 == 0 then accent else MenuTheme.Color.Panel,
+			name = "Skyline",
+		})
+		tower.BackgroundTransparency = if i % 3 == 0 then 0.86 else 0.72
+	end
+	local mapImage = BrandAssets.MapImages[map.id]
+	if typeof(mapImage) == "number" and mapImage > 0 then
+		local img = Instance.new("ImageLabel")
+		img.Name = "MapImage"
+		img.BackgroundTransparency = 1
+		img.Size = UDim2.fromScale(1, 1)
+		img.Image = "rbxassetid://" .. tostring(mapImage)
+		img.ScaleType = Enum.ScaleType.Crop
+		img.ImageTransparency = 0.15
+		img.Parent = art
+	end
+
+	local dx = if compact then 0.05 else 0.07
+	local top = if compact then 0.06 else 0.1
+	local titleWidth = if compact then 0.9 else 0.56
+	Components.Label(safe, {
+		text = "DEPLOYMENT",
+		size = UDim2.fromScale(0.4, 0.04),
+		position = UDim2.fromScale(dx, top),
+		color = accent,
+		font = MenuTheme.Font.Heading,
+		textSize = math.max(12, math.round(12 * scale)),
+	})
+	Components.Label(safe, {
+		text = string.upper(map.name),
+		size = UDim2.new(titleWidth, 0, 0.2, 0),
+		position = UDim2.fromScale(dx, top + 0.05),
+		color = MenuTheme.Color.Text,
+		font = MenuTheme.Font.Display,
+		textSize = math.max(28, math.round(44 * scale)),
+		wrap = true,
+	})
+	Components.Label(safe, {
+		text = string.upper(map.mode) .. "   /   " .. string.upper(map.status),
+		size = UDim2.fromScale(titleWidth, 0.05),
+		position = UDim2.fromScale(dx, top + 0.24),
+		color = MenuTheme.Color.Muted,
+		font = MenuTheme.Font.Heading,
+		textSize = math.max(11, math.round(13 * scale)),
+	})
+	local card = Components.Frame(safe, {
+		size = UDim2.new(titleWidth, 0, if compact then 0.26 else 0.2, 0),
+		position = UDim2.fromScale(dx, top + 0.31),
+		color = MenuTheme.Color.Panel,
+		transparency = 0.14,
+		radius = MenuTheme.Radius.Panel,
+		name = "Brief",
+	})
+	Components.Stroke(card, MenuTheme.Color.Line, 0.5)
+	Components.Label(card, {
+		text = "OBJECTIVE",
+		size = UDim2.new(1, -24, 0, 18),
+		position = UDim2.fromOffset(12, 8),
+		color = accent,
+		font = MenuTheme.Font.Heading,
+		textSize = math.max(10, math.round(11 * scale)),
+	})
+	Components.Label(card, {
+		text = map.objective,
+		size = UDim2.new(1, -24, 1, -34),
+		position = UDim2.fromOffset(12, 28),
+		color = MenuTheme.Color.Text,
+		font = MenuTheme.Font.Body,
+		textSize = math.max(11, math.round(14 * scale)),
+		wrap = true,
+	})
+	if not compact then
+		Components.Label(safe, {
+			text = "TIP",
+			size = UDim2.fromScale(0.3, 0.03),
+			position = UDim2.fromScale(0.66, top + 0.1),
+			color = accent,
+			font = MenuTheme.Font.Heading,
+			textSize = math.max(11, math.round(12 * scale)),
+		})
+		Components.Label(safe, {
+			text = map.tip,
+			size = UDim2.fromScale(0.27, 0.16),
+			position = UDim2.fromScale(0.66, top + 0.14),
+			color = MenuTheme.Color.Muted,
+			font = MenuTheme.Font.Body,
+			textSize = math.max(12, math.round(14 * scale)),
+			wrap = true,
+		})
+	end
+
+	-- Live status rail along the bottom.
+	local railY = if compact then 0.7 else 0.78
+	local stage = Components.Label(safe, {
+		text = "PREPARING DEPLOYMENT",
+		size = UDim2.fromScale(titleWidth, 0.045),
+		position = UDim2.fromScale(dx, railY - 0.07),
+		color = MenuTheme.Color.Text,
+		font = MenuTheme.Font.Heading,
+		textSize = math.max(12, math.round(14 * scale)),
+	})
+	local railWidth = if compact then 0.9 else 0.56
+	local rail, fill = Components.Bar(safe, 10, math.max(4, math.round(5 * scale)), accent)
+	rail.Size = UDim2.new(railWidth, 0, 0, math.max(4, math.round(5 * scale)))
+	rail.Position = UDim2.fromScale(dx, railY)
+	fill.Size = UDim2.fromScale(0.22, 1)
+	local pct = Components.Label(safe, {
+		text = "WAITING",
+		size = UDim2.fromScale(0.2, 0.04),
+		position = UDim2.new(dx + railWidth, -140 * scale, railY, -4),
+		color = MenuTheme.Color.Muted,
+		font = MenuTheme.Font.Mono,
+		textSize = math.max(11, math.round(12 * scale)),
+		align = Enum.TextXAlignment.Right,
+	})
+	local failure = Components.Label(safe, {
+		text = "",
+		size = UDim2.fromScale(railWidth, 0.07),
+		position = UDim2.fromScale(dx, railY + 0.05),
+		color = MenuTheme.Color.Red,
+		font = MenuTheme.Font.Body,
+		textSize = math.max(12, math.round(13 * scale)),
+		wrap = true,
+	})
+	local returnBtn = Components.Button(safe, {
+		text = "RETURN TO LOBBY",
+		size = UDim2.fromOffset(math.round(190 * scale) + 30, math.round(42 * scale)),
+		position = UDim2.new(dx, math.round(170 * scale) + 30, railY + 0.13, 0),
+		onActivate = onReturn,
+	})
+	local retryButton = Components.Button(safe, {
+		text = "RETRY",
+		size = UDim2.fromOffset(math.round(140 * scale) + 30, math.round(42 * scale)),
+		position = UDim2.fromScale(dx, railY + 0.13),
+		primary = true,
+		onActivate = function()
+			failure.Text = ""
+			retryButton.Visible = false
+			returnBtn.Visible = false
+			onRetry()
+		end,
+	})
+	retryButton.Visible = false
+	returnBtn.Visible = false
+
+	local handle: Handle = nil :: any
+	local started = os.clock()
+	local phase = 0
+	local spinning = true
+	local fraction: number? = nil
+	local done = false
+	local failureMessage = ""
+	local timeoutAt = TIMEOUT
+
+	local function showFailure(message: string)
+		failureMessage = message
+		failure.Text = message
+		stage.Text = "DEPLOYMENT PAUSED"
+		pct.Text = "FAILED"
+		spinning = false
+		retryButton.Visible = true
+		returnBtn.Visible = true
+		retryButton.Selectable = true
+	end
+
+	handle = {
+		setStage = function(text: string, value: number?)
+			if done then
+				return
+			end
+			failureMessage = ""
+			failure.Text = ""
+			retryButton.Visible = false
+			returnBtn.Visible = false
+			stage.Text = text
+			fraction = value
+			spinning = value == nil
+			started = os.clock()
+			timeoutAt = TIMEOUT
+		end,
+		fail = function(message: string)
+			showFailure(message)
+		end,
+		finish = function(onDone: () -> ())
+			if done then
+				return
+			end
+			done = true
+			spinning = false
+			stage.Text = "ENTERING " .. string.upper(map.name)
+			pct.Text = "READY"
+			fill.Size = UDim2.fromScale(1, 1)
+			task.spawn(function()
+				local steps = 8
+				for i = 1, steps do
+					fill.Size = UDim2.fromScale(1 - i / steps * 0.001, 1)
+					root.BackgroundTransparency = i / steps * 0.85
+					art.BackgroundTransparency = i / steps * 0.85
+					task.wait(MenuTheme.Motion.Deploy * 0.06)
+				end
+				task.wait(0.18)
+				gui:Destroy()
+				onDone()
+			end)
+		end,
+		destroy = function()
+			done = true
+			spinning = false
+			gui:Destroy()
+		end,
+	}
+
+	local connection = RunService.RenderStepped:Connect(function(dt: number)
+		if done then
+			return
+		end
+		phase += dt
+		if failureMessage == "" and os.clock() - started > timeoutAt then
+			showFailure("Deployment is taking longer than expected. Check your connection and retry.")
+			return
+		end
+		if fraction then
+			local wave = 0.94 + math.sin(phase * 3.2) * 0.04
+			fill.Size = UDim2.fromScale(math.clamp(fraction * wave, 0, 1), 1)
+			pct.Text = string.format("%d%%", math.floor(fraction * 100))
+		elseif spinning then
+			local dots = 1 + math.floor(phase * 2.5) % 3
+			fill.Size = UDim2.fromScale(0.18 + 0.06 * math.sin(phase * 2.4), 1)
+			pct.Text = string.rep(".", dots)
+		end
+	end)
+	local oldDestroy = handle.destroy
+	handle.destroy = function()
+		connection:Disconnect()
+		oldDestroy()
+	end
+	local oldFinish = handle.finish
+	handle.finish = function(onDone: () -> ())
+		connection:Disconnect()
+		oldFinish(onDone)
+	end
+	return handle
+end
+
+return DeployScreen

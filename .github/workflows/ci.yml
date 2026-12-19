@@ -33,7 +33,15 @@ jobs:
         run: |
           lune run tests/bootstrap.spec.luau
           lune run tests/config.spec.luau
+          lune run tests/controls.spec.luau
+          lune run tests/inputs.spec.luau
+          lune run tests/menu.spec.luau
           lune run tests/motion.spec.luau
+          lune run tests/momentum.spec.luau
+          lune run tests/practice.spec.luau
+          lune run tests/weapon.spec.luau
+          lune run tests/zero.spec.luau
+          lune run tests/HarborRelay.spec.luau
 
       - name: Check formatting
         run: stylua --check src tests
@@ -42,7 +50,19 @@ jobs:
         run: selene src tests
 
       - name: Analyze pure shared modules
-        run: luau-lsp analyze --platform=standard src/shared/Kernel.luau src/shared/Config/FeatureFlags.luau src/shared/Config/Ids.luau src/shared/Net/RemoteRegistry.luau tests/bootstrap.spec.luau tests/config.spec.luau
+        run: >-
+          luau-lsp analyze --platform=standard
+          src/shared/Kernel.luau
+          src/shared/Config/FeatureFlags.luau
+          src/shared/Config/Ids.luau
+          src/shared/Config/MenuTheme.luau
+          src/shared/Config/BrandAssets.luau
+          src/shared/MenuData.luau
+          src/shared/MenuState.luau
+          src/shared/WeaponFeel.luau
+          src/shared/Net/RemoteRegistry.luau
+          tests/bootstrap.spec.luau
+          tests/config.spec.luau
 
       - name: Build Rojo place validation file
         run: rojo build default.project.json --output "$RUNNER_TEMP/VANTA_FRONT.rbxl"

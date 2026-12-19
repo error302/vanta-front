@@ -1,0 +1,136 @@
+--!strict
+-- MENU-01/07 pure checks: tokens, truthful catalog, navigation and responsive layout.
+local theme = require("../src/shared/Config/MenuTheme")
+local data = require("../src/shared/MenuData")
+local state = require("../src/shared/MenuState")
+
+local count = 0
+local function check(condition: boolean, name: string)
+	assert(condition, name)
+	count += 1
+end
+
+-- Theme and layout.
+check(theme.Version == 1, "theme version")
+check(
+	theme.Motion.Intro <= 2.5 and theme.Motion.IntroReduced < theme.Motion.Intro,
+	"intro is short and reduced motion is shorter"
+)
+for _, view in
+	{
+		theme.Viewports.Desktop,
+		theme.Viewports.Laptop,
+		theme.Viewports.MobileLandscape,
+		theme.Viewports.NotchedLandscape,
+	}
+do
+	local layout = theme.Layout(view.width, view.height, { top = 0, bottom = 0, left = 0, right = 0 })
+	check(layout.scale > 0.4 and layout.scale <= 1.25, "scale bounded at " .. view.width .. "x" .. view.height)
+	check(layout.width == view.width and layout.height == view.height, "safe size kept")
+end
+local desktop = theme.Layout(1920, 1080, nil)
+check(not desktop.compact and desktop.navWidth > desktop.topBar, "desktop uses side navigation")
+check(desktop.columns == 3, "1920 uses three columns")
+local laptop = theme.Layout(1366, 768, nil)
+check(not laptop.compact and laptop.scale < desktop.scale, "laptop scales down without compact mode")
+check(laptop.columns == 2, "1366 uses two columns")
+local mobile = theme.Layout(844, 390, nil)
+check(mobile.compact and mobile.navWidth == 0, "mobile landscape uses compact top navigation")
+local notched = theme.Layout(873, 401, { top = 0, bottom = 21, left = 44, right = 44 })
+check(notched.compact and notched.width == 785, "safe-area insets reduce the canvas")
+check(theme.Ease(0, 0, 0.2) == 0 and theme.Ease(0.2, 0, 0.2) == 1 and theme.Ease(1, 0, 0) == 1, "ease boundaries")
+
+-- Destinations.
+local ids: { [string]: boolean } = {}
+for _, d in data.Destinations do
+	ids[d.id] = true
+end
+check(#data.Destinations == 7, "seven main destinations")
+check(
+	ids.play and ids.loadout and ids.operators and ids.career and ids.challenges and ids.store and ids.settings,
+	"all destinations present"
+)
+check(data.Destinations[1].id == "play" and data.Destinations[1].primary, "PLAY is first and primary")
+
+-- Roster matches masterplan 9.5.
+check(#data.Operators == 8, "eight operators")
+local starters = 0
+local seen: { [string]: boolean } = {}
+for _, op in data.Operators do
+	check(not seen[op.id], "unique operator " .. op.id)
+	seen[op.id] = true
+	if op.starter then
+		starters += 1
+	end
+end
+check(starters == 2, "two free starter operators")
+check(data.Operator("op_zero") ~= nil and data.Operator("op_zero").name == "ZERO", "ZERO is first starter")
+check(data.Operator("missing") == nil, "unknown operator returns nil")
+
+-- Maps.
+check(#data.Maps == 4, "four map entries")
+check(data.Map("TrainingFacility").playable, "training is playable")
+check(data.Map("DeadHarbor").playable, "harbor prototype is deployable when present")
+check(not data.Map("SectorZero").playable and not data.Map("TheGrid").playable, "unbuilt maps are not playable")
+
+-- Truthful profile defaults.
+local profile = data.NewProfile()
+for key, value in data.DefaultProfile do
+	local actual = (profile :: any)[key] or (profile.owned :: any)[key]
+	check(actual ~= nil or key == "owned", "profile keeps " .. key)
+	if key ~= "mode" and type(value) == "number" then
+		check(actual == value, "default " .. key .. " is truthful zero or starter value")
+	end
+end
+check(profile.xp == 0 and profile.shots == 0 and profile.hits == 0 and profile.matches == 0, "no fabricated stats")
+check(profile.owned.op_zero and profile.owned.op_nova and not profile.owned.op_ghost, "only starters are owned")
+check(#data.Products == 0, "store has no unapproved products")
+check(#data.Challenges == 2, "challenge list present")
+
+-- Progression.
+local p0 = data.Progress(0)
+check(p0.level == 1 and p0.into == 0 and p0.fraction == 0 and p0.tier == "Recruit", "zero XP is level 1 recruit")
+local p1500 = data.Progress(1500)
+check(p1500.level == 2 and p1500.into == 500 and p1500.fraction == 0.5, "XP splits into levels")
+local pBig = data.Progress(999999)
+check(pBig.level > 1 and pBig.fraction >= 0 and pBig.fraction <= 1, "large XP stays bounded")
+local pneg = data.Progress(-50)
+check(pneg.level == 1 and pneg.xp == 0, "negative XP clamps")
+
+-- Challenge progress uses real session stats.
+check(data.ChallengeProgress(data.Challenges[1], profile) == 0, "challenge starts at zero")
+profile.hits = 7
+check(data.ChallengeProgress(data.Challenges[1], profile) == 5, "challenge caps at target")
+profile.hits = 3
+check(data.ChallengeProgress(data.Challenges[1], profile) == 3, "challenge tracks session hits")
+
+-- Queue status is truthful.
+check(data.QueueStatus("unavailable", false):find("not active") ~= nil, "disabled queue tells the truth")
+check(data.QueueStatus("queued", true):find("Searching") ~= nil, "enabled queue reports searching")
+
+-- Navigation state machine.
+local s = state.New()
+check(s.destination == "play" and s.operator == "op_zero", "state starts on PLAY with ZERO")
+check(not state.Select(s, "nope"), "unknown destination rejected")
+check(state.Select(s, "loadout") and s.destination == "loadout" and s.history[1] == "play", "select pushes history")
+check(state.Select(s, "loadout") and #s.history == 1, "repeat select does not duplicate history")
+check(state.Select(s, "operators"), "select operators")
+check(state.Back(s) == "loadout", "back pops history")
+check(state.Back(s) == "play" and #s.history == 0, "back returns to play")
+check(state.Back(s) == "play", "back at play stays at play")
+check(state.SelectOperator(s, "op_nova") and s.operator == "op_nova", "owned operator equip")
+check(not state.SelectOperator(s, "op_phantom") and s.operator == "op_nova", "locked operator rejected")
+check(
+	state.CanDeploy("TrainingFacility") and not state.CanDeploy("SectorZero"),
+	"deploy allowed only for playable maps"
+)
+check(state.BeginDeploy(s, "TrainingFacility") and s.deployMap == "TrainingFacility", "deploy begin")
+state.EndDeploy(s)
+check(s.deployMap == nil, "deploy end")
+check(not state.BeginDeploy(s, "TheGrid") and s.deployMap == nil, "unbuilt map cannot deploy")
+check(not state.Queue(s, "queue", false) and s.queue == "unavailable", "queue refused while disabled")
+check(state.Queue(s, "queue", true) and s.queue == "queued", "queue when enabled")
+check(state.Queue(s, "cancel", true) and s.queue == "idle", "cancel queue clears state")
+check(not state.Queue(s, "bogus", true) and s.queue == "idle", "unknown queue action ignored")
+
+print(`menu.spec.luau: {count} checks passed`)

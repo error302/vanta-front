@@ -15,6 +15,8 @@ return table.freeze({
 	CancelCooldown = 0.49,
 	DiveTime = 0.78,
 	RollTime = 0.61,
+	RollProneTime = 0.7,
+	ProneRollSpeed = 15.5,
 	DiveSpeed = 23,
 	RollSpeed = 18,
 	Recovery = 0.22,

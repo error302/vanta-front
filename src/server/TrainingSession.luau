@@ -7,6 +7,8 @@ local dress = require(script.Parent.Zero)
 local mantle = require(script.Parent.Mantle)
 local motion = require(script.Parent.Motion)
 local PracticeBot = require(script.Parent.PracticeBot)
+local MenuService = require(script.Parent.MenuService)
+local WeaponFeel = require(storage.shared.WeaponFeel)
 type Session = {
 	body: Humanoid,
 	state: motion.State,
@@ -18,6 +20,9 @@ type Session = {
 	count: number,
 	ammo: number,
 	refill: number,
+	shotIndex: number,
+	lastShot: number,
+	seed: number,
 }
 local sessions: { [Player]: Session } = {}
 local channels: { RemoteEvent } = {}
@@ -41,6 +46,9 @@ local function session(p: Player): Session?
 			count = 0,
 			ammo = 24,
 			refill = 0,
+			shotIndex = 0,
+			lastShot = -10,
+			seed = math.random(1, 999983),
 		}
 		sessions[p] = s
 		body:SetAttribute("VFStowed", false)
@@ -162,7 +170,7 @@ local function start()
 				and s.refill == 0
 				and now >= s.state.dodgeEnd
 			then
-				s.refill = now + 1.45
+				s.refill = now + WeaponFeel.ReloadTime
 				s.body:SetAttribute("VFRefill", workspace:GetServerTimeNow())
 				return
 			end
@@ -217,16 +225,37 @@ local function start()
 			if not (delta.Magnitude > 0.1 and delta.Magnitude < 220) then
 				return
 			end
-			s.nextPulse = now + 0.113
+			s.nextPulse = now + WeaponFeel.FireInterval - 0.012
+			if now - s.lastShot > WeaponFeel.BurstReset then
+				s.shotIndex = 0
+			end
+			s.shotIndex += 1
+			s.lastShot = now
 			s.ammo -= 1
 			s.body:SetAttribute("VFCharge", s.ammo)
 			if s.ammo == 0 then
-				s.refill = now + 1.45
+				s.refill = now + WeaponFeel.ReloadTime
 				s.body:SetAttribute("VFRefill", workspace:GetServerTimeNow())
 			end
+			-- Server-owned spread: deterministic from the session seed and burst index.
+			local span = moving(s.body)
+			local stance = if s.state.airborne
+				then "Airborne"
+				elseif s.state.prone then "Prone"
+				elseif (s.state.sprint or s.state.tactical) and span then "Sprint"
+				else "Idle"
+			local base = WeaponFeel.BaseSpread(stance, s.state.aim, span)
+			local bloom = math.min(WeaponFeel.Spread.MaxBloom, (s.shotIndex - 1) * WeaponFeel.Spread.PerShot)
+			local spread = math.rad(WeaponFeel.SpreadDegrees(base, bloom))
+			local ox, oy = WeaponFeel.Scatter(s.seed, s.shotIndex)
+			local dir = delta.Unit
+			local right = dir:Cross(Vector3.yAxis)
+			right = if right.Magnitude > 0.001 then right.Unit else Vector3.xAxis
+			local upVector = right:Cross(dir).Unit
+			local aimDir = (dir + right * (ox * spread) + upVector * (oy * spread)).Unit
 			local filter = RaycastParams.new()
 			filter.FilterDescendantsInstances = { character }
-			local ray = workspace:Raycast(head.Position, delta.Unit * (delta.Magnitude + 0.25), filter)
+			local ray = workspace:Raycast(head.Position, aimDir * (delta.Magnitude + 0.25), filter)
 			local botHit = ray ~= nil and PracticeBot.IsTarget(ray.Instance)
 			local hit = ray ~= nil and (targets[ray.Instance] == true or botHit)
 			if hit then
@@ -235,6 +264,7 @@ local function start()
 			if botHit and ray then
 				PracticeBot.Hit(20, p, ray.Position)
 			end
+			MenuService.RecordShot(p, hit)
 			result:FireClient(p, character, if ray then ray.Position else value, hit, s.hits)
 		end)
 	)

@@ -1,5 +1,27 @@
 # Implementation backlog — live dependency order
 
+## MENU experience tickets | 2026-12-19
+
+| Ticket | Scope | Status | Evidence |
+|---|---|---|---|
+| MENU-01 | Interface audit and design tokens | READY FOR REVIEW | docs/evidence/MENU-01; 84 menu checks; Studio visual review NOT RUN |
+| MENU-02 | Studio intro and startup loading screen (`ReplicatedFirst`) | READY FOR REVIEW | src/replicatedFirst/Startup.client.luau; 14 s timeout, retry and reduced-motion paths. Studio timing NOT RUN |
+| MENU-03 | Cinematic 3D lobby and animated operator placeholder | READY FOR REVIEW | src/client/menu/LobbyStage.luau; low preset static fallback. Canonical rig not attached; Studio visual NOT RUN |
+| MENU-04 | Navigation and functional secondary screens (PLAY, LOADOUT, OPERATORS, CAREER, CHALLENGES, STORE, SETTINGS) | READY FOR REVIEW | src/client/menu/MenuApp.luau, Screens.luau, Components.luau, WeaponPreview.luau, src/server/MenuService.luau. Studio interaction NOT RUN |
+| MENU-05 | Map-specific deployment loading screens | READY FOR REVIEW | src/client/menu/DeployScreen.luau; server `VFDeployReady` ack; Sector Zero/The Grid not deployable. Studio run NOT RUN |
+| MENU-06 | Audio bus, transitions and input support | READY FOR REVIEW | src/client/menu/AudioBus.luau; 7 original WAV sources in assets/audio/menu; IDs remain 0. Gamepad/touch focus NOT RUN |
+| MENU-07 | Test functionality, responsiveness, failures, queue cancel, performance | IN PROGRESS | Offline pass: 12 specs, 905 checks, StyLua/Selene/luau-lsp/Rojo clean. Studio, device and performance checks NOT RUN; see docs/evidence/MENU-07 |
+| MENU-08 | Before/after footage, defect fixes, documentation | IN PROGRESS | docs/MENU_EXPERIENCE.md and evidence written; footage and visual defects BLOCKED on unreachable Studio |
+
+M1-05-J READY FOR REVIEW | Roll from prone, slide-to-dive and crouch-to-dive in Motion.luau, movement.spec, Pulse/TrainingView roll heading. 61 motion checks pass. Studio feel check NOT RUN.
+
+WP-00-F fire feel study READY FOR REVIEW | Server ARC-7 cadence 0.108 s with tolerance, session-seeded spread; client virtual recoil, bloom reticle, muzzle flash; session shot/hit stats feed the menu. 586 weapon checks pass. Physical audio (WP-01/WP-03) and Studio visual check remain open.
+
+DH-01 IN PROGRESS | Local Dead Harbor prototype outside practice. Preserved in this commit; untracked harbor files were owner work. 62 harbor checks (HarborMap output, HarborRelay pass) still pass.
+
+
+DH-01 IN PROGRESS | Local Dead Harbor prototype outside practice. Test grounded ZERO on the existing rig, a three-stop relay and dock routes. Baseline ef03417 and 220 checks. M1-02-C remains the first physical input gate.
+
 M1-04-H READY FOR REVIEW | 2026-12-18. Local Foundry harbor study with PROPOSED ZERO gear. Desktop and iPhone 17 Pro simulation passed scripted equip recovery and optical alignment at 45/55/65 degrees. Two confirmed feedback hits and a five-hit bot down with respawn passed in solo Play. 220 offline checks passed. See docs/evidence/M1-04-H. Physical device and visual review pending.
 
 M1-04-G READY FOR REVIEW | 246500a. Prevent rejected mantle shots from causing local recoil and restore held aim after mantle or equip. Check ControlMath, TrainingView and Pulse. Baseline controls.spec passed 68 checks. M1-02-C still needs physical input.

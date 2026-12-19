@@ -36,7 +36,7 @@ local function sculpt(): BasePart
 	end
 	local part = assert(solids[1], "ZERO shell empty")
 	part.UsePartColor = true
-	part.Color = Color3.fromHex("262838")
+	part.Color = Color3.fromHex("202928")
 	part.Material = Enum.Material.SmoothPlastic
 	return part
 end
@@ -48,14 +48,14 @@ else
 	warn("ZERO using low-detail shell", result)
 	local block = Instance.new("Part")
 	block.Size = v(0.79, 1, 0.81)
-	block.Color = Color3.fromHex("222632")
+	block.Color = Color3.fromHex("222929")
 	prototype = block
 end
 local function cosmetic(p: BasePart)
 	p.Anchored = true
+	p.CanCollide = false
 	p.CanQuery = false
 	p.CanTouch = false
-	p.CanCollide = false
 end
 prototype.Name = "Head"
 cosmetic(prototype)
@@ -67,17 +67,34 @@ local function create(parts: { BasePart }, offsets: { CFrame }, bones: { string 
 		table.insert(bones, "Head")
 	end
 	add(head, prototype.CFrame)
+	-- A continuous rain shell over the angular mask. Each axis follows the
+	-- authored helmet dimensions, including on clients that enforce round Balls.
+	local function cap(name: string, size: Vector3, center: CFrame, color: string, kind: Enum.MeshType)
+		local p = Instance.new("Part")
+		cosmetic(p)
+		p.Name = name
+		p.Size = size
+		p.CastShadow = false
+		p.Color = Color3.fromHex(color)
+		p.Material = Enum.Material.Metal
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = kind
+		mesh.Parent = p
+		p.Parent = head
+		add(p, center)
+	end
+	local tilt = CFrame.Angles(0.12, 0, 0)
+	cap("Cowl", v(1.075, 0.955, 1.205), CFrame.new(0, 0.161, 0.02) * tilt, "3C4849", Enum.MeshType.Sphere)
+	cap("Seal", v(1.09, 0.088, 1.22), CFrame.new(0, 0.122, 0.021) * tilt, "111C20", Enum.MeshType.Cylinder)
+	cap("Lip", v(1.096, 0.033, 1.224), CFrame.new(0, 0.163, 0.023) * tilt, "596365", Enum.MeshType.Cylinder)
 	for _, side in { -1, 1 } do
-		local a, b = v(0, 0.07, -0.499), v(0.325 * side, 0.155, -0.365)
-		if not ok then
-			a, b = v(0, 0.07, -0.42), v(0.35 * side, 0.155, -0.42)
-		end
+		local a, b = v(0, 0.02, -0.572), v(0.387 * side, 0.058, -0.431)
 		local rail = Instance.new("Part")
 		cosmetic(rail)
 		rail.CastShadow = false
 		rail.Color = Color3.fromHex("090A10")
 		rail.Name = "Brow"
-		rail.Size = v((a - b).Magnitude + 0.025, 0.104, 0.03)
+		rail.Size = v((a - b).Magnitude + 0.025, 0.218, 0.088)
 		rail.Parent = head
 		local face = CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0)
 		add(rail, face)
@@ -85,11 +102,11 @@ local function create(parts: { BasePart }, offsets: { CFrame }, bones: { string 
 		cosmetic(visor)
 		visor.CastShadow = false
 		visor.Name = "Crimson"
-		visor.Material = Enum.Material.Neon
-		visor.Color = Color3.fromHex("FF1234")
-		visor.Size = v((a - b).Magnitude + 0.014, 0.036, 0.026)
+		visor.Material = Enum.Material.Metal
+		visor.Color = Color3.fromHex("753D32")
+		visor.Size = v((a - b).Magnitude - 0.029, 0.119, 0.025)
 		visor.Parent = head
-		add(visor, face + v(0.008 * side, 0, -0.017))
+		add(visor, face + v(0.016 * side, 0, -0.05))
 		local port = Instance.new("Part")
 		cosmetic(port)
 		port.Shape = Enum.PartType.Cylinder

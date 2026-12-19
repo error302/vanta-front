@@ -1,0 +1,160 @@
+--!strict
+-- MENU-04 lobby session service. Keeps truthful session-only profile state on
+-- the player as attributes and validates menu requests. No persistence yet
+-- (profile save/load arrives with M7-01). No purchases, no fabricated stats.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local shared = ReplicatedStorage:WaitForChild("shared")
+local FeatureFlags = require(shared:WaitForChild("Config"):WaitForChild("FeatureFlags"))
+local MenuData = require(shared:WaitForChild("MenuData"))
+
+type Session = {
+	level: number,
+	xp: number,
+	credits: number,
+	matches: number,
+	shots: number,
+	hits: number,
+	operator: string,
+	primary: string,
+	secondary: string,
+	activeSlot: string,
+	owned: { [string]: boolean },
+}
+
+local MenuService = {}
+local sessions: { [Player]: Session } = {}
+local connections: { RBXScriptConnection } = {}
+local remote: RemoteEvent? = nil
+local flags = FeatureFlags.new()
+
+local function publish(player: Player, session: Session)
+	player:SetAttribute("VFLevel", session.level)
+	player:SetAttribute("VFXP", session.xp)
+	player:SetAttribute("VFCredits", session.credits)
+	player:SetAttribute("VFMatches", session.matches)
+	player:SetAttribute("VFShots", session.shots)
+	player:SetAttribute("VFHits", session.hits)
+	player:SetAttribute("VFOperator", session.operator)
+	player:SetAttribute("VFPrimary", session.primary)
+	player:SetAttribute("VFSecondary", session.secondary)
+end
+
+local function join(player: Player)
+	local session: Session = {
+		level = MenuData.DefaultProfile.level,
+		xp = MenuData.DefaultProfile.xp,
+		credits = MenuData.DefaultProfile.credits,
+		matches = MenuData.DefaultProfile.matches,
+		shots = MenuData.DefaultProfile.shots,
+		hits = MenuData.DefaultProfile.hits,
+		operator = MenuData.DefaultProfile.operator,
+		primary = MenuData.DefaultProfile.primary,
+		secondary = MenuData.DefaultProfile.secondary,
+		activeSlot = "Primary",
+		owned = { op_zero = true, op_nova = true },
+	}
+	sessions[player] = session
+	player:SetAttribute("VFQueue", if flags.MatchmakingEnabled then "idle" else "unavailable")
+	player:SetAttribute("VFDeployReady", nil)
+	publish(player, session)
+end
+
+local function leave(player: Player)
+	sessions[player] = nil
+end
+
+-- Called by TrainingSession after the server accepts a Pulse request.
+function MenuService.RecordShot(player: Player, hit: boolean): ()
+	local session = sessions[player]
+	if not session then
+		return
+	end
+	session.shots += 1
+	if hit then
+		session.hits += 1
+	end
+	player:SetAttribute("VFShots", session.shots)
+	if hit then
+		player:SetAttribute("VFHits", session.hits)
+	end
+end
+
+local function allowedMap(mapId: string): boolean
+	local map = MenuData.Map(mapId)
+	if not map then
+		return false
+	end
+	if mapId == "TrainingFacility" then
+		return true
+	end
+	if mapId == "DeadHarbor" then
+		return ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor"
+	end
+	return false
+end
+
+function MenuService.Start()
+	flags = FeatureFlags.new()
+	ReplicatedStorage:SetAttribute("VFMatchmakingEnabled", flags.MatchmakingEnabled)
+	ReplicatedStorage:SetAttribute("VFStoreEnabled", flags.StoreEnabled)
+	local r = Instance.new("RemoteEvent")
+	r.Name = "VF_Menu"
+	r.Parent = ReplicatedStorage
+	remote = r
+	for _, player in Players:GetPlayers() do
+		join(player)
+	end
+	table.insert(connections, Players.PlayerAdded:Connect(join))
+	table.insert(connections, Players.PlayerRemoving:Connect(leave))
+	table.insert(
+		connections,
+		r.OnServerEvent:Connect(function(player: Player, action: unknown, value: unknown)
+			local session = sessions[player]
+			if not session or type(action) ~= "string" then
+				return
+			end
+			if action == "SetOperator" then
+				if typeof(value) == "string" and session.owned[value] then
+					session.operator = value
+					player:SetAttribute("VFOperator", value)
+				end
+			elseif action == "SetActiveSlot" then
+				if value == "Primary" or value == "Secondary" then
+					session.activeSlot = value
+				end
+			elseif action == "Queue" or action == "CancelQueue" then
+				if not flags.MatchmakingEnabled then
+					player:SetAttribute("VFQueue", "unavailable")
+					return
+				end
+				player:SetAttribute("VFQueue", if action == "Queue" then "queued" else "idle")
+			elseif action == "Deploy" then
+				if typeof(value) == "string" and allowedMap(value) then
+					player:SetAttribute("VFDeployReady", value)
+				end
+			end
+		end)
+	)
+end
+
+function MenuService.Stop()
+	for _, connection in connections do
+		connection:Disconnect()
+	end
+	table.clear(connections)
+	if remote then
+		remote:Destroy()
+		remote = nil
+	end
+	table.clear(sessions)
+end
+
+return {
+	Name = "MenuService",
+	Start = MenuService.Start,
+	Stop = MenuService.Stop,
+	RecordShot = function(player: Player, hit: boolean)
+		MenuService.RecordShot(player, hit)
+	end,
+}

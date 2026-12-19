@@ -1,0 +1,351 @@
+--!strict
+-- MENU-01 menu catalog and truthful session profile defaults.
+-- Pure Luau: no Roblox APIs. Every value comes from the masterplan or from
+-- what exists in this checkout. Items that do not exist are marked as planned
+-- instead of being shown as available.
+export type Destination = { id: string, label: string, hint: string, primary: boolean }
+export type Operator = {
+	id: string,
+	name: string,
+	collection: string,
+	brief: string,
+	availability: string,
+	starter: boolean,
+	accent: string,
+}
+export type MapInfo = {
+	id: string,
+	name: string,
+	mode: string,
+	objective: string,
+	tip: string,
+	status: string,
+	playable: boolean,
+	accent: string,
+}
+export type Weapon = {
+	id: string,
+	name: string,
+	slot: string,
+	classId: string,
+	role: string,
+	capacity: number,
+	status: string,
+}
+export type Product = { id: string, name: string, price: number, currency: string }
+export type Challenge = { id: string, name: string, description: string, stat: string, target: number }
+export type Profile = {
+	level: number,
+	xp: number,
+	credits: number,
+	matches: number,
+	shots: number,
+	hits: number,
+	mode: string,
+	operator: string,
+	primary: string,
+	secondary: string,
+	queue: string,
+	owned: { [string]: boolean },
+}
+
+local MenuData = {}
+
+MenuData.Version = 1
+
+-- Main navigation order. PLAY is first and receives the primary accent.
+MenuData.Destinations = table.freeze({
+	{ id = "play", label = "PLAY", hint = "Modes, queue and deployment", primary = true },
+	{ id = "loadout", label = "LOADOUT", hint = "Weapons, Gunsmith and camo", primary = false },
+	{ id = "operators", label = "OPERATORS", hint = "Eight contenders", primary = false },
+	{ id = "career", label = "CAREER", hint = "Session record and progression", primary = false },
+	{ id = "challenges", label = "CHALLENGES", hint = "Objectives and progress", primary = false },
+	{ id = "store", label = "STORE", hint = "Approved cosmetics only", primary = false },
+	{ id = "settings", label = "SETTINGS", hint = "Video, audio, input", primary = false },
+}) :: { Destination }
+
+-- Masterplan 9.5 roster. Only ZERO and NOVA are free starters.
+MenuData.Operators = table.freeze({
+	{
+		id = "op_zero",
+		name = "ZERO",
+		collection = "Cyber District",
+		brief = "Graphite technical jacket, red visor accent, calm and precise.",
+		availability = "Free starter",
+		starter = true,
+		accent = "FFB454",
+	},
+	{
+		id = "op_nova",
+		name = "NOVA",
+		collection = "Street Circuit",
+		brief = "Violet and teal racer bomber, bright hair accents, energetic.",
+		availability = "Free starter",
+		starter = true,
+		accent = "9B7BFF",
+	},
+	{
+		id = "op_phantom",
+		name = "PHANTOM",
+		collection = "Outlanders",
+		brief = "Hooded charcoal streetwear, graphic mask, subdued blue trim.",
+		availability = "Earned",
+		starter = false,
+		accent = "5C7FA8",
+	},
+	{
+		id = "op_echo",
+		name = "ECHO",
+		collection = "Elite Society",
+		brief = "Cream and black futuristic tailoring with a geometric visor.",
+		availability = "Earned",
+		starter = false,
+		accent = "E8DCC0",
+	},
+	{
+		id = "op_ronin",
+		name = "RONIN",
+		collection = "Heritage",
+		brief = "Asymmetric technical jacket with original textile patterns.",
+		availability = "Earned",
+		starter = false,
+		accent = "D8574F",
+	},
+	{
+		id = "op_kifaru",
+		name = "KIFARU",
+		collection = "Heritage",
+		brief = "Graphite and bronze clothing with geometric textile accents.",
+		availability = "Earned",
+		starter = false,
+		accent = "C98B4A",
+	},
+	{
+		id = "op_protocol09",
+		name = "PROTOCOL-09",
+		collection = "Synthetic",
+		brief = "White and charcoal panels with a restrained red status light.",
+		availability = "Earned",
+		starter = false,
+		accent = "F0F2F5",
+	},
+	{
+		id = "op_wraith",
+		name = "WRAITH",
+		collection = "Black Division",
+		brief = "Charcoal tactical-inspired outfit with an original face covering.",
+		availability = "Earned",
+		starter = false,
+		accent = "B03A48",
+	},
+}) :: { Operator }
+
+-- Masterplan 8. Training Facility is playable. Dead Harbor exists only as the
+-- local DH-01 study. Sector Zero and The Grid are not built yet.
+MenuData.Maps = table.freeze({
+	{
+		id = "TrainingFacility",
+		name = "Training Facility",
+		mode = "Training",
+		objective = "Warm up on the Foundry range. Test movement and ARC-7 handling on practice targets.",
+		tip = "Hold Shift to sprint, press C to slide, then Z to roll or X to dive.",
+		status = "Playable",
+		playable = true,
+		accent = "FFB454",
+	},
+	{
+		id = "DeadHarbor",
+		name = "Dead Harbor",
+		mode = "Training study",
+		objective = "Cross the freight dock and hold the three relay stops before the timer ends.",
+		tip = "Relay stops pause when you leave the ring.",
+		status = "Local prototype (DH-01)",
+		playable = true,
+		accent = "4FD8E8",
+	},
+	{
+		id = "SectorZero",
+		name = "Sector Zero",
+		mode = "TDM (planned)",
+		objective = "Contest the energy district plazas and service corridors.",
+		tip = "Map not built yet.",
+		status = "Planned",
+		playable = false,
+		accent = "FF8A5C",
+	},
+	{
+		id = "TheGrid",
+		name = "The Grid",
+		mode = "Gridshift (planned)",
+		objective = "Control the hydro-electric research facility through rotating grid states.",
+		tip = "Map not built yet.",
+		status = "Planned",
+		playable = false,
+		accent = "5FE3A1",
+	},
+}) :: { MapInfo }
+
+-- Loadout information that matches the current DEV_ONLY training build.
+MenuData.Weapons = table.freeze({
+	{
+		id = "ar_01",
+		name = "ARC-7",
+		slot = "Primary",
+		classId = "Assault rifle",
+		role = "Flexible starter",
+		capacity = 24,
+		status = "In training build",
+	},
+	{
+		id = "side_01",
+		name = "Spark",
+		slot = "Secondary",
+		classId = "Sidearm",
+		role = "Universal fallback",
+		capacity = 12,
+		status = "Not implemented yet",
+	},
+}) :: { Weapon }
+
+-- Gunsmith categories from masterplan 5.2. No modules exist in the build yet.
+MenuData.GunsmithSlots = table.freeze({
+	"Optic",
+	"Muzzle exterior",
+	"Barrel exterior",
+	"Underbarrel",
+	"Rear grip",
+	"Stock exterior",
+	"Magazine exterior",
+	"Laser or indicator",
+	"Camo, reticle, charm",
+})
+
+MenuData.ReticleOptions = table.freeze({ "Clearline", "Halo", "Frame", "Horizon" })
+
+-- Approved cosmetic products. The store stays off until products are approved.
+MenuData.Products = {} :: { Product }
+
+MenuData.Challenges = table.freeze({
+	{
+		id = "ch_hits",
+		name = "Range calibration",
+		description = "Land confirmed ARC-7 hits in this session.",
+		stat = "hits",
+		target = 5,
+	},
+	{
+		id = "ch_shots",
+		name = "Trigger time",
+		description = "Fire accepted ARC-7 shots in this session.",
+		stat = "shots",
+		target = 24,
+	},
+}) :: { Challenge }
+
+-- Progression tiers. Level is derived only from XP.
+MenuData.TierXP = 1000
+MenuData.TierNames = table.freeze({
+	"Recruit",
+	"Contender",
+	"Runner",
+	"Specialist",
+	"Vanguard",
+	"Meridian",
+})
+
+-- Session-only values. A persistent profile service arrives with M7-01.
+MenuData.DefaultProfile = table.freeze({
+	level = 1,
+	xp = 0,
+	credits = 0,
+	matches = 0,
+	shots = 0,
+	hits = 0,
+	mode = "Training",
+	operator = "op_zero",
+	primary = "ar_01",
+	secondary = "side_01",
+	queue = "unavailable",
+})
+
+function MenuData.NewProfile(): Profile
+	return {
+		level = 1,
+		xp = 0,
+		credits = 0,
+		matches = 0,
+		shots = 0,
+		hits = 0,
+		mode = "Training",
+		operator = "op_zero",
+		primary = "ar_01",
+		secondary = "side_01",
+		queue = "unavailable",
+		owned = { op_zero = true, op_nova = true },
+	}
+end
+
+function MenuData.Find(list: { any }, id: string): any?
+	for _, item in list do
+		if item.id == id then
+			return item
+		end
+	end
+	return nil
+end
+
+function MenuData.Operator(id: string): Operator?
+	return MenuData.Find(MenuData.Operators, id)
+end
+
+function MenuData.Map(id: string): MapInfo?
+	return MenuData.Find(MenuData.Maps, id)
+end
+
+function MenuData.Weapon(id: string): Weapon?
+	return MenuData.Find(MenuData.Weapons, id)
+end
+
+export type Progress = {
+	level: number,
+	tier: string,
+	xp: number,
+	into: number,
+	span: number,
+	fraction: number,
+}
+
+function MenuData.Progress(xp: number): Progress
+	local safe = math.max(0, math.floor(xp))
+	local firstTier = #MenuData.TierNames - 1
+	local level = 1 + math.floor(safe / MenuData.TierXP)
+	local tierIndex = math.min(level, firstTier)
+	local from = (level - 1) * MenuData.TierXP
+	local into = safe - from
+	return {
+		level = level,
+		tier = MenuData.TierNames[tierIndex],
+		xp = safe,
+		into = into,
+		span = MenuData.TierXP,
+		fraction = math.clamp(into / MenuData.TierXP, 0, 1),
+	}
+end
+
+function MenuData.ChallengeProgress(challenge: Challenge, profile: Profile): number
+	local raw: { [string]: number } = profile :: any
+	local value = raw[challenge.stat] or 0
+	return math.clamp(math.floor(value), 0, challenge.target)
+end
+
+function MenuData.QueueStatus(queue: string, enabled: boolean): string
+	if not enabled then
+		return "Matchmaking is not active yet."
+	end
+	if queue == "queued" then
+		return "Searching for a match..."
+	end
+	return "Ready to search."
+end
+
+return table.freeze(MenuData)

@@ -1,0 +1,963 @@
+--!strict
+-- MENU-02/04/06 main menu application: lobby navigation, secondary screens,
+-- deployment loading, responsive layout, keyboard/gamepad/touch focus and
+-- gameplay lock while the menu is open.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
+
+local shared = ReplicatedStorage:WaitForChild("shared")
+local MenuTheme = require(shared:WaitForChild("Config"):WaitForChild("MenuTheme"))
+local MenuData = require(shared:WaitForChild("MenuData"))
+local MenuState = require(shared:WaitForChild("MenuState"))
+local Components = require(script.Parent.Components)
+local Screens = require(script.Parent.Screens)
+local LobbyStage = require(script.Parent.LobbyStage)
+local DeployScreen = require(script.Parent.DeployScreen)
+local AudioBus = require(script.Parent.AudioBus)
+local Inputs = require(script.Parent.Parent:WaitForChild("Inputs"))
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local remote = ReplicatedStorage:WaitForChild("VF_Menu", 10)
+local remoteEvent = if remote and remote:IsA("RemoteEvent") then remote else nil
+
+local function hex(value: string): Color3
+	return Color3.fromHex(value)
+end
+
+local function numberAttr(name: string, fallback: number): number
+	local value = player:GetAttribute(name)
+	return if typeof(value) == "number" then value else fallback
+end
+
+local function boolAttr(name: string, fallback: boolean): boolean
+	local value = player:GetAttribute(name)
+	return if typeof(value) == "boolean" then value else fallback
+end
+
+-- Client-side defaults for settings attributes. The server owns profile data.
+local DEFAULTS: { [string]: any } = {
+	VFGraphicsPreset = "Medium",
+	VFVolumeMusic = 70,
+	VFVolumeAmbience = 70,
+	VFVolumeInterface = 80,
+	VFReducedMotion = false,
+	VFCameraMotion = 100,
+	VFFieldView = 80,
+	VFMenuPerspective = "TPS",
+	VFSensitivity = 100,
+	VFAdsSensitivity = 100,
+}
+for name, value in DEFAULTS do
+	if player:GetAttribute(name) == nil then
+		player:SetAttribute(name, value)
+	end
+end
+
+local function send(action: string, value: any?)
+	if remoteEvent then
+		remoteEvent:FireServer(action, value)
+	end
+end
+
+local function readProfile(): MenuData.Profile
+	local p = MenuData.NewProfile()
+	p.level = numberAttr("VFLevel", 1)
+	p.xp = numberAttr("VFXP", 0)
+	p.credits = numberAttr("VFCredits", 0)
+	p.matches = numberAttr("VFMatches", 0)
+	p.shots = numberAttr("VFShots", 0)
+	p.hits = numberAttr("VFHits", 0)
+	local mode = player:GetAttribute("VFModeName")
+	if typeof(mode) == "string" then
+		p.mode = mode
+	end
+	local operator = player:GetAttribute("VFOperator")
+	if typeof(operator) == "string" and MenuData.Operator(operator) then
+		p.operator = operator
+	end
+	local primary = player:GetAttribute("VFPrimary")
+	if typeof(primary) == "string" and MenuData.Weapon(primary) then
+		p.primary = primary
+	end
+	local secondary = player:GetAttribute("VFSecondary")
+	if typeof(secondary) == "string" and MenuData.Weapon(secondary) then
+		p.secondary = secondary
+	end
+	local queue = player:GetAttribute("VFQueue")
+	if typeof(queue) == "string" then
+		p.queue = queue
+	end
+	return p
+end
+
+local function queueEnabled(): boolean
+	return ReplicatedStorage:GetAttribute("VFMatchmakingEnabled") == true
+end
+
+local function placeMap(): string?
+	local map = ReplicatedStorage:GetAttribute("VFMap")
+	return if typeof(map) == "string" then map else nil
+end
+
+local function state_(): MenuState.State
+	local profile = readProfile()
+	return MenuState.New(profile.operator, table.clone(profile.owned))
+end
+
+local state: MenuState.State = state_()
+local layout: MenuTheme.Layout = MenuTheme.Layout(1280, 720, nil)
+local menuOpen = false
+local stage: LobbyStage.Stage? = nil
+local destroyed = false
+local deployHandle: DeployScreen.Handle? = nil
+local deployToken = 0
+local music: Sound? = nil
+local ambience: Sound? = nil
+
+-- Gui ----------------------------------------------------------------------
+local gui = Instance.new("ScreenGui")
+gui.Name = "VF_Menu"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = false
+gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+gui.DisplayOrder = 60
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Enabled = false
+gui.Parent = playerGui
+
+local root = Components.Frame(gui, {
+	size = UDim2.fromScale(1, 1),
+	color = MenuTheme.Color.Void,
+	name = "Root",
+})
+local backdrop = Instance.new("Frame")
+backdrop.Name = "Backdrop"
+backdrop.BorderSizePixel = 0
+backdrop.BackgroundColor3 = hex(MenuTheme.Color.Void)
+backdrop.BackgroundTransparency = 1
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.Parent = root
+-- A soft left-to-right gradient keeps the 3D lobby readable behind the UI.
+local shade = Instance.new("UIGradient")
+shade.Rotation = 0
+shade.Color = ColorSequence.new(hex(MenuTheme.Color.Void), hex(MenuTheme.Color.Backdrop))
+shade.Transparency = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.08),
+	NumberSequenceKeypoint.new(0.42, 0.38),
+	NumberSequenceKeypoint.new(1, 0.82),
+})
+shade.Parent = backdrop
+
+local topBar = Components.Frame(root, {
+	size = UDim2.fromOffset(100, 40),
+	position = UDim2.fromOffset(0, 0),
+	color = MenuTheme.Color.Panel,
+	transparency = 0.25,
+	name = "TopBar",
+})
+local brandMark = Components.Frame(topBar, {
+	size = UDim2.fromOffset(24, 24),
+	position = UDim2.fromOffset(16, 12),
+	color = MenuTheme.Color.Amber,
+	name = "BrandMark",
+})
+brandMark.Rotation = 45
+Components.Label(topBar, {
+	text = "VANTA FRONT",
+	size = UDim2.fromOffset(220, 22),
+	position = UDim2.fromOffset(40, 13),
+	color = MenuTheme.Color.Text,
+	font = MenuTheme.Font.Display,
+	textSize = 15,
+	name = "Brand",
+})
+local profileLabel = Components.Label(topBar, {
+	text = "",
+	size = UDim2.new(0.5, 0, 0, 22),
+	position = UDim2.new(0.5, 0, 0, 13),
+	anchor = Vector2.new(0.5, 0),
+	color = MenuTheme.Color.Muted,
+	font = MenuTheme.Font.Mono,
+	textSize = 11,
+	align = Enum.TextXAlignment.Center,
+	name = "ProfileLine",
+})
+local toast = Components.Label(root, {
+	text = "",
+	size = UDim2.fromOffset(320, 26),
+	position = UDim2.new(0.5, 0, 1, -40),
+	anchor = Vector2.new(0.5, 1),
+	color = MenuTheme.Color.Amber,
+	font = MenuTheme.Font.Mono,
+	textSize = 11,
+	align = Enum.TextXAlignment.Center,
+	zIndex = 5,
+	name = "Toast",
+})
+local toastUntil = 0
+
+local nav = Components.Frame(root, {
+	size = UDim2.fromOffset(200, 400),
+	position = UDim2.fromOffset(0, 52),
+	color = MenuTheme.Color.Panel,
+	transparency = 1,
+	name = "Nav",
+})
+local navButtons: { [string]: TextButton } = {}
+local navOrder: { string } = {}
+local content = Components.Frame(root, {
+	size = UDim2.fromScale(0.6, 0.6),
+	position = UDim2.fromOffset(0, 0),
+	color = MenuTheme.Color.Panel,
+	transparency = 1,
+	name = "Content",
+})
+
+local function sound(cue: string)
+	AudioBus.Cue(cue, "Interface")
+end
+
+local function say(text: string)
+	toast.Text = text
+	toastUntil = os.clock() + 3.2
+end
+
+local function refreshProfileLine()
+	local profile = readProfile()
+	local progress = MenuData.Progress(profile.xp)
+	local operator = MenuData.Operator(profile.operator)
+	profileLabel.Text = string.format(
+		"%s   /   LV %d %s   /   %d CR",
+		if operator then operator.name else string.upper(profile.operator),
+		progress.level,
+		string.upper(progress.tier),
+		profile.credits
+	)
+end
+
+local rebuild: () -> ()
+
+local function applyLayout()
+	local camera = workspace.CurrentCamera
+	local viewport = if camera then camera.ViewportSize else Vector2.new(1280, 720)
+	-- Root already sits inside the device safe area; measure the root itself.
+	local safe = root.AbsoluteSize
+	local safeW = if safe.X > 8 then safe.X else viewport.X
+	local safeH = if safe.Y > 8 then safe.Y else viewport.Y
+	layout = MenuTheme.Layout(safeW, safeH, nil)
+	local s = layout.scale
+	local compact = layout.compact
+	topBar.Size = UDim2.new(1, 0, 0, layout.topBar)
+	topBar.Position = UDim2.fromOffset(0, 0)
+	brandMark.Size = UDim2.fromOffset(math.max(16, math.round(20 * s)), math.max(16, math.round(20 * s)))
+	brandMark.Position = UDim2.fromOffset(14, math.round(layout.topBar * 0.5 - brandMark.Size.Y.Offset * 0.5))
+	local brandLabel = topBar:FindFirstChild("Brand") :: TextLabel
+	brandLabel.Position = UDim2.fromOffset(36, math.round(layout.topBar * 0.5 - 11))
+	local profileLine = topBar:FindFirstChild("ProfileLine") :: TextLabel
+	profileLine.Size = UDim2.new(1, -260, 0, layout.topBar)
+	profileLine.Position = UDim2.new(1, -16, 0, 0)
+	profileLine.AnchorPoint = Vector2.new(1, 0)
+	profileLine.TextSize = math.max(10, math.round(11 * s))
+	profileLine.TextXAlignment = Enum.TextXAlignment.Right
+
+	if compact then
+		-- Horizontal tab strip under the top bar.
+		nav.Position = UDim2.fromOffset(layout.padding * 0.5, layout.topBar + 6)
+		nav.Size = UDim2.new(1, -layout.padding, 0, math.max(36, math.round(40 * s)))
+		local navLayout = nav:FindFirstChildOfClass("UIListLayout")
+		if navLayout then
+			navLayout.FillDirection = Enum.FillDirection.Horizontal
+			navLayout.Padding = UDim.new(0, 4)
+		end
+		for _, id in navOrder do
+			local button = navButtons[id]
+			button.Size = UDim2.new(1 / #navOrder, -4, 1, 0)
+			button.TextSize = math.max(10, math.round(11 * s))
+		end
+		content.Position =
+			UDim2.fromOffset(math.round(layout.padding * 0.5), layout.topBar + 8 + math.max(36, math.round(40 * s)) + 6)
+		content.Size =
+			UDim2.new(1, -layout.padding, 1, -(layout.topBar + 8 + math.max(36, math.round(40 * s)) + 6) - 10)
+	else
+		local navLayout = nav:FindFirstChildOfClass("UIListLayout")
+		if navLayout then
+			navLayout.FillDirection = Enum.FillDirection.Vertical
+			navLayout.Padding = UDim.new(0, math.max(4, math.round(8 * s)))
+		end
+		local navTop = layout.topBar + math.round(24 * s)
+		local navHeight = math.round(52 * s) * #navOrder + math.max(4, math.round(8 * s)) * (#navOrder - 1)
+		nav.Position = UDim2.fromOffset(layout.padding, navTop)
+		nav.Size = UDim2.fromOffset(layout.navWidth, navHeight)
+		for _, id in navOrder do
+			local button = navButtons[id]
+			button.Size = UDim2.new(1, 0, 0, math.round(52 * s))
+			button.TextSize = math.max(11, math.round(13 * s))
+		end
+		content.Position =
+			UDim2.fromOffset(layout.padding + layout.navWidth + layout.padding, layout.topBar + math.round(16 * s))
+		content.Size = UDim2.new(
+			1,
+			-(layout.padding + layout.navWidth + layout.padding * 2),
+			1,
+			-(layout.topBar + math.round(16 * s) + math.round(14 * s))
+		)
+	end
+	toast.Position = UDim2.new(0.5, 0, 1, -16)
+	toast.Size = UDim2.new(math.min(0.9, 0.6), 0, 0, 26)
+	toast.TextSize = math.max(11, math.round(11 * s))
+end
+
+local function clearToasts()
+	toast.Text = ""
+	toastUntil = 0
+end
+
+local function navigate(id: string)
+	if not MenuState.Select(state, id) then
+		return
+	end
+	sound(if id == "play" then "back" else "hover")
+	rebuild()
+end
+
+local function selectOperator(id: string)
+	if not MenuState.SelectOperator(state, id) then
+		say("Operator is locked. Earned operators arrive with progression.")
+		return
+	end
+	send("SetOperator", id)
+	local operator = MenuData.Operator(id)
+	if operator and stage then
+		stage.setOperator(id, operator.accent)
+	end
+	sound("confirm")
+	rebuild()
+end
+
+local function setSetting(id: string, direction: number)
+	local current = player:GetAttribute(id)
+	if id == "VFGraphicsPreset" then
+		local list = { "Low", "Medium", "High" }
+		local index = table.find(list, if typeof(current) == "string" then current else "Medium") or 2
+		local nextIndex = math.clamp(index + direction, 1, #list)
+		player:SetAttribute(id, list[nextIndex])
+		if stage then
+			stage.setLow(list[nextIndex] == "Low")
+		end
+		sound("confirm")
+		return
+	end
+	if id == "VFMenuPerspective" then
+		local list = { "TPS", "FPS" }
+		local index = table.find(list, if typeof(current) == "string" then current else "TPS") or 1
+		local nextIndex = (index - 1 + direction) % #list + 1
+		player:SetAttribute(id, list[nextIndex])
+		sound("confirm")
+		return
+	end
+	if id == "VFReducedMotion" then
+		player:SetAttribute(id, not (current == true))
+		sound("confirm")
+		return
+	end
+	local spec: { [string]: { number } } = {
+		VFVolumeMusic = { 0, 100, 10 },
+		VFVolumeAmbience = { 0, 100, 10 },
+		VFVolumeInterface = { 0, 100, 10 },
+		VFCameraMotion = { 0, 100, 25 },
+		VFFieldView = { 65, 90, 5 },
+		VFSensitivity = { 25, 200, 5 },
+		VFAdsSensitivity = { 25, 200, 5 },
+	}
+	local rule = spec[id]
+	if not rule then
+		return
+	end
+	local value = if typeof(current) == "number" then current else rule[1]
+	local nextValue = math.clamp(value + direction * rule[3], rule[1], rule[2])
+	player:SetAttribute(id, nextValue)
+	sound("confirm")
+end
+
+local closeMenu: () -> ()
+
+local function deploy(mapId: string)
+	if deployHandle then
+		return
+	end
+	if not MenuState.BeginDeploy(state, mapId) then
+		say("This map is not playable yet.")
+		return
+	end
+	if mapId == "DeadHarbor" and placeMap() ~= "DeadHarbor" then
+		MenuState.EndDeploy(state)
+		say("Dead Harbor is not in this build.")
+		return
+	end
+	local map = MenuData.Map(mapId)
+	if not map then
+		MenuState.EndDeploy(state)
+		return
+	end
+	local token = deployToken + 1
+	deployToken = token
+	sound("deploy")
+	local handle = DeployScreen.Show(
+		{
+			id = map.id,
+			name = map.name,
+			mode = map.mode,
+			objective = map.objective,
+			tip = map.tip,
+			status = map.status,
+			accent = map.accent,
+		},
+		layout,
+		function()
+			-- Return to lobby from a failed or slow deployment.
+			if deployHandle then
+				deployHandle.destroy()
+				deployHandle = nil
+			end
+			MenuState.EndDeploy(state)
+			say("Deployment returned to the lobby.")
+		end,
+		function()
+			-- Retry the readiness wait.
+			if deployHandle then
+				deployHandle.setStage("PREPARING DEPLOYMENT", nil)
+			end
+			send("Deploy", map.id)
+		end
+	)
+	deployHandle = handle
+
+	local function valid(): boolean
+		return deployHandle == handle and token == deployToken and not destroyed
+	end
+	handle.setStage("CHECKING SERVER READINESS", 0.12)
+	if mapId == "DeadHarbor" then
+		local place = placeMap()
+		if place ~= "DeadHarbor" then
+			handle.fail("Dead Harbor is not in this build.")
+			return
+		end
+	end
+	task.spawn(function()
+		task.wait(0.18)
+		if not valid() then
+			return
+		end
+		handle.setStage("LOCKING OPERATOR AND LOADOUT", 0.34)
+		send("Deploy", mapId)
+		task.wait(0.18)
+		if not valid() then
+			return
+		end
+		handle.setStage("WAITING FOR MATCH STATE", 0.58)
+		local started = os.clock()
+		local ready = false
+		while os.clock() - started < 8 and valid() do
+			if player:GetAttribute("VFDeployReady") == mapId then
+				ready = true
+				break
+			end
+			task.wait(0.08)
+		end
+		if not valid() then
+			return
+		end
+		if not ready then
+			handle.fail("The server did not confirm the match state. Retry or return to the lobby.")
+			return
+		end
+		handle.setStage("STREAMING LOADOUT AND SPAWN", 0.84)
+		task.wait(0.14)
+		if not valid() then
+			return
+		end
+		handle.finish(function()
+			if deployHandle == handle then
+				deployHandle = nil
+			end
+			MenuState.EndDeploy(state)
+			closeMenu()
+		end)
+	end)
+end
+
+local ctx: any = nil
+
+rebuild = function()
+	refreshProfileLine()
+	applyLayout()
+	for id, button in navButtons do
+		local active = id == state.destination
+		local accent = if active then MenuTheme.Color.Amber else MenuTheme.Color.Line
+		button.BackgroundColor3 = hex(if active then MenuTheme.Color.Raised else MenuTheme.Color.Panel)
+		button.TextColor3 = hex(if active then MenuTheme.Color.Amber else MenuTheme.Color.Text)
+		local stroke = button:FindFirstChildOfClass("UIStroke")
+		if stroke then
+			stroke.Color = hex(accent)
+			stroke.Transparency = if active then 0.05 else 0.6
+			stroke.Thickness = if active then 2 else 1
+		end
+		if not active then
+			button.Text = "  " .. MenuData.Find(MenuData.Destinations, id).label
+		else
+			button.Text = "▸ " .. MenuData.Find(MenuData.Destinations, id).label
+		end
+	end
+	Screens.Build(state.destination, content, ctx, rebuild)
+	local destinationButton = navButtons[state.destination]
+	if destinationButton and menuOpen then
+		GuiService.SelectedObject = destinationButton
+	end
+end
+
+-- Build navigation buttons once.
+do
+	local navLayout = Components.List(nav, 8, Enum.FillDirection.Vertical)
+	navLayout.Parent = nav
+	for index, destination in MenuData.Destinations do
+		navOrder[index] = destination.id
+		local button = Components.Button(nav, {
+			text = "  " .. destination.label,
+			size = UDim2.new(1, 0, 0, 44),
+			left = true,
+			accent = if destination.primary then MenuTheme.Color.Amber else MenuTheme.Color.Line,
+			textSize = 13,
+			name = "Nav_" .. destination.id,
+			onActivate = function()
+				navigate(destination.id)
+			end,
+			onHover = function()
+				AudioBus.Cue("hover", "Interface")
+			end,
+		})
+		button.LayoutOrder = index
+		button.AutoButtonColor = false
+		navButtons[destination.id] = button
+	end
+end
+
+-- The context is a live view: layout and lowGraphics change with the viewport
+-- and the graphics preset, so they are resolved through a metatable.
+ctx = setmetatable({
+	state = state,
+	profile = readProfile,
+	setting = function(id: string)
+		local value = player:GetAttribute(id)
+		if value == nil then
+			return DEFAULTS[id]
+		end
+		return value
+	end,
+	queueEnabled = queueEnabled,
+	placeMap = placeMap,
+	bindings = function()
+		local out: { [string]: string } = {}
+		for name in Inputs.snapshot() do
+			local key = Inputs.current(name)
+			if key then
+				out[name] = key.Name
+			end
+		end
+		return out
+	end,
+	actions = {
+		navigate = navigate,
+		selectOperator = selectOperator,
+		selectWeapon = function(weaponId: string)
+			local weapon = MenuData.Weapon(weaponId)
+			if weapon then
+				state.activeSlot = weapon.slot
+				send("SetActiveSlot", weapon.slot)
+				sound("hover")
+			end
+		end,
+		deploy = deploy,
+		queue = function(action: string)
+			if not queueEnabled() then
+				say("Matchmaking is not active yet.")
+				return
+			end
+			send(if action == "cancel" then "CancelQueue" else "Queue")
+			sound("queue")
+		end,
+		setting = setSetting,
+		toast = say,
+	},
+}, {
+	__index = function(_self: any, key: string): any
+		if key == "layout" then
+			return layout
+		end
+		if key == "lowGraphics" then
+			return player:GetAttribute("VFGraphicsPreset") == "Low"
+		end
+		return nil
+	end,
+})
+
+-- Input lock and camera ------------------------------------------------------
+type CameraSave = { cameraType: Enum.CameraType, fov: number }
+local cameraSave: CameraSave? = nil
+local anchoredRoot: BasePart? = nil
+local rootWasAnchored = false
+local savedCore: { [Enum.CoreGuiType]: boolean } = {}
+
+local function disableCore()
+	for _, coreType in
+		{
+			Enum.CoreGuiType.Backpack,
+			Enum.CoreGuiType.Health,
+			Enum.CoreGuiType.PlayerList,
+			Enum.CoreGuiType.EmotesMenu,
+		}
+	do
+		local ok, enabled = pcall(function()
+			return StarterGui:GetCoreGuiEnabled(coreType)
+		end)
+		if ok then
+			savedCore[coreType] = enabled
+		end
+		pcall(function()
+			StarterGui:SetCoreGuiEnabled(coreType, false)
+		end)
+	end
+end
+
+local function restoreCore()
+	for coreType, enabled in savedCore do
+		pcall(function()
+			StarterGui:SetCoreGuiEnabled(coreType, enabled)
+		end)
+	end
+	table.clear(savedCore)
+end
+
+local function freezeCharacter(frozen: boolean)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local rootPart = humanoid and humanoid.RootPart
+	if frozen then
+		if rootPart and not anchoredRoot then
+			anchoredRoot = rootPart
+			rootWasAnchored = rootPart.Anchored
+			rootPart.Anchored = true
+		end
+		if humanoid then
+			humanoid:Move(Vector3.zero, false)
+		end
+	elseif anchoredRoot then
+		if anchoredRoot.Parent then
+			anchoredRoot.Anchored = rootWasAnchored
+		end
+		anchoredRoot = nil
+	end
+end
+
+local renderConnection: RBXScriptConnection? = nil
+
+local function startRender()
+	if renderConnection then
+		return
+	end
+	renderConnection = RunService:BindToRenderStep(
+		"VF_MenuCamera",
+		Enum.RenderPriority.Camera.Value + 4,
+		function(dt: number)
+			local camera = workspace.CurrentCamera
+			if not menuOpen or not camera then
+				return
+			end
+			if camera.CameraType ~= Enum.CameraType.Scriptable then
+				camera.CameraType = Enum.CameraType.Scriptable
+			end
+			if stage then
+				stage.update(dt)
+			end
+			if os.clock() >= toastUntil and toast.Text ~= "" then
+				toast.Text = ""
+			end
+		end
+	)
+end
+
+local function stopRender()
+	if renderConnection then
+		renderConnection:Disconnect()
+		renderConnection = nil
+	end
+end
+
+local function openMenu()
+	if menuOpen or destroyed then
+		return
+	end
+	menuOpen = true
+	-- Reset the existing table so ctx.state and the UI keep the same reference.
+	state.destination = "play"
+	table.clear(state.history)
+	state.queue = readProfile().queue
+	local profile = readProfile()
+	state.operator = profile.operator
+	state.owned = table.clone(profile.owned)
+	gui.Enabled = true
+	Inputs.setContext("Menu")
+	freezeCharacter(true)
+	disableCore()
+	local camera = workspace.CurrentCamera
+	if camera then
+		cameraSave = { cameraType = camera.CameraType, fov = camera.FieldOfView }
+		camera.CameraType = Enum.CameraType.Scriptable
+	end
+	stage = LobbyStage.Build()
+	local operator = MenuData.Operator(readProfile().operator)
+	if operator then
+		stage.setOperator(operator.id, operator.accent)
+	end
+	stage.setLow(player:GetAttribute("VFGraphicsPreset") == "Low")
+	music = AudioBus.Music()
+	ambience = AudioBus.Ambience()
+	startRender()
+	rebuild()
+end
+
+closeMenu = function()
+	if not menuOpen then
+		return
+	end
+	menuOpen = false
+	stopRender()
+	gui.Enabled = false
+	clearToasts()
+	if deployHandle then
+		deployHandle.destroy()
+		deployHandle = nil
+	end
+	if stage then
+		stage.destroy()
+		stage = nil
+	end
+	if music then
+		music:Destroy()
+		music = nil
+	end
+	if ambience then
+		ambience:Destroy()
+		ambience = nil
+	end
+	if cameraSave then
+		local camera = workspace.CurrentCamera
+		if camera then
+			camera.CameraType = cameraSave.cameraType
+			camera.FieldOfView = cameraSave.fov
+		end
+		cameraSave = nil
+	end
+	freezeCharacter(false)
+	restoreCore()
+	GuiService.SelectedObject = nil
+	player:SetAttribute("VFMenuOpen", false)
+	Inputs.setContext("Training")
+end
+
+-- Keyboard shortcuts. Gamepad focus uses GuiService.SelectedObject.
+local function moveFocus(step: number)
+	local current = GuiService.SelectedObject
+	local list: { GuiObject } = {}
+	for _, id in navOrder do
+		table.insert(list, navButtons[id])
+	end
+	local index = 0
+	for i, button in list do
+		if button == current then
+			index = i
+			break
+		end
+	end
+	index = (index - 1 + step) % #list + 1
+	GuiService.SelectedObject = list[index]
+end
+
+UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+	if not menuOpen or destroyed then
+		return
+	end
+	if UserInputService:GetFocusedTextBox() then
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.Gamepad1 then
+		-- Native gamepad selection handles D-pad and A/B. Only add shoulder tabs.
+		if input.KeyCode == Enum.KeyCode.ButtonL1 then
+			moveFocus(-1)
+		elseif input.KeyCode == Enum.KeyCode.ButtonR1 then
+			moveFocus(1)
+		end
+		return
+	end
+	if processed then
+		return
+	end
+	local key = input.KeyCode
+	if key == Enum.KeyCode.Up or key == Enum.KeyCode.W then
+		moveFocus(-1)
+	elseif key == Enum.KeyCode.Down or key == Enum.KeyCode.S then
+		moveFocus(1)
+	elseif
+		key == Enum.KeyCode.D1
+		or key == Enum.KeyCode.D2
+		or key == Enum.KeyCode.D3
+		or key == Enum.KeyCode.D4
+		or key == Enum.KeyCode.D5
+		or key == Enum.KeyCode.D6
+		or key == Enum.KeyCode.D7
+	then
+		local index = tonumber(key.Name:sub(2)) or 1
+		if navOrder[index] then
+			navigate(navOrder[index])
+		end
+	elseif key == Enum.KeyCode.Backspace then
+		if state.destination ~= "play" then
+			MenuState.Back(state)
+			rebuild()
+		end
+	elseif key == Enum.KeyCode.Return or key == Enum.KeyCode.KeypadEnter then
+		local selected = GuiService.SelectedObject
+		if selected and selected.Visible then
+			Components.Invoke(selected)
+		end
+	end
+end)
+
+-- Keep the character frozen if it respawns while the menu is open.
+player.CharacterAdded:Connect(function()
+	if menuOpen then
+		task.defer(function()
+			if menuOpen then
+				anchoredRoot = nil
+				freezeCharacter(true)
+			end
+		end)
+	end
+end)
+
+-- React to server profile and queue changes.
+local refreshSignal = Instance.new("BindableEvent")
+local queuedRefresh = false
+local function scheduleRefresh()
+	if queuedRefresh or not menuOpen then
+		return
+	end
+	queuedRefresh = true
+	task.defer(function()
+		queuedRefresh = false
+		if not menuOpen then
+			return
+		end
+		local profile = readProfile()
+		state.queue = profile.queue
+		if MenuState.Owns(state, profile.operator) then
+			state.operator = profile.operator
+		end
+		if stage then
+			local operator = MenuData.Operator(profile.operator)
+			if operator and stage.operator ~= operator.id then
+				stage.setOperator(operator.id, operator.accent)
+			end
+		end
+		rebuild()
+	end)
+end
+for _, attribute in
+	{
+		"VFLevel",
+		"VFXP",
+		"VFCredits",
+		"VFMatches",
+		"VFShots",
+		"VFHits",
+		"VFOperator",
+		"VFQueue",
+		"VFPrimary",
+		"VFSecondary",
+	}
+do
+	player:GetAttributeChangedSignal(attribute):Connect(scheduleRefresh)
+end
+refreshSignal.Event:Connect(scheduleRefresh)
+
+root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	if menuOpen then
+		rebuild()
+	end
+end)
+
+player.CharacterRemoving:Connect(function()
+	if menuOpen then
+		anchoredRoot = nil
+	end
+end)
+
+-- Startup handshake for the ReplicatedFirst loading screen.
+local function announceReady()
+	local readyValue = Instance.new("BoolValue")
+	readyValue.Name = "VF_MenuReady"
+	readyValue.Parent = playerGui
+end
+
+openMenu()
+announceReady()
+if player:GetAttribute("VFAutoOpen") == false then
+	closeMenu()
+end
+
+-- The menu reopens when the player presses the menu key (M or Backquote) in the
+-- range. Gameplay uses M for the map, so the menu key is F2 during training.
+UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+	if menuOpen or destroyed or processed then
+		return
+	end
+	if input.KeyCode ~= Enum.KeyCode.F2 then
+		return
+	end
+	if not Inputs.enabled() then
+		return
+	end
+	if UserInputService:GetFocusedTextBox() then
+		return
+	end
+	openMenu()
+end)
+
+script.Destroying:Connect(function()
+	destroyed = true
+	stopRender()
+	if stage then
+		stage.destroy()
+		stage = nil
+	end
+	if deployHandle then
+		deployHandle.destroy()
+		deployHandle = nil
+	end
+	if music then
+		music:Destroy()
+	end
+	if ambience then
+		ambience:Destroy()
+	end
+end)
+
+return {
+	open = openMenu,
+	close = closeMenu,
+	gui = gui,
+}

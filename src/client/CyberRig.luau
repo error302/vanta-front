@@ -42,26 +42,40 @@ local function swing(axis: Vector3, target: Vector3)
 	end
 	return CFrame.fromAxisAngle(n.Unit, axis:Angle(target))
 end
-local function carry(frames: { [string]: CFrame }, alpha: number, prone: number, pack: boolean?): CFrame
+local function carry(
+	frames: { [string]: CFrame },
+	alpha: number,
+	prone: number,
+	pack: boolean?,
+	mount: CFrame?,
+	reach: number?
+): CFrame
 	local back = frames.UpperTorso
 	local shoulder = v(0, 4.31, 0)
 	local torso = back * CFrame.new(shoulder) * CFrame.Angles(1.5 * prone, 0, 0) * CFrame.new(-shoulder)
 	local holster = CFrame.new(0.03, 3.84, if pack then 1.065 else 0.594)
 		* CFrame.Angles(0, 0, -0.81)
 		* CFrame.Angles(0, math.pi / 2, 0)
-	local equipped = CFrame.new(0.32, 4.16, -1.04) * CFrame.Angles(-0.16, 0.1, 0)
+	local equipped = mount or (CFrame.new(0.32, 4.16, -1.04) * CFrame.Angles(-0.16, 0.1, 0))
 	if alpha > 0.001 then
 		for _, side in { "Left", "Right" } do
 			local s = if side == "Left" then -1 else 1
 			local a, b, c = v(0.687 * s, 4.31, 0), v(0.84 * s, 3.54, 0), v(s, 2.72, -0.035)
-			local target = equipped * (if s == 1 then v(0.065, -0.266, 0.17) else v(-0.085, -0.136, -0.55))
-			local wrist = target + v(0.021 * s, -0.052, 0.238)
+			local exchange = reach or 0
+			local target = equipped
+				* (
+					if s == 1
+						then v(0.065, -0.266, 0.17)
+						else v(-0.085 - 0.11 * exchange, -0.136 - 0.26 * exchange, -0.55 + 0.56 * exchange)
+				)
+			local wrist = target + equipped:VectorToWorldSpace(v(0.021 * s, -0.052, 0.238))
 			local delta = wrist - a
 			local dir = delta.Unit
 			local len1, len2 = (b - a).Magnitude, (c - b).Magnitude
-			local distance = math.min(delta.Magnitude, len1 + len2 - 0.001)
+			local distance = math.clamp(delta.Magnitude, math.abs(len1 - len2) + 0.001, len1 + len2 - 0.001)
+			wrist = a + dir * distance
 			local along = (len1 ^ 2 - len2 ^ 2 + distance ^ 2) / (2 * distance)
-			local pole = v(0.31 * s, -1, 0)
+			local pole = v(if s == 1 then 0.68 else -0.24, -1, 0)
 			local elbow = a
 				+ dir * along
 				+ (pole - dir * dir:Dot(pole)).Unit * math.sqrt(math.max(0, len1 ^ 2 - along ^ 2))

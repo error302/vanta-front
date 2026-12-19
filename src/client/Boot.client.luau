@@ -11,3 +11,6 @@ print(`[DEV_ONLY] VANTA_FRONT client bootstrap loaded (combat={tostring(flags.Co
 if game:GetService("RunService"):IsStudio() then
 	require(script.Parent:WaitForChild("TrainingView"))
 end
+
+-- Premium lobby, navigation and deployment loading (MENU-02..06).
+require(script.Parent:WaitForChild("menu"):WaitForChild("MenuApp"))

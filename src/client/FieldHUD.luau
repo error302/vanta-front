@@ -174,7 +174,9 @@ local function build(gui: ScreenGui)
 			plate.Position = UDim2.new(0.5, 0, 1, -18)
 			plate.Size = UDim2.fromOffset((width - 40) / scale.Scale, 54)
 		end
-		strip.Visible = width >= 630 and (width - 212) / 2 > math.min(142, gui.AbsoluteSize.Y * 0.26) + 68
+		strip.Visible = game.ReplicatedStorage:GetAttribute("VFMap") ~= "DeadHarbor"
+			and width >= 630
+			and (width - 212) / 2 > math.min(142, gui.AbsoluteSize.Y * 0.26) + 68
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	layout()

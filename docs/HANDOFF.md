@@ -1,3 +1,15 @@
+# MENU experience pass | 2026-12-19
+
+Last tested build: offline only. Implementation commit is recorded in PROJECT_STATE / BACKLOG after commit; rollback point is the commit before it (`ef03417` plus the uncommitted DH-01/M1-04-H owner work, now committed together). No Roblox save, publish, upload or release action.
+
+What changed: premium lobby/menu stack (`src/replicatedFirst/Startup.client.luau`, `src/client/menu/*`, `src/server/MenuService.luau`, shared `MenuTheme`, `MenuData`, `MenuState`, `WeaponFeel`, `BrandAssets`, `default.project.json` ReplicatedFirst mapping), menu-driven input lock in `Boot`, recoil/bloom/muzzle presentation in `Pulse` and `TrainingView`, sensitivity attributes in `ControlDesk`, prone roll and dive chains in `Motion` and `MovementConfig`, menu-driven Arc-7 cadence/spread and session shot stats in `TrainingSession`, original audio sources and generator under `assets/audio/menu` and `scripts/audio`, docs and evidence.
+
+First unfinished ticket: MENU-07 (Studio functional/responsiveness/failure/performance checks) and MENU-08 (before/after footage). Existing M1-02-C physical input gate is still first unfinished core ticket.
+
+Exact next step: open `places/Vanta-Studio-M1-04-H-r4.rbxl` or a fresh `rojo build default.project.json -o places/MENU-01-r1.rbxl` in Studio Play and run the 8-step checklist in `docs/evidence/MENU-07/README.md`. Expect: error302 intro -> loading screen -> lobby PLAY -> DEPLOY Training Facility -> controls restored. Keyboard/mouse, gamepad, touch; check F2 reopens the menu. Record screenshots in docs/evidence/MENU-08 and set MENU-07/08 status. Do not mark DONE without them.
+
+Known gaps: procedural lobby/operator placeholder (canonical ZERO rig not attached), BrandAssets IDs 0 (silent cues, no logo images), settings session-only, store closed, operator equip changes preview/profile only, Spark and Gunsmith not implemented, controls remap stays in F4 panel.
+
 # Harbor training study and ARC-7 alignment
 
 Local implementation 98da00e. No unrelated working tree changes.
