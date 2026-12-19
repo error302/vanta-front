@@ -1,3 +1,13 @@
+# AAA polish pass 3 | IN PROGRESS | 2026-12-19
+
+Implementation commit `342e9b9` on `main` (not pushed). Studio `vanta front` 85291622942077 synced (81 mapped scripts same). No publish/save.
+
+- ARC-7 (P0 #2 partial): procedural equip/aim/reload/inspect viewmodel state machine in `Pulse.luau`/`WeaponFeel.luau`; rebuilt FPS hands; server ammo/cadence authority unchanged. Weapon spec 692. Studio visual NOT RUN.
+- Audio (P0 #3 partial): `AudioMixer.luau` + `GameAudio.luau` buses, 24 original synthesized WAVs under `assets/audio/weapons/` (manifest + SHA-256). All IDs are 0 so runtime is honestly silent until owner upload/registers IDs. Audio spec 114. Studio audible check NOT RUN.
+- Performance (P1): Harbor one-loop solvers with distance-tiered cadence, minimap lens cull, glint 24 Hz throttle, storm lights/rain gated on menu/Low, server tracer/RaycastParams reuse. HarborQuality 111 checks. Post-pass Studio frame measurement NOT RUN (baseline 27.32 ms avg / p95 40.13 ms).
+- Movement (P0 #5 partial): facing/aim yaw reconciliation in `TrainingSession.luau` via `MovementReconcile.luau` (latency tolerance, fail-closed). 31 checks. Position reconciliation NOT DONE. Studio NOT RUN.
+- Still OPEN: Dead Harbor TDM/match lifecycle (subagent retry blocked by model/provider limit), position reconciliation, ARC-7/audio Studio verification, M1-02-C physical input.
+
 # DH-03 | READY FOR REVIEW | 2026-12-19
 
 Tested implementation `e03a922`. Working tree clean after the local implementation commit.
