@@ -20,6 +20,31 @@ check(feel.CanFire(0, feel.FireInterval - feel.Tolerance), "latency tolerance ac
 check(not feel.CanFire(0, feel.FireInterval - feel.Tolerance - 0.005), "faster than tolerance rejected")
 check(feel.CanFire(-100, 0), "first shot allowed")
 
+-- Simulate held input on discrete render frames and replay server acceptance.
+for _, fps in { 30, 45, 59, 60, 90, 120, 144 } do
+	for _, scale in { 1, 60 / 72, 60 / 48 } do
+		local due, server, shots = -100, -100, 0
+		for frame = 0, 2 * fps - 1 do
+			local now = frame / fps
+			if now + feel.Tolerance >= due then
+				check(now + 0.012 >= server, "server accepts paced frame")
+				server = feel.NextPulse(server, now, scale)
+				due = feel.NextPulse(due, now, scale)
+				shots += 1
+			end
+		end
+		check(
+			shots <= math.ceil(2 / (feel.FireInterval * scale))
+				and shots >= math.floor(2 / (feel.FireInterval * scale)) - 1,
+			"cadence " .. fps .. " scale " .. scale .. " got " .. shots
+		)
+		if scale == 1 then
+			check(shots == 20, "20 base shots over two seconds")
+		end
+	end
+end
+check(feel.NextPulse(0.1, 2, 1) == 2.1, "long stall clears drift")
+check(feel.NextPulse(0.1, 0.09, 1) == 0.2, "early arrival cannot bank tolerance")
 -- Burst index resets after a pause.
 check(feel.ShotIndex(5, 0.1) == 6, "burst continues")
 check(feel.ShotIndex(5, feel.BurstReset + 0.01) == 1, "burst resets after pause")

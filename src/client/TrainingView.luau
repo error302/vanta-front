@@ -181,7 +181,7 @@ if run:IsStudio() and game.PlaceId == 0 then
 		local k = i.KeyCode
 		if
 			k == Enum.KeyCode.Four
-			or k == Enum.KeyCode.ButtonL3 and userInput:IsGamepadButtonDown(i.UserInputType, Enum.KeyCode.ButtonR1)
+			or k == Enum.KeyCode.DPadRight and userInput:IsGamepadButtonDown(i.UserInputType, Enum.KeyCode.ButtonL2)
 		then
 			request:FireServer("Streak")
 		elseif k == Enum.KeyCode.G or k == Enum.KeyCode.B or k == Enum.KeyCode.DPadRight then
@@ -304,7 +304,7 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		and not Inputs.isHeld("Aim")
 		and not h:GetAttribute("VFRefill")
 	runTime = if strong then runTime + dt elseif keep then runTime else 0
-	setTac(runTime > 0.24)
+	setTac(runTime >= cfg.TacticalDelay)
 
 	if
 		strong

@@ -15,6 +15,8 @@ storage:SetAttribute("VFMap", "DeadHarbor")
 storage:SetAttribute("VFTestGear", true)
 local world = place:GetService("Workspace")
 local v, rgb = rb.Vector3.new, rb.Color3.fromHex
+-- ZERO supplies the uniform. Skip loading avatar cosmetics hidden by the rig.
+place.StarterPlayer.LoadCharacterAppearance = false
 local client = place.StarterPlayer.StarterPlayerScripts.client
 local function loadModule(module)
 	local factory = luau.load(

@@ -160,7 +160,7 @@ local function start()
 	local map = workspace:FindFirstChild("VF_Training")
 	assert(map and map:GetAttribute("DEV_ONLY"), "Missing training map")
 	if harbor then
-		players.RespawnTime = 2.2
+		players.RespawnTime = 1.65
 	end
 	local targets: { [Instance]: boolean } = {}
 	local practice = workspace:FindFirstChild("VF_Practice")
@@ -365,7 +365,7 @@ local function start()
 			character:SetAttribute("VFShotAt", workspace:GetServerTimeNow())
 			s.shieldUntil = 0
 			local build = Arc.stats(p:GetAttribute("VFArcBuild") or 0)
-			s.nextPulse = math.max(now, s.nextPulse) + WeaponFeel.FireInterval * build.interval
+			s.nextPulse = WeaponFeel.NextPulse(s.nextPulse, now, build.interval)
 			if now - s.lastShot > WeaponFeel.BurstReset then
 				s.shotIndex = 0
 			end

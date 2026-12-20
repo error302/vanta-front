@@ -12,7 +12,7 @@ server.Name = "VF_ResponseCheck"
 client.Name = server.Name
 server.Source = [==[
 local test = game:GetService("StudioTestService")
-if not game:GetService("RunService"):IsStudio() or test:GetTestArgs() ~= "Response08" then
+if not game:GetService("RunService"):IsStudio() or test:GetTestArgs() ~= "Response09" then
 	return
 end
 local rs = game.ReplicatedStorage
@@ -20,9 +20,19 @@ local players = game.Players
 local started = os.clock()
 local report = { phase = "waiting" }
 local ready = {}
+local respawns = {}
+local resultsAt
+rs:GetAttributeChangedSignal("VFMatchPhase"):Connect(function()
+	if rs:GetAttribute("VFMatchPhase") == "Results" then
+		resultsAt = os.clock()
+	end
+end)
 local event = Instance.new("RemoteEvent")
 event.Name = "VF_ResponseCheck"
 event.OnServerEvent:Connect(function(p, phase)
+	if phase == "VICTORY" or phase == "DEFEAT" then
+		report[phase] = true
+	end
 	if phase == "ready" then
 		ready[p] = true
 	end
@@ -44,7 +54,7 @@ local function finish()
 	report.elapsed = math.round(os.clock() - started)
 	test:EndTest(game:GetService("HttpService"):JSONEncode(report))
 end
-task.delay(90, finish)
+task.delay(780, finish)
 repeat
 	task.wait(0.25)
 until #players:GetPlayers() == 2 and ready[players:GetPlayers()[1]] and ready[players:GetPlayers()[2]]
@@ -58,13 +68,24 @@ report.phase = "active"
 report.opposing = a:GetAttribute("VFTeam") ~= b:GetAttribute("VFTeam")
 local function burst(shooter, victim)
 	local old = victim.Character
+	if not old or not old:FindFirstChild("Humanoid") or old.Humanoid.Health <= 0 then
+		task.wait(1)
+		return false
+	end
 	local hum = old.Humanoid
-	task.wait(3.6)
+	task.wait(3.3)
+	if rs:GetAttribute("VFMatchPhase") ~= "Active" then
+		return false
+	end
 	event:FireClient(shooter, "burst", victim)
 	local sent = os.clock()
 	repeat
 		task.wait(0.1)
-	until hum.Health <= 0 or os.clock() - sent > 6
+	until hum.Health <= 0 or os.clock() - sent > 18 or rs:GetAttribute("VFMatchPhase") == "Results"
+	if rs:GetAttribute("VFMatchPhase") == "Results" then
+		return true
+	end
+	local died = os.clock()
 	if hum.Health > 0 then
 		return false
 	end
@@ -75,33 +96,78 @@ local function burst(shooter, victim)
 			and victim.Character ~= old
 			and victim.Character:FindFirstChild("Humanoid")
 			and victim.Character.Humanoid:GetAttribute("VFCharge")
-		) or os.clock() - sent > 12
-	return victim.Character ~= nil
-		and victim.Character ~= old
-		and victim:GetAttribute("VFDeployReady") == "DeadHarbor"
-		and victim.Character.Humanoid:GetAttribute("VFCharge") == 24
+		)
+		or os.clock() - died > 40
+		or rs:GetAttribute("VFMatchPhase") == "Results"
+	local current = victim.Character
+	local replacement = current and current:FindFirstChild("Humanoid")
+	if
+		current == old
+		or not replacement
+		or victim:GetAttribute("VFDeployReady") ~= "DeadHarbor"
+		or replacement:GetAttribute("VFCharge") ~= 24
+	then
+		return false
+	end
+	table.insert(respawns, math.round((os.clock() - died) * 1000))
+	return true
 end
-for i = 1, 3 do
+local function score(p)
+	return rs:GetAttribute("VFScore" .. p:GetAttribute("VFTeam"))
+end
+local limit = rs:GetAttribute("VFScoreLimit")
+local missed = 0
+for i = 1, limit * 2 do
 	report.phase = "burst" .. i
-	if not burst(a, b) then
-		finish()
-		return
+	local reverse = (score(a) + score(b) + 1) % 11 == 0
+	local ok = if reverse then burst(b, a) else burst(a, b)
+	report.score = score(a)
+	report.otherScore = score(b)
+	if rs:GetAttribute("VFMatchPhase") == "Results" then
+		break
 	end
-	report.respawns = i
-	if i == 1 then
+	if not ok then
+		missed += 1
+		report.missed = missed
+		continue
+	end
+	local downs = score(a) + score(b)
+	report.respawns = #respawns
+	if downs == 1 or downs == 3 or downs == 6 or downs == 9 then
 		event:FireClient(a, "streak")
-		task.wait(0.8)
-		report.earlyBlocked = a.Character.Humanoid:GetAttribute("VFUsed") == 0
+		task.wait(1)
+		local h = a.Character.Humanoid
+		local used = h:GetAttribute("VFUsed")
+		if downs == 1 then
+			report.earlyBlocked = used == 0
+		elseif downs == 3 then
+			report.sweep = used == 1 and h:GetAttribute("VFSweep") ~= nil
+		elseif downs == 6 then
+			report.blackout = used == 2 and b.Character.Humanoid:GetAttribute("VFBlackout") ~= nil
+		else
+			report.supply = used == 3
+				and h:GetAttribute("VFCharge") == 24
+				and h:GetAttribute("VFFrag") == 1
+				and h:GetAttribute("VFSmoke") == 1
+		end
 	end
 end
-report.downs = a.Character:GetAttribute("VFPracticeDowns")
-report.ammo = a.Character.Humanoid:GetAttribute("VFCharge")
-report.score = rs:GetAttribute("VFScore" .. a:GetAttribute("VFTeam"))
-event:FireClient(a, "streak")
-task.wait(1)
-report.sweep = a.Character.Humanoid:GetAttribute("VFUsed") == 1 and a.Character.Humanoid:GetAttribute("VFSweep") ~= nil
-report.returnFire = burst(b, a)
-report.otherScore = rs:GetAttribute("VFScore" .. b:GetAttribute("VFTeam"))
+repeat
+	task.wait(0.05)
+until rs:GetAttribute("VFMatchPhase") == "Results"
+report.phase = "results"
+local ended = resultsAt or os.clock()
+table.sort(respawns)
+report.medianMs = respawns[math.ceil(#respawns / 2)]
+report.maxRespawnMs = respawns[#respawns]
+report.score = score(a)
+report.otherScore = score(b)
+report.win = score(a) > score(b) and rs:GetAttribute("VFMatchWinner") == a:GetAttribute("VFTeam")
+repeat
+	task.wait(0.05)
+until rs:GetAttribute("VFMatchPhase") == "Active"
+report.gapMs = math.round((os.clock() - ended) * 1000)
+report.reset = score(a) == 0 and score(b) == 0 and rs:GetAttribute("VFMatchWinner") == ""
 report.phase = "finished"
 finish()
 ]==]
@@ -128,6 +194,20 @@ end)
 rs.VF_DeathReview.OnClientEvent:Connect(function()
 	e:FireServer("review")
 end)
+rs:GetAttributeChangedSignal("VFMatchPhase"):Connect(function()
+	while rs:GetAttribute("VFMatchPhase") == "Results" do
+		task.wait(0.15)
+		local panel = p.PlayerGui:FindFirstChild("Match", true)
+		if panel and panel:IsA("Frame") and panel.Visible then
+			for _, v in panel:GetChildren() do
+				if v:IsA("TextLabel") and v.Visible and (v.Text == "VICTORY" or v.Text == "DEFEAT") then
+					e:FireServer(v.Text)
+					return
+				end
+			end
+		end
+	end
+end)
 e.OnClientEvent:Connect(function(cmd, target)
 	if cmd == "deploy" then
 		menu:FireServer("Deploy", "DeadHarbor")
@@ -151,14 +231,22 @@ e.OnClientEvent:Connect(function(cmd, target)
 		check("USED", "usedHUD")
 		return
 	end
-	for i = 1, 12 do
+	local initial = target.Character
+	for i = 1, 40 do
 		local c = target.Character
-		if not c or not c:FindFirstChild("Humanoid") or c.Humanoid.Health <= 0 then
+		if c ~= initial or not c or not c:FindFirstChild("Humanoid") or c.Humanoid.Health <= 0 then
+			break
+		end
+		if not c:FindFirstChild("HumanoidRootPart") or not p.Character or not p.Character:FindFirstChild("Head") then
 			break
 		end
 		local point = c.HumanoidRootPart.Position
 		req:FireServer("Pulse", point, i, (point - p.Character.Head.Position).Unit)
-		task.wait(0.18)
+		task.wait(0.145)
+	end
+	local h = p.Character and p.Character:FindFirstChild("Humanoid")
+	if h and (h:GetAttribute("VFCharge") or 24) <= 7 then
+		req:FireServer("Reload", true)
 	end
 end)
 e:FireServer("ready")
@@ -167,7 +255,7 @@ server.Parent = game.ServerScriptService
 client.Parent = game.StarterPlayer.StarterPlayerScripts
 task.spawn(function()
 	local ok, result = pcall(function()
-		return test:ExecuteMultiplayerTestAsync(2, "Response08")
+		return test:ExecuteMultiplayerTestAsync(2, "Response09")
 	end)
 	server:Destroy()
 	client:Destroy()

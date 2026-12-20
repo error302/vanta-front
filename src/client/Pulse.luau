@@ -275,7 +275,7 @@ if cyber.arc then
 	piece(eye + v(0, 0.107, 0), v(0.146, 0.032, 0.104), dark, false, 0)
 end
 local kick, velocity = 0, 0
-local last = -100
+local nextPulse = -100
 local hitUntil = 0
 local hits = 0
 -- Virtual recoil presentation: kick decays back to zero, aim is never changed.
@@ -697,11 +697,7 @@ local function pulse(remote: RemoteEvent)
 	local cam = workspace.CurrentCamera
 	local character = player.Character
 	local now = os.clock()
-	if
-		not cam
-		or not character
-		or not WeaponFeel.CanFire(last, now, Arc.stats(player:GetAttribute("VFArcBuild") or 0).interval)
-	then
+	if not cam or not character or now + WeaponFeel.Tolerance < nextPulse then
 		return
 	end
 	local h = character:FindFirstChildOfClass("Humanoid")
@@ -723,7 +719,7 @@ local function pulse(remote: RemoteEvent)
 		return
 	end
 	velocity += WeaponFeel.Recoil.Kick * 38
-	last = now
+	nextPulse = WeaponFeel.NextPulse(nextPulse, now, Arc.stats(player:GetAttribute("VFArcBuild") or 0).interval)
 	if now - lastShotAt > WeaponFeel.BurstReset then
 		shotCount = 0
 	end
@@ -795,7 +791,7 @@ end
 player.CharacterAdded:Connect(function()
 	hits = 0
 	hitUntil = 0
-	last = -100
+	nextPulse = -100
 	shotCount = 0
 	lastShotAt = -100
 	absorbPitch, absorbYaw = 0, 0

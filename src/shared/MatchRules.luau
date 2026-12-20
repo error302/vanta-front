@@ -9,6 +9,7 @@ export type Phase = "Waiting" | "Countdown" | "Active" | "Results"
 export type Config = {
 	CountdownSeconds: number,
 	DurationSeconds: number,
+	ResultsSeconds: number,
 	ScoreLimit: number,
 	MinPlayersToStart: number,
 	TeamSize: number,
@@ -26,8 +27,9 @@ MatchRules.Teams = { "Lumen", "Vanta" } :: { Team }
 
 function MatchRules.DefaultConfig(): Config
 	return {
-		CountdownSeconds = 5,
+		CountdownSeconds = 3,
 		DurationSeconds = 480,
+		ResultsSeconds = 4,
 		ScoreLimit = 50,
 		MinPlayersToStart = 1,
 		TeamSize = 6,

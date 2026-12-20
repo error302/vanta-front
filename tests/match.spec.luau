@@ -39,7 +39,8 @@ check(MatchRules.StartCountdown(state, config) == false, "cannot restart countdo
 -- Countdown -> Active.
 MatchRules.Tick(state, 2, config)
 check(state.Phase == "Countdown", "still counting down")
-MatchRules.Tick(state, 3, config)
+check(config.CountdownSeconds == 3 and config.ResultsSeconds == 4, "seven seconds between rounds")
+MatchRules.Tick(state, 1, config)
 check(state.Phase == "Active", "countdown becomes active")
 check(state.Clock == config.DurationSeconds, "active clock set")
 check(state.Scores.Lumen == 0 and state.Scores.Vanta == 0, "scores reset on active start")

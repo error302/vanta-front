@@ -99,3 +99,5 @@ Use Dead Harbor as the first local map outside practice. Keep practice separate.
 Owner direction supersedes the separate Studio build workflow. Use place 85291622942077 and default.project.json. Rojo serves only this place ID. Keep Workspace and owner VF_Cyber meshes outside its mapping. Compare actual Edit sources before syncing. Isolated files are disposable regression fixtures. Keep automation out of Edit. Owner approved this one save without publishing.
 
 Tempo07d | Provisional playtest tuning. Prefer FPS on first launch, preserve explicit perspective. ARC-7 and PHANTOM are collection filters independent of teams. Keep operators cosmetic. All five session sockets use free abstract handling trade-offs. No unlock, progression or commerce changes.
+
+PLAY-03 | Provisional local Harbor tuning. Keep the 50-point / 480 s limit and server hit validation. Carry at most 20 ms of frame drift when scheduling held fire. The isolated Harbor baker disables avatar appearance downloads because ZERO hides these cosmetics. L2 + D-pad right triggers a test streak without also evading and sprinting.

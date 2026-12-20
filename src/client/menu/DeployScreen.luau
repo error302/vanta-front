@@ -329,18 +329,19 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 			pct.Text = "READY"
 			fill.Size = UDim2.fromScale(1, 1)
 			task.spawn(function()
-				local steps = 8
-				for i = 1, steps do
+				local begin = os.clock()
+				local duration = if game.Players.LocalPlayer:GetAttribute("VFReducedMotion")
+					then 0
+					else MenuTheme.Motion.Deploy
+				while os.clock() - begin < duration do
 					if cancelled or not gui.Parent then
 						return
 					end
-					-- The bar is already full: keep it at 100% while the screen
-					-- fades instead of shrinking it by a fraction of a pixel.
-					root.BackgroundTransparency = i / steps * 0.85
-					art.BackgroundTransparency = i / steps * 0.85
-					task.wait(MenuTheme.Motion.Deploy * 0.06)
+					local alpha = math.min(1, (os.clock() - begin) / duration) * 0.85
+					root.BackgroundTransparency = alpha
+					art.BackgroundTransparency = alpha
+					game:GetService("RunService").RenderStepped:Wait()
 				end
-				task.wait(0.18)
 				if cancelled or not gui.Parent then
 					return
 				end

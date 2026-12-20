@@ -31,7 +31,7 @@ WeaponFeel.Spread = table.freeze({
 	BloomDecay = 6.4,
 })
 
--- Server cadence tolerance for latency between accepted shots.
+-- Local frame tolerance. The server validates arrival times separately.
 WeaponFeel.Tolerance = 0.001
 
 -- Server aim validation for the Pulse payload. The client reports the camera
@@ -68,6 +68,14 @@ end
 
 function WeaponFeel.CanFire(lastShot: number, now: number, intervalScale: number?): boolean
 	return now - lastShot >= WeaponFeel.FireInterval * (intervalScale or 1) - WeaponFeel.Tolerance
+end
+
+-- Preserve the scheduled cycle across small frame overruns. Never bank a
+-- missed shot after a pause, and never advance multiple shots in one frame.
+function WeaponFeel.NextPulse(due: number, now: number, scale: number): number
+	local late = now - due
+	local anchor = if late > 1 / 30 + 1e-6 then now else math.max(due, now - 0.020)
+	return anchor + WeaponFeel.FireInterval * scale
 end
 
 -- Index restarts when the trigger pauses longer than BurstReset.
@@ -122,7 +130,7 @@ end
 -- ---------------------------------------------------------------------------
 
 local presentation = {
-	EquipTime = 0.32,
+	EquipTime = 0.23,
 	AimInTime = 0.19,
 	AimOutTime = 0.15,
 	InspectTime = 1.9,

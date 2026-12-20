@@ -163,7 +163,7 @@ function MatchService.Start(_kernel)
 			end
 			if state.Phase == "Results" then
 				resultsTime += step
-				if resultsTime >= 8 then
+				if resultsTime >= config.ResultsSeconds then
 					restart()
 				end
 			end

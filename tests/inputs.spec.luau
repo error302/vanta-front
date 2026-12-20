@@ -17,11 +17,16 @@ local function signal()
 	}
 end
 local actions = {}
+local bindings = {}
 local function new(class)
 	if class == "InputAction" then
 		local a = { Pressed = signal(), Released = signal() }
 		table.insert(actions, a)
 		return a
+	elseif class == "InputBinding" then
+		local binding = {}
+		table.insert(bindings, binding)
+		return binding
 	elseif class == "BindableEvent" then
 		local e = signal()
 		e.Event = e
@@ -273,4 +278,29 @@ input.InputEnded:Fire({ UserInputType = "primary" })
 replacement.Health = 100
 replacement.HealthChanged:Fire(100)
 check(inputs.enabled() and not inputs.isHeld("Pulse"), "released tap never replays")
+local expected = {
+	ButtonR1 = "Evade",
+	DPadDown = "Prone",
+	ButtonL1 = "Roll",
+	ButtonX = "Reload",
+	ButtonY = "Stow",
+	DPadUp = "View",
+	DPadLeft = "Shoulder",
+	ButtonL3 = "Sprint",
+	ButtonB = "Crouch",
+	ButtonL2 = "Aim",
+	ButtonR2 = "Pulse",
+}
+for _, binding in bindings do
+	if binding.Name == "Gamepad" then
+		local name = expected[binding.KeyCode]
+		check(name and binding.Parent == action(name), "unique pad binding " .. binding.KeyCode)
+		expected[binding.KeyCode] = nil
+		binding.Parent.Pressed:Fire()
+		check(inputs.isHeld(name), "pad press " .. name)
+		binding.Parent.Released:Fire()
+		check(not inputs.isHeld(name), "pad release " .. name)
+	end
+end
+check(next(expected) == nil, "full pad mapping")
 print("inputs.spec.luau:", count, "checks passed")

@@ -523,16 +523,10 @@ local function deploy(mapId: string)
 	end
 	handle.setStage("CHECKING SERVER READINESS", 0.12)
 	task.spawn(function()
-		task.wait(0.18)
 		if not valid() then
 			return
 		end
-		handle.setStage("LOCKING OPERATOR AND LOADOUT", 0.34)
 		send("Deploy", mapId)
-		task.wait(0.18)
-		if not valid() then
-			return
-		end
 		handle.setStage("WAITING FOR MATCH STATE", 0.58)
 		local started = os.clock()
 		local ready = false
@@ -541,18 +535,13 @@ local function deploy(mapId: string)
 				ready = true
 				break
 			end
-			task.wait(0.08)
+			RunService.Heartbeat:Wait()
 		end
 		if not valid() then
 			return
 		end
 		if not ready then
 			handle.fail("The server did not confirm the match state. Retry or return to the lobby.")
-			return
-		end
-		handle.setStage("STREAMING LOADOUT AND SPAWN", 0.84)
-		task.wait(0.14)
-		if not valid() then
 			return
 		end
 		handle.finish(function()
