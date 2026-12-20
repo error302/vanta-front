@@ -101,3 +101,5 @@ Owner direction supersedes the separate Studio build workflow. Use place 8529162
 Tempo07d | Provisional playtest tuning. Prefer FPS on first launch, preserve explicit perspective. ARC-7 and PHANTOM are collection filters independent of teams. Keep operators cosmetic. All five session sockets use free abstract handling trade-offs. No unlock, progression or commerce changes.
 
 PLAY-03 | Provisional local Harbor tuning. Keep the 50-point / 480 s limit and server hit validation. Carry at most 20 ms of frame drift when scheduling held fire. The isolated Harbor baker disables avatar appearance downloads because ZERO hides these cosmetics. L2 + D-pad right triggers a test streak without also evading and sprinting.
+
+PLAY-04 | Use Blender curves for gait and dive timing on the existing visual rig. Keep server movement and hit volumes independent. Keep the detailed ZERO source for rendering and future optimization. No new arsenal, purchases or imports.

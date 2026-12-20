@@ -1,5 +1,6 @@
 --!strict
 -- Remove only our own last local transform before native camera input runs.
+local clips = require(game.ReplicatedStorage.shared.ZeroMotion)
 local input = game:GetService("UserInputService")
 local player = game.Players.LocalPlayer
 local gui = Instance.new("ScreenGui")
@@ -66,7 +67,11 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 		fallSpeed = math.min(fallSpeed, root.AssemblyLinearVelocity.Y)
 	end
 	local step = if walking and ground then math.min(speed / 22, 1) else 0
-	phase = (phase + dt * math.min(speed, 26) * math.pi * 2 / math.clamp(2.5 + speed * 0.21, 2.5, 7.8)) % (math.pi * 2)
+	phase = (phase + dt * math.min(speed, 26) * math.pi * 2 / clips.stride(speed)) % (math.pi * 2)
+	local running = clips.sprint(speed)
+	local crouched = mode == "Crouch"
+	local pelvis = clips.body(phase / (2 * math.pi), running, if crouched then 1 else 0)
+	local bobTarget = pelvis + (if crouched then 0.268 else 0.066 + 0.053 * running)
 	local lateral = math.clamp(vel:Dot(cam.CFrame.RightVector) / 24, -1, 1)
 	local lean = if mode == "Dive" then 0.045 elseif mode == "Slide" then 0.03 elseif walking then 0.017 else 0
 	local amount = (player:GetAttribute("VFCameraMotion") or 100) / 100
@@ -82,7 +87,7 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 		dip, dipV = 0, 0
 	else
 		bank, bankV = spring(bank, bankV, -lean * lateral * amount, dt, 28)
-		bob, bobV = spring(bob, bobV, if first then 0.045 * amount * math.sin(phase * 2) * step else 0, dt, 24)
+		bob, bobV = spring(bob, bobV, if first then 1.2 * amount * bobTarget * step else 0, dt, 24)
 		dip, dipV = spring(dip, dipV, 0, dt, 20)
 		offset = CFrame.new(0, bob - dip, 0) * CFrame.Angles(0, 0, bank)
 		if first then
@@ -108,4 +113,10 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 		elapsed = 0
 	end
 end
-return { before = before, after = after }
+return {
+	phase = function()
+		return phase
+	end,
+	before = before,
+	after = after,
+}

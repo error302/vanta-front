@@ -121,6 +121,14 @@ local function fit(suit: Model, parts: { BasePart }, centers: { CFrame }, bones:
 		add("Forearm", v(0.404, 0.564, 0.434), arm, web, barrel)
 		add("Guard", v(0.204, 0.532, 0.397), arm * cf(s * 0.149, 0.022, 0), shell, dome, true)
 		add("Cuff", v(0.428, 0.094, 0.454), arm * cf(0, -0.253, 0), rubber, barrel)
+		bone = side .. "LowerLeg"
+		local knee = cf(s * 0.405, 1.48, -0.227) * rot(-0.09, 0, 0)
+		add("KneeShell", v(0.46, 0.54, 0.275), knee, shell, dome, true)
+		add("KneeInset", v(0.27, 0.069, 0.037), knee * cf(0, 0.04, -0.133), rubber)
+		bone = side .. "Foot"
+		local heel = cf(s * 0.47, 0.258, 0.19)
+		add("HeelCup", v(0.462, 0.25, 0.239), heel, rubber, barrel)
+		add("HeelTab", v(0.21, 0.038, 0.021), heel * cf(0, 0.035, 0.119), ember)
 		bone = side .. "UpperLeg"
 		local hip = cf(s * 0.334, 2.343, -0.005) * rot(0, 0, s * 0.08)
 		add("ThighLoop", v(0.551, 0.125, 0.628), hip, rubber, barrel)

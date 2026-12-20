@@ -6,6 +6,8 @@ local cfg = require(shared:WaitForChild("MovementConfig"))
 local Arc = require(shared:WaitForChild("ArcBuild"))
 local WeaponFeel = require(shared:WaitForChild("WeaponFeel"))
 local AudioMixer = require(shared:WaitForChild("AudioMixer"))
+local motionFX = require(script.Parent.MovementFX)
+local sprintCarry = 0
 local GameAudio = require(script.Parent.GameAudio)
 local Inputs = require(script.Parent.Inputs)
 local players = game:GetService("Players")
@@ -529,9 +531,16 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local fast = mode == "Sprint" or mode == "Tactical"
 	bloomScale.Scale = 1 + bloomCharge * 0.36 + (if fast or mode == "Airborne" then 0.16 else 0)
 	local bobX, bobY, bobRoll = 0, 0, 0
-	if (fast or mode == "Walk") and not reduced and not dodge and view.aim < 0.999 then
-		local amp = (if fast then 1.5 else 0.85) * (1 - view.aim)
-		local t = now * (if fast then 11 else 7.5)
+	local movingRoot = h.RootPart
+	local pace = if movingRoot
+		then math.min(1, (movingRoot.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / 14)
+		else 0
+	local lifted = fast and not reduced and not dodge and not reloading and not Inputs.isHeld("Pulse") and not focus
+	sprintCarry += ((if lifted then pace else 0) - sprintCarry) * (1 - math.exp(-dt * (if lifted then 14 else 30)))
+	local carryWeight = sprintCarry * (1 - view.aim) * (1 - view.inspect)
+	if (fast or mode == "Walk" or mode == "Crouch") and not reduced and not dodge and view.aim < 0.999 then
+		local amp = (if fast then 1.35 elseif mode == "Crouch" then 0.5 else 0.85) * (1 - view.aim) * pace
+		local t = motionFX.phase()
 		bobX = math.sin(t) * 0.011 * amp
 		bobY = math.abs(math.cos(t)) * 0.008 * amp
 		bobRoll = math.sin(t) * 0.012 * amp
@@ -599,14 +608,14 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 			local sway = if reduced then 0 else math.sin(view.breath) * (1 - view.aim) * 0.012
 			mount = cam.CFrame
 				* CFrame.new(
-					aim.x + equip.x + look.x + bobX,
+					aim.x + equip.x + look.x + bobX + 0.085 * carryWeight,
 					aim.y + equip.y + look.y - 0.22 * reload.lift - (if dodge then 0.34 else 0) + sway + bobY,
 					aim.z + equip.z + look.z + 0.23 * reload.lift + 0.16 * recoil
 				)
 				* CFrame.Angles(
-					aim.pitch + equip.pitch + look.pitch + 0.066 * recoil + 0.17 * reload.lift,
+					aim.pitch + equip.pitch + look.pitch + 0.18 * carryWeight + 0.066 * recoil + 0.17 * reload.lift,
 					aim.yaw + equip.yaw + look.yaw - 0.33 * reload.lift,
-					aim.roll + equip.roll + look.roll + 0.92 * reload.roll + bobRoll
+					aim.roll + equip.roll + look.roll + 0.92 * reload.roll + bobRoll - 0.17 * carryWeight
 				)
 		else
 			mount = cam.CFrame
@@ -792,6 +801,7 @@ player.CharacterAdded:Connect(function()
 	hits = 0
 	hitUntil = 0
 	nextPulse = -100
+	sprintCarry = 0
 	shotCount = 0
 	lastShotAt = -100
 	absorbPitch, absorbYaw = 0, 0

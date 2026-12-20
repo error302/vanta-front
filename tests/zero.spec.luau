@@ -37,4 +37,20 @@ check(clips.outside(0, 0, 7, 0.75, 2))
 check(not clips.outside(0, 0, 5, 0.75, 2))
 check(not clips.outside(30, 0, 5, 0.75, 0))
 check(clips.outside(15, 0, -10, 0.75, 0.5))
+for _, state in { { 0, 0 }, { 1, 0 }, { 0, 1 } } do
+	local run, crouch = state[1], state[2]
+	local h, pitch = clips.body(0, run, crouch)
+	local endH, endPitch = clips.body(1, run, crouch)
+	check(math.abs(h - endH) < 1e-6 and math.abs(pitch - endPitch) < 1e-6)
+	check(clips.foot(0, run, crouch) == 0 and math.abs(clips.foot(1, run, crouch)) < 1e-6)
+	local peak = 0
+	for i = 0, 120 do
+		local z, angle = clips.foot(i / 120, run, crouch)
+		check(z >= 0 and z < 0.35 and math.abs(angle) < 0.6)
+		peak = math.max(peak, z)
+	end
+	check(peak > (if run == 1 then 0.3 elseif crouch == 1 then 0.06 else 0.12))
+end
+check(clips.body(0, 0, 1) < clips.body(0, 0, 0))
+check(52 / clips.stride(26) < 5.2 and 52 / clips.stride(26) > 5)
 print("ZERO checks", count)

@@ -124,3 +124,5 @@ In main Studio only, run both PreviewMap choices sequentially. Check 100 HP befo
 - [Evidence and open checks](../docs/evidence/VF-UI-01/README.md).
 
 PLAY-03 | Run the [full two-client match and input checks](../docs/evidence/PLAY-03/README.md). Verify correct victory and defeat HUD, both teams scoring, three streaks, 0-0 reset, post-death movement and fire. On a physical S22 test simultaneous move, aim and trigger across death. On controller verify L2 + D-pad right avoids evade and sprint, D-pad right alone deploys gear, and release restores normal trigger input. Record latency under load and human time to first contact separately.
+
+PLAY-04 | See docs/evidence/PLAY-04/README.md. Repeat A/S, crouch-walk, W/X and view switch on independent clients and inspect foot sliding and wall clearance. Test respawn under mobile input and simultaneous sprint, aim and trigger on controller. Verify the original camera motion preferences at 0 and 100.

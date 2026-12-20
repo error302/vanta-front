@@ -1,13 +1,48 @@
 --!strict
 -- Normalized authored channels for ZERO. Time comes from the server action clock.
+local curves = if script then require(script.Parent.ZeroCurves) else require("./ZeroCurves")
+type Clip = { { number } }
+local function sample(clip: Clip, t: number, k: number): number
+	local x = math.clamp(t, 0, 1) * (#clip - 1)
+	local i = math.min(math.floor(x) + 1, #clip - 1)
+	local a = clip[i][k]
+	return a + (clip[i + 1][k] - a) * (x - i + 1)
+end
+-- Retain live foot plants. Map the free part of each stride to the Blender swing.
+local function channel(k: number, phase: number, swing: number, run: number, crouch: number): number
+	local foot = k == 1 or k == 4
+	if foot and swing <= 0 then
+		return 0
+	end
+	local v = sample(curves.Walk, if foot then 0.52 + 0.48 * swing else phase, k)
+	if run > 0 then
+		v += (sample(curves.Tactical, if foot then 0.32 + 0.68 * swing else phase, k) - v) * run
+	end
+	if crouch > 0 then
+		v += (sample(curves.Crouch, if foot then 0.56 + 0.44 * swing else phase, k) - v) * crouch
+	end
+	return v
+end
+local function body(phase: number, run: number, crouch: number): (number, number)
+	return channel(2, phase, 0, run, crouch), channel(3, phase, 0, run, crouch)
+end
+local function foot(swing: number, run: number, crouch: number): (number, number)
+	return channel(1, 0, swing, run, crouch), channel(4, 0, swing, run, crouch)
+end
+local function stride(speed: number): number
+	return math.clamp(3.2 + speed * 0.267, 3.2, 10.15)
+end
 local function ramp(t: number, a: number, b: number): number
 	local u = math.clamp((t - a) / (b - a), 0, 1)
 	return u * u * (3 - 2 * u)
 end
 local function dive(t: number, hold: boolean): (number, number, number)
-	local stretch = ramp(t, 0.04, 0.47)
-	local land = ramp(t, 0.29, 0.72)
-	local lift = ramp(t, 0, 0.26) * (1 - ramp(t, 0.26, 0.62))
+	local stretch = sample(curves.Dive, t, 1)
+	local land = sample(curves.Dive, t, 2)
+	if t <= 0.29 then
+		land = 0
+	end
+	local lift = sample(curves.Dive, if t < 0.26 then t * 0.25 / 0.26 else 0.25 + (t - 0.26) * 0.75 / 0.74, 3)
 	local recover = if hold then 0 else ramp(t, 0.73, 1.21)
 	return stretch * (1 - recover), land * (1 - recover), lift
 end
@@ -24,4 +59,4 @@ local function outside(x: number, y: number, z: number, slope: number, aspect: n
 	local halfHeight = farDepth * slope
 	return farDepth < 0 or math.abs(y) > halfHeight + 6 or math.abs(x) > halfHeight * aspect + 6
 end
-return table.freeze({ dive = dive, sprint = sprint, outside = outside })
+return table.freeze({ stride = stride, body = body, foot = foot, dive = dive, sprint = sprint, outside = outside })

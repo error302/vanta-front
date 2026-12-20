@@ -17,3 +17,4 @@ __pycache__/
 .rojo/
 /places/*.rbxl.lock
 /assets/blender/BlenderData.luau
+/places/zero_motion_review/

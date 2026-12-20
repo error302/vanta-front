@@ -287,19 +287,23 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		desired = if delta.Magnitude > 5 then axis.Unit * controls.travel(delta.Magnitude, radius) else Vector3.zero
 	end
 	local upright = h:GetAttribute("VFMode") ~= "Prone"
+	-- Side steps and reversals should not start a sprint or pump the camera.
+	local forwardInput = look.Magnitude > 0.01 and desired.Magnitude > 0.01 and desired.Unit:Dot(look.Unit) or 0
 	local strong = upright
+		and forwardInput >= (if tactical then 0.38 else 0.62)
 		and desired.Magnitude >= (if tactical then 0.63 elseif touchStick then 0.9 else 0.81)
 		and not Inputs.isHeld("Aim")
 		and (tactical or not Inputs.isHeld("Crouch"))
 		and not h:GetAttribute("VFRefill")
 	if strong then
-		grace = 0.24
+		grace = 0.12
 	else
 		grace = math.max(0, grace - dt)
 	end
 	local keep = upright
 		and tactical
 		and grace > 0
+		and forwardInput > 0.12
 		and desired.Magnitude > 0.12
 		and not Inputs.isHeld("Aim")
 		and not h:GetAttribute("VFRefill")
