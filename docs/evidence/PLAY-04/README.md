@@ -42,3 +42,7 @@ The motion comparison uses the first v004 detail pass. Final stills and the save
 ## Optional sourcing for the existing ARC-7
 
 [Roblox Weapons Kit](https://create.roblox.com/docs/resources/weapons-kit) lists Auto Rifle and optional Fired and Reload sounds. Check the project license, the actual audio permissions and the mesh cost before adopting a prefab. Keep the existing camera, remotes and server validation. [Lentikula](https://lentikula.itch.io/sci-fi-weapon-shots-sfx-freecc0) offers separate CC0 sound variations. No third-party pack obtained, imported or auditioned.
+
+Local implementation 7699925. The retry of Response10 also did not register with Studio during the check. FFprobe confirmed 180 frames at 30 fps, 968 by 1120, six seconds. Selene and formatting passed.
+
+Studio Creator Store read-only search (free filter) found [Roblox Auto Rifle](https://create.roblox.com/store/asset/4842207161), [Fauxia Sci Fi Rifle](https://create.roblox.com/store/asset/4082840116) and matching creator listings for [shot](https://create.roblox.com/store/asset/131859931053603) and [reload](https://create.roblox.com/store/asset/134316977450799) by shrstt. Search results establish availability only. Actual bundle contents, provenance, audio permission and visual fit remain unverified. No transaction or insertion.
