@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local shared = ReplicatedStorage:WaitForChild("shared")
 local FeatureFlags = require(shared:WaitForChild("Config"):WaitForChild("FeatureFlags"))
+local Arc = require(shared.ArcBuild)
 local MenuData = require(shared:WaitForChild("MenuData"))
 
 type Session = {
@@ -129,6 +130,10 @@ function MenuService.Start()
 				if typeof(value) == "string" and session.owned[value] and not player:GetAttribute("VFDeployReady") then
 					session.operator = value
 					player:SetAttribute("VFOperator", value)
+				end
+			elseif action == "SetArcBuild" then
+				if not player:GetAttribute("VFDeployReady") and Arc.valid(value) then
+					player:SetAttribute("VFArcBuild", value)
 				end
 			elseif action == "SetActiveSlot" then
 				if value == "Primary" or value == "Secondary" then

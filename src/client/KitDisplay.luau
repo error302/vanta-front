@@ -75,7 +75,11 @@ return function(ammo: Frame, title: TextLabel, streak: Frame, points: TextLabel)
 	local action = button(streak, "Streak")
 	action.Size = UDim2.new(1, 0, 1, 14)
 	action.Position = UDim2.fromOffset(0, -7)
-	local gun = glyph(title)
+	local gun = glyph(ammo)
+	if gun then
+		gun.Size = UDim2.fromOffset(47, 19)
+		gun.Position = UDim2.fromOffset(74, 4)
+	end
 	local rounds = block(ammo, -19, 4, 1, 1)
 	rounds.BackgroundTransparency = 1
 	for i = -1, 1 do
@@ -159,7 +163,7 @@ return function(ammo: Frame, title: TextLabel, streak: Frame, points: TextLabel)
 		rounds.Visible = slot == "Gun"
 		rounds.Position = if narrow then UDim2.fromOffset(18, 30) else UDim2.fromOffset(63, 22)
 		if gun then
-			gun.Visible = slot == "Gun"
+			gun.Visible = slot == "Gun" and not narrow
 		end
 		title.Text = if slot == "Gun" then "ARC-7" else slot
 		for i, icon in icons do

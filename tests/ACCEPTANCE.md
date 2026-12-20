@@ -1,3 +1,5 @@
+VF-UI-06 / PLAY-01 | READY FOR REVIEW | Local Tempo07d on 18c298c. Shared lobby header, session classes, cosmetic roster, FPS default, faster handling and uninterrupted solo Harbor respawn. See docs/evidence/VF-UI-06/README.md. Rollback 18c298c. First unfinished check is input recovery on focus and respawn. Open places/DeadHarbor-Tempo07d.rbxl, Play, deploy Harbor, switch away and back during death, verify VF_Training.Enabled, movement and shots on the first live frame. Then run two-client TDM and physical touch/controller checks. VF-UI-05 acceptance and release gates remain open.
+
 VF-UI-04 READY FOR REVIEW | [Shared stance and visual comparison](../docs/evidence/VF-UI-04/README.md). Open places/DeadHarbor-VisualUI04c.rbxl and test LOW swipe, dive queue and chat overlap with two clients and touch. Rollback VisualUI03.
 
 VF-UI-03 READY FOR REVIEW | [Combat overlays](../docs/evidence/VF-UI-03/README.md). Open places/DeadHarbor-VisualUI03.rbxl for two-client and phone contrast checks. Rollback VisualUI02b.

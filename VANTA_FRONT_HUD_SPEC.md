@@ -1,3 +1,7 @@
+## Tempo07d working revision
+
+This section supersedes conflicting older measurements. FieldHUD owns the desktop 180 × 54 magazine panel. KitDisplay places the silhouette at x74 with width 47. FieldHUD owns the x125 title and restores it on resize. Compact input uses the existing folded layout. Local active TDM alone can show available streaks. Desktop has three rows, compact uses the next reward and segmented progress. Server counts downs and spent tiers. No reserve pool or perk activation event exists. Keep these off the HUD until supported. See docs/evidence/VF-UI-06/README.md for validation limits.
+
 # VANTA_FRONT_HUD_SPEC
 
 Permanent source of truth for the VANTA FRONT gameplay HUD. This document records the implemented interface, the design rules, and the verification status. It is the reference for future development agents.

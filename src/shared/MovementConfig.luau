@@ -3,14 +3,14 @@
 -- Feel pass: response rates are tuned for ~35-50 ms perceived input latency.
 return table.freeze({
 	Walk = 14,
-	Sprint = 20,
-	Tactical = 24,
+	Sprint = 22,
+	Tactical = 26,
 	Crouch = 9,
 	Prone = 5,
 	Focus = 10,
 	SlideMin = 11,
 	SlideBoost = 3,
-	SlideCap = 25,
+	SlideCap = 28,
 	SlideTime = 0.65,
 	SlideCooldown = 1.25,
 	-- Early release should not lock the next slide for half a second.
@@ -26,11 +26,11 @@ return table.freeze({
 	-- One-way grace for a slide or dive press that arrives just before it is legal.
 	Buffer = 0.18,
 	MantleTime = 0.63,
-	Turn = 21,
+	Turn = 25,
 	Brake = 26,
 	AirSteer = 7.5,
 	SlideTurn = 2.4,
-	Acceleration = 18,
+	Acceleration = 24,
 	Deceleration = 25,
 	FirstFov = 80,
 	SprintFov = 5,

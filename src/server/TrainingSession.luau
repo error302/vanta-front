@@ -16,6 +16,7 @@ local practiceOrigin: Vector3? = nil
 local harborMap = require(storage.shared.DeadHarbor)
 local MenuService = require(script.Parent.MenuService)
 local MatchService = require(script.Parent.MatchService)
+local Arc = require(storage.shared.ArcBuild)
 local WeaponFeel = require(storage.shared.WeaponFeel)
 local MovementReconcile = require(storage.shared.MovementReconcile)
 type Session = {
@@ -153,9 +154,13 @@ local function channel(name: string): RemoteEvent
 	r.Parent = storage
 	return r
 end
+local originalRespawn = players.RespawnTime
 local function start()
 	local map = workspace:FindFirstChild("VF_Training")
 	assert(map and map:GetAttribute("DEV_ONLY"), "Missing training map")
+	if harbor then
+		players.RespawnTime = 2.2
+	end
 	local targets: { [Instance]: boolean } = {}
 	local practice = workspace:FindFirstChild("VF_Practice")
 	local range = if harbor then practice and practice:FindFirstChild("VF_Training") else map
@@ -324,7 +329,7 @@ local function start()
 			if
 				key ~= "Pulse"
 				or typeof(value) ~= "Vector3"
-				or now < s.nextPulse
+				or now + 0.012 < s.nextPulse
 				or s.ammo <= 0
 				or s.refill > 0
 				or now < s.state.dodgeEnd
@@ -358,7 +363,8 @@ local function start()
 			end
 			character:SetAttribute("VFShotAt", workspace:GetServerTimeNow())
 			s.shieldUntil = 0
-			s.nextPulse = now + WeaponFeel.FireInterval - 0.012
+			local build = Arc.stats(p:GetAttribute("VFArcBuild") or 0)
+			s.nextPulse = math.max(now, s.nextPulse) + WeaponFeel.FireInterval * build.interval
 			if now - s.lastShot > WeaponFeel.BurstReset then
 				s.shotIndex = 0
 			end
@@ -379,7 +385,7 @@ local function start()
 				else "Idle"
 			local base = WeaponFeel.BaseSpread(stance, s.state.aim, span)
 			local bloom = math.min(WeaponFeel.Spread.MaxBloom, (s.shotIndex - 1) * WeaponFeel.Spread.PerShot)
-			local spread = math.rad(WeaponFeel.SpreadDegrees(base, bloom))
+			local spread = math.rad(WeaponFeel.SpreadDegrees(base * build.spread, bloom * build.bloom))
 			local ox, oy = WeaponFeel.Scatter(s.seed, s.shotIndex)
 			local dir = delta.Unit
 			local right = dir:Cross(Vector3.yAxis)
@@ -522,6 +528,9 @@ return {
 	Name = "TrainingSession",
 	Start = start,
 	Stop = function()
+		if harbor then
+			players.RespawnTime = originalRespawn
+		end
 		PracticeBot.Stop()
 		if harbor then
 			HarborOpponents.Stop()

@@ -1,6 +1,6 @@
 --!strict
 -- Lobby only. Share the field skeleton, equipment and arm solver.
-type Draw = (visible: boolean, time: number, animate: boolean) -> ()
+type Draw = (visible: boolean, time: number, animate: boolean, yaw: number?) -> ()
 local client = script.Parent.Parent
 local cf, rot = CFrame.new, CFrame.Angles
 
@@ -66,20 +66,22 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 	-- The field faces -Z. Turn toward the lobby camera and keep both boots planted.
 	local floor = base * rot(0, math.pi + 0.21, 0)
 	local static = false
-	return function(visible: boolean, time: number, animate: boolean)
+	local previousYaw = 0
+	return function(visible: boolean, time: number, animate: boolean, yaw: number?)
 		if not visible then
 			model.Parent = nil
 			static = false
 			return
 		end
-		if static and not animate then
+		if static and not animate and previousYaw == (yaw or 0) then
 			return
 		end
 		static = not animate
 		local t = if animate then time else 0
 		local breath = math.sin(t * 1.72)
 		local glance = math.sin(t * 0.48)
-		rig.idle(frames, floor, breath, glance)
+		previousYaw = yaw or 0
+		rig.idle(frames, floor * rot(0, previousYaw, 0), breath, glance)
 		-- The prop follows the same breath so hands and weapon never separate.
 		local mount = cf(0, 4.31, 0)
 			* rot(-0.36 + 0.018 * breath, 0.64 + 0.02 * glance, -0.12 + 0.008 * breath)

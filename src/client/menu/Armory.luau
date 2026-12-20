@@ -1,0 +1,552 @@
+--!strict
+local shared = game:GetService("ReplicatedStorage").shared
+local data = require(shared.MenuData)
+local arc = require(shared.ArcBuild)
+local ui = require(script.Parent.Components)
+local weapon = require(script.Parent.WeaponPreview)
+local gui = game:GetService("GuiService")
+local Armory = {}
+local scale = UDim2.fromScale
+local rgb = Color3.fromHex
+local gold, white, muted = "EBAF41", "F1F5F7", "AEC0CA"
+local function box(
+	parent: Instance,
+	name: string,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	action: (() -> ())?,
+	active: boolean?,
+	solid: boolean?
+): any
+	local b: any = Instance.new(if action then "TextButton" else "Frame")
+	b.Name = name
+	b.Position = scale(x, y)
+	b.Size = scale(w, h)
+	b.BackgroundColor3 = rgb(if solid then gold elseif active then "443523" else "10141A")
+	b.BackgroundTransparency = if solid then 0 else 0.22
+	b.BorderSizePixel = 0
+	b.Parent = parent
+	if action then
+		b.Text = ""
+		ui.Bind(b, action)
+	end
+	ui.Corner(b, 4)
+	local border = ui.Stroke(b, if active or solid then gold else "596974", if active or solid then 0 else 0.36, 1)
+	if action then
+		b.SelectionGained:Connect(function()
+			border.Color = rgb(white)
+		end)
+		b.SelectionLost:Connect(function()
+			border.Color = rgb(if active or solid then gold else "596974")
+		end)
+	end
+	return b
+end
+local function flat(parent: Instance, name: string, x: number, y: number, w: number, h: number, color: string?): Frame
+	local f = Instance.new("Frame")
+	f.Name = name
+	f.Size = scale(w, h)
+	f.Position = scale(x, y)
+	f.BackgroundTransparency = if color then 0 else 1
+	f.BackgroundColor3 = rgb(color or "10141A")
+	f.BorderSizePixel = 0
+	f.Parent = parent
+	return f
+end
+local function label(
+	parent: Instance,
+	text: string,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	color: string?,
+	max: number?,
+	center: boolean?
+)
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.Text = text
+	t.TextColor3 = rgb(color or white)
+	t.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
+	t.TextScaled = true
+	t.TextXAlignment = if center then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
+	t.Size = scale(w, h)
+	t.Position = scale(x, y)
+	local cap = Instance.new("UITextSizeConstraint")
+	cap.MaxTextSize = max or 16
+	cap.Parent = t
+	t.Parent = parent
+	return t
+end
+local function caption(b: Instance, text: string, color: string?)
+	label(b, text, 0.04, 0.1, 0.92, 0.8, color, 16, true)
+end
+local function focus(root: Instance, name: string)
+	local target = root:FindFirstChild(name, true)
+	if target and target:IsA("TextButton") then
+		gui.SelectedObject = target
+	end
+end
+local classes = { 0, 1, 3, 9, 0 }
+local current = 1
+local function meters(parent: Instance, code: number, previous: number, ctx: any)
+	local stats = arc.stats(code).meters
+	local old = arc.stats(previous).meters
+	label(parent, "ARC-7   //   ASSAULT", 0.07, 0.035, 0.86, 0.12, white, 20)
+	flat(parent, "Rule", 0.07, 0.18, 0.86, 0.004, "52606B")
+	for i, title in { "DAMAGE", "FIRE RATE", "ACCURACY", "RECOIL CONTROL", "MOBILITY" } do
+		local y = 0.206 + (i - 1) * 0.155
+		local value = stats[i]
+		local diff = value - old[i]
+		local color = if diff == 0
+			then white
+			elseif ctx.colorblind() then (if diff > 0 then "62E9FF" else white)
+			elseif diff > 0 then "6EE6A6"
+			else "FF8176"
+		label(parent, title, 0.07, y, 0.62, 0.093, muted, 14)
+		local num = label(
+			parent,
+			tostring(value) .. (if diff == 0 then "" else string.format("  %+d", diff)),
+			0.68,
+			y,
+			0.25,
+			0.093,
+			color,
+			14
+		)
+		num.TextXAlignment = Enum.TextXAlignment.Right
+		local bar = flat(parent, title, 0.07, y + 0.102, 0.86, 0.016, "42505A")
+		flat(bar, "Meter", 0, 0, value / 100, 1, "DDE6EB")
+		if diff ~= 0 then
+			flat(bar, "Delta", math.min(value, old[i]) / 100, -0.35, math.abs(diff) / 100, 1.7, color)
+			flat(bar, "Tick", value / 100, -0.8, 0.009, 2.6, color)
+		end
+	end
+end
+function Armory.loadout(ctx: any, parent: Instance)
+	local portrait = ctx.layout.width < ctx.layout.height
+	local small = ctx.layout.width < 900
+	local root = flat(parent, "LoadoutFrame", 0, 0, 1, 1)
+	local node = 0
+	local previous = classes[current]
+	local function draw()
+		local selected = gui.SelectedObject
+		local restore = selected and selected:IsDescendantOf(root)
+		local key = if selected then selected.Name else ""
+		root:ClearAllChildren()
+		local code = classes[current]
+		ctx.actions.build(code)
+		local y = if portrait then 0.45 elseif ctx.layout.height < 540 then 0.025 else 0.075
+		local h = if portrait then 0.315 else 0.68 - y
+		local left = box(root, "Classes", 0.016, y, if portrait then 0.465 else 0.19, h)
+		label(
+			left,
+			if node == 0 then "LOADOUTS   //   SESSION" else "MODS   //   " .. arc.nodes[node],
+			0.06,
+			0.025,
+			0.88,
+			0.085,
+			muted,
+			14
+		)
+		local list = Instance.new("ScrollingFrame")
+		list.ClipsDescendants = true
+		list.BackgroundTransparency = 1
+		list.BorderSizePixel = 0
+		list.Position = scale(0.055, 0.13)
+		list.Size = scale(0.89, 0.84)
+		list.ScrollBarThickness = 3
+		list.CanvasSize = UDim2.new(0, 0, 0, 0)
+		list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		list.Parent = left
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop = UDim.new(0, 2)
+		pad.Parent = list
+		local layout = ui.List(list, 0)
+		layout.Padding = UDim.new(0.025, 0)
+		layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		if node == 0 then
+			for i = 1, 5 do
+				local b = box(list, "Class" .. i, 0, 0, 0.97, 0.17, function()
+					previous = classes[current]
+					current = i
+					draw()
+				end, i == current)
+				b.LayoutOrder = i
+				if i == current then
+					flat(b, "Accent", 0, 0.1, 0.016, 0.8, gold)
+				end
+				label(
+					b,
+					string.format("LOADOUT  %02d", i),
+					0.07,
+					0.08,
+					0.88,
+					if small then 0.84 else 0.49,
+					if i == current then gold else white,
+					17
+				)
+				if not small then
+					label(b, "ARC-7   /   SPARK", 0.07, 0.56, 0.85, 0.34, muted, 12)
+				end
+			end
+		else
+			for i, name in { "STANDARD", arc.names[node] .. "  /  I", arc.names[node] .. "  /  II" } do
+				local b = box(list, "Option" .. i, 0, 0, 0.97, 0.25, function()
+					previous = code
+					classes[current] = arc.swap(code, node, i - 1)
+					draw()
+				end, arc.choice(code, node) == i - 1)
+				b.LayoutOrder = i
+				label(b, name, 0.07, 0.07, 0.86, 0.45, white, 16)
+				local diff = arc.stats(arc.swap(code, node, i - 1)).meters
+				local now = arc.stats(code).meters
+				label(
+					b,
+					if arc.choice(code, node) == i - 1
+						then "EQUIPPED"
+						else string.format(
+							"RATE %+d   ACC %+d   CTRL %+d",
+							diff[2] - now[2],
+							diff[3] - now[3],
+							diff[4] - now[4]
+						),
+					0.07,
+					0.55,
+					0.87,
+					0.33,
+					gold,
+					12
+				)
+			end
+		end
+		meters(
+			box(root, "Stats", if portrait then 0.51 else 0.774, y, if portrait then 0.47 else 0.21, h * 0.92),
+			code,
+			previous,
+			ctx
+		)
+		if node > 0 then
+			local nodes = flat(
+				root,
+				"AttachmentNodes",
+				if portrait then 0.02 else 0.222,
+				if portrait then 0.035 else y,
+				if portrait then 0.96 else 0.535,
+				if portrait then 0.075 else 0.14
+			)
+			for i, name in arc.nodes do
+				local b = box(nodes, "Node" .. i, (i - 1) * 0.201, 0, 0.19, 1, function()
+					node = i
+					previous = code
+					draw()
+				end, node == i)
+				label(b, name, 0.04, 0.09, 0.92, 0.42, white, 14, true)
+				local choice = arc.choice(code, i)
+				label(
+					b,
+					if choice == 0 then "STOCK" else arc.names[i] .. (if choice == 1 then " I" else " II"),
+					0.04,
+					0.55,
+					0.92,
+					0.33,
+					if choice == 0 then muted else gold,
+					12,
+					true
+				)
+			end
+		end
+		local tray = flat(
+			root,
+			"Equipment",
+			if small then 0.017 else 0.153,
+			if portrait then 0.79 else 0.728,
+			if small then 0.966 else 0.694,
+			if portrait then 0.2 else 0.25
+		)
+		local function inspect(id: string)
+			if root:FindFirstChild("Inspect") then
+				root.Inspect:Destroy()
+			end
+			ctx.actions.selectWeapon(id)
+			local sheet = box(root, "Inspect", 0.01, 0.01, 0.98, 0.98)
+			sheet.Active = true
+			sheet.BackgroundTransparency = 0.04
+			local item = data.Weapon(id)
+			local view = weapon.New(sheet, scale(0.61, 0.66))
+			view.frame.Position = scale(0.36, 0.13)
+			view.setWeapon(id)
+			view.setLow(ctx.lowGraphics)
+			label(
+				sheet,
+				string.upper(item.name) .. "   /   " .. string.upper(item.status),
+				0.36,
+				0.02,
+				0.61,
+				0.095,
+				gold,
+				18
+			)
+			label(sheet, "WEAPON FAMILIES", 0.035, 0.02, 0.29, 0.1, white, 16)
+			for i, family in data.WeaponFamilies do
+				local y0 = 0.13 + (i - 1) * 0.135
+				label(sheet, string.upper(family.name), 0.035, y0, 0.29, 0.061, white, 15)
+				label(sheet, string.upper(family.detail), 0.035, y0 + 0.063, 0.29, 0.051, muted, 13)
+			end
+			label(sheet, "DRAG TO ROTATE", 0.36, 0.83, 0.23, 0.11, muted, 14)
+			for i, name in { "-", "+" } do
+				caption(
+					box(sheet, "Zoom" .. i, 0.59 + (i - 1) * 0.08, 0.83, 0.07, 0.12, function()
+						view.setZoom(if i == 1 then 40 else -40)
+					end),
+					name
+				)
+			end
+			caption(
+				box(sheet, "Close", 0.76, 0.83, 0.21, 0.12, function()
+					sheet:Destroy()
+					if gui.SelectedObject then
+						focus(root, "Customize")
+					end
+				end, false, true),
+				"BACK",
+				"131921"
+			)
+			if gui.SelectedObject then
+				focus(sheet, "Close")
+			end
+		end
+		local primary = box(tray, "Primary", 0, 0, 0.264, 1, nil, true)
+		label(primary, "PRIMARY    /    ARC-7", 0.06, 0.035, 0.89, 0.2, white, 15)
+		local function thumbnail(b: Instance, id: string, height: number)
+			local v = weapon.New(b, scale(0.94, height))
+			v.frame.Position = scale(0.03, 0.24)
+			v.frame.BackgroundTransparency = 1
+			v.setWeapon(id)
+			v.setLow(true)
+			v.rotate(28, 12)
+			v.setZoom(-165)
+		end
+		thumbnail(primary, "ar_01", 0.4)
+		local inspectPrimary = box(primary, "InspectPrimary", 0, 0, 1, 0.63, function()
+			inspect("ar_01")
+		end)
+		inspectPrimary.BackgroundTransparency = 1
+		inspectPrimary:FindFirstChildOfClass("UIStroke").Enabled = false
+		caption(
+			box(primary, "Customize", 0, 0.65, 1, 0.35, function()
+				node = if node == 0 then 1 else 0
+				previous = code
+				draw()
+				if restore or gui.SelectedObject then
+					focus(root, if node == 0 then "Customize" else "Node1")
+				end
+			end, false, true),
+			if node == 0 then "CUSTOMIZE" else "DONE",
+			"151A21"
+		)
+		local side = box(tray, "Secondary", 0.275, 0, 0.205, 1, function()
+			inspect("side_01")
+		end)
+		label(side, "SECONDARY", 0.06, 0.035, 0.89, 0.2, muted, 14)
+		thumbnail(side, "side_01", 0.5)
+		label(side, "SPARK  /  PREVIEW", 0.06, 0.76, 0.88, 0.19, white, 14)
+		for i, name in { "FRAG", "SMOKE" } do
+			local b = box(tray, name, 0.491 + (i - 1) * 0.134, 0, 0.123, 1)
+			label(b, if i == 1 then "LETHAL" else "TACTICAL", 0.08, 0.035, 0.84, 0.2, muted, 14, true)
+			local shell = flat(b, "Canister", 0.35, 0.35, 0.3, 0.34, if i == 1 then "8B9067" else "788998")
+			ui.Corner(shell, if i == 1 then 18 else 4)
+			flat(b, "Cap", 0.41, 0.28, 0.18, 0.07, "BEC7CA")
+			flat(shell, "Band", 0, 0.28, 1, 0.13, if i == 1 then gold else "C7DEEA")
+			label(b, name, 0.07, 0.76, 0.86, 0.19, white, 14, true)
+		end
+		local perks = box(tray, "Perks", 0.76, 0, 0.24, 1)
+		label(perks, "PERKS", 0.06, 0.035, 0.85, 0.2, muted, 14)
+		for i, tint in { "B67660", "93AC83", "7DABCA" } do
+			local badge = box(perks, "Slot" .. i, 0.065 + 0.3 * (i - 1), 0.29, 0.265, 0.41)
+			caption(badge, "◇", tint)
+		end
+		label(perks, "LOCKED", 0.06, 0.76, 0.88, 0.19, muted, 13)
+		if restore then
+			focus(root, key)
+		end
+	end
+	draw()
+end
+
+local function portraitCard(tile: Instance, op: any)
+	local view = Instance.new("ViewportFrame")
+	view.Size = scale(1, 0.72)
+	view.BackgroundTransparency = 1
+	view.Ambient = Color3.fromRGB(166, 186, 210)
+	view.LightColor = Color3.fromRGB(255, 232, 201)
+	view.LightDirection = Vector3.new(-0.6, -0.4, -1)
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = 28
+	camera.CFrame = CFrame.lookAt(Vector3.new(0.36, 5.26, 3.78), Vector3.new(0, 5.08, 0))
+	camera.Parent = view
+	view.CurrentCamera = camera
+	local folder = Instance.new("Folder")
+	folder.Parent = view
+	local draw = require(script.Parent.ZeroPreview)(folder, CFrame.identity, op.id, true)
+	if draw then
+		draw(true, 0, false)
+		view.Parent = tile
+	else
+		view:Destroy()
+		label(tile, op.collection, 0.04, 0.1, 0.92, 0.5, muted, 14, true)
+	end
+end
+local roles = { "ASSAULT", "RUNNER", "SCOUT", "SUPPORT", "DUELIST", "GUARD", "TECH", "RECON" }
+function Armory.operators(ctx: any, parent: Instance)
+	local narrow = ctx.layout.width < ctx.layout.height
+	local root = flat(parent, "OperatorsFrame", 0, 0, 1, 1)
+	local panel = flat(
+		root,
+		"Roster",
+		0.018,
+		if narrow then 0.48 elseif ctx.layout.height < 540 then 0.02 else 0.07,
+		if narrow then 0.964 else 0.395,
+		if narrow then 0.51 else 0.91
+	)
+	local chosen = ctx.profile().operator
+	local faction = if chosen == "op_nova" then 2 else 1
+	local function render()
+		local old = gui.SelectedObject
+		local key = if old and old:IsDescendantOf(panel) then old.Name else nil
+		panel:ClearAllChildren()
+		for i, title in { "ARC-7", "PHANTOM" } do
+			caption(
+				box(panel, "Faction" .. i, (i - 1) * 0.51, 0, 0.49, 0.09, function()
+					faction = i
+					chosen = if i == 1 then "op_zero" else "op_nova"
+					render()
+				end, faction == i),
+				"FACTION  //  " .. title,
+				if faction == i then gold else white
+			)
+		end
+		local grid = flat(panel, "OperatorGrid", 0, 0.12, 1, 0.58)
+		local layout = ui.Grid(grid, UDim2.new(1 / 3, -5, 0.5, -4), 6)
+		layout.FillDirectionMaxCells = 3
+		for i, op in data.Operators do
+			if (i - 1) % 2 + 1 ~= faction then
+				continue
+			end
+			local owned = ctx.profile().owned[op.id] == true
+			local active = op.id == chosen
+			local tile = box(grid, "Op_" .. op.id, 0, 0, 1, 1, function()
+				chosen = op.id
+				render()
+			end, active)
+			tile.LayoutOrder = i
+			if owned then
+				portraitCard(tile, op)
+			else
+				local lock = flat(tile, "Lock", 0.79, 0.155, 0.13, 0.175, "94A1A9")
+				ui.Corner(lock, 2)
+				local shackle = flat(lock, "Loop", 0.21, -0.44, 0.58, 0.68)
+				ui.Corner(shackle, 6)
+				ui.Stroke(shackle, "94A1A9", 0, 2)
+				label(tile, string.upper(op.collection), 0.06, 0.45, 0.88, 0.18, muted, 12, true)
+			end
+			label(tile, op.name, 0.06, 0.705, 0.88, 0.265, if active then gold elseif owned then white else muted, 16)
+			local role = flat(tile, "Role", 0.03, 0.035, 0.34, 0.16, "1D262E")
+			label(role, roles[i], 0.04, 0.03, 0.92, 0.94, if owned then gold else muted, 11, true)
+		end
+		local op = data.Operator(chosen)
+		if op then
+			local owned = ctx.profile().owned[chosen] == true
+			ctx.actions.preview(if owned then chosen else ctx.profile().operator)
+			local bio = box(panel, "Bio", 0, 0.73, 1, 0.27)
+			label(bio, op.name .. "   //   " .. string.upper(op.collection), 0.04, 0.04, 0.92, 0.245, white, 18)
+			label(
+				bio,
+				if owned
+					then "DEFAULT SKIN    /    COSMETIC ONLY    /    NO PASSIVE"
+					else "LOCKED   /   " .. string.upper(op.availability) .. "   /   PREVIEW UNAVAILABLE",
+				0.04,
+				0.295,
+				0.92,
+				0.235,
+				muted,
+				14
+			)
+			local equipped = chosen == ctx.profile().operator
+			local canEquip = owned and not equipped
+			caption(
+				box(
+					bio,
+					"Equip",
+					0.03,
+					0.58,
+					0.94,
+					0.36,
+					if canEquip
+						then function()
+							ctx.actions.selectOperator(chosen)
+						end
+						else nil,
+					false,
+					owned
+				),
+				if equipped then "EQUIPPED" elseif owned then "EQUIP OPERATOR" else "LOCKED",
+				if owned then "14181D" else muted
+			)
+		end
+		if key then
+			focus(panel, key)
+		end
+	end
+	render()
+	local area =
+		flat(root, "Turntable", if narrow then 0 else 0.45, 0, if narrow then 1 else 0.55, if narrow then 0.46 else 1)
+	area.Active = true
+	local input = game:GetService("UserInputService")
+	local pointer: InputObject? = nil
+	local last = 0
+	area.InputBegan:Connect(function(event)
+		if
+			event.UserInputType == Enum.UserInputType.MouseButton1
+			or event.UserInputType == Enum.UserInputType.Touch
+		then
+			pointer = event
+			last = event.Position.X
+		end
+	end)
+	local move = input.InputChanged:Connect(function(event)
+		if
+			pointer
+			and (
+				event == pointer
+				or (
+					pointer.UserInputType == Enum.UserInputType.MouseButton1
+					and event.UserInputType == Enum.UserInputType.MouseMovement
+				)
+			)
+		then
+			ctx.actions.turn((event.Position.X - last) * math.pi * 2 / math.max(1, area.AbsoluteSize.X))
+			last = event.Position.X
+		end
+	end)
+	local stop = input.InputEnded:Connect(function(event)
+		if event == pointer or event.UserInputType == Enum.UserInputType.MouseButton1 then
+			pointer = nil
+		end
+	end)
+	area.Destroying:Connect(function()
+		move:Disconnect()
+		stop:Disconnect()
+	end)
+	caption(
+		box(area, "Rotate", 0.28, 0.92, 0.44, 0.075, function()
+			ctx.actions.turn(math.pi / 4)
+		end),
+		"DRAG  /  ROTATE",
+		muted
+	)
+end
+return Armory

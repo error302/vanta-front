@@ -51,7 +51,7 @@ local DEFAULTS: { [string]: any } = {
 	VFTextScale = 100,
 	VFColorblind = false,
 	VFFieldView = 80,
-	VFMenuPerspective = "TPS",
+	VFMenuPerspective = "FPS",
 	VFSensitivity = 100,
 	VFAdsSensitivity = 100,
 }
@@ -215,6 +215,14 @@ Components.Label(topBar, {
 	textSize = 15,
 	name = "Brand",
 })
+local subtitle = Components.Label(topBar, {
+	text = "",
+	size = UDim2.fromOffset(210, 14),
+	color = MenuTheme.Color.Muted,
+	font = MenuTheme.Font.Mono,
+	textSize = 10,
+	name = "Season",
+})
 local profileLabel = Components.Label(topBar, {
 	text = "",
 	size = UDim2.new(0.5, 0, 0, 22),
@@ -313,7 +321,6 @@ local function applyLayout()
 	local safeH = if safe.Y > 8 then safe.Y else viewport.Y
 	layout = MenuTheme.Layout(safeW, safeH, nil)
 	local s = layout.scale
-	local compact = layout.compact
 	topBar.Size = UDim2.new(1, 0, 0, layout.topBar)
 	topBar.Position = UDim2.fromOffset(0, 0)
 	brandMark.Size = UDim2.fromOffset(layout.topBar, layout.topBar)
@@ -327,6 +334,17 @@ local function applyLayout()
 	brandLabel.Position = UDim2.fromOffset(brandX, math.round(layout.topBar * 0.5 - 11))
 	brandLabel.Size = UDim2.fromOffset(math.min(220, brandRoom), 22)
 	brandLabel.TextSize = MenuTheme.TextSize(15, s, textScale())
+	subtitle.Visible = layout.width >= 720 and brandText ~= nil
+	if subtitle.Visible then
+		brandLabel.Position -= UDim2.fromOffset(0, 6)
+		subtitle.Position = brandLabel.Position + UDim2.fromOffset(0, 20)
+		subtitle.Text = "SEASON 01  //  "
+			.. (
+				if state.destination == "play"
+					then (if state.deployMap == "TrainingFacility" then "PRACTICE" else "DEAD HARBOR")
+					else string.upper(state.destination)
+			)
+	end
 	brandLabel.Text = brandText or ""
 	brandLabel.Visible = brandText ~= nil
 	brandLabel.TextTruncate = Enum.TextTruncate.AtEnd
@@ -342,10 +360,11 @@ local function applyLayout()
 	profileLine.TextSize = MenuTheme.TextSize(11, s, textScale(), 10)
 	profileLine.TextXAlignment = Enum.TextXAlignment.Right
 
-	if compact then
+	do
 		-- Horizontal tab strip under the top bar.
-		nav.Position = UDim2.fromOffset(layout.padding * 0.5, layout.topBar + 6)
-		nav.Size = UDim2.new(1, -layout.padding, 0, math.max(36, math.round(40 * s)))
+		local inset = math.max(layout.padding * 0.5, (layout.width - 940) * 0.5)
+		nav.Position = UDim2.fromOffset(inset, layout.topBar + 6)
+		nav.Size = UDim2.new(1, -2 * inset, 0, math.max(36, math.round(40 * s)))
 		local navLayout = nav:FindFirstChildOfClass("UIListLayout")
 		if navLayout then
 			navLayout.FillDirection = Enum.FillDirection.Horizontal
@@ -360,29 +379,6 @@ local function applyLayout()
 			UDim2.fromOffset(math.round(layout.padding * 0.5), layout.topBar + 8 + math.max(36, math.round(40 * s)) + 6)
 		content.Size =
 			UDim2.new(1, -layout.padding, 1, -(layout.topBar + 8 + math.max(36, math.round(40 * s)) + 6) - 10)
-	else
-		local navLayout = nav:FindFirstChildOfClass("UIListLayout")
-		if navLayout then
-			navLayout.FillDirection = Enum.FillDirection.Vertical
-			navLayout.Padding = UDim.new(0, math.max(4, math.round(8 * s)))
-		end
-		local navTop = layout.topBar + math.round(24 * s)
-		local navHeight = math.round(52 * s) * #navOrder + math.max(4, math.round(8 * s)) * (#navOrder - 1)
-		nav.Position = UDim2.fromOffset(layout.padding, navTop)
-		nav.Size = UDim2.fromOffset(layout.navWidth, navHeight)
-		for _, id in navOrder do
-			local button = navButtons[id]
-			button.Size = UDim2.new(1, 0, 0, math.round(52 * s))
-			button.TextSize = MenuTheme.TextSize(13, s, textScale(), 11)
-		end
-		content.Position =
-			UDim2.fromOffset(layout.padding + layout.navWidth + layout.padding, layout.topBar + math.round(16 * s))
-		content.Size = UDim2.new(
-			1,
-			-(layout.padding + layout.navWidth + layout.padding * 2),
-			1,
-			-(layout.topBar + math.round(16 * s) + math.round(14 * s))
-		)
 	end
 	toast.Position = UDim2.new(0.5, 0, 1, -16)
 	toast.Size = UDim2.new(math.min(0.9, 0.6), 0, 0, 26)
@@ -582,32 +578,29 @@ rebuild = function()
 		button.TextStrokeTransparency = 0.48
 		local indicator = button:FindFirstChild("Current") :: Frame
 		indicator.Visible = active
-		indicator.Position = if layout.compact then UDim2.new(0.2, 0, 1, -2) else UDim2.fromOffset(0, 6)
-		indicator.Size = if layout.compact then UDim2.new(0.6, 0, 0, 2) else UDim2.new(0, 2, 1, -12)
-		button.BackgroundColor3 = hex(if active then MenuTheme.Color.Raised else MenuTheme.Color.Panel)
+		indicator.Position = UDim2.new(0.2, 0, 1, -2)
+		indicator.Size = UDim2.new(0.6, 0, 0, 2)
+		button.BackgroundColor3 = hex(if active then "614725" else "10141A")
 		button.TextColor3 = hex(if active then MenuTheme.Color.Amber else MenuTheme.Color.Text)
 		local stroke = button:FindFirstChildOfClass("UIStroke")
 		if stroke then
 			stroke.Color = hex(MenuTheme.Color.Amber)
-			stroke.Transparency = if game:GetService("GuiService").SelectedObject == button then 0.15 else 1
+			stroke.Transparency = if active then 0.08 elseif GuiService.SelectedObject == button then 0.15 else 0.85
 			stroke.Thickness = 1
 		end
 		local label = MenuData.Find(MenuData.Destinations, id).label
-		if layout.compact then
+		do
 			local short: { [string]: string } =
 				{ operators = "OPS", challenges = "GOALS", settings = "SETUP", loadout = "GEAR" }
 			button.Text = if layout.width < 780 then short[id] or label else label
 			button.TextXAlignment = Enum.TextXAlignment.Center
-		else
-			button.Text = "    " .. label
-			button.TextXAlignment = Enum.TextXAlignment.Left
 		end
 	end
 	shade.Transparency = if (
 			state.destination == "operators"
 			or state.destination == "play"
 			or state.destination == "loadout"
-		) and layout.width >= 560
+		)
 		then NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0.1),
 			NumberSequenceKeypoint.new(0.61, 1),
@@ -615,16 +608,19 @@ rebuild = function()
 		})
 		elseif state.destination == "play" then lobbyFade
 		else NumberSequence.new(0.05, 0.17)
+	if state.destination ~= "operators" then
+		ctx.actions.preview(readProfile().operator)
+	end
 	Screens.Build(state.destination, content, ctx, rebuild)
 	local destinationButton = navButtons[state.destination]
 	for i, id in navOrder do
 		local button = navButtons[id]
 		local previous = navButtons[navOrder[i - 1]]
 		local nextButton = navButtons[navOrder[i + 1]]
-		button.NextSelectionLeft = if layout.compact then previous else nil
-		button.NextSelectionRight = if layout.compact then nextButton else nil
-		button.NextSelectionUp = if layout.compact then nil else previous
-		button.NextSelectionDown = if layout.compact then nil else nextButton
+		button.NextSelectionLeft = previous
+		button.NextSelectionRight = nextButton
+		button.NextSelectionUp = nil
+		button.NextSelectionDown = nil
 	end
 	local selected = GuiService.SelectedObject
 	local hasValidSelection = selected ~= nil
@@ -703,6 +699,25 @@ ctx = setmetatable({
 	end,
 	actions = {
 		navigate = navigate,
+		turn = function(delta: number)
+			if stage then
+				stage.turn(delta)
+			end
+		end,
+		preview = function(id: string)
+			local op = MenuData.Operator(id)
+			if stage and op and stage.operator ~= id then
+				stage.setOperator(id, op.accent)
+			end
+		end,
+		build = function(code: number)
+			if stage then
+				stage.mount(code)
+			end
+			if (player:GetAttribute("VFArcBuild") or 0) ~= code then
+				send("SetArcBuild", code)
+			end
+		end,
 		selectOperator = selectOperator,
 		selectWeapon = function(weaponId: string)
 			local weapon = MenuData.Weapon(weaponId)
@@ -756,7 +771,10 @@ local joinListener = Players.PlayerAdded:Connect(function()
 	table.clear(soloHidden)
 end)
 
+local savedTouchControls = true
 local function disableCore()
+	savedTouchControls = GuiService.TouchControlsEnabled
+	GuiService.TouchControlsEnabled = false
 	for _, coreType in
 		{
 			Enum.CoreGuiType.Backpack,
@@ -783,6 +801,7 @@ local function disableCore()
 end
 
 local function restoreCore()
+	GuiService.TouchControlsEnabled = savedTouchControls
 	for coreType, enabled in savedCore do
 		pcall(function()
 			-- Keep the minimap clear in a solo Studio preview.
@@ -837,7 +856,7 @@ local function startRender()
 			camera.CameraType = Enum.CameraType.Scriptable
 		end
 		if stage then
-			stage.update(dt, if layout.width >= 560 then state.destination else "")
+			stage.update(dt, state.destination)
 		end
 		if os.clock() >= toastUntil and toast.Text ~= "" then
 			toast.Text = ""
@@ -1139,14 +1158,9 @@ local function watchCharacter(character: Model)
 		return
 	end
 	humanoid.Died:Connect(function()
-		if
-			destroyed
-			or deployHandle
-			or (
-				player:GetAttribute("VFDeployReady") == "DeadHarbor"
-				and ReplicatedStorage:GetAttribute("VFPvP") == true
-			)
-		then
+		-- Relay and TDM both respawn through TrainingSession. Returning to
+		-- the lobby here would clear deployment and interrupt the round.
+		if destroyed or deployHandle or player:GetAttribute("VFDeployReady") == "DeadHarbor" then
 			return
 		end
 		-- openMenu also asks the server to clear the deployment.

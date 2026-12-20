@@ -6,7 +6,7 @@ local TweenService = game:GetService("TweenService")
 local GuiService = game:GetService("GuiService")
 
 local DeathReview = {}
-local duration = 3
+local duration = 1.85
 
 function DeathReview.start(event: RemoteEvent, owner: Instance)
 	local player = Players.LocalPlayer

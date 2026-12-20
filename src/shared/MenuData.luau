@@ -216,7 +216,7 @@ MenuData.Weapons = table.freeze({
 	},
 }) :: { Weapon }
 
--- Gunsmith categories from masterplan 5.2. No modules exist in the build yet.
+-- Gunsmith categories from masterplan 5.2. ArcBuild implements the initial five session sockets.
 MenuData.GunsmithSlots = table.freeze({
 	"Optic",
 	"Muzzle exterior",

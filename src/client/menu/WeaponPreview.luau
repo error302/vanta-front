@@ -38,6 +38,24 @@ end
 -- All parts are anchored and few enough for a menu ViewportFrame.
 local function buildArc(parent: Instance)
 	local body = Instance.new("Model")
+	local art = ReplicatedStorage:FindFirstChild("VF_Cyber")
+	local folder = art and art:FindFirstChild("CyberArc")
+	local mesh = folder and folder:FindFirstChild("ARC7", true)
+	if mesh and mesh:IsA("MeshPart") then
+		local copy = mesh:Clone()
+		copy.Anchored = true
+		copy.CanCollide = false
+		copy.CanTouch = false
+		copy.CanQuery = false
+		copy.CastShadow = false
+		copy.Size *= 1.32
+		copy.CFrame = CFrame.Angles(0, math.pi, 0)
+		copy.Parent = body
+		body.Name = "ARC7"
+		body.WorldPivot = CFrame.identity
+		body.Parent = parent
+		return body
+	end
 	body.Name = "Proc_Arc7"
 	local dark = hex("161C26")
 	local graphite = hex("2B3543")
@@ -154,6 +172,7 @@ local function buildSpark(parent: Instance)
 	return body
 end
 
+WeaponPreview.buildArc = buildArc
 function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 	local frame = Instance.new("ViewportFrame")
 	frame.Name = "WeaponPreview"

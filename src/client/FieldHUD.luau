@@ -101,16 +101,17 @@ local function build(gui: ScreenGui)
 	local value = label(health, 26, 23, 38, 23, 15, white)
 	local track = frame(health, 68, 33, 100, 4, Color3.fromHex("42505C"))
 	local hp = frame(track, 0, 0, 100, 8, white)
-	local ammo = overlay(plate, 142, 54)
+	local ammo = overlay(plate, 180, 54)
+	ammo.BackgroundTransparency = 0.48
 	ammo.Name = "Magazine"
 	ammo.AnchorPoint = Vector2.new(1, 1)
 	ammo.Position = UDim2.fromScale(1, 1)
-	local title = label(ammo, 68, 6, 64, 16, 13, white)
-	local capacity = label(ammo, 68, 22, 64, 16, 11, muted)
+	local title = label(ammo, 125, 5, 45, 16, 13, white)
+	local capacity = label(ammo, 75, 22, 95, 16, 11, muted)
 	title.TextXAlignment = Enum.TextXAlignment.Right
 	capacity.TextXAlignment = Enum.TextXAlignment.Right
 	local number = label(ammo, 6, 1, 56, 42, 34, white)
-	local rail = frame(ammo, 10, 44, 122, 4, Color3.fromHex("42505C"))
+	local rail = frame(ammo, 10, 44, 160, 4, Color3.fromHex("42505C"))
 	local bar = frame(rail, 0, 0, 122, 4, cyan)
 	local warning = label(ammo, 0, -20, 142, 16, 12, gold)
 	warning.TextXAlignment = Enum.TextXAlignment.Right
@@ -146,7 +147,23 @@ local function build(gui: ScreenGui)
 	local streakScale = Instance.new("UIScale")
 	streakScale.Parent = streak
 	local streakPoints = label(streak, 0, 0, 114, 16, 11, white)
-	local tiers = require(ReplicatedStorage.shared.FieldKit).tiers
+	local kit = require(ReplicatedStorage.shared.FieldKit)
+	local tiers = kit.tiers
+	local badges = {}
+	for i, name in kit.names do
+		local item = frame(streak, 0, -(4 - i) * 26, 114, 23, ink)
+		item.Name = name
+		item.BackgroundTransparency = 0.32
+		local edge = Instance.new("UIStroke")
+		edge.Color = muted
+		edge.Transparency = 0.7
+		edge.Parent = item
+		local caption = label(item, 8, 0, 68, 21, 11, white)
+		caption.Text = name
+		caption.TextXAlignment = Enum.TextXAlignment.Left
+		local status = label(item, 74, 0, 36, 21, 10, muted)
+		badges[i] = { item = item, edge = edge, status = status, caption = caption }
+	end
 	local updateKit = require(script.Parent.KitDisplay)(ammo, title, streak, streakPoints)
 	local tierFill: { Frame } = {}
 	for index in tiers do
@@ -372,8 +389,26 @@ local function build(gui: ScreenGui)
 		if match.Visible ~= active then
 			match.Visible = active
 		end
-		streak.Visible = active and matchPhase == "Active"
+		streak.Visible = localTestBuild and active and matchPhase == "Active"
 		updateKit(h, compact or gui.AbsoluteSize.X < 600, downs, refilling)
+		local earned = downs * 100
+		local used = if h then h:GetAttribute("VFUsed") or 0 else 0
+		local ready = kit.ready(earned, used)
+		if streak.Visible then
+			local previous = 0
+			for i, threshold in tiers do
+				local badge = badges[i]
+				badge.item.Visible = not compact and gui.AbsoluteSize.X >= 600
+				badge.status.Text = if i <= used then "USED" elseif ready == i then "READY" else tostring(threshold)
+				local tint = if ready == i then gold elseif i <= used then cyan else muted
+				badge.caption.TextColor3 = tint
+				badge.status.TextColor3 = tint
+				badge.edge.Color = tint
+				badge.edge.Transparency = if i == ready then 0.1 else 0.77
+				tierFill[i].Size = UDim2.fromScale(math.clamp((earned - previous) / (threshold - previous), 0, 1), 1)
+				previous = threshold
+			end
+		end
 		if not active then
 			return
 		end
@@ -412,16 +447,6 @@ local function build(gui: ScreenGui)
 		leftScore.Text, rightScore.Text = tostring(l), tostring(v)
 		lumenBar.Size = UDim2.fromScale(math.clamp(l / limit, 0, 1), 1)
 		vantaBar.Size = UDim2.fromScale(math.clamp(v / limit, 0, 1), 1)
-		local score = downs * 100
-		local goal = if score < tiers[1] then tiers[1] elseif score < tiers[2] then tiers[2] else tiers[3]
-		if not localTestBuild then
-			streakPoints.Text = string.format("STREAK  %d / %d", score, goal)
-		end
-		local previous = 0
-		for index, threshold in tiers do
-			tierFill[index].Size = UDim2.fromScale(math.clamp((score - previous) / (threshold - previous), 0, 1), 1)
-			previous = threshold
-		end
 		timer.Text = string.format("%02d:%02d", clock // 60, clock % 60)
 		phaseLabel.Text = if matchPhase == "Results"
 			then (if winner == "Draw" then "DRAW" elseif winner == team then "VICTORY" else "DEFEAT")

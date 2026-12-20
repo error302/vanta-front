@@ -2,6 +2,7 @@
 -- DEV_ONLY: a floating arcade projector, separate from the character and physics.
 local shared = game:GetService("ReplicatedStorage"):WaitForChild("shared")
 local cfg = require(shared:WaitForChild("MovementConfig"))
+local Arc = require(shared:WaitForChild("ArcBuild"))
 local WeaponFeel = require(shared:WaitForChild("WeaponFeel"))
 local AudioMixer = require(shared:WaitForChild("AudioMixer"))
 local GameAudio = require(script.Parent.GameAudio)
@@ -695,7 +696,11 @@ local function pulse(remote: RemoteEvent)
 	local cam = workspace.CurrentCamera
 	local character = player.Character
 	local now = os.clock()
-	if not cam or not character or not WeaponFeel.CanFire(last, now) then
+	if
+		not cam
+		or not character
+		or not WeaponFeel.CanFire(last, now, Arc.stats(player:GetAttribute("VFArcBuild") or 0).interval)
+	then
 		return
 	end
 	local h = character:FindFirstChildOfClass("Humanoid")

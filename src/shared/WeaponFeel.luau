@@ -5,7 +5,7 @@ local WeaponFeel = {}
 
 WeaponFeel.Version = 1
 WeaponFeel.Capacity = 24
-WeaponFeel.FireInterval = 0.108
+WeaponFeel.FireInterval = 0.1
 WeaponFeel.ReloadTime = 1.45
 WeaponFeel.BurstReset = 0.34
 
@@ -32,7 +32,7 @@ WeaponFeel.Spread = table.freeze({
 })
 
 -- Server cadence tolerance for latency between accepted shots.
-WeaponFeel.Tolerance = 0.03
+WeaponFeel.Tolerance = 0.001
 
 -- Server aim validation for the Pulse payload. The client reports the camera
 -- ray direction; the server re-derives the target direction from the
@@ -66,8 +66,8 @@ function WeaponFeel.AimWithinCone(look: Vector3, toTarget: Vector3, maxAngle: nu
 	return math.acos(math.clamp(dot, -1, 1)) <= maxAngle + 1e-6
 end
 
-function WeaponFeel.CanFire(lastShot: number, now: number): boolean
-	return now - lastShot >= WeaponFeel.FireInterval - WeaponFeel.Tolerance
+function WeaponFeel.CanFire(lastShot: number, now: number, intervalScale: number?): boolean
+	return now - lastShot >= WeaponFeel.FireInterval * (intervalScale or 1) - WeaponFeel.Tolerance
 end
 
 -- Index restarts when the trigger pauses longer than BurstReset.
@@ -123,8 +123,8 @@ end
 
 local presentation = {
 	EquipTime = 0.32,
-	AimInTime = 0.27, -- 8 frames at the 30 fps authoring timeline
-	AimOutTime = 0.22,
+	AimInTime = 0.19,
+	AimOutTime = 0.15,
 	InspectTime = 1.9,
 	InspectReturn = 2.4,
 	BreathRate = 1.25,

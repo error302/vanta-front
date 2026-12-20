@@ -13,6 +13,8 @@ local origin = Vector3.new(0, 420, 0)
 export type Stage = {
 	folder: Folder,
 	operator: string,
+	turn: (number) -> (),
+	mount: (number) -> (),
 	update: (dt: number, destination: string) -> (),
 	setOperator: (operatorId: string, accent: string) -> (),
 	setLow: (low: boolean) -> (),
@@ -332,10 +334,11 @@ function LobbyStage.Build(): Stage
 	local inspect = 0
 	local accentColor = amber
 
+	local rotation = 0
 	local function poseRig(t: number, animate: boolean, dt: number?)
 		local step = dt or 1 / 60
 		if activePreview then
-			activePreview(usingFieldRig, t, animate)
+			activePreview(usingFieldRig, t, animate, rotation)
 		end
 		if usingFieldRig then
 			return
@@ -355,6 +358,7 @@ function LobbyStage.Build(): Stage
 			-- 0.2 per 60 Hz frame expressed as a frame-rate independent decay.
 			inspect *= 0.8 ^ (step * 60)
 		end
+		rigCFrame *= CFrame.Angles(0, rotation, 0)
 		rigRoot.CFrame = rigCFrame
 		for _, item in pieces do
 			local offset = item.offset
@@ -390,9 +394,82 @@ function LobbyStage.Build(): Stage
 		end
 	end
 
+	local tweenService = game:GetService("TweenService")
+	local player = game:GetService("Players").LocalPlayer
+	local arc = require(ReplicatedStorage.shared.ArcBuild)
+	local bench = Instance.new("Folder")
+	bench.Name = "SteelBench"
+	local center = CFrame.new(2.45, 4, 4.8)
+	local function steel(name: string, size: Vector3, x: number, y: number, z: number, color: string)
+		return block(bench, name, size, center * CFrame.new(x, y, z), hex(color), Enum.Material.Metal)
+	end
+	steel("Worktop", Vector3.new(11, 0.22, 3.6), 0, -1.25, 0, "333D48")
+	steel("Plinth", Vector3.new(3.65, 0.09, 0.78), 0, -1.09, 0, "141A22")
+	for _, x in { -1.18, 1.15 } do
+		steel("Support", Vector3.new(0.11, 0.96, 0.2), x, -0.57, 0, "606975")
+		steel("Cradle", Vector3.new(0.19, 0.12, 0.42), x, -0.14, 0, "1A232B")
+		steel("Inlay", Vector3.new(0.13, 0.035, 0.22), x, -0.82, 0, "EBAF41")
+	end
+	for i = -18, 18 do
+		steel("Groove", Vector3.new(0.015, 0.01, 3.5), i * 0.28, -1.14, 0, "131921")
+	end
+	local lamp = Instance.new("PointLight")
+	lamp.Color = hex("FFE1BA")
+	lamp.Range = 6
+	lamp.Brightness = 2
+	local emitter = steel("TaskLight", Vector3.one * 0.1, -1, 1.9, 1.2, "FFFFFF")
+	emitter.Transparency = 1
+	lamp.Parent = emitter
+	local rim = lamp:Clone()
+	rim.Color = hex("99DCFF")
+	rim.Parent = block(folder, "Rim", Vector3.one * 0.05, CFrame.new(6.2, 5, -2.8), graphite)
+	rim.Parent.Transparency = 1
+	rim.Brightness = 0.6
+	local gun = require(script.Parent.WeaponPreview).buildArc(bench)
+	gun:PivotTo((center + origin) * CFrame.new(0, -0.2, 0) * CFrame.Angles(0, 1.49, 0))
+	local modules = {}
+	for i, xy in { { 0.48, 0.47 }, { -1.13, 0.01 }, { -1.79, -0.06 }, { -0.88, -0.28 }, { -0.27, -0.79 } } do
+		modules[i] =
+			steel(arc.nodes[i], Vector3.new(if i == 2 then 0.52 else 0.24, 0.065, 0.38), xy[1], xy[2], 0, "EBAF41")
+		modules[i].Transparency = 1
+	end
+	local blur = Instance.new("DepthOfFieldEffect")
+	blur.FarIntensity = 0.32
+	blur.NearIntensity = 0
+	blur.InFocusRadius = 1.5
+	blur.Enabled = false
+	local anchors = {}
+	for id, name in { play = "LobbyCam", operators = "OperatorCam", loadout = "GunsmithCam" } do
+		local v = Instance.new("CFrameValue")
+		v.Name = name
+		v.Parent = folder
+		anchors[id] = v
+	end
+	local previous = ""
+	local size = Vector2.zero
+	local tween: Tween? = nil
+	local pose = Instance.new("CFrameValue")
+	pose.Name = "CameraPose"
+	pose.Parent = folder
+	local function cancel()
+		if tween then
+			tween:Cancel()
+			tween = nil
+		end
+	end
 	local stage: Stage
 	stage = {
 		folder = folder,
+		turn = function(delta)
+			rotation += delta
+		end,
+		mount = function(code)
+			for i, m in modules do
+				local choice = arc.choice(code, i)
+				m.Transparency = if choice == 0 then 1 else 0
+				m.Color = if choice == 1 then amber else cyan
+			end
+		end,
 		operator = "op_zero",
 		update = function(dt: number, destination: string)
 			elapsed += dt
@@ -400,37 +477,58 @@ function LobbyStage.Build(): Stage
 			if not camera then
 				return
 			end
-			poseRig(elapsed, not low, dt)
-			-- Reserve the top of the view for compact navigation and Roblox insets.
+			local reduced = player:GetAttribute("VFReducedMotion") == true
 			local viewport = camera.ViewportSize
-			local lift = if viewport.X < 1100 or viewport.Y < 600
-				then math.clamp(630 / math.max(viewport.Y, 1), 0.8, 1.6)
-				else 0
-			if destination == "operators" or destination == "play" or destination == "loadout" then
-				-- Keep the visor below the compact tabs and the right shoulder inside the frame.
-				local aspect = viewport.X / math.max(1, viewport.Y)
-				local play = destination == "play"
-				local gear = destination == "loadout"
-				local distance = if gear then 11 else math.clamp(15 / aspect, 8.3, 10)
-				local offset = distance * math.tan(math.rad(16)) * aspect * (if gear then 0.6 else 0.44)
-				local headroom = if lift > 0 then math.clamp(150 / viewport.Y, 0.18, 0.45) else 0.16
-				local level = 6.35 - (0.5 - headroom) * distance * 2 * math.tan(math.rad(16))
-				local yaw = if play then math.rad(24 + (if low then 0 else math.sin(elapsed * 0.2) * 2)) else 0
-				camera.CFrame = CFrame.new(origin + Vector3.new(5, level, -1.2))
-					* CFrame.Angles(0, yaw, 0)
-					* CFrame.new(-offset, 0, distance)
-				camera.FieldOfView = 32
-			elseif low then
-				camera.CFrame = CFrame.lookAt(Vector3.new(0.4, 3.3, 12), Vector3.new(1.6, 3 + lift, -2.2)) + origin
-				camera.FieldOfView = 40
-			else
-				local drift = math.sin(elapsed / MenuTheme.Motion.CameraDrift * math.pi * 2)
-				local bob = math.sin(elapsed * 0.21)
-				local eye = Vector3.new(drift * 0.55, 3.3 + bob * 0.05, 12 - drift * 0.18)
-				local target = Vector3.new(1.7 + drift * 0.2, 3 + lift, -2.2)
-				camera.CFrame = CFrame.lookAt(eye, target) + origin
-				camera.FieldOfView = 40 + math.sin(elapsed * 0.17) * 0.6
+			local aspect = viewport.X / math.max(1, viewport.Y)
+			local narrow = aspect < 1
+			local key = if anchors[destination] then destination else "play"
+			local gear = key == "loadout"
+			if key ~= "operators" then
+				rotation = 0
 			end
+			poseRig(elapsed, not low and not reduced, dt)
+			blur.Enabled = gear and not low
+			lamp.Enabled = not low
+			rim.Enabled = not low
+			if previous ~= key or size ~= viewport or blur.Parent ~= camera or (reduced and tween) then
+				cancel()
+				blur.Parent = camera
+				local slope = math.tan(math.rad(16))
+				local inset = math.clamp(152 / math.max(1, viewport.Y), 0.16, 0.44)
+				local height = if narrow then 0.36 else 1 - inset - 0.105
+				local distance = 6.35 / (2 * height * slope)
+				local level = if narrow
+					then 3.15 + (0.5 - height / 2 - inset) * -2 * distance * slope
+					else 3.15 + (inset - 0.105) * distance * slope
+				local offset = if narrow then 0 else distance * slope * aspect * 0.45
+				local focus = CFrame.new(origin + Vector3.new(5, level, -1.2))
+				anchors.operators.Value = focus * CFrame.new(-offset, 0, distance)
+				anchors.play.Value = focus * CFrame.Angles(0, 0.42, 0) * CFrame.new(-offset, 0, distance * 0.97)
+				local depth = math.max(9, 4.55 / (2 * slope * aspect * (if narrow then 0.88 else 0.49)))
+				local y = if narrow then 0.36 else (inset + 0.8) / 2
+				anchors.loadout.Value = (center + origin)
+					* CFrame.Angles(-0.075, 0, 0)
+					* CFrame.new(0, (y - 0.5) * 2 * slope * depth, depth)
+				blur.FocusDistance = depth
+				bench.Parent = if gear then folder else nil
+				camera.FieldOfView = 32
+				local target = anchors[key].Value
+				if previous == "" or reduced or size ~= viewport then
+					pose.Value = target
+				else
+					local glide = tweenService:Create(
+						pose,
+						TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+						{ Value = target }
+					)
+					tween = glide
+					glide:Play()
+				end
+				previous = key
+				size = viewport
+			end
+			camera.CFrame = pose.Value
+			camera.Focus = camera.CFrame * CFrame.new(0, 0, -blur.FocusDistance)
 			if not low then
 				for i, mote in motes do
 					local anchor = moteAnchors[i]
@@ -482,6 +580,9 @@ function LobbyStage.Build(): Stage
 			poseRig(elapsed, not state)
 		end,
 		destroy = function()
+			cancel()
+			blur:Destroy()
+			bench:Destroy()
 			for key, value in lighting do
 				(Lighting :: any)[key] = value
 			end
