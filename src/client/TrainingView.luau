@@ -94,7 +94,10 @@ local function spawnView(character: Model)
 	end
 end
 player.CharacterAdded:Connect(spawnView)
-player.CharacterRemoving:Connect(function()
+player.CharacterRemoving:Connect(function(character)
+	if body and body.Parent ~= character then
+		return
+	end
 	previewLow = nil
 	body = nil
 	MouseLook.release()
@@ -158,7 +161,7 @@ Inputs.changed:Connect(function(name: string, pressed: boolean)
 	elseif pressed and name == "Pulse" and body then
 		if body:GetAttribute("VFStowed") then
 			request:FireServer("Gear", "Strike", workspace.CurrentCamera.CFrame.LookVector)
-		else
+		elseif not openingView and shownSpawn == body:GetAttribute("VFSpawnAt") then
 			Pulse.pulse(request)
 		end
 	elseif pressed and name == "View" then

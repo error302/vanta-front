@@ -44,6 +44,8 @@ function Inputs.enabled(): boolean
 	return context.Enabled
 end
 local focused = true
+local tracked: Model? = nil
+local pendingTrigger: InputObject? = nil
 local mode = "Training"
 local alive = false
 local crouchFinger: InputObject? = nil
@@ -81,6 +83,7 @@ local function setCrouch()
 	end
 end
 local function cancel()
+	pendingTrigger = nil
 	for name in bindings do
 		release(name)
 	end
@@ -156,6 +159,7 @@ end
 function Inputs.reset()
 	Inputs.restore(defaults)
 end
+local edges: { [string]: (boolean) -> () } = {}
 for name, key in defaults do
 	local action = Instance.new("InputAction")
 	action.Name = name
@@ -212,6 +216,7 @@ for name, key in defaults do
 			release(name)
 		end
 	end
+	edges[name] = edge
 	action.Pressed:Connect(function()
 		edge(true)
 	end)
@@ -293,6 +298,7 @@ end
 context.Parent = game:GetService("ReplicatedStorage")
 input.WindowFocusReleased:Connect(function()
 	focused = false
+	pendingTrigger = nil
 	refresh()
 end)
 input.WindowFocused:Connect(function()
@@ -305,24 +311,101 @@ input.TextBoxFocusReleased:Connect(function()
 	task.defer(refresh)
 end)
 gui:GetPropertyChangedSignal("MenuIsOpen"):Connect(refresh)
+-- A new character can exist for several frames before its Humanoid.
+-- Recover only a trigger still down from this spawn, never a queued tap.
+local function trigger(event: InputObject)
+	local kind = event.UserInputType
+	local key = if kind == Enum.UserInputType.MouseButton1
+		then Enum.KeyCode.MouseLeftButton
+		elseif kind == Enum.UserInputType.MouseButton2 then Enum.KeyCode.MouseRightButton
+		else event.KeyCode
+	return key ~= nil and (key == Inputs.current("Pulse") or key == gamepad.Pulse)
+end
+input.InputBegan:Connect(function(event, processed)
+	if processed or context.Enabled or gui.MenuIsOpen or input:GetFocusedTextBox() then
+		return
+	end
+	local kind = event.UserInputType
+	if
+		not focused
+		and (
+			kind == Enum.UserInputType.Keyboard
+			or kind == Enum.UserInputType.MouseButton1
+			or kind == Enum.UserInputType.MouseButton2
+			or kind == Enum.UserInputType.Touch
+		)
+	then
+		focused = true
+		refresh()
+	end
+	if
+		focused
+		and tracked
+		and tracked == player.Character
+		and (mode == "Training" or mode == "Gameplay")
+		and trigger(event)
+	then
+		pendingTrigger = event
+		if context.Enabled then
+			edges.Pulse(true)
+		end
+	end
+end)
+input.InputEnded:Connect(function(event)
+	local pending = pendingTrigger
+	if pending and pending.UserInputType == event.UserInputType and pending.KeyCode == event.KeyCode then
+		pendingTrigger = nil
+		edges.Pulse(false)
+	end
+end)
+
 local death: RBXScriptConnection? = nil
-local function detach()
+local health: RBXScriptConnection? = nil
+local function detach(character: Model?)
+	if character ~= tracked then
+		return
+	end
+	tracked = nil
 	if death then
 		death:Disconnect()
 		death = nil
 	end
+	if health then
+		health:Disconnect()
+		health = nil
+	end
 	alive = false
+	pendingTrigger = nil
 	refresh()
 end
 local function attach(character: Model)
-	detach()
-	local h = character:WaitForChild("Humanoid", 10)
-	if not h or not h:IsA("Humanoid") or character ~= player.Character or h.Health <= 0 then
+	if character ~= player.Character or character == tracked then
 		return
 	end
-	death = h.Died:Once(detach)
-	alive = true
-	refresh()
+	detach(tracked)
+	tracked = character
+	local h = character:WaitForChild("Humanoid", 10)
+	if not h or not h:IsA("Humanoid") or character ~= tracked or character ~= player.Character then
+		return
+	end
+	death = h.Died:Once(function()
+		detach(character)
+	end)
+	local function syncLife()
+		if character ~= tracked or player.Character ~= character then
+			return
+		end
+		local ready = h.Health > 0
+		if ready ~= alive then
+			alive = ready
+			refresh()
+			if context.Enabled and pendingTrigger and trigger(pendingTrigger) then
+				edges.Pulse(true)
+			end
+		end
+	end
+	health = h.HealthChanged:Connect(syncLife)
+	syncLife()
 end
 player.CharacterRemoving:Connect(detach)
 player.CharacterAdded:Connect(attach)

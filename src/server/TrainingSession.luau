@@ -18,6 +18,7 @@ local MenuService = require(script.Parent.MenuService)
 local MatchService = require(script.Parent.MatchService)
 local Arc = require(storage.shared.ArcBuild)
 local WeaponFeel = require(storage.shared.WeaponFeel)
+local movementConfig = require(storage.shared.MovementConfig)
 local MovementReconcile = require(storage.shared.MovementReconcile)
 type Session = {
 	paused: boolean?,
@@ -480,7 +481,8 @@ local function start()
 							s.lastPos = pos
 						else
 							local moved = MovementReconcile.HorizontalDistance(lastPos, pos)
-							local allowed = MovementReconcile.MaxHorizontalDisplacement(24, interval)
+							local allowed =
+								MovementReconcile.MaxHorizontalDisplacement(movementConfig.SlideCap, interval)
 							if MovementReconcile.ShouldCorrect(moved, allowed) then
 								root.CFrame = CFrame.new(lastPos.X, pos.Y, lastPos.Z)
 									* (root.CFrame - root.CFrame.Position)

@@ -62,3 +62,7 @@ The following require the reference image (not analyzable in this session) and S
 - Lune specs: audio 265, bootstrap 22, config 32, controls 96, fieldKit (cycle/damage/tiers/touchRadar locks), Duel, HarborMath 369, Harbor roster/quality, Harbor relay, inputs 20, MainMap 12, maps 52, match 42, menu 171, momentum, motion 67, movement_reconcile 44, practice 10, rank 228, weapon 692, ZERO 20 -> all pass.
 - `tests/BuildHarbor.luau <tag>` now sets `VFTestGear = true` so the local test build includes Frag/Smoke and the scorestreak triggers.
 - `tests/fieldKit.spec.luau` locks: touchRadar(338,677,58)==104, touchRadar(270,530,58)<=60, touchRadar(900,1600,58)==142; slot cycle Gun->Knife->Fists (enabled) / Gun->Fists (disabled); damage Knife 55 @<=6, Fists 30 @<=5, Frag falloff 105->0 over 0..14.
+
+## PLAY-02 validation
+
+The local ARC-7 cue follows the trigger. Tracers and confirmed hits follow accepted server responses. Reduced motion keeps a stationary confirmation marker. Active TDM has verified Sweep READY and USED states in the local two-client harness. See docs/evidence/PLAY-02/README.md for the test boundaries.

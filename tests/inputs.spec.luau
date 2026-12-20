@@ -40,6 +40,7 @@ end
 local preferred = signal()
 local input = {
 	TouchEnabled = true,
+	InputBegan = signal(),
 	InputEnded = signal(),
 	InputChanged = signal(),
 	WindowFocused = signal(),
@@ -67,11 +68,13 @@ local humanoid = {
 	IsA = function(_, name)
 		return name == "Humanoid"
 	end,
-	Died = { Once = function() end },
+	Died = signal(),
+	HealthChanged = signal(),
 	GetAttribute = function()
 		return "Sprint"
 	end,
 }
+humanoid.Died.Once = humanoid.Died.Connect
 local player = {
 	CharacterAdded = signal(),
 	CharacterRemoving = signal(),
@@ -103,7 +106,7 @@ local enum = {
 		end,
 	}),
 	InputActionType = { Bool = true },
-	UserInputType = { Touch = "touch" },
+	UserInputType = { Touch = "touch", Keyboard = "keyboard", MouseButton1 = "primary", MouseButton2 = "secondary" },
 }
 local loadInputs = luau.load(
 	"return function(game,Instance,script,require,task,Enum,Vector3)\n"
@@ -216,4 +219,58 @@ for _, current in { "Prone", "Dive" } do
 	input.InputEnded:Fire(low)
 	check(#events == before + 1 and events[#events] == "Pronetrue", "stance tap during " .. current)
 end
+local oldCharacter = player.Character
+local oldBody = humanoid
+oldCharacter.FindFirstChildOfClass = function()
+	return oldBody
+end
+local replacement = table.clone(humanoid)
+replacement.Health = 0
+replacement.HealthChanged = signal()
+replacement.Died = signal()
+replacement.Died.Once = replacement.Died.Connect
+local nextCharacter = {
+	WaitForChild = function()
+		return replacement
+	end,
+	FindFirstChildOfClass = function()
+		return replacement
+	end,
+}
+action("Pulse").Pressed:Fire()
+player.Character = nextCharacter
+player.CharacterAdded:Fire(nextCharacter)
+check(not inputs.enabled() and not inputs.isHeld("Pulse"), "cancel hold on replacement")
+input.InputBegan:Fire({ UserInputType = "primary" }, false)
+check(not inputs.isHeld("Pulse"), "no shot before ready")
+replacement.Health = 100
+replacement.HealthChanged:Fire(100)
+check(inputs.enabled(), "late replicated health restores ready character")
+check(inputs.isHeld("Pulse"), "live trigger survives late humanoid")
+input.InputEnded:Fire({ UserInputType = "primary" })
+check(not inputs.isHeld("Pulse"), "release recovered trigger")
+player.CharacterRemoving:Fire(oldCharacter)
+oldBody.Died:Fire()
+check(inputs.enabled(), "stale removal and death cannot detach replacement")
+input.WindowFocusReleased:Fire()
+input.InputBegan:Fire({ UserInputType = "keyboard", KeyCode = "V" }, true)
+check(not inputs.enabled(), "processed event cannot restore controls")
+input.InputBegan:Fire({ UserInputType = "primary" }, false)
+check(inputs.enabled() and inputs.isHeld("Pulse"), "first genuine click recovers missed focus")
+input.InputEnded:Fire({ UserInputType = "primary" })
+check(not inputs.isHeld("Pulse"), "recovered shot ends")
+inputs.setContext("Menu")
+input.WindowFocusReleased:Fire()
+input.InputBegan:Fire({ UserInputType = "touch" }, false)
+check(not inputs.enabled(), "no focus bypass of menu")
+inputs.setContext("Training")
+replacement.Health = 0
+replacement.Died:Fire()
+check(not inputs.enabled(), "current death disables controls")
+player.CharacterAdded:Fire(nextCharacter)
+input.InputBegan:Fire({ UserInputType = "primary" }, false)
+input.InputEnded:Fire({ UserInputType = "primary" })
+replacement.Health = 100
+replacement.HealthChanged:Fire(100)
+check(inputs.enabled() and not inputs.isHeld("Pulse"), "released tap never replays")
 print("inputs.spec.luau:", count, "checks passed")

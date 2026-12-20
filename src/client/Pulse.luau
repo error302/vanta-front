@@ -1,6 +1,7 @@
 --!strict
 -- DEV_ONLY: a floating arcade projector, separate from the character and physics.
-local shared = game:GetService("ReplicatedStorage"):WaitForChild("shared")
+local storage = game:GetService("ReplicatedStorage")
+local shared = storage:WaitForChild("shared")
 local cfg = require(shared:WaitForChild("MovementConfig"))
 local Arc = require(shared:WaitForChild("ArcBuild"))
 local WeaponFeel = require(shared:WaitForChild("WeaponFeel"))
@@ -569,7 +570,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	confirm.Visible = now < hitUntil
 	if confirm.Visible then
 		local age = math.clamp(1 - (hitUntil - now) / 0.22, 0, 1)
-		confirmScale.Scale = 1.35 - 0.35 * age
+		confirmScale.Scale = if reduced then 1 else 1.35 - 0.35 * age
 	else
 		confirmScale.Scale = 1
 	end
@@ -707,6 +708,11 @@ local function pulse(remote: RemoteEvent)
 	if
 		not h
 		or h.Health <= 0
+		or (h:GetAttribute("VFCharge") or 0) <= 0
+		or not h:GetAttribute("VFSpawnAt")
+		or (storage:GetAttribute("VFPvP") == true and player:GetAttribute("VFDeployReady") == "DeadHarbor" and storage:GetAttribute(
+			"VFMatchPhase"
+		) ~= "Active")
 		or not controls.canFocus(
 			h:GetAttribute("VFMode") or "Idle",
 			h:GetAttribute("VFStowed") == true,
@@ -727,6 +733,8 @@ local function pulse(remote: RemoteEvent)
 	absorbPitch += pitchKick
 	absorbYaw += yawKick
 	bloomCharge = math.min(WeaponFeel.Spread.MaxBloom, bloomCharge + WeaponFeel.Spread.PerShot)
+	-- Local trigger feedback follows the viewmodel. Only server replies confirm hits.
+	GameAudio.Play("Arc7FireLocal")
 	flashUntil = now + 0.055
 	shotToken += 1
 	fireEdge = true
@@ -762,9 +770,6 @@ local function response(character: Model, pos: Vector3, hit: boolean, total: num
 	if player.Character ~= character then
 		return
 	end
-	-- The server only replies for accepted shots, so this is one local shot cue
-	-- per accepted event. There is no client echo from the request itself.
-	GameAudio.Play("Arc7FireLocal")
 	hits = total
 	if hit then
 		hitUntil = os.clock() + 0.22
