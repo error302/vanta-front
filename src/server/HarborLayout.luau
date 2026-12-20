@@ -121,11 +121,11 @@ return function(world: Instance, dh: any, client: Instance)
 		decal("Bollard", sx + s * 6.4, 0.45, sz + 5.4, 0.62, 0.9, 0.62, "2E3B44").Material = Enum.Material.CorrodedMetal
 		decal("BollardCap", sx + s * 6.4, 0.98, sz + 5.4, 0.88, 0.24, 0.88, "B9B3A0")
 	end
-	local plinth = decal("SpawnSign", sx, 1.15, sz - 6.8, 6.4, 2.3, 0.28, "1B262F")
+	local plinth = decal("SpawnSign", sx + 9, 1.15, sz + 5.4, 6.4, 2.3, 0.28, "1B262F")
 	plinth.Material = Enum.Material.Metal
 	plinth:SetAttribute("Label", "DEAD HARBOR")
 	plinth:SetAttribute("Detail", "QUAY 07  /  STAGING")
-	decal("SpawnLamp", sx, 2.5, sz - 6.8, 0.5, 0.18, 0.5, "FFD39B").Material = Enum.Material.Neon
+	decal("SpawnLamp", sx + 9, 2.5, sz + 5.4, 0.5, 0.18, 0.5, "FFD39B").Material = Enum.Material.Neon
 	local details = 0
 	for _, p in art:GetDescendants() do
 		if p:IsA("BasePart") then

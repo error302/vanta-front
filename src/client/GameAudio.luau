@@ -1,7 +1,5 @@
 --!strict
--- Gameplay audio runtime for ARC-7 and footsteps. Every cue is a no-op while
--- its Roblox asset ID is 0, so the game is honestly silent until the owner
--- uploads the WAV sources in assets/audio/weapons and registers the IDs.
+-- Gameplay audio runtime. Prefer registered WAVs, otherwise use local Roblox clips.
 local SoundService = game:GetService("SoundService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -156,17 +154,18 @@ end
 
 local GameAudio = {}
 
--- One cue per call. Returns false without creating any instance when the
--- asset ID is 0, the voice budget is full or the cue name is unknown.
+-- The same voice budget covers positional and non-positional playback.
 function GameAudio.Play(name: string, options: Options?): boolean
 	local spec = Sources[name]
-	if not spec then
+	if not spec or player:GetAttribute("VFMenuOpen") or groups[spec.bus].Volume == 0 then
 		return false
 	end
 	local variant = (rotation[name] or 0) % #spec.ids + 1
 	rotation[name] = variant
 	local id = spec.ids[variant]
-	if typeof(id) ~= "number" or id <= 0 then
+	local uploaded = typeof(id) == "number" and id > 0
+	local clip = if uploaded then nil else AudioMixer.LocalClips[name]
+	if not uploaded and not clip then
 		silent[name] = true
 		return false
 	end
@@ -187,10 +186,15 @@ function GameAudio.Play(name: string, options: Options?): boolean
 	end
 	local sound = Instance.new("Sound")
 	sound.Name = "VF_" .. name
-	sound.SoundId = "rbxassetid://" .. tostring(id)
+	sound.SoundId = if clip then clip.file else "rbxassetid://" .. tostring(id)
 	sound.SoundGroup = groups[spec.bus]
 	sound.Volume = spec.volume * (if options and options.volume then options.volume else 1)
 	sound.PlaybackSpeed = spec.pitch * AudioMixer.Pitch(string.len(name), variant, spec.spread)
+	if clip then
+		sound.PlaybackSpeed *= clip.speed
+		sound.Volume *= clip.gain
+		sound.TimePosition = clip.offset
+	end
 	sound.RollOffMode = Enum.RollOffMode.InverseTapered
 	sound.RollOffMinDistance = 18
 	sound.RollOffMaxDistance = 220
@@ -214,23 +218,28 @@ function GameAudio.Play(name: string, options: Options?): boolean
 		sound.Parent = SoundService
 	end
 	active[#active + 1] = { sound = sound, anchor = anchor, bus = spec.bus, priority = spec.priority, startedAt = now }
-	sound.Ended:Once(function()
+	local function cleanup()
+		if not sound.Parent then
+			return
+		end
 		remove(sound)
 		if anchor then
 			anchor:Destroy()
 		end
 		sound:Destroy()
-	end)
+	end
+	sound.Ended:Once(cleanup)
+	task.delay(8, cleanup)
 	sound:Play()
 	return true
 end
 
-function GameAudio.Footstep(surface: string, speed: number, crouch: boolean): boolean
+function GameAudio.Footstep(surface: string, speed: number, crouch: boolean, position: Vector3?): boolean
 	local name = "Footstep" .. surface
 	if not Sources[name] then
 		name = "FootstepDefault"
 	end
-	return GameAudio.Play(name, { volume = AudioMixer.FootstepVolume(speed, crouch) })
+	return GameAudio.Play(name, { volume = AudioMixer.FootstepVolume(speed, crouch), position = position })
 end
 
 function GameAudio.Bus(name: AudioMixer.BusName): SoundGroup
@@ -268,7 +277,7 @@ function GameAudio.Missing(): { string }
 end
 
 function GameAudio.SilenceNote(): string
-	return if GameAudio.Configured() then "" else "AUDIO: SOURCE-ONLY - NO UPLOADED ASSET IDS"
+	return if next(silent) then "AUDIO CUE UNAVAILABLE" else ""
 end
 
 -- Owner-approved upload registration. Rejects anything that is not a
@@ -290,5 +299,75 @@ end
 function GameAudio.IsSilent(name: string): boolean
 	return silent[name] == true
 end
+
+local function report(beam: BasePart)
+	if beam.Transparency < 1 then
+		GameAudio.Play("Arc7FireWorld", { position = beam.Position - beam.CFrame.LookVector * beam.Size.Z / 2 })
+	end
+end
+
+local function watch(child: Instance)
+	if child.Name == "VF_BotTracer" and child:IsA("BasePart") then
+		report(child)
+	elseif child.Name == "VF_Opponents" then
+		local function bind(part: Instance)
+			if part.Name == "HarborTrace" and part:IsA("BasePart") then
+				part:GetPropertyChangedSignal("Transparency"):Connect(function()
+					report(part)
+				end)
+			end
+		end
+		child.DescendantAdded:Connect(bind)
+		for _, part in child:GetDescendants() do
+			bind(part)
+		end
+	end
+end
+workspace.ChildAdded:Connect(watch)
+for _, child in workspace:GetChildren() do
+	watch(child)
+end
+
+local function observe(other: Player)
+	if other == player then
+		return
+	end
+	local function bind(character: Model)
+		character:GetAttributeChangedSignal("VFShotAt"):Connect(function()
+			if other.Character == character and character.Parent then
+				GameAudio.Play("Arc7FireWorld", { position = character:GetPivot().Position })
+			end
+		end)
+	end
+	other.CharacterAdded:Connect(bind)
+	if other.Character then
+		bind(other.Character)
+	end
+end
+Players.PlayerAdded:Connect(observe)
+for _, other in Players:GetPlayers() do
+	observe(other)
+end
+
+-- A restrained wind layer bridges the harbor rain between weapon transients.
+local wind = Instance.new("Sound")
+wind.Name = "VF_HarborWind"
+wind.SoundId = "rbxasset://sounds/action_falling.ogg"
+wind.Looped = true
+wind.PlaybackSpeed = 0.88
+wind.SoundGroup = groups.ENVIRONMENT
+wind.Volume = 1.4
+wind.Parent = SoundService
+local function updateWind()
+	local enabled = player:GetAttribute("VFDeployReady") == "DeadHarbor" and not player:GetAttribute("VFMenuOpen")
+	if enabled and not wind.IsPlaying then
+		wind:Play()
+	elseif not enabled then
+		wind:Stop()
+	end
+end
+player:GetAttributeChangedSignal("VFMenuOpen"):Connect(updateWind)
+player:GetAttributeChangedSignal("VFDeployReady"):Connect(updateWind)
+updateWind()
 
 return GameAudio

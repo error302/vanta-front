@@ -5,6 +5,9 @@ function M.canFocus(mode: string, stowed: boolean, refilling: boolean, mantling:
 	return not mantling and not stowed and not refilling and mode ~= "Mantle" and mode ~= "Roll" and mode ~= "Dive"
 end
 
+function M.proneSwipe(dx: number, dy: number): boolean
+	return dy >= 24 and dy > math.abs(dx) * 1.4
+end
 -- The server drops Aim presses during a climb and clears Aim on stow.
 -- Only replay a still-held press on the first available frame.
 function M.resumeAim(wasBlocked: boolean, blocked: boolean, held: boolean): boolean
@@ -18,6 +21,15 @@ function M.exchange(phase: number): number
 end
 
 -- The Roblox controls can load after the first layout pass.
+-- Character facing yaw for a look direction, matching CFrame.Angles(0, yaw, 0).
+-- Returns nil for a vertical or invalid view with no reliable heading.
+function M.heading(x: number, z: number): number?
+	if x ~= x or z ~= z or x * x + z * z < 0.0001 then
+		return nil
+	end
+	return math.atan2(-x, -z)
+end
+
 function M.mapTop(originY: number, insetY: number): number
 	return math.max(58, -originY, insetY)
 end
@@ -26,6 +38,10 @@ function M.relayPoint(right: number, forward: number): (number, number)
 	-- Match the 550-stud overhead lens and keep distant objectives inside the rim.
 	local divisor = math.max(115.6, math.sqrt(right * right + forward * forward) / 0.37)
 	return 0.5 + right / divisor, 0.5 - forward / divisor
+end
+
+function M.touchRadar(height: number, width: number, top: number): number
+	return math.floor(math.max(56, math.min(142, height * 0.31, width * 0.19, height - top - 155)))
 end
 
 function M.mapSize(height: number, top: number): number

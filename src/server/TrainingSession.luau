@@ -1,5 +1,5 @@
 --!strict
--- DEV_ONLY. The range recognizes only its own anchored panels.
+-- DEV_ONLY. Harbor and practice share combat validation but never damage across arenas.
 local players = game:GetService("Players")
 local storage = game:GetService("ReplicatedStorage")
 local run = game:GetService("RunService")
@@ -7,12 +7,22 @@ local dress = require(script.Parent.Zero)
 local mantle = require(script.Parent.Mantle)
 local motion = require(script.Parent.Motion)
 local harbor = storage:GetAttribute("VFMap") == "DeadHarbor"
-local PracticeBot = if harbor then require(script.Parent.HarborOpponents) else require(script.Parent.PracticeBot)
+local PracticeBot = require(script.Parent.PracticeBot)
+local HarborOpponents = require(script.Parent.HarborOpponents)
+local duelDamage = require(script.Parent.DuelDamage)
+local equipment = require(script.Parent.FieldEquipment)
+local kit = require(storage.shared.FieldKit)
+local practiceOrigin: Vector3? = nil
+local harborMap = require(storage.shared.DeadHarbor)
 local MenuService = require(script.Parent.MenuService)
+local MatchService = require(script.Parent.MatchService)
 local WeaponFeel = require(storage.shared.WeaponFeel)
 local MovementReconcile = require(storage.shared.MovementReconcile)
 type Session = {
 	paused: boolean?,
+	round: number,
+	inHarbor: boolean,
+	shieldUntil: number,
 	body: Humanoid,
 	state: motion.State,
 	nextPulse: number,
@@ -35,7 +45,9 @@ local connections: { RBXScriptConnection } = {}
 local function session(p: Player): Session?
 	local character = p.Character
 	local body = character and character:FindFirstChildOfClass("Humanoid")
-	if p:GetAttribute("VFDeployReady") ~= (if harbor then "DeadHarbor" else "TrainingFacility") then
+	local deployment = p:GetAttribute("VFDeployReady")
+	local inHarbor = deployment == "DeadHarbor" and harbor
+	if not inHarbor and not (deployment == "TrainingFacility" and practiceOrigin) then
 		if body and body.WalkSpeed ~= 0 then
 			body.WalkSpeed = 0
 		end
@@ -51,26 +63,30 @@ local function session(p: Player): Session?
 		return nil
 	end
 	local s = sessions[p]
-	if s then
-		-- Pausing on undeploy is intentional; resuming must not carry a stale combat cycle.
-		if s.paused and s.body == body then
-			s.state = motion.new()
-			s.hits = 0
-			s.count = 0
-			s.untilReset = 0
-			s.ammo = 24
-			s.refill = 0
-			s.shotIndex = 0
-			s.lastShot = -10
-			s.facing = nil
-			s.lastPos = nil
-			body:SetAttribute("VFCharge", 24)
-			body:SetAttribute("VFRefill", nil)
+	local round = if inHarbor then MatchService.Round() else 0
+	if not s or s.body ~= body or s.paused or s.round ~= round or s.inHarbor ~= inHarbor then
+		local root = body.RootPart
+		if not root or not character or not character.Parent then
+			return nil
 		end
-		s.paused = false
-	end
-	if not s or s.body ~= body then
+		local spawnAt = if inHarbor
+			then MatchService.Spawn(p) or CFrame.new(harborMap.spawn[1], 4, harborMap.spawn[2])
+			else CFrame.new((practiceOrigin :: Vector3) + Vector3.new(0, 4, 0))
+		root.CFrame = spawnAt
+		root.AssemblyLinearVelocity = Vector3.zero
+		root.AssemblyAngularVelocity = Vector3.zero
+		body.Health = body.MaxHealth
+		body:SetAttribute("VFRefill", nil)
+		body:SetAttribute("VFFacing", nil)
+		body:SetAttribute("VFStayLow", false)
+		body:SetAttribute("VFSpawnLook", spawnAt.LookVector)
+		body:SetAttribute("VFSpawnAt", workspace:GetServerTimeNow())
+		character:SetAttribute("VFPracticeDowns", 0)
+		p:SetAttribute("VFDeployedAt", workspace:GetServerTimeNow())
 		s = {
+			round = round,
+			inHarbor = inHarbor,
+			shieldUntil = os.clock() + 3,
 			body = body,
 			state = motion.new(),
 			nextPulse = 0,
@@ -86,6 +102,12 @@ local function session(p: Player): Session?
 		}
 		sessions[p] = s
 		body:SetAttribute("VFStowed", false)
+		body:SetAttribute("VFSlot", "Gun")
+		body:SetAttribute("VFUsed", 0)
+		body:SetAttribute("VFSweep", nil)
+		body:SetAttribute("VFBlackout", nil)
+		body:SetAttribute("VFFrag", if equipment.enabled then 1 else nil)
+		body:SetAttribute("VFSmoke", if equipment.enabled then 1 else nil)
 		body:SetAttribute("VFCharge", 24)
 	end
 	-- Humanoid can arrive before the R15 head and torso on a slow spawn.
@@ -135,14 +157,25 @@ local function start()
 	local map = workspace:FindFirstChild("VF_Training")
 	assert(map and map:GetAttribute("DEV_ONLY"), "Missing training map")
 	local targets: { [Instance]: boolean } = {}
-	for _, part in map:GetChildren() do
-		if part.Name == "Marker" and part:IsA("BasePart") and part.Anchored then
-			targets[part] = true
+	local practice = workspace:FindFirstChild("VF_Practice")
+	local range = if harbor then practice and practice:FindFirstChild("VF_Training") else map
+	practiceOrigin = if harbor then practice and practice:GetAttribute("Origin") else Vector3.zero
+	if range and typeof(practiceOrigin) == "Vector3" then
+		for _, part in range:GetChildren() do
+			if part.Name == "Marker" and part:IsA("BasePart") and part.Anchored then
+				targets[part] = true
+			end
 		end
+		PracticeBot.Start(practiceOrigin)
+	else
+		practiceOrigin = nil
 	end
 	local result = channel("VF_Response")
+	local deathReview = channel("VF_DeathReview")
 	local request = channel("VF_Request")
-	PracticeBot.Start()
+	if harbor then
+		HarborOpponents.Start()
+	end
 	table.insert(
 		connections,
 		request.OnServerEvent:Connect(function(p: Player, key: unknown, value: unknown, token: unknown, aim: unknown)
@@ -152,25 +185,12 @@ local function start()
 			end
 			local now = os.clock()
 			if key == "Facing" then
+				-- Rate-limited client facing for remote pose and aim. The character
+				-- root is client-owned, so fast mouse turns must apply immediately.
 				if now >= s.nextFacing and typeof(value) == "number" and math.abs(value) <= math.pi then
 					s.nextFacing = now + 0.09
-					local authoritative = s.facing
-					if
-						authoritative == nil
-						or not MovementReconcile.ShouldCorrect(
-							MovementReconcile.YawAngle(authoritative, value),
-							MovementReconcile.AimTolerance
-						)
-					then
-						-- First report, or a report inside the aim tolerance (latency
-						-- jitter): adopt it as the authoritative facing.
-						s.facing = value
-						s.body:SetAttribute("VFFacing", value)
-					else
-						-- The report deviates beyond the aim tolerance: correct
-						-- the client's pose to the authoritative facing.
-						s.body:SetAttribute("VFFacing", s.facing)
-					end
+					s.facing = value
+					s.body:SetAttribute("VFFacing", value)
 				end
 				return
 			end
@@ -203,8 +223,52 @@ local function start()
 			if s.body:GetAttribute("VFMantle") and value ~= false then
 				return
 			end
-			if key == "Stow" and typeof(value) == "boolean" then
-				s.body:SetAttribute("VFStowed", value)
+			if key == "Streak" then
+				equipment.streak(p, s, sessions, MatchService)
+				return
+			end
+			if key == "Gear" and equipment.enabled then
+				local duel = s.inHarbor and MatchService.IsPvP()
+				local function valid()
+					return sessions[p] == s
+						and not s.paused
+						and s.body.Health > 0
+						and s.body.Parent == p.Character
+						and p:GetAttribute("VFDeployReady") == (if s.inHarbor then "DeadHarbor" else "TrainingFacility")
+						and (
+							not s.inHarbor
+							or (
+								s.round == MatchService.Round()
+								and duel == MatchService.IsPvP()
+								and (not duel or MatchService.State().Phase == "Active")
+							)
+						)
+				end
+				equipment.use(p, s, value, token, valid, function(ray, damage)
+					if duel then
+						local _, victim =
+							duelDamage(players, MatchService, sessions, p, ray.Instance, os.clock(), damage)
+						if victim then
+							deathReview:FireClient(victim, ray.Instance.Parent, p.DisplayName, ray.Distance)
+						end
+					elseif s.inHarbor and HarborOpponents.IsTarget(ray.Instance) then
+						local _, killed = HarborOpponents.Hit(damage, p, ray.Position, ray.Instance)
+						if killed then
+							MatchService.AddScore(p:GetAttribute("VFTeam"), 1)
+						end
+					elseif not s.inHarbor and PracticeBot.IsTarget(ray.Instance) then
+						PracticeBot.Hit(damage, p, ray.Position, ray.Instance)
+					end
+				end)
+				return
+			end
+			if key == "Cycle" or (key == "Stow" and typeof(value) == "boolean") then
+				local slot = if key == "Cycle"
+					then kit.nextSlot(s.body:GetAttribute("VFSlot") or "Gun", equipment.enabled)
+					elseif value then "Fists"
+					else "Gun"
+				s.body:SetAttribute("VFSlot", slot)
+				s.body:SetAttribute("VFStowed", slot ~= "Gun")
 				s.refill = 0
 				s.body:SetAttribute("VFRefill", nil)
 				s.state.aim = false
@@ -267,6 +331,10 @@ local function start()
 			then
 				return
 			end
+			local duel = s.inHarbor and MatchService.IsPvP()
+			if duel and MatchService.State().Phase ~= "Active" then
+				return
+			end
 			local character = p.Character
 			local head = character and character:FindFirstChild("Head")
 			if not character or not head or not head:IsA("BasePart") then
@@ -288,6 +356,8 @@ local function start()
 			then
 				return
 			end
+			character:SetAttribute("VFShotAt", workspace:GetServerTimeNow())
+			s.shieldUntil = 0
 			s.nextPulse = now + WeaponFeel.FireInterval - 0.012
 			if now - s.lastShot > WeaponFeel.BurstReset then
 				s.shotIndex = 0
@@ -317,17 +387,50 @@ local function start()
 			local upVector = right:Cross(dir).Unit
 			local aimDir = (dir + right * (ox * spread) + upVector * (oy * spread)).Unit
 			local filter = RaycastParams.new()
-			filter.FilterDescendantsInstances = { character }
+			local skip: { Instance } = { character }
+			if duel then
+				for _, peer in players:GetPlayers() do
+					local model = peer.Character
+					if model and peer ~= p then
+						local h = model:FindFirstChildOfClass("Humanoid")
+						if peer:GetAttribute("VFDeployReady") ~= "DeadHarbor" or not h or h.Health <= 0 then
+							table.insert(skip, model)
+						else
+							for _, item in model:GetChildren() do
+								if item:IsA("Accessory") then
+									table.insert(skip, item)
+								end
+							end
+						end
+					end
+				end
+			end
+			filter.FilterDescendantsInstances = skip
 			local ray = workspace:Raycast(head.Position, aimDir * (delta.Magnitude + 0.25), filter)
-			local botHit = ray ~= nil and PracticeBot.IsTarget(ray.Instance)
-			local hit = ray ~= nil and (targets[ray.Instance] == true or botHit)
+			local hit = false
+			if ray then
+				if duel then
+					local victim: Player?
+					hit, victim = duelDamage(players, MatchService, sessions, p, ray.Instance, now)
+					if victim then
+						deathReview:FireClient(victim, ray.Instance.Parent, p.DisplayName, ray.Distance)
+					end
+				elseif s.inHarbor then
+					if HarborOpponents.IsTarget(ray.Instance) then
+						local applied, killed = HarborOpponents.Hit(20, p, ray.Position, ray.Instance)
+						hit = applied
+						if killed then
+							MatchService.AddScore(p:GetAttribute("VFTeam"), 1)
+						end
+					end
+				elseif PracticeBot.IsTarget(ray.Instance) then
+					hit = PracticeBot.Hit(20, p, ray.Position, ray.Instance)
+				else
+					hit = targets[ray.Instance] == true
+				end
+			end
 			if hit then
 				s.hits += 1
-			end
-			if botHit and ray then
-				-- Shared bot contract: Hit(damage, attacker, position, target). PracticeBot
-				-- ignores target; Harbor uses it to select the bot that was hit.
-				PracticeBot.Hit(20, p, ray.Position, ray.Instance)
 			end
 			MenuService.RecordShot(p, hit)
 			result:FireClient(p, character, if ray then ray.Position else value, hit, s.hits)
@@ -420,6 +523,9 @@ return {
 	Start = start,
 	Stop = function()
 		PracticeBot.Stop()
+		if harbor then
+			HarborOpponents.Stop()
+		end
 		for _, c in connections do
 			c:Disconnect()
 		end

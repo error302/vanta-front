@@ -39,6 +39,10 @@ end
 -- Client-side defaults for settings attributes. The server owns profile data.
 local DEFAULTS: { [string]: any } = {
 	VFGraphicsPreset = "Medium",
+	VFVolumeMaster = 100,
+	VFVolumeWeapons = 100,
+	VFVolumeFoley = 100,
+	VFVolumeFootsteps = 100,
 	VFVolumeMusic = 70,
 	VFVolumeAmbience = 70,
 	VFVolumeInterface = 80,
@@ -158,6 +162,15 @@ gui.DisplayOrder = 60
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Enabled = false
 gui.Parent = playerGui
+-- Continue the header behind the native controls without moving interactive UI.
+gui.ClipToDeviceSafeArea = false
+local cap = Instance.new("Frame")
+cap.Name = "TopMatte"
+cap.BorderSizePixel = 0
+cap.BackgroundColor3 = hex(MenuTheme.Color.Void)
+cap.Size = UDim2.new(1, 240, 0, 140)
+cap.Position = UDim2.fromOffset(-120, -140)
+cap.Parent = gui
 
 local root = Components.Frame(gui, {
 	size = UDim2.fromScale(1, 1),
@@ -182,6 +195,7 @@ shade.Transparency = NumberSequence.new({
 	NumberSequenceKeypoint.new(1, 0.82),
 })
 shade.Parent = backdrop
+local lobbyFade = shade.Transparency
 
 local topBar = Components.Frame(root, {
 	size = UDim2.fromOffset(100, 40),
@@ -429,6 +443,10 @@ local function setSetting(id: string, direction: number)
 		return
 	end
 	local spec: { [string]: { number } } = {
+		VFVolumeMaster = { 0, 100, 10 },
+		VFVolumeWeapons = { 0, 100, 10 },
+		VFVolumeFoley = { 0, 100, 10 },
+		VFVolumeFootsteps = { 0, 100, 10 },
 		VFVolumeMusic = { 0, 100, 10 },
 		VFVolumeAmbience = { 0, 100, 10 },
 		VFVolumeInterface = { 0, 100, 10 },
@@ -458,7 +476,7 @@ local function deploy(mapId: string)
 		say("This map is not playable yet.")
 		return
 	end
-	if not MenuData.InBuild(mapId, placeMap()) then
+	if not MenuData.InBuild(mapId, placeMap(), ReplicatedStorage:GetAttribute("VFPracticeAvailable") == true) then
 		MenuState.EndDeploy(state)
 		say("This map is not in the current build.")
 		return
@@ -559,23 +577,55 @@ rebuild = function()
 	refreshRank()
 	for id, button in navButtons do
 		local active = id == state.destination
-		local accent = if active then MenuTheme.Color.Amber else MenuTheme.Color.Line
+		button.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
+		button.BackgroundTransparency = if active then 0.42 else 0.8
+		button.TextStrokeTransparency = 0.48
+		local indicator = button:FindFirstChild("Current") :: Frame
+		indicator.Visible = active
+		indicator.Position = if layout.compact then UDim2.new(0.2, 0, 1, -2) else UDim2.fromOffset(0, 6)
+		indicator.Size = if layout.compact then UDim2.new(0.6, 0, 0, 2) else UDim2.new(0, 2, 1, -12)
 		button.BackgroundColor3 = hex(if active then MenuTheme.Color.Raised else MenuTheme.Color.Panel)
 		button.TextColor3 = hex(if active then MenuTheme.Color.Amber else MenuTheme.Color.Text)
 		local stroke = button:FindFirstChildOfClass("UIStroke")
 		if stroke then
-			stroke.Color = hex(accent)
-			stroke.Transparency = if active then 0.05 else 0.6
-			stroke.Thickness = if active then 2 else 1
+			stroke.Color = hex(MenuTheme.Color.Amber)
+			stroke.Transparency = if game:GetService("GuiService").SelectedObject == button then 0.15 else 1
+			stroke.Thickness = 1
 		end
-		if not active then
-			button.Text = "  " .. MenuData.Find(MenuData.Destinations, id).label
+		local label = MenuData.Find(MenuData.Destinations, id).label
+		if layout.compact then
+			local short: { [string]: string } =
+				{ operators = "OPS", challenges = "GOALS", settings = "SETUP", loadout = "GEAR" }
+			button.Text = if layout.width < 780 then short[id] or label else label
+			button.TextXAlignment = Enum.TextXAlignment.Center
 		else
-			button.Text = "▸ " .. MenuData.Find(MenuData.Destinations, id).label
+			button.Text = "    " .. label
+			button.TextXAlignment = Enum.TextXAlignment.Left
 		end
 	end
+	shade.Transparency = if (
+			state.destination == "operators"
+			or state.destination == "play"
+			or state.destination == "loadout"
+		) and layout.width >= 560
+		then NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.1),
+			NumberSequenceKeypoint.new(0.61, 1),
+			NumberSequenceKeypoint.new(1, 0.98),
+		})
+		elseif state.destination == "play" then lobbyFade
+		else NumberSequence.new(0.05, 0.17)
 	Screens.Build(state.destination, content, ctx, rebuild)
 	local destinationButton = navButtons[state.destination]
+	for i, id in navOrder do
+		local button = navButtons[id]
+		local previous = navButtons[navOrder[i - 1]]
+		local nextButton = navButtons[navOrder[i + 1]]
+		button.NextSelectionLeft = if layout.compact then previous else nil
+		button.NextSelectionRight = if layout.compact then nextButton else nil
+		button.NextSelectionUp = if layout.compact then nil else previous
+		button.NextSelectionDown = if layout.compact then nil else nextButton
+	end
 	local selected = GuiService.SelectedObject
 	local hasValidSelection = selected ~= nil
 		and selected:IsDescendantOf(gui)
@@ -602,7 +652,7 @@ do
 		local button = Components.Button(nav, {
 			text = "  " .. destination.label,
 			size = UDim2.new(1, 0, 0, 44),
-			left = true,
+			left = false,
 			accent = if destination.primary then MenuTheme.Color.Amber else MenuTheme.Color.Line,
 			textSize = 13,
 			name = "Nav_" .. destination.id,
@@ -615,6 +665,11 @@ do
 		})
 		button.LayoutOrder = index
 		button.AutoButtonColor = false
+		local indicator = Instance.new("Frame")
+		indicator.Name = "Current"
+		indicator.BackgroundColor3 = hex(MenuTheme.Color.Amber)
+		indicator.BorderSizePixel = 0
+		indicator.Parent = button
 		navButtons[destination.id] = button
 	end
 end
@@ -635,6 +690,7 @@ ctx = setmetatable({
 	placeMap = placeMap,
 	textScale = textScale,
 	colorblind = colorblind,
+	gamepadBinding = Inputs.gamepadKey,
 	bindings = function()
 		local out: { [string]: string } = {}
 		for name in Inputs.snapshot() do
@@ -781,7 +837,7 @@ local function startRender()
 			camera.CameraType = Enum.CameraType.Scriptable
 		end
 		if stage then
-			stage.update(dt)
+			stage.update(dt, if layout.width >= 560 then state.destination else "")
 		end
 		if os.clock() >= toastUntil and toast.Text ~= "" then
 			toast.Text = ""
@@ -999,6 +1055,9 @@ do
 	player:GetAttributeChangedSignal(attribute):Connect(scheduleRefresh)
 end
 
+for _, key in { "VFMap", "VFPracticeAvailable" } do
+	ReplicatedStorage:GetAttributeChangedSignal(key):Connect(scheduleRefresh)
+end
 root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	if menuOpen then
 		rebuild()
@@ -1027,7 +1086,7 @@ end
 -- The menu reopens from gameplay. Gameplay uses M for the map, so the keyboard
 -- key is F2 during training; gamepad uses Start and touch uses the HUD button.
 -- Every entry point shares these guards so they can never double-open.
-local menuKeys = { Enum.KeyCode.F2, Enum.KeyCode.ButtonStart }
+local menuKeys = { Enum.KeyCode.F2, Enum.KeyCode.ButtonStart, Enum.KeyCode.ButtonSelect }
 
 local function tryOpenMenu()
 	if menuOpen or destroyed then
@@ -1056,8 +1115,8 @@ end
 
 -- Lobby lifecycle: the menu is the lobby, so it is open exactly when the
 -- player is not deployed. Deploying closes it; the server clearing
--- VFDeployReady (match end, return to lobby) reopens it, and dying leaves the
--- match the same way. A deploy in flight owns the transition and is never
+-- VFDeployReady (match end, return to lobby) reopens it, and Harbor handles
+-- its own respawns. A deploy in flight owns the transition and is never
 -- interrupted.
 local function reconcileMenu()
 	local action =
@@ -1080,7 +1139,14 @@ local function watchCharacter(character: Model)
 		return
 	end
 	humanoid.Died:Connect(function()
-		if destroyed or deployHandle then
+		if
+			destroyed
+			or deployHandle
+			or (
+				player:GetAttribute("VFDeployReady") == "DeadHarbor"
+				and ReplicatedStorage:GetAttribute("VFPvP") == true
+			)
+		then
 			return
 		end
 		-- openMenu also asks the server to clear the deployment.

@@ -13,7 +13,7 @@ local origin = Vector3.new(0, 420, 0)
 export type Stage = {
 	folder: Folder,
 	operator: string,
-	update: (dt: number) -> (),
+	update: (dt: number, destination: string) -> (),
 	setOperator: (operatorId: string, accent: string) -> (),
 	setLow: (low: boolean) -> (),
 	destroy: () -> (),
@@ -321,8 +321,11 @@ function LobbyStage.Build(): Stage
 	)
 
 	local base = CFrame.new(origin) * CFrame.new(5.0, 0, -1.2) * CFrame.Angles(0, math.rad(-41), 0)
-	local drawZero = require(script.Parent.ZeroPreview)(folder, base)
-	local showingZero = false
+	local preview = require(script.Parent.ZeroPreview)
+	local drawZero = preview(folder, base, "op_zero")
+	local drawNova: typeof(drawZero) = nil
+	local activePreview = drawZero
+	local usingFieldRig = false
 	local cam = workspace.CurrentCamera
 	local elapsed = 0
 	local low = false
@@ -331,10 +334,10 @@ function LobbyStage.Build(): Stage
 
 	local function poseRig(t: number, animate: boolean, dt: number?)
 		local step = dt or 1 / 60
-		if drawZero then
-			drawZero(showingZero, t, animate)
+		if activePreview then
+			activePreview(usingFieldRig, t, animate)
 		end
-		if showingZero then
+		if usingFieldRig then
 			return
 		end
 		local rigCFrame = base
@@ -391,7 +394,7 @@ function LobbyStage.Build(): Stage
 	stage = {
 		folder = folder,
 		operator = "op_zero",
-		update = function(dt: number)
+		update = function(dt: number, destination: string)
 			elapsed += dt
 			local camera = workspace.CurrentCamera or cam
 			if not camera then
@@ -403,7 +406,21 @@ function LobbyStage.Build(): Stage
 			local lift = if viewport.X < 1100 or viewport.Y < 600
 				then math.clamp(630 / math.max(viewport.Y, 1), 0.8, 1.6)
 				else 0
-			if low then
+			if destination == "operators" or destination == "play" or destination == "loadout" then
+				-- Keep the visor below the compact tabs and the right shoulder inside the frame.
+				local aspect = viewport.X / math.max(1, viewport.Y)
+				local play = destination == "play"
+				local gear = destination == "loadout"
+				local distance = if gear then 11 else math.clamp(15 / aspect, 8.3, 10)
+				local offset = distance * math.tan(math.rad(16)) * aspect * (if gear then 0.6 else 0.44)
+				local headroom = if lift > 0 then math.clamp(150 / viewport.Y, 0.18, 0.45) else 0.16
+				local level = 6.35 - (0.5 - headroom) * distance * 2 * math.tan(math.rad(16))
+				local yaw = if play then math.rad(24 + (if low then 0 else math.sin(elapsed * 0.2) * 2)) else 0
+				camera.CFrame = CFrame.new(origin + Vector3.new(5, level, -1.2))
+					* CFrame.Angles(0, yaw, 0)
+					* CFrame.new(-offset, 0, distance)
+				camera.FieldOfView = 32
+			elseif low then
 				camera.CFrame = CFrame.lookAt(Vector3.new(0.4, 3.3, 12), Vector3.new(1.6, 3 + lift, -2.2)) + origin
 				camera.FieldOfView = 40
 			else
@@ -427,8 +444,18 @@ function LobbyStage.Build(): Stage
 		end,
 		setOperator = function(operatorId: string, accent: string)
 			stage.operator = operatorId
-			showingZero = operatorId == "op_zero" and drawZero ~= nil
-			rig.Parent = if showingZero then nil else folder
+			if activePreview then
+				activePreview(false, 0, false)
+			end
+			if operatorId == "op_nova" and not drawNova then
+				drawNova = preview(folder, base, operatorId)
+			end
+			activePreview = if operatorId == "op_zero"
+				then drawZero
+				elseif operatorId == "op_nova" then drawNova
+				else nil
+			usingFieldRig = activePreview ~= nil
+			rig.Parent = if usingFieldRig then nil else folder
 			accentColor = hex(accent)
 			accentPart.Color = accentColor
 			local name = string.upper(operatorId:gsub("^op_", ""))

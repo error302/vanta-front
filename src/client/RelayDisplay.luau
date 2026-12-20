@@ -20,7 +20,7 @@ local function line(y: number, size: number, color: Color3)
 	t.TextColor3 = color
 	t.TextStrokeTransparency = 0.42
 	t.BackgroundTransparency = 1
-	t.Font = Enum.Font.GothamBold
+	t.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	t.Parent = gui
 	return t
 end
@@ -45,7 +45,9 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		return
 	end
 	elapsed = 0
-	gui.Enabled = player:GetAttribute("VFMenuOpen") ~= true and player:GetAttribute("VFDeployReady") == "DeadHarbor"
+	gui.Enabled = player:GetAttribute("VFMenuOpen") ~= true
+		and player:GetAttribute("VFDeployReady") == "DeadHarbor"
+		and storage:GetAttribute("VFPvP") ~= true
 	if not gui.Enabled then
 		return
 	end

@@ -112,6 +112,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	mark.Position = UDim2.fromScale(1 - dx, 0.012)
 	local markSize = math.floor(math.min(layout.width * 0.18, layout.height * (if compact then 0.14 else 0.17)))
 	mark.Size = UDim2.fromOffset(markSize, markSize)
+	local harbor = map.id == "DeadHarbor"
 	Components.Label(safe, {
 		text = "DEPLOYMENT",
 		size = UDim2.fromScale(0.4, 0.04),
@@ -120,7 +121,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 		font = MenuTheme.Font.Heading,
 		textSize = math.max(12, math.round(12 * scale)),
 	})
-	Components.Label(safe, {
+	local title = Components.Label(safe, {
 		text = string.upper(map.name),
 		size = UDim2.fromScale(titleWidth, 0.2),
 		position = UDim2.fromScale(dx, top + 0.05),
@@ -129,6 +130,40 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 		textSize = math.max(28, math.round(44 * scale)),
 		wrap = true,
 	})
+	if harbor then
+		if compact then
+			local badge = math.floor(layout.height * 0.09)
+			mark.Size = UDim2.fromOffset(badge, badge)
+		end
+		local plan = require(ReplicatedStorage.shared.DeadHarbor)
+		local band = Components.Frame(safe, {
+			name = "HarborPlan",
+			size = UDim2.fromScale(titleWidth, 0.17),
+			position = UDim2.fromScale(dx, top + 0.055),
+			color = accent,
+		})
+		local wash = Instance.new("UIGradient")
+		wash.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(167, 211, 230))
+		wash.Parent = band
+		for _, cargo in plan.cargo do
+			local block = Components.Frame(band, {
+				name = "Cargo",
+				anchor = Vector2.new(0.5, 0.5),
+				position = UDim2.fromScale(0.5 + cargo[1] / plan.width, 0.5 + cargo[2] / plan.depth),
+				size = UDim2.fromScale(cargo[3] / plan.width, cargo[4] / plan.depth),
+				color = MenuTheme.Color.Void,
+				transparency = 0.88,
+			})
+			Components.Stroke(block, MenuTheme.Color.Text, 0.65)
+		end
+		title.Parent = band
+		title.Size = UDim2.fromScale(0.96, 0.96)
+		title.Position = UDim2.fromScale(0.02, 0.02)
+		title.TextColor3 = Color3.fromHex(MenuTheme.Color.Void)
+		title.TextXAlignment = Enum.TextXAlignment.Center
+		title.TextWrapped = false
+		title.TextScaled = true
+	end
 	Components.Label(safe, {
 		text = string.upper(map.mode) .. "   /   " .. string.upper(map.status),
 		size = UDim2.fromScale(titleWidth, 0.05),
@@ -201,7 +236,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	local pct = Components.Label(safe, {
 		text = "WAITING",
 		size = UDim2.fromScale(0.2, 0.04),
-		position = UDim2.new(dx + railWidth, -px(140), railY, -4),
+		position = UDim2.fromScale(dx + railWidth - 0.2, railY - 0.07),
 		color = MenuTheme.Color.Muted,
 		font = MenuTheme.Font.Mono,
 		textSize = math.max(11, math.round(12 * scale)),

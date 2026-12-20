@@ -1,10 +1,10 @@
 --!strict
--- Lobby only. Use the same ZERO source, shell, kit and arm solver as the field rig.
+-- Lobby only. Share the field skeleton, equipment and arm solver.
 type Draw = (visible: boolean, time: number, animate: boolean) -> ()
 local client = script.Parent.Parent
 local cf, rot = CFrame.new, CFrame.Angles
 
-return function(folder: Folder, base: CFrame): Draw?
+return function(folder: Folder, base: CFrame, operatorId: string, portrait: boolean?): Draw?
 	local art = game:GetService("ReplicatedStorage"):FindFirstChild("VF_Cyber")
 	local body = art and art:FindFirstChild("CyberZero")
 	local pelvis = body and body:FindFirstChild("LowerTorso", true)
@@ -27,7 +27,7 @@ return function(folder: Folder, base: CFrame): Draw?
 	end
 
 	local model = Instance.new("Model")
-	model.Name = "ZERO"
+	model.Name = operatorId
 	local parts: { BasePart } = {}
 	local offsets: { CFrame } = {}
 	local bones: { string } = {}
@@ -51,9 +51,13 @@ return function(folder: Folder, base: CFrame): Draw?
 		piece(mesh, mesh.Name, cf(Vector3.new(0, 2.927, -0.0169) + delta) * cyber.flip)
 	end
 	piece(source, "ARC7", cf(0, -0.02, -0.1627) * cyber.flip)
-	local head = require(client.ZeroShell)(parts, offsets, bones)
-	head.Parent = model
-	require(client.ZeroGear)(model, parts, offsets, bones)
+	if operatorId == "op_zero" then
+		local head = require(client.ZeroShell)(parts, offsets, bones)
+		head.Parent = model
+		require(client.ZeroGear)(model, parts, offsets, bones)
+	else
+		require(client.HarborKit)(operatorId, model, parts, offsets, bones)
+	end
 	-- One owner for the preview lifetime: the folder removes every cloned part.
 	folder.Destroying:Connect(function()
 		model:Destroy()
@@ -87,6 +91,12 @@ return function(folder: Folder, base: CFrame): Draw?
 		if not model.Parent then
 			model.Parent = folder
 		end
-		workspace:BulkMoveTo(parts, poses, Enum.BulkMoveMode.FireCFrameChanged)
+		if portrait then
+			for i, p in parts do
+				p.CFrame = poses[i]
+			end
+		else
+			workspace:BulkMoveTo(parts, poses, Enum.BulkMoveMode.FireCFrameChanged)
+		end
 	end
 end

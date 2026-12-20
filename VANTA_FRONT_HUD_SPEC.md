@@ -1,0 +1,60 @@
+# VANTA_FRONT_HUD_SPEC
+
+Permanent source of truth for the VANTA FRONT gameplay HUD. This document records the implemented interface, the design rules, and the verification status. It is the reference for future development agents.
+
+## 0. Limitations
+
+- The Call of Duty gameplay screenshot could not be analyzed (image input unavailable in the authoring session). All geometry, typography, colors and states below were derived from the existing VANTA FRONT design language (RobotoCondensed Bold, the existing hex palette, the existing FieldKit/FieldHUD/KitDisplay code) and from the owner requests.
+- Roblox Studio is not installed in the authoring environment. No gameplay screenshot, frame-time measurement, or Studio visual check was captured. Visual verification must be run in Studio before any release claim.
+
+## 1. Design tokens
+
+Reuse the existing tokens; do not invent new ones:
+
+- Text: RobotoCondensed (Bold for labels, Regular for values), `Enum.TextTruncate.AtEnd` on names.
+- Palette (existing): `--` equivalents: white `F6F8FF`, muted `B9C9D4`, cyan `88DEEC`, gold `FFBE65`, amber `FFC15C`, enemy red `FF7669`, colorblind gold fallback `FFC15C`, ink `090E18`.
+- Borders: thin `1px`-scale offset frames with `BorderSizePixel = 0`, no heavy gradients; background transparency 0.66-1.0; corner radius 2-7 px on synthetic icons.
+- Spacing: HUD uses offset-based UDim2 layout with reserved footprints (see FieldHUD layout), not absolute pixel stretching.
+
+## 2. Component inventory (existing, wired to real state)
+
+### 2.1 Status strip (FieldStatus / FieldHUD "Vitals")
+- Player name (operator `DisplayName`) while Idle; otherwise the mode label (upper-cased).
+- Health bar with damage flash and low-health vignette (red edges, below 32% health).
+- Magazine block: weapon name, magazine count, capacity ("AUTO"/"RELOAD"), low ammo warning.
+
+### 2.2 Kit / weapon display (KitDisplay, inside the Magazine overlay)
+- Slot indicators: Gun (rounds cluster), Knife, Fists; exactly one visible per current slot.
+- Cycle button cycles slots Gun -> Knife -> Fists (server `Cycle` remote; `Kit.nextSlot`).
+- Frag / Smoke buttons with live counts (`VFFrag`, `VFSmoke`).
+- Streak button requests a scorestreak evaluation (`Streak` remote) and shows next tier name, score / threshold (e.g. "SWEEP  0 / 300").
+- Weapon name label shows the actual slot name: Gun -> "ARC-7", Knife -> "Knife", Fists -> "Fists".
+- Current weapon (Gun) has the subtle highlighted background (ARC glyph visible); Knife/Fists show their silhouette blocks.
+
+### 2.3 Scorestreak interface (ScorestreakProgress overlay, top-right)
+- Vertically stacked tier tracks (3 tiers: 300, 550, 850) with progress fill per earned score (`downs * 100`).
+- Points label: next tier name + "score / threshold", or the reached tier name; "COMPLETE" at 3 used.
+- Server-authoritative triggers: on `Streak` request, `FieldEquipment.gear.streak` advances tiers 300/550/850: tier 1 grants team sweep (VFSweep, 12 s), tier 2 grants enemy blackout (VFBlackout, 12 s), tier 3 grants squad resupply (ammo reset, VFFrag/VFSmoke re-armed).
+
+### 2.4 Match overlay
+- Lumen vs Vanta labels; the enemy team side is red (colorblind: gold), own side cyan; scores vs limit; timer; phase label (READY / TDM / VICTORY / DEFEAT / DRAW).
+
+### 2.5 World-space indicators (existing)
+- Peer tags via BillboardGui (`ZeroObservers`): team-specific colors (own: blue `75DDFF`, enemy: red `FF7669`, colorblind fallback gold), name text, occlusion via `FieldKit.blocked`, distance limits (own 105, enemy 68), cleanup on respawn/death/team change.
+
+## 3. Requested but not yet implemented (blocked on reference + Studio)
+
+The following require the reference image (not analyzable in this session) and Studio verification; do not implement further without owner confirmation:
+
+- Perk notification stack (upper-right, monochrome icons, uppercase condensed typography, right-aligned, subtle glow, smooth TweenService entrance/exit, configurable duration, multiple simultaneous notifications).
+- Weapon HUD refinements (reserve count, secondary weapon info, fire-mode indicator, equipment counts beyond Frag/Smoke, input hints) beyond the current KitDisplay behavior.
+- World-space indicators for dog tags, objectives, and equipment pickups (none exist in the project data model).
+- Environmental presentation pass (materials, vegetation, debris, lighting, color grading).
+
+## 4. Quality gates (offline, run from repo root)
+
+- `stylua --check src tests` -> clean.
+- `selene src tests` -> 0 errors / 0 warnings / 0 parse errors.
+- Lune specs: audio 265, bootstrap 22, config 32, controls 96, fieldKit (cycle/damage/tiers/touchRadar locks), Duel, HarborMath 369, Harbor roster/quality, Harbor relay, inputs 20, MainMap 12, maps 52, match 42, menu 171, momentum, motion 67, movement_reconcile 44, practice 10, rank 228, weapon 692, ZERO 20 -> all pass.
+- `tests/BuildHarbor.luau <tag>` now sets `VFTestGear = true` so the local test build includes Frag/Smoke and the scorestreak triggers.
+- `tests/fieldKit.spec.luau` locks: touchRadar(338,677,58)==104, touchRadar(270,530,58)<=60, touchRadar(900,1600,58)==142; slot cycle Gun->Knife->Fists (enabled) / Gun->Fists (disabled); damage Knife 55 @<=6, Fists 30 @<=5, Frag falloff 105->0 over 0..14.

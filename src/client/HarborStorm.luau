@@ -5,14 +5,14 @@ local player = game.Players.LocalPlayer
 local tween = game:GetService("TweenService")
 local v, rgb = Vector3.new, Color3.fromHex
 local quality = require(script.Parent.HarborQuality)
-local warm, steel = rgb("FFBE74"), rgb("374652")
+local warm, steel = rgb("FFCE94"), rgb("374652")
 
 local function sky()
-	lighting.ClockTime = 19.05
+	lighting.ClockTime = 18.26
 	lighting.Brightness = 1.85
-	lighting.Ambient = rgb("687787")
-	lighting.OutdoorAmbient = rgb("8B9BAD")
-	lighting.ExposureCompensation = 0.12
+	lighting.Ambient = rgb("495E74")
+	lighting.OutdoorAmbient = rgb("6888A2")
+	lighting.ExposureCompensation = 0.04
 	lighting.EnvironmentDiffuseScale = 0.5
 	lighting.EnvironmentSpecularScale = 1
 	lighting.GlobalShadows = true
@@ -27,23 +27,23 @@ local function sky()
 	air.Glare = 0
 	air.Parent = lighting
 	local bloom = Instance.new("BloomEffect")
-	bloom.Threshold = 0.98
+	bloom.Threshold = 1.17
 	bloom.Intensity = 0
 	bloom.Size = if low then 20 else 32
 	bloom.Parent = lighting
 	if not low then
 		local clouds = Instance.new("Clouds")
-		clouds.Cover = 0.94
-		clouds.Density = 0.87
-		clouds.Color = rgb("465364")
+		clouds.Cover = 0.72
+		clouds.Density = 0.68
+		clouds.Color = rgb("667F98")
 		clouds.Parent = workspace.Terrain
 	end
 	local grade = Instance.new("ColorCorrectionEffect")
-	grade.Contrast = 0.02
+	grade.Contrast = 0.045
 	grade.Saturation = 0
 	grade.Parent = lighting
 	local density = if low then 0.34 else 0.46
-	local glow = if low then 0.34 else 0.64
+	local glow = if low then 0.18 else 0.28
 	local saturation = if low then -0.12 else -0.21
 	if quality.reduced() then
 		air.Density, bloom.Intensity, grade.Saturation = density, glow, saturation
@@ -141,7 +141,7 @@ return function()
 				local light = Instance.new("PointLight")
 				light.Color = hue
 				light.Range = math.min(40, h + 17)
-				light.Brightness = 2.1
+				light.Brightness = 1.85
 				light.Parent = lamp
 				table.insert(lights, light)
 			end
@@ -163,7 +163,7 @@ return function()
 			title.Size = UDim2.fromScale(0.92, if detail then 0.42 else 0.72)
 			title.Position = UDim2.fromScale(0.04, 0.12)
 			title.BackgroundTransparency = 1
-			title.Font = Enum.Font.GothamBold
+			title.Font = Enum.Font.Oswald
 			title.TextScaled = true
 			title.TextColor3 = rgb("E8DFC8")
 			title.Text = caption
@@ -226,7 +226,10 @@ return function()
 		collect(static)
 	end
 	local function syncLights()
-		local lit = quality.lights()
+		local practice = player:GetAttribute("VFDeployReady") == "TrainingFacility"
+		local lit = quality.lights() and not practice
+		lighting.ClockTime = if practice then 15.4 else 18.26
+		lighting.ExposureCompensation = if practice then 0.16 else 0.04
 		for _, light in lights do
 			light.Enabled = lit
 		end
@@ -254,6 +257,7 @@ return function()
 		applyPreset(false)
 	end)
 	player:GetAttributeChangedSignal("VFMenuOpen"):Connect(syncLights)
+	player:GetAttributeChangedSignal("VFDeployReady"):Connect(syncLights)
 	local source = part("Squall", v(55, 22, 70), v(55, 0.1, 55), steel)
 	source.Transparency = 1
 	local rain = Instance.new("ParticleEmitter")
@@ -275,7 +279,7 @@ return function()
 		-- Fade the squall instead of popping it off when the menu opens.
 		rain.Rate += (quality.rate(base) - rain.Rate) * 0.3
 		-- A disabled emitter costs nothing: no particles are simulated or drawn.
-		rain.Enabled = rain.Rate > 0.5
+		rain.Enabled = rain.Rate > 0.5 and player:GetAttribute("VFDeployReady") == "DeadHarbor"
 		if cam and rain.Enabled then
 			source.Position = cam.CFrame.Position + v(0, 18, 0) + cam.CFrame.LookVector * 10
 		end

@@ -1,4 +1,10 @@
+VF-UI-04 READY FOR REVIEW | [Shared stance and visual comparison](../docs/evidence/VF-UI-04/README.md). Open places/DeadHarbor-VisualUI04c.rbxl and test LOW swipe, dive queue and chat overlap with two clients and touch. Rollback VisualUI03.
+
+VF-UI-03 READY FOR REVIEW | [Combat overlays](../docs/evidence/VF-UI-03/README.md). Open places/DeadHarbor-VisualUI03.rbxl for two-client and phone contrast checks. Rollback VisualUI02b.
+
 # Acceptance matrix — initial status NOT RUN for every row
+
+VF-UI-02 READY FOR REVIEW | [Comparison evidence](../docs/evidence/VF-UI-02/README.md). Physical input, multiplayer and art acceptance outstanding.
 
 DH-03 READY FOR REVIEW | Deploy in main Studio. Walk through Quay, Exchange and North Shed in order with two seconds on each pad. Check the diamond advances, clears at completion and returns after reset. Repeat with two clients and a compact touch viewport. Solo evidence in docs/evidence/DH-03.
 
@@ -106,3 +112,9 @@ Build and run docs/evidence/DH-01. Confirm no timer or damage before Deploy. Che
 ## MAIN-01 | READY FOR REVIEW
 
 In main Studio only, run both PreviewMap choices sequentially. Check 100 HP before deployment, active combat after deployment, and unchanged practice geometry in Edit after Stop. Confirm no probe remains. Follow docs/evidence/DH-02. Repeat with two clients and touch before closing.
+## VF-UI-01 Visual presentation
+
+- PLAY presents the active Harbor and Practice deployments and identifies the planned modes. LOADOUT lists all six families, with ARC-7 available and Spark preview. Verify each lobby destination renders and can be reached by controller.
+- In TDM, verify scores and limit, countdown, results, the 300/550/850 streak milestones and new-life reset. Verify final-shot review only opens for the eliminated client, then closes on skip, respawn, menu entry or timeout.
+- On a landscape phone, hold movement while aiming and firing, then release fingers in both orders. Check the minimap, magazine, vitals, jump and touch controls for obstruction. Test changes between touch, keyboard and controller when available. Check controller stick movement and aim, trigger actions, reload, view, shoulder swap and menu navigation.
+- [Evidence and open checks](../docs/evidence/VF-UI-01/README.md).

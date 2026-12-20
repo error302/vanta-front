@@ -9,7 +9,7 @@ return function(gui: ScreenGui)
 	local map = Instance.new("ViewportFrame")
 	map.Name = "RangeMap"
 	map.BackgroundColor3 = Color3.fromHex("101924")
-	map.BackgroundTransparency = 0.14
+	map.BackgroundTransparency = 0.32
 	map.Ambient = Color3.new(1, 1, 1)
 	map.LightColor = Color3.new()
 	map.Parent = gui
@@ -64,6 +64,13 @@ return function(gui: ScreenGui)
 		end
 	end
 	local function watch(folder: Instance)
+		if folder.Name == "VF_Practice" then
+			folder.ChildAdded:Connect(watch)
+			for _, child in folder:GetChildren() do
+				watch(child)
+			end
+			return
+		end
 		if folder.Name ~= "VF_Training" and folder.Name ~= "VF_MovementLab" then
 			return
 		end
@@ -86,7 +93,7 @@ return function(gui: ScreenGui)
 		local t = Instance.new("TextLabel")
 		t.BackgroundTransparency = 1
 		t.Text = symbol
-		t.Font = Enum.Font.GothamBold
+		t.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 		t.TextSize = size
 		t.TextColor3 = color
 		t.TextStrokeTransparency = 0.15
@@ -126,7 +133,7 @@ return function(gui: ScreenGui)
 	local mapDiameter = 0
 	local function layout()
 		local top = controls.mapTop(gui.AbsolutePosition.Y, guiService:GetGuiInset().Y)
-		local d = controls.mapSize(gui.AbsoluteSize.Y, top)
+		local d = math.min(controls.mapSize(gui.AbsoluteSize.Y, top), math.floor(gui.AbsoluteSize.Y * 0.21))
 		mapDiameter = d
 		map.Size = UDim2.fromOffset(d, d)
 		map.Position = UDim2.fromOffset(9, top + 20)
@@ -134,6 +141,7 @@ return function(gui: ScreenGui)
 		title.Position = UDim2.fromOffset(9 + d / 2, top + 10)
 	end
 	guiService:GetPropertyChangedSignal("TopbarInset"):Connect(layout)
+	game:GetService("UserInputService"):GetPropertyChangedSignal("PreferredInput"):Connect(layout)
 	gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(layout)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	layout()
@@ -184,7 +192,12 @@ return function(gui: ScreenGui)
 		arrow.Rotation = math.deg(heading - angle)
 		local nx, ny = -math.sin(angle), -math.cos(angle)
 		local northRadius = 0.39
-		if harbor then
+		local deployment = player:GetAttribute("VFDeployReady")
+		local onDock = deployment == "DeadHarbor"
+		local duel = game.ReplicatedStorage:GetAttribute("VFPvP") == true
+		if not onDock or duel then
+			objective.Visible = false
+		else
 			-- Relay parts appear late and move with the map: re-resolve sparingly.
 			if now >= nextRelay then
 				nextRelay = now + 0.5
@@ -208,15 +221,23 @@ return function(gui: ScreenGui)
 		end
 		north.Visible = northRadius > 0
 		north.Position = UDim2.fromScale(0.5 + nx * northRadius, 0.5 + ny * northRadius)
-		local text = if harbor
+		local practice = workspace:FindFirstChild("VF_Practice")
+		local localX = pos.X - (if practice then (practice:GetAttribute("Origin") or Vector3.zero).X else 0)
+		local text = if onDock
 			then "DEAD HARBOR"
-			elseif pos.X < -42 then "MOTION LAB"
-			elseif pos.X < -9 then "TRAVERSAL"
+			elseif localX < -42 then "MOTION LAB"
+			elseif localX < -9 then "TRAVERSAL"
 			else "FOUNDRY"
 		if text ~= lastTitle then
 			lastTitle = text
 			title.Text = text
 		end
+		local body = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		local stamp = workspace:GetServerTimeNow()
+		local jam = body and (body:GetAttribute("VFBlackout") or 0) > stamp
+		local scan = body and (body:GetAttribute("VFSweep") or 0) > stamp
+		map.ImageTransparency = if jam then 0.88 else 0
+		title.Text = if jam then "BLACKOUT" elseif scan then "SWEEP" else text
 		for _, p in players:GetPlayers() do
 			if p == player then
 				continue
@@ -229,9 +250,33 @@ return function(gui: ScreenGui)
 			local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 			local peer = h and h.RootPart
 			local visible = false
-			if peer and h and h.Health > 0 and (player.Team == nil or player.Team == p.Team) then
+			local enemy = onDock
+				and duel
+				and p:GetAttribute("VFTeam") ~= nil
+				and player:GetAttribute("VFTeam") ~= p:GetAttribute("VFTeam")
+			dot.TextColor3 = if enemy then Color3.fromHex("FF695E") else Color3.fromHex("7ACFFF")
+			dot.Text = if enemy then "▲" else "◆"
+			if
+				peer
+				and not jam
+				and h
+				and h.Health > 0
+				and deployment == p:GetAttribute("VFDeployReady")
+				and (
+					not onDock
+					or (
+						duel
+						and player:GetAttribute("VFTeam") ~= nil
+						and (player:GetAttribute("VFTeam") == p:GetAttribute("VFTeam") or (enemy and scan))
+					)
+				)
+			then
 				local delta = peer.Position - pos
-				if delta.Magnitude < 51 then
+				if enemy and scan then
+					local x, y = controls.relayPoint(delta:Dot(lens.CFrame.RightVector), delta:Dot(up))
+					dot.Position = UDim2.fromScale(x, y)
+					visible = true
+				elseif delta.Magnitude < 51 then
 					dot.Position =
 						UDim2.fromScale(0.5 + delta:Dot(lens.CFrame.RightVector) / 115.6, 0.5 - delta:Dot(up) / 115.6)
 					visible = true

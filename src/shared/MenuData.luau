@@ -156,10 +156,10 @@ MenuData.Maps = table.freeze({
 	{
 		id = "DeadHarbor",
 		name = "Dead Harbor",
-		mode = "Relay Run",
-		objective = "Cross the freight dock and hold the three relay stops before the timer ends.",
-		tip = "Hold each pad for two seconds. Leaving a pad resets its progress.",
-		status = "Local prototype (DH-01)",
+		mode = "Relay / Team Deathmatch",
+		objective = "Capture three relays solo. When a second player deploys here, face off in Team Deathmatch.",
+		tip = "Solo, hold each pad for two seconds. In a match, use the cargo lanes for cover.",
+		status = "Playable",
 		playable = true,
 		accent = "4FD8E8",
 	},
@@ -186,6 +186,15 @@ MenuData.Maps = table.freeze({
 }) :: { MapInfo }
 
 -- Loadout information that matches the current DEV_ONLY training build.
+MenuData.WeaponFamilies = table.freeze({
+	{ name = "Assault rifle", code = "AR", detail = "ARC-7 available" },
+	{ name = "Submachine gun", code = "SMG", detail = "Planned" },
+	{ name = "Light machine gun", code = "LMG", detail = "Planned" },
+	{ name = "Shotgun", code = "SG", detail = "Planned" },
+	{ name = "Sniper", code = "SR", detail = "Planned" },
+	{ name = "Sidearm", code = "SIDE", detail = "Spark preview" },
+})
+
 MenuData.Weapons = table.freeze({
 	{
 		id = "ar_01",
@@ -298,7 +307,10 @@ function MenuData.Operator(id: string): Operator?
 	return MenuData.Find(MenuData.Operators, id)
 end
 
-function MenuData.InBuild(id: string, loaded: string?): boolean
+function MenuData.InBuild(id: string, loaded: string?, practiceAvailable: boolean?): boolean
+	if id == "TrainingFacility" and loaded == "DeadHarbor" and practiceAvailable == true then
+		return true
+	end
 	return id == (loaded or "TrainingFacility") and (id == "DeadHarbor" or id == "TrainingFacility")
 end
 

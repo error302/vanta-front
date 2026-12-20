@@ -1,3 +1,50 @@
+# VF-UI-05 | IN PROGRESS | 2026-12-20
+
+VF-UI-05 IN PROGRESS | Owner-approved local Studio equipment exception. Status strip, radar, perspective, peer names and test gear. Baseline VisualUI04c, 24 specs. Local test builds now enable Frag/Smoke and the scorestreak triggers (300/550/850 tiers drive sweep, blackout and squad resupply); slot taps cycle Gun->Knife->Fists; kit display shows real weapon names (ARC-7/Knife/Fists); "EDIT HUD" became "EDIT KEYS"; Fists added to the perspective options; mobile map sizing unified. Offline gates: all Lune specs pass, selene 0/0/0, stylua clean. Studio verification in the built local test place still NOT RUN. Rollback VisualUI04c.
+
+# VF-UI-04 | READY FOR REVIEW
+
+VF-UI-04 READY FOR REVIEW | [Shared stance and visual comparison](evidence/VF-UI-04/README.md). Open places/DeadHarbor-VisualUI04c.rbxl and test LOW swipe, dive queue and chat overlap with two clients and touch. Rollback VisualUI03.
+
+# VF-UI-03 | READY FOR REVIEW | 2026-12-20
+
+VF-UI-03 READY FOR REVIEW | [Combat overlays](evidence/VF-UI-03/README.md). Open places/DeadHarbor-VisualUI03.rbxl for two-client and phone contrast checks. Rollback VisualUI02b.
+
+# VF-UI-02 | READY FOR REVIEW | 2026-12-20
+
+Open places/DeadHarbor-VisualUI02b.rbxl in a separate Studio session. Compare Play, Operators and Loadout at 873 × 484, then check NOVA exposure and the mobile match overlay. Rollback visual baseline is places/DeadHarbor-VisualUI01d.rbxl. [Evidence and remaining checks](evidence/VF-UI-02/README.md).
+
+# WP-01 audio sources (CC0) | IN PROGRESS | 2026-12-20
+
+Eight CC0 1.0 tracks from the OpenGameArt Dark Sci-Fi Audio Pack under assets/audio/cc0 with manifest, register rows and the pure source mapping src/shared/Cc0Audio.luau (audio.spec 265 checks). Runtime silent until owner upload/registers IDs; no seamless loops. See docs/evidence/WP-01.
+
+# VF-UI-01 | READY FOR REVIEW | 2026-12-20
+
+Open `places/DeadHarbor-VisualUI01d.rbxl` and follow [the device and match checks](evidence/VF-UI-01/README.md). The first unfinished task is two-client, physical touch and controller verification for the visual pass, alongside the existing M1-02-C gate. Source changes are local on `main` at `6dd33b9`, layered over existing in-progress edits. For rollback, use that commit as the reference and reverse only the VF-UI-01 UI and presentation changes. Do not reset the mixed working tree. The asset register is unchanged because the new UI uses programmatically drawn elements and existing typefaces.
+
+# In-game cursor, crosshair, and run-fire polish | VERIFIED IN STUDIO | 2026-12-20
+
+Uncommitted working tree on `main` (no commit, push, save or publish). Main place `85291622942077`, solo Play on Dead Harbor, returned to Edit after checks.
+
+- `src/client/MouseLook.luau`: gameplay lock now hides the mouse arrow; F4, text entry, alt-tab, menu, death, touch and gamepad show it again. Lock/rotation restore and delta guard stay.
+- `src/client/Pulse.luau`: centered aim dot and outlined ticks, wider running/bloom spread, reload progress bar, scaled red hit marker, and light first-person movement bob.
+- `src/client/FieldHUD.luau`: red edge damage and low-health vignette.
+- Verified with real OS input in Studio: TPS idle/run icon=false, LockCenter, centered crosshair; Shift+W+left click stayed Tactical and moved 55,57.75 -> 55,39.25 with ammo 24 -> 19. Reload 30% bar then ammo 24. V FPS hip/ADS switched dot and crosshair. F4 open icon=true/Default, closed icon=false/LockCenter. Text entry icon=true then release icon=false/LockCenter. Alt-tab blur icon=true then return icon=false/LockCenter. Low-health veil 0.91 -> 1.00 restored. Hit marker confirmed at scale 1.16. No new client errors.
+- Run and shoot already works with left click while holding Shift+W; right-click aim still drops to Focus speed by design. Selene 0/0/0, stylua clean, all 24 specs pass, Studio sync 85 same.
+- Exact next action: owner review; then touch/gamepad and two-client checks. No publish or save by agent.
+
+# Desktop mouse-look | VERIFIED IN STUDIO | 2026-12-19
+
+Uncommitted working tree on `main` (no commit, push, save or publish). Main place `85291622942077` returned to Edit after solo Play; Rojo synced.
+
+- `src/client/MouseLook.luau`: locks the desktop cursor to center during third-person gameplay so native camera turns on mouse movement without right-click; sets `CameraRelative` rotation and turns the operator root yaw with the camera (mantles keep the server pose). Releases the cursor and restores rotation mode in the F2 menu, F4 settings, death/lobby, text entry, window focus loss and Roblox menu. First person keeps native lock.
+- `src/client/TrainingView.luau`: drives MouseLook from the camera render step and releases on menu, death, character removal and lobby.
+- `src/client/ControlMath.luau`: pure `heading(x, z)` helper; `tests/controls.spec.luau` 92 checks.
+- `src/server/TrainingSession.luau`: rate-limited Facing reports apply directly so remote poses follow fast turns without the 12-degree correction stall.
+- Offline gate: selene 0 errors/0 warnings/0 parse errors, stylua clean, all 24 specs pass, rojo build exit 0.
+- Studio solo Play, Dead Harbor, real mouse input: 160 px right turned camera and root yaw together 0 -> -40° with no right-click (`LockCenter`, `CameraRelative`). 90 px down changed pitch -2.2 -> -17.6° and kept both yaws. F4 panel: cursor `Default`, mouse movement did not turn the view, real cursor click on CANCEL closed it and re-locked. F2 lobby: cursor `Default`; real cursor click on a menu button deployed and re-locked. Death/lobby also released the cursor.
+- NOT RUN: two-client remote facing check, FPS V-toggle re-entry, gamepad/touch, physical device, commit/publish.
+
 # AAA polish pass 3 | IN PROGRESS | 2026-12-19
 
 Latest implementation commit `9000362` on `main` (not pushed). Studio: `vanta front` 85291622942077 synced (82 mapped scripts same). No publish/save.

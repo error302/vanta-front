@@ -29,8 +29,8 @@ return function(map: Instance)
 				table.insert(deployed, p)
 			end
 		end
-		-- A death preserves the running clock. Leaving the last slot resets the run.
-		if #deployed == 0 then
+		-- Only solo deployments run relays. Multiplayer uses the team clock.
+		if #deployed ~= 1 then
 			if deadline ~= 0 then
 				index, deadline, hold = 1, 0, 0
 				storage:SetAttribute("RelayResult", nil)

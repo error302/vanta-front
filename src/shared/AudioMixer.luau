@@ -209,4 +209,61 @@ function AudioMixer.Crossed(previous: number, current: number, mark: number): bo
 	return current >= previous and previous < mark and current >= mark
 end
 
+-- Original eight-bar G minor motif. The client tone peaks near G4 (392 Hz).
+-- One tick is an eighth note. A negative space between phrases leaves room for UI.
+AudioMixer.Tick = 30 / 84
+local roots = { -24, -24, -28, -28, -21, -21, -26, -26 }
+local melody = {
+	[2] = -5,
+	[5] = 2,
+	[7] = 3,
+	[11] = -2,
+	[14] = -5,
+	[18] = -4,
+	[21] = 3,
+	[23] = 7,
+	[26] = 2,
+	[30] = -2,
+	[34] = -2,
+	[37] = 5,
+	[39] = 7,
+	[42] = 10,
+	[45] = 7,
+	[47] = 5,
+	[50] = 2,
+	[53] = -2,
+	[55] = -5,
+	[58] = -7,
+}
+function AudioMixer.Score(tick: number): (number?, number?)
+	local step = tick % 64
+	local bass = if step % 8 == 0 or step % 8 == 5 then roots[1 + step // 8] else nil
+	local note = melody[step]
+	return if bass then 2 ^ (bass / 12) else nil, if note then 2 ^ (note / 12) else nil
+end
+
+-- Local Roblox sounds, pitched and trimmed per action while the matching
+-- original source has no registered cloud ID. Clip, speed, gain, offset.
+local clips: { [string]: { file: string, speed: number, gain: number, offset: number } } = {}
+local function clip(name: string, file: string, speed: number, gain: number, offset: number)
+	clips[name] = table.freeze({ file = "rbxasset://sounds/" .. file, speed = speed, gain = gain, offset = offset })
+end
+local snap, thud, rustle = "action_jump.mp3", "action_jump_land.mp3", "action_get_up.mp3"
+clip("Arc7FireLocal", "impact_explosion_03.mp3", 3.9, 0.8, 0.04)
+clip("Arc7FireWorld", "impact_explosion_03.mp3", 3.35, 0.62, 0.04)
+clip("Arc7ReloadStart", rustle, 1.7, 1.1, 0.09)
+clip("Arc7ReloadMagOut", snap, 1.45, 1.45, 0.075)
+clip("Arc7ReloadMagIn", thud, 1.75, 1.2, 0.018)
+clip("Arc7ReloadSeat", snap, 2.12, 1.75, 0.075)
+clip("Arc7Equip", rustle, 1.15, 1.35, 0.06)
+clip("Arc7AimIn", rustle, 2.04, 0.82, 0.13)
+clip("Arc7AimOut", rustle, 1.7, 0.74, 0.13)
+clip("Arc7Inspect", snap, 0.86, 1, 0.07)
+clip("FootstepDefault", thud, 1.18, 1.45, 0.018)
+clip("FootstepConcrete", thud, 1.31, 1.55, 0.018)
+clip("FootstepMetal", thud, 1.78, 1.6, 0.018)
+clip("FootstepGrass", rustle, 1.71, 1.55, 0.11)
+clip("FootstepWood", thud, 0.98, 1.45, 0.018)
+clip("FootstepWater", "impact_water.mp3", 2.88, 0.48, 0.05)
+AudioMixer.LocalClips = table.freeze(clips)
 return table.freeze(AudioMixer)

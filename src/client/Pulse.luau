@@ -36,7 +36,7 @@ local function label(size: UDim2, pos: UDim2, fontSize: number): TextLabel
 	t.Position = pos
 	t.Size = size
 	t.BackgroundTransparency = 1
-	t.Font = Enum.Font.GothamBold
+	t.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	t.TextSize = fontSize
 	t.TextColor3 = Color3.new(1, 1, 1)
 	t.TextStrokeTransparency = 0.5
@@ -63,10 +63,15 @@ corner.Parent = dot
 local function outline(frame: Frame)
 	local stroke = Instance.new("UIStroke")
 	stroke.Color = dark
-	stroke.Transparency = 0.32
+	stroke.Transparency = 0.2
 	stroke.Parent = frame
 end
 outline(dot)
+local aimDot = dot:Clone()
+aimDot.Name = "AimDot"
+aimDot.Size = UDim2.fromOffset(3, 3)
+aimDot.BackgroundColor3 = Color3.fromHex("F8FAFF")
+aimDot.Parent = reticle
 local function ticks(name: string, angle: number, radius: number, length: number, width: number, color: Color3)
 	local group = Instance.new("Frame")
 	group.Name = name
@@ -91,6 +96,26 @@ local function ticks(name: string, angle: number, radius: number, length: number
 end
 local crosshair = ticks("Crosshair", 0, 14, 8, 2, Color3.fromHex("F1F4F8"))
 local confirm = ticks("ConfirmedHit", 45, 10, 9, 3, Color3.fromHex("FF634E"))
+local confirmScale = Instance.new("UIScale")
+confirmScale.Scale = 1
+confirmScale.Parent = confirm
+local reloadTrack = Instance.new("Frame")
+reloadTrack.Name = "ReloadProgress"
+reloadTrack.Size = UDim2.fromOffset(44, 3)
+reloadTrack.AnchorPoint = Vector2.new(0.5, 0)
+reloadTrack.Position = UDim2.new(0.5, 0, 0.5, 21)
+reloadTrack.BackgroundColor3 = dark
+reloadTrack.BackgroundTransparency = 0.25
+reloadTrack.BorderSizePixel = 0
+reloadTrack.Visible = false
+reloadTrack.Parent = reticle
+outline(reloadTrack)
+local reloadFill = Instance.new("Frame")
+reloadFill.Name = "Fill"
+reloadFill.Size = UDim2.fromScale(0, 1)
+reloadFill.BackgroundColor3 = aqua
+reloadFill.BorderSizePixel = 0
+reloadFill.Parent = reloadTrack
 -- Honest status line: with no uploaded audio IDs the weapon is silent, and the
 -- HUD says so for a few seconds instead of pretending a sound played.
 local audioNote = label(UDim2.fromOffset(360, 14), UDim2.new(0.5, 0, 1, -14), 10)
@@ -386,7 +411,27 @@ if cyber.arc then
 	band(1.62, 0.5, 0.535, Color3.fromHex("2E3534"))
 	sleeve.WorldPivot = CFrame.identity
 end
+local blade = Instance.new("Model")
+blade.Name = "VF_Knife"
+local function bladePart(size: Vector3, offset: CFrame, color: string, tip: boolean?)
+	local p = if tip then Instance.new("WedgePart") else Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Size = size
+	p.CFrame = offset
+	p.Color = Color3.fromHex(color)
+	p.Material = Enum.Material.Metal
+	p.Parent = blade
+end
+bladePart(Vector3.new(0.1, 0.56, 0.12), CFrame.identity, "202A34")
+bladePart(Vector3.new(0.14, 0.06, 0.29), CFrame.new(0, 0.27, 0), "B35739")
+bladePart(Vector3.new(0.046, 0.48, 0.145), CFrame.new(0, 0.54, 0), "9DAFBA")
+bladePart(Vector3.new(0.04, 0.22, 0.145), CFrame.new(0, 0.89, 0), "9DAFBA", true)
+blade.WorldPivot = CFrame.identity
 local function hideHands()
+	blade.Parent = nil
 	if not gui.Enabled then
 		fadeTrace(math.huge)
 	end
@@ -401,8 +446,15 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local phase = if refill then WeaponFeel.ReloadPhase(refill, workspace:GetServerTimeNow()) else 0
 	local dodge = mode == "Mantle" or mode == "Roll" or mode == "Dive"
 	local stowed = h:GetAttribute("VFStowed") == true
+	local strike =
+		math.sin(math.pi * math.clamp((workspace:GetServerTimeNow() - (h:GetAttribute("VFStrike") or 0)) / 0.34, 0, 1))
+	local knife = h:GetAttribute("VFSlot") == "Knife" and not dodge
+	if not knife then
+		blade.Parent = nil
+	end
 	local reduced = player:GetAttribute("VFReducedMotion") == true
 	local reloading = refill ~= nil
+	local now = os.clock()
 	-- Freeze the last reload pose when the server clears VFRefill, then fade it
 	-- out. A cancel (stow, evade, death) must not snap the prop back to neutral.
 	if reloading then
@@ -472,7 +524,16 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		lastReloadPhase = 0
 	end
 	bloomCharge = WeaponFeel.Bloom(bloomCharge, false, dt)
-	bloomScale.Scale = 1 + bloomCharge * 0.42
+	local fast = mode == "Sprint" or mode == "Tactical"
+	bloomScale.Scale = 1 + bloomCharge * 0.36 + (if fast or mode == "Airborne" then 0.16 else 0)
+	local bobX, bobY, bobRoll = 0, 0, 0
+	if (fast or mode == "Walk") and not reduced and not dodge and view.aim < 0.999 then
+		local amp = (if fast then 1.5 else 0.85) * (1 - view.aim)
+		local t = now * (if fast then 11 else 7.5)
+		bobX = math.sin(t) * 0.011 * amp
+		bobY = math.abs(math.cos(t)) * 0.008 * amp
+		bobRoll = math.sin(t) * 0.012 * amp
+	end
 	local decay = math.exp(-dt * 20)
 	local delta = velocity + 20 * kick
 	kick = (kick + delta * dt) * decay
@@ -491,14 +552,26 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	if bounds.X > 0 and bounds.Y > 0 then
 		reticle.Position = UDim2.fromScale(localPoint.X / bounds.X, localPoint.Y / bounds.Y)
 	end
-	local now = os.clock()
 	fadeTrace(now)
 	-- Muzzle flash is local feedback; the tracer still follows the server reply.
 	muzzleFlash.Transparency = if now < flashUntil and not reduced then 0.05 else 1
 	muzzleFlash.CFrame = CFrame.new(core.Position) * CFrame.Angles(0, now * 31, 0)
 	dot.Visible = aligned
-	crosshair.Visible = not aligned
+	aimDot.Visible = not aligned and not reloading
+	crosshair.Visible = not aligned and not reloading
+	if reloading and not stowed and not dodge then
+		reloadTrack.Visible = true
+		reloadFill.Size = UDim2.fromScale(math.clamp(phase, 0, 1), 1)
+	else
+		reloadTrack.Visible = false
+	end
 	confirm.Visible = now < hitUntil
+	if confirm.Visible then
+		local age = math.clamp(1 - (hitUntil - now) / 0.22, 0, 1)
+		confirmScale.Scale = 1.35 - 0.35 * age
+	else
+		confirmScale.Scale = 1
+	end
 	local note = GameAudio.SilenceNote()
 	audioNote.Text = note
 	audioNote.TextTransparency = if note ~= "" and now < hintUntil then 0.4 else 1
@@ -524,19 +597,19 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 			local sway = if reduced then 0 else math.sin(view.breath) * (1 - view.aim) * 0.012
 			mount = cam.CFrame
 				* CFrame.new(
-					aim.x + equip.x + look.x,
-					aim.y + equip.y + look.y - 0.22 * reload.lift - (if dodge then 0.34 else 0) + sway,
+					aim.x + equip.x + look.x + bobX,
+					aim.y + equip.y + look.y - 0.22 * reload.lift - (if dodge then 0.34 else 0) + sway + bobY,
 					aim.z + equip.z + look.z + 0.23 * reload.lift + 0.16 * recoil
 				)
 				* CFrame.Angles(
 					aim.pitch + equip.pitch + look.pitch + 0.066 * recoil + 0.17 * reload.lift,
 					aim.yaw + equip.yaw + look.yaw - 0.33 * reload.lift,
-					aim.roll + equip.roll + look.roll + 0.92 * reload.roll
+					aim.roll + equip.roll + look.roll + 0.92 * reload.roll + bobRoll
 				)
 		else
 			mount = cam.CFrame
-				* CFrame.new(if focus then 0.41 else 0.68, -0.52, -1.54 + 0.09 * recoil)
-				* CFrame.Angles(0.12, 0.2, -0.09)
+				* CFrame.new(if focus then 0.41 else 0.68 + bobX, -0.52 + bobY, -1.54 + 0.09 * recoil)
+				* CFrame.Angles(0.12 + bobRoll, 0.2, -0.09)
 				* CFrame.new(
 					equip.x + look.x,
 					equip.y + look.y - 0.22 * reload.lift,
@@ -585,7 +658,9 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 				local swing = if mode == "Sprint" and not reduced then math.sin(os.clock() * 13) * 0.13 * s else 0
 				hand:PivotTo(
 					if stowed
-						then cam.CFrame * CFrame.new(0.62 * s, -0.57 + swing, -1.21) * CFrame.Angles(0.2, -0.26 * s, 0)
+						then cam.CFrame * CFrame.new(0.62 * s, -0.57 + swing, -1.21) * (if s == 1
+							then CFrame.new(-0.45 * strike, 0.28 * strike, -0.66 * strike)
+							else CFrame.identity) * CFrame.Angles(0.2, -0.26 * s, 0)
 						elseif s == -1 then mount * CFrame.new(-0.29, -0.75 + 0.57 * reload.lift, -0.26)
 						else mount * CFrame.new(0.01, -0.31, 0.11) * CFrame.Angles(0.06, 0.1, 0)
 				)
@@ -593,11 +668,19 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 				hand.Parent = nil
 			end
 		end
+		if knife then
+			blade:PivotTo(hands[1]:GetPivot() * CFrame.Angles(-0.85, 0.65, 0))
+			blade.Parent = workspace
+		end
 		if stowed or mode == "Mantle" then
 			sleeve.Parent = nil
 		end
 	else
 		hideHands()
+		if knife and right and right:IsA("BasePart") then
+			blade:PivotTo(right.CFrame * CFrame.Angles(-1.3, 0, 0))
+			blade.Parent = workspace
+		end
 		if carry and cyber.arc then
 			model:PivotTo(carry)
 		elseif stowed and back and back:IsA("BasePart") then

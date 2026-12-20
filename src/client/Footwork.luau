@@ -7,7 +7,7 @@ local clips = require(game.ReplicatedStorage.shared.ZeroMotion)
 local AudioMixer = require(game.ReplicatedStorage.shared.AudioMixer)
 local GameAudio = require(script.Parent.GameAudio)
 local mathControl = require(script.Parent.ControlMath)
-local function new(emitSteps: boolean?)
+local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 	local params = RaycastParams.new()
 	params.RespectCanCollide = true
 	local phase, weight = 0, 0
@@ -240,7 +240,7 @@ local function new(emitSteps: boolean?)
 			if emitSteps and planted and not contacts[side] and now - lastStep >= AudioMixer.StepInterval(speed) then
 				lastStep = now
 				local surface = AudioMixer.Surface(if hit then hit.Material.Name else "Default")
-				GameAudio.Footstep(surface, speed, crouch > 0.5)
+				GameAudio.Footstep(surface, speed, crouch > 0.5, if stepOrigin then stepOrigin() else nil)
 			end
 			contacts[side] = planted
 			local target = (if hit then hit.Position else goal)

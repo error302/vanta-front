@@ -5,12 +5,16 @@ Original procedural audio for VANTA FRONT. Every file here is synthesized by
 and deterministic pseudo-noise. No samples, recordings, marketplace packs or
 third-party audio are used. License: original work by error302 Studios.
 
-## Status: source only, the game is silent
+## Status: original WAV sources, built-in fallback clips in Play
 
-No Roblox asset IDs exist for these files. `src/client/GameAudio.luau` keeps
-every ID at `0`, so each cue is an explicit no-op and the HUD shows
-`AUDIO: SOURCE-ONLY - NO UPLOADED ASSET IDS` for a few seconds. Nothing fakes a
-sound. The menu audio in `assets/audio/menu/` is in the same state.
+No Roblox asset IDs exist for these WAV files yet. `src/client/GameAudio.luau`
+keeps every uploaded ID at `0`, and `src/shared/AudioMixer.luau` maps each cue
+to a pitched, trimmed built-in Roblox client clip so gameplay is not silent.
+The lobby in `src/client/menu/AudioBus.luau` uses the same approach for its
+music bed, ambience and interface cues. These fallbacks are stand-ins, not the
+authored WAVs. After the owner uploads and registers the real IDs, the runtime
+switches to them without further code changes. The menu audio in
+`assets/audio/menu/` is in the same source-only state.
 
 | Folder | Contents |
 |---|---|

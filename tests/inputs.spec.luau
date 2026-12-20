@@ -1,6 +1,7 @@
 -- DEV_ONLY: run the production input handlers with deterministic events and timers.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local vector = require("@lune/roblox").Vector3
 local mathModule = require("../src/client/ControlMath")
 local function signal()
 	local callbacks = {}
@@ -40,6 +41,7 @@ local preferred = signal()
 local input = {
 	TouchEnabled = true,
 	InputEnded = signal(),
+	InputChanged = signal(),
 	WindowFocused = signal(),
 	WindowFocusReleased = signal(),
 	TextBoxFocused = signal(),
@@ -55,7 +57,7 @@ local locked = false
 local touch = {
 	Sprint = { Activated = signal() },
 	Crouch = { InputBegan = signal() },
-	Prone = { InputBegan = signal() },
+
 	lock = function(v)
 		locked = v
 	end,
@@ -104,7 +106,9 @@ local enum = {
 	UserInputType = { Touch = "touch" },
 }
 local loadInputs = luau.load(
-	"return function(game,Instance,script,require,task,Enum)\n" .. fs.readFile("src/client/Inputs.luau") .. "\nend"
+	"return function(game,Instance,script,require,task,Enum,Vector3)\n"
+		.. fs.readFile("src/client/Inputs.luau")
+		.. "\nend"
 )()
 local inputs = loadInputs({
 	GetService = function(_, key)
@@ -112,7 +116,7 @@ local inputs = loadInputs({
 	end,
 }, { new = new }, { Parent = parent }, function(m)
 	return m
-end, scheduler, enum)
+end, scheduler, enum, vector)
 player.Character = {
 	WaitForChild = function()
 		return humanoid
@@ -145,7 +149,7 @@ check(locked, "touch sprint locked")
 preferred:Fire()
 check(not locked and not inputs.isHeld("Sprint"), "device switch releases sprint")
 local function finger()
-	return { UserInputType = "touch" }
+	return { UserInputType = "touch", Position = vector.zero }
 end
 local tap = finger()
 touch.Crouch.InputBegan:Fire(tap)
@@ -186,4 +190,30 @@ check(inputs.isHeld("Crouch"), "touch hold survives the keyboard release")
 input.InputEnded:Fire(second)
 timers[4]()
 check(not inputs.isHeld("Crouch"), "touch release ends the mixed hold")
+local mode = "Walk"
+humanoid.GetAttribute = function()
+	return mode
+end
+local low = finger()
+touch.Crouch.InputBegan:Fire(low)
+local other = finger()
+other.Position = vector.new(0, 32, 0)
+input.InputChanged:Fire(other)
+check(inputs.isHeld("Crouch"), "second finger ignored")
+low.Position = other.Position
+input.InputChanged:Fire(low)
+local sent = #events
+input.InputChanged:Fire(low)
+input.InputEnded:Fire(low)
+check(
+	events[sent] == "Pronetrue" and sent == #events and not inputs.isHeld("Crouch"),
+	"swipe releases crouch and requests prone once"
+)
+for _, current in { "Prone", "Dive" } do
+	mode = current
+	local before = #events
+	touch.Crouch.InputBegan:Fire(low)
+	input.InputEnded:Fire(low)
+	check(#events == before + 1 and events[#events] == "Pronetrue", "stance tap during " .. current)
+end
 print("inputs.spec.luau:", count, "checks passed")

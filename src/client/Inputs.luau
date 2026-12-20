@@ -133,6 +133,10 @@ function Inputs.current(name: string): Enum.KeyCode?
 	local binding = bindings[name]
 	return if binding then binding.KeyCode else nil
 end
+
+function Inputs.gamepadKey(name: string): Enum.KeyCode?
+	return gamepad[name]
+end
 function Inputs.snapshot(): { [string]: Enum.KeyCode }
 	local copy: { [string]: Enum.KeyCode } = {}
 	for name, binding in bindings do
@@ -172,7 +176,7 @@ for name, key in defaults do
 		pad.Name = "Gamepad"
 		pad.KeyCode = padKey
 		pad.Parent = action
-		if touch and name ~= "Sprint" and name ~= "Crouch" and name ~= "Prone" then
+		if touch and touch[name] and name ~= "Sprint" and name ~= "Crouch" and name ~= "Prone" then
 			local tap = Instance.new("InputBinding")
 			tap.Name = "Touch"
 			tap.UIButton = touch[name]
@@ -217,17 +221,7 @@ for name, key in defaults do
 	action.Parent = context
 end
 if touch then
-	touch.Prone.InputBegan:Connect(function(i)
-		if i.UserInputType ~= Enum.UserInputType.Touch then
-			return
-		end
-		if context.Enabled then
-			changed:Fire("Prone", true)
-			if held.Crouch then
-				release("Crouch")
-			end
-		end
-	end)
+	local lowOrigin = Vector3.zero
 	-- A brief tap completes a slide. Hold and lift, or tap again, to cancel early.
 	local pressedAt = 0
 	touch.Crouch.InputBegan:Connect(function(i)
@@ -242,10 +236,27 @@ if touch then
 		local c = player.Character
 		local h = c and c:FindFirstChildOfClass("Humanoid")
 		local movement = h and h:GetAttribute("VFMode")
+		if movement == "Prone" or movement == "Dive" then
+			changed:Fire("Prone", true)
+			return
+		end
+		lowOrigin = i.Position
 		crouchFinger = i
 		pressedAt = if movement == "Sprint" or movement == "Tactical" then os.clock() else -1
 		touchCrouch = true
 		setCrouch()
+	end)
+	input.InputChanged:Connect(function(i)
+		if crouchFinger ~= i or pressedAt >= 0 or not context.Enabled then
+			return
+		end
+		local delta = i.Position - lowOrigin
+		if controls.proneSwipe(delta.X, delta.Y) then
+			crouchFinger = nil
+			touchCrouch = false
+			setCrouch()
+			changed:Fire("Prone", true)
+		end
 	end)
 	input.InputEnded:Connect(function(i)
 		if crouchFinger ~= i then

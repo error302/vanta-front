@@ -3,17 +3,25 @@ local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):
 local effects = require(script.Parent.MovementFX)
 local player = game:GetService("Players").LocalPlayer
 local run = game:GetService("RunService")
+local userInput = game:GetService("UserInputService")
 local storage = game:GetService("ReplicatedStorage")
 local Inputs = require(script.Parent:WaitForChild("Inputs"))
 local desk = require(script.Parent.ControlDesk)
+local MouseLook = require(script.Parent.MouseLook)
 local Pulse = require(script.Parent:WaitForChild("Pulse"))
 local request = storage:WaitForChild("VF_Request") :: RemoteEvent
 local response = storage:WaitForChild("VF_Response") :: RemoteEvent
 response.OnClientEvent:Connect(Pulse.response)
+require(script.Parent.DeathReview).start(storage:WaitForChild("VF_DeathReview") :: RemoteEvent, script)
 require(script.Parent:WaitForChild("TrainingPose"))
 local harbor = storage:GetAttribute("VFMap") == "DeadHarbor"
 if harbor then
 	require(script.Parent:WaitForChild("RelayDisplay"))
+	task.spawn(function()
+		if workspace:WaitForChild("VF_Practice", 30) then
+			require(script.Parent:WaitForChild("TrialDisplay"))
+		end
+	end)
 else
 	require(script.Parent:WaitForChild("TrialDisplay"))
 end
@@ -37,21 +45,40 @@ local function previewMode(h: Humanoid)
 	return controls.preview(mode, previewLow, deadline, now, ack)
 end
 local lastLiveView: CFrame? = nil
-local function apply()
+local function apply(transition: boolean?)
+	if
+		transition
+		and userInput.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		and Inputs.enabled()
+		and player:GetAttribute("VFMenuOpen") ~= true
+	then
+		MouseLook.beforeViewChange()
+	end
 	player.CameraMode = if first then Enum.CameraMode.LockFirstPerson else Enum.CameraMode.Classic
-	player.CameraMaxZoomDistance = if first then 0.5 else 4.65
-	player.CameraMinZoomDistance = player.CameraMaxZoomDistance
+	if first then
+		player.CameraMinZoomDistance = 0.5
+		player.CameraMaxZoomDistance = 0.5
+	else
+		player.CameraMaxZoomDistance = 4.65
+		player.CameraMinZoomDistance = 4.65
+	end
 	if Inputs.touch then
 		Inputs.touch.update(first, side)
 	end
 end
+player:GetAttributeChangedSignal("VFMenuPerspective"):Connect(function()
+	first = player:GetAttribute("VFMenuPerspective") == "FPS" or player:GetAttribute("VFMenuPerspective") == "Fists"
+	if not player:GetAttribute("VFMenuOpen") then
+		apply(true)
+	end
+end)
 local openingView = true
+local shownSpawn: number? = nil
 player:GetAttributeChangedSignal("VFMenuOpen"):Connect(function()
 	if not player:GetAttribute("VFMenuOpen") then
-		first = player:GetAttribute("VFMenuPerspective") == "FPS"
+		first = player:GetAttribute("VFMenuPerspective") == "FPS" or player:GetAttribute("VFMenuPerspective") == "Fists"
 		apply()
-		-- The menu restores the saved camera frame. Reopening the view here
-		-- would overwrite the player's look direction with a fixed heading.
+		-- Preserve the saved view until a fresh server spawn is replicated.
 		openingView = false
 		desk.reset()
 	end
@@ -62,7 +89,7 @@ local function spawnView(character: Model)
 		body = h
 		openingView = true
 		aimBlocked = false
-		first = player:GetAttribute("VFMenuPerspective") == "FPS"
+		first = player:GetAttribute("VFMenuPerspective") == "FPS" or player:GetAttribute("VFMenuPerspective") == "Fists"
 		apply()
 	end
 end
@@ -70,6 +97,7 @@ player.CharacterAdded:Connect(spawnView)
 player.CharacterRemoving:Connect(function()
 	previewLow = nil
 	body = nil
+	MouseLook.release()
 end)
 if player.Character then
 	task.spawn(spawnView, player.Character)
@@ -117,7 +145,7 @@ Inputs.changed:Connect(function(name: string, pressed: boolean)
 			request:FireServer(name, true)
 		end
 	elseif name == "Stow" and pressed and body then
-		request:FireServer("Stow", not body:GetAttribute("VFStowed"))
+		request:FireServer("Cycle")
 	elseif name == "Aim" then
 		if not pressed or not aimBlocked then
 			request:FireServer(name, pressed)
@@ -127,20 +155,55 @@ Inputs.changed:Connect(function(name: string, pressed: boolean)
 			previewLow = nil
 		end
 		request:FireServer(name, pressed)
-	elseif pressed and name == "Pulse" and body and not body:GetAttribute("VFStowed") then
-		Pulse.pulse(request)
+	elseif pressed and name == "Pulse" and body then
+		if body:GetAttribute("VFStowed") then
+			request:FireServer("Gear", "Strike", workspace.CurrentCamera.CFrame.LookVector)
+		else
+			Pulse.pulse(request)
+		end
 	elseif pressed and name == "View" then
 		first = not first
-		apply()
+		player:SetAttribute("VFMenuPerspective", if first then "FPS" else "TPS")
 	elseif pressed and name == "Shoulder" and not first then
 		side = -side
-		apply()
+		apply(true)
 	end
 end)
+if run:IsStudio() and game.PlaceId == 0 then
+	local padSmoke = false
+	userInput.InputBegan:Connect(function(i, used)
+		if used or not Inputs.enabled() then
+			return
+		end
+		local k = i.KeyCode
+		if
+			k == Enum.KeyCode.Four
+			or k == Enum.KeyCode.ButtonL3 and userInput:IsGamepadButtonDown(i.UserInputType, Enum.KeyCode.ButtonR1)
+		then
+			request:FireServer("Streak")
+		elseif k == Enum.KeyCode.G or k == Enum.KeyCode.B or k == Enum.KeyCode.DPadRight then
+			local smoke = k == Enum.KeyCode.B or (k == Enum.KeyCode.DPadRight and padSmoke)
+			request:FireServer("Gear", if smoke then "Smoke" else "Frag", workspace.CurrentCamera.CFrame.LookVector)
+			if k == Enum.KeyCode.DPadRight then
+				padSmoke = not padSmoke
+			end
+		end
+	end)
+end
 -- Native controls supply a normalized direction, with brief momentum only while sliding.
 local paramsMantle = RaycastParams.new()
 paramsMantle.FilterType = Enum.RaycastFilterType.Include
-paramsMantle.FilterDescendantsInstances = { workspace:WaitForChild("VF_Training") }
+local primaryMap = workspace:WaitForChild("VF_Training")
+paramsMantle.FilterDescendantsInstances = { primaryMap }
+if harbor then
+	task.spawn(function()
+		local arena = workspace:WaitForChild("VF_Practice", 30)
+		local range = arena and arena:WaitForChild("VF_Training", 30)
+		if range then
+			paramsMantle.FilterDescendantsInstances = { primaryMap, range }
+		end
+	end)
+end
 local runTime = 0
 local tactical = false
 local probe = 0
@@ -152,7 +215,6 @@ local function setTac(on: boolean)
 end
 local grace = 0
 local activeBody: Humanoid? = nil
-local userInput = game:GetService("UserInputService")
 local finger: InputObject? = nil
 local origin = Vector2.zero
 local function clearStick()
@@ -207,7 +269,7 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		return
 	end
 	local desired = h.MoveDirection
-	local touchStick = userInput:GetLastInputType() == Enum.UserInputType.Touch
+	local touchStick = userInput.PreferredInput == Enum.PreferredInput.Touch
 	local cam = workspace.CurrentCamera
 	local look = if cam then cam.CFrame.LookVector * Vector3.new(1, 0, 1) else Vector3.zero
 	local stick = finger
@@ -295,7 +357,7 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		local x, z = controls.stick(direction.X, direction.Z, desired.X, desired.Z, dt)
 		direction = Vector3.new(x, 0, z)
 		h:Move(direction, false)
-	elseif state == "Airborne" or state == "Tactical" or state == "Sprint" or state == "Walk" then
+	elseif state == "Airborne" or state == "Tactical" or state == "Sprint" or state == "Walk" or state == "Crouch" then
 		local rate = if state == "Airborne" then cfg.AirSteer elseif desired.Magnitude < 0.1 then cfg.Brake else cfg.Turn
 		direction = direction:Lerp(desired, 1 - math.exp(-dt * rate))
 		if direction.Magnitude < 0.015 then
@@ -327,6 +389,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	Pulse.gui.Enabled = visible
 	if Inputs.touch then
 		Inputs.touch.screen.Enabled = visible
+			and (userInput.PreferredInput == Enum.PreferredInput.Touch or desk.active())
 	end
 	if not visible then
 		feet.advance("Idle", 1)
@@ -377,8 +440,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	end
 	aimBlocked = blocked
 	if Inputs.touch then
-		Inputs.touch.Stow.Text = if stowed then "EQUIP" else "FISTS"
-		Inputs.touch.Pulse.Visible = not stowed
+		Inputs.touch.Pulse.Visible = not stowed or h:GetAttribute("VFFrag") ~= nil
 		Inputs.touch.Aim.Visible = not stowed
 		Inputs.touch.Reload.Visible = not stowed
 		Inputs.touch.motion(mode, tactical, Inputs.isHeld("Sprint"), h:GetAttribute("VFStayLow") == true)
@@ -416,7 +478,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		lastRoot = root.CFrame.Rotation
 	end
 	local cameraRate = if mode == "Slide" or mode == "Crouch"
-		then 13
+		then 15
 		elseif mode == "Dive" or mode == "Roll" then 26
 		else 17
 	local nextOffset = previous:Lerp(offset, if reduced then 1 else 1 - math.exp(-cameraRate * dt))
@@ -436,18 +498,22 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	h.CameraOffset = nextOffset
 end)
 run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, function(dt)
-	if player:GetAttribute("VFMenuOpen") then
-		return
-	end
 	local cam = workspace.CurrentCamera
 	local h = body
+	if player:GetAttribute("VFMenuOpen") then
+		MouseLook.release()
+		return
+	end
 	if cam and h and h.Health > 0 then
 		-- The lobby may have taken the camera before a native subject existed.
-		if openingView and h.RootPart then
+		local stamp = h:GetAttribute("VFSpawnAt")
+		local newSpawn = stamp ~= nil and shownSpawn ~= stamp
+		if (openingView or newSpawn) and h.RootPart then
+			shownSpawn = stamp
 			openingView = false
 			desk.reset()
 			local root = h.RootPart
-			local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+			local look = (h:GetAttribute("VFSpawnLook") or root.CFrame.LookVector) * Vector3.new(1, 0, 1)
 			if look.Magnitude < 0.01 then
 				look = Vector3.new(0, 0, -1)
 			end
@@ -468,6 +534,10 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 		-- the baseline or their offsets feed back into the sensitivity gain.
 		desk.start(cam)
 		desk.finish(cam, focus)
+		local livePlay = Inputs.enabled()
+			and not desk.active()
+			and userInput.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		MouseLook.update(cam, h, not first and livePlay, livePlay, if livePlay then first else nil)
 		local blocked = h:GetAttribute("VFStowed") == true or mode == "Mantle" or h:GetAttribute("VFMantle") ~= nil
 		Pulse.camera(cam, dt, blocked)
 		effects.after(cam, h, first, dt, desk.active() or focus or player:GetAttribute("VFReducedMotion") == true)
@@ -478,9 +548,12 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 			Pulse.pulse(request)
 		end
 		Pulse.render(cam, h, first, side, mode, focus, dt)
-	elseif cam and lastLiveView and cam.CameraType == Enum.CameraType.Custom then
-		-- Hold the last live view while the native character is being replaced.
-		cam.CFrame = lastLiveView
+	else
+		MouseLook.release()
+		if cam and lastLiveView and cam.CameraType == Enum.CameraType.Custom then
+			-- Hold the last live view while the native character is being replaced.
+			cam.CFrame = lastLiveView
+		end
 	end
 end)
 return true

@@ -12,6 +12,7 @@ local source = rb.deserializePlace(fs.readFile("places/M1-05-H-recovery-candidat
 local storage = place.ReplicatedStorage
 source.ReplicatedStorage.VF_Cyber:Clone().Parent = storage
 storage:SetAttribute("VFMap", "DeadHarbor")
+storage:SetAttribute("VFTestGear", true)
 local world = place:GetService("Workspace")
 local v, rgb = rb.Vector3.new, rb.Color3.fromHex
 local client = place.StarterPlayer.StarterPlayerScripts.client

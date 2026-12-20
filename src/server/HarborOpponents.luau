@@ -111,6 +111,9 @@ local function engage(bot: Bot, pos: Vector3, now: number, list: { Player })
 		if now < shield.untilTime or delta.Magnitude >= best or delta.Magnitude < 3 then
 			continue
 		end
+		if require(game.ReplicatedStorage.shared.FieldKit).blocked(origin, root.Position) then
+			continue
+		end
 		local check = workspace:Raycast(origin, delta, params)
 		if check and check.Instance:IsDescendantOf(c) then
 			best, goal, victim = delta.Magnitude, root.Position, h
@@ -167,7 +170,11 @@ function opponents.Start()
 		local step = math.min(dtSum, 0.15)
 		dtSum = 0
 		local now = os.clock()
-		if (storage:GetAttribute("RelayDeadline") or 0) <= 0 or storage:GetAttribute("RelayIndex") == 0 then
+		if
+			storage:GetAttribute("VFPvP")
+			or (storage:GetAttribute("RelayDeadline") or 0) <= 0
+			or storage:GetAttribute("RelayIndex") == 0
+		then
 			if active then
 				for _, bot in bots do
 					health(bot, 0)
@@ -210,19 +217,20 @@ function opponents.IsTarget(instance: Instance)
 	local bot = targets[instance]
 	return bot ~= nil and bot.health > 0
 end
-function opponents.Hit(damage: number, player: Player, _position: Vector3, instance: Instance)
+function opponents.Hit(damage: number, player: Player, _position: Vector3, instance: Instance): (boolean, boolean)
 	local bot = targets[instance]
 	if not bot or bot.health <= 0 or player:GetAttribute("VFDeployReady") ~= "DeadHarbor" then
-		return false
+		return false, false
 	end
 	health(bot, math.max(0, bot.health - damage))
-	if bot.health == 0 then
+	local killed = bot.health == 0
+	if killed then
 		bot.revive = os.clock() + 9
 		local c = player.Character
 		if c then
 			c:SetAttribute("VFPracticeDowns", (c:GetAttribute("VFPracticeDowns") or 0) + 1)
 		end
 	end
-	return true
+	return true, killed
 end
 return opponents

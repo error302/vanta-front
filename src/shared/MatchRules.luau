@@ -73,6 +73,18 @@ function MatchRules.RemovePlayer(state: State, userId: number)
 	state.Players[userId] = nil
 end
 
+function MatchRules.CanDamage(state: State, shooter: number, victim: number): boolean
+	local from, to = state.Players[shooter], state.Players[victim]
+	return state.Phase == "Active" and from ~= nil and to ~= nil and from ~= to
+end
+
+-- Spread teammates across the open quay. First arrivals face the same lane.
+function MatchRules.Spawn(team: Team, slot: number): (number, number, number)
+	local side = if team == "Lumen" then 1 else -1
+	local i = (slot - 1) % 6
+	return 55 + ({ 0, 5, -5 })[i % 3 + 1], side * (20 + math.floor(i / 3) * 5), -side
+end
+
 function MatchRules.PlayerCount(state: State): number
 	local n = 0
 	for _ in state.Players do

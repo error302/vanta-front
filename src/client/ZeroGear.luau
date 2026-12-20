@@ -1,8 +1,8 @@
 --!strict
 -- DEV_ONLY. Local ZERO protective gear uses the existing suit pose pass.
 local v, rgb = Vector3.new, Color3.fromHex
-local rubber, web, shell = rgb("101A1C"), rgb("263234"), rgb("394849")
-local sage, trim, alloy = rgb("535943"), rgb("626E68"), rgb("91988E")
+local rubber, web, shell = rgb("101A1C"), rgb("263234"), rgb("283442")
+local sage, trim, alloy = rgb("394653"), rgb("626E68"), rgb("91988E")
 local ember = rgb("B85A30")
 local metal = Enum.Material.Metal
 local cf, rot = CFrame.new, CFrame.Angles
@@ -110,7 +110,8 @@ local function fit(suit: Model, parts: { BasePart }, centers: { CFrame }, bones:
 		local side = if s == 1 then "Right" else "Left"
 		bone = side .. "UpperArm"
 		local shoulder = cf(0.796 * s, 4.144, 0) * rot(0, 0, 0.22 * s)
-		add("Mantle", v(0.548, 0.657, 0.685), shoulder, shell, dome, true)
+		add("Mantle", v(0.512, 0.562, 0.635), shoulder, shell, dome, true)
+		add("Scapula", v(0.465, 0.151, 0.556), shoulder * cf(0, 0.14, 0) * rot(0.09, 0, -s * 0.49), web, barrel, true)
 		add("ShoulderRim", v(0.532, 0.125, 0.639), shoulder * cf(0, -0.151, 0), rubber, barrel)
 		add("ArmBand", v(0.51, 0.179, 0.577), shoulder * cf(0, -0.313, 0), sage, barrel)
 		add("Badge", v(0.049, 0.178, 0.264), shoulder * cf(s * 0.25, 0.043, 0), rubber)

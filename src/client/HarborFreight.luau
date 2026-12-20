@@ -101,6 +101,29 @@ return function(scene: Instance, map: Instance)
 		for _, side in (if broad then { back, Enum.NormalId.Front } else { left, right }) do
 			local wall = paint(p, side, 118)
 			sheet(wall, 4)
+			-- Grade the edges of each bay like accumulated salt and grime.
+			local edge = Instance.new("UIGradient")
+			edge.Rotation = 90
+			edge.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.48),
+				NumberSequenceKeypoint.new(0.14, 1),
+				NumberSequenceKeypoint.new(0.73, 1),
+				NumberSequenceKeypoint.new(1, 0.31),
+			})
+			edge.Parent = stripe(wall, 0, 0, 1, 1, seam)
+			if detailed then
+				local number = stripe(wall, 0.56, 0.28 / layers, 0.32, 0.45 / layers, chalk)
+				number.BackgroundTransparency = 1
+				local stencil = Instance.new("TextLabel")
+				stencil.Size = UDim2.fromScale(1, 1)
+				stencil.BackgroundTransparency = 1
+				stencil.Text = string.format("DH  %02d", index)
+				stencil.TextScaled = true
+				stencil.Font = Enum.Font.Oswald
+				stencil.TextColor3 = chalk
+				stencil.TextTransparency = 0.48
+				stencil.Parent = number
+			end
 			code(wall, 0.065, 0.12 / layers, 0.223, 0.088 / layers, "VF   /   QUAY")
 			if layers > 1 then
 				stripe(wall, 0, 0.5, 1, 0.5, rgb("223331")).BackgroundTransparency = 0.68

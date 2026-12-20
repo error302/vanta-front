@@ -33,10 +33,25 @@ local function box(parent: Instance, name: string, x: number, y: number, w: numb
 	r.Parent = b
 	return b
 end
-local launcher = box(gui, "HUD", 12, 72, 48, 38, ink)
-launcher.BackgroundTransparency = 0.28
-launcher.TextColor3 = gold
-launcher.Text = "HUD"
+local launcher = box(gui, "Settings", 12, 72, 44, 40, ink)
+launcher.BackgroundTransparency = 1
+launcher.TextSize = 10
+launcher.TextStrokeTransparency = 0.25
+launcher.TextColor3 = white
+launcher.Text = ""
+launcher.AnchorPoint = Vector2.new(1, 0.5)
+for i = -1, 1 do
+	local rule = Instance.new("Frame")
+	rule.BorderSizePixel = 0
+	rule.BackgroundColor3 = white
+	rule.Size = UDim2.fromOffset(18, 2)
+	rule.Position = UDim2.new(0.5, -9, 0.5, i * 6 - 1)
+	rule.Parent = launcher
+	local knob = rule:Clone()
+	knob.Size = UDim2.fromOffset(4, 6)
+	knob.Position = UDim2.fromOffset(if i == 0 then 11 else 3, -2)
+	knob.Parent = rule
+end
 local layer = box(gui, "", 0, 0, 0, 0, ink)
 layer.Name = "Overlay"
 layer.Size = UDim2.fromScale(1, 1)
@@ -49,11 +64,20 @@ panel.AutoButtonColor = false
 local zoom = Instance.new("UIScale")
 zoom.Parent = panel
 local title = box(panel, "", 14, 8, 245, 32, ink)
+local perspective = box(panel, "Perspective", 164, 8, 88, 34, slate)
+local fps = false
+local function refreshPerspective()
+	perspective.Text = if fps then "FPS" else "TPS"
+end
+perspective.Activated:Connect(function()
+	fps = not fps
+	refreshPerspective()
+end)
 title.TextColor3 = gold
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.TextSize = 14
 title.AutoButtonColor = false
-local switch = box(panel, "EDIT HUD", 260, 8, 106, 34, slate)
+local switch = box(panel, "EDIT KEYS", 260, 8, 106, 34, slate)
 switch.Visible = true
 local note = box(panel, "", 14, 46, 352, 19, ink)
 note.TextSize = 11
@@ -106,7 +130,7 @@ local function clone(data: Layout): Layout
 end
 local function item(): Item
 	if not layout[chosen] then
-		layout[chosen] = { size = 1, opacity = 0.43 }
+		layout[chosen] = { size = 1, opacity = 0.18 }
 	end
 	return layout[chosen]
 end
@@ -121,8 +145,8 @@ local function position()
 		panel.AnchorPoint = Vector2.new(if side then 1 else 0, 0)
 		panel.Position = UDim2.new(if side then 1 else 0, if side then -6 else 6, 0, 6)
 	end
-	local top = math.max(0, -gui.AbsolutePosition.Y)
-	launcher.Position = UDim2.fromOffset(mathControl.mapSize(size.Y, top) + 18, top + 4)
+	local k = math.clamp(math.min(size.Y / 375, size.X / 690), 0.8, 1.12)
+	launcher.Position = UDim2.new(1, -68 * k, 0, 34 * k)
 end
 local function blocked(b: TextButton): boolean
 	local size = b.AbsoluteSize
@@ -179,11 +203,12 @@ local function redraw()
 			else if capturing
 				then "Press a key or RMB   /   Backspace cancels"
 				else "Select an action, then press a keyboard key or RMB")
-		else "Camera sensitivity    /    This session"
-	switch.Text = if editing then "CAMERA" elseif keyMode then (if touch then "EDIT HUD" else "CAMERA") else "KEYS"
+		else "Camera settings"
+	perspective.Visible = not editing and not keyMode
+	switch.Text = if editing then "CAMERA" elseif keyMode then (if touch then "EDIT KEYS" else "CAMERA") else "KEYS"
 	layer.BackgroundTransparency = if editing then 0.87 else 0.34
 	panel.Size = UDim2.fromOffset(if editing then 296 else 380, if editing then 218 elseif keyMode then 390 else 418)
-	title.Size = UDim2.fromOffset(if editing then 164 else 245, 32)
+	title.Size = UDim2.fromOffset(if editing then 164 elseif keyMode then 245 else 148, 32)
 	note.Size = UDim2.fromOffset(if editing then 266 else 352, 19)
 	switch.Position = UDim2.fromOffset(if editing then 182 else 260, 8)
 	for i, row in rows do
@@ -504,6 +529,7 @@ local function close(commit: boolean)
 		player:SetAttribute("VFCameraMotion", live[6])
 		player:SetAttribute("VFSprintToggle", live[7] == 1)
 		player:SetAttribute("VFFocusToggle", live[8] == 1)
+		player:SetAttribute("VFMenuPerspective", if fps then "FPS" else "TPS")
 	else
 		inputs.restore(keySnapshot)
 	end
@@ -582,6 +608,8 @@ local function open()
 		cam.CameraType = Enum.CameraType.Scriptable
 	end
 	launcher.Visible = false
+	fps = player:GetAttribute("VFMenuPerspective") == "FPS" or player:GetAttribute("VFMenuPerspective") == "Fists"
+	refreshPerspective()
 	layer.Visible = true
 	selected = 1
 	readSettings(live)
@@ -722,7 +750,7 @@ input.InputBegan:Connect(function(i, processed)
 	elseif editing and k == key.L then
 		nudge(6, 0)
 	elseif editing and k == key.N then
-		local list = { "LOW", "Prone", "Roll", "Evade", "RUN", "FOCUS", "PULSE", "Reload", "View", "Shoulder", "FISTS" }
+		local list = { "LOW", "Roll", "Evade", "RUN", "FOCUS", "PULSE", "Reload", "Shoulder" }
 		chosen = list[(table.find(list, chosen) or 0) % #list + 1]
 		redraw()
 	elseif k == key.Delete or k == key.ButtonX then

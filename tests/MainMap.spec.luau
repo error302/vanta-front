@@ -21,7 +21,7 @@ local function layout(folder)
 	pad.Neutral, pad.Enabled, pad.Anchored = true, true, true
 end
 
-local function fixture(id, studio, running)
+local function fixture(id, studio, running, universe)
 	local world = add(nil, "Workspace")
 	local terrain = add(world, "Terrain", "Terrain")
 	add(terrain, "Clouds", "Clouds")
@@ -59,6 +59,7 @@ local function fixture(id, studio, running)
 	}
 	local game = {
 		PlaceId = id,
+		GameId = universe,
 		GetService = function(_, name)
 			return services[name]
 		end,
@@ -138,7 +139,12 @@ storage:SetAttribute("VFMap", "DeadHarbor")
 world.VF_Training:SetAttribute("MapId", "DeadHarbor")
 run()
 assert(world.Baseplate and storage:GetAttribute("VFMainReady") == "DeadHarbor", "Harbor selection failed")
-print("MainMap passed 12 Studio selection, isolation and fallback cases")
+for _, test in { { main, 10787650062, true }, { main, 1, false }, { 0, 10787650062, false } } do
+	local launch, _, rs = fixture(test[1], false, true, test[2])
+	launch()
+	assert((rs:GetAttribute("VFMainReady") == "DeadHarbor") == test[3], "Live place and universe gate")
+end
+print("MainMap passed 12 selection, isolation and fallback cases plus 3 live identity checks")
 
 local ready = luau.load("return function(game,task)\n" .. fs.readFile("src/client/MainMapReady.luau") .. "\nend")()
 for _, first in { "VFMap", "VFMainReady" } do

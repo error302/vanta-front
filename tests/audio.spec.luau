@@ -1,6 +1,7 @@
 --!strict
 -- Pure audio mix math: bus gains, voice budget, spatial falloff, variant
 -- selection, surface tagging and reload-phase helpers. No Roblox instances.
+-- Also checks the CC0 source mapping under assets/audio/cc0.
 local mixer = require("../src/shared/AudioMixer")
 
 local count = 0
@@ -131,5 +132,73 @@ check(not mixer.Crossed(0.98, 0.02, 0.99), "a wrap is not a crossing")
 check(not mixer.Crossed(0.98, 0.02, 0.01), "a wrap does not fire the new cycle")
 check(not mixer.Crossed(0.4, 0.3, 0.5), "no mark on a plain backstep")
 check(mixer.Crossed(0.1, 0.15, 0.15), "exactly on the mark counts")
+
+local bassCount, leadCount = 0, 0
+for tick = 0, 63 do
+	local bass, lead = mixer.Score(tick)
+	local b, l = mixer.Score(tick + 64)
+	check(bass == b and lead == l, "phrase repeats")
+	if bass then
+		bassCount += 1
+		check(bass >= 0.19 and bass <= 0.4, "bass register")
+	end
+	if lead then
+		leadCount += 1
+		check(lead >= 0.5 and lead <= 2, "lead register")
+	end
+end
+check(bassCount == 16 and leadCount == 20, "eight-bar phrase density")
+for _, action in
+	{
+		"FireLocal",
+		"FireWorld",
+		"ReloadStart",
+		"ReloadMagOut",
+		"ReloadMagIn",
+		"ReloadSeat",
+		"Equip",
+		"AimIn",
+		"AimOut",
+		"Inspect",
+	}
+do
+	check(mixer.LocalClips["Arc7" .. action] ~= nil, action)
+end
+for _, surface in { "Concrete", "Wood", "Grass", "Metal", "Water", "Default" } do
+	check(mixer.LocalClips["Footstep" .. surface] ~= nil, surface)
+end
+for _, clip in mixer.LocalClips do
+	check(
+		clip.file:match("^rbxasset://sounds/")
+			and clip.speed > 0
+			and clip.speed <= 4
+			and clip.gain > 0
+			and clip.offset >= 0,
+		"bounded built-in clip"
+	)
+end
+
+-- CC0 source mapping for the tracks under assets/audio/cc0.
+local cc0 = require("../src/shared/Cc0Audio")
+check(cc0.Sources ~= nil, "cc0 source map is present")
+local expected: { [string]: string } = {
+	menuMusic = "assets/audio/cc0/vf_cc0_title.mp3",
+	ambience = "assets/audio/cc0/vf_cc0_airy.mp3",
+	hover = "assets/audio/cc0/vf_cc0_hover.mp3",
+	victory = "assets/audio/cc0/vf_cc0_victory.mp3",
+}
+for name, path in pairs(expected) do
+	check(cc0.Sources[name] ~= nil and cc0.Sources[name][1] == path, "cc0 " .. name .. " maps to " .. path)
+end
+check(#cc0.Sources.gameplayBed == 4, "cc0 gameplayBed has four files")
+for _, path in ipairs(cc0.Sources.gameplayBed) do
+	check(path:match("^assets/audio/cc0/vf_cc0_") ~= nil, "cc0 gameplayBed path is under assets/audio/cc0: " .. path)
+end
+local fs = require("@lune/fs")
+for _, list in pairs(cc0.Sources) do
+	for _, path in ipairs(list) do
+		check(fs.isFile(path), "cc0 source file exists: " .. path)
+	end
+end
 
 print(`audio.spec.luau: {count} checks passed`)

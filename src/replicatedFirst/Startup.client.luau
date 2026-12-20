@@ -49,7 +49,7 @@ intro.BackgroundTransparency = 1
 intro.Size = UDim2.fromScale(1, 1)
 intro.Parent = root
 
--- Centred vertical lockup: mark, name, STUDIOS, provisional note. Auto-sized so
+-- Centred vertical lockup: mark, name, STUDIOS, presenter credit. Auto-sized so
 -- the hierarchy cannot overlap on short landscape phones.
 local lockup = Instance.new("Frame")
 lockup.Name = "Lockup"
@@ -136,7 +136,7 @@ studioPreset.LayoutOrder = 4
 studioPreset.Size = UDim2.new(0.9, 0, 0, 16)
 studioPreset.BackgroundTransparency = 1
 studioPreset.Font = Enum.Font.Gotham
-studioPreset.Text = "P R E S E N T S   /   P R O V I S I O N A L   M A R K"
+studioPreset.Text = "P R E S E N T S"
 studioPreset.TextColor3 = hex(MenuTheme.Color.Dim)
 studioPreset.TextSize = 11
 studioPreset.TextScaled = true
@@ -268,36 +268,65 @@ local function buildLoading()
 	sky.Parent = frame
 	local skyGradient = Instance.new("UIGradient")
 	skyGradient.Rotation = 90
-	skyGradient.Color = ColorSequence.new(hex(MenuTheme.Color.Void), hex("132437"))
-	skyGradient.Parent = sky
-	for i = 1, 7 do
-		local beam = Instance.new("Frame")
-		beam.Name = "HorizonBeam"
-		beam.AnchorPoint = Vector2.new(0.5, 1)
-		beam.Position = UDim2.fromScale(0.08 + i * 0.13, 1)
-		beam.Size = UDim2.fromScale(0.01, 0.25 + ((i * 29) % 22) / 100)
-		beam.BackgroundColor3 = hex(if i % 2 == 0 then MenuTheme.Color.Amber else MenuTheme.Color.Cyan)
-		beam.BackgroundTransparency = 0.86
-		beam.BorderSizePixel = 0
-		beam.Parent = frame
+	sky.BackgroundColor3 = Color3.new(1, 1, 1)
+	skyGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, hex("090E17")),
+		ColorSequenceKeypoint.new(0.47, hex("23384A")),
+		ColorSequenceKeypoint.new(0.71, hex("49535D")),
+		ColorSequenceKeypoint.new(0.72, hex("162431")),
+		ColorSequenceKeypoint.new(1, hex(MenuTheme.Color.Void)),
+	})
+	-- Dock cranes and stacked freight in silhouette. No image download during boot.
+	local function shape(x: number, y: number, w: number, h: number, color: string, fade: number?)
+		local part = Instance.new("Frame")
+		part.Name = "Quay"
+		part.Size = UDim2.fromScale(w, h)
+		part.Position = UDim2.fromScale(x, y)
+		part.BackgroundColor3 = hex(color)
+		part.BackgroundTransparency = fade or 0
+		part.BorderSizePixel = 0
+		part.Parent = sky
+		return part
 	end
-	local horizon = Instance.new("Frame")
-	horizon.Name = "Horizon"
-	horizon.AnchorPoint = Vector2.new(0, 0.5)
-	horizon.Position = UDim2.fromScale(0, 0.72)
-	horizon.Size = UDim2.new(1, 0, 0, 1)
-	horizon.BackgroundColor3 = hex(MenuTheme.Color.Amber)
-	horizon.BackgroundTransparency = 0.7
-	horizon.BorderSizePixel = 0
-	horizon.Parent = frame
-
+	for i = 0, 19 do
+		local height = (1 + (i * 17) % 4) * 0.017
+		shape(i * 0.05, 0.72 - height, 0.049, height, "152332", 0.28)
+	end
+	for _, x in { 0.14, 0.83 } do
+		local y = if x < 0.5 then 0.45 else 0.36
+		shape(x - 0.106, y, 0.236, 0.014, "12202C")
+		shape(x - 0.046, y, 0.008, 0.72 - y, "132231")
+		shape(x + 0.046, y, 0.008, 0.72 - y, "132231")
+		shape(x, y - 0.088, 0.008, 0.09, "12202C")
+		shape(x, y - 0.095, 0.008, 0.007, MenuTheme.Color.Signal)
+		shape(x - 0.007, y + 0.014, 0.022, 0.029, "101E2B")
+		shape(x + 0.091, y + 0.014, 0.001, 0.095, "182A39")
+		shape(x + 0.071, y + 0.108, 0.043, 0.022, "192837")
+		for j = 0, 4 do
+			local h = (1 + j % 3) * 0.036
+			local col = x - 0.16 + j * 0.069
+			shape(col, 0.72 - h, 0.068, h, "0B1724")
+			shape(col + 0.008, 0.691, 0.008, 0.005, MenuTheme.Color.Amber)
+			shape(col + 0.006, 0.729 + j % 2 * 0.005, 0.012, 0.002, MenuTheme.Color.Amber, 0.65)
+		end
+	end
 	local image = require(shared:WaitForChild("VantaLogo"))(frame)
 	image.AnchorPoint = Vector2.new(0.5, 0.5)
-	image.Position = UDim2.fromScale(0.5, 0.32)
-	image.Size = UDim2.fromScale(0.82, 0.55)
+	image.Position = UDim2.fromScale(0.5, 0.26)
+	image.Size = UDim2.fromScale(0.74, 0.38)
 	local square = Instance.new("UIAspectRatioConstraint")
 	square.AspectRatio = 1
 	square.Parent = image
+	local title = Instance.new("TextLabel")
+	title.AnchorPoint = Vector2.new(0.5, 0.5)
+	title.Position = UDim2.fromScale(0.5, 0.498)
+	title.Size = UDim2.fromScale(0.83, 0.087)
+	title.BackgroundTransparency = 1
+	title.Font = Enum.Font.GothamBlack
+	title.TextColor3 = hex(MenuTheme.Color.Text)
+	title.Text = "VANTA FRONT"
+	title.TextScaled = true
+	title.Parent = frame
 	local tagline = Instance.new("TextLabel")
 	tagline.Name = "Tagline"
 	tagline.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -307,7 +336,7 @@ local function buildLoading()
 	tagline.Font = Enum.Font.GothamBold
 	tagline.Text = "WHEN THE GRID FALLS, THE FIGHT BEGINS"
 	tagline.TextColor3 = hex(MenuTheme.Color.Muted)
-	tagline.TextSize = 13
+	tagline.TextSize = math.clamp(math.floor(root.AbsoluteSize.Y * 0.025), 10, 15)
 	tagline.Parent = frame
 	local stageLabel = Instance.new("TextLabel")
 	stageLabel.Name = "Stage"
@@ -358,9 +387,11 @@ local function buildLoading()
 	local problem = Instance.new("TextLabel")
 	problem.Name = "Problem"
 	problem.AnchorPoint = Vector2.new(0.5, 0.5)
-	problem.Position = UDim2.fromScale(0.5, 0.67)
+	problem.Position = UDim2.fromScale(0.5, 0.64)
 	problem.Size = UDim2.new(0.7, 0, 0, 36)
-	problem.BackgroundTransparency = 1
+	problem.BackgroundColor3 = hex(MenuTheme.Color.Void)
+	problem.BorderSizePixel = 0
+	problem.BackgroundTransparency = 0.07
 	problem.Font = Enum.Font.Gotham
 	problem.Text = ""
 	problem.TextColor3 = hex(MenuTheme.Color.Red)
@@ -372,7 +403,7 @@ local function buildLoading()
 	local retryButton = Instance.new("TextButton")
 	retryButton.Name = "Retry"
 	retryButton.AnchorPoint = Vector2.new(0.5, 0.5)
-	retryButton.Position = UDim2.fromScale(0.5, 0.74)
+	retryButton.Position = UDim2.new(0.5, -73, 0.80, 0)
 	retryButton.Size = UDim2.fromOffset(140, 36)
 	retryButton.BackgroundColor3 = hex(MenuTheme.Color.Raised)
 	retryButton.BorderSizePixel = 0
@@ -387,8 +418,8 @@ local function buildLoading()
 	retryCorner.Parent = retryButton
 	local continueButton = retryButton:Clone()
 	continueButton.Name = "Continue"
-	continueButton.Position = UDim2.fromScale(0.5, 0.82)
-	continueButton.Size = UDim2.fromOffset(180, 36)
+	continueButton.Position = UDim2.new(0.5, 73, 0.80, 0)
+	continueButton.Size = UDim2.fromOffset(140, 36)
 	continueButton.Text = "CONTINUE ANYWAY"
 	continueButton.Parent = frame
 
@@ -541,7 +572,14 @@ task.spawn(function()
 	local problem = frame:FindFirstChild("Problem") :: TextLabel
 	local retryButton = frame:FindFirstChild("Retry") :: TextButton
 	local continueButton = frame:FindFirstChild("Continue") :: TextButton
-	problem.Text = "Loading is taking longer than expected. You can retry or continue to the lobby."
+	local function timeoutVisible(visible: boolean)
+		for _, id in { "Rail", "Percent", "Stage", "Tagline" } do
+			local ui = frame:FindFirstChild(id) :: GuiObject
+			ui.Visible = not visible
+		end
+	end
+	timeoutVisible(true)
+	problem.Text = "Still connecting. Retry or continue to the lobby."
 	problem.Visible = true
 	retryButton.Visible = true
 	continueButton.Visible = true
@@ -561,6 +599,7 @@ task.spawn(function()
 			break
 		end
 		retryNow = false
+		timeoutVisible(false)
 		problem.Visible = false
 		retryButton.Visible = false
 		continueButton.Visible = false
@@ -571,6 +610,7 @@ task.spawn(function()
 			dismiss()
 			break
 		end
+		timeoutVisible(true)
 		problem.Text = "Still not ready. Retry again or continue."
 		problem.Visible = true
 		retryButton.Visible = true

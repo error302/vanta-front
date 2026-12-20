@@ -1,10 +1,7 @@
 --!strict
 -- DEV_ONLY. Run before session modules cache VFMap. Only the Play copy changes.
--- One runtime map is active per server session: the map named by
--- ServerStorage.VF_Maps PreviewMap (Dead Harbor by default). The other playable
--- map stays staged in ServerStorage so the lobby can list it honestly; changing
--- the runtime map needs a Play restart because TrainingSession and the client
--- presentation modules read VFMap when they load.
+-- PreviewMap chooses the main world. TrainingService also stages a separate range alongside Harbor.
+-- The original training models stay in ServerStorage.VF_ParkedPractice.
 local function prepare(maps: Instance, storage: ReplicatedStorage)
 	local art = storage:FindFirstChild("VF_Cyber")
 	assert(art and art:FindFirstChild("CyberZero") and art:FindFirstChild("CyberArc"), "Missing VF_Cyber rig or ARC-7")
@@ -83,7 +80,9 @@ end
 
 return function()
 	local run = game:GetService("RunService")
-	if not run:IsStudio() or not run:IsRunning() then
+	if
+		not (run:IsStudio() or (game.PlaceId == 85291622942077 and game.GameId == 10787650062)) or not run:IsRunning()
+	then
 		return
 	end
 	local storage = game:GetService("ReplicatedStorage")

@@ -38,7 +38,7 @@ kernel:Register({
 kernel:Register(require(script.Parent.MenuService))
 kernel:Register(require(script.Parent.MatchService))
 
-if game:GetService("RunService"):IsStudio() then
+if game:GetService("RunService"):IsStudio() or (game.PlaceId == 85291622942077 and game.GameId == 10787650062) then
 	remotes:Register({
 		Id = "vf_request",
 		Name = "VF_Request",

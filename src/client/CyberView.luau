@@ -5,6 +5,8 @@ local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):
 local rig = require(script.Parent.CyberRig)
 local controls = require(script.Parent.ControlMath)
 local shell = require(script.Parent.ZeroShell)
+local harborKit = require(script.Parent.HarborKit)
+local players = game:GetService("Players")
 local folder: Instance? = game.ReplicatedStorage:WaitForChild("VF_Cyber", 3)
 local function resolve(): Instance?
 	if not folder then
@@ -59,12 +61,6 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	local arc = art and art:FindFirstChild("ARC7", true)
 	local pelvis = body and body:FindFirstChild("LowerTorso", true)
 	if body and pelvis and pelvis:IsA("BasePart") then
-		local head = shell(parts, centers, bones)
-		head.Parent = suit
-		skins.Head = head
-		if not observer then
-			require(script.Parent.ZeroGear)(suit, parts, centers, bones)
-		end
 		for _, p in body:GetDescendants() do
 			if p:IsA("MeshPart") and p.Name ~= "Head" then
 				local copy = p:Clone()
@@ -83,6 +79,36 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 				)
 			end
 		end
+	end
+	-- Everything after the shared body belongs to the operator. Keep the model
+	-- and its external weapon reference stable when changing kits in the lobby.
+	local bodyCount = #parts
+	local operator = ""
+	local actor: Player? = nil
+	local function dress()
+		local id = if actor and actor:GetAttribute("VFOperator") == "op_nova" then "op_nova" else "op_zero"
+		if operator == id or bodyCount == 0 then
+			return
+		end
+		for i = #parts, bodyCount + 1, -1 do
+			parts[i]:Destroy()
+			table.remove(parts)
+			table.remove(bones)
+			table.remove(centers)
+		end
+		table.clear(poses)
+		if id == "op_nova" then
+			skins.Head = harborKit(id, suit, parts, centers, bones)
+		else
+			local head = shell(parts, centers, bones)
+			head.Parent = suit
+			skins.Head = head
+			if not observer then
+				require(script.Parent.ZeroGear)(suit, parts, centers, bones)
+			end
+		end
+		operator = id
+		suit:SetAttribute("VFOperator", id)
 	end
 	local original: { [BasePart]: number } = {}
 	local watch: RBXScriptConnection? = nil
@@ -216,6 +242,12 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 			focus, sprint, pitch = 0, 0, 0
 		end
 		local root = h.RootPart
+		if c and c:IsA("Model") then
+			if last ~= c then
+				actor = if observer then players:GetPlayerFromCharacter(c) else players.LocalPlayer
+			end
+			dress()
+		end
 		if not c or not c:IsA("Model") or not root or not c:FindFirstChild("ZERO") or (last ~= c and not bind(c)) then
 			if last then
 				restore()

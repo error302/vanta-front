@@ -10,11 +10,35 @@ local cyber = require(script.Parent.CyberView)
 local feet = require(script.Parent.Footwork)
 local quality = require(script.Parent.HarborQuality)
 local function create(p: Player, h: Humanoid)
-	local gait = feet.new()
+	local currentRoot: BasePart? = nil
+	-- Peer steps share the positional footstep bus so movement is audible in PvP.
+	local gait = feet.new(true, function()
+		return if currentRoot then currentRoot.Position else nil
+	end)
 	local view = cyber.create(gait, true)
 	view.suit.Name = "VF_Observer_" .. p.UserId
+	local original = h.DisplayDistanceType
+	h.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	local tag = Instance.new("BillboardGui")
+	tag.Name = "SquadTag"
+	tag.Size = UDim2.fromOffset(138, 18)
+	tag.StudsOffsetWorldSpace = Vector3.new(0, 3.8, 0)
+	tag.MaxDistance = 105
+	tag.AlwaysOnTop = false
+	tag.Adornee = h.RootPart
+	tag.Parent = view.suit
+	local name = Instance.new("TextLabel")
+	name.Size = UDim2.fromScale(1, 1)
+	name.TextSize = 13
+	name.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	name.TextStrokeTransparency = 0.16
+	name.BackgroundTransparency = 1
+	name.Parent = tag
+	local nextTag = 0
 	local shell = if view.arc then view.arc:Clone() else nil
 	if shell then
+		cyber.tone(shell)
 		shell.Anchored = true
 		shell.CanCollide = false
 		shell.CanTouch = false
@@ -29,6 +53,20 @@ local function create(p: Player, h: Humanoid)
 		elapsed += dt
 		local q = cam.CFrame:PointToObjectSpace(root.Position)
 		local outside = clips.outside(q.X, q.Y, q.Z, halfTan, aspect)
+		if os.clock() >= nextTag then
+			nextTag = os.clock() + 0.1
+			local me = players.LocalPlayer
+			local enemy = storage:GetAttribute("VFPvP") == true
+				and p:GetAttribute("VFTeam") ~= nil
+				and me:GetAttribute("VFTeam") ~= p:GetAttribute("VFTeam")
+			tag.Enabled = not outside
+				and distance <= (if enemy then 68 else 105)
+				and not require(storage.shared.FieldKit).blocked(cam.CFrame.Position, root.Position)
+			name.Text = (if enemy then "▼  " else "◆  ") .. p.DisplayName
+			name.TextColor3 = Color3.fromHex(
+				if not enemy then "75DDFF" elseif me:GetAttribute("VFColorblind") then "FFC15C" else "FF7669"
+			)
+		end
 		local period = quality.solveInterval(distance, outside)
 		-- Spread deferred solves across frames. A faster tier always draws immediately.
 		if period ~= interval then
@@ -44,6 +82,7 @@ local function create(p: Player, h: Humanoid)
 			remaining = period
 		end
 		initialized = true
+		currentRoot = root
 		dt = math.min(elapsed, 0.1)
 		elapsed = 0
 		local mode = h:GetAttribute("VFMode") or "Idle"
@@ -56,7 +95,16 @@ local function create(p: Player, h: Humanoid)
 			shell.CFrame = carry * CFrame.new(0, -0.02, -0.1627) * view.flip
 		end
 	end
-	return { body = h, step = step, destroy = view.destroy }
+	return {
+		body = h,
+		step = step,
+		destroy = function()
+			if h.Parent then
+				h.DisplayDistanceType = original
+			end
+			view.destroy()
+		end,
+	}
 end
 type ReturnPeer = typeof(create(players.LocalPlayer, nil :: any))
 local peers: { [Player]: ReturnPeer } = {}
@@ -84,7 +132,65 @@ local function clear(p: Player)
 	end
 	subjects[p] = nil
 end
-players.PlayerRemoving:Connect(clear)
+-- When outside the same session, suppress both the cosmetic suit and native
+-- fallback. Save local values so transferring back to the pose solver is safe.
+type Mask = { model: Model, release: () -> () }
+local masks: { [Player]: Mask } = {}
+local function mask(p: Player, model: Model?)
+	local old = masks[p]
+	if old then
+		if old.model == model then
+			return
+		end
+		old.release()
+		masks[p] = nil
+	end
+	if not model then
+		return
+	end
+	local values: { [BasePart]: number } = {}
+	local labels: { [Humanoid]: Enum.HumanoidDisplayDistanceType } = {}
+	local function hide(item: Instance)
+		if item:IsA("BasePart") and values[item] == nil then
+			values[item] = item.LocalTransparencyModifier
+			item.LocalTransparencyModifier = 1
+		elseif item:IsA("Humanoid") and labels[item] == nil then
+			labels[item] = item.DisplayDistanceType
+			item.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		end
+	end
+	local function restore(item: Instance)
+		if item:IsA("BasePart") and values[item] ~= nil then
+			item.LocalTransparencyModifier = values[item]
+			values[item] = nil
+		elseif item:IsA("Humanoid") and labels[item] ~= nil then
+			item.DisplayDistanceType = labels[item]
+			labels[item] = nil
+		end
+	end
+	for _, item in model:GetDescendants() do
+		hide(item)
+	end
+	local added = model.DescendantAdded:Connect(hide)
+	local removed = model.DescendantRemoving:Connect(restore)
+	masks[p] = {
+		model = model,
+		release = function()
+			added:Disconnect()
+			removed:Disconnect()
+			for part in values do
+				restore(part)
+			end
+			for humanoid in labels do
+				restore(humanoid)
+			end
+		end,
+	}
+end
+players.PlayerRemoving:Connect(function(p)
+	clear(p)
+	mask(p, nil)
+end)
 local last: Vector3? = nil
 local elapsed = 0
 local previous: Model? = nil
@@ -94,18 +200,15 @@ run:BindToRenderStep("VF_ZeroObservers", Enum.RenderPriority.Character.Value + 1
 		return
 	end
 	local me = players.LocalPlayer
-	-- The lobby covers the world; freezing the observers there saves the solves.
-	if me and me:GetAttribute("VFMenuOpen") == true then
-		return
-	end
+	local deployment = if me and not me:GetAttribute("VFMenuOpen") then me:GetAttribute("VFDeployReady") else nil
 	local list = players:GetPlayers()
 	local own = me and me.Character
-	if previous ~= own or #list < 2 then
+	if previous ~= own or #list < 2 or not deployment then
 		last = nil
 		previous = own
 	end
 	elapsed += dt
-	if #list > 1 and elapsed >= 0.11 and own then
+	if deployment and #list > 1 and elapsed >= 0.11 and own then
 		elapsed = 0
 		local flat = cam.CFrame.LookVector * Vector3.new(1, 0, 1)
 		if flat.Magnitude > 0.01 and (not last or flat.Unit:Dot(last) < 0.999) then
@@ -120,6 +223,11 @@ run:BindToRenderStep("VF_ZeroObservers", Enum.RenderPriority.Character.Value + 1
 		if p == me then
 			continue
 		end
+		if not deployment or p:GetAttribute("VFDeployReady") ~= deployment then
+			clear(p)
+			mask(p, p.Character)
+			continue
+		end
 		local s = subjectOf(p)
 		local c, h, root = s.character, s.humanoid, s.root
 		local peer = peers[p]
@@ -132,12 +240,17 @@ run:BindToRenderStep("VF_ZeroObservers", Enum.RenderPriority.Character.Value + 1
 			or not c:FindFirstChild("ZERO")
 		then
 			clear(p)
+			mask(p, c)
 			continue
 		end
 		local distance = (root.Position - cam.CFrame.Position).Magnitude
 		if distance > (if peer then 260 else 240) then
 			clear(p)
+			mask(p, c)
 			continue
+		end
+		if masks[p] then
+			mask(p, nil)
 		end
 		if not peer or peer.body ~= h then
 			clear(p)

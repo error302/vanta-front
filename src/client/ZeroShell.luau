@@ -109,12 +109,43 @@ local function create(parts: { BasePart }, offsets: { CFrame }, bones: { string 
 	cap("Seal", v(1.09, 0.088, 1.22), CFrame.new(0, 0.122, 0.021) * tilt, "0C1016", Enum.MeshType.Cylinder, plastic)
 	cap("Lip", v(1.096, 0.033, 1.224), CFrame.new(0, 0.163, 0.023) * tilt, "3B4652", Enum.MeshType.Cylinder)
 	-- Jaw guard, chin stop, crown crest, nape plate and neck seal.
-	plate("Jaw", v(0.62, 0.3, 0.5), CFrame.new(0, -0.24, -0.3) * CFrame.Angles(0.08, 0, 0), "202833", plastic)
+	plate("Jaw", v(0.37, 0.26, 0.44), CFrame.new(0, -0.24, -0.31) * CFrame.Angles(0.08, 0, 0), "202833", plastic)
 	plate("Chin", v(0.3, 0.12, 0.2), CFrame.new(0, -0.4, -0.46) * CFrame.Angles(0.16, 0, 0), "3B4652", metal)
 	plate("Crest", v(0.1, 0.07, 0.7), CFrame.new(0, 0.63, 0.08) * CFrame.Angles(-0.12, 0, 0), "0C1016", plastic)
 	plate("Nape", v(0.58, 0.32, 0.14), CFrame.new(0, 0.03, 0.59) * CFrame.Angles(0.18, 0, 0), "202833", plastic)
 	plate("Neck", v(0.56, 0.14, 0.56), CFrame.new(0, -0.56, 0.03), "0C1016", plastic)
+	plate(
+		"BridgeGuard",
+		v(0.125, 0.215, 0.075),
+		CFrame.new(0, -0.173, -0.603) * CFrame.Angles(-0.21, 0, 0),
+		"141C23",
+		plastic
+	)
+	plate(
+		"Forehead",
+		v(0.224, 0.168, 0.119),
+		CFrame.new(0, 0.339, -0.523) * CFrame.Angles(-0.38, 0, 0),
+		"111921",
+		plastic
+	)
+	plate("Latch", v(0.132, 0.071, 0.044), CFrame.new(0, 0.343, -0.591) * CFrame.Angles(-0.38, 0, 0), "52606B", metal)
 	for _, side in { -1, 1 } do
+		-- Sloped mask panels leave a narrow breathing channel at the centre.
+		local jaw = CFrame.new(0.177 * side, -0.238, -0.509)
+			* CFrame.Angles(0, -side * 0.46, 0)
+			* CFrame.Angles(-0.19, 0, side * 0.22)
+		plate("Mandible", v(0.344, 0.237, 0.064), jaw, "354350", metal)
+		for j = -1, 1 do
+			plate(
+				"Intake",
+				v(0.163, 0.024, 0.016),
+				jaw * CFrame.new(side * 0.025, j * 0.049, -0.036),
+				"080E14",
+				plastic
+			)
+		end
+		local brow = CFrame.new(side * 0.183, 0.236, -0.526) * CFrame.Angles(0, -side * 0.34, side * 0.1)
+		plate("Peak", v(0.398, 0.054, 0.163), brow, "354350", metal)
 		local a, b = v(0, 0.02, -0.572), v(0.387 * side, 0.058, -0.431)
 		local face = CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0)
 		local rail = Instance.new("Part")
@@ -130,8 +161,8 @@ local function create(parts: { BasePart }, offsets: { CFrame }, bones: { string 
 		visor.CastShadow = false
 		visor.Name = "Crimson"
 		visor.Material = plastic
-		visor.Color = Color3.fromHex("A62E39")
-		visor.Size = v((a - b).Magnitude - 0.029, 0.119, 0.025)
+		visor.Color = Color3.fromHex("591E2B")
+		visor.Size = v((a - b).Magnitude - 0.029, 0.102, 0.025)
 		visor.Parent = head
 		add(visor, face + v(0.016 * side, 0, -0.05))
 		-- A single thin emissive read line, not a glowing whole mask.
@@ -141,7 +172,7 @@ local function create(parts: { BasePart }, offsets: { CFrame }, bones: { string 
 		signal.Name = "Signal"
 		signal.Material = Enum.Material.Neon
 		signal.Color = Color3.fromHex("E53946")
-		signal.Size = v((a - b).Magnitude - 0.12, 0.022, 0.018)
+		signal.Size = v((a - b).Magnitude - 0.155, 0.014, 0.018)
 		signal.Parent = head
 		add(signal, face + v(0.016 * side, 0, -0.066))
 		local port = Instance.new("Part")

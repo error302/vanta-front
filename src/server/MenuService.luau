@@ -92,7 +92,7 @@ local function allowedMap(mapId: string): boolean
 	if not map or not map.playable then
 		return false
 	end
-	if mapId ~= activeMap() then
+	if not MenuData.InBuild(mapId, activeMap(), ReplicatedStorage:GetAttribute("VFPracticeAvailable")) then
 		return false
 	end
 	if mapId == "TrainingFacility" then
@@ -100,9 +100,7 @@ local function allowedMap(mapId: string): boolean
 	end
 	if mapId == "DeadHarbor" then
 		local mapRoot = workspace:FindFirstChild("VF_Training")
-		return game:GetService("RunService"):IsStudio()
-			and mapRoot ~= nil
-			and mapRoot:GetAttribute("MapId") == "DeadHarbor"
+		return mapRoot ~= nil and mapRoot:GetAttribute("MapId") == "DeadHarbor"
 	end
 	return false
 end
@@ -128,7 +126,7 @@ function MenuService.Start()
 				return
 			end
 			if action == "SetOperator" then
-				if typeof(value) == "string" and session.owned[value] then
+				if typeof(value) == "string" and session.owned[value] and not player:GetAttribute("VFDeployReady") then
 					session.operator = value
 					player:SetAttribute("VFOperator", value)
 				end
@@ -145,7 +143,7 @@ function MenuService.Start()
 			elseif action == "ReturnLobby" then
 				player:SetAttribute("VFDeployReady", nil)
 			elseif action == "Deploy" then
-				if typeof(value) == "string" and allowedMap(value) then
+				if typeof(value) == "string" and not player:GetAttribute("VFDeployReady") and allowedMap(value) then
 					if player:GetAttribute("VFDeployReady") ~= value then
 						player:SetAttribute("VFDeployedAt", workspace:GetServerTimeNow())
 					end

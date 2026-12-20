@@ -1,5 +1,23 @@
 # Implementation backlog — live dependency order
 
+VF-UI-05 IN PROGRESS | Owner-approved local Studio equipment exception. Shared status strip, radar, perspective, peer names and test gear. Baseline VisualUI04c, 24 specs.
+
+VF-UI-04 READY FOR REVIEW | [Shared stance and visual comparison](evidence/VF-UI-04/README.md). Open places/DeadHarbor-VisualUI04c.rbxl and test LOW swipe, dive queue and chat overlap with two clients and touch. Rollback VisualUI03.
+
+VF-UI-03 READY FOR REVIEW | [Combat overlays](evidence/VF-UI-03/README.md). Open places/DeadHarbor-VisualUI03.rbxl for two-client and phone contrast checks. Rollback VisualUI02b.
+
+WP-01 source selection IN PROGRESS | Eight CC0 1.0 tracks (Dark Sci-Fi Audio Pack) stored under assets/audio/cc0 with manifest and register rows. Pure source mapping src/shared/Cc0Audio.luau with audio.spec checks (265 total). Runtime silent until owner upload/registers IDs; no seamless loops (crossfade needed). See docs/evidence/WP-01.
+
+VF-UI-02 READY FOR REVIEW | Operator framing, Play, Loadout, deployment title and match score placement. [Visual comparison checks](evidence/VF-UI-02/README.md)
+
+VF-UI-01 READY FOR REVIEW | Match presentation, mode catalog, loadout and input. Studio solo desktop and S22 Ultra emulation. Two-client, physical touch and controller acceptance remain open. [Visual evidence](evidence/VF-UI-01/README.md)
+
+PLAY-01 IN PROGRESS | Main experience dual arena, two-player combat, operator selection, menu, HUD and audio. Base 6dd33b9 plus Flint's four pending edits. Prior 22-spec report requires retest.
+
+In-game cursor, crosshair, and run-fire polish 2026-12-20 | Studio-verified solo on main place 85291622942077 (Dead Harbor): mouse arrow hidden during TPS/FPS lock and restored for F4/text/alt-tab; center aim dot, outlined crosshair, bloom spread, reload bar, hit marker pop, first-person bob and damage vignette in `Pulse.luau` and `FieldHUD.luau`; real-input Shift+W+left click moved at Tactical speed and spent ammo. selene 0/0/0, stylua clean, 24 specs pass. NOT RUN: touch, gamepad, two-client, device. No commit/save/publish.
+
+Desktop mouse-look 2026-12-19 | Studio-verified solo on main place 85291622942077 (Dead Harbor): mouse movement alone turns camera and operator (160 px right -> both yaw 0 to -40°; 90 px down -> pitch -2.2 to -17.6°) via `src/client/MouseLook.luau`; F4 settings and F2 menu release the cursor, block camera turn, accept real cursor clicks and re-lock on return. selene 0/0/0, stylua clean, 24 specs pass, rojo build exit 0. NOT RUN: two-client remote facing, FPS V re-entry, gamepad/touch, device. No commit/save/publish.
+
 AAA polish pass 2 2026-12-19 (base `895adf9`) | Aim validation implemented and Studio-checked (off-cone shot rejected, charge unchanged); accessibility text scale + color-blind palette added with pure tests; Studio visual check of the settings rows remains manual. See CHANGELOG.
 
 AAA polish pass 2026-12-19 (uncommitted working tree on `2857a5a`) | Broad polish + verified Studio checks; see `docs/AAA_GAP_TRACKER.md` for the prioritized remaining gaps and `docs/evidence/MENU-09/README.md` for what was actually run. Highlights: camera recoil aim-drift fixed; rank badge; LOADOUT redesign; map selector (single active map per server, ADR-021); Dead Harbor finishing; movement tuning; touch/gamepad menu access; return-to-menu on death. Offline gate 18 specs pass. Still open: M1-02-C physical input, S22/mobile, multiplayer, full MENU-07/08 Studio work, runtime map switching.

@@ -2,7 +2,8 @@
 -- DEV_ONLY. Paint, drainage and rain films on the Dead Harbor quay.
 local v, rgb = Vector3.new, Color3.fromHex
 local tar, iron, chalk, gold = rgb("151F26"), rgb("43515A"), rgb("BAB9AA"), rgb("BF903D")
-local wet, frost = rgb("1D2933"), rgb("869CAC")
+local wet, frost = rgb("455765"), rgb("90ACBA")
+local flatDisc = CFrame.Angles(0, 0, math.pi / 2)
 
 return function(scene: Instance)
 	local function patch(
@@ -79,14 +80,43 @@ return function(scene: Instance)
 		end
 	end
 
-	-- Broken seams and overlapping pools. The specular highlights are camera-dependent.
+	-- Flatten round parts onto the deck. Offset lobes join into shallow pools
+	-- without a rectangular border. Keep the same twelve parts per site.
+	local function film(
+		name: string,
+		x: number,
+		z: number,
+		w: number,
+		d: number,
+		y: number,
+		angle: number,
+		tint: Color3,
+		fade: number
+	)
+		local p = patch(name, x, z, w, d, y, angle, tint, fade)
+		p.Shape = Enum.PartType.Cylinder
+		p.Size = v(0.05, w, d)
+		p.CFrame = p.CFrame * flatDisc
+		p.Reflectance = 0.18
+	end
 	for _, lane in { { 54, 69 }, { 59, 59 }, { 52, 47 }, { 58, 36 }, { 48, 23 }, { 8, 18 }, { 0, -42 }, { -10, 7 } } do
 		for i = 1, 6 do
-			local x, z = lane[1] + math.sin(i * 4.53 + lane[2]) * 1.4, lane[2] - i * 0.87
-			local width = 2.8 + math.cos(i * 7.73) * 1.2
-			local film = patch("Runoff", x, z, width, 1.74, 0.014 + i * 0.002, 0.15 * math.sin(i), wet, 0.31)
-			film.Reflectance = 0.23
-			patch("Sheen", x + 0.5, z, width * 0.86, 0.27, 0.029, -0.07, frost, 0.8).Reflectance = 0.34
+			local seed = i * 4.53 + lane[2]
+			local x, z = lane[1] + math.sin(seed) * 1.1, lane[2] - i * 0.87
+			local width = 3.7 + math.cos(seed * 1.7) * 1.75
+			local tilt = math.sin(seed * 0.77) * 0.32
+			film("Runoff", x, z, width, 1.52 + 0.64 * math.cos(seed), 0.014 + i * 0.002, tilt, wet, 0.64)
+			film(
+				"Sheen",
+				x + width * 0.19 * math.cos(seed),
+				z - 0.32,
+				width * 0.56,
+				0.08 + (i % 3) * 0.055,
+				0.029 + i * 0.001,
+				tilt * 0.6,
+				frost,
+				0.82
+			)
 		end
 	end
 

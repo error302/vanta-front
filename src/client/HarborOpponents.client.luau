@@ -3,7 +3,7 @@
 local storage = game:GetService("ReplicatedStorage")
 local run = game:GetService("RunService")
 require(script.Parent:WaitForChild("MainMapReady"))
-if not run:IsStudio() or storage:GetAttribute("VFMap") ~= "DeadHarbor" then
+if storage:GetAttribute("VFMap") ~= "DeadHarbor" then
 	return
 end
 local root = workspace:WaitForChild("VF_Opponents")
@@ -118,14 +118,14 @@ local function attach(proxy: Instance)
 	plate.MaxDistance = 82
 	plate.Parent = head
 	local name = Instance.new("TextLabel")
-	name.Font = Enum.Font.GothamBold
-	name.TextColor3 = Color3.new(1, 1, 1)
+	name.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
+	name.TextColor3 = Color3.fromHex("FF7669")
 	name.TextStrokeTransparency = 0.3
-	name.BackgroundTransparency = 0.4
+	name.BackgroundTransparency = 0.8
 	name.BackgroundColor3 = Color3.fromHex("142029")
 	name.Size = UDim2.fromScale(1, 1)
 	name.TextSize = 11
-	name.Text = data.name
+	name.Text = "▼  " .. data.name
 	name.Parent = plate
 	local fill = Instance.new("Frame")
 	fill.Position = UDim2.fromScale(0, 1)
@@ -153,7 +153,8 @@ local function attach(proxy: Instance)
 		phase = (sequence * 0.61803398875) % 1,
 		step = function(dt: number, cam: Camera, now: number)
 			local target = torso.CFrame * torso.PivotOffset
-			if hp <= 0 or not select(2, cam:WorldToViewportPoint(torso.Position)) then
+			plate.Enabled = not require(storage.shared.FieldKit).blocked(cam.CFrame.Position, torso.Position)
+			if storage:GetAttribute("VFPvP") or hp <= 0 or not select(2, cam:WorldToViewportPoint(torso.Position)) then
 				if shown then
 					model.Parent = nil
 					shown = false

@@ -179,9 +179,10 @@ function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 	rig.Name = "Rig"
 	rig.Parent = world
 	local current: Model? = buildArc(rig)
-	local yaw, pitch, distance = 0.55, -0.12, 4.2
+	local yaw, pitch, distance = 1.22, -0.12, 4.2
 	local auto = 0
 	local low = false
+	local length = 4.4
 
 	local function apply()
 		if not current then
@@ -189,18 +190,25 @@ function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 		end
 		local pivot = CFrame.Angles(pitch, yaw, 0)
 		current:PivotTo(pivot)
-		camera.CFrame = CFrame.lookAt(Vector3.new(0, 0.3, distance), Vector3.new(0, -0.02, 0))
+		local bounds = frame.AbsoluteSize
+		local aspect = math.max(0.45, bounds.X / math.max(1, bounds.Y))
+		local fit = length / (2 * aspect * math.tan(math.rad(camera.FieldOfView * 0.5)))
+		local eye = distance * math.max(1, fit / 3.5)
+		camera.CFrame = CFrame.lookAt(Vector3.new(0, 0.3, eye), Vector3.new(0, -0.02, 0))
 	end
 
-	local preview: Preview = {
+	local preview: Preview
+	preview = {
 		frame = frame,
 		model = current :: Model,
+		tick = function(_dt: number) end,
 		setWeapon = function(weaponId: string)
 			if current then
 				current:Destroy()
 			end
 			current = if weaponId == "side_01" then buildSpark(rig) else buildArc(rig)
 			preview.model = current
+			length = current:GetExtentsSize().Z * 1.13
 			distance = if weaponId == "side_01" then 3.3 else 4.2
 			auto = 0
 			apply()
@@ -222,6 +230,7 @@ function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 	}
 	apply()
 
+	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(apply)
 	-- Pointer drag rotates the model. Touch drag works without stealing taps.
 	local dragging = false
 	local last = Vector2.zero

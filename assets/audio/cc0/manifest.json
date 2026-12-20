@@ -1,0 +1,50 @@
+{
+  "generator": "Source: OpenGameArt \"Dark Sci-Fi Audio Pack\" (CC0 1.0 Universal)",
+  "owner": "error302 Studios",
+  "license": "CC0 1.0 Universal (public domain dedication)",
+  "rate": 44100,
+  "channels": 2,
+  "note": "Source assets only; no Roblox asset IDs exist until the owner uploads them. Runtime stays honestly silent for these files.",
+  "files": [
+    {
+      "path": "assets/audio/cc0/vf_cc0_sector.mp3",
+      "seconds": 56.895,
+      "sha256": "4f5e7f035dad8ce32d8c04393ec11470da52383dce0ffd421220c2de0ee2bf5d"
+    },
+    {
+      "path": "assets/audio/cc0/vf_cc0_airy.mp3",
+      "seconds": 64.0,
+      "sha256": "2880297bb0bace79448ea47732aa7db78ea526663ce2791d733e353b6f8adf87"
+    },
+    {
+      "path": "assets/audio/cc0/vf_cc0_pulse.mp3",
+      "seconds": 71.131,
+      "sha256": "8d53270befde7be6f2e836599e8895fc22dfb76c3d851138bb17c0974794fa98"
+    },
+    {
+      "path": "assets/audio/cc0/vf_cc0_urgent.mp3",
+      "seconds": 56.895,
+      "sha256": "4aba1f1a01f328e0337a3764eb89d8d69e13ea2a86929840c787f4d736565b82"
+    },
+    {
+      "path": "assets/audio/cc0/vf_cc0_transmission.mp3",
+      "seconds": 94.041,
+      "sha256": "ad4fee95b89809905a7a8c010759577d99cd2eb1332b339e34768d234981f857"
+    },
+    {
+      "path": "assets/audio/cc0/vf_cc0_title.mp3",
+      "seconds": 425.587,
+      "sha256": "0ddb5e0a4869d4d5c973cdaae5995b27757337c54a253138ccf688307119b93d"
+    },
+    {
+      "path": "assets/audio/cc0/vf_cc0_victory.mp3",
+      "seconds": 5.878,
+      "sha256": "208916af7b2b26ee70171a964595ace1ccaf4534abfbfa816d340179e13fe289"
+    },
+    {
+      "path": "assets/audio/cc0/vf_cc0_hover.mp3",
+      "seconds": 1.567,
+      "sha256": "035174f40c9797d9dfbd1cc73272538a493e037b14611cd5386ad9ad34b1d025"
+    }
+  ]
+}

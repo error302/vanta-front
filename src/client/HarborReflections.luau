@@ -4,22 +4,30 @@
 local run = game:GetService("RunService")
 local v = Vector3.new
 local flat = v(1, 0, 1)
+local flatDisc = CFrame.Angles(0, 0, math.pi / 2)
 local mirror = require(script.Parent.HarborMath).mirror
 local quality = require(script.Parent.HarborQuality)
 return function(scene: Folder, lights: { BasePart })
 	local strips: { Part } = {}
 	local count = 12
+	local phase = 0
+	-- Three diffuse lobes carry the lamp color under nine short ripples.
+	local widths = { 1.85, 1.44, 1.12, 0.53, 1.15, 0.24, 0.7, 0.86, 0.29, 0.54, 0.16, 0.38 }
+	local depths = { 3.8, 4.6, 3.2, 0.12, 0.18, 0.11, 0.21, 0.12, 0.08, 0.16, 0.09, 0.1 }
+	local offsets = { -0.19, 0, 0.23, -0.46, -0.33, -0.27, -0.12, -0.04, 0.04, 0.18, 0.31, 0.47 }
 	local limit = if game:GetService("UserInputService").TouchEnabled then 2 else 4
 	for i = 1, limit * count do
 		local strip = Instance.new("Part")
 		strip.Name = "RainGlint"
-		strip.Size = v(0.35 + 1.24 * math.abs(math.sin(i * 3.73)), 0.05, 0.06 + 0.03 * (i % 4))
+		local j = (i - 1) % count + 1
+		strip.Shape = Enum.PartType.Cylinder
+		strip.Size = v(0.05, widths[j], depths[j])
 		strip.Anchored = true
 		strip.CanCollide = false
 		strip.CanQuery = false
 		strip.CanTouch = false
 		strip.CastShadow = false
-		strip.Material = if i % 5 == 0 then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		strip.Material = if j <= 3 then Enum.Material.SmoothPlastic else Enum.Material.Neon
 		strip.Transparency = 1
 		strip.Parent = scene
 		table.insert(strips, strip)
@@ -88,6 +96,7 @@ return function(scene: Folder, lights: { BasePart })
 		if elapsed < 1 / 24 then
 			return
 		end
+		phase += elapsed
 		elapsed = 0
 		for slot, light in selected do
 			local center, axis, length = mirror(eye, light.Position)
@@ -95,15 +104,17 @@ return function(scene: Folder, lights: { BasePart })
 			for j = 1, count do
 				local i = (slot - 1) * count + j
 				local p = strips[i]
-				local spread = (j - (count + 1) / 2) / count
+				local spread = offsets[j]
+				local wash = j <= 3
 				local pos = center
-					+ axis * (spread * math.min(10, length * 0.24))
-					+ sideways * (math.sin(i * 8.7) * 0.63)
+					+ axis * (spread * math.min(15, length * 0.33))
+					+ sideways * (math.sin(i * 8.7) * (if wash then 0.13 else 0.42))
 				if math.abs(pos.X) < 98 and math.abs(pos.Z) < 84 and (pos - eye * flat):Dot(axis) > 1 then
-					local point = pos + v(0, 0.016, 0)
-					p.CFrame = CFrame.lookAt(point, point + axis)
-					local transparency =
-						math.clamp(0.62 + math.abs(spread) * 0.25 + 0.13 * math.sin(i * 3.4), 0.5, 0.95)
+					local point = pos + v(0, 0.013 + j * 0.001, 0)
+					p.CFrame = CFrame.lookAt(point, point + axis) * flatDisc
+					local transparency = if wash
+						then 0.91 + math.abs(spread) * 0.18
+						else 0.58 + math.abs(spread) * 0.62 + 0.09 * math.sin(phase * 5.3 + i * 3.4)
 					if p.Transparency ~= transparency then
 						p.Transparency = transparency
 					end
