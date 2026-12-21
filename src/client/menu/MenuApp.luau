@@ -699,6 +699,9 @@ ctx = setmetatable({
 				stage.setOperator(id, op.accent)
 			end
 		end,
+		trial = function(id: string)
+			send("TrialWeapon", id)
+		end,
 		build = function(code: number)
 			if stage then
 				stage.mount(code)

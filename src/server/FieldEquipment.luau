@@ -16,7 +16,10 @@ function gear.streak(player: Player, s: any, sessions: any, match: any)
 	if not team or not c then
 		return
 	end
-	local nextTier = kit.ready((c:GetAttribute("VFPracticeDowns") or 0) * 100, s.body:GetAttribute("VFUsed") or 0)
+	local nextTier = kit.ready(
+		(c:GetAttribute("VFPracticeDowns") or 0) * 100 + 50 * (c:GetAttribute("VFHeadBonuses") or 0),
+		s.body:GetAttribute("VFUsed") or 0
+	)
 	if not nextTier then
 		return
 	end
@@ -27,10 +30,7 @@ function gear.streak(player: Player, s: any, sessions: any, match: any)
 			continue
 		end
 		if nextTier == 3 and other == team then
-			target.ammo = 24
-			target.refill = 0
-			target.body:SetAttribute("VFRefill", nil)
-			target.body:SetAttribute("VFCharge", 24)
+			require(script.Parent.TrialInventory).refill(target, true)
 			target.body:SetAttribute("VFFrag", 1)
 			target.body:SetAttribute("VFSmoke", 1)
 		elseif (nextTier == 1 and other == team) or (nextTier == 2 and other ~= team) then
@@ -86,13 +86,13 @@ function gear.use(
 	local params = RaycastParams.new()
 	params.FilterDescendantsInstances = { character }
 	local slot = s.body:GetAttribute("VFSlot")
-	if action == "Strike" and (slot == "Knife" or slot == "Fists") then
-		s.nextPulse = now + 0.46
+	if action == "Strike" and (slot == "Knife" or slot == "Fists" or slot == "Baton") then
+		s.nextPulse = now + (if s.weapon.kind == "MELEE" then s.weapon.interval else 0.46)
 		s.shieldUntil = 0
 		s.body:SetAttribute("VFStrike", workspace:GetServerTimeNow())
-		local ray = workspace:Raycast(pos, look.Unit * 6, params)
+		local ray = workspace:Raycast(pos, look.Unit * (if s.weapon.kind == "MELEE" then s.weapon.range else 6), params)
 		if ray then
-			local damage = kit.damage(slot, ray.Distance)
+			local damage = if s.weapon.kind == "MELEE" then s.weapon.damage else kit.damage(slot, ray.Distance)
 			if damage > 0 then
 				hit(ray, damage)
 			end
@@ -161,7 +161,7 @@ function gear.use(
 				continue
 			end
 			local delta = part.Position - pos
-			local damage = kit.damage("Frag", delta.Magnitude)
+			local damage = if s.weapon.kind == "MELEE" then s.weapon.damage else kit.damage("Frag", delta.Magnitude)
 			if damage > 0 and part.CanQuery then
 				local ray = workspace:Raycast(pos, delta * 1.05, params)
 				if ray and ray.Instance.Parent == target then

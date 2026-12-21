@@ -17,10 +17,7 @@ export type Source = {
 	ids: { number },
 }
 
-export type Options = {
-	volume: number?,
-	position: Vector3?,
-}
+export type Options = { speed: number?, volume: number?, position: Vector3? }
 
 local function cue(bus: AudioMixer.BusName, volume: number, priority: number, spread: number, files: { string }): Source
 	local ids: { number } = table.create(#files, 0)
@@ -30,6 +27,7 @@ end
 -- Source paths mirror assets/audio/weapons/manifest.json. The id arrays stay
 -- zero until upload; GameAudio.Register fills one slot after owner approval.
 local Sources: { [string]: Source } = {
+	ConfirmHit = cue("WEAPON_LOCAL", 0.5, 4, 0, { "rbxasset://sounds/volume_slider.ogg" }),
 	Arc7FireLocal = cue("WEAPON_LOCAL", 0.9, 3, 0.02, {
 		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_fire_local_v001_01.wav",
 		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_fire_local_v001_02.wav",
@@ -189,7 +187,9 @@ function GameAudio.Play(name: string, options: Options?): boolean
 	sound.SoundId = if clip then clip.file else "rbxassetid://" .. tostring(id)
 	sound.SoundGroup = groups[spec.bus]
 	sound.Volume = spec.volume * (if options and options.volume then options.volume else 1)
-	sound.PlaybackSpeed = spec.pitch * AudioMixer.Pitch(string.len(name), variant, spec.spread)
+	sound.PlaybackSpeed = spec.pitch
+		* (if options then options.speed or 1 else 1)
+		* AudioMixer.Pitch(string.len(name), variant, spec.spread)
 	if clip then
 		sound.PlaybackSpeed *= clip.speed
 		sound.Volume *= clip.gain

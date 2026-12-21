@@ -173,6 +173,7 @@ local function buildSpark(parent: Instance)
 end
 
 WeaponPreview.buildArc = buildArc
+WeaponPreview.buildSpark = buildSpark
 function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 	local frame = Instance.new("ViewportFrame")
 	frame.Name = "WeaponPreview"

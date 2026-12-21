@@ -57,7 +57,7 @@ dot.Name = "FocusDot"
 dot.Size = UDim2.fromOffset(5, 5)
 dot.AnchorPoint = Vector2.new(0.5, 0.5)
 dot.Position = UDim2.fromScale(0.5, 0.5)
-dot.BackgroundColor3 = Color3.new(1, 1, 1)
+dot.BackgroundColor3 = Color3.fromHex("FF4135")
 dot.BorderSizePixel = 0
 dot.Visible = false
 dot.Parent = reticle
@@ -98,8 +98,8 @@ local function ticks(name: string, angle: number, radius: number, length: number
 	end
 	return group
 end
-local crosshair = ticks("Crosshair", 0, 14, 8, 2, Color3.fromHex("F1F4F8"))
-local confirm = ticks("ConfirmedHit", 45, 10, 9, 3, Color3.fromHex("FF634E"))
+local crosshair = ticks("Crosshair", 0, 12, 8, 1, Color3.fromHex("F1F4F8"))
+local confirm = ticks("ConfirmedHit", 45, 10, 9, 2, Color3.fromHex("FF634E"))
 local confirmScale = Instance.new("UIScale")
 confirmScale.Scale = 1
 confirmScale.Parent = confirm
@@ -262,6 +262,7 @@ if cyber.arc then
 	shell.CanQuery = false
 	shell.Massless = true
 	shell.CFrame = CFrame.new(0, -0.02, -0.1627) * cyber.flip
+	shell.Name = "TrialShell"
 	shell.Parent = model
 	core.Position = v(0, 0.065, -1.55)
 	-- DEV_ONLY open arch mounted on ARC-7's existing twin posts.
@@ -302,7 +303,10 @@ local reloadPhase = 0
 local reloadPose: WeaponFeel.ReloadPose = WeaponFeel.ReloadPose(0)
 local reloadWeight = 0
 local hintUntil = os.clock() + 7
+local catalog = require(shared.TrialArsenal)
+local trialView = require(script.Parent.TrialView)(model, core)
 local function resetPresentation()
+	trialView.reset()
 	view = WeaponFeel.NewView()
 	inspectRequest = false
 	fireEdge = false
@@ -428,11 +432,12 @@ local function bladePart(size: Vector3, offset: CFrame, color: string, tip: bool
 	p.Color = Color3.fromHex(color)
 	p.Material = Enum.Material.Metal
 	p.Parent = blade
+	return p
 end
 bladePart(Vector3.new(0.1, 0.56, 0.12), CFrame.identity, "202A34")
 bladePart(Vector3.new(0.14, 0.06, 0.29), CFrame.new(0, 0.27, 0), "B35739")
-bladePart(Vector3.new(0.046, 0.48, 0.145), CFrame.new(0, 0.54, 0), "9DAFBA")
-bladePart(Vector3.new(0.04, 0.22, 0.145), CFrame.new(0, 0.89, 0), "9DAFBA", true)
+local edge = bladePart(Vector3.new(0.046, 0.48, 0.145), CFrame.new(0, 0.54, 0), "9DAFBA")
+local tip = bladePart(Vector3.new(0.04, 0.22, 0.145), CFrame.new(0, 0.89, 0), "9DAFBA", true)
 blade.WorldPivot = CFrame.identity
 local function hideHands()
 	blade.Parent = nil
@@ -447,12 +452,21 @@ end
 local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, mode: string, focus: boolean, dt: number)
 	local refill = h:GetAttribute("VFRefill")
 	local charge = h:GetAttribute("VFCharge") or 24
-	local phase = if refill then WeaponFeel.ReloadPhase(refill, workspace:GetServerTimeNow()) else 0
+	local id = h:GetAttribute("VFWeapon") or "ar_01"
+	local phase = if refill
+		then math.clamp((workspace:GetServerTimeNow() - refill) / math.max(0.01, catalog.get(id).reload), 0, 1)
+		else 0
 	local dodge = mode == "Mantle" or mode == "Roll" or mode == "Dive"
 	local stowed = h:GetAttribute("VFStowed") == true
 	local strike =
 		math.sin(math.pi * math.clamp((workspace:GetServerTimeNow() - (h:GetAttribute("VFStrike") or 0)) / 0.34, 0, 1))
-	local knife = h:GetAttribute("VFSlot") == "Knife" and not dodge
+	local baton = id == "Baton"
+	if (tip.Transparency == 1) ~= baton then
+		tip.Transparency = if baton then 1 else 0
+		edge.Size = if baton then v(0.135, 0.87, 0.135) else v(0.046, 0.48, 0.145)
+		edge.Color = Color3.fromHex(if baton then "364B59" else "9DAFBA")
+	end
+	local knife = (h:GetAttribute("VFSlot") == "Knife" or id == "Baton") and not dodge
 	if not knife then
 		blade.Parent = nil
 	end
@@ -537,6 +551,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		else 0
 	local lifted = fast and not reduced and not dodge and not reloading and not Inputs.isHeld("Pulse") and not focus
 	sprintCarry += ((if lifted then pace else 0) - sprintCarry) * (1 - math.exp(-dt * (if lifted then 14 else 30)))
+	local turn = trialView.step(cam, id, dt, reduced) * (1 - view.aim)
 	local carryWeight = sprintCarry * (1 - view.aim) * (1 - view.inspect)
 	if (fast or mode == "Walk" or mode == "Crouch") and not reduced and not dodge and view.aim < 0.999 then
 		local amp = (if fast then 1.35 elseif mode == "Crouch" then 0.5 else 0.85) * (1 - view.aim) * pace
@@ -567,9 +582,9 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	-- Muzzle flash is local feedback; the tracer still follows the server reply.
 	muzzleFlash.Transparency = if now < flashUntil and not reduced then 0.05 else 1
 	muzzleFlash.CFrame = CFrame.new(core.Position) * CFrame.Angles(0, now * 31, 0)
-	dot.Visible = aligned
-	aimDot.Visible = not aligned and not reloading
-	crosshair.Visible = not aligned and not reloading
+	dot.Visible = aligned and now >= hitUntil
+	aimDot.Visible = not aligned and not reloading and now >= hitUntil
+	crosshair.Visible = not aligned and not reloading and now >= hitUntil
 	if reloading and not stowed and not dodge then
 		reloadTrack.Visible = true
 		reloadFill.Size = UDim2.fromScale(math.clamp(phase, 0, 1), 1)
@@ -578,7 +593,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	end
 	confirm.Visible = now < hitUntil
 	if confirm.Visible then
-		local age = math.clamp(1 - (hitUntil - now) / 0.22, 0, 1)
+		local age = math.clamp(1 - (hitUntil - now) / 0.16, 0, 1)
 		confirmScale.Scale = if reduced then 1 else 1.35 - 0.35 * age
 	else
 		confirmScale.Scale = 1
@@ -608,12 +623,12 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 			local sway = if reduced then 0 else math.sin(view.breath) * (1 - view.aim) * 0.012
 			mount = cam.CFrame
 				* CFrame.new(
-					aim.x + equip.x + look.x + bobX + 0.085 * carryWeight,
+					aim.x + equip.x + look.x + bobX + 0.16 * carryWeight + turn,
 					aim.y + equip.y + look.y - 0.22 * reload.lift - (if dodge then 0.34 else 0) + sway + bobY,
 					aim.z + equip.z + look.z + 0.23 * reload.lift + 0.16 * recoil
 				)
 				* CFrame.Angles(
-					aim.pitch + equip.pitch + look.pitch + 0.18 * carryWeight + 0.066 * recoil + 0.17 * reload.lift,
+					aim.pitch + equip.pitch + look.pitch + 1.02 * carryWeight + 0.066 * recoil + 0.17 * reload.lift,
 					aim.yaw + equip.yaw + look.yaw - 0.33 * reload.lift,
 					aim.roll + equip.roll + look.roll + 0.92 * reload.roll + bobRoll - 0.17 * carryWeight
 				)
@@ -651,8 +666,15 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 					mount
 						* CFrame.new(
 							-0.19 - 0.08 * reload.magOut - 0.09 * inspect,
-							-0.13 - 0.15 * reach - 0.12 * reload.magOut + 0.05 * reload.magIn - 0.1 * inspect,
-							-0.82 + 0.54 * reach + 0.12 * reload.magOut
+							(if catalog.get(id).kind == "HANDGUN" then -0.24 else -0.13)
+								- 1.4 * carryWeight
+								- 0.15 * reach
+								- 0.12 * reload.magOut
+								+ 0.05 * reload.magIn
+								- 0.1 * inspect,
+							(if catalog.get(id).kind == "HANDGUN" then -0.12 else -0.82)
+								+ 0.54 * reach
+								+ 0.12 * reload.magOut
 						)
 						* CFrame.Angles(
 							0.22 - 0.46 * reach - 0.35 * inspect,
@@ -728,7 +750,10 @@ local function pulse(remote: RemoteEvent)
 		return
 	end
 	velocity += WeaponFeel.Recoil.Kick * 38
-	nextPulse = WeaponFeel.NextPulse(nextPulse, now, Arc.stats(player:GetAttribute("VFArcBuild") or 0).interval)
+	local id = h:GetAttribute("VFWeapon") or "ar_01"
+	local w = catalog.get(id)
+	local interval = Arc.stats(if id == "ar_01" then player:GetAttribute("VFArcBuild") or 0 else 0).interval
+	nextPulse = WeaponFeel.NextPulse(nextPulse, now, interval * w.interval / WeaponFeel.FireInterval)
 	if now - lastShotAt > WeaponFeel.BurstReset then
 		shotCount = 0
 	end
@@ -739,7 +764,10 @@ local function pulse(remote: RemoteEvent)
 	absorbYaw += yawKick
 	bloomCharge = math.min(WeaponFeel.Spread.MaxBloom, bloomCharge + WeaponFeel.Spread.PerShot)
 	-- Local trigger feedback follows the viewmodel. Only server replies confirm hits.
-	GameAudio.Play("Arc7FireLocal")
+	GameAudio.Play("Arc7FireLocal", { speed = w.tone, volume = if w.quiet then 0.36 else 1 })
+	if not player:GetAttribute("VFReducedMotion") then
+		trialView.fire()
+	end
 	flashUntil = now + 0.055
 	shotToken += 1
 	fireEdge = true
@@ -747,10 +775,10 @@ local function pulse(remote: RemoteEvent)
 	local ray = cam:ViewportPointToRay(p.X, p.Y)
 	local params = RaycastParams.new()
 	params.FilterDescendantsInstances = { character }
-	local result = workspace:Raycast(ray.Origin, ray.Direction * 165, params)
+	local result = workspace:Raycast(ray.Origin, ray.Direction * (w.range + 6), params)
 	remote:FireServer(
 		"Pulse",
-		if result then result.Position else ray.Origin + ray.Direction * 165,
+		if result then result.Position else ray.Origin + ray.Direction * (w.range + 6),
 		shotToken,
 		ray.Direction.Unit
 	)
@@ -771,13 +799,22 @@ local function camera(_cam: Camera, dt: number, blocked: boolean)
 		absorbPitch, absorbYaw = 0, 0
 	end
 end
-local function response(character: Model, pos: Vector3, hit: boolean, total: number)
+local function response(character: Model, pos: Vector3, hit: boolean, total: number, head: boolean?, melee: boolean?)
 	if player.Character ~= character then
 		return
 	end
 	hits = total
 	if hit then
-		hitUntil = os.clock() + 0.22
+		hitUntil = os.clock() + 0.16
+		for _, line in confirm:GetChildren() do
+			if line:IsA("Frame") then
+				line.BackgroundColor3 = if head then Color3.fromHex("FF9339") else Color3.new(1, 1, 1)
+			end
+		end
+		GameAudio.Play("ConfirmHit", { speed = if head then 1.2 else 1 })
+	end
+	if melee then
+		return
 	end
 	fadeTrace(math.huge)
 	if not gui.Enabled or not model.Parent or player:GetAttribute("VFReducedMotion") then

@@ -3,6 +3,7 @@
 local storage = game:GetService("ReplicatedStorage")
 local input = game:GetService("UserInputService")
 local inputs = require(script.Parent.Inputs)
+local catalog = require(storage.shared.TrialArsenal)
 local kit = require(storage.shared.FieldKit)
 local remote = storage:WaitForChild("VF_Request") :: RemoteEvent
 local enabled = game:GetService("RunService"):IsStudio() and game.PlaceId == 0
@@ -78,14 +79,40 @@ return function(ammo: Frame, title: TextLabel, streak: Frame, points: TextLabel)
 	local gun = glyph(ammo)
 	if gun then
 		gun.Size = UDim2.fromOffset(47, 19)
-		gun.Position = UDim2.fromOffset(74, 4)
+		gun.Position = UDim2.fromOffset(9, 11)
 	end
-	local rounds = block(ammo, -19, 4, 1, 1)
-	rounds.BackgroundTransparency = 1
-	for i = -1, 1 do
-		local shell = block(rounds, 4 * i, 0, 3, 9)
-		Instance.new("UICorner", shell).CornerRadius = UDim.new(0, 2)
-		block(rounds, 4 * i, 6, 3, 1)
+	local silhouette = Instance.new("Frame")
+	silhouette.Size = UDim2.fromOffset(54, 22)
+	silhouette.Position = UDim2.fromOffset(5, 10)
+	silhouette.BackgroundTransparency = 1
+	silhouette.Parent = ammo
+	local lastKind = ""
+	local function shape(kind: string)
+		if lastKind == kind then
+			return
+		end
+		lastKind = kind
+		silhouette:ClearAllChildren()
+		if kind == "HANDGUN" then
+			block(silhouette, 0, -4, 25, 6)
+			block(silhouette, 7, 3, 6, 12, -13)
+			block(silhouette, 2, 1, 6, 2)
+			return
+		end
+		local compact = kind == "SMG"
+		local long = kind == "SNIPER"
+		block(silhouette, 1, 0, if compact then 21 else 28, 6)
+		block(silhouette, if compact then -11 else -17, 0, if long then 20 else 12, 2)
+		block(silhouette, 14, -1, 10, 3)
+		block(silhouette, 19, 0, 5, 8)
+		block(silhouette, 7, 5, 4, 9, -16)
+		if long then
+			block(silhouette, 0, -5, 14, 4)
+		elseif kind == "SHOTGUN" then
+			block(silhouette, -12, 3, 12, 3)
+		else
+			block(silhouette, -3, 5, if kind == "LMG" then 10 else 4, 8, 12)
+		end
 	end
 	local knife = block(zone, 0, 0, 1, 1)
 	knife.BackgroundTransparency = 1
@@ -139,12 +166,14 @@ return function(ammo: Frame, title: TextLabel, streak: Frame, points: TextLabel)
 		if not h then
 			return
 		end
+		local id = h:GetAttribute("VFWeapon") or "ar_01"
 		local slot = h:GetAttribute("VFSlot") or "Gun"
 		local used = h:GetAttribute("VFUsed") or 0
 		local ready = kit.ready(downs * 100, used)
 		local touch = input.PreferredInput == Enum.PreferredInput.Touch
 		local signature = table.concat({
 			slot,
+			id,
 			tostring(narrow),
 			tostring(touch),
 			tostring(loading),
@@ -158,14 +187,17 @@ return function(ammo: Frame, title: TextLabel, streak: Frame, points: TextLabel)
 			return
 		end
 		last = signature
-		knife.Visible = slot == "Knife"
+		knife.Visible = slot == "Knife" or slot == "Baton"
 		fists.Visible = slot == "Fists"
-		rounds.Visible = slot == "Gun"
-		rounds.Position = if narrow then UDim2.fromOffset(18, 30) else UDim2.fromOffset(63, 22)
-		if gun then
-			gun.Visible = slot == "Gun" and not narrow
+		local useMesh = gun ~= nil and id == "ar_01"
+		silhouette.Visible = slot == "Gun" and not narrow and not useMesh
+		if silhouette.Visible then
+			shape(catalog.get(id).kind)
 		end
-		title.Text = if slot == "Gun" then "ARC-7" else slot
+		if gun then
+			gun.Visible = slot == "Gun" and not narrow and useMesh
+		end
+		title.Text = if slot == "Fists" then "FISTS" else catalog.get(id).name
 		for i, icon in icons do
 			icon.b.Visible = enabled
 			icon.b.Position = if narrow

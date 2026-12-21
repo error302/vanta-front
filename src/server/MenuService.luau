@@ -131,6 +131,25 @@ function MenuService.Start()
 					session.operator = value
 					player:SetAttribute("VFOperator", value)
 				end
+			elseif action == "TrialWeapon" then
+				local catalog = require(ReplicatedStorage.shared.TrialArsenal)
+				if
+					game.PlaceId == 0
+					and game:GetService("RunService"):IsStudio()
+					and not player:GetAttribute("VFDeployReady")
+					and catalog.valid(value)
+				then
+					local a, b, m, start = catalog.select(
+						value :: string,
+						player:GetAttribute("VFTrialPrimary") or "ar_01",
+						player:GetAttribute("VFSide") or "side_01",
+						player:GetAttribute("VFMelee") or "Knife"
+					)
+					player:SetAttribute("VFTrialPrimary", a)
+					player:SetAttribute("VFSide", b)
+					player:SetAttribute("VFMelee", m)
+					player:SetAttribute("VFStartSlot", start)
+				end
 			elseif action == "SetArcBuild" then
 				if not player:GetAttribute("VFDeployReady") and Arc.valid(value) then
 					player:SetAttribute("VFArcBuild", value)

@@ -135,6 +135,8 @@ local function engage(bot: Bot, pos: Vector3, now: number, list: { Player })
 	bot.beam.CFrame = CFrame.lookAt((origin + dest) / 2, dest)
 	bot.beam.Transparency = 0
 	bot.trace = now + 0.09
+	bot.model:SetAttribute("VFPingPosition", origin)
+	bot.model:SetAttribute("VFPingUntil", workspace:GetServerTimeNow() + 1.25)
 	bot.model:SetAttribute("VFFired", workspace:GetServerTimeNow())
 end
 

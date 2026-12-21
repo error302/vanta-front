@@ -90,6 +90,12 @@ local function focus(root: Instance, name: string)
 		gui.SelectedObject = target
 	end
 end
+local catalog = require(shared.TrialArsenal)
+local trial = game:GetService("RunService"):IsStudio() and game.PlaceId == 0
+local presets = {}
+for i = 1, 5 do
+	presets[i] = { Gun = "ar_01", Secondary = "side_01", Melee = "Knife", start = "Gun" }
+end
 local classes = { 0, 1, 3, 9, 0 }
 local current = 1
 local function meters(parent: Instance, code: number, previous: number, ctx: any)
@@ -138,6 +144,16 @@ function Armory.loadout(ctx: any, parent: Instance)
 		local key = if selected then selected.Name else ""
 		root:ClearAllChildren()
 		local code = classes[current]
+		local preset = presets[current]
+		local primaryInfo = catalog.get(preset.Gun)
+		local function sync()
+			for _, slot in { "Gun", "Secondary", "Melee" } do
+				if slot ~= preset.start then
+					ctx.actions.trial(preset[slot])
+				end
+			end
+			ctx.actions.trial(preset[preset.start])
+		end
 		ctx.actions.build(code)
 		local y = if portrait then 0.45 elseif ctx.layout.height < 540 then 0.025 else 0.075
 		local h = if portrait then 0.315 else 0.68 - y
@@ -173,6 +189,10 @@ function Armory.loadout(ctx: any, parent: Instance)
 				local b = box(list, "Class" .. i, 0, 0, 0.97, 0.17, function()
 					previous = classes[current]
 					current = i
+					if trial then
+						preset = presets[i]
+						sync()
+					end
 					draw()
 				end, i == current)
 				b.LayoutOrder = i
@@ -190,7 +210,16 @@ function Armory.loadout(ctx: any, parent: Instance)
 					17
 				)
 				if not small then
-					label(b, "ARC-7   /   SPARK", 0.07, 0.56, 0.85, 0.34, muted, 12)
+					label(
+						b,
+						catalog.get(presets[i].Gun).name .. "  /  " .. catalog.get(presets[i].Secondary).name,
+						0.07,
+						0.56,
+						0.85,
+						0.34,
+						muted,
+						12
+					)
 				end
 			end
 		else
@@ -223,12 +252,88 @@ function Armory.loadout(ctx: any, parent: Instance)
 				)
 			end
 		end
-		meters(
-			box(root, "Stats", if portrait then 0.51 else 0.774, y, if portrait then 0.47 else 0.21, h * 0.92),
-			code,
-			previous,
-			ctx
-		)
+		local function picker()
+			local sheet = box(root, "Trials", 0.01, 0.01, 0.98, 0.98)
+			sheet.Active = true
+			sheet.BackgroundTransparency = 0.015
+			sheet.ZIndex = 5
+			sheet.SelectionGroup = true
+			label(sheet, "LOCAL TRIALS    /    SELECT STARTING WEAPON", 0.035, 0.015, 0.91, 0.085, gold, 18)
+			for i, id in catalog.order do
+				local w = catalog.get(id)
+				local b = box(
+					sheet,
+					id,
+					0.03 + ((i - 1) % 3) * 0.316,
+					0.12 + math.floor((i - 1) / 3) * 0.173,
+					0.30,
+					0.153,
+					function()
+						preset.Gun, preset.Secondary, preset.Melee, preset.start =
+							catalog.select(id, preset.Gun, preset.Secondary, preset.Melee)
+						sync()
+						node = 0
+						draw()
+						if gui.SelectedObject or restore then
+							focus(root, "Choose")
+						end
+					end,
+					preset[preset.start] == id
+				)
+				label(b, w.kind .. "   /   " .. w.name, 0.05, 0.1, 0.9, 0.41, white, 17)
+				label(
+					b,
+					("%d DMG    %d MAG    %.2fs"):format(w.damage, w.capacity, w.interval)
+						.. (if w.quiet then "   QUIET" else ""),
+					0.05,
+					0.55,
+					0.9,
+					0.29,
+					muted,
+					13
+				)
+			end
+			caption(
+				box(sheet, "Close", 0.662, 0.812, 0.3, 0.153, function()
+					local returnFocus = gui.SelectedObject ~= nil
+					sheet:Destroy()
+					if returnFocus then
+						focus(root, "Choose")
+					end
+				end, false, true),
+				"BACK",
+				"151A21"
+			)
+			if gui.SelectedObject then
+				focus(sheet, preset[preset.start])
+			end
+		end
+		local x, width = if portrait then 0.51 else 0.774, if portrait then 0.47 else 0.21
+		local panel = box(root, "Stats", x, y, width, h * (if trial and node == 0 then 0.81 else 0.92))
+		if node > 0 or preset[preset.start] == "ar_01" then
+			meters(panel, code, previous, ctx)
+		else
+			local w = catalog.get(preset[preset.start])
+			for i, line in
+				{
+					w.name .. "   /   " .. w.kind,
+					"DAMAGE    " .. w.damage,
+					"INTERVAL    " .. w.interval .. " s",
+					"RANGE    " .. w.range,
+					"MAGAZINE    " .. w.capacity,
+					"RELOAD    " .. w.reload .. " s",
+				}
+			do
+				label(panel, line, 0.07, 0.035 + (i - 1) * 0.16, 0.86, 0.12, if i == 1 then gold else white, 17)
+			end
+		end
+		if trial and node == 0 then
+			caption(
+				box(root, "Choose", x, y + 0.84 * h, width, 0.16 * h, picker, true),
+				"TRIALS   /   " .. catalog.get(preset[preset.start]).name,
+				gold
+			)
+		end
 		if node > 0 then
 			local nodes = flat(
 				root,
@@ -320,7 +425,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 			end
 		end
 		local primary = box(tray, "Primary", 0, 0, 0.264, 1, nil, true)
-		label(primary, "PRIMARY    /    ARC-7", 0.06, 0.035, 0.89, 0.2, white, 15)
+		label(primary, "PRIMARY  /  " .. primaryInfo.name, 0.06, 0.035, 0.89, 0.2, white, 15)
 		local function thumbnail(b: Instance, id: string, height: number)
 			local v = weapon.New(b, scale(0.94, height))
 			v.frame.Position = scale(0.03, 0.24)
@@ -330,14 +435,26 @@ function Armory.loadout(ctx: any, parent: Instance)
 			v.rotate(28, 12)
 			v.setZoom(-165)
 		end
-		thumbnail(primary, "ar_01", 0.4)
+		if preset.Gun == "ar_01" then
+			thumbnail(primary, "ar_01", 0.4)
+		else
+			label(primary, primaryInfo.kind, 0.06, 0.3, 0.89, 0.23, gold, 14)
+		end
 		local inspectPrimary = box(primary, "InspectPrimary", 0, 0, 1, 0.63, function()
-			inspect("ar_01")
+			if preset.Gun == "ar_01" then
+				inspect("ar_01")
+			else
+				picker()
+			end
 		end)
 		inspectPrimary.BackgroundTransparency = 1
 		inspectPrimary:FindFirstChildOfClass("UIStroke").Enabled = false
 		caption(
 			box(primary, "Customize", 0, 0.65, 1, 0.35, function()
+				if preset.Gun ~= "ar_01" then
+					picker()
+					return
+				end
 				node = if node == 0 then 1 else 0
 				previous = code
 				draw()
@@ -345,15 +462,30 @@ function Armory.loadout(ctx: any, parent: Instance)
 					focus(root, if node == 0 then "Customize" else "Node1")
 				end
 			end, false, true),
-			if node == 0 then "CUSTOMIZE" else "DONE",
+			if preset.Gun ~= "ar_01" then "CHANGE" elseif node == 0 then "CUSTOMIZE" else "DONE",
 			"151A21"
 		)
 		local side = box(tray, "Secondary", 0.275, 0, 0.205, 1, function()
-			inspect("side_01")
+			if trial then
+				picker()
+			else
+				inspect("side_01")
+			end
 		end)
 		label(side, "SECONDARY", 0.06, 0.035, 0.89, 0.2, muted, 14)
-		thumbnail(side, "side_01", 0.5)
-		label(side, "SPARK  /  PREVIEW", 0.06, 0.76, 0.88, 0.19, white, 14)
+		if preset.Secondary == "side_01" then
+			thumbnail(side, "side_01", 0.5)
+		end
+		label(
+			side,
+			if trial then catalog.get(preset.Secondary).name else "SPARK / PREVIEW",
+			0.06,
+			0.76,
+			0.88,
+			0.19,
+			white,
+			14
+		)
 		for i, name in { "FRAG", "SMOKE" } do
 			local b = box(tray, name, 0.491 + (i - 1) * 0.134, 0, 0.123, 1)
 			label(b, if i == 1 then "LETHAL" else "TACTICAL", 0.08, 0.035, 0.84, 0.2, muted, 14, true)

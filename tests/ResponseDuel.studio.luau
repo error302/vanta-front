@@ -105,7 +105,7 @@ local function burst(shooter, victim)
 		current == old
 		or not replacement
 		or victim:GetAttribute("VFDeployReady") ~= "DeadHarbor"
-		or replacement:GetAttribute("VFCharge") ~= 24
+		or replacement:GetAttribute("VFCharge") ~= replacement:GetAttribute("VFCapacity")
 	then
 		return false
 	end
@@ -146,7 +146,7 @@ for i = 1, limit * 2 do
 			report.blackout = used == 2 and b.Character.Humanoid:GetAttribute("VFBlackout") ~= nil
 		else
 			report.supply = used == 3
-				and h:GetAttribute("VFCharge") == 24
+				and h:GetAttribute("VFCharge") == h:GetAttribute("VFCapacity")
 				and h:GetAttribute("VFFrag") == 1
 				and h:GetAttribute("VFSmoke") == 1
 		end

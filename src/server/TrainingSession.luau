@@ -20,7 +20,14 @@ local Arc = require(storage.shared.ArcBuild)
 local WeaponFeel = require(storage.shared.WeaponFeel)
 local movementConfig = require(storage.shared.MovementConfig)
 local MovementReconcile = require(storage.shared.MovementReconcile)
+local inventory = require(script.Parent.TrialInventory)
+local catalog = require(storage.shared.TrialArsenal)
 type Session = {
+	weapon: catalog.Weapon,
+	slot: string,
+	slots: { [string]: string },
+	stock: { [string]: { number } },
+	reserve: number,
 	paused: boolean?,
 	round: number,
 	inHarbor: boolean,
@@ -97,6 +104,11 @@ local function session(p: Player): Session?
 			untilReset = 0,
 			count = 0,
 			ammo = 24,
+			weapon = catalog.get(nil),
+			slot = "Gun",
+			slots = {},
+			stock = {},
+			reserve = 0,
 			refill = 0,
 			shotIndex = 0,
 			lastShot = -10,
@@ -110,7 +122,9 @@ local function session(p: Player): Session?
 		body:SetAttribute("VFBlackout", nil)
 		body:SetAttribute("VFFrag", if equipment.enabled then 1 else nil)
 		body:SetAttribute("VFSmoke", if equipment.enabled then 1 else nil)
-		body:SetAttribute("VFCharge", 24)
+		inventory.spawn(p, s)
+		character:SetAttribute("VFHeadBonuses", 0)
+		character:SetAttribute("VFPingUntil", nil)
 	end
 	-- Humanoid can arrive before the R15 head and torso on a slow spawn.
 	if character and not character:GetAttribute("VFZero") then
@@ -251,24 +265,35 @@ local function start()
 						)
 				end
 				equipment.use(p, s, value, token, valid, function(ray, damage)
+					local applied = false
 					if duel then
-						local _, victim =
+						local victim: Player?
+						applied, victim =
 							duelDamage(players, MatchService, sessions, p, ray.Instance, os.clock(), damage)
 						if victim then
 							deathReview:FireClient(victim, ray.Instance.Parent, p.DisplayName, ray.Distance)
 						end
 					elseif s.inHarbor and HarborOpponents.IsTarget(ray.Instance) then
-						local _, killed = HarborOpponents.Hit(damage, p, ray.Position, ray.Instance)
+						local killed: boolean
+						applied, killed = HarborOpponents.Hit(damage, p, ray.Position, ray.Instance)
 						if killed then
 							MatchService.AddScore(p:GetAttribute("VFTeam"), 1)
 						end
 					elseif not s.inHarbor and PracticeBot.IsTarget(ray.Instance) then
-						PracticeBot.Hit(damage, p, ray.Position, ray.Instance)
+						applied = PracticeBot.Hit(damage, p, ray.Position, ray.Instance)
+					end
+					if applied and value == "Strike" then
+						s.hits += 1
+						result:FireClient(p, p.Character, ray.Position, true, s.hits, false, true)
 					end
 				end)
 				return
 			end
 			if key == "Cycle" or (key == "Stow" and typeof(value) == "boolean") then
+				if inventory.enabled then
+					inventory.cycle(s, now, if key == "Cycle" then nil elseif value then "Fists" else "Gun")
+					return
+				end
 				local slot = if key == "Cycle"
 					then kit.nextSlot(s.body:GetAttribute("VFSlot") or "Gun", equipment.enabled)
 					elseif value then "Fists"
@@ -287,11 +312,12 @@ local function start()
 				key == "Reload"
 				and value == true
 				and not s.body:GetAttribute("VFStowed")
-				and s.ammo < 24
+				and s.ammo < (if inventory.enabled then s.weapon.capacity else 24)
+				and s.reserve > 0
 				and s.refill == 0
 				and now >= s.state.dodgeEnd
 			then
-				s.refill = now + WeaponFeel.ReloadTime
+				s.refill = now + s.weapon.reload
 				s.body:SetAttribute("VFRefill", workspace:GetServerTimeNow())
 				return
 			end
@@ -364,8 +390,13 @@ local function start()
 			end
 			character:SetAttribute("VFShotAt", workspace:GetServerTimeNow())
 			s.shieldUntil = 0
-			local build = Arc.stats(p:GetAttribute("VFArcBuild") or 0)
-			s.nextPulse = WeaponFeel.NextPulse(s.nextPulse, now, build.interval)
+			if not s.weapon.quiet then
+				character:SetAttribute("VFPingPosition", head.Position)
+				character:SetAttribute("VFPingUntil", workspace:GetServerTimeNow() + 1.25)
+			end
+			local build = Arc.stats(if s.slots[s.slot] == "ar_01" then p:GetAttribute("VFArcBuild") or 0 else 0)
+			s.nextPulse =
+				WeaponFeel.NextPulse(s.nextPulse, now, build.interval * s.weapon.interval / WeaponFeel.FireInterval)
 			if now - s.lastShot > WeaponFeel.BurstReset then
 				s.shotIndex = 0
 			end
@@ -373,8 +404,8 @@ local function start()
 			s.lastShot = now
 			s.ammo -= 1
 			s.body:SetAttribute("VFCharge", s.ammo)
-			if s.ammo == 0 then
-				s.refill = now + WeaponFeel.ReloadTime
+			if s.ammo == 0 and s.reserve > 0 then
+				s.refill = now + s.weapon.reload
 				s.body:SetAttribute("VFRefill", workspace:GetServerTimeNow())
 			end
 			-- Server-owned spread: deterministic from the session seed and burst index.
@@ -386,7 +417,8 @@ local function start()
 				else "Idle"
 			local base = WeaponFeel.BaseSpread(stance, s.state.aim, span)
 			local bloom = math.min(WeaponFeel.Spread.MaxBloom, (s.shotIndex - 1) * WeaponFeel.Spread.PerShot)
-			local spread = math.rad(WeaponFeel.SpreadDegrees(base * build.spread, bloom * build.bloom))
+			local spread =
+				math.rad(WeaponFeel.SpreadDegrees(base * build.spread * s.weapon.spread, bloom * build.bloom))
 			local ox, oy = WeaponFeel.Scatter(s.seed, s.shotIndex)
 			local dir = delta.Unit
 			local right = dir:Cross(Vector3.yAxis)
@@ -413,25 +445,29 @@ local function start()
 				end
 			end
 			filter.FilterDescendantsInstances = skip
-			local ray = workspace:Raycast(head.Position, aimDir * (delta.Magnitude + 0.25), filter)
+			local ray =
+				workspace:Raycast(head.Position, aimDir * math.min(delta.Magnitude + 0.25, s.weapon.range), filter)
 			local hit = false
+			local isHead = ray ~= nil and ray.Instance.Name == "Head"
+			local before = character:GetAttribute("VFPracticeDowns") or 0
 			if ray then
+				local power = catalog.damage(s.weapon, ray.Distance, isHead)
 				if duel then
 					local victim: Player?
-					hit, victim = duelDamage(players, MatchService, sessions, p, ray.Instance, now)
+					hit, victim = duelDamage(players, MatchService, sessions, p, ray.Instance, now, power)
 					if victim then
 						deathReview:FireClient(victim, ray.Instance.Parent, p.DisplayName, ray.Distance)
 					end
 				elseif s.inHarbor then
 					if HarborOpponents.IsTarget(ray.Instance) then
-						local applied, killed = HarborOpponents.Hit(20, p, ray.Position, ray.Instance)
+						local applied, killed = HarborOpponents.Hit(power, p, ray.Position, ray.Instance)
 						hit = applied
 						if killed then
 							MatchService.AddScore(p:GetAttribute("VFTeam"), 1)
 						end
 					end
 				elseif PracticeBot.IsTarget(ray.Instance) then
-					hit = PracticeBot.Hit(20, p, ray.Position, ray.Instance)
+					hit = PracticeBot.Hit(power, p, ray.Position, ray.Instance)
 				else
 					hit = targets[ray.Instance] == true
 				end
@@ -439,8 +475,11 @@ local function start()
 			if hit then
 				s.hits += 1
 			end
+			if hit and isHead and (character:GetAttribute("VFPracticeDowns") or 0) > before then
+				character:SetAttribute("VFHeadBonuses", (character:GetAttribute("VFHeadBonuses") or 0) + 1)
+			end
 			MenuService.RecordShot(p, hit)
-			result:FireClient(p, character, if ray then ray.Position else value, hit, s.hits)
+			result:FireClient(p, character, if ray then ray.Position else value, hit, s.hits, isHead)
 		end)
 	)
 	table.insert(
@@ -464,10 +503,7 @@ local function start()
 				if s then
 					local h = s.body
 					if s.refill > 0 and os.clock() >= s.refill then
-						s.ammo = 24
-						s.refill = 0
-						h:SetAttribute("VFCharge", 24)
-						h:SetAttribute("VFRefill", nil)
+						inventory.refill(s, false)
 					end
 					local now = os.clock()
 					-- Bounded position reconciliation: correct teleport-scale horizontal

@@ -123,6 +123,7 @@ return function(gui: ScreenGui)
 	button.Activated:Connect(function()
 		fixed = not fixed
 	end)
+	local bots: { [Instance]: TextLabel } = {}
 	local dots: { [Player]: TextLabel } = {}
 	players.PlayerRemoving:Connect(function(p)
 		if dots[p] then
@@ -236,6 +237,28 @@ return function(gui: ScreenGui)
 		local stamp = workspace:GetServerTimeNow()
 		local jam = body and (body:GetAttribute("VFBlackout") or 0) > stamp
 		local scan = body and (body:GetAttribute("VFSweep") or 0) > stamp
+		for bot, d in bots do
+			if not bot.Parent then
+				d:Destroy()
+				bots[bot] = nil
+			else
+				d.Visible = false
+			end
+		end
+		local folder = workspace:FindFirstChild("VF_Opponents")
+		if folder and onDock and not duel and not jam then
+			for _, bot in folder:GetChildren() do
+				local point = bot:GetAttribute("VFPingPosition")
+				if point and (bot:GetAttribute("VFPingUntil") or 0) > stamp then
+					local d = bots[bot] or marker("●", Color3.fromHex("FF5149"), 14)
+					bots[bot] = d
+					local offset = point - pos
+					local x, y = controls.relayPoint(offset:Dot(lens.CFrame.RightVector), offset:Dot(up))
+					d.Position = UDim2.fromScale(x, y)
+					d.Visible = true
+				end
+			end
+		end
 		map.ImageTransparency = if jam then 0.88 else 0
 		title.Text = if jam then "BLACKOUT" elseif scan then "SWEEP" else text
 		for _, p in players:GetPlayers() do
@@ -255,7 +278,11 @@ return function(gui: ScreenGui)
 				and p:GetAttribute("VFTeam") ~= nil
 				and player:GetAttribute("VFTeam") ~= p:GetAttribute("VFTeam")
 			dot.TextColor3 = if enemy then Color3.fromHex("FF695E") else Color3.fromHex("7ACFFF")
-			dot.Text = if enemy then "▲" else "◆"
+			local ping = enemy
+				and p.Character
+				and (p.Character:GetAttribute("VFPingUntil") or 0) > stamp
+				and p.Character:GetAttribute("VFPingPosition")
+			dot.Text = if enemy and not scan then "●" elseif enemy then "▲" else "◆"
 			if
 				peer
 				and not jam
@@ -267,12 +294,12 @@ return function(gui: ScreenGui)
 					or (
 						duel
 						and player:GetAttribute("VFTeam") ~= nil
-						and (player:GetAttribute("VFTeam") == p:GetAttribute("VFTeam") or (enemy and scan))
+						and (player:GetAttribute("VFTeam") == p:GetAttribute("VFTeam") or (enemy and (scan or ping)))
 					)
 				)
 			then
-				local delta = peer.Position - pos
-				if enemy and scan then
+				local delta = (if ping and not scan then ping else peer.Position) - pos
+				if enemy then
 					local x, y = controls.relayPoint(delta:Dot(lens.CFrame.RightVector), delta:Dot(up))
 					dot.Position = UDim2.fromScale(x, y)
 					visible = true

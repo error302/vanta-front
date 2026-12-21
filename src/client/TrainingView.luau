@@ -31,6 +31,7 @@ task.spawn(function()
 end)
 local side = 1
 local body: Humanoid? = nil
+local shoulder = 4.65
 local aimBlocked = false
 local controls = require(script.Parent.ControlMath)
 local ticket, deadline = 0, 0
@@ -458,6 +459,13 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		low += impact * 0.56 * ((player:GetAttribute("VFCameraMotion") or 100) / 100)
 	end
 	local blend = 1 - math.exp(-dt * 15)
+	if not first then
+		shoulder += ((if focus then 3.65 else 4.65) - shoulder) * blend
+		player.CameraMaxZoomDistance = shoulder
+		player.CameraMinZoomDistance = shoulder
+	else
+		shoulder = 4.65
+	end
 	local target = (player:GetAttribute("VFFieldView") or cfg.FirstFov) - (if first then 0 else 5)
 	if (mode == "Sprint" or mode == "Tactical" or (mode == "Slide" and tactical)) and not reduced then
 		target += if tactical then cfg.TacticalFov else cfg.SprintFov
@@ -531,7 +539,7 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 			cam.Focus = CFrame.new(head)
 			cam.CFrame = if first
 				then CFrame.lookAt(head, head + look)
-				else CFrame.lookAt(target - look * 4.65 + Vector3.yAxis * 0.18, target)
+				else CFrame.lookAt(target - look * shoulder + Vector3.yAxis * 0.18, target)
 			cam.CameraType = Enum.CameraType.Custom
 		end
 		local mode = h:GetAttribute("VFMode") or "Idle"

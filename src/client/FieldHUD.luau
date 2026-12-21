@@ -102,20 +102,21 @@ local function build(gui: ScreenGui)
 	local track = frame(health, 68, 33, 100, 4, Color3.fromHex("42505C"))
 	local hp = frame(track, 0, 0, 100, 8, white)
 	local ammo = overlay(plate, 180, 54)
-	ammo.BackgroundTransparency = 0.48
+	ammo.BackgroundTransparency = 1
 	ammo.Name = "Magazine"
 	ammo.AnchorPoint = Vector2.new(1, 1)
 	ammo.Position = UDim2.fromScale(1, 1)
-	local title = label(ammo, 125, 5, 45, 16, 13, white)
-	local capacity = label(ammo, 75, 22, 95, 16, 11, muted)
+	local title = label(ammo, 62, 0, 108, 15, 12, white)
+	local capacity = label(ammo, 120, 19, 50, 23, 15, muted)
 	title.TextXAlignment = Enum.TextXAlignment.Right
 	capacity.TextXAlignment = Enum.TextXAlignment.Right
-	local number = label(ammo, 6, 1, 56, 42, 34, white)
-	local rail = frame(ammo, 10, 44, 160, 4, Color3.fromHex("42505C"))
+	local number = label(ammo, 61, 12, 56, 32, 29, white)
+	number.TextXAlignment = Enum.TextXAlignment.Right
+	local rail = frame(ammo, 10, 46, 160, 2, Color3.fromHex("42505C"))
 	local bar = frame(rail, 0, 0, 122, 4, cyan)
 	local warning = label(ammo, 0, -20, 142, 16, 12, gold)
 	warning.TextXAlignment = Enum.TextXAlignment.Right
-	local feedback = label(gui, 0, 0, 224, 22, 13, gold)
+	local feedback = label(gui, 0, 0, 266, 22, 13, gold)
 	feedback.AnchorPoint = Vector2.new(0.5, 0.5)
 	feedback.Position = UDim2.fromScale(0.5, 0.64)
 	local match = frame(gui, 0, 0, 108, 68, ink)
@@ -173,6 +174,8 @@ local function build(gui: ScreenGui)
 	end
 	local endAt = 0
 	local lastHealth = -1
+	local bonuses, bonusUntil = 0, 0
+	local lastReserve = -1
 	local downs = 0
 	local owner: Model? = nil
 	local flash = frame(gui, 0, 0, 0, 3, Color3.fromHex("F35255"))
@@ -206,7 +209,7 @@ local function build(gui: ScreenGui)
 	local lastOperator = ""
 	local canShowBearing = false
 	local desktop: { [GuiObject]: { UDim2 } } = {}
-	for _, item in { health, ammo, track, value, cross, count, title, number, rail, warning } do
+	for _, item in { health, ammo, track, value, cross, count, title, number, capacity, rail, warning } do
 		desktop[item] = { item.Position, item.Size }
 	end
 	local function dockScore()
@@ -228,7 +231,7 @@ local function build(gui: ScreenGui)
 		streak.Position = if narrow
 			then UDim2.new(0.5, if width < 555 then -62 elseif width < 620 then -35 else -14, 1, -57)
 			else UDim2.new(1, -25, 1, -19 - 74 * scale.Scale)
-		feedback.Position = UDim2.fromScale(0.5, if narrow then 0.61 else 0.65)
+		feedback.Position = UDim2.fromScale(0.5, if narrow then 0.60 else 0.579)
 		local damageSize = math.clamp(height * 0.16, 32, 96)
 		vignette[1].Size = UDim2.new(1, 0, 0, damageSize)
 		vignette[2].Size = vignette[1].Size
@@ -250,9 +253,12 @@ local function build(gui: ScreenGui)
 			title.Size = UDim2.fromOffset(79, 15)
 			title.TextXAlignment = Enum.TextXAlignment.Center
 			number.Position = UDim2.fromOffset(1, 17)
-			number.Size = UDim2.fromOffset(79, 26)
-			number.TextSize = 23
-			capacity.Visible = false
+			number.Size = UDim2.fromOffset(39, 26)
+			capacity.Position = UDim2.fromOffset(39, 22)
+			capacity.Size = UDim2.fromOffset(39, 16)
+			capacity.TextSize = 11
+			number.TextSize = 21
+			capacity.Visible = true
 			rail.Size = UDim2.fromOffset(61, 4)
 			warning.Position = UDim2.fromOffset(-62, 4)
 		else
@@ -262,6 +268,7 @@ local function build(gui: ScreenGui)
 			end
 			title.TextXAlignment = Enum.TextXAlignment.Right
 			count.TextSize = 11
+			capacity.TextSize = 15
 			number.TextSize = 29
 			capacity.Visible = true
 			plate.AnchorPoint = Vector2.new(0.5, 1)
@@ -294,6 +301,7 @@ local function build(gui: ScreenGui)
 			owner = character
 			lastHealth = -1
 			downs = 0
+			bonuses, bonusUntil = 0, 0
 			endAt = 0
 			damageAt = 0
 		end
@@ -309,8 +317,16 @@ local function build(gui: ScreenGui)
 				hp.BackgroundColor3 = if fraction < 0.3 then flash.BackgroundColor3 else white
 				value.Text = tostring(math.ceil(h.Health))
 			end
+			local b = character:GetAttribute("VFHeadBonuses") or 0
+			if b > bonuses then
+				bonusUntil = now + 1.6
+			end
+			bonuses = b
 			local nextDowns = character:GetAttribute("VFPracticeDowns") or 0
 			if nextDowns > downs then
+				if bonusUntil < now + 1.48 then
+					bonusUntil = 0
+				end
 				endAt = now + 1.6
 			end
 			downs = nextDowns
@@ -327,20 +343,25 @@ local function build(gui: ScreenGui)
 		end
 		feedback.Visible = now < endAt
 		if feedback.Visible then
-			local pvp = ReplicatedStorage:GetAttribute("VFPvP") == true
-			feedback.Text = if pvp then "ELIMINATION    +100 STREAK" else string.format("BOT DOWN   /   %02d", downs)
+			feedback.Text = if now < bonusUntil then "+100 ELIMINATION   +50 HEADSHOT" else "+100 ELIMINATION"
 			feedback.TextTransparency = math.clamp(1 - (endAt - now) * 3, 0, 1)
 		end
-		if charge ~= lastCharge or stowed ~= wasStowed or refilling ~= wasRefilling then
+		local reserve = if h then h:GetAttribute("VFReserve") else nil
+		if reserve ~= lastReserve or charge ~= lastCharge or stowed ~= wasStowed or refilling ~= wasRefilling then
 			lastCharge, wasStowed, wasRefilling = charge, stowed, refilling
-			capacity.Text = if stowed then "" elseif refilling then "RELOAD" else "AUTO"
+			lastReserve = reserve
+			capacity.Text = if stowed
+				then ""
+				elseif refilling then "RELOAD"
+				elseif reserve then "/  " .. reserve
+				else "AUTO"
 			number.TextColor3 = if charge <= 5 then gold else white
 			number.Text = if stowed then "" else tostring(charge)
 			rail.Visible = not stowed
 			warning.Text = if not stowed
 					and not refilling
 					and charge <= 5
-				then (if charge == 0 then "RELOAD" else "LOW AMMO")
+				then (if charge == 0 then (if reserve == 0 then "EMPTY" else "RELOAD") else "LOW AMMO")
 				else ""
 		end
 		title.Visible = not ((compact or gui.AbsoluteSize.X < 600) and warning.Text ~= "")
@@ -384,14 +405,21 @@ local function build(gui: ScreenGui)
 			count.Text = string.format(if compact or gui.AbsoluteSize.X < 600 then "×%02d" else "%02d  HITS", hits)
 		end
 		bar.BackgroundColor3 = if refilling or charge <= 5 then gold else cyan
-		bar.Size = UDim2.fromScale(math.clamp(if refilling then phase else charge / 24, 0, 1), 1)
+		bar.Size = UDim2.fromScale(
+			math.clamp(
+				if refilling then phase else charge / math.max(1, if h then h:GetAttribute("VFCapacity") or 24 else 24),
+				0,
+				1
+			),
+			1
+		)
 		local matchPhase = rs:GetAttribute("VFMatchPhase")
 		if match.Visible ~= active then
 			match.Visible = active
 		end
 		streak.Visible = localTestBuild and active and matchPhase == "Active"
-		updateKit(h, compact or gui.AbsoluteSize.X < 600, downs, refilling)
-		local earned = downs * 100
+		updateKit(h, compact or gui.AbsoluteSize.X < 600, downs + 0.5 * bonuses, refilling)
+		local earned = downs * 100 + bonuses * 50
 		local used = if h then h:GetAttribute("VFUsed") or 0 else 0
 		local ready = kit.ready(earned, used)
 		if streak.Visible then
