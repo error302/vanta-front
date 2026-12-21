@@ -1,14 +1,18 @@
 --!strict
--- DEV_ONLY. A local cooperative route test. No currency, persistence or client score messages.
+-- DEV_ONLY. Solo objective clock. No currency, persistence or client score messages.
 local players = game:GetService("Players")
 local storage = game:GetService("ReplicatedStorage")
 local run = game:GetService("RunService")
 local config = require(storage.shared.DeadHarbor)
 
-return function(map: Instance)
+return function(map: Instance, linkState: (number, Model, Vector3) -> string)
 	local index, hold, elapsed = 1, 0, 0
 	local deadline = 0
+	local status = "CLEAR"
+	local finishTime: number? = nil
 	local function publish()
+		storage:SetAttribute("RelayLinkState", if index > 0 and deadline > 0 and hold > 0 then status else "CLEAR")
+		storage:SetAttribute("RelayFinishTime", if index == 0 then finishTime else nil)
 		storage:SetAttribute("RelayIndex", index)
 		storage:SetAttribute("RelayDeadline", deadline)
 		storage:SetAttribute("RelayHold", math.floor(100 * hold / config.hold))
@@ -70,19 +74,23 @@ return function(map: Instance)
 				end
 				if offset.Y > 0 and offset.Y < 6 and Vector2.new(offset.X, offset.Z).Magnitude <= config.radius then
 					occupied = true
+					status = linkState(index, p.Character :: Model, root.Position)
 				end
 			end
 		end
 		if deadline == 0 then
 			return
 		end
-		hold = if occupied then hold + step else 0
+		-- No hard capture lock. Breaking sight restores normal speed immediately.
+		local rate = config.linkRates[status]
+		hold = if occupied then hold + step * rate else 0
 		local expired = now >= deadline
 		if not expired and hold >= config.hold then
 			index += 1
 			hold = 0
 		end
 		if expired or index > #config.relays then
+			finishTime = if expired then nil else math.max(0, config.seconds - (deadline - now))
 			storage:SetAttribute("RelayResult", if expired then "TIME EXPIRED" else "ALL RELAYS ONLINE")
 			index, deadline, hold = 0, now + 6, 0
 		end

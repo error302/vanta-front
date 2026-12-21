@@ -13,6 +13,7 @@ local map = {
 	},
 	seconds = 90,
 	hold = 2,
+	linkRates = table.freeze({ EXPOSED = 0.5, CLEAR = 1, SECURED = 2 }) :: { [string]: number },
 	radius = 6,
 	-- Four roofed work bays: x, z, width, depth. Their corner columns are collision.
 	bays = {

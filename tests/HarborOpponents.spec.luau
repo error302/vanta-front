@@ -1,5 +1,5 @@
--- Authored route geometry: legacy sine lanes remain clear AND every authored
--- route edge, fallback link and pad clearance is verified.
+-- Authored route geometry: every authored route edge, fallback link and pad
+-- clearance is verified, and every lane uses the encounter brain.
 local patrol = require("../src/shared/HarborPatrol")
 local map = require("../src/shared/DeadHarbor")
 local roster = require("../src/shared/MenuData")
@@ -7,16 +7,7 @@ local seen = {}
 for i, lane in patrol.lanes do
 	assert(not seen[lane.id] and roster.Operator(lane.id), "Lane id must be unique and in the roster")
 	seen[lane.id] = true
-	for frame = 0, 900 do
-		local x, z = patrol.position(i, frame / 10)
-		for _, box in map.cargo do
-			assert(math.abs(x - box[1]) > box[3] / 2 + 1.1 or math.abs(z - box[2]) > box[4] / 2 + 1.1, lane.id)
-		end
-		for _, box in map.crates do
-			assert(math.abs(x - box[1]) > 3.6 or math.abs(z - box[2]) > 3.35, lane.id)
-		end
-	end
-	assert(lane.encounter ~= nil, "Lane needs an encounter flag")
+	assert(lane.encounter == true, lane.id .. " must use the encounter brain")
 	assert(#lane.route >= 4, lane.id .. " needs an authored route")
 	assert(lane.fallback and lane.center, lane.id .. " needs a fallback and pad center")
 	for _, point in lane.route do
@@ -37,9 +28,9 @@ for i, lane in patrol.lanes do
 	assert(ok, blocker or (lane.id .. " route blocked"))
 	-- Sweep the full authored loop and its fallback link against all boxes.
 	local n = #lane.route
-	for i = 1, n do
-		local a = lane.route[i]
-		local b = lane.route[i % n + 1]
+	for k = 1, n do
+		local a = lane.route[k]
+		local b = lane.route[k % n + 1]
 		for step = 0, 20 do
 			local u = step / 20
 			local x, z = a.x + (b.x - a.x) * u, a.z + (b.z - a.z) * u
@@ -56,7 +47,6 @@ for i, lane in patrol.lanes do
 		assert(clear, lane.id .. " routePosition sample hit " .. tostring(hit))
 	end
 end
-assert(patrol.lanes[1].id == "op_nova" and patrol.lanes[1].encounter == true, "Quay encounter must be enabled")
 assert(#patrol.lanes == 3, "Expected three patrol lanes")
 
 -- Optional packaged-geometry sweep: pass a BuildHarbor tag to also check the
@@ -130,4 +120,4 @@ if tag then
 	end
 	print(tag, #baked, "baked solids checked against 3 authored loops and fallback links")
 end
-print("Harbor roster, 3 x 901 legacy patrol samples and 3 authored routes clear of cargo, crates and columns")
+print("Harbor roster, 3 authored routes clear of cargo, crates and columns")

@@ -22,9 +22,10 @@ local player = {
 	end,
 }
 local attrs = {}
+local secondReady = nil
 local spectator = {
 	GetAttribute = function()
-		return nil
+		return secondReady
 	end,
 	LoadCharacterAsync = function()
 		error("Lobby player was respawned")
@@ -77,11 +78,14 @@ local function pos(i, y)
 	local r = config.relays[i]
 	return rb.Vector3.new(r.x, y, r.z)
 end
+local link = "CLEAR"
 create({
 	FindFirstChild = function(_, name)
 		return { Position = pos(tonumber(name:sub(6)), 0) }
 	end,
-})
+}, function()
+	return link
+end)
 local function walk(i, ticks, y)
 	h.RootPart.Position = pos(i, y or 3)
 	for _ = 1, ticks do
@@ -120,12 +124,13 @@ assert(attrs.RelayHold == 0, "Standing outside the terminal must clear hold")
 walk(1, 10)
 h.Health = 0
 walk(1, 10)
-assert(attrs.RelayHold == 0, "Death must clear hold")
+assert(attrs.RelayHold == 0 and attrs.RelayIndex == 1, "Death must clear hold and keep the active pad")
 h.Health = 100
 for i = 1, 3 do
 	assert(attrs.RelayIndex == i, "Expected sequential relay index " .. i)
 	walk(i, 21)
 end
+assert(attrs.RelayFinishTime and attrs.RelayFinishTime > 0, "Missing solo completion time")
 assert(attrs.RelayResult == "ALL RELAYS ONLINE" and attrs.RelayIndex == 0, "Completion must reset the relay")
 walk(3, 61)
 assert(respawns == 1 and attrs.RelayIndex == 1 and not attrs.RelayResult, "Death must respawn and restart the relay")
@@ -133,6 +138,49 @@ walk(3, 902)
 assert(attrs.RelayResult == "TIME EXPIRED" and attrs.RelayIndex == 0, "90 second timer must expire the relay")
 walk(3, 61)
 assert(respawns == 2 and attrs.RelayIndex == 1 and not attrs.RelayResult, "Timeout must respawn and restart the relay")
+-- A second deployment cancels partial captures and pending result respawns.
+for _, phase in { "capture", "combat", "win", "timeout" } do
+	local previous = respawns
+	if phase == "capture" then
+		walk(1, 10)
+	elseif phase == "combat" then
+		walk(1, 21)
+	elseif phase == "win" then
+		for i = 1, 3 do
+			walk(i, 21)
+		end
+	else
+		walk(3, 902)
+	end
+	assert(attrs.RelayDeadline > 0, "Expected active solo timer")
+	secondReady = "DeadHarbor"
+	walk(1, 65)
+	assert(
+		attrs.RelayIndex == 1 and attrs.RelayDeadline == 0 and attrs.RelayHold == 0 and not attrs.RelayResult,
+		"Solo leaked into TDM"
+	)
+	assert(respawns == previous, "Stale solo reset during TDM")
+	secondReady = nil
+	walk(3, 1)
+	assert(attrs.RelayIndex == 1 and attrs.RelayDeadline > 0 and attrs.RelayHold == 0, "Solo did not resume cleanly")
+end
+link = "EXPOSED"
+walk(1, 20)
+assert(
+	attrs.RelayHold >= 49 and attrs.RelayHold <= 51 and attrs.RelayLinkState == "EXPOSED",
+	"Exposed hold must be slower"
+)
+link = "CLEAR"
+walk(1, 11)
+assert(attrs.RelayIndex == 2 and attrs.RelayHold == 0, "Cover restores normal capture progress")
+link = "SECURED"
+walk(2, 11)
+assert(attrs.RelayIndex == 3 and attrs.RelayLinkState == "CLEAR", "Guard down should allow a one-second capture")
+link = "EXPOSED"
+walk(3, 41)
+assert(attrs.RelayIndex == 0 and attrs.RelayFinishTime, "No mandatory kill lock")
+walk(1, 61)
+assert(attrs.RelayFinishTime == nil, "Stale finish time")
 print(
 	"Harbor relay passed deployment, spectator isolation, lobby reset, order, interrupted hold, death, completion, timeout and both resets"
 )

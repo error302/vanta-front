@@ -1,8 +1,7 @@
 --!strict
 -- DEV_ONLY. Solo Harbor encounter service. The server owns target volumes,
 -- health, line of sight, attack timing, damage and respawn safety.
--- Quay/NOVA uses the authored encounter brain; Exchange/North Shed keep the
--- legacy lane until their second deliverable is enabled.
+-- All three lanes use the authored encounter brain.
 local players = game:GetService("Players")
 local storage = game:GetService("ReplicatedStorage")
 local run = game:GetService("RunService")
@@ -22,7 +21,6 @@ type Bot = {
 	health: number,
 	revive: number,
 	fire: number,
-	phase: number,
 	params: RaycastParams,
 	beam: Part,
 	trace: number,
@@ -35,7 +33,6 @@ local targets: { [Instance]: Bot } = {}
 local folder: Folder? = nil
 local connection: RBXScriptConnection? = nil
 local grace: { [Player]: { character: Model, untilTime: number } } = {}
-local rng = Random.new()
 
 -- Local decision log: Studio + zero place id only, bounded ring, no gameplay effect.
 local devGate = run:IsStudio() and game.PlaceId == 0
@@ -86,6 +83,7 @@ local function health(bot: Bot, value: number)
 	end
 	if value <= 0 then
 		bot.brain:cancel()
+		bot.model:SetAttribute("VFThreat", false)
 		bot.trace = 0
 		bot.beam.Transparency = 1
 	end
@@ -120,7 +118,6 @@ local function create(parent: Folder, index: number, lane: any)
 		health = 0,
 		revive = math.huge,
 		fire = 0,
-		phase = 0,
 		params = params,
 		beam = beam,
 		trace = 0,
@@ -158,7 +155,6 @@ local function quiesce(bot: Bot)
 	health(bot, 0)
 	bot.revive = math.huge
 	bot.trace = 0
-	bot.phase = 0
 	bot.fire = 0
 	bot.beam.Transparency = 1
 	bot.model:SetAttribute("VFPingPosition", nil)
@@ -263,43 +259,6 @@ local function observe(bot: Bot, candidates: { Candidate }): Candidate?
 		end
 	end
 	return best
-end
-
--- Legacy lane behavior kept for the other two opponents until Deliverable B.
-local function legacyEngage(bot: Bot, pos: Vector3, now: number, candidates: { Candidate })
-	local best, goal, victim = 76, nil :: Vector3?, nil :: Humanoid?
-	local origin = pos + v(0, 4.24, 0)
-	for _, target in candidates do
-		local delta = target.pos - origin
-		local dist = delta.Magnitude
-		if dist >= best or dist < 3 then
-			continue
-		end
-		if FieldKit.blocked(origin, target.pos) then
-			continue
-		end
-		local check = workspace:Raycast(origin, delta, bot.params)
-		if check and check.Instance:IsDescendantOf(target.c) then
-			best, goal, victim = dist, target.pos, target.h
-		end
-	end
-	local flat = if goal then (goal - pos) * v(1, 0, 1) else Vector3.zAxis
-	bot.model:PivotTo(CFrame.lookAt(pos, if flat.Magnitude > 0.1 then pos + flat else pos + Vector3.zAxis))
-	if not goal or not victim or now < bot.fire then
-		return
-	end
-	bot.fire = now + rng:NextNumber(1.35, 2.05)
-	local hit = fireShot(
-		bot,
-		origin,
-		victim,
-		goal,
-		now,
-		rng:NextNumber(-1.5, 1.5),
-		rng:NextNumber(-1.15, 1.15),
-		rng:NextNumber(-1.5, 1.5)
-	)
-	logDecision(bot, "legacy_fire", { hit = hit })
 end
 
 function opponents.Stop()
@@ -420,48 +379,63 @@ function opponents.Start()
 				end
 			end
 			if bot.health > 0 then
-				if bot.lane.encounter then
-					local observed = observe(bot, candidates)
-					local canAttack = attacker == nil or attacker == bot
-					local sense = if observed
-						then {
-							visible = true,
-							alive = true,
-							canAttack = canAttack,
-							px = observed.pos.X,
-							py = observed.pos.Y,
-							pz = observed.pos.Z,
-						}
-						else { visible = false, alive = true, canAttack = canAttack }
-					local origin = v(bot.brain.x, 4.24, bot.brain.z)
-					local events = bot.brain:step(step, now, sense)
-					if bot.brain:isAttacking() then
-						attacker = bot
-					elseif attacker == bot then
-						attacker = nil
-					end
-					placeBot(bot)
-					if bot.brain.state ~= bot.lastState then
-						bot.lastState = bot.brain.state
-						logDecision(bot, "state")
-					end
-					if observed then
-						for _, event in events do
-							if event.kind == "fire" then
-								local hit =
-									fireShot(bot, origin, observed.h, observed.pos, now, event.jx, event.jy, event.jz)
-								logDecision(bot, "fire", { hit = hit })
-							end
+				local observed = observe(bot, candidates)
+				local canAttack = attacker == nil or attacker == bot
+				local sense = if observed
+					then {
+						visible = true,
+						alive = true,
+						canAttack = canAttack,
+						px = observed.pos.X,
+						py = observed.pos.Y,
+						pz = observed.pos.Z,
+					}
+					else { visible = false, alive = true, canAttack = canAttack }
+				local origin = v(bot.brain.x, 4.24, bot.brain.z)
+				local events = bot.brain:step(step, now, sense)
+				if bot.brain:isAttacking() then
+					attacker = bot
+				elseif attacker == bot then
+					attacker = nil
+				end
+				placeBot(bot)
+				if bot.brain.state ~= bot.lastState then
+					bot.lastState = bot.brain.state
+					bot.model:SetAttribute("VFThreat", bot.brain:isAttacking())
+					logDecision(bot, "state")
+				end
+				if observed then
+					for _, event in events do
+						if event.kind == "fire" then
+							local hit =
+								fireShot(bot, origin, observed.h, observed.pos, now, event.jx, event.jy, event.jz)
+							logDecision(bot, "fire", { hit = hit })
 						end
 					end
-				else
-					bot.phase += step
-					local x, z = patrol.position(bot.index, bot.phase)
-					legacyEngage(bot, v(x, 0, z), now, candidates)
 				end
 			end
 		end
 	end)
+end
+
+-- A live guard with sight of its own pad slows the link. Use the same
+-- smoke and cover checks as fire, including during player spawn protection.
+function opponents.LinkState(index: number, character: Model, position: Vector3): string
+	local bot = bots[index]
+	if not bot or bot.firstSpawn or storage:GetAttribute("VFPvP") then
+		return "CLEAR"
+	end
+	if bot.health <= 0 then
+		return "SECURED"
+	end
+	local origin = v(bot.brain.x, 4.24, bot.brain.z)
+	if not FieldKit.blocked(origin, position) then
+		local hit = workspace:Raycast(origin, position - origin, bot.params)
+		if hit and hit.Instance:IsDescendantOf(character) then
+			return "EXPOSED"
+		end
+	end
+	return "CLEAR"
 end
 
 function opponents.IsTarget(instance: Instance)

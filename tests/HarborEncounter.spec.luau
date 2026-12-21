@@ -369,6 +369,80 @@ do
 	end
 end
 
+-- 10. Crossing into Exchange releases the attack slot, but camping
+-- the pad or oscillating at its boundary cannot freeze KIFARU.
+for _, dt in { 0.05, 0.1, DT } do
+	local b = Encounter.new(patrol.lanes[2], 41)
+	for i = 1, math.ceil(T.warmup / dt) + 2 do
+		b:step(dt, i * dt, sense(18, 0))
+	end
+	assert(b.state == "telegraph", "Missing approach warning")
+	local startX, startZ = b.x, b.z
+	b:step(dt, 0, sense(15, 0))
+	assert(b.state == "reposition" and not b:isAttacking(), "Commit must free attack slot")
+	local warned, first
+	for i = 1, math.ceil(5 / dt) do
+		local t = i * dt
+		local events = b:step(dt, t, sense(if i % 2 == 0 then 15 else 17, 0))
+		if b.state == "telegraph" and not warned then
+			warned = t
+		end
+		if #events > 0 then
+			first = t
+			break
+		end
+	end
+	assert((b.x - startX) ^ 2 + (b.z - startZ) ^ 2 > 9, "Commit requires movement")
+	assert(first and warned and first - warned >= T.telegraph - 0.001, "Must reacquire after lane entry")
+end
+
+-- 11. ECHO recovery window: the pause after a burst is the plain pause,
+-- and after a reposition the bot holds the lane recovery window before
+-- returning to patrol.
+do
+	local e = patrol.lanes[3]
+	local b = Encounter.new(e, 43)
+	b:reset(0, e.route[1].x, e.route[1].z)
+	local t = 0
+	local seenPause = false
+	local seenRecovery = false
+	local pauseMax, recoveryMax
+	local recoveryStart, recoveryEnd
+	while t < T.warmup + 14 do
+		t += DT
+		b:step(DT, t, sense(e.route[1].x, e.route[1].z + 30, true, true, true))
+		if b.state == "pause" then
+			seenPause = true
+			if not pauseMax or b.timer > pauseMax then
+				pauseMax = b.timer
+			end
+		end
+		if b.state == "recovery" and not seenRecovery then
+			seenRecovery = true
+			recoveryStart = t
+			if not recoveryMax or b.timer > recoveryMax then
+				recoveryMax = b.timer
+			end
+		end
+		if seenRecovery and b.state ~= "recovery" and not recoveryEnd then
+			recoveryEnd = t
+		end
+		if seenRecovery and recoveryEnd and near(recoveryEnd - recoveryStart, e.recoveryWindow, 0.3) then
+			break
+		end
+	end
+	assert(seenPause, "ECHO never reached the pause after a burst")
+	assert(seenRecovery, "ECHO never reached the recovery window after a reposition")
+	assert(pauseMax and near(pauseMax, T.pause, 0.1), "ECHO pause should be the plain pause: " .. tostring(pauseMax))
+	assert(
+		recoveryMax and near(recoveryMax, e.recoveryWindow, 0.1),
+		"recovery timer should be the lane recovery window: " .. tostring(recoveryMax)
+	)
+end
+
+assert(patrol.lanes[2].commitRadius == 16, "KIFARU commit radius must be authored")
+assert(patrol.lanes[3].recoveryWindow == 1.6, "ECHO recovery window must be authored")
+assert(patrol.lanes[1].commitRadius == nil, "NOVA has no commit radius")
 print(
 	string.format(
 		"Harbor encounter passed warmup/telegraph/burst/pause, turn rate, lost sight search/disengage, cap, range, relocation, determinism and authored-path checks (turn %.1f rad/s, telegraph %.2fs, burst %d x %.2fs, pause %.1fs, search %.1fs)",

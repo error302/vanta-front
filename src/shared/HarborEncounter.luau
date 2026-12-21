@@ -49,6 +49,9 @@ function Encounter.new(lane: any, seed: number?): any
 	self.patrolSpeed = lane.patrolSpeed or 3.6
 	self.repositionSpeed = lane.repositionSpeed or 5.2
 	self.noticeRange = lane.noticeRange or Encounter.Tuning.noticeRange
+	-- React once per approach, with hysteresis around the pad.
+	self.commitRadius = lane.commitRadius
+	self.recoveryWindow = lane.recoveryWindow
 	self.initialSeed = seed or 1301
 	self.seed = self.initialSeed
 	-- Authored fallback link joins the route waypoint nearest to the fallback.
@@ -109,6 +112,7 @@ function Encounter:reset(_now: number, x: number?, z: number?): ()
 	self.navDir = 1
 	self.navMode = nil
 	self.navDone = false
+	self.committed = false
 	self.searchArrived = false
 	self.fallbackMoving = false
 	self.disengageArrived = false
@@ -165,6 +169,24 @@ function Encounter:_aimed(px: number, pz: number): boolean
 	return math.abs(wrap(desired - self.yaw)) <= Encounter.Tuning.aimTolerance
 end
 
+-- Crossing the entry radius breaks aim and frees the attack slot. Require
+-- a real withdrawal before rearming so the boundary cannot be spammed.
+function Encounter:_crossedLane(px: number, pz: number): boolean
+	if not self.commitRadius then
+		return false
+	end
+	local center = self.lane.center
+	local d = distanceSq(px, pz, center.x, center.z)
+	if d > (self.commitRadius + 5) ^ 2 then
+		self.committed = false
+	end
+	if self.committed or d > self.commitRadius ^ 2 then
+		return false
+	end
+	self.committed = true
+	return true
+end
+
 -- Moves along an authored straight segment at a fixed ground speed.
 function Encounter:_moveToward(point: any, speed: number, dt: number): boolean
 	local T = Encounter.Tuning
@@ -216,6 +238,10 @@ function Encounter:_startNav(goalIndex: number, mode: string): ()
 	self.navMode = mode
 	self.navDone = false
 	self.navDir = if forwardTotal <= backwardTotal then 1 else -1
+	if self.patrolFromFallback then
+		-- The fallback has just one safe link back to the circuit.
+		self.navDir = -1
+	end
 end
 
 -- Steps along verified route edges. Returns true when navGoal is reached.
@@ -227,6 +253,7 @@ function Encounter:_navStep(speed: number, dt: number): boolean
 	local targetIndex = if self.navDir > 0 then self.segTo else self.segFrom
 	local target = self.route[targetIndex]
 	if self:_moveToward(target, speed, dt) then
+		self.patrolFromFallback = false
 		if targetIndex == self.navGoal then
 			-- Canonical forward invariant at the reached waypoint.
 			self.segFrom = targetIndex
@@ -259,9 +286,15 @@ function Encounter:_beginTelegraph(px: number, pz: number): ()
 end
 
 function Encounter:_beginReposition(px: number, pz: number): ()
-	local bestIndex, best = 1, -1
+	local bestIndex, best = 1, -math.huge
+	local dx, dz = px - self.x, pz - self.z
 	for i, point in self.route do
 		local d = distanceSq(point.x, point.z, px, pz)
+		if self.recoveryWindow or self.commitRadius then
+			-- Prefer lateral movement to retreating straight away from the player.
+			local lateral = math.abs(dx * (point.z - self.z) - dz * (point.x - self.x))
+			d = lateral + 0.15 * d
+		end
 		if d > best then
 			best, bestIndex = d, i
 		end
@@ -321,6 +354,12 @@ function Encounter:_beginDisengage(): ()
 	end
 end
 
+-- Returns the brain to patrol once a recovery window expires.
+function Encounter:_endRecovery()
+	self.state = "patrol"
+	self.timer = 0
+end
+
 function Encounter:_stepBurst(
 	dt: number,
 	px: number,
@@ -352,7 +391,7 @@ function Encounter:_stepBurst(
 	end
 end
 
--- sense: visible (server line-of-sight, smoke and spawn-grace filtered), alive,
+-- step: sense: visible (server line-of-sight, smoke and spawn-grace filtered), alive,
 -- px/pz/py (player root), canAttack (attacker cap). Returns fire events only.
 function Encounter:step(dt: number, _now: number, sense: any?): { any }
 	local T = Encounter.Tuning
@@ -377,6 +416,11 @@ function Encounter:step(dt: number, _now: number, sense: any?): { any }
 	end
 
 	local state = self.state
+	if visible and (state == "patrol" or state == "telegraph" or state == "search") and self:_crossedLane(px, pz) then
+		self:_beginReposition(px, pz)
+		self.timer = self.lane.commitTime
+		return events
+	end
 	if state == "warmup" then
 		self.timer -= step
 		if self.timer <= 0 then
@@ -445,15 +489,22 @@ function Encounter:step(dt: number, _now: number, sense: any?): { any }
 				self.navGoal = nil
 				self.navMode = nil
 			end
-			self.routeIndex = self.segTo
-			self.patrolFromFallback = false
-			if visible and canAttack then
+			self.routeIndex = if self.patrolFromFallback then self.fallbackIndex else self.segTo
+			if self.recoveryWindow then
+				self.state = "recovery"
+				self.timer = self.recoveryWindow
+			elseif visible and canAttack then
 				self:_beginTelegraph(px, pz)
 			elseif self.lastSeen then
 				self:_beginSearch()
 			else
 				self.state = "patrol"
 			end
+		end
+	elseif state == "recovery" then
+		self.timer -= step
+		if self.timer <= 0 then
+			self:_endRecovery()
 		end
 	elseif state == "search" then
 		if visible and canAttack then

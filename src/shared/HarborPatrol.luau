@@ -1,7 +1,8 @@
 --!strict
 -- DEV_ONLY. Authored patrol routes for the three solo opponents.
--- `position` keeps the legacy sine lane as a comparison; `route` and `fallback`
--- are fixed walkable points checked against cargo, crates and bay columns.
+-- `route` and `fallback` are fixed walkable points checked against cargo,
+-- crates and bay columns. Every lane uses the authored route with the
+-- encounter brain; the legacy sine position is removed.
 local patrol = {}
 
 patrol.lanes = {
@@ -34,11 +35,14 @@ patrol.lanes = {
 		z = 3,
 		span = 7,
 		speed = 0.76,
-		encounter = false,
+		encounter = true,
 		center = { x = 0, z = 0 },
 		patrolSpeed = 3.9,
 		repositionSpeed = 5.6,
 		noticeRange = 50,
+		-- Break aim for a short lateral move on entry, then contest the link.
+		commitTime = 1.05,
+		commitRadius = 16,
 		route = {
 			{ x = 8, z = 5 },
 			{ x = 9, z = -5 },
@@ -55,11 +59,14 @@ patrol.lanes = {
 		z = -61,
 		span = 10,
 		speed = 0.53,
-		encounter = false,
+		encounter = true,
 		center = { x = 0, z = -55 },
 		patrolSpeed = 3.4,
 		repositionSpeed = 5.0,
 		noticeRange = 50,
+		-- North Shed recovery window: after a reposition the bot holds an
+		-- extra pause before its next telegraph.
+		recoveryWindow = 1.6,
 		route = {
 			{ x = 10, z = -60 },
 			{ x = 0, z = -67 },
@@ -71,11 +78,6 @@ patrol.lanes = {
 		fallback = { x = 4, z = -70 },
 	},
 }
-
-function patrol.position(i: number, t: number): (number, number)
-	local lane = patrol.lanes[i]
-	return lane.x + lane.span * math.sin(t * lane.speed), lane.z
-end
 
 function patrol.routeLength(lane: any): number
 	local total = 0

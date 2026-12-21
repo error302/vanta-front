@@ -64,11 +64,7 @@ local function createInstance(class)
 		return data.Attributes[key]
 	end
 	methods.GetChildren = function(_)
-		local out = {}
-		for i, child in data.Children do
-			out[i] = child
-		end
-		return out
+		return table.clone(data.Children)
 	end
 	methods.IsA = function(_, className)
 		if className == data.ClassName then
@@ -358,7 +354,10 @@ do
 	end
 	assert(nova and nova:GetAttribute("VFBotHealth") == 100, "NOVA should be alive after grace begins")
 	p.Root.Position = Vector3.new(55, 3, 44)
-	h.run(2.5)
+	h.run(0.65)
+	assert(nova:GetAttribute("VFThreat") and #h.state.damage == 0, "Missing visible warning before damage")
+	h.run(1.85)
+	assert(not nova:GetAttribute("VFThreat"), "Warning stuck after burst")
 	assert(#h.state.damage >= 1, "NOVA never engaged after grace")
 	local first = h.state.damage[1]
 	assert(first.amount == T.damage, "Wrong damage amount " .. first.amount)
@@ -393,7 +392,7 @@ end
 -- 2. Cover and smoke stop fire; bot never fires while blind.
 do
 	local h = build({})
-	local p = h.addPlayer(55, 3, 44)
+	h.addPlayer(55, 3, 44)
 	h.opponents.Start()
 	h.run(4.0)
 	h.state.losOpen = false
@@ -425,9 +424,20 @@ do
 	end
 	assert(nova, "Missing NOVA proxy")
 	local torso = nova.Torso
+	local function state()
+		return h.opponents.LinkState(1, p.Char, p.Root.Position)
+	end
+	assert(state() == "EXPOSED", "Live guard must contest its pad")
+	h.state.smokeBlocked = true
+	assert(state() == "CLEAR", "Smoke breaks pressure")
+	h.state.smokeBlocked = false
+	h.state.losOpen = false
+	assert(state() == "CLEAR", "Cover breaks pressure")
+	h.state.losOpen = true
 	assert(h.opponents.IsTarget(torso), "NOVA torso must be a live target")
 	assert(h.opponents.Hit(100, p.Player, Vector3.zero, torso), "Hit should register")
 	assert(not h.opponents.IsTarget(torso), "Downed NOVA must not be targetable")
+	assert(state() == "SECURED", "Clearing the guard grants fast link")
 	assert(not torso.CanQuery, "Downed target volume must not be queryable")
 	assert(nova:GetAttribute("VFBotHealth") == 0 and nova:GetAttribute("VFBotDown") == true, "Down attrs")
 	assert(p.Char:GetAttribute("VFPracticeDowns") == 1, "Practice downs should increment once")
@@ -473,17 +483,18 @@ end
 -- PvP restores a fresh solo round with grace and warmup intact.
 do
 	local h = build({})
-	local p = h.addPlayer(55, 3, 44)
+	h.addPlayer(55, 3, 44)
 	h.opponents.Start()
 	h.run(6.5)
 	assert(#h.state.damage > 0, "Expected active solo combat before PvP")
-	local second = h.addPlayer(0, 3, 0)
+	h.addPlayer(0, 3, 0)
 	h.state.attrs.VFPvP = true
 	h.run(0.2)
 	for _, model in h.models() do
 		assert(model:GetAttribute("VFBotHealth") == 0 and model:GetAttribute("VFBotDown") == true, "PvP left bot alive")
 		assert(model:GetAttribute("VFPingPosition") == nil, "PvP left ping position")
 		assert(model:GetAttribute("VFPingUntil") == 0, "PvP left ping deadline")
+		assert(not model:GetAttribute("VFThreat"), "Stale PvP warning")
 		assert(model:GetAttribute("VFFired") == 0, "PvP left fire stamp")
 		for _, child in model:GetChildren() do
 			if child:IsA("BasePart") then
@@ -555,7 +566,7 @@ do
 		h.tick(DT)
 		local inside = z - 17 <= 6
 		if inside then
-			hold += DT
+			hold += DT * dh.linkRates[h.opponents.LinkState(1, p.Char, p.Root.Position)]
 			if not enteredAt then
 				enteredAt = h.state.clock
 			end
@@ -586,6 +597,7 @@ do
 	)
 	print(line)
 	assert(firstShot and firstShot >= T.grace + T.telegraph - 0.15, "Rush first shot predates telegraph")
+	assert(beforeCapture > 0, "Unopposed rush never drew fire during capture")
 	assert(#h.state.damage <= 6, "Rush took unreadable burst spam: " .. #h.state.damage)
 	h.opponents.Stop()
 end

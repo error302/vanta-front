@@ -27,6 +27,7 @@ end
 -- Source paths mirror assets/audio/weapons/manifest.json. The id arrays stay
 -- zero until upload; GameAudio.Register fills one slot after owner approval.
 local Sources: { [string]: Source } = {
+	RelayLink = cue("UI", 0.56, 3, 0, { "rbxasset://sounds/volume_slider.ogg" }),
 	ConfirmHit = cue("WEAPON_LOCAL", 0.5, 4, 0, { "rbxasset://sounds/volume_slider.ogg" }),
 	Arc7FireLocal = cue("WEAPON_LOCAL", 0.9, 3, 0.02, {
 		"assets/audio/weapons/arc7/vf_sfx_ar_arc7_fire_local_v001_01.wav",

@@ -127,6 +127,15 @@ local function attach(proxy: Instance)
 	name.TextSize = 11
 	name.Text = "▼  " .. data.name
 	name.Parent = plate
+	local function showIntent()
+		local incoming = proxy:GetAttribute("VFThreat") == true
+		name.Text = if incoming then "!   " .. data.name .. "   !" else "▼  " .. data.name
+		name.TextColor3 = if incoming then Color3.fromHex("171410") else Color3.fromHex("FF7669")
+		name.BackgroundColor3 = if incoming then Color3.fromHex("FFC15C") else Color3.fromHex("142029")
+		name.BackgroundTransparency = if incoming then 0.08 else 0.8
+	end
+	local intentChanged = proxy:GetAttributeChangedSignal("VFThreat"):Connect(showIntent)
+	showIntent()
 	local fill = Instance.new("Frame")
 	fill.Position = UDim2.fromScale(0, 1)
 	fill.BackgroundColor3 = accent
@@ -259,6 +268,7 @@ local function attach(proxy: Instance)
 	proxy.Destroying:Connect(function()
 		attached[proxy] = nil
 		solvers[solver] = nil
+		intentChanged:Disconnect()
 		healthChanged:Disconnect()
 		firedChanged:Disconnect()
 		model:Destroy()

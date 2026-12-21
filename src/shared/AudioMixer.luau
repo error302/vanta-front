@@ -249,6 +249,7 @@ local function clip(name: string, file: string, speed: number, gain: number, off
 	clips[name] = table.freeze({ file = "rbxasset://sounds/" .. file, speed = speed, gain = gain, offset = offset })
 end
 local snap, thud, rustle = "action_jump.mp3", "action_jump_land.mp3", "action_get_up.mp3"
+clip("RelayLink", "volume_slider.ogg", 1.22, 0.72, 0)
 clip("ConfirmHit", "volume_slider.ogg", 2.3, 0.65, 0)
 clip("Arc7FireLocal", "impact_explosion_03.mp3", 3.9, 0.8, 0.04)
 clip("Arc7FireWorld", "impact_explosion_03.mp3", 3.35, 0.62, 0.04)

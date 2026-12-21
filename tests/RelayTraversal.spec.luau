@@ -74,7 +74,9 @@ start({
 	FindFirstChild = function(_, name)
 		return { Position = map[name].CFrame.Position }
 	end,
-})
+}, function()
+	return "CLEAR"
+end)
 assert(attrs.RelayResult == nil, "Service restart retained previous relay result")
 local function tick(pos)
 	runner.RootPart.Position = pos
