@@ -44,6 +44,8 @@ camera.Focus = rb.CFrame.new(55, 6, 55)
 camera.Parent = world
 world.CurrentCamera = camera
 local lighting = place:GetService("Lighting")
+-- Avoid the obsolete Compatibility migration dialog on local playtests.
+lighting.Technology = rb.Enum.Technology.Voxel
 lighting.TimeOfDay = "18:40:00"
 lighting.Ambient = rgb("586576")
 lighting.OutdoorAmbient = rgb("8392A2")

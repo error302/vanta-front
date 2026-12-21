@@ -1,3 +1,5 @@
+PLAY-06 | First deployed player selects the local 2+ mode. Solo keeps its existing replay loop with one confirmed firearm down required. Server rotates without immediate repeats after multiplayer results. Uncontested presence drives timed site interactions. New arenas remain local blockouts. See docs/evidence/PLAY-06/README.md.
+
 # Decision log / ADRs
 
 | ID | Decision | Rationale | Status |

@@ -224,7 +224,7 @@ local function fireShot(
 	local hit = workspace:Raycast(origin, (aim - origin) * 1.1, bot.params)
 	local damaged = false
 	if hit and victim.Parent and hit.Instance:IsDescendantOf(victim.Parent) then
-		victim:TakeDamage(T.damage)
+		victim:TakeDamage(bot.lane.damage or T.damage)
 		damaged = true
 	end
 	local dest = if hit then hit.Position else aim

@@ -49,6 +49,8 @@ function Encounter.new(lane: any, seed: number?): any
 	self.patrolSpeed = lane.patrolSpeed or 3.6
 	self.repositionSpeed = lane.repositionSpeed or 5.2
 	self.noticeRange = lane.noticeRange or Encounter.Tuning.noticeRange
+	self.burstShots = lane.burstShots or Encounter.Tuning.burstShots
+	self.advanceCover = lane.advanceCover == true
 	-- React once per approach, with hysteresis around the pad.
 	self.commitRadius = lane.commitRadius
 	self.recoveryWindow = lane.recoveryWindow
@@ -294,6 +296,10 @@ function Encounter:_beginReposition(px: number, pz: number): ()
 			-- Prefer lateral movement to retreating straight away from the player.
 			local lateral = math.abs(dx * (point.z - self.z) - dz * (point.x - self.x))
 			d = lateral + 0.15 * d
+		elseif self.advanceCover then
+			-- Advance toward cover away from the player along the authored route.
+			local toFallback = distanceSq(point.x, point.z, self.fallback.x, self.fallback.z)
+			d -= 0.1 * toFallback
 		end
 		if d > best then
 			best, bestIndex = d, i
@@ -455,7 +461,7 @@ function Encounter:step(dt: number, _now: number, sense: any?): { any }
 			self.timer -= step
 			if self.timer <= 0 and canAttack and self:_aimed(px, pz) then
 				self.state = "burst"
-				self.shotsLeft = T.burstShots
+				self.shotsLeft = self.burstShots
 				self.shotTimer = 0
 				self.timer = 0
 				-- Already turned this tick; fire the first shot without turning twice.

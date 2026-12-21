@@ -19,6 +19,7 @@ if tag then
 	end
 	assert(#solids >= #cfg.cargo, "Missing packaged obstacles")
 else
+	attrs.VFRelayGunKill = true
 	for i, site in cfg.relays do
 		local pad = rb.Instance.new("Part")
 		pad.Name, pad.CFrame, pad.Parent = "Relay" .. i, rb.CFrame.new(site.x, 0.012, site.z), map
@@ -45,6 +46,9 @@ local services = {
 		end,
 	},
 	ReplicatedStorage = {
+		GetAttribute = function(_, k)
+			return attrs[k]
+		end,
 		shared = { DeadHarbor = cfg },
 		SetAttribute = function(_, k, value)
 			attrs[k] = value
@@ -99,6 +103,7 @@ local function walk(x, z)
 		tick(from:Lerp(goal, j / frames))
 	end
 end
+attrs.VFRelayGunKill = true
 for i, site in cfg.relays do
 	if i == 2 then
 		-- Turn south of cargo 2, then cut in east of the landing crate.

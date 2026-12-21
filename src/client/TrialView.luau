@@ -81,6 +81,15 @@ return function(model: Model, core: BasePart)
 		shell.Size = original * v(1, 1, length)
 		local tip = if handgun then -0.91 else -0.1627 - 1.3873 * length
 		local bore = if handgun then 0.34 else 0.065
+		if id == "ar_01" then
+			for _, side in { -1, 1 } do
+				add(v(0.022, 0.078, 0.62), cf(side * 0.122, 0.065, -0.83), "222B30")
+				add(v(0.024, 0.009, 0.59), cf(side * 0.123, 0.103, -0.83), "788388")
+				for i = 0, 2 do
+					add(v(0.03, 0.034, 0.034), cf(side * 0.127, 0.065, -0.59 - i * 0.24), "9A9278", true)
+				end
+			end
+		end
 		if w.kind == "LMG" then
 			add(v(0.39, 0.52, 0.52), cf(0, -0.32, -0.45), "30383D", true)
 		elseif w.kind == "SNIPER" then

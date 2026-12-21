@@ -3,6 +3,7 @@ local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):
 local effects = require(script.Parent.MovementFX)
 local player = game:GetService("Players").LocalPlayer
 local run = game:GetService("RunService")
+local lighting = game:GetService("Lighting")
 local userInput = game:GetService("UserInputService")
 local storage = game:GetService("ReplicatedStorage")
 local Inputs = require(script.Parent:WaitForChild("Inputs"))
@@ -378,6 +379,18 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 end)
 local feet = require(script.Parent.Footwork).localFeet
 require(script.Parent.ZeroObservers)
+local adsDof = lighting:FindFirstChild("VF_AdsDepthOfField") :: DepthOfFieldEffect?
+if not adsDof or not adsDof:IsA("DepthOfFieldEffect") then
+	local dof = Instance.new("DepthOfFieldEffect")
+	dof.Name = "VF_AdsDepthOfField"
+	dof.Enabled = false
+	dof.FocusDistance = 28
+	dof.InFocusRadius = 22
+	dof.NearIntensity = 0
+	dof.FarIntensity = 0
+	dof.Parent = lighting
+	adsDof = dof
+end
 local cameraDepth, slideDepth = 3.22, 0
 local lastRoot = CFrame.identity
 local params = RaycastParams.new()
@@ -404,6 +417,10 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		Pulse.hideHands()
 		Pulse.suit.Parent = nil
 		Pulse.model.Parent = nil
+		if adsDof then
+			adsDof.FarIntensity = 0
+			adsDof.Enabled = false
+		end
 		return
 	end
 	if not cam or not h then
@@ -467,13 +484,19 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		shoulder = 4.65
 	end
 	local target = (player:GetAttribute("VFFieldView") or cfg.FirstFov) - (if first then 0 else 5)
-	if (mode == "Sprint" or mode == "Tactical" or (mode == "Slide" and tactical)) and not reduced then
+	if (mode == "Sprint" or mode == "Tactical" or (mode == "Slide" and tactical)) and not reduced and not focus then
 		target += if tactical then cfg.TacticalFov else cfg.SprintFov
 	end
 	if focus then
 		target -= if first then 21 else 12
 	end
-	cam.FieldOfView += (target - cam.FieldOfView) * blend
+	local fovBlend = 1 - math.exp(-dt * (if focus then 22 else 15))
+	cam.FieldOfView += (target - cam.FieldOfView) * fovBlend
+	if adsDof then
+		local targetFar = if focus and not reduced then 0.28 else 0
+		adsDof.FarIntensity += (targetFar - adsDof.FarIntensity) * fovBlend
+		adsDof.Enabled = adsDof.FarIntensity >= 0.005
+	end
 	local offset =
 		Vector3.new(if first then 0 else side * (if focus then 1.25 else 1.72), (if first then 0 else -0.1) - low, 0)
 	-- Third-person offset stays on the chosen screen side even when running in reverse.
@@ -519,6 +542,29 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 		MouseLook.release()
 		return
 	end
+	if cam and player:GetAttribute("VFOut") then
+		MouseLook.release()
+		openingView = true
+		Pulse.model.Parent = nil
+		for _, ally in game.Players:GetPlayers() do
+			if
+				ally ~= player
+				and ally:GetAttribute("VFTeam") == player:GetAttribute("VFTeam")
+				and not ally:GetAttribute("VFOut")
+			then
+				local live = ally.Character and ally.Character:FindFirstChildOfClass("Humanoid")
+				if live and live.Health > 0 then
+					cam.CameraSubject = live
+					cam.CameraType = Enum.CameraType.Custom
+					return
+				end
+			end
+		end
+		if lastLiveView then
+			cam.CFrame = lastLiveView
+		end
+		return
+	end
 	if cam and h and h.Health > 0 then
 		-- The lobby may have taken the camera before a native subject existed.
 		local stamp = h:GetAttribute("VFSpawnAt")
@@ -552,7 +598,11 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 		local livePlay = Inputs.enabled()
 			and not desk.active()
 			and userInput.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-		MouseLook.update(cam, h, not first and livePlay, livePlay, if livePlay then first else nil)
+		MouseLook.update(cam, h, not first and livePlay, livePlay, first)
+		if livePlay then
+			userInput.MouseBehavior = Enum.MouseBehavior.LockCenter
+			userInput.MouseIconEnabled = false
+		end
 		local blocked = h:GetAttribute("VFStowed") == true or mode == "Mantle" or h:GetAttribute("VFMantle") ~= nil
 		Pulse.camera(cam, dt, blocked)
 		effects.after(cam, h, first, dt, desk.active() or focus or player:GetAttribute("VFReducedMotion") == true)

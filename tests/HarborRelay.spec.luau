@@ -43,6 +43,9 @@ local services = {
 		end,
 	} },
 	ReplicatedStorage = {
+		GetAttribute = function(_, k)
+			return attrs[k]
+		end,
 		shared = { DeadHarbor = config },
 		SetAttribute = function(_, key, value)
 			attrs[key] = value
@@ -126,6 +129,7 @@ h.Health = 0
 walk(1, 10)
 assert(attrs.RelayHold == 0 and attrs.RelayIndex == 1, "Death must clear hold and keep the active pad")
 h.Health = 100
+attrs.VFRelayGunKill = true
 for i = 1, 3 do
 	assert(attrs.RelayIndex == i, "Expected sequential relay index " .. i)
 	walk(i, 21)
@@ -146,6 +150,7 @@ for _, phase in { "capture", "combat", "win", "timeout" } do
 	elseif phase == "combat" then
 		walk(1, 21)
 	elseif phase == "win" then
+		attrs.VFRelayGunKill = true
 		for i = 1, 3 do
 			walk(i, 21)
 		end
@@ -174,11 +179,14 @@ link = "CLEAR"
 walk(1, 11)
 assert(attrs.RelayIndex == 2 and attrs.RelayHold == 0, "Cover restores normal capture progress")
 link = "SECURED"
-walk(2, 11)
-assert(attrs.RelayIndex == 3 and attrs.RelayLinkState == "CLEAR", "Guard down should allow a one-second capture")
+walk(2, 7)
+assert(attrs.RelayIndex == 3 and attrs.RelayLinkState == "CLEAR", "Guard down should allow sub-second capture")
 link = "EXPOSED"
 walk(3, 41)
-assert(attrs.RelayIndex == 0 and attrs.RelayFinishTime, "No mandatory kill lock")
+assert(attrs.RelayIndex == 3 and attrs.RelayHold == 0, "No-shot run must not finish")
+attrs.VFRelayGunKill = true
+walk(3, 41)
+assert(attrs.RelayIndex == 0 and attrs.RelayFinishTime, "Firearm down must enable final pad")
 walk(1, 61)
 assert(attrs.RelayFinishTime == nil, "Stale finish time")
 print(

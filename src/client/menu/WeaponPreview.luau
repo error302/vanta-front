@@ -12,6 +12,7 @@ export type Preview = {
 	setWeapon: (weaponId: string) -> (),
 	rotate: (deltaX: number, deltaY: number) -> (),
 	setZoom: (delta: number) -> (),
+	focusSlot: (slotName: string?) -> (),
 	setLow: (low: boolean) -> (),
 	tick: (dt: number) -> (),
 }
@@ -66,25 +67,41 @@ local function buildArc(parent: Instance)
 	local silver = hex("C6D0DA")
 	local metal, plastic, neon = Enum.Material.Metal, Enum.Material.SmoothPlastic, Enum.Material.Neon
 
-	local function block(size: Vector3, at: CFrame, color: Color3, material: Enum.Material?)
-		part(body, size, color, material).CFrame = at
+	local function block(size: Vector3, at: CFrame, color: Color3, material: Enum.Material?, label: string?)
+		local p = part(body, size, color, material)
+		p.CFrame = at
+		if label then
+			p.Name = label
+		end
+		return p
 	end
-	local function tube(diameter: number, length: number, at: CFrame, color: Color3, material: Enum.Material?)
+	local function tube(
+		diameter: number,
+		length: number,
+		at: CFrame,
+		color: Color3,
+		material: Enum.Material?,
+		label: string?
+	)
 		local p = part(body, Vector3.new(length, diameter, diameter), color, material)
 		p.Shape = Enum.PartType.Cylinder
 		p.CFrame = at * CFrame.Angles(0, math.pi / 2, 0)
+		if label then
+			p.Name = label
+		end
+		return p
 	end
 
 	-- Receiver, lower and handguard.
 	block(Vector3.new(0.3, 0.24, 1.02), CFrame.new(0, 0.04, 0.02), graphite, metal)
 	block(Vector3.new(0.29, 0.2, 0.58), CFrame.new(0, -0.14, 0.2), dark, metal)
-	block(Vector3.new(0.26, 0.22, 0.9), CFrame.new(0, 0.02, -1.02), dark, metal)
+	block(Vector3.new(0.26, 0.22, 0.9), CFrame.new(0, 0.02, -1.02), dark, metal, "Barrel")
 	block(Vector3.new(0.13, 0.05, 0.92), CFrame.new(0, 0.17, -1.02), steel, metal)
 	block(Vector3.new(0.2, 0.06, 0.5), CFrame.new(0, -0.1, -0.62), graphite, metal)
 	-- Barrel, shroud, muzzle and front sight.
-	tube(0.11, 0.72, CFrame.new(0, 0.04, -1.72), steel, metal)
+	tube(0.11, 0.72, CFrame.new(0, 0.04, -1.72), steel, metal, "Barrel")
 	block(Vector3.new(0.2, 0.2, 0.5), CFrame.new(0, 0.04, -1.45), graphite, metal)
-	tube(0.16, 0.2, CFrame.new(0, 0.04, -2.12), dark, metal)
+	tube(0.16, 0.2, CFrame.new(0, 0.04, -2.12), dark, metal, "Muzzle")
 	block(Vector3.new(0.1, 0.12, 0.1), CFrame.new(0, 0.06, -1.6), steel, metal)
 	block(Vector3.new(0.05, 0.14, 0.06), CFrame.new(0, 0.2, -1.55), dark, metal)
 	-- Top rail teeth.
@@ -92,8 +109,8 @@ local function buildArc(parent: Instance)
 		block(Vector3.new(0.14, 0.035, 0.1), CFrame.new(0, 0.2, -0.52 - i * 0.15), steel, metal)
 	end
 	-- Optic with one restrained emissive lens.
-	block(Vector3.new(0.14, 0.08, 0.34), CFrame.new(0, 0.23, -0.08), dark, metal)
-	tube(0.15, 0.36, CFrame.new(0, 0.33, -0.1), graphite, metal)
+	block(Vector3.new(0.14, 0.08, 0.34), CFrame.new(0, 0.23, -0.08), dark, metal, "Optic")
+	tube(0.15, 0.36, CFrame.new(0, 0.33, -0.1), graphite, metal, "Optic")
 	tube(0.12, 0.02, CFrame.new(0, 0.33, -0.29), accent, neon)
 	tube(0.1, 0.02, CFrame.new(0, 0.33, 0.09), dark, plastic)
 	-- Charging handle and ejection port.
@@ -101,8 +118,14 @@ local function buildArc(parent: Instance)
 	block(Vector3.new(0.02, 0.09, 0.22), CFrame.new(0.155, 0.05, 0.05), dark, plastic)
 	-- Curved magazine, grip and trigger guard.
 	local mag = CFrame.new(0, -0.36, 0.24) * CFrame.Angles(-0.18, 0, 0)
-	block(Vector3.new(0.2, 0.44, 0.26), mag, polymer, plastic)
-	block(Vector3.new(0.19, 0.3, 0.25), mag * CFrame.new(0, -0.34, 0.06) * CFrame.Angles(-0.28, 0, 0), polymer, plastic)
+	block(Vector3.new(0.2, 0.44, 0.26), mag, polymer, plastic, "Magazine")
+	block(
+		Vector3.new(0.19, 0.3, 0.25),
+		mag * CFrame.new(0, -0.34, 0.06) * CFrame.Angles(-0.28, 0, 0),
+		polymer,
+		plastic,
+		"Magazine"
+	)
 	block(Vector3.new(0.21, 0.05, 0.28), mag * CFrame.new(0, -0.52, 0.12) * CFrame.Angles(-0.28, 0, 0), steel, metal)
 	local grip = CFrame.new(0, -0.34, 0.5) * CFrame.Angles(-0.32, 0, 0)
 	block(Vector3.new(0.18, 0.44, 0.22), grip, polymer, plastic)
@@ -112,16 +135,22 @@ local function buildArc(parent: Instance)
 	block(Vector3.new(0.04, 0.1, 0.05), CFrame.new(0, -0.32, 0.34), steel, metal)
 	block(Vector3.new(0.035, 0.1, 0.04), CFrame.new(0, -0.28, 0.18) * CFrame.Angles(0.2, 0, 0), dark, metal)
 	-- Stock tube, cheek rest, butt pad and sling loop.
-	tube(0.1, 0.5, CFrame.new(0, 0.02, 0.78), steel, metal)
-	block(Vector3.new(0.26, 0.3, 0.5), CFrame.new(0, -0.02, 1.02), polymer, plastic)
+	tube(0.1, 0.5, CFrame.new(0, 0.02, 0.78), steel, metal, "Stock")
+	block(Vector3.new(0.26, 0.3, 0.5), CFrame.new(0, -0.02, 1.02), polymer, plastic, "Stock")
 	block(Vector3.new(0.2, 0.08, 0.4), CFrame.new(0, 0.16, 0.96), polymer, plastic)
-	block(Vector3.new(0.24, 0.34, 0.08), CFrame.new(0, -0.02, 1.3), dark, plastic)
+	block(Vector3.new(0.24, 0.34, 0.08), CFrame.new(0, -0.02, 1.3), dark, plastic, "Stock")
 	block(Vector3.new(0.05, 0.12, 0.05), CFrame.new(-0.15, -0.1, 1.24), silver, metal)
 	-- Asymmetric cyan seam and a small amber status dot.
 	block(Vector3.new(0.02, 0.09, 0.46), CFrame.new(-0.16, 0.04, -0.5), accent, neon)
 	block(Vector3.new(0.04, 0.04, 0.04), CFrame.new(0.15, -0.08, 0.42), amber, neon)
 	-- Canted foregrip and handguard vents.
-	block(Vector3.new(0.12, 0.28, 0.16), CFrame.new(0, -0.24, -0.9) * CFrame.Angles(0.14, 0, 0), polymer, plastic)
+	block(
+		Vector3.new(0.12, 0.28, 0.16),
+		CFrame.new(0, -0.24, -0.9) * CFrame.Angles(0.14, 0, 0),
+		polymer,
+		plastic,
+		"Underbarrel"
+	)
 	for _, side in { -1, 1 } do
 		block(Vector3.new(0.02, 0.06, 0.18), CFrame.new(side * 0.13, 0.03, -0.82), dark, plastic)
 	end
@@ -200,6 +229,25 @@ function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 	rig.Parent = world
 	local current: Model? = buildArc(rig)
 	local yaw, pitch, distance = 1.22, -0.12, 4.2
+	local targetDistance = 4.2
+	local focusOffset = Vector3.zero
+	local targetFocus = Vector3.zero
+	local highlight = Instance.new("Highlight")
+	highlight.Name = "VF_AttachmentHighlight"
+	highlight.FillColor = Color3.fromRGB(255, 165, 45)
+	highlight.FillTransparency = 0.85
+	highlight.OutlineColor = Color3.fromRGB(255, 165, 45)
+	highlight.OutlineTransparency = 0.1
+	highlight.Enabled = false
+	highlight.Parent = rig
+	local slotPresets: { [string]: { offset: Vector3, distance: number, partName: string } } = {
+		OPTIC = { offset = Vector3.new(0, 0.28, 0), distance = 3.0, partName = "Optic" },
+		MUZZLE = { offset = Vector3.new(-0.95, 0.06, 0), distance = 3.1, partName = "Muzzle" },
+		BARREL = { offset = Vector3.new(-0.55, 0.06, 0), distance = 3.3, partName = "Barrel" },
+		UNDERBARREL = { offset = Vector3.new(-0.42, -0.22, 0), distance = 3.2, partName = "Underbarrel" },
+		MAGAZINE = { offset = Vector3.new(0.14, -0.34, 0), distance = 3.2, partName = "Magazine" },
+		STOCK = { offset = Vector3.new(0.65, 0.02, 0), distance = 3.4, partName = "Stock" },
+	}
 	local auto = 0
 	local low = false
 	local length = 4.4
@@ -214,7 +262,8 @@ function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 		local aspect = math.max(0.45, bounds.X / math.max(1, bounds.Y))
 		local fit = length / (2 * aspect * math.tan(math.rad(camera.FieldOfView * 0.5)))
 		local eye = distance * math.max(1, fit / 3.5)
-		camera.CFrame = CFrame.lookAt(Vector3.new(0, 0.3, eye), Vector3.new(0, -0.02, 0))
+		local target = Vector3.new(0, -0.02, 0) + focusOffset
+		camera.CFrame = CFrame.lookAt(Vector3.new(focusOffset.X * 0.65, 0.3 + focusOffset.Y * 0.65, eye), target)
 	end
 
 	local preview: Preview
@@ -230,6 +279,11 @@ function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 			preview.model = current
 			length = current:GetExtentsSize().Z * 1.13
 			distance = if weaponId == "side_01" then 3.3 else 4.2
+			targetDistance = distance
+			focusOffset = Vector3.zero
+			targetFocus = Vector3.zero
+			highlight.Adornee = nil
+			highlight.Enabled = false
 			auto = 0
 			apply()
 		end,
@@ -240,8 +294,30 @@ function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 			apply()
 		end,
 		setZoom = function(delta: number)
-			distance = math.clamp(distance + delta * 0.01, 2.4, 6.5)
+			targetDistance = math.clamp(targetDistance + delta * 0.01, 2.4, 6.5)
+			distance = targetDistance
 			apply()
+		end,
+		focusSlot = function(slotName: string?)
+			local spec = if slotName then slotPresets[string.upper(slotName)] else nil
+			if not spec then
+				targetFocus = Vector3.zero
+				targetDistance = 4.2
+				highlight.Adornee = nil
+				highlight.Enabled = false
+				return
+			end
+			targetFocus = spec.offset
+			targetDistance = spec.distance
+			auto = 0
+			local targetPart = if current then current:FindFirstChild(spec.partName, true) else nil
+			if targetPart and targetPart:IsA("BasePart") then
+				highlight.Adornee = targetPart
+				highlight.Enabled = true
+			else
+				highlight.Adornee = current
+				highlight.Enabled = current ~= nil
+			end
 		end,
 		setLow = function(state: boolean)
 			low = state
@@ -294,12 +370,27 @@ function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 	end)
 
 	preview.tick = function(dt: number)
-		if dragging or low then
-			return
+		local dirty = false
+		local lerpAlpha = 1 - math.exp(-dt * 10)
+		if math.abs(targetDistance - distance) > 0.005 then
+			distance += (targetDistance - distance) * lerpAlpha
+			dirty = true
 		end
-		auto += dt
-		if auto > 2.4 then
-			yaw += dt * 0.35
+		if (targetFocus - focusOffset).Magnitude > 0.005 then
+			focusOffset = focusOffset:Lerp(targetFocus, lerpAlpha)
+			dirty = true
+		end
+		if highlight.Enabled and not low then
+			highlight.OutlineTransparency = 0.08 + math.sin(os.clock() * 4.2) * 0.14
+		end
+		if not dragging and not low then
+			auto += dt
+			if auto > 2.4 then
+				yaw += dt * 0.35
+				dirty = true
+			end
+		end
+		if dirty then
 			apply()
 		end
 	end

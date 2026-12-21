@@ -8,6 +8,8 @@ local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
 
 local shared = ReplicatedStorage:WaitForChild("shared")
 local MenuTheme = require(shared:WaitForChild("Config"):WaitForChild("MenuTheme"))
@@ -21,6 +23,7 @@ local LobbyStage = require(script.Parent.LobbyStage)
 local DeployScreen = require(script.Parent.DeployScreen)
 local AudioBus = require(script.Parent.AudioBus)
 local Inputs = require(script.Parent.Parent:WaitForChild("Inputs"))
+local GameAudio = require(script.Parent.Parent:WaitForChild("GameAudio"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -201,9 +204,16 @@ local topBar = Components.Frame(root, {
 	size = UDim2.fromOffset(100, 40),
 	position = UDim2.fromOffset(0, 0),
 	color = MenuTheme.Color.Panel,
-	transparency = 0.25,
+	transparency = 0.35,
 	name = "TopBar",
 })
+topBar.BackgroundColor3 = Color3.fromRGB(16, 19, 24)
+topBar.BackgroundTransparency = 0.35
+local topBarStroke = Instance.new("UIStroke")
+topBarStroke.Color = Color3.fromRGB(120, 134, 150)
+topBarStroke.Transparency = 0.65
+topBarStroke.Thickness = 1
+topBarStroke.Parent = topBar
 local brandMark = require(shared:WaitForChild("VantaLogo"))(topBar)
 brandMark.Name = "BrandMark"
 Components.Label(topBar, {
@@ -259,6 +269,27 @@ local nav = Components.Frame(root, {
 })
 local navButtons: { [string]: TextButton } = {}
 local navOrder: { string } = {}
+local tabUnderline = Instance.new("Frame")
+tabUnderline.Name = "ActiveTabUnderline"
+tabUnderline.BackgroundColor3 = Color3.fromRGB(255, 165, 45)
+tabUnderline.BorderSizePixel = 0
+tabUnderline.Size = UDim2.fromOffset(60, 2)
+tabUnderline.Position = UDim2.new(0, 0, 1, -2)
+tabUnderline.ZIndex = 4
+tabUnderline.Parent = root
+local tabUnderlineTween: Tween? = nil
+local fadePush = Instance.new("Frame")
+fadePush.Name = "DeployFadePush"
+fadePush.BackgroundColor3 = Color3.fromRGB(12, 15, 20)
+fadePush.BackgroundTransparency = 1
+fadePush.BorderSizePixel = 0
+fadePush.Size = UDim2.fromScale(1, 1)
+fadePush.Visible = false
+fadePush.ZIndex = 20
+fadePush.Parent = root
+local lobbyDof: DepthOfFieldEffect? = nil
+local lobbyDofSaved: { enabled: boolean, focusDistance: number, inFocusRadius: number, farIntensity: number }? = nil
+local lobbyTime = 0
 local content = Components.Frame(root, {
 	size = UDim2.fromScale(0.6, 0.6),
 	position = UDim2.fromOffset(0, 0),
@@ -394,6 +425,7 @@ local function navigate(id: string)
 	if not MenuState.Select(state, id) then
 		return
 	end
+	GameAudio.Play("RelayLink", { speed = 1.65, volume = 0.38 })
 	sound(if id == "play" then "back" else "hover")
 	rebuild()
 end
@@ -485,6 +517,23 @@ local function deploy(mapId: string)
 	local token = deployToken + 1
 	deployToken = token
 	sound("deploy")
+	if not (player:GetAttribute("VFReducedMotion") == true) then
+		fadePush.Visible = true
+		fadePush.BackgroundTransparency = 1
+		TweenService:Create(
+			fadePush,
+			TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ BackgroundTransparency = 0.15 }
+		):Play()
+		local cam = workspace.CurrentCamera
+		if cam then
+			TweenService:Create(
+				cam,
+				TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{ FieldOfView = math.max(24, cam.FieldOfView - 6) }
+			):Play()
+		end
+	end
 	local handle = DeployScreen.Show(
 		{
 			id = map.id,
@@ -498,6 +547,8 @@ local function deploy(mapId: string)
 		layout,
 		function()
 			-- Return to lobby from a failed or slow deployment.
+			fadePush.Visible = false
+			fadePush.BackgroundTransparency = 1
 			send("ReturnLobby", nil)
 			if deployHandle then
 				deployHandle.destroy()
@@ -566,9 +617,7 @@ rebuild = function()
 		button.BackgroundTransparency = if active then 0.42 else 0.8
 		button.TextStrokeTransparency = 0.48
 		local indicator = button:FindFirstChild("Current") :: Frame
-		indicator.Visible = active
-		indicator.Position = UDim2.new(0.2, 0, 1, -2)
-		indicator.Size = UDim2.new(0.6, 0, 0, 2)
+		indicator.Visible = false
 		button.BackgroundColor3 = hex(if active then "614725" else "10141A")
 		button.TextColor3 = hex(if active then MenuTheme.Color.Amber else MenuTheme.Color.Text)
 		local stroke = button:FindFirstChildOfClass("UIStroke")
@@ -601,6 +650,28 @@ rebuild = function()
 		ctx.actions.preview(readProfile().operator)
 	end
 	Screens.Build(state.destination, content, ctx, rebuild)
+	local activeBtn = navButtons[state.destination]
+	if activeBtn and #navOrder > 0 then
+		local idx = table.find(navOrder, state.destination) or 1
+		local targetPos = nav.Position
+			+ UDim2.fromOffset(nav.AbsoluteSize.X * (idx - 1) / #navOrder, nav.AbsoluteSize.Y - 2)
+		local targetSize = UDim2.fromOffset(nav.AbsoluteSize.X / #navOrder - 4, 2)
+		if tabUnderlineTween then
+			tabUnderlineTween:Cancel()
+			tabUnderlineTween = nil
+		end
+		if player:GetAttribute("VFReducedMotion") == true then
+			tabUnderline.Position = targetPos
+			tabUnderline.Size = targetSize
+		else
+			tabUnderlineTween = TweenService:Create(
+				tabUnderline,
+				TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{ Position = targetPos, Size = targetSize }
+			)
+			tabUnderlineTween:Play()
+		end
+	end
 	local destinationButton = navButtons[state.destination]
 	for i, id in navOrder do
 		local button = navButtons[id]
@@ -698,6 +769,9 @@ ctx = setmetatable({
 			if stage and op and stage.operator ~= id then
 				stage.setOperator(id, op.accent)
 			end
+		end,
+		playlist = function(id: string)
+			send("Playlist", id)
 		end,
 		trial = function(id: string)
 			send("TrialWeapon", id)
@@ -850,6 +924,11 @@ local function startRender()
 		if stage then
 			stage.update(dt, state.destination)
 		end
+		lobbyTime += dt
+		if player:GetAttribute("VFReducedMotion") ~= true and player:GetAttribute("VFGraphicsPreset") ~= "Low" then
+			local sway = CFrame.new(math.sin(lobbyTime * 0.45) * 0.08, math.cos(lobbyTime * 0.35) * 0.05, 0)
+			camera.CFrame *= sway
+		end
 		if os.clock() >= toastUntil and toast.Text ~= "" then
 			toast.Text = ""
 		end
@@ -893,6 +972,33 @@ local function openMenu()
 		stage.setOperator(operator.id, operator.accent)
 	end
 	stage.setLow(player:GetAttribute("VFGraphicsPreset") == "Low")
+	if not lobbyDof then
+		local existing = Lighting:FindFirstChild("VF_LobbyDepthOfField")
+		if existing and existing:IsA("DepthOfFieldEffect") then
+			lobbyDof = existing
+		else
+			local created = Instance.new("DepthOfFieldEffect")
+			created.Name = "VF_LobbyDepthOfField"
+			created.Parent = Lighting
+			lobbyDof = created
+		end
+	end
+	if lobbyDof then
+		lobbyDofSaved = {
+			enabled = lobbyDof.Enabled,
+			focusDistance = lobbyDof.FocusDistance,
+			inFocusRadius = lobbyDof.InFocusRadius,
+			farIntensity = lobbyDof.FarIntensity,
+		}
+		lobbyDof.FocusDistance = 12
+		lobbyDof.InFocusRadius = 18
+		lobbyDof.FarIntensity = 0.45
+		lobbyDof.NearIntensity = 0
+		lobbyDof.Enabled = player:GetAttribute("VFGraphicsPreset") ~= "Low"
+	end
+	fadePush.Visible = false
+	fadePush.BackgroundTransparency = 1
+	lobbyTime = 0
 	music = AudioBus.Music()
 	ambience = AudioBus.Ambience()
 	startRender()
@@ -933,6 +1039,19 @@ closeMenu = function()
 		end
 		cameraSave = nil
 	end
+	if lobbyDof then
+		if lobbyDofSaved then
+			lobbyDof.Enabled = lobbyDofSaved.enabled
+			lobbyDof.FocusDistance = lobbyDofSaved.focusDistance
+			lobbyDof.InFocusRadius = lobbyDofSaved.inFocusRadius
+			lobbyDof.FarIntensity = lobbyDofSaved.farIntensity
+			lobbyDofSaved = nil
+		else
+			lobbyDof.Enabled = false
+		end
+	end
+	fadePush.Visible = false
+	fadePush.BackgroundTransparency = 1
 	freezeCharacter(false)
 	restoreCore()
 	GuiService.SelectedObject = nil
@@ -1066,7 +1185,8 @@ do
 	player:GetAttributeChangedSignal(attribute):Connect(scheduleRefresh)
 end
 
-for _, key in { "VFMap", "VFPracticeAvailable" } do
+player:GetAttributeChangedSignal("VFPlaylist"):Connect(scheduleRefresh)
+for _, key in { "VFMap", "VFPracticeAvailable", "VFRotationMap", "VFMatchMode", "VFPvP" } do
 	ReplicatedStorage:GetAttributeChangedSignal(key):Connect(scheduleRefresh)
 end
 root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()

@@ -106,7 +106,20 @@ local function allowedMap(mapId: string): boolean
 	return false
 end
 
+local rotation = require(ReplicatedStorage.shared.MapRotationConfig)
+local modes = require(ReplicatedStorage.shared.GameModeConfig)
+local function rotate()
+	local current = ReplicatedStorage:GetAttribute("VFRotationMap")
+	local choices = {}
+	for _, map in rotation.List() do
+		if map.id ~= current then
+			table.insert(choices, map.id)
+		end
+	end
+	ReplicatedStorage:SetAttribute("VFRotationMap", choices[math.random(#choices)])
+end
 function MenuService.Start()
+	ReplicatedStorage:SetAttribute("VFRotationMap", "DeadHarbor")
 	flags = FeatureFlags.new()
 	ReplicatedStorage:SetAttribute("VFMatchmakingEnabled", flags.MatchmakingEnabled)
 	ReplicatedStorage:SetAttribute("VFStoreEnabled", flags.StoreEnabled)
@@ -126,7 +139,14 @@ function MenuService.Start()
 			if not session or type(action) ~= "string" then
 				return
 			end
-			if action == "SetOperator" then
+			if
+				action == "Playlist"
+				and not player:GetAttribute("VFDeployReady")
+				and type(value) == "string"
+				and table.find(modes.Order, value)
+			then
+				player:SetAttribute("VFPlaylist", value)
+			elseif action == "SetOperator" then
 				if typeof(value) == "string" and session.owned[value] and not player:GetAttribute("VFDeployReady") then
 					session.operator = value
 					player:SetAttribute("VFOperator", value)
@@ -168,6 +188,17 @@ function MenuService.Start()
 				player:SetAttribute("VFDeployReady", nil)
 			elseif action == "Deploy" then
 				if typeof(value) == "string" and not player:GetAttribute("VFDeployReady") and allowedMap(value) then
+					if value == "DeadHarbor" then
+						local n = 0
+						for _, peer in Players:GetPlayers() do
+							if peer:GetAttribute("VFDeployReady") == "DeadHarbor" then
+								n += 1
+							end
+						end
+						if n >= 12 or ReplicatedStorage:GetAttribute("VFMatchPhase") == "Results" then
+							return
+						end
+					end
 					if player:GetAttribute("VFDeployReady") ~= value then
 						player:SetAttribute("VFDeployedAt", workspace:GetServerTimeNow())
 					end
@@ -192,6 +223,7 @@ end
 
 return {
 	Name = "MenuService",
+	Rotate = rotate,
 	Start = MenuService.Start,
 	Stop = MenuService.Stop,
 	RecordShot = function(player: Player, hit: boolean)

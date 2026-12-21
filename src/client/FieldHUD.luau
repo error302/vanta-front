@@ -119,28 +119,7 @@ local function build(gui: ScreenGui)
 	local feedback = label(gui, 0, 0, 266, 22, 13, gold)
 	feedback.AnchorPoint = Vector2.new(0.5, 0.5)
 	feedback.Position = UDim2.fromScale(0.5, 0.64)
-	local match = frame(gui, 0, 0, 108, 68, ink)
-	match.Name = "Match"
-	match.BackgroundTransparency = 1
-	match.Visible = false
-	local left = label(match, 5, 18, 50, 13, 10, cyan)
-	local right = label(match, 5, 42, 50, 13, 10, gold)
-	local leftScore = label(match, 55, 15, 49, 16, 15, white)
-	local rightScore = label(match, 55, 39, 49, 16, 15, white)
-	local timer = label(match, 58, 1, 46, 14, 12, white)
-	local phaseLabel = label(match, 5, 1, 53, 14, 10, white)
-	for _, item in { left, right, phaseLabel } do
-		item.TextXAlignment = Enum.TextXAlignment.Left
-	end
-	for _, item in { leftScore, rightScore, timer } do
-		item.TextXAlignment = Enum.TextXAlignment.Right
-	end
-	local matchScale = Instance.new("UIScale")
-	matchScale.Parent = match
-	local lumenTrack = frame(match, 5, 33, 98, 3, Color3.fromHex("354551"))
-	local vantaTrack = frame(match, 5, 57, 98, 3, Color3.fromHex("354551"))
-	local lumenBar = frame(lumenTrack, 0, 0, 0, 3, cyan)
-	local vantaBar = frame(vantaTrack, 0, 0, 0, 3, gold)
+	local updateMatch = require(script.Parent.MatchOverlay)(gui)
 	local streak = overlay(gui, 114, 23)
 	streak.Name = "ScorestreakProgress"
 	streak.AnchorPoint = Vector2.new(1, 1)
@@ -175,6 +154,7 @@ local function build(gui: ScreenGui)
 	local endAt = 0
 	local lastHealth = -1
 	local bonuses, bonusUntil = 0, 0
+	local captures, captureUntil = 0, 0
 	local lastReserve = -1
 	local downs = 0
 	local owner: Model? = nil
@@ -205,27 +185,20 @@ local function build(gui: ScreenGui)
 	scale.Parent = plate
 	local compact = false
 	local lastHits = -1
-	local lastMatch = ""
+
 	local lastOperator = ""
 	local canShowBearing = false
 	local desktop: { [GuiObject]: { UDim2 } } = {}
 	for _, item in { health, ammo, track, value, cross, count, title, number, capacity, rail, warning } do
 		desktop[item] = { item.Position, item.Size }
 	end
-	local function dockScore()
-		-- The map already accounts for device insets and the Roblox top bar.
-		match.Position = radar.Position + UDim2.fromOffset(0, radar.Size.Y.Offset + 4)
-	end
-	radar:GetPropertyChangedSignal("Position"):Connect(dockScore)
-	radar:GetPropertyChangedSignal("Size"):Connect(dockScore)
 	local function layout()
 		local width = gui.AbsoluteSize.X
 		local height = gui.AbsoluteSize.Y
 		compact = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		local narrow = compact or width < 600
 		scale.Scale = if narrow then math.clamp(width / 710, 0.8, 0.96) else math.clamp(height / 800, 0.85, 1.2)
-		matchScale.Scale = if narrow then 0.9 else math.clamp(height / 720, 0.96, 1.15)
-		dockScore()
+
 		streakScale.Scale = if narrow then 0.95 else math.clamp(height / 720, 1, 1.2)
 		streak.AnchorPoint = Vector2.new(if narrow then 0.5 else 1, 1)
 		streak.Position = if narrow
@@ -302,6 +275,7 @@ local function build(gui: ScreenGui)
 			lastHealth = -1
 			downs = 0
 			bonuses, bonusUntil = 0, 0
+			captures, captureUntil = 0, 0
 			endAt = 0
 			damageAt = 0
 		end
@@ -319,15 +293,21 @@ local function build(gui: ScreenGui)
 			end
 			local b = character:GetAttribute("VFHeadBonuses") or 0
 			if b > bonuses then
-				bonusUntil = now + 1.6
+				bonusUntil = now + 1.2
 			end
 			bonuses = b
+			local nextCaptures = character:GetAttribute("VFRelayCaptures") or 0
+			if nextCaptures > captures then
+				captureUntil = now + 1.2
+				endAt = math.max(endAt, captureUntil)
+			end
+			captures = nextCaptures
 			local nextDowns = character:GetAttribute("VFPracticeDowns") or 0
 			if nextDowns > downs then
-				if bonusUntil < now + 1.48 then
+				if bonusUntil < now + 1.08 then
 					bonusUntil = 0
 				end
-				endAt = now + 1.6
+				endAt = now + 1.2
 			end
 			downs = nextDowns
 		end
@@ -343,8 +323,20 @@ local function build(gui: ScreenGui)
 		end
 		feedback.Visible = now < endAt
 		if feedback.Visible then
-			feedback.Text = if now < bonusUntil then "+100 ELIMINATION   +50 HEADSHOT" else "+100 ELIMINATION"
-			feedback.TextTransparency = math.clamp(1 - (endAt - now) * 3, 0, 1)
+			local parts = {}
+			if now < captureUntil and downs == 0 then
+				table.insert(parts, "+50 RELAY CAPTURE")
+			else
+				table.insert(parts, "+100 ELIMINATION")
+				if now < bonusUntil then
+					table.insert(parts, "+50 HEADSHOT")
+				end
+				if now < captureUntil then
+					table.insert(parts, "+50 RELAY CAPTURE")
+				end
+			end
+			feedback.Text = table.concat(parts, "   ")
+			feedback.TextTransparency = math.clamp(1 - (endAt - now) / 1.2, 0, 1)
 		end
 		local reserve = if h then h:GetAttribute("VFReserve") else nil
 		if reserve ~= lastReserve or charge ~= lastCharge or stowed ~= wasStowed or refilling ~= wasRefilling then
@@ -368,6 +360,7 @@ local function build(gui: ScreenGui)
 		local rs = ReplicatedStorage
 		local active = player:GetAttribute("VFDeployReady") == "DeadHarbor" and rs:GetAttribute("VFPvP") == true
 		strip.Visible = canShowBearing
+			and not active
 			and (
 				active
 				or rs:GetAttribute("VFMap") ~= "DeadHarbor"
@@ -414,14 +407,15 @@ local function build(gui: ScreenGui)
 			1
 		)
 		local matchPhase = rs:GetAttribute("VFMatchPhase")
-		if match.Visible ~= active then
-			match.Visible = active
-		end
+		updateMatch(active)
 		streak.Visible = localTestBuild and active and matchPhase == "Active"
-		updateKit(h, compact or gui.AbsoluteSize.X < 600, downs + 0.5 * bonuses, refilling)
-		local earned = downs * 100 + bonuses * 50
+		local earned = downs * 100
+			+ bonuses * 50
+			+ captures * 50
+			+ (character and character:GetAttribute("VFTagPoints") or 0)
+		updateKit(h, compact or gui.AbsoluteSize.X < 600, earned / 100, refilling)
 		local used = if h then h:GetAttribute("VFUsed") or 0 else 0
-		local ready = kit.ready(earned, used)
+		local ready = kit.ready(earned, used, player:GetAttribute("VFPerkHardline") == true)
 		if streak.Visible then
 			local previous = 0
 			for i, threshold in tiers do
@@ -437,49 +431,6 @@ local function build(gui: ScreenGui)
 				previous = threshold
 			end
 		end
-		if not active then
-			return
-		end
-		local clock = tonumber(rs:GetAttribute("VFMatchClock")) or 0
-		local l = tonumber(rs:GetAttribute("VFScoreLumen")) or 0
-		local v = tonumber(rs:GetAttribute("VFScoreVanta")) or 0
-		local team = player:GetAttribute("VFTeam")
-		local winner = rs:GetAttribute("VFMatchWinner") or ""
-		local limit = math.max(1, tonumber(rs:GetAttribute("VFScoreLimit")) or 50)
-		local accessible = player:GetAttribute("VFColorblind") == true
-		local key = string.format(
-			"%s/%s/%s/%d/%d/%d/%d/%d/%s",
-			tostring(matchPhase),
-			tostring(team),
-			winner,
-			clock,
-			l,
-			v,
-			limit,
-			downs,
-			tostring(accessible)
-		)
-		if lastMatch == key then
-			return
-		end
-		lastMatch = key
-		left.Text = if team == "Lumen" then "LUMEN •" else "LUMEN"
-		right.Text = if team == "Vanta" then "• VANTA" else "VANTA"
-		local hostile = if accessible then gold else Color3.fromHex("FF7669")
-		left.TextColor3 = if team == "Vanta" then hostile else cyan
-		right.TextColor3 = if team == "Vanta" then cyan else hostile
-		leftScore.TextColor3 = left.TextColor3
-		rightScore.TextColor3 = right.TextColor3
-		lumenBar.BackgroundColor3 = left.TextColor3
-		vantaBar.BackgroundColor3 = right.TextColor3
-		leftScore.Text, rightScore.Text = tostring(l), tostring(v)
-		lumenBar.Size = UDim2.fromScale(math.clamp(l / limit, 0, 1), 1)
-		vantaBar.Size = UDim2.fromScale(math.clamp(v / limit, 0, 1), 1)
-		timer.Text = string.format("%02d:%02d", clock // 60, clock % 60)
-		phaseLabel.Text = if matchPhase == "Results"
-			then (if winner == "Draw" then "DRAW" elseif winner == team then "VICTORY" else "DEFEAT")
-			elseif matchPhase == "Countdown" then "READY"
-			else "TDM"
 	end
 end
 return build

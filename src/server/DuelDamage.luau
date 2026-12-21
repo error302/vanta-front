@@ -31,7 +31,7 @@ return function(
 		return false
 	end
 	if h.Health <= 0 then
-		match.AddScore(match.State().Players[shooter.UserId], 1)
+		match.Elimination(shooter, victim, part.Position)
 		local attacker = shooter.Character
 		if attacker then
 			attacker:SetAttribute("VFPracticeDowns", (attacker:GetAttribute("VFPracticeDowns") or 0) + 1)

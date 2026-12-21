@@ -1,6 +1,7 @@
 --!strict
 -- Icons are drawn locally. The weapon portrait shares the actual ARC mesh.
 local storage = game:GetService("ReplicatedStorage")
+local players = game:GetService("Players")
 local input = game:GetService("UserInputService")
 local inputs = require(script.Parent.Inputs)
 local catalog = require(storage.shared.TrialArsenal)
@@ -169,7 +170,8 @@ return function(ammo: Frame, title: TextLabel, streak: Frame, points: TextLabel)
 		local id = h:GetAttribute("VFWeapon") or "ar_01"
 		local slot = h:GetAttribute("VFSlot") or "Gun"
 		local used = h:GetAttribute("VFUsed") or 0
-		local ready = kit.ready(downs * 100, used)
+		local hardline = players.LocalPlayer ~= nil and players.LocalPlayer:GetAttribute("VFPerkHardline") == true
+		local ready = kit.ready(downs * 100, used, hardline)
 		local touch = input.PreferredInput == Enum.PreferredInput.Touch
 		local signature = table.concat({
 			slot,
@@ -212,10 +214,14 @@ return function(ammo: Frame, title: TextLabel, streak: Frame, points: TextLabel)
 		action.Visible = enabled and ready ~= nil
 		points.TextColor3 = if action.Visible then amber else white
 		if enabled then
+			local nextTier = if used < 3 then kit.tiers[used + 1] else 0
+			if hardline and nextTier > 0 then
+				nextTier = math.max(0, nextTier - 100)
+			end
 			points.Text = if ready
 				then (if touch then "TAP  " else "[4]  ") .. kit.names[ready]
 				elseif used == 3 then "COMPLETE"
-				else kit.names[used + 1] .. "  " .. (downs * 100) .. " / " .. kit.tiers[used + 1]
+				else kit.names[used + 1] .. "  " .. math.round(downs * 100) .. " / " .. nextTier
 		end
 	end
 end

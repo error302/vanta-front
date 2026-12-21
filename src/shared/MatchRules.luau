@@ -27,10 +27,10 @@ MatchRules.Teams = { "Lumen", "Vanta" } :: { Team }
 
 function MatchRules.DefaultConfig(): Config
 	return {
-		CountdownSeconds = 3,
+		CountdownSeconds = 15,
 		DurationSeconds = 480,
-		ResultsSeconds = 4,
-		ScoreLimit = 50,
+		ResultsSeconds = 10,
+		ScoreLimit = 75,
 		MinPlayersToStart = 1,
 		TeamSize = 6,
 	}

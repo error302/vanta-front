@@ -84,7 +84,8 @@ do
 	local first = fires[1].t
 	assert(near(first, T.warmup + T.telegraph, 0.12), "First shot timing " .. first)
 	assert(near(fires[2].t - fires[1].t, T.burstInterval, 0.05), "Burst interval " .. (fires[2].t - fires[1].t))
-	assert(#fires <= 4, "Pause and reposition must bound shots in 9.5s")
+	local burstLimit = (lane.burstShots or T.burstShots) * 2
+	assert(#fires <= burstLimit, "Pause and reposition must bound shots in 9.5s: " .. #fires)
 	assert(b.lastSeen and near(b.lastSeen.x, px, 0.01), "Last seen position tracked")
 	local seenStates = {}
 	for _, tr in transitions do

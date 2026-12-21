@@ -1,207 +1,312 @@
 --!strict
--- Minimal server-authoritative TDM lifecycle for Dead Harbor.
--- Teams/scores/phase are owned here; no client outcome authority.
-
+-- Server adapter for team membership, map lifecycle and objective samples.
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
-
-local MatchRules = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("MatchRules"))
-
-local MatchService = {}
-MatchService.Name = "MatchService"
-
-local connections: { RBXScriptConnection } = {}
-local state = MatchRules.New()
-local config = MatchRules.DefaultConfig()
-local active = false
-local accumulator = 0
-local pvp = false
-local round = 0
-local resultsTime = 0
+local rs = game:GetService("ReplicatedStorage")
+local run = game:GetService("RunService")
+local rules = require(rs.shared.MatchRules)
+local config = require(rs.shared.GameModeConfig)
+local engine = require(script.Parent.ModeEngine)
+local arena = require(script.Parent.MatchArena)
+local menu = require(script.Parent.MenuService)
+local MatchService = { Name = "MatchService" }
+local s: any = rules.New()
 local watchers: { [Player]: RBXScriptConnection } = {}
-
-local function isDeadHarbor(): boolean
-	return ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor"
+local connections: { RBXScriptConnection } = {}
+local active, pvp, returning = false, false, false
+local round, elapsed = 0, 0
+local roster: { Player } = {}
+local spawned: { [number]: number } = {}
+local function send(key: string, value: any)
+	if rs:GetAttribute(key) ~= value then
+		rs:SetAttribute(key, value)
+	end
 end
-
 local function publish()
-	ReplicatedStorage:SetAttribute("VFPvP", pvp)
-	ReplicatedStorage:SetAttribute("VFMatchPhase", state.Phase)
-	ReplicatedStorage:SetAttribute("VFMatchClock", math.ceil(math.max(0, state.Clock)))
-	ReplicatedStorage:SetAttribute("VFScoreLimit", config.ScoreLimit)
-	ReplicatedStorage:SetAttribute("VFScoreLumen", state.Scores.Lumen)
-	ReplicatedStorage:SetAttribute("VFScoreVanta", state.Scores.Vanta)
-	ReplicatedStorage:SetAttribute("VFMatchWinner", if state.Result then state.Result.Winner else "")
+	send("VFPvP", pvp)
+	send("VFMatchMode", if pvp then s.mode.id else "SOLO")
+	send("VFMatchClock", math.ceil(math.max(0, s.Clock) - 1e-6))
+	send("VFScoreLimit", if pvp then s.mode.scoreLimit else 75)
+	send("VFScoreLumen", s.Scores.Lumen)
+	send("VFScoreVanta", s.Scores.Vanta)
+	send("VFMatchWinner", if s.Result then s.Result.Winner else "")
+	send("VFMatchStatus", if pvp then s.status else "")
+	send("VFZone", if pvp then s.zone else 0)
+	send("VFHolder", if pvp then s.holder else "")
+	send("VFAttack", if pvp then s.attack else "")
+	send("VFRound", if pvp then s.roundNumber else 0)
+	send("VFChargeSite", if pvp then s.site else 0)
+	for i = 1, 3 do
+		local f = if pvp then s.flags[i] else nil
+		send(
+			"VFFlag" .. i,
+			if not f
+				then ""
+				elseif f.contested then "Contested"
+				elseif f.by ~= "" then f.by .. " " .. math.floor(f.progress * 100 / 8) .. "%"
+				else f.owner
+		)
+	end
+	send("VFMatchPhase", s.Phase)
 end
-
-local function restart()
+local spawnDeadline = 0
+local function invalidate()
+	spawnDeadline = os.clock() + 6
 	round += 1
-	resultsTime = 0
-	accumulator = 0
-	MatchRules.Reset(state)
-	MatchRules.StartCountdown(state, config)
+	table.clear(spawned)
+	for _, p in roster do
+		p:SetAttribute("VFOut", nil)
+	end
+end
+local function startMatch()
+	invalidate()
+	elapsed = 0
+	arena.clear()
+	rules.Reset(s)
+	if pvp then
+		local id = roster[1]:GetAttribute("VFPlaylist") or "TDM"
+		engine.start(s, config, id)
+		arena.build(rs:GetAttribute("VFRotationMap") or "DeadHarbor", s.mode.id)
+	elseif #roster == 1 then
+		s.Phase = "Active"
+	end
+	for _, p in roster do
+		p:SetAttribute("VFRoundKills", 0)
+		p:SetAttribute("VFRoundDeaths", 0)
+	end
 	publish()
 end
-
-local function syncPlayers(leaving: Player?)
-	if not active then
+local function sync(leaving: Player?)
+	if not active or returning then
 		return
 	end
-	local roster = {}
-	for _, player in Players:GetPlayers() do
-		if player ~= leaving and player:GetAttribute("VFDeployReady") == "DeadHarbor" then
-			table.insert(roster, player)
+	local nextRoster = {}
+	local first = roster[1]
+	for _, p in Players:GetPlayers() do
+		if p ~= leaving and p:GetAttribute("VFDeployReady") == "DeadHarbor" and #nextRoster < 12 then
+			table.insert(nextRoster, p)
 		else
-			MatchRules.RemovePlayer(state, player.UserId)
-			player:SetAttribute("VFTeam", nil)
+			rules.RemovePlayer(s, p.UserId)
+			spawned[p.UserId] = nil
+			p:SetAttribute("VFTeam", nil)
+			p:SetAttribute("VFOut", nil)
 		end
 	end
 	if leaving then
-		MatchRules.RemovePlayer(state, leaving.UserId)
+		rules.RemovePlayer(s, leaving.UserId)
 	end
-	for _, player in roster do
-		MatchRules.AssignTeam(state, player.UserId)
+	if first then
+		local idx = table.find(nextRoster, first)
+		if idx and idx > 1 then
+			table.remove(nextRoster, idx)
+			table.insert(nextRoster, 1, first)
+		end
 	end
-	-- If one entire side left, re-seed rather than continue a one-sided round.
-	local rebalance = #roster >= 2
-		and (MatchRules.TeamCount(state, "Lumen") == 0 or MatchRules.TeamCount(state, "Vanta") == 0)
+	local previous = roster[1]
+	roster = nextRoster
+	for _, p in roster do
+		if not s.Players[p.UserId] and pvp and s.mode.livesPerRound and s.Phase == "Active" then
+			s.out[p.UserId] = true
+			p:SetAttribute("VFOut", true)
+		end
+		rules.AssignTeam(s, p.UserId)
+	end
+	local rebalance = #roster >= 2 and (rules.TeamCount(s, "Lumen") == 0 or rules.TeamCount(s, "Vanta") == 0)
 	if rebalance then
-		table.clear(state.Players)
+		table.clear(s.Players)
 	end
-	for _, player in roster do
-		player:SetAttribute("VFTeam", MatchRules.AssignTeam(state, player.UserId))
+	for _, p in roster do
+		p:SetAttribute("VFTeam", rules.AssignTeam(s, p.UserId))
 	end
-	local nextPvP = #roster >= 2
-	if nextPvP ~= pvp or rebalance or #roster == 0 or state.Phase == "Waiting" then
-		pvp = nextPvP
-		restart()
+	if pvp and s.Phase == "Results" then
+		return
+	end
+	local multi = #roster >= 2
+	if multi ~= pvp or rebalance or #roster == 0 or s.Phase == "Waiting" or (not multi and previous ~= roster[1]) then
+		pvp = multi
+		startMatch()
 	end
 end
-
+local function peers(except: Player?): { any }
+	local list = {}
+	for _, p in roster do
+		if p == except or spawned[p.UserId] ~= round or s.out[p.UserId] then
+			continue
+		end
+		local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+		if h and h.Health > 0 and h.RootPart then
+			table.insert(list, { uid = p.UserId, team = s.Players[p.UserId], pos = h.RootPart.Position })
+		end
+	end
+	return list
+end
 function MatchService.Round(): number
 	return round
 end
-
 function MatchService.IsPvP(): boolean
 	return pvp
 end
-
-function MatchService.Spawn(player: Player): CFrame?
-	local team = state.Players[player.UserId]
-	if not team or not pvp then
+function MatchService.State()
+	return s
+end
+function MatchService.Spawn(p: Player): CFrame?
+	local team = s.Players[p.UserId]
+	if not team or not pvp or s.out[p.UserId] then
 		return nil
 	end
-	local slot = 1
-	for id, other in state.Players do
-		if other == team and id < player.UserId then
-			slot += 1
-		end
-	end
-	local x, z, forward = MatchRules.Spawn(team, slot)
-	local pos = Vector3.new(x, 4, z)
-	return CFrame.lookAt(pos, pos + Vector3.new(0, 0, forward))
+	local cf = arena.spawn(team, s.half or s.attack == "Vanta", s.mode.flipSpawns, peers(p))
+	spawned[p.UserId] = round
+	return cf
 end
-
-function MatchService.CanDamage(player: Player, victim: Player): boolean
+function MatchService.CanDamage(p: Player, v: Player): boolean
 	return active
 		and pvp
-		and player:GetAttribute("VFDeployReady") == "DeadHarbor"
-		and victim:GetAttribute("VFDeployReady") == "DeadHarbor"
-		and MatchRules.CanDamage(state, player.UserId, victim.UserId)
+		and not s.out[p.UserId]
+		and not s.out[v.UserId]
+		and p:GetAttribute("VFDeployReady") == "DeadHarbor"
+		and v:GetAttribute("VFDeployReady") == "DeadHarbor"
+		and rules.CanDamage(s, p.UserId, v.UserId)
 end
-
-function MatchService.Start(_kernel)
-	if not isDeadHarbor() then
-		active = false
-		ReplicatedStorage:SetAttribute("VFMatchPhase", "Disabled")
-		return
-	end
-	active = true
-	state = MatchRules.New()
-	pvp = false
-
-	local function watch(player: Player)
-		watchers[player] = player:GetAttributeChangedSignal("VFDeployReady"):Connect(function()
-			syncPlayers(nil)
-		end)
-	end
-	table.insert(
-		connections,
-		Players.PlayerRemoving:Connect(function(player)
-			local connection = watchers[player]
-			if connection then
-				connection:Disconnect()
-			end
-			watchers[player] = nil
-			syncPlayers(player)
-		end)
-	)
-	table.insert(connections, Players.PlayerAdded:Connect(watch))
-	for _, player in Players:GetPlayers() do
-		watch(player)
-	end
-	syncPlayers(nil)
-	table.insert(
-		connections,
-		RunService.Heartbeat:Connect(function(dt)
-			if not active then
-				return
-			end
-			accumulator += dt
-			if accumulator < 0.2 then
-				return
-			end
-			local step = accumulator
-			accumulator = 0
-			local beforePhase = state.Phase
-			local beforeClock = math.ceil(math.max(0, state.Clock))
-			MatchRules.Tick(state, step, config)
-			local clock = math.ceil(math.max(0, state.Clock))
-			if state.Phase ~= beforePhase or clock ~= beforeClock then
-				publish()
-			end
-			if state.Phase == "Results" then
-				resultsTime += step
-				if resultsTime >= config.ResultsSeconds then
-					restart()
-				end
-			end
-		end)
-	)
-end
-
-function MatchService.Stop(_kernel)
-	active = false
-	for _, c in connections do
-		c:Disconnect()
-	end
-	table.clear(connections)
-	for _, c in watchers do
-		c:Disconnect()
-	end
-	table.clear(watchers)
-	pvp = false
-	ReplicatedStorage:SetAttribute("VFPvP", false)
-	MatchRules.Reset(state)
-	ReplicatedStorage:SetAttribute("VFMatchPhase", "Disabled")
-	ReplicatedStorage:SetAttribute("VFMatchWinner", "")
-end
-
--- Called only after a confirmed server elimination.
-function MatchService.AddScore(team: string, amount: number): boolean
-	if not active or (team ~= "Lumen" and team ~= "Vanta") then
+function MatchService.AddScore(team: string, value: number): boolean
+	if not active or not pvp then
 		return false
 	end
-	local ok = MatchRules.AddScore(state, team :: MatchRules.Team, amount, config)
+	local ok = engine.point(s, team, value)
 	if ok then
 		publish()
 	end
 	return ok
 end
-
-function MatchService.State()
-	return state
+function MatchService.Out(victim: Player)
+	if not pvp or not s.mode.livesPerRound or s.Phase ~= "Active" or not s.Players[victim.UserId] then
+		return
+	end
+	s.out[victim.UserId] = true
+	victim:SetAttribute("VFOut", true)
 end
-
+function MatchService.Elimination(shooter: Player, victim: Player, pos: Vector3)
+	if not MatchService.CanDamage(shooter, victim) then
+		return
+	end
+	shooter:SetAttribute("VFRoundKills", (shooter:GetAttribute("VFRoundKills") or 0) + 1)
+	victim:SetAttribute("VFRoundDeaths", (victim:GetAttribute("VFRoundDeaths") or 0) + 1)
+	local team = s.Players[shooter.UserId]
+	local lost = s.Players[victim.UserId]
+	local m = s.mode
+	if m.killPoints > 0 then
+		MatchService.AddScore(team, m.killPoints)
+	elseif m.tagConfirmPoints then
+		local token = round
+		arena.tag(pos, lost, function(p: Player)
+			local side = s.Players[p.UserId]
+			local c = p.Character
+			if
+				token ~= round
+				or not side
+				or not c
+				or s.Phase ~= "Active"
+				or p:GetAttribute("VFDeployReady") ~= "DeadHarbor"
+			then
+				return false
+			end
+			local confirm = side ~= lost
+			if confirm and not MatchService.AddScore(side, m.tagConfirmPoints) then
+				return false
+			end
+			c:SetAttribute(
+				"VFTagPoints",
+				(c:GetAttribute("VFTagPoints") or 0) + (if confirm then m.tagConfirmStreak else m.tagDenyStreak)
+			)
+			return true
+		end)
+	else
+		MatchService.Out(victim)
+	end
+end
+local function heartbeat(dt: number)
+	if not active or not pvp then
+		return
+	end
+	elapsed += dt
+	if elapsed < 0.1 then
+		return
+	end
+	local step = elapsed
+	elapsed = 0
+	local epoch = s.epoch
+	local o = nil
+	if s.Phase == "Active" then
+		o = arena.occupancy(peers(nil))
+		if s.mode.livesPerRound then
+			for _, p in roster do
+				if not s.out[p.UserId] and spawned[p.UserId] ~= round then
+					if os.clock() < spawnDeadline then
+						return
+					end
+					MatchService.Out(p)
+				end
+			end
+		end
+	end
+	engine.tick(s, step, o)
+	if s.epoch ~= epoch then
+		invalidate()
+	end
+	publish()
+	if s.Phase == "ReturnLobby" then
+		returning = true
+		menu.Rotate()
+		for _, p in roster do
+			p:SetAttribute("VFDeployReady", nil)
+		end
+		returning = false
+		sync(nil)
+	end
+end
+function MatchService.Start(_kernel)
+	if rs:GetAttribute("VFMap") ~= "DeadHarbor" then
+		send("VFMatchPhase", "Disabled")
+		return
+	end
+	active = true
+	pvp = false
+	s = rules.New()
+	local function watch(p: Player)
+		watchers[p] = p:GetAttributeChangedSignal("VFDeployReady"):Connect(function()
+			sync(nil)
+		end)
+	end
+	table.insert(
+		connections,
+		Players.PlayerRemoving:Connect(function(p)
+			if watchers[p] then
+				watchers[p]:Disconnect()
+				watchers[p] = nil
+			end
+			sync(p)
+		end)
+	)
+	table.insert(connections, Players.PlayerAdded:Connect(watch))
+	for _, p in Players:GetPlayers() do
+		watch(p)
+	end
+	sync(nil)
+	table.insert(connections, run.Heartbeat:Connect(heartbeat))
+end
+function MatchService.Stop(_kernel)
+	for _, c in connections do
+		c:Disconnect()
+	end
+	for _, c in watchers do
+		c:Disconnect()
+	end
+	table.clear(connections)
+	table.clear(watchers)
+	table.clear(roster)
+	active = false
+	pvp = false
+	arena.clear()
+	rules.Reset(s)
+	publish()
+	send("VFMatchPhase", "Disabled")
+end
 return MatchService

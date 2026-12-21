@@ -8,7 +8,7 @@ local function check(condition: boolean, name: string)
 end
 
 local config = MatchRules.DefaultConfig()
-check(config.ScoreLimit == 50, "default score limit")
+check(config.ScoreLimit == 75, "default score limit")
 check(config.DurationSeconds == 480, "default duration")
 check(config.TeamSize == 6, "default team size")
 
@@ -39,8 +39,8 @@ check(MatchRules.StartCountdown(state, config) == false, "cannot restart countdo
 -- Countdown -> Active.
 MatchRules.Tick(state, 2, config)
 check(state.Phase == "Countdown", "still counting down")
-check(config.CountdownSeconds == 3 and config.ResultsSeconds == 4, "seven seconds between rounds")
-MatchRules.Tick(state, 1, config)
+check(config.CountdownSeconds == 15 and config.ResultsSeconds == 10, "lobby and post-match durations")
+MatchRules.Tick(state, 13, config)
 check(state.Phase == "Active", "countdown becomes active")
 check(state.Clock == config.DurationSeconds, "active clock set")
 check(state.Scores.Lumen == 0 and state.Scores.Vanta == 0, "scores reset on active start")

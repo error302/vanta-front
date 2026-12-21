@@ -17,6 +17,9 @@ patrol.lanes = {
 		patrolSpeed = 3.6,
 		repositionSpeed = 5.2,
 		noticeRange = 52,
+		burstShots = 4,
+		damage = 20,
+		advanceCover = true,
 		route = {
 			{ x = 55, z = 25.2 },
 			{ x = 60.8, z = 22.8 },

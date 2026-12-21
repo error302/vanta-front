@@ -4,11 +4,15 @@ local data = require(shared.MenuData)
 local arc = require(shared.ArcBuild)
 local ui = require(script.Parent.Components)
 local weapon = require(script.Parent.WeaponPreview)
+local GameAudio = require(script.Parent.Parent:WaitForChild("GameAudio"))
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local gui = game:GetService("GuiService")
 local Armory = {}
 local scale = UDim2.fromScale
 local rgb = Color3.fromHex
-local gold, white, muted = "EBAF41", "F1F5F7", "AEC0CA"
+local gold, white, muted = "FFA52D", "F1F5F7", "AEC0CA"
+local slateGlass = Color3.fromRGB(16, 19, 24)
 local function box(
 	parent: Instance,
 	name: string,
@@ -24,17 +28,30 @@ local function box(
 	b.Name = name
 	b.Position = scale(x, y)
 	b.Size = scale(w, h)
-	b.BackgroundColor3 = rgb(if solid then gold elseif active then "443523" else "10141A")
-	b.BackgroundTransparency = if solid then 0 else 0.22
+	b.BackgroundColor3 = if solid then rgb(gold) elseif active then Color3.fromRGB(58, 43, 24) else slateGlass
+	b.BackgroundTransparency = if solid then 0 else 0.32
 	b.BorderSizePixel = 0
 	b.Parent = parent
 	if action then
 		b.Text = ""
-		ui.Bind(b, action)
+		ui.Bind(b, function()
+			GameAudio.Play("RelayLink", { speed = 1.65, volume = 0.28 })
+			action()
+		end)
 	end
 	ui.Corner(b, 4)
 	local border = ui.Stroke(b, if active or solid then gold else "596974", if active or solid then 0 else 0.36, 1)
 	if action then
+		local hoverInfo = TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		b.MouseEnter:Connect(function()
+			GameAudio.Play("RelayLink", { speed = 2.0, volume = 0.14 })
+			TweenService:Create(border, hoverInfo, { Color = rgb(gold), Transparency = 0 }):Play()
+		end)
+		b.MouseLeave:Connect(function()
+			local restColor = if active or solid then rgb(gold) else rgb("596974")
+			local restTrans = if active or solid then 0 else 0.36
+			TweenService:Create(border, hoverInfo, { Color = restColor, Transparency = restTrans }):Play()
+		end)
 		b.SelectionGained:Connect(function()
 			border.Color = rgb(white)
 		end)
@@ -110,8 +127,8 @@ local function meters(parent: Instance, code: number, previous: number, ctx: any
 		local color = if diff == 0
 			then white
 			elseif ctx.colorblind() then (if diff > 0 then "62E9FF" else white)
-			elseif diff > 0 then "6EE6A6"
-			else "FF8176"
+			elseif diff > 0 then "46D778"
+			else "EB4B4B"
 		label(parent, title, 0.07, y, 0.62, 0.093, muted, 14)
 		local num = label(
 			parent,
@@ -379,39 +396,73 @@ function Armory.loadout(ctx: any, parent: Instance)
 			ctx.actions.selectWeapon(id)
 			local sheet = box(root, "Inspect", 0.01, 0.01, 0.98, 0.98)
 			sheet.Active = true
-			sheet.BackgroundTransparency = 0.04
+			sheet.BackgroundTransparency = 0.08
 			local item = data.Weapon(id)
-			local view = weapon.New(sheet, scale(0.61, 0.66))
-			view.frame.Position = scale(0.36, 0.13)
+			local view = weapon.New(sheet, scale(0.68, 0.62))
+			view.frame.Position = scale(0.29, 0.11)
 			view.setWeapon(id)
 			view.setLow(ctx.lowGraphics)
-			label(
-				sheet,
-				string.upper(item.name) .. "   /   " .. string.upper(item.status),
-				0.36,
-				0.02,
-				0.61,
-				0.095,
-				gold,
-				18
-			)
-			label(sheet, "WEAPON FAMILIES", 0.035, 0.02, 0.29, 0.1, white, 16)
-			for i, family in data.WeaponFamilies do
-				local y0 = 0.13 + (i - 1) * 0.135
-				label(sheet, string.upper(family.name), 0.035, y0, 0.29, 0.061, white, 15)
-				label(sheet, string.upper(family.detail), 0.035, y0 + 0.063, 0.29, 0.051, muted, 13)
+			local tickConn = RunService.RenderStepped:Connect(function(dt: number)
+				view.tick(dt)
+			end)
+			sheet.Destroying:Connect(function()
+				tickConn:Disconnect()
+			end)
+			label(sheet, string.upper(item.name) .. "   //   3D GUNSMITH INSPECTION", 0.29, 0.02, 0.68, 0.075, gold, 18)
+			-- Left vertical attachment slot stack.
+			local slotNames = { "OPTIC", "MUZZLE", "BARREL", "UNDERBARREL", "MAGAZINE", "STOCK" }
+			local slotPerks: { [string]: string } = {
+				OPTIC = "REFLEX SIGHT // Clean 1.25x picture, faster target acquisition",
+				MUZZLE = "COMPENSATOR // Reduced vertical climb, tighter follow-up shots",
+				BARREL = "TAC BARREL // Extended effective range and bullet velocity",
+				UNDERBARREL = "ANGLED GRIP // Improved recoil control and ADS stability",
+				MAGAZINE = "EXTENDED MAG // +6 rounds capacity, balanced reload speed",
+				STOCK = "SKELETON STOCK // Faster ADS strafe and sprint-to-fire mobility",
+			}
+			local activeSlot: string? = "OPTIC"
+			local perkCard = box(sheet, "PerkSummary", 0.61, 0.75, 0.36, 0.13)
+			local perkTitle = label(perkCard, "OPTIC", 0.05, 0.1, 0.9, 0.32, gold, 14)
+			local perkBody = label(perkCard, slotPerks.OPTIC, 0.05, 0.44, 0.9, 0.46, muted, 12)
+			perkBody.TextWrapped = true
+			local statBox = box(sheet, "InspectStats", 0.29, 0.75, 0.3, 0.21)
+			meters(statBox, code, previous, ctx)
+			local slotButtons: { [string]: TextButton } = {}
+			local function selectSlot(slotName: string)
+				activeSlot = slotName
+				view.focusSlot(slotName)
+				perkTitle.Text = slotName
+				perkBody.Text = slotPerks[slotName] or ""
+				for name, btn in slotButtons do
+					local chosen = name == slotName
+					local stroke = btn:FindFirstChildOfClass("UIStroke")
+					if stroke then
+						stroke.Color = if chosen then rgb(gold) else rgb("596974")
+						stroke.Transparency = if chosen then 0 else 0.36
+					end
+					btn.BackgroundColor3 = if chosen then Color3.fromRGB(58, 43, 24) else slateGlass
+				end
 			end
-			label(sheet, "DRAG TO ROTATE", 0.36, 0.83, 0.23, 0.11, muted, 14)
+			label(sheet, "ATTACHMENTS", 0.025, 0.02, 0.24, 0.075, white, 16)
+			for i, slotName in slotNames do
+				local y0 = 0.11 + (i - 1) * 0.115
+				local btn = box(sheet, "Slot_" .. slotName, 0.025, y0, 0.24, 0.098, function()
+					selectSlot(slotName)
+				end, slotName == activeSlot)
+				label(btn, slotName, 0.07, 0.18, 0.86, 0.64, white, 14)
+				slotButtons[slotName] = btn
+			end
+			selectSlot("OPTIC")
+			label(sheet, "DRAG TO ROTATE", 0.61, 0.9, 0.16, 0.07, muted, 12)
 			for i, name in { "-", "+" } do
 				caption(
-					box(sheet, "Zoom" .. i, 0.59 + (i - 1) * 0.08, 0.83, 0.07, 0.12, function()
+					box(sheet, "Zoom" .. i, 0.77 + (i - 1) * 0.055, 0.9, 0.048, 0.07, function()
 						view.setZoom(if i == 1 then 40 else -40)
 					end),
 					name
 				)
 			end
 			caption(
-				box(sheet, "Close", 0.76, 0.83, 0.21, 0.12, function()
+				box(sheet, "Close", 0.885, 0.9, 0.085, 0.07, function()
 					sheet:Destroy()
 					if gui.SelectedObject then
 						focus(root, "Customize")
@@ -680,5 +731,61 @@ function Armory.operators(ctx: any, parent: Instance)
 		"DRAG  /  ROTATE",
 		muted
 	)
+end
+local maps = require(shared.MapRotationConfig)
+local layout = require(shared.ArenaLayout)
+function Armory.mode()
+	return if shared.Parent:GetAttribute("VFPvP")
+		then shared.Parent:GetAttribute("VFMatchMode") or "TDM"
+		else game.Players.LocalPlayer:GetAttribute("VFPlaylist") or "TDM"
+end
+function Armory.playlists(list: Instance, ctx: any)
+	local row = ui.Frame(list, { size = UDim2.new(1, -6, 0, 148), transparency = 1 })
+	local rotation = shared.Parent:GetAttribute("VFRotationMap") or "DeadHarbor"
+	for i, id in { "TDM", "RELAY", "DOMINATION", "KILL CONFIRMED", "SEARCH & DESTROY" } do
+		local x = (i - 1) * 0.2 + 0.005
+		local selected = id == Armory.mode()
+		local tile = box(row, id, x, 0, 0.184, 0.28, function()
+			ctx.actions.playlist(id)
+		end, selected, selected)
+		label(
+			tile,
+			({ "TDM", "RELAY", "DOM", "KC", "S&D" })[i],
+			0,
+			0,
+			1,
+			1,
+			if selected then "171B21" else white,
+			14,
+			true
+		)
+	end
+	for i, map in maps.List() do
+		local picked = map.id == rotation
+		local tile = box(row, map.id, (i - 1) * 0.2 + 0.005, 0.35, 0.184, 0.65, nil, picked)
+		local view = Instance.new("ViewportFrame")
+		view.Size = scale(0.96, 0.62)
+		view.Position = scale(0.02, 0.02)
+		view.BackgroundTransparency = 1
+		view.Ambient = rgb("B0BEC8")
+		view.LightColor = rgb("FFEDD4")
+		view.Parent = tile
+		local cam = Instance.new("Camera")
+		cam.CFrame = CFrame.lookAt(Vector3.new(68, 159, 97), Vector3.zero)
+		cam.FieldOfView = 49
+		cam.Parent = view
+		view.CurrentCamera = cam
+		local function block(x: number, z: number, w: number, l: number, h: number)
+			local p = Instance.new("Part")
+			p.Anchored = true
+			p.Size = Vector3.new(w, h, l)
+			p.Position = Vector3.new(x, h / 2, z)
+			p.Color = rgb(if h == 1 then "425568" else layout.get(map.id).color)
+			p.Parent = view
+		end
+		block(0, 0, 126, 140, 1)
+		layout.each(map.id, block)
+		label(tile, string.upper(map.name), 0.03, 0.67, 0.94, 0.27, if picked then gold else white, 13, true)
+	end
 end
 return Armory

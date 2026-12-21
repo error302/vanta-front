@@ -360,7 +360,7 @@ do
 	assert(not nova:GetAttribute("VFThreat"), "Warning stuck after burst")
 	assert(#h.state.damage >= 1, "NOVA never engaged after grace")
 	local first = h.state.damage[1]
-	assert(first.amount == T.damage, "Wrong damage amount " .. first.amount)
+	assert(first.amount == (patrol.lanes[1].damage or T.damage), "Wrong damage amount " .. first.amount)
 	-- Grace ends, then the visible telegraph must elapse before any shot.
 	assert(first.t >= T.grace + T.telegraph - 0.15, "No telegraph before first shot " .. first.t)
 	assert(#h.state.damage >= 2, "Burst did not produce a second shot")

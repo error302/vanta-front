@@ -71,7 +71,7 @@ return function(gui: ScreenGui)
 			end
 			return
 		end
-		if folder.Name ~= "VF_Training" and folder.Name ~= "VF_MovementLab" then
+		if folder.Name ~= "VF_Training" and folder.Name ~= "VF_MovementLab" and folder.Name ~= "VF_Arena" then
 			return
 		end
 		folder.DescendantAdded:Connect(add)
@@ -109,7 +109,15 @@ return function(gui: ScreenGui)
 	objective.Name = "ActiveRelay"
 	objective.Visible = false
 	arrow.ZIndex = 2
-	local title = marker(if harbor then "DEAD HARBOR" else "FOUNDRY", Color3.new(1, 1, 1), 10)
+	local title = marker(
+		if harbor
+			then if game.ReplicatedStorage:GetAttribute("VFPvP")
+				then string.upper(game.ReplicatedStorage:GetAttribute("VFRotationMap") or "Dead Harbor")
+				else "DEAD HARBOR"
+			else "FOUNDRY",
+		Color3.new(1, 1, 1),
+		10
+	)
 	title.Name = "MapTitle"
 	title.Size = UDim2.fromOffset(105, 14)
 	title.Parent = gui
@@ -225,7 +233,9 @@ return function(gui: ScreenGui)
 		local practice = workspace:FindFirstChild("VF_Practice")
 		local localX = pos.X - (if practice then (practice:GetAttribute("Origin") or Vector3.zero).X else 0)
 		local text = if onDock
-			then "DEAD HARBOR"
+			then if game.ReplicatedStorage:GetAttribute("VFPvP")
+				then string.upper(game.ReplicatedStorage:GetAttribute("VFRotationMap") or "Dead Harbor")
+				else "DEAD HARBOR"
 			elseif localX < -42 then "MOTION LAB"
 			elseif localX < -9 then "TRAVERSAL"
 			else "FOUNDRY"
@@ -282,7 +292,12 @@ return function(gui: ScreenGui)
 				and p.Character
 				and (p.Character:GetAttribute("VFPingUntil") or 0) > stamp
 				and p.Character:GetAttribute("VFPingPosition")
-			dot.Text = if enemy and not scan then "●" elseif enemy then "▲" else "◆"
+			local ghostHidden = enemy
+				and p:GetAttribute("VFPerkGhost") == true
+				and peer ~= nil
+				and (peer.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude > 1.5
+			local detectedByScan = scan and not ghostHidden
+			dot.Text = if enemy and not detectedByScan then "●" elseif enemy then "▲" else "◆"
 			if
 				peer
 				and not jam
@@ -294,7 +309,10 @@ return function(gui: ScreenGui)
 					or (
 						duel
 						and player:GetAttribute("VFTeam") ~= nil
-						and (player:GetAttribute("VFTeam") == p:GetAttribute("VFTeam") or (enemy and (scan or ping)))
+						and (
+							player:GetAttribute("VFTeam") == p:GetAttribute("VFTeam")
+							or (enemy and (detectedByScan or ping))
+						)
 					)
 				)
 			then

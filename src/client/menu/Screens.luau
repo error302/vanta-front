@@ -14,6 +14,7 @@ local Armory = require(script.Parent.Armory)
 local Screens = {}
 
 export type Actions = {
+	playlist: (string) -> (),
 	preview: (string) -> (),
 	turn: (number) -> (),
 	build: (number) -> (),
@@ -234,7 +235,17 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		cap.MaxTextSize = size
 		cap.Parent = t
 	end
-	text(panel, "CURRENT PLAYLIST   //   " .. string.upper(map.name), 5, 19, 13, "CDD8DF")
+	local rotation = require(shared.MapRotationConfig).Get(ReplicatedStorage:GetAttribute("VFRotationMap"))
+	text(
+		panel,
+		if selected == "DeadHarbor" and rotation
+			then "MULTIPLAYER   //   " .. string.upper(rotation.name) .. "   /   " .. Armory.mode()
+			else "CURRENT PLAYLIST   //   " .. string.upper(map.name),
+		5,
+		19,
+		13,
+		"CDD8DF"
+	)
 	local banner = Components.Frame(panel, {
 		name = "MapPreview",
 		size = UDim2.new(1, -24, 0, height - 132),
@@ -278,7 +289,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	fade.Parent = veil
 	text(
 		banner,
-		if selected == "DeadHarbor" then "HARBOR RELAY   /   SOLO      +      TDM   /   2+" else "PRACTICE   /   SOLO",
+		if selected == "DeadHarbor" then "SOLO  /  HARBOR     +     2+  /  " .. Armory.mode() else "PRACTICE   /   SOLO",
 		4,
 		19,
 		13,
@@ -344,33 +355,13 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		})
 	end
 	Components.Label(list, {
-		text = "GAME MODES",
+		text = "MULTIPLAYER   /   FIRST DEPLOY PICKS",
 		size = UDim2.new(1, 0, 0, 16),
 		font = MenuTheme.Font.Heading,
 		textSize = 14,
 		color = "FFFFFF",
 	})
-	local row = Components.Frame(list, { size = UDim2.new(1, -6, 0, 62), transparency = 1 })
-	for i, entry in { { "RELAY", "SOLO" }, { "TDM", "2+" }, { "DOMINATION", "PLANNED" }, { "GRIDSHIFT", "PLANNED" } } do
-		local chosen = selected == "DeadHarbor" and i == (if ReplicatedStorage:GetAttribute("VFPvP") then 2 else 1)
-		local tile = Components.Frame(row, {
-			size = UDim2.new(0.25, -5, 1, 0),
-			position = UDim2.fromScale((i - 1) * 0.25, 0),
-			color = if chosen then "45371F" else "10141A",
-			transparency = 0.16,
-			radius = 4,
-		})
-		Components.Stroke(tile, if chosen then amber else "55636E", 0.25, 1)
-		text(tile, entry[1], 9, 19, 14, "FFFFFF")
-		text(
-			tile,
-			if i < 3 and active ~= "DeadHarbor" then "HARBOR" else entry[2],
-			33,
-			15,
-			11,
-			if chosen then amber else "C0CBD2"
-		)
-	end
+	Armory.playlists(list, ctx)
 end
 
 local function careerScreen(ctx: Context, parent: Instance)

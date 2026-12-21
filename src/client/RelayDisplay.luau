@@ -122,6 +122,17 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		then (if localDir.X > 0 then "RIGHT" else "LEFT")
 		elseif localDir.Z > 0 then "BEHIND"
 		else "AHEAD"
+	local needsKill = not storage:GetAttribute("VFRelayGunKill")
+	if needsKill then
+		linked.Visible = true
+		linked.TextTransparency = 0
+		linked.Text = if stage == 3 then "FINAL LINK LOCKED" else "GET 1 FIREARM ELIMINATION"
+		if stage == 3 then
+			hint.Text = string.format("DOWN A GUARD  /  %s  %d ST", dir, math.round(delta.Magnitude))
+			progress.Size = UDim2.fromOffset(0, 2)
+			return
+		end
+	end
 	local state = storage:GetAttribute("RelayLinkState")
 	local exposed = percent > 0 and state == "EXPOSED"
 	local secured = percent > 0 and state == "SECURED"
@@ -134,7 +145,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 	end
 	hint.Text = if exposed
 		then string.format("EXPOSED   /   %d%%", percent)
-		elseif secured then string.format("SECURED   /   2×   %d%%", percent)
+		elseif secured then string.format("SECURED   /   3×   %d%%", percent)
 		elseif percent > 0 then string.format("LINKING   %d%%", percent)
 		else string.format("%d / %d    %s   %d ST", stage, #config.relays, dir, math.round(delta.Magnitude))
 end)

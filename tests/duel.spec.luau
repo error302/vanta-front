@@ -32,6 +32,9 @@ local function participant(id)
 		self.changed.fire()
 	end
 	p.Character = {
+		FindFirstChildOfClass = function()
+			return nil
+		end,
 		owner = p,
 		IsA = function(_, c)
 			return c == "Model"
@@ -66,29 +69,50 @@ local services = {
 }
 local rs = services.ReplicatedStorage
 local beat = services.RunService.Heartbeat
+local arena = {
+	clear = function() end,
+	build = function() end,
+	occupancy = function()
+		return {}
+	end,
+	spawn = function(team)
+		return rb.CFrame.new(0, 4, if team == "Lumen" then 76 else -76)
+	end,
+}
+local rotated = 0
+rs.shared = { MatchRules = rules, GameModeConfig = require("../src/shared/GameModeConfig") }
+local parent = {
+	MatchArena = arena,
+	ModeEngine = require("../src/server/ModeEngine"),
+	MenuService = {
+		Rotate = function()
+			rotated += 1
+		end,
+	},
+}
 local match = luau.load(
-	"return function(game, require, Vector3, CFrame)\n" .. fs.readFile("src/server/MatchService.luau") .. "\nend"
+	"return function(game, require, script)\n" .. fs.readFile("src/server/MatchService.luau") .. "\nend"
 )()({
 	GetService = function(_, k)
 		return services[k]
 	end,
-}, function()
-	return rules
-end, rb.Vector3, rb.CFrame)
+}, function(m)
+	return m
+end, { Parent = parent })
 match.Start()
 assert(rs.VFMatchPhase == "Waiting" and not rs.VFPvP, "Starts waiting")
 a:deploy("DeadHarbor")
 b:deploy("TrainingFacility")
 beat.fire(5)
 assert(rs.VFMatchPhase == "Active" and not rs.VFPvP and b.VFTeam == nil, "Practice excluded")
-assert(match.AddScore(a.VFTeam, 3), "Solo point accepted")
+assert(not match.AddScore(a.VFTeam, 3), "Solo cannot affect team points")
 b:deploy("DeadHarbor")
 assert(
 	rs.VFPvP and a.VFTeam ~= b.VFTeam and rs.VFScoreLumen == 0 and not match.CanDamage(a, b),
 	"Team countdown resets score"
 )
-assert(match.Spawn(a).Position.Z == 20 and match.Spawn(b).Position.Z == -20, "Opposed spawns")
-beat.fire(5)
+assert(match.Spawn(a).Position.Z == 76 and match.Spawn(b).Position.Z == -76, "Opposed spawns")
+beat.fire(15)
 c:deploy("DeadHarbor")
 assert(match.CanDamage(a, b) and not match.CanDamage(a, a) and not match.CanDamage(a, c), "Hostile players only")
 local sessions = {}
@@ -124,11 +148,16 @@ assert(
 )
 local replacement = body(b)
 assert(not hit(b, 1) and hit(b, 4) and replacement.Health == 80, "Respawn shield expires")
-assert(match.AddScore(a.VFTeam, 49), "Limit reached")
+assert(match.AddScore(a.VFTeam, 74), "Limit reached")
 assert(rs.VFMatchPhase == "Results" and rs.VFMatchWinner == a.VFTeam and not hit(b, 7), "Results deny damage")
-beat.fire(8)
-assert(rs.VFMatchPhase == "Countdown" and rs.VFScoreLumen == 0, "Rematch resets scores")
-beat.fire(5)
+beat.fire(9)
+assert(rs.VFMatchPhase == "Results" and rotated == 0, "Scoreboard must stay for ten seconds")
+beat.fire(1)
+assert(rs.VFMatchPhase == "Waiting" and not a.VFDeployReady and not b.VFDeployReady and rotated == 1, "Return to lobby")
+a:deploy("DeadHarbor")
+b:deploy("DeadHarbor")
+c:deploy("DeadHarbor")
+beat.fire(15)
 assert(not hit(b, 9), "Previous round body is not eligible")
 services.Players.PlayerRemoving.fire(b)
 assert(a.VFTeam ~= c.VFTeam and rs.VFPvP, "Teams recover on departure")
@@ -137,6 +166,29 @@ c:deploy("TrainingFacility")
 assert(not rs.VFPvP and not match.CanDamage(a, c) and not match.Spawn(a), "Leave restores solo")
 a:deploy(nil)
 assert(rs.VFMatchPhase == "Waiting", "Waiting after all leave")
+a.VFPlaylist = "KILL CONFIRMED"
+local pickup
+arena.tag = function(_, team, fn)
+	assert(team == c.VFTeam)
+	pickup = fn
+end
+a:deploy("DeadHarbor")
+c:deploy("DeadHarbor")
+beat.fire(15)
+assert(rs.VFMatchMode == "KILL CONFIRMED")
+match.Elimination(a, c, rb.Vector3.zero)
+assert(rs.VFScoreLumen == 0 and pickup(c) and c.Character.VFTagPoints == 50 and rs.VFScoreLumen == 0)
+match.Elimination(a, c, rb.Vector3.zero)
+assert(pickup(a) and a.Character.VFTagPoints == 100 and rs.VFScoreLumen == 1)
+a:deploy(nil)
+assert(not pickup(a))
+c:deploy(nil)
+a.VFPlaylist = "SEARCH & DESTROY"
+a:deploy("DeadHarbor")
+c:deploy("DeadHarbor")
+beat.fire(15)
+match.Elimination(a, c, rb.Vector3.zero)
+assert(c.VFOut and not match.CanDamage(a, c) and not match.Spawn(c))
 match.Stop()
 assert(rs.VFMatchPhase == "Disabled" and not a.changed.fire, "Listeners disconnected")
 print(

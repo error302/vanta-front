@@ -1,3 +1,5 @@
+PLAY-06 READY FOR REVIEW | Response23 on codex/harbor-gameplay. Five local modes, server rotation and firearm-gated solo Harbor. 30 suites pass. Studio solo win 24.10 s on Response20. Response23 playlist replication verified, visual retest blocked at 1x1. First unfinished check is live multiplayer. Open places/DeadHarbor-Response23.rbxl alone on a graphics-capable machine and start two clients for Kill Confirmed as detailed in docs/evidence/PLAY-06/README.md. Rollback 000f7d8 predates inherited Gemini changes.
+
 # Implementation backlog — live dependency order
 
 VF-UI-05 IN PROGRESS | Owner-approved local Studio equipment exception. Shared status strip, radar, perspective, peer names and test gear. Baseline VisualUI04c, 24 specs.

@@ -11,6 +11,9 @@ return function(map: Instance, linkState: (number, Model, Vector3) -> string)
 	local status = "CLEAR"
 	local finishTime: number? = nil
 	local function publish()
+		if deadline == 0 then
+			storage:SetAttribute("VFRelayGunKill", false)
+		end
 		storage:SetAttribute("RelayLinkState", if index > 0 and deadline > 0 and hold > 0 then status else "CLEAR")
 		storage:SetAttribute("RelayFinishTime", if index == 0 then finishTime else nil)
 		storage:SetAttribute("RelayIndex", index)
@@ -81,11 +84,29 @@ return function(map: Instance, linkState: (number, Model, Vector3) -> string)
 		if deadline == 0 then
 			return
 		end
-		-- No hard capture lock. Breaking sight restores normal speed immediately.
+		-- Solo requires a confirmed firearm elimination during this run.
 		local rate = config.linkRates[status]
-		hold = if occupied then hold + step * rate else 0
+		local locked = index == #config.relays and not storage:GetAttribute("VFRelayGunKill")
+		hold = if occupied and not locked then hold + step * rate else 0
 		local expired = now >= deadline
 		if not expired and hold >= config.hold then
+			for _, p in deployed do
+				local c = p.Character
+				local h = c and c:FindFirstChildOfClass("Humanoid")
+				local root = h and h.RootPart
+				if c and root and h and h.Health > 0 then
+					local offset = root.Position - pad.Position
+					if
+						offset.Y > 0
+						and offset.Y < 6
+						and Vector2.new(offset.X, offset.Z).Magnitude <= config.radius
+						and typeof(c.GetAttribute) == "function"
+						and typeof(c.SetAttribute) == "function"
+					then
+						c:SetAttribute("VFRelayCaptures", (c:GetAttribute("VFRelayCaptures") or 0) + 1)
+					end
+				end
+			end
 			index += 1
 			hold = 0
 		end

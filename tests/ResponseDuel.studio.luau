@@ -165,9 +165,9 @@ report.otherScore = score(b)
 report.win = score(a) > score(b) and rs:GetAttribute("VFMatchWinner") == a:GetAttribute("VFTeam")
 repeat
 	task.wait(0.05)
-until rs:GetAttribute("VFMatchPhase") == "Active"
+until not rs:GetAttribute("VFPvP") and not a:GetAttribute("VFDeployReady") and not b:GetAttribute("VFDeployReady")
 report.gapMs = math.round((os.clock() - ended) * 1000)
-report.reset = score(a) == 0 and score(b) == 0 and rs:GetAttribute("VFMatchWinner") == ""
+report.reset = rs:GetAttribute("VFScoreLumen")==0 and rs:GetAttribute("VFScoreVanta")==0 and rs:GetAttribute("VFMatchWinner") == ""
 report.phase = "finished"
 finish()
 ]==]

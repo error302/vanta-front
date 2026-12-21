@@ -3,9 +3,13 @@
 local Kit = {}
 Kit.tiers = table.freeze({ 300, 550, 850 })
 Kit.names = table.freeze({ "SWEEP", "BLACKOUT", "RESUPPLY" })
-function Kit.ready(score: number, used: number): number?
+function Kit.ready(score: number, used: number, hardline: boolean?): number?
 	local threshold = Kit.tiers[used + 1]
-	return if threshold and score >= threshold then used + 1 else nil
+	if not threshold then
+		return nil
+	end
+	local needed = if hardline then math.max(0, threshold - 100) else threshold
+	return if score >= needed then used + 1 else nil
 end
 function Kit.nextSlot(slot: string, enabled: boolean): string
 	if slot == "Gun" then

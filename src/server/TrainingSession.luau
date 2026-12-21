@@ -55,6 +55,10 @@ local function session(p: Player): Session?
 	local character = p.Character
 	local body = character and character:FindFirstChildOfClass("Humanoid")
 	local deployment = p:GetAttribute("VFDeployReady")
+	if body and body.RootPart and body:GetAttribute("VFSpectating") and not p:GetAttribute("VFOut") then
+		body.RootPart.Anchored = false
+		body:SetAttribute("VFSpectating", nil)
+	end
 	local inHarbor = deployment == "DeadHarbor" and harbor
 	if not inHarbor and not (deployment == "TrainingFacility" and practiceOrigin) then
 		if body and body.WalkSpeed ~= 0 then
@@ -72,6 +76,15 @@ local function session(p: Player): Session?
 		return nil
 	end
 	local s = sessions[p]
+	if inHarbor and MatchService.IsPvP() and p:GetAttribute("VFOut") then
+		body.WalkSpeed = 0
+		if body.RootPart and body.RootPart.Position.Y < 100 then
+			body.RootPart.CFrame = CFrame.new(0, 150, 0)
+			body.RootPart.Anchored = true
+			body:SetAttribute("VFSpectating", true)
+		end
+		return nil
+	end
 	local round = if inHarbor then MatchService.Round() else 0
 	if not s or s.body ~= body or s.paused or s.round ~= round or s.inHarbor ~= inHarbor then
 		local root = body.RootPart
@@ -91,9 +104,11 @@ local function session(p: Player): Session?
 		body:SetAttribute("VFSpawnLook", spawnAt.LookVector)
 		body:SetAttribute("VFSpawnAt", workspace:GetServerTimeNow())
 		character:SetAttribute("VFPracticeDowns", 0)
+		character:SetAttribute("VFRelayCaptures", 0)
 		p:SetAttribute("VFDeployedAt", workspace:GetServerTimeNow())
 		s = {
 			round = round,
+			lastPos = spawnAt.Position,
 			inHarbor = inHarbor,
 			shieldUntil = os.clock() + 3,
 			body = body,
@@ -115,6 +130,23 @@ local function session(p: Player): Session?
 			seed = math.random(1, 999983),
 		}
 		sessions[p] = s
+		if inHarbor and MatchService.IsPvP() and not body:GetAttribute("VFDeathTracked") then
+			body:SetAttribute("VFDeathTracked", true)
+			body.Died:Once(function()
+				local current = sessions[p]
+				task.defer(function()
+					if
+						current
+						and sessions[p] == current
+						and MatchService.Round() == current.round
+						and p.Character == character
+					then
+						MatchService.Out(p)
+					end
+				end)
+			end)
+		end
+		character:SetAttribute("VFTagPoints", 0)
 		body:SetAttribute("VFStowed", false)
 		body:SetAttribute("VFSlot", "Gun")
 		body:SetAttribute("VFUsed", 0)
@@ -200,7 +232,7 @@ local function start()
 		connections,
 		request.OnServerEvent:Connect(function(p: Player, key: unknown, value: unknown, token: unknown, aim: unknown)
 			local s = session(p)
-			if not s then
+			if not s or (s.inHarbor and MatchService.IsPvP() and MatchService.State().Phase ~= "Active") then
 				return
 			end
 			local now = os.clock()
@@ -432,7 +464,12 @@ local function start()
 					local model = peer.Character
 					if model and peer ~= p then
 						local h = model:FindFirstChildOfClass("Humanoid")
-						if peer:GetAttribute("VFDeployReady") ~= "DeadHarbor" or not h or h.Health <= 0 then
+						if
+							peer:GetAttribute("VFDeployReady") ~= "DeadHarbor"
+							or peer:GetAttribute("VFOut")
+							or not h
+							or h.Health <= 0
+						then
 							table.insert(skip, model)
 						else
 							for _, item in model:GetChildren() do
@@ -461,6 +498,12 @@ local function start()
 				elseif s.inHarbor then
 					if HarborOpponents.IsTarget(ray.Instance) then
 						local applied, killed = HarborOpponents.Hit(power, p, ray.Position, ray.Instance)
+						if killed and s.weapon.kind ~= "MELEE" and (storage:GetAttribute("RelayIndex") or 0) > 0 then
+							if s.body.Health > 0 then
+								s.body.Health = math.min(s.body.MaxHealth, s.body.Health + 25)
+							end
+							storage:SetAttribute("VFRelayGunKill", true)
+						end
 						hit = applied
 						if killed then
 							MatchService.AddScore(p:GetAttribute("VFTeam"), 1)
@@ -502,6 +545,13 @@ local function start()
 				local s = session(p)
 				if s then
 					local h = s.body
+					if s.inHarbor and MatchService.IsPvP() and MatchService.State().Phase ~= "Active" then
+						h.WalkSpeed = 0
+						if h.RootPart and s.lastPos then
+							h.RootPart.CFrame = CFrame.new(s.lastPos) * h.RootPart.CFrame.Rotation
+						end
+						continue
+					end
 					if s.refill > 0 and os.clock() >= s.refill then
 						inventory.refill(s, false)
 					end

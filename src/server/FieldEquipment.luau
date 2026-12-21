@@ -17,8 +17,12 @@ function gear.streak(player: Player, s: any, sessions: any, match: any)
 		return
 	end
 	local nextTier = kit.ready(
-		(c:GetAttribute("VFPracticeDowns") or 0) * 100 + 50 * (c:GetAttribute("VFHeadBonuses") or 0),
-		s.body:GetAttribute("VFUsed") or 0
+		(c:GetAttribute("VFPracticeDowns") or 0) * 100
+			+ 50 * (c:GetAttribute("VFHeadBonuses") or 0)
+			+ 50 * (c:GetAttribute("VFRelayCaptures") or 0)
+			+ (c:GetAttribute("VFTagPoints") or 0),
+		s.body:GetAttribute("VFUsed") or 0,
+		player:GetAttribute("VFPerkHardline") == true
 	)
 	if not nextTier then
 		return
@@ -162,6 +166,10 @@ function gear.use(
 			end
 			local delta = part.Position - pos
 			local damage = if s.weapon.kind == "MELEE" then s.weapon.damage else kit.damage("Frag", delta.Magnitude)
+			local victimPlayer = game:GetService("Players"):GetPlayerFromCharacter(target)
+			if victimPlayer and victimPlayer:GetAttribute("VFPerkFlakJacket") == true and damage > 0 then
+				damage = math.max(1, math.floor(damage * 0.55))
+			end
 			if damage > 0 and part.CanQuery then
 				local ray = workspace:Raycast(pos, delta * 1.05, params)
 				if ray and ray.Instance.Parent == target then

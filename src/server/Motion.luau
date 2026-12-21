@@ -30,6 +30,7 @@ export type State = {
 	finishLow: boolean,
 	evadeKind: string,
 	evadeBuffer: number,
+	doubleTime: boolean?,
 }
 function Motion.new(): State
 	return {
