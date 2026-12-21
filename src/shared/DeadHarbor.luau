@@ -14,6 +14,13 @@ local map = {
 	seconds = 90,
 	hold = 2,
 	radius = 6,
+	-- Four roofed work bays: x, z, width, depth. Their corner columns are collision.
+	bays = {
+		{ 0, -55, 57, 26 },
+		{ 0, 0, 26, 18 },
+		{ -74, 0, 24, 32 },
+		{ 77, 68, 20, 17 },
+	},
 	-- x, z, width, depth, tiers, paint index
 	cargo = {
 		{ 38, 39, 13, 29, 2, 1 },

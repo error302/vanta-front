@@ -1,0 +1,121 @@
+# PLAY-05 Deliverable A gate log (2026-12-21, local Windows)
+
+## Repository
+branch: codex/harbor-gameplay
+head: 4798ecf9b983be9a64edf1616a4b35b422c6e0b3
+status:
+  ## codex/harbor-gameplay
+   M src/server/HarborLayout.luau
+   M src/server/HarborOpponents.luau
+   M src/shared/DeadHarbor.luau
+   M src/shared/HarborPatrol.luau
+   M tests/HarborOpponents.spec.luau
+  ?? docs/evidence/PLAY-05/
+  ?? src/shared/HarborEncounter.luau
+  ?? tests/HarborEncounter.spec.luau
+  ?? tests/HarborOpponentsAdapter.spec.luau
+
+## Tool versions
+rojo: Rojo 7.7.1
+lune: lune 0.11.2
+stylua: stylua 2.7.0
+selene: selene 0.33.0
+
+## Build fresh tag Response16
+  Building project 'VANTA_FRONT'
+  Built project to Response16.rbxl
+rojo build exit: 0
+  Baked inert details 1293
+  Studio only places/DeadHarbor-Response16.rbxl 64 map objects
+BuildHarbor exit: 0
+SHA256 places/DeadHarbor-Response16.rbxl: 31F2A7AB1BA0AF109BB30CFD7E5F9EB9BA5CF3A2857C42D0E888C99CC57BBAF1
+
+## All specs without tag
+PASS ArcBuild.spec.luau: 243 ARC builds, 3645 swaps, invalid codes and stock verified
+PASS audio.spec.luau: audio.spec.luau: 266 checks passed
+PASS bootstrap.spec.luau: bootstrap.spec.luau: 22 checks passed
+PASS config.spec.luau: config.spec.luau: 32 checks passed
+PASS controls.spec.luau: controls.spec.luau: 96 checks passed
+PASS duel.spec.luau: Duel passed isolated practice, solo-to-team transition, countdown, opponents, spawn protection, elimination, respawn, rematch and leave
+PASS fieldKit.spec.luau: FieldKit cycle, ranges, tiers and touch radar passed
+PASS HarborEncounter.spec.luau: Harbor encounter passed warmup/telegraph/burst/pause, turn rate, lost sight search/disengage, cap, range, relocation, determinism and authored-path checks (turn 2.4 rad/s, telegraph 0.55s, burst 2 x 0.20s, pause 1.6s, search 2.4s)
+PASS HarborMap.spec.luau: source NORTH SHED studs from spawn 181 leg 55
+PASS HarborMath.spec.luau: Harbor math: 369 checks across swing, two-bone leg, 320 stride samples and mirror
+PASS HarborOpponents.spec.luau: Harbor roster, 3 x 901 legacy patrol samples and 3 authored routes clear of cargo, crates and columns
+PASS HarborOpponentsAdapter.spec.luau: HarborOpponents adapter passed grace/warmup/burst/pause/1.25s ping, cover+smoke, safe revive (12 studs), PvP quiesce, clean 2->1 solo resume, Quay rush/AFK/hold/evade timings and DEV gating (grace 4.0s)
+PASS HarborQuality.spec.luau: Harbor quality: 111 checks across solve cadence, presets, lights and lens radius
+PASS HarborRelay.spec.luau: Harbor relay passed deployment, spectator isolation, lobby reset, order, interrupted hold, death, completion, timeout and both resets
+PASS inputs.spec.luau: inputs.spec.luau: 66 checks passed
+PASS MainMap.spec.luau: MainMapReady waited for both attributes in either replication order
+PASS maps.spec.luau: maps.spec.luau: 52 checks passed
+PASS match.spec.luau: match.spec.luau: 43 checks passed
+PASS menu.spec.luau: menu.spec.luau: 171 checks passed
+PASS momentum.spec.luau: momentum checks passed
+PASS motion.spec.luau: motion checks 67
+PASS movement_reconcile.spec.luau: movement_reconcile.spec.luau: 44 checks passed
+PASS practice.spec.luau: practice.spec.luau: 10 checks passed
+PASS practiceArena.spec.luau: Practice arena passed parked and generated range, inert models, movement lane, three targets and five trial gates
+PASS rank.spec.luau: rank.spec.luau: 228 checks passed
+PASS RelayTraversal.spec.luau: Offline 12 stud/s relay walk 191 studs 21.92 s 0 solids checked
+PASS TrialArsenal.spec.luau: 
+PASS weapon.spec.luau: weapon.spec.luau: 1141 checks passed
+PASS zero.spec.luau: ZERO checks 394
+SPECS_TOTAL 29 passed, 0 failed
+
+## All specs with baked tag Response16
+PASS ArcBuild.spec.luau: 243 ARC builds, 3645 swaps, invalid codes and stock verified
+PASS audio.spec.luau: audio.spec.luau: 266 checks passed
+PASS bootstrap.spec.luau: bootstrap.spec.luau: 22 checks passed
+PASS config.spec.luau: config.spec.luau: 32 checks passed
+PASS controls.spec.luau: controls.spec.luau: 96 checks passed
+PASS duel.spec.luau: Duel passed isolated practice, solo-to-team transition, countdown, opponents, spawn protection, elimination, respawn, rematch and leave
+PASS fieldKit.spec.luau: FieldKit cycle, ranges, tiers and touch radar passed
+PASS HarborEncounter.spec.luau: Harbor encounter passed warmup/telegraph/burst/pause, turn rate, lost sight search/disengage, cap, range, relocation, determinism and authored-path checks (turn 2.4 rad/s, telegraph 0.55s, burst 2 x 0.20s, pause 1.6s, search 2.4s)
+PASS HarborMap.spec.luau: Response16 NORTH SHED studs from spawn 181 leg 55
+PASS HarborMath.spec.luau: Harbor math: 369 checks across swing, two-bone leg, 320 stride samples and mirror
+PASS HarborOpponents.spec.luau: Harbor roster, 3 x 901 legacy patrol samples and 3 authored routes clear of cargo, crates and columns
+PASS HarborOpponentsAdapter.spec.luau: HarborOpponents adapter passed grace/warmup/burst/pause/1.25s ping, cover+smoke, safe revive (12 studs), PvP quiesce, clean 2->1 solo resume, Quay rush/AFK/hold/evade timings and DEV gating (grace 4.0s)
+PASS HarborQuality.spec.luau: Harbor quality: 111 checks across solve cadence, presets, lights and lens radius
+PASS HarborRelay.spec.luau: Harbor relay passed deployment, spectator isolation, lobby reset, order, interrupted hold, death, completion, timeout and both resets
+PASS inputs.spec.luau: inputs.spec.luau: 66 checks passed
+PASS MainMap.spec.luau: MainMapReady waited for both attributes in either replication order
+PASS maps.spec.luau: maps.spec.luau: 52 checks passed
+PASS match.spec.luau: match.spec.luau: 43 checks passed
+PASS menu.spec.luau: menu.spec.luau: 171 checks passed
+PASS momentum.spec.luau: momentum checks passed
+PASS motion.spec.luau: motion checks 67
+PASS movement_reconcile.spec.luau: movement_reconcile.spec.luau: 44 checks passed
+PASS practice.spec.luau: practice.spec.luau: 10 checks passed
+PASS practiceArena.spec.luau: Practice arena passed parked and generated range, inert models, movement lane, three targets and five trial gates
+PASS rank.spec.luau: rank.spec.luau: 228 checks passed
+PASS RelayTraversal.spec.luau: Offline 12 stud/s relay walk 191 studs 21.92 s 56 solids checked
+PASS TrialArsenal.spec.luau: 
+PASS weapon.spec.luau: weapon.spec.luau: 1141 checks passed
+PASS zero.spec.luau: ZERO checks 394
+SPECS_TAG_TOTAL 29 passed, 0 failed
+
+## Adapter timings printed by tests/HarborOpponentsAdapter.spec.luau
+  Quay rush: enters radius 2.02s, capture 4.02s, first shot 4.70s, damage events before capture 0, total by 10s 5
+  Quay AFK at spawn: first shot 5.10s, burst gap 0.25s, 6 hits by 36s (health 58), last shot 32.05s
+  Quay pad hold: 6 hits by 16s (health 58), 2 punishable pauses, first pause 4.95s
+  Quay evade: 1 hits before cover, 0 hits in 8s behind cargo
+  HarborOpponents adapter passed grace/warmup/burst/pause/1.25s ping, cover+smoke, safe revive (12 studs), PvP quiesce, clean 2->1 solo resume, Quay rush/AFK/hold/evade timings and DEV gating (grace 4.0s)
+adapter exit: 0
+
+## Selene
+  Results:
+  0 errors
+  0 warnings
+  0 parse errors
+selene exit: 0
+
+## StyLua check (changed/new Luau)
+stylua exit: 0
+
+## git diff --check
+  warning: in the working copy of 'src/server/HarborLayout.luau', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of 'src/server/HarborOpponents.luau', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of 'src/shared/DeadHarbor.luau', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of 'src/shared/HarborPatrol.luau', LF will be replaced by CRLF the next time Git touches it
+  warning: in the working copy of 'tests/HarborOpponents.spec.luau', LF will be replaced by CRLF the next time Git touches it
+diff-check exit: 0

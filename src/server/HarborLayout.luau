@@ -51,7 +51,7 @@ return function(world: Instance, dh: any, client: Instance)
 	for _, a in dh.crates do
 		block("Landing", a[1], 1.75, a[2], 5, 3.5, 4.5, "594938").Material = Enum.Material.WoodPlanks
 	end
-	for _, bay in { { 0, -55, 57, 26 }, { 0, 0, 26, 18 }, { -74, 0, 24, 32 }, { 77, 68, 20, 17 } } do
+	for _, bay in dh.bays do
 		local x, z, w, d = table.unpack(bay)
 		block("Roof", x, 14, z, w, 0.65, d, "34444A")
 		for _, s in { -1, 1 } do
