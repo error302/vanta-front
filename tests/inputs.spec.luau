@@ -322,4 +322,22 @@ for _, binding in bindings do
 	end
 end
 check(next(expected) == nil, "full pad mapping")
+-- Lobby13 reproduction: hold fire, then VF_Pause and VFMenuOpen before respawn.
+action("Pulse").Pressed:Fire()
+check(inputs.isHeld("Pulse"), "pulse held before death")
+paused = true
+menuChanged:Fire()
+check(not inputs.enabled(), "pause with menu open disables input")
+action("Sprint").Pressed:Fire()
+action("Pulse").Pressed:Fire()
+check(not inputs.isHeld("Sprint"), "no movement while paused")
+check(not inputs.isHeld("Pulse"), "no shots while paused")
+paused = false
+menuChanged:Fire()
+check(inputs.enabled(), "input restored after stay")
+check(not inputs.isHeld("Pulse"), "no held shot replay after stay")
+action("Pulse").Pressed:Fire()
+check(inputs.isHeld("Pulse"), "fire once after stay")
+action("Sprint").Pressed:Fire()
+check(inputs.isHeld("Sprint"), "sprint after stay")
 print("inputs.spec.luau:", count, "checks passed")

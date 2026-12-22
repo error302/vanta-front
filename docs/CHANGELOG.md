@@ -1,3 +1,4 @@
+MAP-10 IN PROGRESS | Offline rebuild tag Atlas24: rojo build, Harbor bake (1308 inert details, 66 map objects), gallery bake, all Lune specs (inputs 77 checks), selene 0/0/0, stylua clean. Studio runtime, device and performance gates NOT RUN. Evidence docs/evidence/MAP-10. Scenario matrix and logs in docs/evidence/MAP-10/README.md.
 MAP-09 | Built West Cut, the optical core and server aisles, walk-in signal bunkers, and Meridian Station. Added four Blender renders and six local Studio captures. See docs/ATLAS22_AGENT_HANDOFF.md.
 
 MAP-08 and LOBBY-10 | Blackout Pier is an enclosed dry dock with four workshops. Added a centered freight lobby, Studio queue and confirmed return. See stage evidence for scope.
