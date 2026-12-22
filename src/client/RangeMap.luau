@@ -34,7 +34,7 @@ return function(gui: ScreenGui)
 		if not v:IsA("BasePart") or not v.CanCollide or blocks[v] or v.Size.Y < 0.25 or v.Size.X * v.Size.Z > 4000 then
 			return
 		end
-		if harbor and (v.Name == "Roof" or v.Name == "Fence") then
+		if harbor and (v.Name == "Roof" or v.Name == "Lintel" or v.Name == "Cladding" or v.Name == "Fence") then
 			return
 		end
 		local b = Instance.new("Part")

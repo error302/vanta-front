@@ -38,11 +38,11 @@ local idleAngles: { [string]: CFrame } = {
 	LeftFoot = CFrame.Angles(0.006, 0, -0.014),
 	RightFoot = CFrame.Angles(-0.004, 0, 0.012),
 }
-local function idle(frames: { [string]: CFrame }, floor: CFrame, breath: number, glance: number)
+local function idle(frames: { [string]: CFrame }, floor: CFrame, breath: number, glance: number, inspect: number?)
 	local pose: { [string]: CFrame } = {
 		LowerTorso = CFrame.Angles(0, 0.012 + 0.006 * glance, 0.01 + 0.004 * breath),
 		UpperTorso = CFrame.Angles(-0.055 + 0.014 * breath, -0.22 + 0.025 * glance, 0.03 + 0.006 * breath),
-		Head = CFrame.Angles(0.025, 0.24 + 0.11 * glance, -0.03),
+		Head = CFrame.Angles(0.025 - 0.23 * (inspect or 0), 0.24 + 0.11 * glance, -0.03),
 	}
 	for _, link in links do
 		local parent = if link.parent == "" then floor else frames[link.parent]

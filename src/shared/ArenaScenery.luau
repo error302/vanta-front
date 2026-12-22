@@ -13,7 +13,7 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 	local accent = if data
 		then "57DEF8"
 		elseif plaza then "F5CD86"
-		elseif pier then "FE742F"
+		elseif pier then "69E3DB"
 		elseif port then "EFA237"
 		else "E66B34"
 	local proto = Instance.new("Part")
@@ -29,6 +29,10 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 		p.CFrame = frame + origin
 		p.Material = (Enum.Material :: any)[mat or "Metal"]
 		p.Color = Color3.fromHex(color)
+		if pier and level == 1 and p.Material == Enum.Material.Metal then
+			p.Material = Enum.Material.SmoothPlastic
+			p.Color = p.Color:Lerp(Color3.fromHex("83A7AE"), 0.16)
+		end
 		p.CastShadow = not thumb and w * h * d > 60 and level > 1
 		p.Parent = parent
 		return p
@@ -99,7 +103,7 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 			end
 		else
 			layout.solids(id, function(name, x, y, z, w, h, d, c, m)
-				if name ~= "Roof" and not (name == "Wall" and (z > 0 or x > 0)) then
+				if name ~= "Roof" and name ~= "Cladding" and not (name == "Wall" and (z > 0 or x > 0)) then
 					box(name, cf(x, y, z), w, h, d, c, m)
 				end
 			end)
@@ -301,18 +305,96 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 			end
 		end
 	elseif pier then
-		gantry(-11, -67, 0.98)
+		-- Repair dock 09. The stern faces the southern approach. Keep the
+		-- entire cradle above the navigation volume, including on Low.
+		local rescue, signal, ceramic = "FF4833", "72F5E5", "B8CECA"
+		local function shaft(z: number, r: number, length: number, tint: string)
+			return drum(cf(0, 21, z) * rot(math.pi / 2, 0, 0), r * 2, length, tint)
+		end
+		shaft(-19, 7.6, 30, "254A50").Name = "Bathyscaphe"
+		for i = 1, 6 do
+			shaft(-33 - i * 1.65, 7.65 * (1 - (i / 6.3) ^ 2) ^ 0.5, 1.72, "385C63")
+			shaft(-5 + i * 2, 7.6 - i * 0.84, 2.1, if i == 2 then ceramic else "1B343E")
+		end
+		box("Sail", cf(0, 30, -27), 3.9, 8, 10, "22444B")
+		box("SailCap", cf(0, 34, -27), 4, 0.65, 10.2, rescue)
+		box("DivePlanes", cf(0, 21, -1), 24, 0.72, 5, ceramic)
+		box("Rudder", cf(0, 26, 1), 1, 10, 5, "365063")
+		shaft(8, 1.45, 3.6, "C88A41")
+		shaft(9.9, 0.8, 0.6, silver)
+		for i = 0, 6 do
+			local pivot = cf(0, 21, 8.9) * rot(0, 0, i * math.pi * 2 / 7)
+			box("Impeller", pivot * cf(0.25, 3.3, 0) * rot(0.24, 0.18, -0.2), 1.45, 4.6, 0.45, "CB8C44")
+			if detail then
+				box("BladeTip", pivot * cf(1.21, 5.28, 0.42) * rot(0.09, 0.26, -0.81), 1.45, 2.32, 0.35, "DCAC62")
+				drum(pivot * cf(0, 1, 0.97) * rot(math.pi / 2, 0, 0), 0.27, 0.2, dark)
+			end
+		end
+		for _, z in { -31, -10 } do
+			box("TravelLift", cf(0, 36, z), 51, 2.6, 3.4, "B44832")
+			shaft(z, 7.84, 1.3, "CD542E")
+			for _, side in sides do
+				box("LiftLine", cf(side * 7.55, 28, z), 0.64, 14, 1.2, "E48B42")
+				box("LiftTower", cf(side * 19, 29, z), 2, 13, 3, "853732")
+				if not thumb then
+					beam(v(side * 19, 23, z), v(side * 10, 35, z), 0.7, steel)
+					box("Trolley", cf(side * 7.55, 35, z), 4, 3, 4, dark)
+					lamp(cf(side * 7.55, 33.3, z), 2.8, rescue)
+				end
+			end
+		end
 		if not thumb then
-			for _, s in sides do
+			for _, side in sides do
+				box("OverheadRail", cf(side * 19, 23, 0), 2, 1.6, 101, "506974")
+				for _, z in { -37, -24, -16, -6 } do
+					lamp(cf(side * 6.64, 17.25, z) * rot(0, math.pi / 2, 0), 3.8, signal)
+				end
+				-- Pipe racks wind down the open end of the shed.
+				for k = 1, 3 do
+					drum(
+						cf(side * (18 + k * 1.2), 19, 27) * rot(math.pi / 2, 0, 0),
+						0.85,
+						45,
+						if k == 1 then rescue else silver
+					)
+				end
 				for i = 0, 3 do
-					local x = s * (59 + i * 6)
-					local z = 27 - i * 22
-					local h = 21 + (i * 17) % 14
-					drum(cf(x, h / 2, z), 14, h, "5D5149")
-					for _, y in { h * 0.7, h } do
-						drum(cf(x, y, z), 14.4, 0.95, "C16B32")
+					local z = 6 + i * 13
+					beam(v(side * 19, 23, z), v(side * 4, 31, z), 1.1, steel)
+					box("RoofTie", cf(0, 31, z), 8.5, 1.1, 1.1, steel)
+					lamp(cf(side * 7.6, 28.35, z) * rot(0, 0, side * -0.49), 6, signal)
+				end
+			end
+			for _, z in { -15, -2, 15, 35 } do
+				lamp(cf(0, if z < 0 then 13.25 else 30.32, z), 4, signal, if z < 0 then 24 else 37)
+			end
+			for _, side in sides do
+				local gate = cf(0, 0, side * 51) * rot(0, if side < 0 then 0 else math.pi, 0)
+				box("LockGate", gate * cf(0, 21.4, -0.55), 38, 13, 1.2, "215059")
+				sign(
+					gate * cf(0, 19, 0.25),
+					26,
+					4.2,
+					if side < 0 then "09    /    BOW" else "09    /    STERN",
+					ceramic
+				)
+				lamp(gate * cf(0, 22, 0.4), 25, rescue)
+				for i = -3, 3 do
+					box("Vent", gate * cf(i * 5, 25, 0.2), 4.3, 3, 0.6, dark)
+					lamp(gate * cf(i * 5, 25, 0.57), 3, signal)
+				end
+			end
+			do
+				for i = 0, 23 do
+					local angle = i * math.pi / 12
+					local pivot = cf(0, 21, 8.8) * rot(0, 0, angle)
+					box("Shroud", pivot * cf(0, 6.74, 0), 1.85, 0.38, 2.9, "5A7073")
+					if i % 3 == 0 then
+						lamp(pivot * cf(0, 6.74, 1.5), 1.3, rescue)
 					end
-					lamp(cf(x, h + 0.3, z), 1.1, "FF4834")
+				end
+				for _, z in { -28, -23, -19, -15 } do
+					shaft(z, 7.65, 0.22, "728F94")
 				end
 			end
 		end
@@ -355,7 +437,7 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 	local function facade(frame: CFrame, span: number, sector: number)
 		local bays = math.floor(span / 18)
 		local width = span / bays
-		local trim = if pier then "95512B" elseif plaza then "908878" elseif data then "254560" else "A5997B"
+		local trim = if pier then "306169" elseif plaza then "908878" elseif data then "254560" else "A5997B"
 		for i = 1, bays do
 			local base = frame * cf((i - 0.5) * width - span / 2, 0, 0)
 			local mid = i == math.ceil(bays / 2)
@@ -369,9 +451,9 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 					width * 0.78,
 					2.1,
 					if pier and not mid
-						then string.format("BAY   %02d", i)
+						then string.format("BAY   %02d", (sector - 1) * 5 + i)
 						elseif data then "NEXUS  //  0" .. sector
-						elseif pier then ({ "DRY DOCK", "LOCK   02", "FREIGHT", "BERTH   04" })[sector]
+						elseif pier then ({ "DRY DOCK", "LOCK   02", "BALLAST", "TURBINE" })[sector]
 						elseif plaza then "MERIDIAN"
 						else ({ "STATION   00", "UPLINK", "SOUTH   02", "COAST" })[sector],
 					accent
@@ -435,7 +517,7 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 				end
 			end
 			if i % 2 == 1 then
-				lamp(base * cf(0, 13.7, 0.5), 5, if pier then amber else ice, if mid or i == 1 then 33 else nil)
+				lamp(base * cf(0, 13.7, 0.5), 5, if pier then "FF6450" else ice, if mid or i == 1 then 33 else nil)
 			end
 		end
 		box("Coping", frame * cf(0, 14.65, 0.2), span, 0.71, 0.85, dark)
@@ -469,6 +551,92 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 			end
 		end
 	elseif pier and not thumb then
+		-- Working space below the hoists. Only ArenaLayout owns collision.
+		local function way(x: number, z: number, along: boolean, name: string)
+			local base = cf(x, 0, z) * rot(0, if along then math.pi / 2 else 0, 0)
+			local strip = if x < 0 then "77E7DD" else "FF7655"
+			for _, dir in sides do
+				local face = base * rot(0, if dir < 0 then math.pi else 0, 0)
+				sign(face * cf(0, 10.9, 0.58), 9.7, 2, name, white)
+				lamp(face * cf(0, 9.38, 0.67), 9.9, strip)
+				if fine then
+					for _, edge in sides do
+						box("Jamb", face * cf(edge * 5.25, 4.5, 0.62), 0.5, 9, 0.25, strip)
+						box("Bumper", face * cf(edge * 5.25, 1.42, 0.76), 0.55, 2.84, 0.28, dark)
+					end
+					box("Threshold", face * cf(0, 0.032, 0.66), 10, 0.04, 0.31, strip)
+				end
+			end
+		end
+		layout.dockRooms(function(x, z, w, d)
+			if not detail then
+				return
+			end
+			local span = math.max(w, d)
+			for _, dir in sides do
+				local face = cf(x, 0, z)
+					* rot(0, (if d > w then math.pi / 2 else 0) + (if dir < 0 then math.pi else 0), 0)
+				box("Wainscot", face * cf(0, 1, 0.54), span, 2, 0.12, dark)
+				box("Stripe", face * cf(0, 4, 0.54), span, 0.58, 0.1, if x < 0 then "3BBAAF" else "D95939")
+				for j = 1, if fine then math.floor(span / 4) else 0 do
+					box("Seam", face * cf(-span / 2 + j * 4 - 2, 7, 0.56), 0.16, 13, 0.12, steel)
+				end
+			end
+		end, way)
+		for _, s in sides do
+			local tint = if s < 0 then "87F6EA" else "FF8863"
+			for _, t in sides do
+				local z = t * 18
+				lamp(cf(s * 31, 12.9, z), 11, tint, 29)
+				if detail then
+					for _, dz in { -10, 10 } do
+						box("LightTray", cf(s * 31, 13.2, z + dz), 15, 0.48, 1.6, dark)
+						lamp(cf(s * 31, 12.88, z + dz), 13, white)
+					end
+					-- Each workshop has its own recessed wall treatment.
+					local frame = cf(s * 42.48, 0, z) * rot(0, -s * math.pi / 2, 0)
+					box("Recess", frame * cf(0, 5, 0.02), 23, 10, 0.25, dark)
+					for j = -2, 2, if fine then 1 else 2 do
+						local unit = frame * cf(j * 4.4, 0, 0.24)
+						if s < 0 and t < 0 then
+							drum(unit * cf(0, 5, 0), 1.46, 9, "438E90")
+							for _, y in { 2, 7 } do
+								drum(unit * cf(0, y, 0), 1.63, 0.34, silver)
+							end
+						elseif s > 0 and t < 0 then
+							box("Cell", unit * cf(0, 5, 0), 4, 9, 0.47, "624E46")
+							for k = 1, 4 do
+								box("CellDoor", unit * cf(0, k * 2, 0.27), 3.45, 1.65, 0.21, steel)
+								lamp(unit * cf(-1, k * 2, 0.41), 0.63, tint)
+							end
+						elseif s < 0 then
+							for y = 2, 8, 3 do
+								box("ToolShelf", unit * cf(0, y, 0), 4.35, 0.22, 1.16, silver)
+								box(
+									"ToolCase",
+									unit * cf(0.4, y + 0.71, 0),
+									2.65,
+									1.2,
+									0.86,
+									if j % 2 == 0 then "297675" else "B6793B"
+								)
+							end
+						else
+							box("Breaker", unit * cf(0, 5, 0.05), 4, 9, 0.5, "70443C")
+							box("Meter", unit * cf(0, 6, 0.36), 3, 2, 0.25, dark)
+							lamp(unit * cf(0, 6.2, 0.56), 2, tint)
+							box("Handle", unit * cf(0.4, 3.9, 0.55) * rot(0, 0, 0.52), 0.32, 1.36, 0.46, silver)
+						end
+					end
+				end
+			end
+			for j = -3, 3 do
+				if s < 0 then
+					box("RoofRib", cf(0, 38, j * 15), 86, 1.1, 0.68, steel)
+				end
+				lamp(cf(s * 12, 37.35, j * 15), 10, "B5E6F3")
+			end
+		end
 		for _, s in sides do
 			for i = -2, 2 do
 				local z = i * 21
@@ -477,12 +645,12 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 				beam(v(s * 43, 13, z), v(s * 19, 21, z), 0.58, steel)
 				box("Awning", cf((a + b) / 2) * rot(0, 0, -s * 0.322), 25.3, 0.58, 20.95, "403F42", "Metal").CastShadow =
 					true
-				if detail then
+				if fine then
 					for j = 0, 5 do
 						beam(a:Lerp(b, j / 6), a:Lerp(b, (j + 1) / 6) - v(0, 2, 0), 0.25, "B4532B")
 					end
 				end
-				if detail then
+				if fine then
 					for j = -2, 2 do
 						box(
 							"Rafter",
@@ -494,7 +662,7 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 						)
 					end
 				end
-				lamp(cf(s * 24, 18, z), 4, amber, 29)
+				lamp(cf(s * 14, 14.5, z), 4, if s < 0 then "9CEDE6" else "FF6450", 32)
 			end
 		end
 	end
@@ -561,8 +729,8 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 				end
 				for i = -1, 1 do
 					local z = i * 23
-					beam(v(-24, 19, z), v(24, 19, z), 0.25, dark)
 					for _, s in sides do
+						beam(v(s * 24, 19, z), v(s * 16, 19, z), 0.25, dark)
 						beam(v(s * 16, 19, z), v(s * 16, 15, z), 0.12, steel)
 						lamp(cf(s * 16, 15, z), 2.7, white)
 					end
@@ -650,7 +818,7 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 			local span, thick = math.max(w, d), math.min(w, d)
 			local shell = if data
 				then dark
-				elseif pier then (if serial % 2 == 1 then "86432A" else "3C5459")
+				elseif pier then (if serial % 2 == 1 then "32646C" else "56696A")
 				elseif plaza then "333B42"
 				else "737970"
 			box(
@@ -703,16 +871,67 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 						end
 					end
 				elseif pier then
-					for j = 0, if detail then math.floor(span / 1.25) else 3 do
-						local t = j / (if detail then math.floor(span / 1.25) else 3)
-						box(
-							"Corrugation",
-							face * cf((t - 0.5) * (span - 0.5), h * 0.5, 0.075),
-							0.36,
-							h - 0.6,
-							0.17,
-							if serial % 2 == 1 then "623826" else "29414A"
+					-- Pump housings use the original authoritative cover bounds.
+					if span >= 12 then
+						local tint = if x > 0 then "DA543A" else "58B9AE"
+						box("ServiceWell", face * cf(0, h * 0.49, 0.065), span - 1, h - 0.95, 0.12, dark)
+						for i = -2, 2, if detail then 1 else 2 do
+							local section = face * cf(i * span * 0.177, h * 0.49, 0.16)
+							if x > 0 then
+								box("Battery", section, span * 0.145, h - 1.52, 0.23, "526575")
+								box("Band", section * cf(0, h * 0.19, 0.13), span * 0.145, 0.72, 0.08, tint)
+								if detail then
+									for j = 1, 4 do
+										box("Slot", section * cf(0, -j * 0.35, 0.125), span * 0.095, 0.14, 0.06, dark)
+									end
+								end
+							else
+								box("Coolant", section, span * 0.10, h - 1.24, 0.26, tint)
+								for _, dy in sides do
+									box("Clamp", section * cf(0, dy * h * 0.24, 0.13), span * 0.126, 0.34, 0.09, silver)
+								end
+							end
+						end
+						sign(
+							face * cf(0, h * 0.55, 0.38),
+							span * 0.4,
+							1.68,
+							if x > 0 then "AUX POWER" else "COOLANT",
+							white
 						)
+					else
+						local radius = math.min(h * 0.34, span * 0.21)
+						local pump = face * cf(-span * 0.19, h * 0.49, 0.11)
+						drum(pump * rot(math.pi / 2, 0, 0), radius * 2, 0.22, silver)
+						drum(pump * cf(0, 0, 0.12) * rot(math.pi / 2, 0, 0), radius * 1.69, 0.24, dark)
+						box("Intake", face * cf(span * 0.25, h * 0.5, 0.06), span * 0.35, h * 0.62, 0.15, "102129")
+						lamp(
+							face * cf(span * 0.25, h * 0.78, 0.18),
+							span * 0.29,
+							if serial % 2 == 0 then "FF4938" else "71E8DA"
+						)
+						if detail then
+							for j = 0, 5 do
+								local axis = pump * rot(0, 0, j * math.pi / 3)
+								box(
+									"Rotor",
+									axis * cf(0, radius * 0.43, 0.19) * rot(0, 0, 0.34),
+									radius * 0.31,
+									radius * 0.77,
+									0.16,
+									"658087"
+								)
+								box(
+									"VentSlat",
+									face * cf(span * 0.25, h * (0.24 + j * 0.084), 0.17),
+									span * 0.32,
+									0.11,
+									0.09,
+									steel
+								)
+							end
+							drum(pump * cf(0, 0, 0.25) * rot(math.pi / 2, 0, 0), radius * 0.55, 0.22, "CF5938")
+						end
 					end
 					box("Sill", face * cf(0, 0.3, 0.09), span, 0.46, 0.2, steel)
 				elseif plaza then
@@ -767,8 +986,6 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 							end
 						end
 					elseif pier then
-						local base = face * cf(-span * 0.24, h * 0.69, 0.22)
-						sign(base, math.min(4, span * 0.45), 1, "QUAY   0" .. serial, white)
 						for _, k in sides do
 							box("Cleat", face * cf(k * (span * 0.5 - 0.4), h - 0.54, 0.19), 0.62, 0.42, 0.17, amber)
 						end
@@ -779,7 +996,12 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 				end
 				if not thumb then
 					box("Foot", endcap * cf(0, 0.4, 0.09), thick, 0.8, 0.14, steel)
-					local text = if data then "RACK" elseif pier then "BP" elseif plaza then "M" else "S"
+					local text = if data
+						then "RACK"
+						elseif pier and span >= 12 then (if x > 0 then "PWR" else "CL")
+						elseif pier then "PUMP"
+						elseif plaza then "M"
+						else "S"
 					sign(
 						endcap * cf(0, h * 0.65, 0.12),
 						math.min(6, thick * 0.8),

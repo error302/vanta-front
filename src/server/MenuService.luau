@@ -41,6 +41,8 @@ local function publish(player: Player, session: Session)
 	player:SetAttribute("VFSecondary", session.secondary)
 end
 
+-- Same-server pairing is independent of the cross-server feature gate.
+local localQueue = game:GetService("RunService"):IsStudio()
 local function join(player: Player)
 	local session: Session = {
 		level = MenuData.DefaultProfile.level,
@@ -56,7 +58,7 @@ local function join(player: Player)
 		owned = { op_zero = true, op_nova = true },
 	}
 	sessions[player] = session
-	player:SetAttribute("VFQueue", if flags.MatchmakingEnabled then "idle" else "unavailable")
+	player:SetAttribute("VFQueue", if localQueue then "idle" else "unavailable")
 	player:SetAttribute("VFDeployReady", nil)
 	publish(player, session)
 end
@@ -121,6 +123,7 @@ end
 function MenuService.Start()
 	ReplicatedStorage:SetAttribute("VFRotationMap", "DeadHarbor")
 	flags = FeatureFlags.new()
+	ReplicatedStorage:SetAttribute("VFLocalQueue", localQueue)
 	ReplicatedStorage:SetAttribute("VFMatchmakingEnabled", flags.MatchmakingEnabled)
 	ReplicatedStorage:SetAttribute("VFStoreEnabled", flags.StoreEnabled)
 	local r = Instance.new("RemoteEvent")
@@ -178,32 +181,60 @@ function MenuService.Start()
 				if value == "Primary" or value == "Secondary" then
 					session.activeSlot = value
 				end
-			elseif action == "Queue" or action == "CancelQueue" then
-				if not flags.MatchmakingEnabled then
-					player:SetAttribute("VFQueue", "unavailable")
-					return
+			elseif action == "CancelQueue" then
+				if player:GetAttribute("VFQueue") == "queued" then
+					player:SetAttribute("VFQueue", "idle")
 				end
-				player:SetAttribute("VFQueue", if action == "Queue" then "queued" else "idle")
 			elseif action == "ReturnLobby" then
 				player:SetAttribute("VFDeployReady", nil)
-			elseif action == "Deploy" then
-				if typeof(value) == "string" and not player:GetAttribute("VFDeployReady") and allowedMap(value) then
-					if value == "DeadHarbor" then
-						local n = 0
-						for _, peer in Players:GetPlayers() do
-							if peer:GetAttribute("VFDeployReady") == "DeadHarbor" then
-								n += 1
-							end
-						end
-						if n >= 12 or ReplicatedStorage:GetAttribute("VFMatchPhase") == "Results" then
-							return
-						end
-					end
-					if player:GetAttribute("VFDeployReady") ~= value then
-						player:SetAttribute("VFDeployedAt", workspace:GetServerTimeNow())
-					end
-					player:SetAttribute("VFDeployReady", value)
+				if localQueue then
+					player:SetAttribute("VFQueue", "idle")
 				end
+			elseif action == "Deploy" or action == "Queue" then
+				local waitForPeer = action == "Queue"
+				local mapId = if waitForPeer then "DeadHarbor" else value
+				if
+					typeof(mapId) ~= "string"
+					or not allowedMap(mapId)
+					or player:GetAttribute("VFDeployReady")
+					or player:GetAttribute("VFQueue") == "queued"
+					or (waitForPeer and not localQueue)
+				then
+					return
+				end
+				local function admit(p: Player)
+					p:SetAttribute("VFDeployedAt", workspace:GetServerTimeNow())
+					p:SetAttribute("VFDeployReady", mapId)
+					if localQueue then
+						p:SetAttribute("VFQueue", "idle")
+					end
+				end
+				if mapId == "DeadHarbor" then
+					local n = 0
+					local waiting: Player? = nil
+					for _, peer in Players:GetPlayers() do
+						if peer:GetAttribute("VFDeployReady") == "DeadHarbor" then
+							n += 1
+						elseif
+							peer ~= player
+							and peer:GetAttribute("VFQueue") == "queued"
+							and not peer:GetAttribute("VFDeployReady")
+						then
+							waiting = peer
+						end
+					end
+					if n >= 12 or ReplicatedStorage:GetAttribute("VFMatchPhase") == "Results" then
+						r:FireClient(player, "Unavailable")
+						return
+					end
+					if waiting and n < 11 then
+						admit(waiting)
+					elseif waitForPeer and n == 0 then
+						player:SetAttribute("VFQueue", "queued")
+						return
+					end
+				end
+				admit(player)
 			end
 		end)
 	)

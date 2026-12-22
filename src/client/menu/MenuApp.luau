@@ -132,7 +132,7 @@ local function readProfile(): MenuData.Profile
 end
 
 local function queueEnabled(): boolean
-	return ReplicatedStorage:GetAttribute("VFMatchmakingEnabled") == true
+	return ReplicatedStorage:GetAttribute("VFLocalQueue") == true
 end
 
 local function placeMap(): string?
@@ -311,22 +311,7 @@ local function refreshProfileLine()
 	local profile = readProfile()
 	local operator = MenuData.Operator(profile.operator)
 	local name = if operator then operator.name else string.upper(profile.operator)
-	local detail = RankData.Detail(layout.width)
-	if detail == "full" then
-		local progress = MenuData.Progress(profile.xp)
-		profileLabel.Text = string.format(
-			"%s   /   LV %d %s   /   %d CR",
-			name,
-			progress.level,
-			string.upper(progress.tier),
-			profile.credits
-		)
-	elseif detail == "compact" then
-		-- The rank badge owns level and rank once the header narrows.
-		profileLabel.Text = string.format("%s   /   %d CR", name, profile.credits)
-	else
-		profileLabel.Text = name
-	end
+	profileLabel.Text = string.format("%s   /   %d CR", name, profile.credits)
 end
 
 -- Rank changes are announced only when the published VFLevel rises.
@@ -352,65 +337,53 @@ local function applyLayout()
 	local safeH = if safe.Y > 8 then safe.Y else viewport.Y
 	layout = MenuTheme.Layout(safeW, safeH, nil)
 	local s = layout.scale
-	topBar.Size = UDim2.new(1, 0, 0, layout.topBar)
-	topBar.Position = UDim2.fromOffset(0, 0)
-	brandMark.Size = UDim2.fromOffset(layout.topBar, layout.topBar)
-	brandMark.Position = UDim2.fromOffset(14, math.round(layout.topBar * 0.5 - brandMark.Size.Y.Offset * 0.5))
+	local margin = math.round(safeW * 0.015)
+	local wide = safeW >= 760
+	local h = math.clamp(math.round(safeH * 0.085), 44, 88)
+	layout.topBar = h
+	topBar.Size = UDim2.new(1, -2 * margin, 0, h)
+	topBar.Position = UDim2.fromOffset(margin, 3)
+	brandMark.Size = UDim2.fromOffset(h - 6, h - 6)
+	brandMark.Position = UDim2.fromOffset(4, 3)
 	local brandLabel = topBar:FindFirstChild("Brand") :: TextLabel
-	local brandX = 22 + layout.topBar
-	-- Keep the wordmark clear of the right-anchored profile block and shorten
-	-- it on narrow screens instead of letting the two overlap.
-	local brandRoom = math.max(0, RankData.BrandReserve - RankData.BadgeMargin - brandX)
-	local brandText = MenuState.BrandText(layout.width, brandRoom)
-	brandLabel.Position = UDim2.fromOffset(brandX, math.round(layout.topBar * 0.5 - 11))
-	brandLabel.Size = UDim2.fromOffset(math.min(220, brandRoom), 22)
-	brandLabel.TextSize = MenuTheme.TextSize(15, s, textScale())
-	subtitle.Visible = layout.width >= 720 and brandText ~= nil
-	if subtitle.Visible then
-		brandLabel.Position -= UDim2.fromOffset(0, 6)
-		subtitle.Position = brandLabel.Position + UDim2.fromOffset(0, 20)
-		subtitle.Text = "SEASON 01  //  "
-			.. (
-				if state.destination == "play"
-					then (if state.deployMap == "TrainingFacility" then "PRACTICE" else "DEAD HARBOR")
-					else string.upper(state.destination)
-			)
+	brandLabel.Text = "VANTA FRONT"
+	brandLabel.TextSize = math.clamp(math.round(17 * s), 12, 22)
+	brandLabel.Visible = not wide or safeW >= 1000
+	brandLabel.Position = UDim2.fromOffset(h + 6, 0)
+	brandLabel.Size = UDim2.fromOffset(180, h)
+	subtitle.Visible = false
+	local badge = rankBadge.layout(layout)
+	local left = if wide then h + (if brandLabel.Visible then math.round(178 * s) + 30 else 10) else 0
+	local right = if wide then badge + 28 else 0
+	local room = safeW - 2 * margin - left - right
+	local profileWidth = math.clamp(room - 820 * s, 0, 210 * s)
+	if not wide then
+		profileWidth = math.max(0, safeW - 2 * margin - badge - h - 158)
 	end
-	brandLabel.Text = brandText or ""
-	brandLabel.Visible = brandText ~= nil
-	brandLabel.TextTruncate = Enum.TextTruncate.AtEnd
-	local profileLine = topBar:FindFirstChild("ProfileLine") :: TextLabel
-	rankBadge.layout(layout)
-	-- Shared with the pure tests: brand reserve on the left, right-anchored
-	-- badge, and an 8 px gap before the profile line.
-	local space = RankData.HeaderSpace(layout.width, layout.scale)
-	profileLine.Size = UDim2.fromOffset(space.profile, layout.topBar)
-	profileLine.Position = UDim2.new(1, -(RankData.BadgeMargin + space.badge + RankData.BadgeGap), 0, 0)
-	profileLine.AnchorPoint = Vector2.new(1, 0)
-	profileLine.Visible = space.profile >= 90
-	profileLine.TextSize = MenuTheme.TextSize(11, s, textScale(), 10)
-	profileLine.TextXAlignment = Enum.TextXAlignment.Right
-
-	do
-		-- Horizontal tab strip under the top bar.
-		local inset = math.max(layout.padding * 0.5, (layout.width - 940) * 0.5)
-		nav.Position = UDim2.fromOffset(inset, layout.topBar + 6)
-		nav.Size = UDim2.new(1, -2 * inset, 0, math.max(36, math.round(40 * s)))
-		local navLayout = nav:FindFirstChildOfClass("UIListLayout")
-		if navLayout then
-			navLayout.FillDirection = Enum.FillDirection.Horizontal
-			navLayout.Padding = UDim.new(0, 4)
-		end
-		for _, id in navOrder do
-			local button = navButtons[id]
-			button.Size = UDim2.new(1 / #navOrder, -4, 1, 0)
-			button.TextSize = MenuTheme.TextSize(11, s, textScale(), 10)
-		end
-		content.Position =
-			UDim2.fromOffset(math.round(layout.padding * 0.5), layout.topBar + 8 + math.max(36, math.round(40 * s)) + 6)
-		content.Size =
-			UDim2.new(1, -layout.padding, 1, -(layout.topBar + 8 + math.max(36, math.round(40 * s)) + 6) - 10)
+	profileLabel.Visible = profileWidth >= 96
+	profileLabel.Size = UDim2.fromOffset(profileWidth, h)
+	profileLabel.AnchorPoint = Vector2.new(1, 0)
+	profileLabel.Position = UDim2.new(1, -badge - 24, 0, 0)
+	profileLabel.TextSize = math.clamp(math.round(13 * s), 11, 16)
+	profileLabel.TextXAlignment = Enum.TextXAlignment.Right
+	profileLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	local navH = if wide then h else 40
+	nav.Position = UDim2.fromOffset(margin + left, if wide then 3 else h + 4)
+	nav.Size = UDim2.fromOffset(room - (if wide and profileLabel.Visible then profileWidth + 8 else 0), navH)
+	nav.BackgroundTransparency = if wide then 1 else 0.16
+	local strip = nav:FindFirstChildOfClass("UIListLayout")
+	if strip then
+		strip.FillDirection = Enum.FillDirection.Horizontal
+		strip.Padding = UDim.new(0, 4)
 	end
+	for _, id in navOrder do
+		local button = navButtons[id]
+		button.Size = UDim2.new(1 / #navOrder, -4, 1, 0)
+		button.TextSize = math.clamp(math.round(16 * s), 11, 20)
+	end
+	local y = h + math.max(12, margin) + (if wide then 0 else navH)
+	content.Position = UDim2.fromOffset(margin, y)
+	content.Size = UDim2.new(1, -2 * margin, 1, -y - math.round(safeH * 0.03))
 	toast.Position = UDim2.new(0.5, 0, 1, -16)
 	toast.Size = UDim2.new(math.min(0.9, 0.6), 0, 0, 26)
 	toast.TextSize = MenuTheme.TextSize(11, s, textScale())
@@ -496,6 +469,7 @@ end
 
 local closeMenu: () -> ()
 
+local rejected = false
 local function deploy(mapId: string)
 	if deployHandle then
 		return
@@ -534,12 +508,18 @@ local function deploy(mapId: string)
 			):Play()
 		end
 	end
+	local harbor = mapId == "DeadHarbor"
+	local versus = harbor and ReplicatedStorage:GetAttribute("VFPvP") == true
+	local rotation = if versus
+		then require(shared.MapRotationConfig).Get(ReplicatedStorage:GetAttribute("VFRotationMap"))
+		else nil
+	local spec = require(shared.GameModeConfig).Get(ReplicatedStorage:GetAttribute("VFMatchMode"))
 	local handle = DeployScreen.Show(
 		{
-			id = map.id,
-			name = map.name,
-			mode = map.mode,
-			objective = map.objective,
+			id = if rotation then rotation.id else map.id,
+			name = if rotation then rotation.name else map.name,
+			mode = if versus then spec.label elseif harbor then "SOLO" else map.mode,
+			objective = if versus then spec.objective else map.objective,
 			tip = map.tip,
 			status = map.status,
 			accent = map.accent,
@@ -568,20 +548,27 @@ local function deploy(mapId: string)
 		end
 	)
 	deployHandle = handle
+	rejected = false
 
 	local function valid(): boolean
 		return deployHandle == handle and token == deployToken and not destroyed
 	end
-	handle.setStage("CHECKING SERVER READINESS", 0.12)
+	handle.setStage("CHECKING SERVER READINESS")
 	task.spawn(function()
 		if not valid() then
 			return
 		end
-		send("Deploy", mapId)
-		handle.setStage("WAITING FOR MATCH STATE", 0.58)
+		if not player:GetAttribute("VFDeployReady") then
+			send("Deploy", mapId)
+		end
+		handle.setStage("WAITING FOR MATCH STATE")
 		local started = os.clock()
 		local ready = false
 		while os.clock() - started < MenuTheme.Timeout.Deploy and valid() do
+			if rejected then
+				handle.fail("The match is full or showing results. Retry or return to the lobby.")
+				return
+			end
 			if player:GetAttribute("VFDeployReady") == mapId then
 				ready = true
 				break
@@ -595,12 +582,29 @@ local function deploy(mapId: string)
 			handle.fail("The server did not confirm the match state. Retry or return to the lobby.")
 			return
 		end
+		-- Resolve again once the server has admitted a second player and chosen the arena.
+		if harbor and ReplicatedStorage:GetAttribute("VFPvP") then
+			local assigned = require(shared.MapRotationConfig).Get(ReplicatedStorage:GetAttribute("VFRotationMap"))
+			local current = require(shared.GameModeConfig).Get(ReplicatedStorage:GetAttribute("VFMatchMode"))
+			if assigned and (not rotation or rotation.id ~= assigned.id or current.id ~= spec.id) then
+				handle.destroy()
+				deployHandle = nil
+				MenuState.EndDeploy(state)
+				deploy(mapId)
+				return
+			end
+		end
 		handle.finish(function()
 			if deployHandle == handle then
 				deployHandle = nil
 			end
 			MenuState.EndDeploy(state)
-			closeMenu()
+			if player:GetAttribute("VFDeployReady") == mapId then
+				closeMenu()
+			else
+				fadePush.Visible = false
+				rebuild()
+			end
 		end)
 	end)
 end
@@ -614,7 +618,7 @@ rebuild = function()
 	for id, button in navButtons do
 		local active = id == state.destination
 		button.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
-		button.BackgroundTransparency = if active then 0.42 else 0.8
+		button.BackgroundTransparency = if active then 0.54 else 1
 		button.TextStrokeTransparency = 0.48
 		local indicator = button:FindFirstChild("Current") :: Frame
 		indicator.Visible = false
@@ -623,14 +627,14 @@ rebuild = function()
 		local stroke = button:FindFirstChildOfClass("UIStroke")
 		if stroke then
 			stroke.Color = hex(MenuTheme.Color.Amber)
-			stroke.Transparency = if active then 0.08 elseif GuiService.SelectedObject == button then 0.15 else 0.85
+			stroke.Transparency = if GuiService.SelectedObject == button then 0.15 else 1
 			stroke.Thickness = 1
 		end
 		local label = MenuData.Find(MenuData.Destinations, id).label
 		do
 			local short: { [string]: string } =
 				{ operators = "OPS", challenges = "GOALS", settings = "SETUP", loadout = "GEAR" }
-			button.Text = if layout.width < 780 then short[id] or label else label
+			button.Text = if layout.width < 960 then short[id] or label else label
 			button.TextXAlignment = Enum.TextXAlignment.Center
 		end
 	end
@@ -720,6 +724,10 @@ do
 			end,
 		})
 		button.LayoutOrder = index
+		local corner = button:FindFirstChildOfClass("UICorner")
+		if corner then
+			corner:Destroy()
+		end
 		button.AutoButtonColor = false
 		local indicator = Instance.new("Frame")
 		indicator.Name = "Current"
@@ -960,6 +968,13 @@ local function openMenu()
 	Inputs.setContext("Menu")
 	freezeCharacter(true)
 	disableCore()
+	task.delay(0.8, function()
+		if menuOpen then
+			pcall(function()
+				StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false)
+			end)
+		end
+	end)
 	local camera = workspace.CurrentCamera
 	if camera then
 		cameraSave =
@@ -1010,6 +1025,7 @@ closeMenu = function()
 		return
 	end
 	menuOpen = false
+	player:SetAttribute("VFMenuReplay", nil)
 	stopRender()
 	gui.Enabled = false
 	clearToasts()
@@ -1143,6 +1159,20 @@ player.CharacterAdded:Connect(function()
 end)
 
 -- React to server profile and queue changes.
+task.spawn(function()
+	local remote = ReplicatedStorage:WaitForChild("VF_Menu", 15)
+	if remote and remote:IsA("RemoteEvent") then
+		local listener = remote.OnClientEvent:Connect(function(reason)
+			if reason == "Unavailable" then
+				rejected = true
+				say("Match full or ending. Try again shortly.")
+			end
+		end)
+		script.Destroying:Once(function()
+			listener:Disconnect()
+		end)
+	end
+end)
 local queuedRefresh = false
 local function scheduleRefresh()
 	if queuedRefresh or not menuOpen then
@@ -1219,17 +1249,15 @@ end
 -- Every entry point shares these guards so they can never double-open.
 local menuKeys = { Enum.KeyCode.F2, Enum.KeyCode.ButtonStart, Enum.KeyCode.ButtonSelect }
 
+local pause, dismissPause = require(script.Parent.LeaveMatch)(send)
 local function tryOpenMenu()
 	if menuOpen or destroyed then
-		return
-	end
-	if not Inputs.enabled() then
 		return
 	end
 	if UserInputService:GetFocusedTextBox() then
 		return
 	end
-	openMenu()
+	pause()
 end
 
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
@@ -1249,10 +1277,27 @@ end
 -- VFDeployReady (match end, return to lobby) reopens it, and Harbor handles
 -- its own respawns. A deploy in flight owns the transition and is never
 -- interrupted.
+local results = false
+ReplicatedStorage:GetAttributeChangedSignal("VFMatchPhase"):Connect(function()
+	if
+		player:GetAttribute("VFDeployReady") == "DeadHarbor"
+		and ReplicatedStorage:GetAttribute("VFMatchPhase") == "Results"
+	then
+		results = true
+	end
+end)
 local function reconcileMenu()
+	if not player:GetAttribute("VFDeployReady") then
+		dismissPause()
+	elseif menuOpen and not deployHandle and player:GetAttribute("VFDeployReady") == "DeadHarbor" then
+		deploy("DeadHarbor")
+		return
+	end
 	local action =
 		MenuState.MenuAction(player:GetAttribute("VFDeployReady") ~= nil, menuOpen, deployHandle ~= nil, destroyed)
 	if action == "open" then
+		player:SetAttribute("VFMenuReplay", results)
+		results = false
 		openMenu()
 	elseif action == "close" then
 		closeMenu()
@@ -1287,6 +1332,7 @@ end
 
 script.Destroying:Connect(function()
 	destroyed = true
+	dismissPause()
 	joinListener:Disconnect()
 	if menuOpen then
 		closeMenu()

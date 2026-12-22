@@ -193,7 +193,6 @@ end
 -- PLAY ---------------------------------------------------------------------
 local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local list = scroll(parent)
-	local profile = ctx.profile()
 	local active = ctx.placeMap() or "TrainingFacility"
 	local practice = ReplicatedStorage:GetAttribute("VFPracticeAvailable") == true
 	local selected = ctx.state.deployMap or active
@@ -204,155 +203,160 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	if not map then
 		return
 	end
-	local operator = MenuData.Operator(profile.operator)
-	local primary = MenuData.Weapon(profile.primary)
-	local compact = ctx.layout.compact or ctx.layout.height < 540
-	-- Keep the right side of the hangar open for the actual equipped rig.
-	list.Size = UDim2.fromScale(if ctx.layout.width < 540 then 1 elseif compact then 0.48 else 0.46, 1)
-	local limit = Instance.new("UISizeConstraint")
-	limit.MinSize = Vector2.new(math.min(292, ctx.layout.width - 24), 0)
-	limit.MaxSize = Vector2.new(478, 10000)
-	limit.Parent = list
-	local panel = card(ctx, list, 205)
-	local height = if compact then math.clamp(ctx.layout.height * 0.52, 177, 218) else 312
-	panel.Size = UDim2.new(1, -8, 0, height)
-	panel.Name = "Briefing"
-	panel.BackgroundColor3 = Color3.fromRGB(16, 20, 26)
-	panel.BackgroundTransparency = 0.22
-	Components.Stroke(panel, "8E9DA5", 0.6, 1)
-	local amber = "EBAF41"
-	local function text(host: Instance, value: string, y: number, h: number, size: number, color: string)
+	local theme = MenuTheme.Color
+	local w, h = ctx.layout.width, ctx.layout.height
+	local width = math.min(math.max(220, w * 0.225), w * 0.38)
+	local compact = h < 570
+	local height = if compact then 202 else math.clamp(h * 0.34, 255, 370)
+	list.Size = UDim2.fromOffset(width + 12, 0) + UDim2.fromScale(0, 1)
+	list.Position = UDim2.fromOffset(2, 2)
+	local panel = Components.Frame(
+		list,
+		{ name = "Briefing", size = UDim2.new(1, -2, 0, height), color = theme.Void, transparency = 0.18 }
+	)
+	Components.Stroke(panel, theme.Steel, 0.55, 1)
+	local function line(host: Instance, value: string, y: number, size: number, tint: string)
 		local t = Components.Label(host, {
 			text = value,
 			position = UDim2.fromOffset(12, y),
-			size = UDim2.new(1, -24, 0, h),
-			font = MenuTheme.Font.Heading,
+			size = UDim2.new(1, -24, 0, size + 5),
 			textSize = size,
-			color = color,
+			color = tint,
 		})
+		t.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 		t.TextScaled = true
 		local cap = Instance.new("UITextSizeConstraint")
 		cap.MaxTextSize = size
 		cap.Parent = t
 	end
 	local rotation = require(shared.MapRotationConfig).Get(ReplicatedStorage:GetAttribute("VFRotationMap"))
-	text(
-		panel,
-		if selected == "DeadHarbor" and rotation
-			then "MULTIPLAYER   //   " .. string.upper(rotation.name) .. "   /   " .. Armory.mode()
-			else "CURRENT PLAYLIST   //   " .. string.upper(map.name),
-		5,
-		19,
-		13,
-		"CDD8DF"
-	)
+	local harbor = selected == "DeadHarbor"
+	local id = if harbor and rotation then rotation.id else selected
+	local mode = Armory.mode()
+	local spec = require(shared.GameModeConfig).Get(mode)
+	local title = if harbor and rotation then rotation.name else map.name
+	local objective = spec.objective
+	local heading = if compact then 16 else fs(ctx, 21)
+	local body = if compact then 12 else fs(ctx, 15)
+	line(panel, if harbor then "MULTIPLAYER    /    ROTATION" else "TRAINING    /    SOLO", 8, body, theme.Amber)
+	line(panel, string.upper(title), 14 + body, heading, theme.Text)
+	local start = 24 + body + heading
 	local banner = Components.Frame(panel, {
 		name = "MapPreview",
-		size = UDim2.new(1, -24, 0, height - 132),
-		position = UDim2.fromOffset(12, 27),
-		color = "FFFFFF",
+		position = UDim2.fromOffset(12, start),
+		size = UDim2.new(1, -24, 0, height - start - 105 - body),
+		color = "506573",
 	})
 	banner.ClipsDescendants = true
-	local sky = Instance.new("UIGradient")
-	sky.Color = ColorSequence.new(Color3.fromHex("314658"), Color3.fromHex("95A8AD"))
-	sky.Rotation = 80
-	sky.Parent = banner
-	local function shape(x: number, y: number, w: number, h: number, tint: string, angle: number?)
-		local f =
-			Components.Frame(banner, { size = UDim2.fromScale(w, h), position = UDim2.fromScale(x, y), color = tint })
-		f.Rotation = angle or 0
-	end
-	if selected == "DeadHarbor" then
-		Armory.preview(banner, if rotation then rotation.id else "DeadHarbor", true)
+	if harbor then
+		Armory.preview(banner, id, true)
 	else
-		for _, x in { 0.55, 0.73, 0.91 } do
-			shape(x, 0.25, 0.009, 0.55, "344755")
-			shape(x - 0.037, 0.29, 0.08, 0.28, "C0834B")
-			shape(x - 0.012, 0.38, 0.03, 0.09, "F6DFB5")
-		end
-		for i = 0, 6 do
-			shape(i * 0.15, 0.71 - (i % 2) * 0.1, 0.146, 0.4, if i % 3 == 0 then "704740" else "253D4C")
-		end
-	end
-	local veil = Components.Frame(banner, { size = UDim2.fromScale(1, 1), color = "081019" })
-	local fade = Instance.new("UIGradient")
-	fade.Transparency = NumberSequence.new(0.26, 0.98)
-	fade.Parent = veil
-	text(
-		banner,
-		if selected == "DeadHarbor" then "SOLO  /  HARBOR     +     2+  /  " .. Armory.mode() else "PRACTICE   /   SOLO",
-		4,
-		19,
-		13,
-		"FFFFFF"
-	)
-	text(
-		banner,
-		(if operator then operator.name else "") .. "   //   " .. (if primary then primary.name else ""),
-		height - 155,
-		18,
-		12,
-		"FAD28C"
-	)
-	for i, id in { "DeadHarbor", "TrainingFacility" } do
-		local available = MenuData.InBuild(id, active, practice)
-		local chosen = selected == id
-		local button = Components.Button(panel, {
-			text = if id == "DeadHarbor" then "HARBOR" else "PRACTICE",
-			name = "Map_" .. id,
-			size = UDim2.new(0.5, -20, 0, 40),
-			position = UDim2.new((i - 1) * 0.5, if i == 1 then 16 else 4, 0, height - 98),
-			accent = if chosen then amber else MenuTheme.Color.Line,
-			disabled = not available,
-			textSize = fs(ctx, 12),
-			onActivate = function()
-				if not chosen then
-					ctx.state.deployMap = id
-					rebuild()
-				end
-			end,
-		})
-		if chosen then
-			button.TextColor3 = Color3.fromHex(amber)
-			button.BackgroundColor3 = Color3.fromHex("49381E")
-			Components.Frame(
-				button,
-				{ size = UDim2.new(1, -24, 0, 2), position = UDim2.new(0, 12, 1, -3), color = amber }
-			)
+		for i = 1, 5 do
+			Components.Frame(banner, {
+				size = UDim2.fromScale(0.10, 0.65),
+				position = UDim2.fromScale(i * 0.17 - 0.06, 0.23),
+				color = "243442",
+			})
+			Components.Frame(banner, {
+				size = UDim2.fromScale(0.04, 0.32),
+				position = UDim2.fromScale(i * 0.17 - 0.03, 0.34),
+				color = theme.Amber,
+			})
 		end
 	end
-	local deploy = Components.Button(panel, {
-		text = "DEPLOY",
-		primary = true,
-		size = UDim2.new(1, -32, 0, 42),
-		position = UDim2.new(0, 16, 1, -51),
-		onActivate = function()
-			ctx.actions.deploy(selected)
-		end,
-	})
-	local sheen = Instance.new("UIGradient")
-	sheen.Color = ColorSequence.new(Color3.fromHex("FFE8B4"), Color3.new(1, 1, 1))
-	sheen.Rotation = 24
-	sheen.Parent = deploy
-	if ctx.queueEnabled() then
-		local queued = profile.queue == "queued"
-		Components.Button(list, {
-			text = if queued then "CANCEL QUEUE" else "FIND MATCH",
-			size = UDim2.new(1, -10, 0, 44),
+	line(panel, if harbor then spec.label else "FIRING RANGE", height - 99 - body, body, theme.Text)
+	line(
+		panel,
+		if harbor then objective or map.objective else "Practice movement and aim.",
+		height - 74,
+		body,
+		theme.Muted
+	)
+	for i, key in { "DeadHarbor", "TrainingFacility" } do
+		local b = Components.Button(panel, {
+			name = "Map_" .. key,
+			text = if i == 1 then "HARBOR" else "PRACTICE",
+			size = UDim2.new(0.5, -15, 0, 42),
+			position = UDim2.new((i - 1) * 0.5, if i == 1 then 12 else 3, 1, -50),
+			disabled = ctx.profile().queue == "queued" or not MenuData.InBuild(key, active, practice),
+			textSize = body,
 			onActivate = function()
-				ctx.actions.queue(if queued then "cancel" else "queue")
+				ctx.state.deployMap = key
 				rebuild()
 			end,
 		})
+		if selected == key then
+			b.TextColor3 = Color3.fromHex(theme.Amber)
+			b.BackgroundColor3 = Color3.fromHex("473620")
+		end
 	end
-	Components.Label(list, {
-		text = "MULTIPLAYER   /   FIRST DEPLOY PICKS",
-		size = UDim2.new(1, 0, 0, 16),
-		font = MenuTheme.Font.Heading,
-		textSize = 14,
-		color = "FFFFFF",
+	if harbor then
+		Armory.playlists(list, ctx)
+	end
+	local queued = ctx.profile().queue == "queued"
+	local action = Components.Frame(parent, {
+		name = "Deployment",
+		size = UDim2.fromOffset(math.min(math.max(w * 0.24, 170), w * 0.4), if compact then 82 else 118),
+		color = theme.Void,
+		transparency = 0.17,
 	})
-	Armory.playlists(list, ctx)
+	action.AnchorPoint = Vector2.one
+	action.Position = UDim2.fromScale(0.995, 1)
+	if harbor and ctx.queueEnabled() and not queued and not ReplicatedStorage:GetAttribute("VFPvP") then
+		Components.Button(action, {
+			text = "WAIT FOR PLAYER  /  LOCAL",
+			textSize = body,
+			size = UDim2.new(1, 0, 0, 42),
+			position = UDim2.fromOffset(0, -49),
+			onActivate = function()
+				ctx.actions.queue("queue")
+			end,
+		})
+	end
+	line(
+		action,
+		if queued
+			then "WAITING  /  THIS SERVER"
+			elseif harbor then (if ReplicatedStorage:GetAttribute("VFPvP")
+				then spec.label
+				else "SOLO  /  DEAD HARBOR")
+			else "SOLO  /  PRACTICE",
+		6,
+		body,
+		theme.Text
+	)
+	local deploy = Components.Button(action, {
+		name = "Btn_DEPLOY",
+		text = if queued
+			then "CANCEL"
+			elseif harbor and game.Players.LocalPlayer:GetAttribute("VFMenuReplay") then "PLAY AGAIN"
+			else "DEPLOY",
+		primary = true,
+		size = UDim2.new(1, -12, 1, if compact then -34 else -46),
+		position = UDim2.fromOffset(6, if compact then 28 else 40),
+		textSize = math.clamp(fs(ctx, 27), 20, 34),
+		onActivate = function()
+			if queued then
+				ctx.actions.queue("cancel")
+			else
+				ctx.actions.deploy(selected)
+			end
+		end,
+	})
+	deploy.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Heavy)
+	local corner = deploy:FindFirstChildOfClass("UICorner")
+	if corner then
+		corner.CornerRadius = UDim.new(0, 3)
+	end
+	for i = 0, 2 do
+		local slash = Components.Frame(deploy, {
+			size = UDim2.fromScale(0.015, 0.58),
+			position = UDim2.fromScale(0.84 + i * 0.04, 0.21),
+			color = theme.Void,
+			transparency = 0.52 - i * 0.13,
+		})
+		slash.Rotation = 18
+	end
 end
 
 local function careerScreen(ctx: Context, parent: Instance)

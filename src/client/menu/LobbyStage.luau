@@ -74,7 +74,7 @@ function LobbyStage.Build(): Stage
 	Lighting.OutdoorAmbient = Color3.fromRGB(181, 194, 202)
 	Lighting.Brightness = 2.3
 	Lighting.ClockTime = 15.4
-	Lighting.FogColor = Color3.fromRGB(8, 12, 20)
+	Lighting.FogColor = hex("7492A1")
 	Lighting.FogStart = 28
 	Lighting.FogEnd = 120
 	Lighting.EnvironmentDiffuseScale = 0.3
@@ -92,7 +92,7 @@ function LobbyStage.Build(): Stage
 	-- Weathered concrete floor: offset slabs with alternating tone and seams.
 	local floorY = 0
 	for ix = -3, 3 do
-		for iz = -3, 2 do
+		for iz = 0, 2 do
 			local tone = if (ix + iz) % 2 == 0 then concrete else concreteDark
 			local slab = block(
 				folder,
@@ -118,35 +118,117 @@ function LobbyStage.Build(): Stage
 	end
 	block(folder, "Drain", Vector3.new(30, 0.04, 0.9), CFrame.new(0, 0.02, 5.4), hex("14181E"), Enum.Material.Metal)
 
-	-- Back wall: graphite panels with seams, ribs and a lowered header.
-	for ix = -5, 5 do
-		block(
-			folder,
-			"WallPanel",
-			Vector3.new(5.7, 15, 0.9),
-			CFrame.new(ix * 5.85, 7.2, -25.5 + ((ix * 13) % 3) * 0.14),
-			if ix % 2 == 0 then graphite else graphiteLight,
-			Enum.Material.Metal
-		)
+	-- Open berth. All coordinates are local to the isolated preview deck.
+	local function steelwork(
+		name: string,
+		x: number,
+		y: number,
+		z: number,
+		w: number,
+		h: number,
+		d: number,
+		tint: string
+	)
+		return block(folder, name, Vector3.new(w, h, d), CFrame.new(x, y, z), hex(tint), Enum.Material.Metal)
 	end
-	for ix = -5, 5 do
-		block(
+	-- Soft ambient contact under the feet, including at minimum shadow quality.
+	for i = 1, 4 do
+		local shadow = block(
 			folder,
-			"WallRib",
-			Vector3.new(0.32, 15, 0.6),
-			CFrame.new(ix * 5.85 + 2.9, 7.2, -24.9),
-			hex("10151C"),
-			Enum.Material.Metal
+			"Contact",
+			Vector3.new(0.05, 1.4 + i * 0.37, 1.1 + i * 0.24),
+			CFrame.new(5, 0.025 + i * 0.003, -1.2) * CFrame.Angles(0, 0, math.pi / 2),
+			hex("050B12")
 		)
+		shadow.Shape = Enum.PartType.Cylinder
+		shadow.Transparency = 0.76
 	end
-	block(folder, "Header", Vector3.new(70, 1.4, 4.2), CFrame.new(0, 9.1, -12), graphite, Enum.Material.Metal)
+	local water = steelwork("Basin", 0, -1.2, -68, 220, 1, 110, "237582")
+	water.Material = Enum.Material.Glass
+	water.Reflectance = 0.16
+	for i = 1, 38 do
+		local x = math.sin(i * 4.8) * 31
+		local ripple = steelwork("Wake", x, -0.68, -16 - (i * 11) % 31, 1 + (i % 6), 0.03, 0.13, "6FADB0")
+		ripple.Transparency = 0.58
+	end
+	for i = -6, 6 do
+		local h = 4 + (i * 17) % 7
+		steelwork("Terminal", i * 12, h / 2 - 1, -72, 12, h, 13, "384958")
+		steelwork("Eaves", i * 12, h - 1, -72, 12, 0.34, 14, "24303A")
+		for j = -1, 1 do
+			steelwork("Shutter", i * 12 + j * 3.7, 1.3, -65.37, 3, 3, 0.18, "233343")
+			if h >= 6 then
+				glow(
+					folder,
+					"Clerestory",
+					Vector3.new(2.8, 0.65, 0.12),
+					CFrame.new(i * 12 + j * 3.7, h - 2, -65.3),
+					hex(if (i + j) % 3 == 0 then "FFCF84" else "9DBDC7")
+				)
+			end
+		end
+		glow(folder, "PierLight", Vector3.new(4, 0.21, 0.1), CFrame.new(i * 12, 2, -65.4), amber)
+	end
+	for _, x in { -19, 22, 51 } do
+		local z = if x == 22 then -44 else -59
+		local function truss(ax: number, ay: number, bx: number, by: number, w: number)
+			local a = Vector3.new(x + ax, ay, z)
+			local b = Vector3.new(x + bx, by, z)
+			block(
+				folder,
+				"Truss",
+				Vector3.new(w, w, (a - b).Magnitude),
+				CFrame.lookAt((a + b) / 2, b),
+				hex("BA702E"),
+				Enum.Material.Metal
+			)
+		end
+		for _, side in { -1, 1 } do
+			truss(side * 6, -1, side * 2, 15, 0.94)
+			truss(0, 19, side * 13, 11, 0.16)
+			truss(side * 6, 1, -side * 3, 10, 0.34)
+		end
+		steelwork("Bridge", x, 11, z, 32, 1.2, 2.6, "C77732")
+		steelwork("Mast", x, 15, z, 1.1, 9, 1.6, "D38940")
+		steelwork("Cab", x - 3, 12.6, z, 4, 2, 3, "39414A")
+		glow(folder, "CabWindow", Vector3.new(3, 0.62, 0.12), CFrame.new(x - 3, 12.8, z + 1.55), amber)
+		for _, dx in { -1, 1 } do
+			truss(-10 + dx, 11, -10 + dx, 6, 0.1)
+		end
+		steelwork("Spreader", x - 10, 6, z, 4, 0.5, 1, "DC9340")
+		glow(folder, "Beacon", Vector3.new(0.44, 0.35, 0.44), CFrame.new(x, 19.9, z), hex("FF6045"))
+	end
+	for _, side in { -1, 1 } do
+		local x = 5 + side * 15
+		for layer = 0, (if side < 0 then 1 else 0) do
+			local y = 2.2 + layer * 4.45
+			local tint = if layer == 1 then "3D5965" elseif side == 1 then "984938" else "50605F"
+			steelwork("Freight", x, y, -9, 13, 4.4, 5, tint)
+			for i = -9, 9 do
+				steelwork("Rib", x + i * 0.67, y, -6.47, 0.22, 4, 0.16, tint)
+			end
+			for _, dy in { -2.09, 2.09 } do
+				steelwork("Sill", x, y + dy, -6.42, 13, 0.19, 0.25, "29353B")
+			end
+		end
+	end
+	for _, side in { -1, 1 } do
+		local fill = steelwork("Softbox", 5 + side * 4, 5, 4, 0.1, 0.1, 0.1, "14191B")
+		fill.Transparency = 1
+		local light = Instance.new("PointLight")
+		light.Color = hex(if side < 0 then "FFD6A1" else "97D5FF")
+		light.Range = 13
+		light.Brightness = 2
+		light.Parent = fill
+		table.insert(lights, light)
+	end
 	-- Side columns frame the operator bay.
 	for _, side in { -1, 1 } do
 		block(
 			folder,
 			"Column",
 			Vector3.new(1.8, 10.4, 1.8),
-			CFrame.new(side * 10.6, 5.2, -11.4),
+			CFrame.new(5 + side * 10.6, 5.2, -11.4),
 			graphiteLight,
 			Enum.Material.Metal
 		)
@@ -154,11 +236,11 @@ function LobbyStage.Build(): Stage
 			folder,
 			"ColumnTrim",
 			Vector3.new(2.0, 0.34, 2.0),
-			CFrame.new(side * 10.6, 2.1, -11.4),
+			CFrame.new(5 + side * 10.6, 2.1, -11.4),
 			hex("3B4656"),
 			Enum.Material.Metal
 		)
-		glow(folder, "BayStrip", Vector3.new(0.16, 5.6, 0.16), CFrame.new(side * 9.62, 5.6, -11.4), cyan)
+		glow(folder, "BayStrip", Vector3.new(0.16, 5.6, 0.16), CFrame.new(5 + side * 9.62, 5.6, -11.4), cyan)
 	end
 
 	-- Warm amber overhead lights and cyan equipment displays.
@@ -322,7 +404,7 @@ function LobbyStage.Build(): Stage
 		Enum.Material.Neon
 	)
 
-	local base = CFrame.new(origin) * CFrame.new(5.0, 0, -1.2) * CFrame.Angles(0, math.rad(-41), 0)
+	local base = CFrame.new(origin) * CFrame.new(5.0, 0, -1.2) * CFrame.Angles(0, math.rad(-26), 0)
 	local preview = require(script.Parent.ZeroPreview)
 	local drawZero = preview(folder, base, "op_zero")
 	local drawNova: typeof(drawZero) = nil
@@ -503,7 +585,7 @@ function LobbyStage.Build(): Stage
 				local offset = if narrow then 0 else distance * slope * aspect * 0.45
 				local focus = CFrame.new(origin + Vector3.new(5, level, -1.2))
 				anchors.operators.Value = focus * CFrame.new(-offset, 0, distance)
-				anchors.play.Value = focus * CFrame.Angles(0, 0.42, 0) * CFrame.new(-offset, 0, distance * 0.97)
+				anchors.play.Value = CFrame.new(origin + Vector3.new(5, 3.72, -1.2 + 6.35 / (2 * slope * 0.71)))
 				local depth = math.max(9, 4.55 / (2 * slope * aspect * (if narrow then 0.88 else 0.49)))
 				local y = if narrow then 0.36 else (inset + 0.8) / 2
 				anchors.loadout.Value = (center + origin)

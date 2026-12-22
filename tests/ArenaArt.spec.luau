@@ -39,10 +39,12 @@ local function checkRoutes(id)
 	local blocked = {}
 	local covers = 0
 	layout.solids(id, function(name, x, _, z, w, _, d)
-		if name ~= "Cover" then
+		if name ~= "Cover" and name ~= "Partition" then
 			return
 		end
-		covers += 1
+		if name == "Cover" then
+			covers += 1
+		end
 		for i = math.floor(x - w / 2 - 2) + 1, math.ceil(x + w / 2 + 2) - 1 do
 			for j = math.floor(z - d / 2 - 2) + 1, math.ceil(z + d / 2 + 2) - 1 do
 				blocked[key(i, j)] = true
@@ -73,6 +75,24 @@ local function checkRoutes(id)
 		n += 1
 	end
 	for _, side in { -1, 1 } do
+		if id == "BlackoutPier" then
+			local count = 0
+			layout.dockRooms(function(x, z)
+				assert(not visited[key(x, z)])
+			end, function(x, z, along)
+				count += 1
+				for offset = -4, 4 do
+					assert(
+						visited[key(x + (if along then offset else 0), z + (if along then 0 else offset))],
+						"blocked door approach"
+					)
+				end
+			end)
+			assert(count == 10, "warehouse should have ten through doors")
+			for _, t in { -1, 1 } do
+				assert(visited[key(side * 34, t * 18)], "unreachable workshop")
+			end
+		end
 		assert(visited[key(0, side * (depth - 19))], id .. " isolated objective")
 		for i = 1, 6 do
 			local x = (i - 3.5) * (if layout.get(id).compact then 13 else 20)
@@ -90,6 +110,15 @@ for _, m in maps.List() do
 	for tier = 0, 3 do
 		folder:ClearAllChildren()
 		build(id, layout, dh, tier, folder, v(0, 0, 0))
+		if id == "BlackoutPier" then
+			assert(
+				folder:FindFirstChild("Bathyscaphe") and folder:FindFirstChild("Impeller"),
+				"missing dock silhouette"
+			)
+			if tier > 0 then
+				assert(folder:FindFirstChild("Intake") and not folder:FindFirstChild("Corrugation"))
+			end
+		end
 		local lights, count = 0, 0
 		for _, p in folder:GetDescendants() do
 			if p:IsA("BasePart") then

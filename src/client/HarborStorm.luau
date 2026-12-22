@@ -272,8 +272,7 @@ return function()
 		-- Fade the squall instead of popping it off when the menu opens.
 		rain.Rate += (quality.rate(base) - rain.Rate) * 0.3
 		-- A disabled emitter costs nothing: no particles are simulated or drawn.
-		rain.Enabled = rain.Rate > 0.5
-			and (activeMap == "DeadHarbor" or activeMap == "SectorZero" or activeMap == "BlackoutPier")
+		rain.Enabled = rain.Rate > 0.5 and (activeMap == "DeadHarbor" or activeMap == "SectorZero")
 		if cam and rain.Enabled then
 			source.Position = cam.CFrame.Position + v(0, 18, 0) + cam.CFrame.LookVector * 10
 		end

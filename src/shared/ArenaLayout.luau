@@ -71,17 +71,10 @@ local layouts: any = {
 		color = "C57E37",
 		compact = true,
 		blocks = {
-			{ 19, 15, 9, 23, 8 },
-			{ 32, -9, 10, 20, 7 },
-			{ 9, -18, 9, 6, 5 },
-			{ 26, 30, 23, 5, 7 },
-			{
-				6,
-				21,
-				4,
-				7,
-				5,
-			},
+			{ 4, 15, 10, 5, 5 },
+			{ 10, -4, 5, 8, 6 },
+			{ 29, 25, 12, 5, 6 },
+			{ 28, -10, 6, 7, 5 },
 		},
 	},
 }
@@ -101,7 +94,7 @@ local surfaces: any = {
 	Gridshift = { "263846", "1A2934", "152633", "Metal" },
 	SectorZero = { "465055", "636C6A", "78827C", "Concrete" },
 	TheGrid = { "32373D", "414755", "405062", "Metal" },
-	BlackoutPier = { "413E3D", "443B36", "854735", "Metal" },
+	BlackoutPier = { "233D44", "26454C", "38626B", "Metal" },
 }
 function layout.dimensions(id: string): (number, number)
 	if id == "DeadHarbor" then
@@ -111,6 +104,25 @@ function layout.dimensions(id: string): (number, number)
 		return 44, 51
 	end
 	return 65, 72
+end
+-- Two connected rooms per wing. Keep portal data shared with the visual kit.
+function layout.dockRooms(wall: (number, number, number, number) -> (), door: (number, number, boolean, string) -> ())
+	for _, s in { -1, 1 } do
+		wall(s * 17, 0, 1, 24)
+		for _, t in { -1, 1 } do
+			local name = if s < 0
+				then (if t < 0 then "COOLANT" else "MACHINE SHOP")
+				else (if t < 0 then "BATTERIES" else "AUX POWER")
+			wall(s * 17, t * 29, 1, 14)
+			door(s * 17, t * 17, true, name)
+			wall(s * 21, t * 36, 8, 1)
+			wall(s * 39, t * 36, 8, 1)
+			door(s * 30, t * 36, false, name)
+		end
+		wall(s * 23, 0, 12, 1)
+		wall(s * 41, 0, 4, 1)
+		door(s * 34, 0, false, if s < 0 then "WEST LINK" else "EAST LINK")
+	end
 end
 -- Only these pieces are authoritative for movement, radar and hit tests.
 function layout.solids(id: string, add: (string, number, number, number, number, number, number, string, string) -> ())
@@ -123,6 +135,19 @@ function layout.solids(id: string, add: (string, number, number, number, number,
 	for _, s in { -1, 1 } do
 		add("Wall", 0, 7, s * d, w * 2, 16, 2, colors[2], colors[4])
 		add("Wall", s * w, 7, 0, 2, 16, d * 2, colors[2], colors[4])
+	end
+	if id == "BlackoutPier" then
+		add("Roof", 0, 40, 0, 88, 2, 102, "24323D", "Metal")
+		for _, side in { -1, 1 } do
+			add("Cladding", 0, 27, side * 51, 88, 24, 2, "253D48", "Metal")
+			add("Cladding", side * 44, 27, 0, 2, 24, 102, "253D48", "Metal")
+			add("Roof", side * 30, 14, 0, 26, 1, 73, "273A42", "Metal")
+		end
+		layout.dockRooms(function(x, z, width, length)
+			add("Partition", x, 7, z, width, 14, length, if x < 0 then "2E5459" else "514647", "Metal")
+		end, function(x, z, along)
+			add("Lintel", x, 11.5, z, if along then 1 else 10, 5, if along then 10 else 1, "233741", "Metal")
+		end)
 	end
 	layout.each(id, function(x, z, width, length, height)
 		add("Cover", x, height / 2, z, width, height, length, colors[3], colors[4])

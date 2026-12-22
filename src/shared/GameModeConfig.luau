@@ -8,6 +8,7 @@ export type MatchPhase = "LobbyCountdown" | "Active" | "Halftime" | "RoundTransi
 export type ModeSpec = {
 	id: ModeId,
 	label: string,
+	objective: string,
 	teamSize: number,
 	scoreLimit: number,
 	timeLimit: number,
@@ -42,6 +43,7 @@ GameModeConfig.Timing = table.freeze({
 local MODES: { [string]: ModeSpec } = {
 	TDM = table.freeze({
 		id = "TDM",
+		objective = "Earn 75 eliminations as a team.",
 		label = "TEAM DEATHMATCH",
 		teamSize = 6,
 		scoreLimit = 75,
@@ -51,6 +53,7 @@ local MODES: { [string]: ModeSpec } = {
 	}),
 	RELAY = table.freeze({
 		id = "RELAY",
+		objective = "Hold the rotating relay to score.",
 		label = "HARDPOINT RELAY",
 		teamSize = 6,
 		scoreLimit = 200,
@@ -62,6 +65,7 @@ local MODES: { [string]: ModeSpec } = {
 	}),
 	DOMINATION = table.freeze({
 		id = "DOMINATION",
+		objective = "Capture and defend three flags.",
 		label = "DOMINATION",
 		teamSize = 6,
 		scoreLimit = 200,
@@ -75,6 +79,7 @@ local MODES: { [string]: ModeSpec } = {
 	}),
 	["KILL CONFIRMED"] = table.freeze({
 		id = "KILL CONFIRMED",
+		objective = "Collect enemy tags to score.",
 		label = "KILL CONFIRMED",
 		teamSize = 6,
 		scoreLimit = 65,
@@ -87,6 +92,7 @@ local MODES: { [string]: ModeSpec } = {
 	}),
 	["SEARCH & DESTROY"] = table.freeze({
 		id = "SEARCH & DESTROY",
+		objective = "Plant or defuse the charge.",
 		label = "SEARCH & DESTROY",
 		teamSize = 6,
 		scoreLimit = 6,

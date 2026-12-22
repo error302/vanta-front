@@ -44,9 +44,9 @@ local MAPS: { MapEntry } = {
 	{
 		id = "BlackoutPier",
 		name = "Blackout Pier",
-		description = "Compact industrial pier, warehouse CQB, wet docks",
-		environment = "Industrial Pier",
-		atmosphere = "Wet Docks",
+		description = "Enclosed repair warehouse, suspended submersible and four connected workshops",
+		environment = "Submersible Dry Dock",
+		atmosphere = "Emergency Power",
 	},
 }
 

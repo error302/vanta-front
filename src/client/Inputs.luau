@@ -89,7 +89,8 @@ local function cancel()
 	end
 end
 local function refresh()
-	local allowed = focused
+	local allowed = player:GetAttribute("VFMenuOpen") ~= true
+		and focused
 		and alive
 		and not gui.MenuIsOpen
 		and not input:GetFocusedTextBox()
@@ -99,6 +100,7 @@ local function refresh()
 	end
 	context.Enabled = allowed
 end
+player:GetAttributeChangedSignal("VFMenuOpen"):Connect(refresh)
 function Inputs.setContext(nextMode: string)
 	assert(table.find({ "Training", "Gameplay", "Menu", "TextEntry", "Spectator" }, nextMode), "Unknown input context")
 	cancel()
@@ -322,7 +324,13 @@ local function trigger(event: InputObject)
 	return key ~= nil and (key == Inputs.current("Pulse") or key == gamepad.Pulse)
 end
 input.InputBegan:Connect(function(event, processed)
-	if processed or context.Enabled or gui.MenuIsOpen or input:GetFocusedTextBox() then
+	if
+		processed
+		or context.Enabled
+		or player:GetAttribute("VFMenuOpen")
+		or gui.MenuIsOpen
+		or input:GetFocusedTextBox()
+	then
 		return
 	end
 	local kind = event.UserInputType

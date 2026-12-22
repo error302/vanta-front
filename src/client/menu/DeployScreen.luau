@@ -104,6 +104,15 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 		img.Parent = art
 	end
 
+	if map.id ~= "TrainingFacility" and (typeof(mapImage) ~= "number" or mapImage <= 0) then
+		local window = Components.Frame(art, {
+			name = "Arena",
+			position = UDim2.fromScale(if compact then 0.58 else 0.56, 0.16),
+			size = UDim2.fromScale(0.44, 0.68),
+			transparency = 1,
+		})
+		require(script.Parent.Armory).preview(window, map.id, true)
+	end
 	local dx = if compact then 0.05 else 0.07
 	local top = if compact then 0.06 else 0.1
 	local titleWidth = if compact then 0.9 else 0.56
@@ -114,7 +123,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	mark.Size = UDim2.fromOffset(markSize, markSize)
 	local harbor = map.id == "DeadHarbor"
 	Components.Label(safe, {
-		text = "DEPLOYMENT",
+		text = "VANTA FRONT   /   DEPLOYMENT",
 		size = UDim2.fromScale(0.4, 0.04),
 		position = UDim2.fromScale(dx, top),
 		color = accent,

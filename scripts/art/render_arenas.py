@@ -12,7 +12,7 @@ views = {
     "Gridshift": ((-6,4.5,48),(2,6,-15),19),
     "SectorZero": ((1,6,44),(-6,15,-50),22),
     "TheGrid": ((-11,6,48),(3,18,-36),18),
-    "BlackoutPier": ((-3,5,36),(0,11,-21),18),
+    "BlackoutPier": ((-4,5,40),(0,16,-5),18),
 }
 def linear(hexcode):
     return tuple((b/255)**2.2 for b in bytes.fromhex(hexcode))
@@ -170,9 +170,14 @@ def render(name):
         light((-52,86,-92),"FFD9AB",185000 if name=="SectorZero" else 94000,44,(0,0,0))
         light((57,60,48),"A2CBFF",70000,38,(0,0,0))
         if name=="BlackoutPier":
-            for x in (-24,24):
+            for x in (-14,14):
                 for z in (-40,-20,0,20,40):
-                    light((x,17,z),"FF9340",4900,4)
+                    light((x,17,z),"9CEDE6" if x<0 else "FF6450",4900,4)
+            for x in (-31,31):
+                for z in (-18,18):
+                    light((x,12,z),"A2E7E1" if x<0 else "FF9476",4400,5)
+            light((2,21,23),"B6FCFF",9600,9,(0,21,8))
+            light((-6,12,-12),"67FFE7",4200,5)
         elif name!="DeadHarbor":
             for x in (-61,61):
                 for z in (-48,0,48):
@@ -211,7 +216,7 @@ def render(name):
     glow.inputs["Size"].default_value=.55
     tree.links.new(mix.outputs[2],glow.inputs[0])
     tree.links.new(glow.outputs[0],output.inputs[0])
-    scene.render.filepath=str(root/("places/map-art-work" if width<1000 else "docs/evidence/MAP-07")/(name+".png"))
+    scene.render.filepath=str(root/("places/map-art-work" if width<1000 else "docs/evidence/MAP-08" if name=="BlackoutPier" else "docs/evidence/MAP-07")/(name+".png"))
     bpy.ops.render.render(write_still=True)
 for arena in args[2:] or views:
     render(arena)

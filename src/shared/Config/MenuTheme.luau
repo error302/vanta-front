@@ -19,25 +19,26 @@ MenuTheme.Version = 1
 
 -- Palette. Deep graphite base, amber action accent, cyan instrument accent.
 MenuTheme.Color = table.freeze({
-	Void = "080A0D",
+	Void = "0C1016",
 	Backdrop = "12161B",
-	Panel = "12161B",
+	Panel = "202833",
 	Raised = "20262E",
+	Steel = "87929D",
 	Line = "414954",
-	Signal = "D33327",
+	Signal = "E53946",
 	Ink = "05080E",
-	Text = "F2F6FC",
+	Text = "EEF1F5",
 	Muted = "9FB1C6",
 	-- Dim is still text (hints, briefs), so it clears 4.5:1 on Panel and Raised.
 	Dim = "7C90A5",
-	Amber = "FFB454",
+	Amber = "F1B65C",
 	AmberDeep = "7A4A12",
-	Cyan = "4FD8E8",
+	Cyan = "40B8C8",
 	CyanDeep = "124B5A",
 	Red = "FF5D5D",
 	Green = "5FE3A1",
-	Lumen = "FFB454",
-	Vanta = "4FD8E8",
+	Lumen = "F1B65C",
+	Vanta = "40B8C8",
 })
 
 -- Status is never carried by colour alone: every use pairs one of these with a

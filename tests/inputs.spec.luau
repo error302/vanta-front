@@ -80,11 +80,16 @@ local humanoid = {
 	end,
 }
 humanoid.Died.Once = humanoid.Died.Connect
+local menuChanged = signal()
+local paused = false
 local player = {
+	GetAttributeChangedSignal = function()
+		return menuChanged
+	end,
 	CharacterAdded = signal(),
 	CharacterRemoving = signal(),
-	GetAttribute = function()
-		return false
+	GetAttribute = function(_, name)
+		return name == "VFMenuOpen" and paused
 	end,
 }
 local services =
@@ -278,6 +283,20 @@ input.InputEnded:Fire({ UserInputType = "primary" })
 replacement.Health = 100
 replacement.HealthChanged:Fire(100)
 check(inputs.enabled() and not inputs.isHeld("Pulse"), "released tap never replays")
+paused = true
+menuChanged:Fire()
+check(not inputs.enabled(), "pause blocks gameplay even if another controller still requests training")
+replacement.Health = 0
+replacement.Died:Fire()
+player.CharacterAdded:Fire(nextCharacter)
+inputs.setContext("Training")
+input.InputBegan:Fire({ UserInputType = "primary" }, false)
+replacement.Health = 100
+replacement.HealthChanged:Fire(100)
+check(not inputs.enabled() and not inputs.isHeld("Pulse"), "respawn under pause cannot fire")
+paused = false
+menuChanged:Fire()
+check(inputs.enabled() and not inputs.isHeld("Pulse"), "resume does not replay paused clicks")
 local expected = {
 	ButtonR1 = "Evade",
 	DPadDown = "Prone",

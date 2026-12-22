@@ -754,6 +754,11 @@ function Armory.preview(parent: Instance, id: string, banner: boolean)
 	local eye = if banner then Vector3.new(41, 27, 78) else Vector3.new(93, 98, 130)
 	cam.CFrame = CFrame.lookAt(eye * r, Vector3.new(0, y, -14) * r)
 	cam.FieldOfView = if banner then 31 else 53
+	if id == "BlackoutPier" then
+		cam.CFrame =
+			CFrame.lookAt(if banner then Vector3.new(-24, 25, 48) else Vector3.new(-39, 36, 64), Vector3.new(0, 17, -7))
+		cam.FieldOfView = if banner then 29 else 44
+	end
 	cam.Parent = view
 	view.CurrentCamera = cam
 	scenery(id, layout, harbor, 0, view, Vector3.zero)
@@ -765,7 +770,8 @@ function Armory.mode()
 		else game.Players.LocalPlayer:GetAttribute("VFPlaylist") or "TDM"
 end
 function Armory.playlists(list: Instance, ctx: any)
-	local row = ui.Frame(list, { size = UDim2.new(1, -6, 0, 148), transparency = 1 })
+	local row =
+		ui.Frame(list, { size = UDim2.new(1, -6, 0, if ctx.layout.height < 570 then 126 else 148), transparency = 1 })
 	local rotation = shared.Parent:GetAttribute("VFRotationMap") or "DeadHarbor"
 	for i, id in { "TDM", "RELAY", "DOMINATION", "KILL CONFIRMED", "SEARCH & DESTROY" } do
 		local x = (i - 1) * 0.2 + 0.005

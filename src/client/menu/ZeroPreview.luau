@@ -78,14 +78,21 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 		end
 		static = not animate
 		local t = if animate then time else 0
-		local breath = math.sin(t * 1.72)
-		local glance = math.sin(t * 0.48)
+		local nova = operatorId == "op_nova"
+		local breath = math.sin(t * (if nova then 1.46 else 1.72))
+		local glance = math.sin(t * (if nova then 0.66 else 0.48))
+		local cycle = t % (if nova then 13 else 17)
+		local inspect = if cycle > 8 and cycle < 11 then math.sin((cycle - 8) * math.pi / 3) ^ 2 else 0
 		previousYaw = yaw or 0
-		rig.idle(frames, floor * rot(0, previousYaw, 0), breath, glance)
+		rig.idle(frames, floor * rot(0, previousYaw, 0), breath, glance, inspect)
 		-- The prop follows the same breath so hands and weapon never separate.
 		local mount = cf(0, 4.31, 0)
-			* rot(-0.36 + 0.018 * breath, 0.64 + 0.02 * glance, -0.12 + 0.008 * breath)
-			* cf(0.36, -0.23 + 0.008 * breath, -0.89)
+			* rot(
+				-0.36 + 0.018 * breath + 0.14 * inspect,
+				0.64 + 0.02 * glance + 0.22 * inspect,
+				-0.12 + 0.008 * breath
+			)
+			* cf(0.36, -0.23 + 0.008 * breath + 0.10 * inspect, -0.89)
 		frames.ARC7 = rig.carry(frames, 1, 0, true, mount)
 		for index, bone in bones do
 			poses[index] = frames[bone] * offsets[index]

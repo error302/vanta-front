@@ -12,7 +12,7 @@ local presets: any = {
 	Gridshift = { 1.3, "566D88", "5D7891", "ACDCFA", 0.20 },
 	SectorZero = { 17.68, "7A8B9B", "99B4CA", "BFDAE1", 0.22 },
 	TheGrid = { 18.68, "8395B0", "94ABC2", "B3C3E3", 0.36 },
-	BlackoutPier = { 19.25, "786F78", "8293A5", "DBC7BD", 0.16 },
+	BlackoutPier = { 4.7, "526C76", "648695", "8FD1CD", 0.35 },
 }
 return function(air: Atmosphere, grade: ColorCorrectionEffect)
 	local current = ""
@@ -57,11 +57,15 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 			local p = presets[if key == "" then "DeadHarbor" else id]
 			local practice = deployed == "TrainingFacility"
 			lighting.ClockTime = if practice then 15.4 else p[1]
-			lighting.ExposureCompensation = if practice then 0.16 else p[5]
+			local dockFill = tier == 1 and key ~= "" and id == "BlackoutPier"
+			lighting.ExposureCompensation = if practice then 0.16 elseif dockFill then 0.68 else p[5]
 			lighting.Ambient = if tier == 1 and key ~= ""
 				then Color3.fromHex(p[2]):Lerp(Color3.fromHex("B7CCE0"), 0.44)
 				else Color3.fromHex(p[2])
-			lighting.OutdoorAmbient = Color3.fromHex(p[3])
+			if dockFill then
+				lighting.Ambient = Color3.fromHex("C0D9E0")
+			end
+			lighting.OutdoorAmbient = if dockFill then Color3.fromHex("BED7DB") else Color3.fromHex(p[3])
 			air.Color = Color3.fromHex(p[4])
 			grade.TintColor = if key ~= "" and id == "Gridshift" then Color3.fromHex("DAF4FF") else Color3.new(1, 1, 1)
 		end
