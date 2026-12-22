@@ -99,7 +99,7 @@ Columns: # | Scenario | Build | Map | Mode | Side | Participants | Device | Pres
 
 ## Offline-only evidence for the input guard
 
-`tests/inputs.spec.luau` gained the Lobby13 reproduction checks: pulse held before death, then `paused = true` with `menuChanged:Fire()` (VF_Pause present and VFMenuOpen true), Sprint and Pulse action presses while paused must not register holds, input restored after Stay with no held shot replay, then fire once and sprint. The suite reports 77 checks passed. These checks encode the input-context part of the Lobby13 reproduction; the pause/camera runtime behavior still requires a Studio session.
+`tests/inputs.spec.luau` gained the Lobby13 reproduction checks: pulse held before death, then `paused = true` with `menuChanged:Fire()` (VF_Pause present and VFMenuOpen true), Sprint and Pulse action presses while paused must not register holds, input restored after Stay with no held shot replay, then fire once and sprint. The suite reports 77 checks passed. These checks encode the input-context part of the Lobby13 reproduction: the action edge in `src/client/Inputs.luau` already rejects presses while the input context is disabled, so the checks pass and lock the behavior in. The pause/camera runtime behavior still requires a Studio session.
 
 ## Not run and blockers
 
