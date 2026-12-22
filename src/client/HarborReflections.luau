@@ -7,7 +7,9 @@ local flat = v(1, 0, 1)
 local flatDisc = CFrame.Angles(0, 0, math.pi / 2)
 local mirror = require(script.Parent.HarborMath).mirror
 local quality = require(script.Parent.HarborQuality)
-return function(scene: Folder, lights: { BasePart })
+return function(scene: Folder, lights: { BasePart }, origin: Vector3?, half: number?, depth: number?)
+	local centerPoint = origin or Vector3.zero
+	local boundX, boundZ = (half or 100) - 2, (depth or 86) - 2
 	local strips: { Part } = {}
 	local count = 12
 	local phase = 0
@@ -109,7 +111,11 @@ return function(scene: Folder, lights: { BasePart })
 				local pos = center
 					+ axis * (spread * math.min(15, length * 0.33))
 					+ sideways * (math.sin(i * 8.7) * (if wash then 0.13 else 0.42))
-				if math.abs(pos.X) < 98 and math.abs(pos.Z) < 84 and (pos - eye * flat):Dot(axis) > 1 then
+				if
+					math.abs(pos.X - centerPoint.X) < boundX
+					and math.abs(pos.Z - centerPoint.Z) < boundZ
+					and (pos - eye * flat):Dot(axis) > 1
+				then
 					local point = pos + v(0, 0.013 + j * 0.001, 0)
 					p.CFrame = CFrame.lookAt(point, point + axis) * flatDisc
 					local transparency = if wash

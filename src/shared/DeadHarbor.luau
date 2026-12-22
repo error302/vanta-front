@@ -3,6 +3,19 @@
 -- All measurements are in studs. Only the local harbor package opts in.
 local map = {
 	seed = 302101,
+	floodlights = {
+		{ 68, 45, 18 },
+		{ 47, 31, 18 },
+		{ 82, -3, 24 },
+		{ 45, -23, 21 },
+		{ 8, 24, 19 },
+		{ -23, 9, 17 },
+		{ -43, 45, 22 },
+		{ -43, -32, 18 },
+		{ 17, -51, 20 },
+		{ -30, -71, 21 },
+		{ -86, -23, 19 },
+	},
 	width = 200,
 	depth = 170,
 	spawn = { 55, 71 },

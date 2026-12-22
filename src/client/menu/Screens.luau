@@ -262,30 +262,21 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			Components.Frame(banner, { size = UDim2.fromScale(w, h), position = UDim2.fromScale(x, y), color = tint })
 		f.Rotation = angle or 0
 	end
-	for i = 0, 8 do
-		shape(i * 0.12, 0.45 + (i % 3) * 0.06, 0.115, 0.54, if i % 2 == 0 then "435360" else "5E6A72")
-	end
 	if selected == "DeadHarbor" then
-		for _, x in { 0.48, 0.77 } do
-			shape(x, 0.13, 0.017, 0.68, "1B2A36")
-			shape(x - 0.14, 0.23, 0.325, 0.046, "213340")
-			shape(x + 0.125, 0.26, 0.004, 0.26, "233341")
-			shape(x + 0.106, 0.49, 0.044, 0.09, "C28B4D")
-			shape(x - 0.12, 0.27, 0.025, 0.035, "FFD38B")
-		end
+		Armory.preview(banner, if rotation then rotation.id else "DeadHarbor", true)
 	else
 		for _, x in { 0.55, 0.73, 0.91 } do
 			shape(x, 0.25, 0.009, 0.55, "344755")
 			shape(x - 0.037, 0.29, 0.08, 0.28, "C0834B")
 			shape(x - 0.012, 0.38, 0.03, 0.09, "F6DFB5")
 		end
-	end
-	for i = 0, 6 do
-		shape(i * 0.15, 0.71 - (i % 2) * 0.1, 0.146, 0.4, if i % 3 == 0 then "704740" else "253D4C")
+		for i = 0, 6 do
+			shape(i * 0.15, 0.71 - (i % 2) * 0.1, 0.146, 0.4, if i % 3 == 0 then "704740" else "253D4C")
+		end
 	end
 	local veil = Components.Frame(banner, { size = UDim2.fromScale(1, 1), color = "081019" })
 	local fade = Instance.new("UIGradient")
-	fade.Transparency = NumberSequence.new(0.06, 0.85)
+	fade.Transparency = NumberSequence.new(0.26, 0.98)
 	fade.Parent = veil
 	text(
 		banner,

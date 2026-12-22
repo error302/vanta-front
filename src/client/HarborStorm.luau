@@ -53,7 +53,7 @@ local function sky()
 		tween:Create(bloom, info, { Intensity = glow }):Play()
 		tween:Create(grade, info, { Saturation = saturation }):Play()
 	end
-	return bloom, glow
+	return bloom, glow, air, grade
 end
 
 return function()
@@ -61,7 +61,9 @@ return function()
 	if workspace:FindFirstChild("VF_Port") then
 		return
 	end
-	local bloom, bloomTarget = sky()
+	local bloom, bloomTarget, air, grade = sky()
+	local updateMap = require(script.Parent.ArenaPresentation)(air, grade)
+	local activeMap = ""
 	local scene = Instance.new("Folder")
 	scene.Name = "VF_Port"
 	scene.Parent = workspace
@@ -94,21 +96,7 @@ return function()
 		require(script.Parent.HarborApron)(scene)
 	end
 	local sources: { BasePart } = {}
-	for _, spec in
-		{
-			{ 68, 45, 18 },
-			{ 47, 31, 18 },
-			{ 82, -3, 24 },
-			{ 45, -23, 21 },
-			{ 8, 24, 19 },
-			{ -23, 9, 17 },
-			{ -43, 45, 22 },
-			{ -43, -32, 18 },
-			{ 17, -51, 20 },
-			{ -30, -71, 21 },
-			{ -86, -23, 19 },
-		}
-	do
+	for _, spec in require(game.ReplicatedStorage.shared.DeadHarbor).floodlights do
 		local x, z, h = table.unpack(spec)
 		local tip = v(x, h, z)
 		part("Mast", tip / 2 + v(x / 2, 0, z / 2), v(0.24, h, 0.24), steel)
@@ -226,10 +214,8 @@ return function()
 		collect(static)
 	end
 	local function syncLights()
-		local practice = player:GetAttribute("VFDeployReady") == "TrainingFacility"
-		local lit = quality.lights() and not practice
-		lighting.ClockTime = if practice then 15.4 else 18.26
-		lighting.ExposureCompensation = if practice then 0.16 else 0.04
+		activeMap = updateMap()
+		local lit = quality.lights() and activeMap == "DeadHarbor"
 		for _, light in lights do
 			light.Enabled = lit
 		end
@@ -252,6 +238,13 @@ return function()
 			bloom.Intensity = if low then math.min(bloomTarget, 0.34) else bloomTarget
 		end
 	end
+	local function arenaChanged(child: Instance)
+		if child.Name == "VF_Arena" then
+			task.defer(syncLights)
+		end
+	end
+	workspace.ChildAdded:Connect(arenaChanged)
+	workspace.ChildRemoved:Connect(arenaChanged)
 	applyPreset(true)
 	player:GetAttributeChangedSignal("VFGraphicsPreset"):Connect(function()
 		applyPreset(false)
@@ -279,7 +272,8 @@ return function()
 		-- Fade the squall instead of popping it off when the menu opens.
 		rain.Rate += (quality.rate(base) - rain.Rate) * 0.3
 		-- A disabled emitter costs nothing: no particles are simulated or drawn.
-		rain.Enabled = rain.Rate > 0.5 and player:GetAttribute("VFDeployReady") == "DeadHarbor"
+		rain.Enabled = rain.Rate > 0.5
+			and (activeMap == "DeadHarbor" or activeMap == "SectorZero" or activeMap == "BlackoutPier")
 		if cam and rain.Enabled then
 			source.Position = cam.CFrame.Position + v(0, 18, 0) + cam.CFrame.LookVector * 10
 		end

@@ -38,67 +38,20 @@ function arena.build(id: string, mode: string)
 	local d = layout.get(id)
 	depth = if d.compact then 51 else 72
 	origin = if id == "DeadHarbor" then Vector3.zero else Vector3.new(450, 0, 0)
-	local width = if d.compact then 44 else 65
+	folder:SetAttribute("MapId", id)
+	folder:SetAttribute("ArenaOrigin", origin)
 	if id ~= "DeadHarbor" then
-		local deck = part(
-			"Deck",
-			origin - Vector3.yAxis,
-			Vector3.new(width * 2, 2, depth * 2),
-			"303D48",
-			if d.roof then Enum.Material.Metal else Enum.Material.Asphalt,
-			true
-		)
-		deck.Reflectance = 0.12
-		if d.roof then
-			part("Roof", origin + Vector3.yAxis * 19, deck.Size, "172531", Enum.Material.Metal, true)
-		end
-		for _, sign in { -1, 1 } do
-			part(
-				"Wall",
-				origin + Vector3.new(0, 7, sign * depth),
-				Vector3.new(width * 2, 16, 2),
-				"273843",
-				Enum.Material.Metal,
+		layout.solids(id, function(name, x, y, z, w, h, l, color, material)
+			local p = part(
+				name,
+				origin + Vector3.new(x, y, z),
+				Vector3.new(w, h, l),
+				color,
+				(Enum.Material :: any)[material],
 				true
 			)
-			part(
-				"Wall",
-				origin + Vector3.new(width * sign, 7, 0),
-				Vector3.new(2, 16, depth * 2),
-				"273843",
-				Enum.Material.Metal,
-				true
-			)
-			for i = -2, 2 do
-				local pos = origin + Vector3.new(sign * (width - 2), 12, i * depth * 0.4)
-				local lamp = part("Flood", pos, Vector3.new(1, 1, 9), "FEE1AC", Enum.Material.Neon, false)
-				local light = Instance.new("PointLight")
-				light.Range = 52
-				light.Brightness = 1.4
-				light.Color = lamp.Color
-				light.Parent = lamp
-			end
-		end
-		layout.each(id, function(x, z, w, l, h)
-			local pos = origin + Vector3.new(x, h / 2, z)
-			part("Cover", pos, Vector3.new(w, h, l), "394756", Enum.Material.Concrete, true)
-			part(
-				"Trim",
-				pos + Vector3.yAxis * (h * 0.5 - 0.48),
-				Vector3.new(w + 0.04, 0.6, l + 0.04),
-				d.color,
-				Enum.Material.Neon,
-				false
-			)
-			for _, sign in { -1, 1 } do
-				part(
-					"Rib",
-					pos + Vector3.xAxis * sign * (w / 2 - 0.45),
-					Vector3.new(0.45, h + 0.05, l + 0.1),
-					"1D2630",
-					Enum.Material.Metal,
-					false
-				)
+			if name == "Deck" then
+				p.Reflectance = 0.09
 			end
 		end)
 	end

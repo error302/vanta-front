@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vanta Front • Environment review</title>
+<style>
+*{box-sizing:border-box}body{color:#eef3f6;margin:0;background:#0b1015;font:15px/1.45 system-ui,sans-serif}main{max-width:1410px;margin:auto;padding:2vw 3vw}header,.controls,footer,.intro{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid #33414b;padding-bottom:13px}strong{font:900 20px system-ui;letter-spacing:-.6px}small,#serial{color:#ebb24f;font:600 12px monospace;letter-spacing:1.5px}h1{margin:0 0 6px;font-size:clamp(24px,3vw,42px);letter-spacing:-1px;line-height:1.1}p{margin:0;color:#aabac4}.intro{margin:18px 0}.controls{gap:4px;background:#101821;padding:4px;border:1px solid #35424c;border-radius:6px}button{font:600 14px system-ui;cursor:pointer;border:0;color:#c3ced8;padding:8px 14px;background:transparent;border-radius:4px}button[aria-pressed=true]{background:#f1b54f;color:#121920}button:hover{box-shadow:0 0 0 1px #edb965}button:focus-visible,a:focus-visible{outline:3px solid #79ccff}#stage{margin:0;position:relative;overflow:hidden;aspect-ratio:16/9;max-height:60vh;width:100%;background:black;border:1px solid #38434a;border-radius:6px}#stage img{height:100%;width:100%;object-fit:contain;display:block}#tag{position:absolute;bottom:12px;left:12px;padding:6px 10px;color:white;background:#101b24de;border-left:2px solid #ebb24f;font:12px monospace;letter-spacing:1px}nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:15px 0}nav button{display:flex;flex-direction:column;align-items:start;gap:5px;background:#17212a;padding:5px 5px 8px;color:white}nav img{width:100%;aspect-ratio:2.8;object-fit:cover;border-radius:3px}nav span{margin-left:6px}footer{color:#9baab5;font-size:13px}a{color:#fac673;text-decoration:none}a:hover{text-decoration:underline}@media(max-width:650px){main{padding:16px}nav{grid-template-columns:repeat(3,1fr);gap:6px}nav button{font-size:12px}nav span{margin-left:0}#tag{font-size:10px;bottom:4px;left:4px}header small{font-size:10px}.intro{gap:10px}}
+</style>
+<main>
+<header><strong>VANTA FRONT</strong><small>ENVIRONMENT REVIEW &nbsp; / &nbsp; 07</small></header>
+<div class="intro"><div aria-live="polite"><h1 id="name"></h1><p id="summary"></p></div>
+<div class="controls"><button id="studio">Roblox Studio</button><button id="offline">Blender render</button></div></div>
+<figure id="stage"><img id="hero" alt=""><figcaption id="tag"></figcaption></figure>
+<nav aria-label="Choose a map"></nav>
+<footer><span id="note"></span><a id="full" target="_blank" rel="noopener">Open full resolution ↗</a></footer>
+</main>
+<script>
+const maps=[
+["DeadHarbor","Dead Harbor","Loading cranes, marked freight lanes and a lighthouse across the channel."],
+["Gridshift","Gridshift","A subterranean server hall with a cyan cooling spine and amber routing lights."],
+["SectorZero","Sector Zero","An exposed coastal station with a reflector dish, radio masts and lookout towers."],
+["TheGrid","The Grid","A financial plaza beneath the split Meridian tower, with lit transit galleries and street barricades."],
+["BlackoutPier","Blackout Pier","A narrow dock between trussed warehouse roofs, with freight rails and a suspended spreader."]];
+const get=id=>document.getElementById(id);
+const nav=document.querySelector('nav');
+let index=0,render=false;
+function show(i,r){
+ index=(i+maps.length)%maps.length;render=r;
+ const [id,name,summary]=maps[index];
+ get("name").textContent=name; get("summary").textContent=summary;
+ get("tag").textContent=(render?"CYCLES   /   LIGHTING STUDY":"STUDIO   /   HIGH")+"     0"+(index+1)+" — 05";
+ get("hero").src=get("full").href=render?id+".png":"Studio-"+id+".jpg";
+ get("hero").alt=name+" — "+(render?"offline lighting study":"in-engine gallery capture");
+ get("note").textContent=render?"Map07 geometry with offline lighting and materials. Studio includes later art adjustments.":"Map08 in Roblox Studio. Use ← → to change maps and B to compare renders.";
+ get("studio").setAttribute("aria-pressed",String(!render));
+ get("offline").setAttribute("aria-pressed",String(render));
+ [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)));
+}
+maps.forEach(([id,name],i)=>{
+ const b=document.createElement("button");
+ const img=new Image();img.src="Studio-"+id+".jpg";img.alt="";
+ const span=document.createElement("span");span.textContent=name;
+ b.append(img,span);nav.append(b);b.onclick=()=>show(i,render);
+});
+get("studio").onclick=()=>show(index,false);get("offline").onclick=()=>show(index,true);
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==="ArrowRight")show(index+1,render);
+ if(e.key==="ArrowLeft")show(index-1,render);
+ if(e.key.toLowerCase()==="b")show(index,!render);
+});
+show(0,false);
+</script>
+</html>

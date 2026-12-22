@@ -18,3 +18,5 @@ __pycache__/
 /places/*.rbxl.lock
 /assets/blender/BlenderData.luau
 /places/zero_motion_review/
+/places/map-art-work/
+/places/blender-local/

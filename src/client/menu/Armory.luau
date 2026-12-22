@@ -734,6 +734,31 @@ function Armory.operators(ctx: any, parent: Instance)
 end
 local maps = require(shared.MapRotationConfig)
 local layout = require(shared.ArenaLayout)
+local scenery = require(shared.ArenaScenery)
+local harbor = require(shared.DeadHarbor)
+function Armory.preview(parent: Instance, id: string, banner: boolean)
+	local view = Instance.new("ViewportFrame")
+	view.Name = "Vista_" .. id
+	view.Size = if banner then scale(1, 1) else scale(0.96, 0.62)
+	view.Position = if banner then scale(0, 0) else scale(0.02, 0.02)
+	view.BackgroundTransparency = if banner then 1 else 0.65
+	view.BackgroundColor3 = rgb("4B6173")
+	view.BorderSizePixel = 0
+	view.Ambient = rgb("B5C9E2")
+	view.LightColor = rgb("FFF4D0")
+	view.LightDirection = Vector3.new(-0.65, -0.85, -0.24)
+	local cam = Instance.new("Camera")
+	local wide = id == "DeadHarbor"
+	local r = if wide then 1.33 elseif id == "BlackoutPier" then 0.78 else 1
+	local y = if id == "TheGrid" then 23 elseif id == "Gridshift" then 0 else 12
+	local eye = if banner then Vector3.new(41, 27, 78) else Vector3.new(93, 98, 130)
+	cam.CFrame = CFrame.lookAt(eye * r, Vector3.new(0, y, -14) * r)
+	cam.FieldOfView = if banner then 31 else 53
+	cam.Parent = view
+	view.CurrentCamera = cam
+	scenery(id, layout, harbor, 0, view, Vector3.zero)
+	view.Parent = parent
+end
 function Armory.mode()
 	return if shared.Parent:GetAttribute("VFPvP")
 		then shared.Parent:GetAttribute("VFMatchMode") or "TDM"
@@ -763,28 +788,7 @@ function Armory.playlists(list: Instance, ctx: any)
 	for i, map in maps.List() do
 		local picked = map.id == rotation
 		local tile = box(row, map.id, (i - 1) * 0.2 + 0.005, 0.35, 0.184, 0.65, nil, picked)
-		local view = Instance.new("ViewportFrame")
-		view.Size = scale(0.96, 0.62)
-		view.Position = scale(0.02, 0.02)
-		view.BackgroundTransparency = 1
-		view.Ambient = rgb("B0BEC8")
-		view.LightColor = rgb("FFEDD4")
-		view.Parent = tile
-		local cam = Instance.new("Camera")
-		cam.CFrame = CFrame.lookAt(Vector3.new(68, 159, 97), Vector3.zero)
-		cam.FieldOfView = 49
-		cam.Parent = view
-		view.CurrentCamera = cam
-		local function block(x: number, z: number, w: number, l: number, h: number)
-			local p = Instance.new("Part")
-			p.Anchored = true
-			p.Size = Vector3.new(w, h, l)
-			p.Position = Vector3.new(x, h / 2, z)
-			p.Color = rgb(if h == 1 then "425568" else layout.get(map.id).color)
-			p.Parent = view
-		end
-		block(0, 0, 126, 140, 1)
-		layout.each(map.id, block)
+		Armory.preview(tile, map.id, false)
 		label(tile, string.upper(map.name), 0.03, 0.67, 0.94, 0.27, if picked then gold else white, 13, true)
 	end
 end

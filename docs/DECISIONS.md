@@ -1,3 +1,5 @@
+MAP-07 | Keep authoritative collision in ArenaLayout and HarborLayout. Attach one local scenery shell per active arena, preset and deployment. Use the shared kit in Play dioramas, the isolated camera gallery and the offline geometry export. Studio captures are the reference for actual gameplay lighting. Blender studies use a separate renderer.
+
 PLAY-06 | First deployed player selects the local 2+ mode. Solo keeps its existing replay loop with one confirmed firearm down required. Server rotates without immediate repeats after multiplayer results. Uncontested presence drives timed site interactions. New arenas remain local blockouts. See docs/evidence/PLAY-06/README.md.
 
 # Decision log / ADRs

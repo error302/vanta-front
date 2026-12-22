@@ -1,5 +1,5 @@
 --!strict
--- Local blockouts. Each footprint drives the server arena and its Play miniature.
+-- Collision footprints shared by the server, environment kit and Play previews.
 local layouts: any = {
 	DeadHarbor = {
 		color = "9B5940",
@@ -96,5 +96,36 @@ function layout.each(id: string, callback: (number, number, number, number, numb
 			callback(-b[1], -b[2], b[3], b[4], b[5])
 		end
 	end
+end
+local surfaces: any = {
+	Gridshift = { "263846", "1A2934", "152633", "Metal" },
+	SectorZero = { "465055", "636C6A", "78827C", "Concrete" },
+	TheGrid = { "32373D", "414755", "405062", "Metal" },
+	BlackoutPier = { "413E3D", "443B36", "854735", "Metal" },
+}
+function layout.dimensions(id: string): (number, number)
+	if id == "DeadHarbor" then
+		return 100, 85
+	end
+	if layout.get(id).compact then
+		return 44, 51
+	end
+	return 65, 72
+end
+-- Only these pieces are authoritative for movement, radar and hit tests.
+function layout.solids(id: string, add: (string, number, number, number, number, number, number, string, string) -> ())
+	local w, d = layout.dimensions(id)
+	local colors = assert(surfaces[id], "Unknown arena")
+	add("Deck", 0, -1, 0, w * 2, 2, d * 2, colors[1], if id == "Gridshift" then "Metal" else "Asphalt")
+	if layout.get(id).roof then
+		add("Roof", 0, 19, 0, w * 2, 2, d * 2, "172531", "Metal")
+	end
+	for _, s in { -1, 1 } do
+		add("Wall", 0, 7, s * d, w * 2, 16, 2, colors[2], colors[4])
+		add("Wall", s * w, 7, 0, 2, 16, d * 2, colors[2], colors[4])
+	end
+	layout.each(id, function(x, z, width, length, height)
+		add("Cover", x, height / 2, z, width, height, length, colors[3], colors[4])
+	end)
 end
 return layout
