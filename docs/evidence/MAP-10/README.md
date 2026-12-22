@@ -7,7 +7,7 @@ Status: IN PROGRESS (2026-12-22). Offline gates recorded below; Studio runtime, 
 | Field | Value |
 |---|---|
 | Build tag | Atlas24 |
-| Commit | 06e2f21 (branch `codex/harbor-gameplay`); working tree dirty (preserved owner edits, see below) |
+| Commit | 5cb7464 (branch `codex/harbor-gameplay`); pre-commit base 06e2f21; working tree dirty (preserved owner edits, see below) |
 | Studio version | NOT RUN (no connected Studio session in this environment) |
 | OS | Windows (this session) |
 | Device | Studio desktop (NOT RUN) |
@@ -23,7 +23,7 @@ Dirty state at start (preserved, not reverted):
 - Untracked before this run: `src/client/CameraPolicy.luau`, `tests/camera.spec.luau`, `tests/cursors.spec.luau`
 - Edited in this run: `tests/inputs.spec.luau` (Lobby13 reproduction checks)
 
-No commit was created. No push, upload, publication or credential use.
+This run created commit `5cb7464` for the documentation and test paths only. The pre-existing owner edits remain uncommitted in the working tree. No push, upload, publication or credential use.
 
 ## Build (tag Atlas24)
 
