@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vanta Front • Atlas22 map review</title>
+<style>
+*{box-sizing:border-box}body{background:#0c1016;color:#eef1f5;font:16px/1.55 "Segoe UI",sans-serif;margin:auto;max-width:1440px;padding:clamp(14px,3vw,48px)}
+header,nav,footer,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}header{justify-content:space-between;border-bottom:1px solid #3b4653;padding-bottom:16px}small,button,b{letter-spacing:.08em;font-weight:700;text-transform:uppercase}small{color:#aab7c7}b{color:#f1b65c}
+h1{font:700 clamp(28px,4vw,56px)/1.1 "Arial Narrow",sans-serif;margin:18px 0 4px}p{margin:8px 0 16px;color:#ced7e0}nav{margin:20px auto}button,a{background:#18212c;color:inherit;border:1px solid #465463;padding:11px 14px;cursor:pointer;text-decoration:none;border-radius:3px}button:hover,a:hover{border-color:#f1b65c}button[aria-pressed=true]{background:#f1b65c;color:#0c1016;border-color:#f1b65c}button:focus-visible,a:focus-visible{outline:3px solid #40b8c8}img{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:#080a0e}figure{margin:0}figcaption{margin:10px 0;color:#adbac7}footer{margin-top:16px}.bar{margin-bottom:12px}.bar a{margin-left:auto;font-size:13px}nav button{flex-grow:1}
+@media(max-width:690px){button,a{font-size:12px;padding:10px}nav,.bar{gap:6px}.bar a{margin:0}}
+</style>
+<header><b>VF &nbsp; / &nbsp; Vanta Front</b><small>Map review &nbsp; / &nbsp; Atlas22</small></header>
+<nav aria-label="Arena"></nav>
+<main>
+<h1></h1><p id="description"></p>
+<div class="bar"><button id="study">Blender render</button><button id="studio">Studio capture</button><a id="full">Open full size ↗</a></div>
+<figure><img id="hero" alt=""><figcaption aria-live="polite"></figcaption></figure>
+</main>
+<footer><a href="README.md">Test notes</a><a href="../../ATLAS22_AGENT_HANDOFF.md">Agent handoff</a></footer>
+<script>
+const entries=[
+["DeadHarbor","Dead Harbor","Follow the suspended load to Quay or use West Cut to cross beneath the western stack."],
+["Gridshift","Gridshift","Rotate between rack aisles. The blue and violet rings mark the central exchange."],
+["SectorZero","Sector Zero","Cross the exposed radar field or take the offset entrances through the two signal bunkers."],
+["TheGrid","The Grid","Use the elevated train to orient yourself. Push under the tracks or flank through the outer kiosks."],
+["BlackoutPier","Blackout Pier","Dock20 comparison. Take the power or coolant wing to bypass the suspended submersible."]];
+let index=0,engine=false;
+const $=s=>document.querySelector(s);
+function render(){
+ const [id,name,desc]=entries[index];
+ const pier=index===4;
+ const src=pier?"../MAP-08/"+(engine?"Studio-Hall.jpg":"BlackoutPier.png"):engine?"Studio-"+id+".jpg":id+".png";
+ $("#hero").src=src;$("#hero").alt=name+(engine?" in Roblox Studio":" lighting study");
+ $("#full").href=src;$("h1").textContent=name;$("#description").textContent=desc;
+ $("figcaption").textContent=engine?"Roblox Studio • High graphics • Local gallery • "+(pier?"Dock20":"Atlas22"):"Blender Cycles • Exported arena geometry with offline lighting and materials.";
+ document.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
+ $("#study").setAttribute("aria-pressed",String(!engine));$("#studio").setAttribute("aria-pressed",String(engine));
+}
+entries.forEach((e,i)=>{const b=document.createElement("button");b.textContent="0"+(i+1)+"   "+e[1];b.onclick=()=>{index=i;render()};$("nav").append(b)});
+$("#study").onclick=()=>{engine=false;render()};$("#studio").onclick=()=>{engine=true;render()};render()
+</script>
+</html>

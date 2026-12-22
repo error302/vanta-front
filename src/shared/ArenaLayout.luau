@@ -17,54 +17,41 @@ local layouts: any = {
 			},
 		},
 	},
+	-- Pairs rotate 180 degrees around the middle objective.
 	Gridshift = {
 		color = "3498AC",
 		roof = true,
+		-- Staggered rack ends let players cut across the aisles.
 		blocks = {
-			{ 18, 24, 7, 24, 11 },
-			{ 38, 5, 7, 34, 11 },
-			{ 14, -6, 12, 6, 10 },
-			{ 44, 40, 18, 5, 9 },
-			{
-				29,
-				-38,
-				24,
-				6,
-				9,
-			},
-			{
-				4,
-				32,
-				8,
-				6,
-				5,
-			},
+			{ 14, 21, 5, 24, 12 },
+			{ 14, -16, 5, 16, 12 },
+			{ 31, 0, 6, 31, 12 },
+			{ 43, 29, 24, 5, 11 },
+			{ 48, -7, 5, 20, 12 },
+			{ 24, -43, 28, 5, 10 },
+			{ 4, 33, 10, 5, 6 },
 		},
 	},
 	SectorZero = {
 		color = "81928A",
+		-- A long diagonal sightline between two protected signal stations.
 		blocks = {
-			{ 21, 23, 24, 12, 9 },
-			{ 42, -9, 16, 18, 7 },
-			{ 10, -15, 12, 5, 5 },
-			{ 44, 39, 18, 7, 6 },
-			{
-				18,
-				45,
-				10,
-				5,
-				4,
-			},
+			{ 22, 22, 23, 6, 6 },
+			{ 10, -13, 11, 6, 4 },
+			{ 36, 43, 21, 6, 5 },
+			{ 49, -38, 12, 12, 8 },
+			{ 10, 40, 8, 5, 4 },
 		},
 	},
 	TheGrid = {
 		color = "5F81AE",
+		-- Tall station piers break the boulevard. The center is an open crossing.
 		blocks = {
-			{ 31, 30, 18, 18, 14 },
-			{ 42, -20, 14, 20, 15 },
-			{ 17, -5, 6, 22, 5 },
-			{ 0, 23, 14, 5, 4 },
-			{ 18, 48, 22, 4, 4 },
+			{ 19, 0, 8, 10, 17 },
+			{ 36, 26, 16, 15, 11 },
+			{ 48, -10, 9, 20, 10 },
+			{ 4, 26, 17, 4, 5 },
+			{ 21, 46, 26, 5, 4 },
 		},
 	},
 	BlackoutPier = {
@@ -135,6 +122,16 @@ function layout.solids(id: string, add: (string, number, number, number, number,
 	for _, s in { -1, 1 } do
 		add("Wall", 0, 7, s * d, w * 2, 16, 2, colors[2], colors[4])
 		add("Wall", s * w, 7, 0, 2, 16, d * 2, colors[2], colors[4])
+	end
+	if id == "SectorZero" then
+		-- Walk-in doglegs. West and east doors face opposite approaches.
+		for _, s in { -1, 1 } do
+			add("Roof", 40 * s, 12, 0, 30, 2, 32, "76796C", "Concrete")
+			add("Partition", 26 * s, 5.5, -6 * s, 2, 11, 20, "696E62", "Concrete")
+			add("Partition", 54 * s, 5.5, 6 * s, 2, 11, 20, "696E62", "Concrete")
+			add("Partition", 45 * s, 5.5, 15 * s, 16, 11, 2, "696E62", "Concrete")
+			add("Partition", 35 * s, 5.5, -15 * s, 16, 11, 2, "696E62", "Concrete")
+		end
 	end
 	if id == "BlackoutPier" then
 		add("Roof", 0, 40, 0, 88, 2, 102, "24323D", "Metal")

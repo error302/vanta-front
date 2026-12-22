@@ -5,6 +5,7 @@ local layout = require("../src/shared/ArenaLayout")
 local dh = require("../src/shared/DeadHarbor")
 local maps = require("../src/shared/MapRotationConfig")
 local build = require("@lune/luau").load(fs.readFile("src/shared/ArenaScenery.luau"), { environment = rb })()
+local landmarks = require("@lune/luau").load(fs.readFile("src/shared/ArenaLandmarks.luau"), { environment = rb })()
 local v = rb.Vector3.new
 local export = args[2] == "export"
 if export and not fs.isDir("places/map-art-work") then
@@ -93,6 +94,15 @@ local function checkRoutes(id)
 				assert(visited[key(side * 34, t * 18)], "unreachable workshop")
 			end
 		end
+		local routes = {
+			Gridshift = { { 22, 25 }, { 22, -23 }, { 40, 5 }, { 59, 29 }, { 0, 16 } },
+			TheGrid = { { 0, 0 }, { 10, 0 }, { 30, 0 }, { 50, 27 }, { -16, 28 } },
+			SectorZero = { { 40, 0 }, { 32, 15 }, { 48, -15 }, { 26, 10 }, { 54, -10 } },
+		}
+		for _, point in routes[id] or {} do
+			local x, z = point[1] * side, point[2] * side
+			assert(visited[key(x, z)], string.format("%s route blocked at %d,%d", id, x, z))
+		end
 		assert(visited[key(0, side * (depth - 19))], id .. " isolated objective")
 		for i = 1, 6 do
 			local x = (i - 3.5) * (if layout.get(id).compact then 13 else 20)
@@ -109,7 +119,15 @@ for _, m in maps.List() do
 	local folder = rb.Instance.new("Folder")
 	for tier = 0, 3 do
 		folder:ClearAllChildren()
-		build(id, layout, dh, tier, folder, v(0, 0, 0))
+		build(id, layout, dh, tier, folder, v(0, 0, 0), landmarks)
+		local hero = ({
+			DeadHarbor = "QuayLift",
+			Gridshift = "OpticalSwitch",
+			SectorZero = "WindMast",
+			TheGrid = "Metro",
+			BlackoutPier = "Bathyscaphe",
+		})[id]
+		assert(folder:FindFirstChild(hero), id .. " missing landmark at tier " .. tier)
 		if id == "BlackoutPier" then
 			assert(
 				folder:FindFirstChild("Bathyscaphe") and folder:FindFirstChild("Impeller"),

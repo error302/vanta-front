@@ -89,6 +89,7 @@ if tag then
 			block(c.X, c.Z, s.X, s.Z)
 		end
 	end
+	assert(counts.WestCut == 1, "Missing overhead cargo at West Cut")
 	assert(counts.Cargo == #dh.cargo and not next(crates), "Missing cover")
 	assert(counts.Column == 16 and counts.Roof == 4 and counts.Fence == 4 and counts.Quay == 4, "Incomplete harbor")
 end
@@ -118,6 +119,7 @@ end
 assert(math.abs(dh.spawn[1]) < halfX and math.abs(dh.spawn[2]) < halfZ, "Spawn out of bounds")
 local origin = cell(dh.spawn[1], dh.spawn[2])
 local previous = origin
+assert(route(cell(-89, 37), cell(-68, 37)) == 21, "West Cut is no longer a straight crossing")
 for _, relay in dh.relays do
 	assert(math.abs(relay.x) + dh.radius < halfX and math.abs(relay.z) + dh.radius < halfZ, "Relay outside deck")
 	local target = cell(relay.x, relay.z)

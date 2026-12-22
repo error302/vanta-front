@@ -3,7 +3,15 @@
 local v, cf, rot = Vector3.new, CFrame.new, CFrame.Angles
 local dark, steel, silver, amber, ice, white = "14202A", "344651", "899AA1", "FFB457", "90E5FF", "E1E8E5"
 local sides = { -1, 1 }
-local function build(id: string, layout: any, harbor: any, level: number, parent: Instance, origin: Vector3)
+local function build(
+	id: string,
+	layout: any,
+	harbor: any,
+	level: number,
+	parent: Instance,
+	origin: Vector3,
+	landmarks: any?
+)
 	local thumb, detail, fine = level == 0, level >= 2, level >= 3
 	local half, depth = layout.dimensions(id)
 	local data = id == "Gridshift"
@@ -88,6 +96,8 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 		label.BackgroundTransparency = 1
 		label.Parent = gui
 	end
+	local dress = landmarks or require(script.Parent.ArenaLandmarks)
+	dress(id, level, box, beam, drum, lamp, sign)
 	if thumb then
 		if port then
 			box("Quay", cf(0, -1, 0), 200, 2, 170, "384854")
@@ -185,7 +195,7 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 		box("Tower", cf(x, h / 2, z), w, h, w, glass, "SmoothPlastic")
 		box("Crown", cf(x, h + 2, z), w * 0.72, 4, w * 0.76, steel)
 		lamp(cf(x, h, z), w, if index % 3 == 0 then amber else ice)
-		local stride = if detail then 6 elseif thumb then 28 else 19
+		local stride = if detail then 8 elseif thumb then 28 else 30
 		for y = 18, h - 2, stride do
 			local lit = (y + index * 13) % 7
 			box(
@@ -214,7 +224,7 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 			end
 		end
 		if not thumb then
-			for _, a in { -0.41, 0, 0.41 } do
+			for _, a in if detail then { -0.41, 0, 0.41 } else { 0 } do
 				box("Fin", cf(x + w * a, h * 0.5, z), 0.6, h, w + 0.48, dark)
 				box("Fin", cf(x, h * 0.5, z + w * a), w + 0.48, h, 0.6, dark)
 			end
@@ -264,7 +274,7 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 						string.format("VF   /   %03d", 300 + i),
 						white
 					)
-					if detail then
+					if detail and math.max(w, d) > 20 then
 						for j = 1, 3 do
 							box("Seal", f * cf(7 + j * 0.78, 1.65, 0) * rot(0, 0, -0.42), 0.38, 1.05, 0.08, "ECB352")
 						end
@@ -784,7 +794,7 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 				end
 			end
 		end
-		if fine and not port then
+		if fine and not port and not data then
 			-- Service drains and reflective lane studs.
 			for _, s in sides do
 				for i = -2, 2 do
@@ -835,11 +845,14 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 				local face = center * rot(0, if s == 1 then 0 else math.pi, 0) * cf(0, 0, thick * 0.5)
 				local endcap = center * rot(0, s * math.pi * 0.5, 0) * cf(0, 0, span * 0.5)
 				if data then
+					if thumb and s < 0 then
+						continue
+					end
 					lamp(face * cf(0, h - 0.65, 0.077), span - 0.24, accent)
 					if thumb then
 						continue
 					end
-					local n = math.ceil(span / 4.5)
+					local n = math.ceil(span / 6)
 					for j = 1, n do
 						local rack = face * cf((j - 0.5) * span / n - span / 2, 0, 0)
 						box("Rail", rack * cf(-span / n * 0.46, h * 0.5, 0.1), 0.19, h - 0.5, 0.1, steel)
@@ -853,7 +866,7 @@ local function build(id: string, layout: any, harbor: any, level: number, parent
 							"Neon"
 						)
 						if detail then
-							for k = 1, if fine then 6 else 3 do
+							for k = 1, if fine then 4 else 2 do
 								local y = 0.2 + k * (h - 1.4) / (if fine then 7 else 4)
 								box("Blade", rack * cf(-0.28, y, 0.08), span / n * 0.67, 0.43, 0.13, "314657")
 								if k % 2 == 0 then

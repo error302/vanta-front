@@ -216,7 +216,7 @@ def render(name):
     glow.inputs["Size"].default_value=.55
     tree.links.new(mix.outputs[2],glow.inputs[0])
     tree.links.new(glow.outputs[0],output.inputs[0])
-    scene.render.filepath=str(root/("places/map-art-work" if width<1000 else "docs/evidence/MAP-08" if name=="BlackoutPier" else "docs/evidence/MAP-07")/(name+".png"))
+    scene.render.filepath=str(root/("places/map-art-work" if width<1000 else "docs/evidence/MAP-08" if name=="BlackoutPier" else "docs/evidence/MAP-09")/(name+".png"))
     bpy.ops.render.render(write_still=True)
 for arena in args[2:] or views:
     render(arena)

@@ -48,6 +48,7 @@ return function(world: Instance, dh: any, client: Instance)
 		local p = block("Cargo", a[1], h / 2, a[2], a[3], h, a[4], palette[a[6]])
 		p:SetAttribute("Serial", i)
 	end
+	block("WestCut", -79, 15.5, 37, 12, 11, 10, "2D495B")
 	for _, a in dh.crates do
 		block("Landing", a[1], 1.75, a[2], 5, 3.5, 4.5, "594938").Material = Enum.Material.WoodPlanks
 	end

@@ -1,3 +1,5 @@
+MAP-09 | Keep structural walls, piers and the West Cut header authoritative. ArenaLandmarks supplies decorative silhouettes to all rendering tiers. The train, turbines, optical rings and spreader are static. Rain shelter is camera-based. Blackout Pier retains the Dock20 warehouse.
+
 MAP-08 and LOBBY-10 | Use ArenaLayout for server partitions, lintels and roofs. Derive portal art from the same coordinates. Keep same-server pairing optional in Studio and immediate solo deployment available. VFDeployReady remains authoritative.
 
 MAP-07 | Keep authoritative collision in ArenaLayout and HarborLayout. Attach one local scenery shell per active arena, preset and deployment. Use the shared kit in Play dioramas, the isolated camera gallery and the offline geometry export. Studio captures are the reference for actual gameplay lighting. Blender studies use a separate renderer.

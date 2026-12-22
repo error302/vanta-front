@@ -213,8 +213,21 @@ return function()
 	if static then
 		collect(static)
 	end
+	local roofs: { BasePart } = {}
 	local function syncLights()
 		activeMap = updateMap()
+		table.clear(roofs)
+		local root = if activeMap == "SectorZero"
+			then workspace:FindFirstChild("VF_Arena")
+			elseif activeMap == "DeadHarbor" then map
+			else nil
+		if root then
+			for _, candidate in root:GetChildren() do
+				if (candidate.Name == "Roof" or candidate.Name == "WestCut") and candidate:IsA("BasePart") then
+					table.insert(roofs, candidate)
+				end
+			end
+		end
 		local lit = quality.lights() and activeMap == "DeadHarbor"
 		for _, light in lights do
 			light.Enabled = lit
@@ -272,7 +285,24 @@ return function()
 		-- Fade the squall instead of popping it off when the menu opens.
 		rain.Rate += (quality.rate(base) - rain.Rate) * 0.3
 		-- A disabled emitter costs nothing: no particles are simulated or drawn.
-		rain.Enabled = rain.Rate > 0.5 and (activeMap == "DeadHarbor" or activeMap == "SectorZero")
+		local exposed = activeMap == "DeadHarbor" or activeMap == "SectorZero"
+		if cam and exposed then
+			for _, roof in roofs do
+				local delta = cam.CFrame.Position - roof.Position
+				if
+					delta.Y < 0
+					and math.abs(delta.X) <= roof.Size.X * 0.5
+					and math.abs(delta.Z) <= roof.Size.Z * 0.5
+				then
+					exposed = false
+					break
+				end
+			end
+		end
+		if rain.Enabled and not exposed then
+			rain:Clear()
+		end
+		rain.Enabled = rain.Rate > 0.5 and exposed
 		if cam and rain.Enabled then
 			source.Position = cam.CFrame.Position + v(0, 18, 0) + cam.CFrame.LookVector * 10
 		end
