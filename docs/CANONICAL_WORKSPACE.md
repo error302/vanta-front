@@ -37,3 +37,8 @@ One owner and one small diff at a time, with before/after actual Studio screensh
 5. Private playtest readiness: clean client/server output, two-client join/rejoin, device/controller and accessible menus, no misleading acceptance claims. One playable route before expanding scope.
 
 Do not queue new features or request paid tools. Benchmark is polished, legible, responsive presentation and general game feel; not a licensed franchise clone. Owner evaluates actual gameplay and UI, not arbitrary scores.
+
+## Recents and branding confirmation
+Owner clarified that Studio Home showed local review shortcuts, not only separate cloud experiences. Removed two via Studio's Remove from list action, then backed up and cleared the remaining 62 entries from the local RecentFiles history (each path was inside canonical places/). All 242 RBXL files remained intact; cloud experience history was not changed. Restarted Studio; Home verified the original vanta front card and no review copies. Other unrelated cloud cards remain.
+
+Applied the original root vanta front logo.png as the icon of universe 10787650062 / start place 85291622942077 in Creator Dashboard. Saved and verified after page reload and on the reopened Studio Home card. Experience remains private; icon only, no publishing, audience or permissions changes.
