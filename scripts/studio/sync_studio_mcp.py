@@ -36,6 +36,8 @@ ROOT = Path(__file__).resolve().parents[2]
 MCP_BAT = Path(os.environ.get("LOCALAPPDATA", "")) / "Roblox" / "mcp.bat"
 LINE_PREFIX = re.compile(r"^\s*\d+\u2192", re.MULTILINE)
 MCP_TIMEOUT = 120.0
+CANONICAL_PLACE_ID = 85291622942077
+CANONICAL_UNIVERSE_ID = 10787650062
 
 
 def normalize(text: str) -> str:
@@ -145,6 +147,8 @@ class StudioMcp:
 
 def load_mappings() -> list[tuple[Path, str]]:
     project = json.loads((ROOT / "default.project.json").read_text(encoding="utf-8"))
+    if project.get("name") != "VANTA_FRONT" or project.get("servePlaceIds") != [CANONICAL_PLACE_ID]:
+        raise McpError("Refusing sync: default.project.json is not restricted to the canonical place.")
     mappings: list[tuple[Path, str]] = []
 
     def walk(node: dict, studio_parts: list[str]) -> None:
@@ -192,17 +196,25 @@ def collect_local(mappings: list[tuple[Path, str]]) -> dict[str, dict]:
     return found
 
 
-def pick_studio(mcp: StudioMcp, place_id: int | None) -> str:
-    studios = json.loads(mcp.call("list_roblox_studios", {}))
-    entries = studios.get("studios", studios if isinstance(studios, list) else [])
-    if place_id is not None:
-        entries = [s for s in entries if s.get("placeId") == place_id]
-    if not entries:
-        raise McpError("No connected Studio instance found (is the Roblox Studio MCP server connected?)")
-    if len(entries) > 1:
-        names = ", ".join(f"{s.get('name')} ({s.get('id')})" for s in entries)
-        raise McpError(f"Multiple Studio instances connected; pass --studio-id. {names}")
-    return entries[0]["id"]
+def pick_studio(
+    mcp: StudioMcp, place_id: int | None = None, studio_id: str | None = None
+) -> str:
+    """Fail closed even when a caller supplies a Studio session ID."""
+    if place_id not in (None, CANONICAL_PLACE_ID):
+        raise McpError("Refusing alternate place; use the existing canonical VANTA FRONT experience.")
+    result = json.loads(mcp.call("list_roblox_studios", {}))
+    entries = result if isinstance(result, list) else result.get("studios", [])
+    matches = [
+        entry for entry in entries
+        if entry.get("placeId") == CANONICAL_PLACE_ID
+        and entry.get("universeId") == CANONICAL_UNIVERSE_ID
+        and entry.get("persistedToCloud") is True
+        and entry.get("mode") == "Edit"
+        and (studio_id is None or entry.get("id") == studio_id)
+    ]
+    if len(matches) != 1:
+        raise McpError("Canonical VANTA FRONT Edit session not uniquely verified; no sync performed.")
+    return matches[0]["id"]
 
 
 def try_edit(mcp: StudioMcp, studio_id: str, path: str, class_name: str | None, old: str, new: str) -> None:
@@ -237,10 +249,16 @@ def main() -> int:
     parser.add_argument("--apply", action="store_true", help="write differences into Studio")
     parser.add_argument("--only", action="append", default=[], help="limit to a local path prefix")
     parser.add_argument("--studio-id", default=None)
-    parser.add_argument("--place-id", type=int, default=None)
+    parser.add_argument("--place-id", type=int, default=CANONICAL_PLACE_ID)
+    parser.add_argument("--identity-only", action="store_true", help="verify canonical Edit session without reading or changing scripts")
     parser.add_argument("--backup-dir", default=None)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
+
+    if args.place_id != CANONICAL_PLACE_ID:
+        parser.error("Only canonical place 85291622942077 may be targeted.")
+    if args.identity_only and args.apply:
+        parser.error("--identity-only cannot be combined with --apply")
 
     mappings = load_mappings()
     local = collect_local(mappings)
@@ -252,7 +270,10 @@ def main() -> int:
 
     mcp = StudioMcp(MCP_BAT)
     try:
-        studio_id = args.studio_id or pick_studio(mcp, args.place_id)
+        studio_id = pick_studio(mcp, args.place_id, args.studio_id)
+        if args.identity_only:
+            print(json.dumps({"canonical": True, "studioId": studio_id, "placeId": CANONICAL_PLACE_ID, "universeId": CANONICAL_UNIVERSE_ID, "mode": "Edit"}))
+            return 0
         timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         backup_root = (
             Path(args.backup_dir)
