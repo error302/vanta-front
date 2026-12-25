@@ -10,6 +10,41 @@ local theme = require(game.ReplicatedStorage.shared.Config.MenuTheme)
 return function(send: (string, any?) -> ())
 	local current: ScreenGui? = nil
 	local pending = false
+	local anchoredRoot: BasePart? = nil
+	local rootWasAnchored = false
+	-- A pause must actually stop local movement. The server keeps the round
+	-- running, but the player should not be able to walk or jump while reading
+	-- the panel, and a respawn during the pause must be frozen too.
+	local function freezePaused(frozen: boolean)
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local root = humanoid and humanoid.RootPart
+		if frozen then
+			if root and not anchoredRoot then
+				anchoredRoot = root
+				rootWasAnchored = root.Anchored
+				root.Anchored = true
+			end
+			if humanoid then
+				humanoid:Move(Vector3.zero, false)
+			end
+		elseif anchoredRoot then
+			if anchoredRoot.Parent then
+				anchoredRoot.Anchored = rootWasAnchored
+			end
+			anchoredRoot = nil
+		end
+	end
+	player.CharacterAdded:Connect(function()
+		if current then
+			task.defer(function()
+				if current then
+					anchoredRoot = nil
+					freezePaused(true)
+				end
+			end)
+		end
+	end)
 	local function dismiss()
 		if not current then
 			return
@@ -18,6 +53,7 @@ return function(send: (string, any?) -> ())
 		current = nil
 		pending = false
 		guiService.SelectedObject = nil
+		freezePaused(false)
 		if player:GetAttribute("VFDeployReady") then
 			player:SetAttribute("VFMenuOpen", false)
 			inputs.setContext("Training")
@@ -35,6 +71,7 @@ return function(send: (string, any?) -> ())
 		end
 		inputs.setContext("Menu")
 		player:SetAttribute("VFMenuOpen", true)
+		freezePaused(true)
 		local gui = Instance.new("ScreenGui")
 		current = gui
 		gui.Name = "VF_Pause"

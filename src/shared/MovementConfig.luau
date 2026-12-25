@@ -5,6 +5,7 @@ return table.freeze({
 	Walk = 14,
 	Sprint = 22,
 	Tactical = 26,
+	-- Keyboard/gamepad reach this only while Sprint is held. Touch stick may auto-run.
 	TacticalDelay = 0.125,
 	Crouch = 9,
 	Prone = 5,

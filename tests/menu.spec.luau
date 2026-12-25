@@ -103,6 +103,12 @@ check(
 	"all destinations present"
 )
 check(data.Destinations[1].id == "play" and data.Destinations[1].primary, "PLAY is first and primary")
+local tabs: { [string]: boolean } = {}
+for _, id in data.PrimaryTabs do
+	check(ids[id] == true and not tabs[id], "unique valid tab " .. id)
+	tabs[id] = true
+end
+check(#data.PrimaryTabs == 6 and tabs.play and not tabs.career, "career is reached from the rank badge")
 
 -- Roster matches masterplan 9.5.
 check(#data.Operators == 8, "eight operators")
@@ -119,6 +125,23 @@ check(starters == 2, "two free starter operators")
 check(data.Operator("op_zero") ~= nil and data.Operator("op_zero").name == "ZERO", "ZERO is first starter")
 check(data.Operator("missing") == nil, "unknown operator returns nil")
 
+local starterRoster = data.OperatorRoster(true)
+local earnedRoster = data.OperatorRoster(false)
+check(#starterRoster == 2 and #earnedRoster == 6, "operator tabs group two starters and six earned")
+check(starterRoster[1].id == "op_zero" and starterRoster[2].id == "op_nova", "starter order is stable")
+local grouped: { [string]: boolean } = {}
+for _, op in starterRoster do
+	check(op.starter and not grouped[op.id], "starter group: " .. op.id)
+	grouped[op.id] = true
+end
+for _, op in earnedRoster do
+	check(not op.starter and not grouped[op.id], "earned group: " .. op.id)
+	grouped[op.id] = true
+end
+for _, op in data.Operators do
+	check(grouped[op.id], "no operator omitted from roster: " .. op.id)
+end
+
 -- Maps.
 check(#data.Maps == 4, "four map entries")
 check(data.Map("TrainingFacility").playable, "training is playable")
@@ -131,7 +154,12 @@ check(data.InBuild("TrainingFacility", "DeadHarbor", true), "mounted practice is
 check(not data.InBuild("SectorZero", "DeadHarbor", true), "practice flag cannot unlock other maps")
 check(not data.InBuild("SectorZero", "SectorZero"), "unknown packages remain closed")
 check(not data.Map("SectorZero").playable and not data.Map("TheGrid").playable, "unbuilt maps are not playable")
-check(#data.Weapons == 2 and data.Weapon("ar_01") ~= nil and data.Weapon("side_01") ~= nil, "two loadout weapons")
+check(
+	#data.Weapons == 11 and data.Weapon("ar_01") ~= nil and data.Weapon("side_01") ~= nil,
+	"eleven ranged kit entries"
+)
+check(data.Weapon("sr_01") ~= nil and data.Weapon("sr_01").classId == "Sniper", "sniper family is present")
+check(data.GunsmithImplemented == 6 and #data.GunsmithSlots == 9, "six working Gunsmith sockets with three planned")
 local arc = data.Weapon("ar_01")
 local spark = data.Weapon("side_01")
 check(arc ~= nil and arc.name == "ARC-7" and arc.capacity == 24, "ARC-7 facts are truthful")
@@ -209,6 +237,8 @@ check(data.QueueStatus("queued", true):find("Searching") ~= nil, "enabled queue 
 -- Navigation state machine.
 local s = state.New()
 check(s.destination == "play" and s.operator == "op_zero", "state starts on PLAY with ZERO")
+check(s.playlistExpanded == false, "playlist starts collapsed on PLAY")
+check(s.squadExpanded == false, "squad starts collapsed on PLAY")
 check(state.IsDestination("play") and not state.IsDestination("nope"), "destination validation")
 local s2 = state.New("op_nova")
 s2.owned.op_nova = false
@@ -270,5 +300,79 @@ check(state.BrandText(470, 182) == "VANTA", "narrow header shortens the wordmark
 check(state.BrandText(399, 182) == nil, "tiny header hides the wordmark")
 check(state.BrandText(900, 80) == "VANTA", "tight room shortens the wordmark")
 check(state.BrandText(900, 60) == nil, "no room hides the wordmark")
+
+-- Shared navigation labels, surface tokens and header wordmark (UI polish pass).
+check(theme.Font.Condensed == "RobotoCondensed", "condensed font token")
+check(theme.FontAsset.Condensed == "rbxasset://fonts/families/RobotoCondensed.json", "condensed font asset path")
+check(
+	theme.Color.Glass == "10161D" and theme.Color.GlassDeep == "121920" and theme.Color.Overlay == "0C1117",
+	"surface tokens for lobby cards"
+)
+check(
+	theme.Color.Glass ~= theme.Color.Panel and theme.Color.Overlay ~= theme.Color.Void,
+	"surface tokens stay distinct from existing panels"
+)
+check(
+	theme.Chrome.CardTransparency < 0.3 and theme.Chrome.HeaderTransparency < 0.3,
+	"lobby chrome is quiet and near-black so type stays readable"
+)
+check(theme.FontSize.Caption >= 12, "caption text stays at a readable minimum")
+local navSeen: { [string]: boolean } = {}
+for _, id in data.PrimaryTabs do
+	local label = data.NavLabel(id)
+	local destination = data.Find(data.Destinations, id)
+	check(destination ~= nil and label == destination.label, "tab label matches destination " .. id)
+	check(label ~= "" and not navSeen[label], "unique tab label " .. label)
+	navSeen[label] = true
+	local short = data.ShortNavLabel(id)
+	check(#short >= 3 and #short <= 6, "short tab label fits narrow header " .. id)
+	check(label ~= "TRIALS", "challenges tab is named CHALLENGES, not weapon TRIALS")
+end
+check(data.NavLabel("challenges") == "CHALLENGES", "challenges tab label")
+check(data.ShortNavLabel("challenges") == "TASKS", "challenges short label")
+check(
+	data.NavLabel("unknown") == "UNKNOWN" and data.ShortNavLabel("unknown") == "UNKNOWN",
+	"unknown nav label fallback"
+)
+check(state.BrandText(750, 728) == "VANTA FRONT", "compact landscape keeps the full wordmark")
+check(state.BrandText(1344, 900) == "VANTA FRONT", "1344x756 header keeps the full wordmark")
+check(state.BrandText(480, 460) == "VANTA", "narrow header shortens the wordmark")
+
+-- Page header and scroll canvas (LOADOUT/OPERATORS + SETTINGS pass).
+local header100 = theme.HeaderHeight(theme.TextSize(28, 0.84, 100), theme.TextSize(12, 0.84, 100))
+local header115 = theme.HeaderHeight(theme.TextSize(28, 0.84, 115), theme.TextSize(12, 0.84, 115))
+local header130 = theme.HeaderHeight(theme.TextSize(28, 0.84, 130), theme.TextSize(12, 0.84, 130))
+check(header115 > header100 and header130 > header115, "page header grows with text scale")
+check(theme.HeaderHeight(24, 11) == 63, "header height from title and subtitle")
+check(theme.HeaderHeight(24, 11, 70) == 70, "header minimum height is honoured")
+local laptopLayout = theme.Layout(1344, 756, nil)
+local compactLayout = theme.Layout(750, 381, nil)
+check(theme.ContentHeight(laptopLayout) == 588, "1344x756 content height")
+check(theme.ContentHeight(compactLayout) == 259, "compact landscape content height")
+check(theme.FontSize.Body >= 14 and theme.FontSize.Caption >= 13, "LOBBY-06 type scale stays readable")
+check(theme.Space.md >= 16 and theme.ChromeLayout(873, 484).margin >= 16, "LOBBY-06 chrome keeps open margins")
+check(theme.ChromeLayout(873, 484).bottomSafe >= 44, "desktop footer keeps a clear credit band")
+check(theme.ChromeLayout(573, 314).contentY <= 96, "short landscape keeps a usable content start")
+check(theme.HeaderHeight(22, 11, nil, true) == 49, "compact page header uses tighter padding")
+check(theme.Form(1344, 756).laptop and theme.Form(573, 372).phone, "form flags cover laptop and phone landscape")
+check(theme.Form(873, 484).compact and theme.Form(873, 484).wide, "873x484 stays compact wide landscape")
+check(theme.Form(573, 372).short and theme.Form(573, 372).phone, "narrow short landscape stays phone and short")
+check(theme.Form(480, 800).portrait and theme.Form(1920, 1080).wide, "form flags cover portrait and desktop")
+check(theme.PageBodyHeight(208, 360, 100) == 360, "compact armory canvas keeps readable minimum")
+check(theme.PageBodyHeight(208, 360, 130) == 468, "armory canvas grows at 130 percent")
+check(theme.PageBodyHeight(573, 360, 130) == 573, "desktop armory canvas fills without scrolling")
+check(
+	theme.PageBodyHeight(208, 360, 500) == theme.PageBodyHeight(208, 360, 130),
+	"page body scale clamps above 130 percent"
+)
+
+local lobbyEnv = require("../src/shared/Config/LobbyEnvironment")
+local lobbyOp = require("../src/shared/Config/LobbyOperator")
+check(lobbyEnv.AssetId == 112379228547797, "curated harbor asset id")
+check(lobbyEnv.Enabled == true, "curated harbor remains enabled")
+check(lobbyEnv.InteriorGallery == true, "lobby terminal gallery is enabled")
+check(lobbyOp.AssetId == 117912996699104, "human ZERO lobby asset id")
+check(lobbyOp.Enabled == true, "human ZERO lobby preview remains enabled")
+check(lobbyOp.TargetHeight > 5 and lobbyOp.TargetHeight < 6, "human ZERO lobby height stays in camera frame")
 
 print(`menu.spec.luau: {count} checks passed`)

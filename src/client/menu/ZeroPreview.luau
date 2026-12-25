@@ -2,6 +2,7 @@
 -- Lobby only. Share the field skeleton, equipment and arm solver.
 type Draw = (visible: boolean, time: number, animate: boolean, yaw: number?) -> ()
 local client = script.Parent.Parent
+local performance = require(script.Parent.LobbyPerformance)
 local cf, rot = CFrame.new, CFrame.Angles
 
 return function(folder: Folder, base: CFrame, operatorId: string, portrait: boolean?): Draw?
@@ -58,6 +59,14 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 	else
 		require(client.HarborKit)(operatorId, model, parts, offsets, bones)
 	end
+	-- Lobby-only neon damp: keep the silhouette readable without hot emissive
+	-- edges competing with the harbor backdrop. Field visuals stay untouched.
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") and item.Material == Enum.Material.Neon then
+			item.Material = Enum.Material.SmoothPlastic
+			item.Color = item.Color:Lerp(Color3.fromRGB(26, 32, 40), 0.3)
+		end
+	end
 	-- One owner for the preview lifetime: the folder removes every cloned part.
 	folder.Destroying:Connect(function()
 		model:Destroy()
@@ -77,12 +86,7 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 			return
 		end
 		static = not animate
-		local t = if animate then time else 0
-		local nova = operatorId == "op_nova"
-		local breath = math.sin(t * (if nova then 1.46 else 1.72))
-		local glance = math.sin(t * (if nova then 0.66 else 0.48))
-		local cycle = t % (if nova then 13 else 17)
-		local inspect = if cycle > 8 and cycle < 11 then math.sin((cycle - 8) * math.pi / 3) ^ 2 else 0
+		local breath, glance, inspect = performance.sample(time, operatorId == "op_nova", animate)
 		previousYaw = yaw or 0
 		rig.idle(frames, floor * rot(0, previousYaw, 0), breath, glance, inspect)
 		-- The prop follows the same breath so hands and weapon never separate.

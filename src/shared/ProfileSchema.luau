@@ -1,0 +1,304 @@
+--!strict
+-- M7-01 profile schema. Pure Luau: no Roblox APIs, so Lune can test every
+-- migration and validation rule. The server DataStore adapter stores exactly
+-- the sanitized table this module returns.
+--
+-- Truthful defaults: no invented level, credits or unlocks. Level is always
+-- derived from XP by MenuData.Progress.
+export type Profile = {
+	version: number,
+	xp: number,
+	credits: number,
+	matches: number,
+	shots: number,
+	hits: number,
+	operator: string,
+	primary: string,
+	secondary: string,
+	arcBuild: number,
+	owned: { [string]: boolean },
+	settings: { [string]: any },
+	remaps: { [string]: string },
+	equipped: { [string]: string },
+	awarded: { [string]: boolean },
+}
+
+local Schema: any = {}
+
+Schema.Version = 1
+-- DataStore name. Versioned so a future schema can migrate without mixing.
+Schema.Key = "VF_Profiles_v2"
+
+-- The eleven remappable actions from Inputs.defaults. Kept here so the server
+-- can validate a remap table without loading any client module.
+Schema.Actions = table.freeze({
+	"Evade",
+	"Prone",
+	"Roll",
+	"Reload",
+	"Stow",
+	"View",
+	"Shoulder",
+	"Sprint",
+	"Crouch",
+	"Aim",
+	"Pulse",
+})
+local actionSet: { [string]: boolean } = {}
+for _, action in Schema.Actions do
+	actionSet[action] = true
+end
+
+-- Keys the movement system owns. Inputs.remap rejects them too.
+Schema.ReservedKeys = table.freeze({ "W", "A", "S", "D" })
+
+-- Session settings with their client defaults. MenuApp reads this table so the
+-- client default and the saved default can never disagree.
+Schema.DefaultSettings = table.freeze({
+	VFGraphicsPreset = "Medium",
+	VFVolumeMaster = 100,
+	VFVolumeWeapons = 100,
+	VFVolumeFoley = 100,
+	VFVolumeFootsteps = 100,
+	VFVolumeMusic = 70,
+	VFVolumeAmbience = 70,
+	VFVolumeInterface = 80,
+	VFReducedMotion = false,
+	VFCameraMotion = 100,
+	VFTextScale = 100,
+	VFColorblind = false,
+	VFFieldView = 80,
+	VFMenuPerspective = "FPS",
+	VFSensitivity = 100,
+	VFAdsSensitivity = 100,
+})
+
+-- kind: "option" (values list), "toggle" (boolean) or "number" (min/max).
+Schema.SettingRules = table.freeze({
+	VFGraphicsPreset = { kind = "option", values = { "Low", "Medium", "High" } },
+	VFMenuPerspective = { kind = "option", values = { "TPS", "FPS", "Fists" } },
+	VFReducedMotion = { kind = "toggle" },
+	VFColorblind = { kind = "toggle" },
+	VFVolumeMaster = { kind = "number", min = 0, max = 100 },
+	VFVolumeWeapons = { kind = "number", min = 0, max = 100 },
+	VFVolumeFoley = { kind = "number", min = 0, max = 100 },
+	VFVolumeFootsteps = { kind = "number", min = 0, max = 100 },
+	VFVolumeMusic = { kind = "number", min = 0, max = 100 },
+	VFVolumeAmbience = { kind = "number", min = 0, max = 100 },
+	VFVolumeInterface = { kind = "number", min = 0, max = 100 },
+	VFCameraMotion = { kind = "number", min = 0, max = 100 },
+	VFTextScale = { kind = "number", min = 100, max = 130 },
+	VFFieldView = { kind = "number", min = 65, max = 90 },
+	VFSensitivity = { kind = "number", min = 25, max = 200 },
+	VFAdsSensitivity = { kind = "number", min = 25, max = 200 },
+})
+
+local function finite(value: any): number?
+	if type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge then
+		return value
+	end
+	return nil
+end
+
+local function whole(value: any, fallback: number): number
+	local number = finite(value)
+	if number == nil then
+		return fallback
+	end
+	return math.max(0, math.floor(number))
+end
+
+local function identifier(value: any, fallback: string): string
+	if type(value) == "string" and #value > 0 and #value <= 48 and value:match("^[%w_%-]+$") then
+		return value
+	end
+	return fallback
+end
+
+function Schema.New(): Profile
+	local settings = table.clone(Schema.DefaultSettings)
+	return {
+		version = Schema.Version,
+		xp = 0,
+		credits = 0,
+		matches = 0,
+		shots = 0,
+		hits = 0,
+		operator = "op_zero",
+		primary = "ar_01",
+		secondary = "side_01",
+		arcBuild = 0,
+		owned = { op_zero = true, op_nova = true },
+		settings = settings,
+		remaps = {},
+		equipped = {},
+		awarded = {},
+	}
+end
+
+-- One validated setting value. Unknown ids return nil so callers can ignore a
+-- malformed patch instead of writing it.
+function Schema.Setting(id: string, value: any): any?
+	local rule = Schema.SettingRules[id]
+	if not rule then
+		return nil
+	end
+	if rule.kind == "option" then
+		return if type(value) == "string" and table.find(rule.values, value) then value else nil
+	elseif rule.kind == "toggle" then
+		if type(value) == "boolean" then
+			return value
+		elseif value == 1 then
+			return true
+		elseif value == 0 then
+			return false
+		end
+		return nil
+	end
+	local number = finite(value)
+	if number == nil then
+		return nil
+	end
+	return math.clamp(math.floor(number + 0.5), rule.min, rule.max)
+end
+
+function Schema.Settings(raw: any): { [string]: any }
+	local out = {}
+	for id, default in Schema.DefaultSettings do
+		local value = if type(raw) == "table" then raw[id] else nil
+		local nextValue = Schema.Setting(id, value)
+		-- Explicit nil check: a valid toggle can be false, which is not "unset".
+		out[id] = if nextValue ~= nil then nextValue else default
+	end
+	return out
+end
+
+-- Applies one patch and returns whether anything was accepted. The profile is
+-- mutated in place because MenuService owns the session copy.
+function Schema.SetSetting(profile: Profile, id: string, value: any): boolean
+	local nextValue = Schema.Setting(id, value)
+	if nextValue == nil then
+		return false
+	end
+	profile.settings[id] = nextValue
+	return true
+end
+
+function Schema.Remaps(raw: any): { [string]: string }
+	local out: { [string]: string } = {}
+	if type(raw) ~= "table" then
+		return out
+	end
+	local used: { [string]: boolean } = {}
+	for action, key in raw do
+		if type(action) ~= "string" or type(key) ~= "string" then
+			continue
+		end
+		if not actionSet[action] or not key:match("^[%a][%w_]*$") then
+			continue
+		end
+		if table.find(Schema.ReservedKeys, key) or used[key] then
+			continue
+		end
+		out[action] = key
+		used[key] = true
+	end
+	return out
+end
+
+function Schema.Owned(raw: any): { [string]: boolean }
+	local out = { op_zero = true, op_nova = true }
+	if type(raw) ~= "table" then
+		return out
+	end
+	for id, value in raw do
+		if type(id) == "string" and value == true and #id <= 48 then
+			out[id] = true
+		end
+	end
+	return out
+end
+
+-- Cosmetic slots are open-ended strings; the catalog validates them later.
+function Schema.Equipped(raw: any): { [string]: string }
+	local out: { [string]: string } = {}
+	if type(raw) ~= "table" then
+		return out
+	end
+	for slot, id in raw do
+		if type(slot) == "string" and type(id) == "string" and #slot <= 32 and #id <= 48 then
+			out[slot] = id
+		end
+	end
+	return out
+end
+
+-- Fully validated copy. Never trusts saved data: a corrupt or old payload
+-- degrades to the truthful defaults instead of crashing a join.
+function Schema.Sanitize(raw: any): Profile
+	local source = if type(raw) == "table" then raw else {}
+	local awarded = {}
+	if type(source.awarded) == "table" then
+		for key, value in source.awarded do
+			if type(key) == "string" and value == true and #key <= 80 then
+				awarded[key] = true
+			end
+		end
+	end
+	return {
+		version = Schema.Version,
+		xp = whole(source.xp, 0),
+		credits = whole(source.credits, 0),
+		matches = whole(source.matches, 0),
+		shots = whole(source.shots, 0),
+		hits = math.min(whole(source.hits, 0), whole(source.shots, 0)),
+		operator = identifier(source.operator, "op_zero"),
+		primary = identifier(source.primary, "ar_01"),
+		secondary = identifier(source.secondary, "side_01"),
+		arcBuild = math.min(whole(source.arcBuild, 0), 1000000),
+		owned = Schema.Owned(source.owned),
+		settings = Schema.Settings(source.settings),
+		remaps = Schema.Remaps(source.remaps),
+		equipped = Schema.Equipped(source.equipped),
+		awarded = awarded,
+	}
+end
+
+-- v0 was the flat session shape (level, xp, credits, matches, shots, hits,
+-- operator, primary, secondary, queue plus menu attributes). Level is derived,
+-- queue is not profile data, and the settings attributes move under settings.
+function Schema.Migrate(raw: any): Profile
+	if type(raw) ~= "table" then
+		return Schema.New()
+	end
+	local merged: any = table.clone(raw)
+	local version = finite(raw.version) or 0
+	if version < 1 then
+		local settings = if type(raw.settings) == "table" then table.clone(raw.settings) else {}
+		for id in Schema.DefaultSettings do
+			if raw[id] ~= nil then
+				settings[id] = raw[id]
+			end
+		end
+		merged.settings = settings
+		if raw.arcBuild == nil and raw.VFArcBuild ~= nil then
+			merged.arcBuild = raw.VFArcBuild
+		end
+	end
+	return Schema.Sanitize(merged)
+end
+
+-- Idempotent match reward. The caller supplies a stable match key so a retry,
+-- rematch or reconnect can never grant the same reward twice.
+function Schema.Award(profile: Profile, key: string, xp: number, credits: number): boolean
+	if type(key) ~= "string" or #key == 0 or #key > 80 or profile.awarded[key] then
+		return false
+	end
+	profile.awarded[key] = true
+	profile.xp += math.max(0, math.floor(finite(xp) or 0))
+	profile.credits += math.max(0, math.floor(finite(credits) or 0))
+	profile.matches += 1
+	return true
+end
+
+return table.freeze(Schema)

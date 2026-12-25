@@ -53,6 +53,10 @@ local MenuData = {}
 
 MenuData.Version = 1
 
+-- Tabs shown in the top navigation, matching the lobby reference. CAREER stays
+-- a valid destination reached from the rank badge, and SETTINGS keeps its tab.
+MenuData.PrimaryTabs = table.freeze({ "play", "loadout", "operators", "challenges", "store", "settings" })
+
 -- Main navigation order. PLAY is first and receives the primary accent.
 MenuData.Destinations = table.freeze({
 	{ id = "play", label = "PLAY", hint = "Modes, queue and deployment", primary = true },
@@ -188,13 +192,15 @@ MenuData.Maps = table.freeze({
 -- Loadout information that matches the current DEV_ONLY training build.
 MenuData.WeaponFamilies = table.freeze({
 	{ name = "Assault rifle", code = "AR", detail = "ARC-7 available" },
-	{ name = "Submachine gun", code = "SMG", detail = "Planned" },
-	{ name = "Light machine gun", code = "LMG", detail = "Planned" },
-	{ name = "Shotgun", code = "SG", detail = "Planned" },
-	{ name = "Sniper", code = "SR", detail = "Planned" },
-	{ name = "Sidearm", code = "SIDE", detail = "Spark preview" },
+	{ name = "Submachine gun", code = "SMG", detail = "FLICKER / PULSEFIN trial" },
+	{ name = "Light machine gun", code = "LMG", detail = "BASTION / DYNAMO trial" },
+	{ name = "Shotgun", code = "SG", detail = "BREAKWATER / SHATTER trial" },
+	{ name = "Sniper", code = "SR", detail = "ZENITH / PARALLAX trial" },
+	{ name = "Sidearm", code = "SIDE", detail = "Spark preview / NIMBUS trial" },
 })
 
+-- Ranged kit entries. ARC-7 and Spark are the shipped loadout; everything else
+-- is a Studio-only trial preset from TrialArsenal, and says so.
 MenuData.Weapons = table.freeze({
 	{
 		id = "ar_01",
@@ -206,6 +212,78 @@ MenuData.Weapons = table.freeze({
 		status = "In training build",
 	},
 	{
+		id = "sr_01",
+		name = "ZENITH",
+		slot = "Primary",
+		classId = "Sniper",
+		role = "Long-range marksman",
+		capacity = 5,
+		status = "Studio trial preset",
+	},
+	{
+		id = "sr_02",
+		name = "PARALLAX",
+		slot = "Primary",
+		classId = "Sniper",
+		role = "Fast-follow-up marksman",
+		capacity = 8,
+		status = "Studio trial preset",
+	},
+	{
+		id = "lmg_01",
+		name = "BASTION",
+		slot = "Primary",
+		classId = "Light machine gun",
+		role = "Sustained fire",
+		capacity = 64,
+		status = "Studio trial preset",
+	},
+	{
+		id = "lmg_02",
+		name = "DYNAMO",
+		slot = "Primary",
+		classId = "Light machine gun",
+		role = "Deep belt",
+		capacity = 80,
+		status = "Studio trial preset",
+	},
+	{
+		id = "smg_01",
+		name = "FLICKER",
+		slot = "Primary",
+		classId = "Submachine gun",
+		role = "Close-quarter speed",
+		capacity = 32,
+		status = "Studio trial preset",
+	},
+	{
+		id = "smg_02",
+		name = "PULSEFIN",
+		slot = "Primary",
+		classId = "Submachine gun",
+		role = "Quiet handling",
+		capacity = 26,
+		status = "Studio trial preset",
+	},
+	{
+		id = "sg_01",
+		name = "BREAKWATER",
+		slot = "Primary",
+		classId = "Shotgun",
+		role = "Close-range punch",
+		capacity = 6,
+		status = "Studio trial preset",
+	},
+	{
+		id = "sg_02",
+		name = "SHATTER",
+		slot = "Primary",
+		classId = "Shotgun",
+		role = "Fast pump",
+		capacity = 9,
+		status = "Studio trial preset",
+	},
+	{
 		id = "side_01",
 		name = "Spark",
 		slot = "Secondary",
@@ -214,20 +292,31 @@ MenuData.Weapons = table.freeze({
 		capacity = 12,
 		status = "Not implemented yet",
 	},
+	{
+		id = "side_02",
+		name = "NIMBUS",
+		slot = "Secondary",
+		classId = "Sidearm",
+		role = "Quiet sidearm",
+		capacity = 16,
+		status = "Studio trial preset",
+	},
 }) :: { Weapon }
 
--- Gunsmith categories from masterplan 5.2. ArcBuild implements the initial five session sockets.
+-- Gunsmith categories from masterplan 5.2. The first six are implemented by
+-- ArcBuild in this session; the rest stay listed as planned, never as working.
 MenuData.GunsmithSlots = table.freeze({
 	"Optic",
-	"Muzzle exterior",
 	"Barrel exterior",
+	"Muzzle exterior",
 	"Underbarrel",
-	"Rear grip",
-	"Stock exterior",
 	"Magazine exterior",
+	"Stock exterior",
+	"Rear grip",
 	"Laser or indicator",
 	"Camo, reticle, charm",
 })
+MenuData.GunsmithImplemented = 6
 
 MenuData.ReticleOptions = table.freeze({ "Clearline", "Halo", "Frame", "Horizon" })
 
@@ -301,6 +390,17 @@ function MenuData.Find(list: { any }, id: string): any?
 		end
 	end
 	return nil
+end
+
+-- Keep the original roster identities; group only by acquisition route.
+function MenuData.OperatorRoster(starter: boolean): { Operator }
+	local roster: { Operator } = {}
+	for _, operator in MenuData.Operators do
+		if operator.starter == starter then
+			table.insert(roster, operator)
+		end
+	end
+	return roster
 end
 
 function MenuData.Operator(id: string): Operator?
@@ -389,6 +489,24 @@ end
 
 function MenuData.Map(id: string): MapInfo?
 	return MenuData.Find(MenuData.Maps, id)
+end
+
+-- Short tab labels for narrow headers. One source so the tab strip, the page
+-- title and the tests cannot drift apart.
+local SHORT_NAV: { [string]: string } = {
+	loadout = "GEAR",
+	operators = "OPS",
+	challenges = "TASKS",
+	settings = "SETUP",
+}
+
+function MenuData.NavLabel(id: string): string
+	local destination = MenuData.Find(MenuData.Destinations, id)
+	return if destination then destination.label else string.upper(id)
+end
+
+function MenuData.ShortNavLabel(id: string): string
+	return SHORT_NAV[id] or MenuData.NavLabel(id)
 end
 
 function MenuData.Weapon(id: string): Weapon?

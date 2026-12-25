@@ -1,6 +1,7 @@
 --!strict
 -- MENU-01 shared UI primitives built from MenuTheme tokens.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local MenuTheme = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme"))
 
 local Components = {}
@@ -70,6 +71,12 @@ export type ButtonOptions = {
 
 function Components.Hex(hex: string): Color3
 	return Color3.fromHex(hex)
+end
+
+-- Shared condensed display face. Medium for lobby labels, Bold/Heavy for
+-- titles and the primary action.
+function Components.Face(weight: Enum.FontWeight?): Font
+	return Font.new(MenuTheme.FontAsset.Condensed, weight or Enum.FontWeight.Medium)
 end
 
 function Components.Corner(parent: Instance, radius: number): UICorner
@@ -303,13 +310,23 @@ function Components.Button(parent: Instance, opts: ButtonOptions): TextButton
 			paintRest()
 		end
 	end)
+	local function wantsFocusRing(): boolean
+		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+			return true
+		end
+		local gui = button:FindFirstAncestorOfClass("ScreenGui")
+		return gui ~= nil and gui:GetAttribute("VFFocusRing") == true
+	end
+
 	button.SelectionGained:Connect(function()
 		if opts.disabled then
 			return
 		end
 		rememberRest()
-		focused = true
-		paintFocus()
+		focused = wantsFocusRing()
+		if focused then
+			paintFocus()
+		end
 	end)
 	button.SelectionLost:Connect(function()
 		if opts.disabled then
@@ -327,6 +344,75 @@ function Components.Button(parent: Instance, opts: ButtonOptions): TextButton
 	end
 	button.Parent = parent
 	return button
+end
+
+export type PageHeaderOptions = {
+	title: string,
+	subtitle: string,
+	titleSize: number,
+	subtitleSize: number,
+	backSize: number?,
+	backWidth: number?,
+	ruleWidth: number?,
+	accent: string?,
+	onBack: (() -> ())?,
+	width: UDim2?,
+	minHeight: number?,
+	compact: boolean?,
+	name: string?,
+}
+
+-- Shared page title block: uppercase display title, one-line subtitle, accent
+-- rule and an optional BACK control. Every non-PLAY page uses this so titles,
+-- spacing and the back action stay identical.
+function Components.PageHeader(parent: Instance, opts: PageHeaderOptions): Frame
+	local height = MenuTheme.HeaderHeight(opts.titleSize, opts.subtitleSize, opts.minHeight, opts.compact)
+	local frame = Components.Frame(parent, {
+		size = opts.width or UDim2.new(1, -10, 0, height),
+		color = MenuTheme.Color.Panel,
+		transparency = 1,
+		name = opts.name or "Header",
+	})
+	local backSize = opts.backSize or opts.subtitleSize
+	local backWidth = opts.backWidth or 86
+	local textInset = if opts.onBack then -(backWidth + 16) else 0
+	local titleHeight = opts.titleSize + 10
+	Components.Label(frame, {
+		text = string.upper(opts.title),
+		size = UDim2.new(1, textInset, 0, titleHeight),
+		position = UDim2.fromOffset(0, 0),
+		color = MenuTheme.Color.Text,
+		font = MenuTheme.Font.Display,
+		textSize = opts.titleSize,
+	})
+	Components.Label(frame, {
+		text = opts.subtitle,
+		size = UDim2.new(1, textInset, 0, opts.subtitleSize + 8),
+		position = UDim2.fromOffset(0, titleHeight),
+		color = MenuTheme.Color.Muted,
+		font = MenuTheme.Font.Body,
+		textSize = opts.subtitleSize,
+	})
+	local rule = Components.Frame(frame, {
+		size = UDim2.fromOffset(opts.ruleWidth or 74, 2),
+		position = UDim2.fromOffset(0, height - 2),
+		color = opts.accent or MenuTheme.Color.Amber,
+		name = "Rule",
+	})
+	rule.BackgroundTransparency = 0.1
+	if opts.onBack then
+		Components.Button(frame, {
+			name = "Back",
+			text = "BACK",
+			size = UDim2.fromOffset(math.max(backWidth, 96), math.max(backSize + 20, 40)),
+			position = UDim2.fromScale(1, 0),
+			anchor = Vector2.new(1, 0),
+			textSize = backSize,
+			transparent = true,
+			onActivate = opts.onBack,
+		})
+	end
+	return frame
 end
 
 function Components.Bar(parent: Instance, width: number, height: number, color: string, track: string?): (Frame, Frame)

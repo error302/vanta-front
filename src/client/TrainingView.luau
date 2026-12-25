@@ -1,5 +1,6 @@
 --!strict
 local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
+local CameraPolicy = require(script.Parent.CameraPolicy)
 local effects = require(script.Parent.MovementFX)
 local player = game:GetService("Players").LocalPlayer
 local run = game:GetService("RunService")
@@ -297,19 +298,21 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		and not Inputs.isHeld("Aim")
 		and (tactical or not Inputs.isHeld("Crouch"))
 		and not h:GetAttribute("VFRefill")
-	if strong then
+	local wantsRun = controls.wantsRun(Inputs.isHeld("Sprint"), touchStick)
+	if strong and wantsRun then
 		grace = 0.12
 	else
 		grace = math.max(0, grace - dt)
 	end
 	local keep = upright
 		and tactical
+		and wantsRun
 		and grace > 0
 		and forwardInput > 0.12
 		and desired.Magnitude > 0.12
 		and not Inputs.isHeld("Aim")
 		and not h:GetAttribute("VFRefill")
-	runTime = if strong then runTime + dt elseif keep then runTime else 0
+	runTime = if strong and wantsRun then runTime + dt elseif keep then runTime else 0
 	setTac(runTime >= cfg.TacticalDelay)
 
 	if
@@ -393,6 +396,7 @@ if not adsDof or not adsDof:IsA("DepthOfFieldEffect") then
 end
 local cameraDepth, slideDepth = 3.22, 0
 local lastRoot = CFrame.identity
+local lastFirst: boolean? = nil
 local params = RaycastParams.new()
 local function focusActive(h: Humanoid, mode: string): boolean
 	return Inputs.isHeld("Aim")
@@ -519,7 +523,12 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		then 15
 		elseif mode == "Dive" or mode == "Roll" then 26
 		else 17
-	local nextOffset = previous:Lerp(offset, if reduced then 1 else 1 - math.exp(-cameraRate * dt))
+	-- A perspective flip is a cut, not a glide: snap the offset so the camera
+	-- never slides from the TPS shoulder into FPS (or back).
+	local nextOffset = if lastFirst ~= nil and lastFirst ~= first
+		then offset
+		else previous:Lerp(offset, if reduced then 1 else 1 - math.exp(-cameraRate * dt))
+	lastFirst = first
 	-- Only the shoulder offset needs wall clearance. Casting the full offset
 	-- let the vertical stance drop hit the floor and shortened it, so crouch
 	-- and prone never reached their camera depth and popped near walls.
@@ -595,9 +604,11 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 		-- the baseline or their offsets feed back into the sensitivity gain.
 		desk.start(cam)
 		desk.finish(cam, focus)
-		local livePlay = Inputs.enabled()
-			and not desk.active()
-			and userInput.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		local livePlay = CameraPolicy.CanLockDesktop(
+			Inputs.enabled(),
+			desk.active(),
+			userInput.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		)
 		MouseLook.update(cam, h, not first and livePlay, livePlay, first)
 		if livePlay then
 			userInput.MouseBehavior = Enum.MouseBehavior.LockCenter

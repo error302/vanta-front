@@ -2,6 +2,7 @@
 local input = game:GetService("UserInputService")
 local player = game:GetService("Players").LocalPlayer
 local mathControl = require(script.Parent.ControlMath)
+local cameraPolicy = require(script.Parent.CameraPolicy)
 local inputs = require(script.Parent.Inputs)
 local touch = inputs.touch
 local gui = Instance.new("ScreenGui")
@@ -503,8 +504,37 @@ end
 local function syncMenuVisibility()
 	local open = menuOpen()
 	gui.Enabled = not open
-	if not open and not layer.Visible and frozenType then
-		local cam = workspace.CurrentCamera
+	local cam = workspace.CurrentCamera
+	if open then
+		local action = cameraPolicy.OnMenuOpen({
+			layerVisible = layer.Visible,
+			frozenType = frozenType,
+			frozenCamera = frozenCamera,
+			camera = cam,
+			cameraScriptable = cam ~= nil and cam.CameraType == Enum.CameraType.Scriptable,
+		})
+		if action.dismissPanel then
+			inputs.restore(keySnapshot)
+			drag = nil
+			editing = false
+			keyMode = false
+			capturing = false
+			feedback = nil
+			layer.Visible = false
+			launcher.Visible = true
+			if touch then
+				touch.configure(saved)
+			end
+		end
+		if action.restoreCamera and cam and frozenType then
+			cam.CameraType = frozenType
+		end
+		frozen = nil
+		frozenType = nil
+		frozenCamera = nil
+		return
+	end
+	if not layer.Visible and frozenType then
 		if cam and cam == frozenCamera and cam.CameraType == Enum.CameraType.Scriptable then
 			cam.CameraType = frozenType
 		end
@@ -514,6 +544,12 @@ local function syncMenuVisibility()
 end
 player:GetAttributeChangedSignal("VFMenuOpen"):Connect(syncMenuVisibility)
 syncMenuVisibility()
+local function persistSetting(id: string)
+	local remote = game.ReplicatedStorage:FindFirstChild("VF_Menu")
+	if remote and remote:IsA("RemoteEvent") then
+		remote:FireServer("SaveSetting", { id = id, value = player:GetAttribute(id) })
+	end
+end
 local function close(commit: boolean)
 	if not layer.Visible then
 		return
@@ -529,7 +565,15 @@ local function close(commit: boolean)
 		player:SetAttribute("VFCameraMotion", live[6])
 		player:SetAttribute("VFSprintToggle", live[7] == 1)
 		player:SetAttribute("VFFocusToggle", live[8] == 1)
-		player:SetAttribute("VFMenuPerspective", if fps then "FPS" else "TPS")
+		-- Keep an explicit Fists choice instead of collapsing it to FPS.
+		local currentPerspective = player:GetAttribute("VFMenuPerspective")
+		player:SetAttribute(
+			"VFMenuPerspective",
+			if fps then (if currentPerspective == "Fists" then "Fists" else "FPS") else "TPS"
+		)
+		for _, id in { "VFReducedMotion", "VFFieldView", "VFCameraMotion", "VFMenuPerspective" } do
+			persistSetting(id)
+		end
 	else
 		inputs.restore(keySnapshot)
 	end
@@ -594,7 +638,7 @@ for _, attribute in settingAttributes do
 	end)
 end
 local function open()
-	if layer.Visible or not inputs.enabled() then
+	if layer.Visible or not inputs.enabled() or menuOpen() then
 		return
 	end
 	inputs.setContext("Menu")

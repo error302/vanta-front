@@ -2,8 +2,14 @@
 local rs = game.ReplicatedStorage
 local players = game.Players
 local player = players.LocalPlayer
-local icons: any =
-	{ TDM = "✕", RELAY = "◆", DOMINATION = "⚑", ["KILL CONFIRMED"] = "◇", ["SEARCH & DESTROY"] = "◈" }
+local icons: any = {
+	TDM = "✕",
+	RELAY = "◆",
+	DOMINATION = "⚑",
+	["KILL CONFIRMED"] = "◇",
+	["SEARCH & DESTROY"] = "◈",
+	["FREE FOR ALL"] = "✚",
+}
 local function attr(key: string): any
 	return rs:GetAttribute("VF" .. key)
 end
@@ -101,6 +107,8 @@ return function(gui: ScreenGui)
 				.. info
 		elseif mode == "KILL CONFIRMED" then
 			info = "AMBER   CONFIRM     /     BLUE   DENY"
+		elseif mode == "FREE FOR ALL" then
+			info = "LAST STANDING"
 		else
 			info = "TEAM DEATHMATCH    /    FIRST TO 75"
 		end

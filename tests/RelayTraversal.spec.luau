@@ -19,7 +19,6 @@ if tag then
 	end
 	assert(#solids >= #cfg.cargo, "Missing packaged obstacles")
 else
-	attrs.VFRelayGunKill = true
 	for i, site in cfg.relays do
 		local pad = rb.Instance.new("Part")
 		pad.Name, pad.CFrame, pad.Parent = "Relay" .. i, rb.CFrame.new(site.x, 0.012, site.z), map

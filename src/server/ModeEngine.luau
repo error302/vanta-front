@@ -39,10 +39,26 @@ function Engine.start(s: any, config: any, id: string)
 	clearObjectives(s)
 	transition(s, "LobbyCountdown", config.Timing.LobbyCountdown)
 end
-local function finish(s: any, reason: string)
+local function finish(s: any, reason: string, winnerOverride: string?)
 	local l, v = s.Scores.Lumen, s.Scores.Vanta
-	s.Result = { Winner = if l == v then "Draw" elseif l > v then "Lumen" else "Vanta", Reason = reason }
+	local winner = winnerOverride
+	if winner == nil then
+		if l == v then
+			winner = "Draw"
+		elseif l > v then
+			winner = "Lumen"
+		else
+			winner = "Vanta"
+		end
+	end
+	s.Result = { Winner = winner, Reason = reason }
 	transition(s, "Results", s.config.Timing.PostMatchResults)
+end
+local function totalAlive(o: any): number?
+	if not o or not o.alive then
+		return nil
+	end
+	return (o.alive.Lumen or 0) + (o.alive.Vanta or 0)
 end
 local function award(s: any, l: number, v: number)
 	-- Resolve both teams on the same tick, even if multiple flags pay out together.
@@ -182,7 +198,7 @@ local function objectives(s: any, dt: number, o: any)
 			end
 		end
 		award(s, points.Lumen, points.Vanta)
-	elseif m.livesPerRound then
+	elseif m.id == "SEARCH & DESTROY" then
 		search(s, dt, o)
 	end
 end
@@ -217,6 +233,16 @@ function Engine.tick(s: any, dt: number, occupancy: any)
 		objectives(s, step, occupancy)
 		if s.Clock == 0 and s.Phase == "Active" then
 			finish(s, "Time")
+		end
+		local total = totalAlive(occupancy)
+		if s.mode.id == "FREE FOR ALL" and total ~= nil and total <= 1 then
+			local winner: string = "Draw"
+			if occupancy.alive.Lumen > 0 and occupancy.alive.Vanta == 0 then
+				winner = "Lumen"
+			elseif occupancy.alive.Vanta > 0 and occupancy.alive.Lumen == 0 then
+				winner = "Vanta"
+			end
+			finish(s, "LAST STANDING", winner)
 		end
 		dt -= step
 	end

@@ -1,9 +1,47 @@
 --!strict
--- Original procedural error302 Studios mark. PROVISIONAL: the owner has not
--- approved a final mark and BrandAssets.LogoStudio is 0. It follows the local
--- "Neon Emblem Splash" reference language (silver angular badge, red orbit,
--- glitch pixels) with a legible 302 monogram instead of the reference's emblem.
--- Returned as a CanvasGroup so the caller fades the whole mark at once.
+-- error302 Studios mark. Prefers the local splash emblem deck when EditableImage
+-- is available. BrandAssets.LogoStudio stays 0 until an approved upload exists.
+-- The procedural badge remains the last-resort fallback. Returned as a
+-- CanvasGroup so the caller can fade the whole mark at once.
+
+local assets = require(script.Parent.Config.BrandAssets)
+
+local deckImage: EditableImage? = nil
+local deckAttempted = false
+
+local function localTexture(): EditableImage?
+	if deckAttempted then
+		return deckImage
+	end
+	deckAttempted = true
+	local deck = require(script.Parent.StudioMarkPixels)
+	local side = deck.side
+	local bytes = buffer.create(side * side * 4)
+	for y = 1, side do
+		local row = deck.rows[y]
+		if not row or #row < side * 8 then
+			return nil
+		end
+		for x = 1, side do
+			local offset = (x - 1) * 8 + 1
+			local red = tonumber(string.sub(row, offset, offset + 1), 16) or 0
+			local green = tonumber(string.sub(row, offset + 2, offset + 3), 16) or 0
+			local blue = tonumber(string.sub(row, offset + 4, offset + 5), 16) or 0
+			local alpha = tonumber(string.sub(row, offset + 6, offset + 7), 16) or 0
+			local pixel = ((y - 1) * side + x - 1) * 4
+			buffer.writeu8(bytes, pixel, red)
+			buffer.writeu8(bytes, pixel + 1, green)
+			buffer.writeu8(bytes, pixel + 2, blue)
+			buffer.writeu8(bytes, pixel + 3, alpha)
+		end
+	end
+	local image = game:GetService("AssetService"):CreateEditableImage({ Size = Vector2.new(side, side) })
+	if image then
+		image:WritePixelsBuffer(Vector2.zero, Vector2.new(side, side), bytes)
+		deckImage = image
+	end
+	return deckImage
+end
 
 local function bar(parent: GuiObject, x: number, y: number, w: number, h: number, angle: number, color: Color3): Frame
 	local part = Instance.new("Frame")
@@ -23,21 +61,12 @@ local function line(parent: GuiObject, x: number, y: number, u: number, v: numbe
 	bar(parent, (x + u) / 2, (y + v) / 2, math.sqrt(dx * dx + dy * dy) + 1, width, math.deg(math.atan2(dy, dx)), color)
 end
 
-return function(parent: Instance): CanvasGroup
+local function procedural(root: CanvasGroup)
 	local silver = Color3.fromHex("E1DFDF")
 	local steel = Color3.fromHex("77818B")
 	local red = Color3.fromHex("DD3728")
 	local graphite = Color3.fromHex("11151B")
 
-	local root = Instance.new("CanvasGroup")
-	root.Name = "StudioMark"
-	root.AnchorPoint = Vector2.new(0.5, 0.5)
-	root.Position = UDim2.fromScale(0.5, 0.5)
-	root.Size = UDim2.fromScale(1, 1)
-	root.BackgroundTransparency = 1
-	root.BorderSizePixel = 0
-
-	-- Red orbital ring, the signature accent of the studio emblem.
 	local orbit = bar(root, 50, 54, 96, 34, -18, red)
 	orbit.BackgroundTransparency = 1
 	local orbitStroke = Instance.new("UIStroke")
@@ -49,7 +78,6 @@ return function(parent: Instance): CanvasGroup
 	orbitRound.CornerRadius = UDim.new(0.5, 0)
 	orbitRound.Parent = orbit
 
-	-- Silver hexagonal badge.
 	local shell = { { 50, 12 }, { 80, 30 }, { 80, 60 }, { 50, 84 }, { 20, 60 }, { 20, 30 } }
 	for index = 1, #shell do
 		local a, b = shell[index], shell[index % #shell + 1]
@@ -60,7 +88,6 @@ return function(parent: Instance): CanvasGroup
 	line(root, 20, 60, 50, 84, 2.4, silver)
 	line(root, 50, 84, 80, 60, 2.4, silver)
 
-	-- Monogram: the studio number, the one element that must read at 32 px.
 	local number = Instance.new("TextLabel")
 	number.Name = "Monogram"
 	number.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -73,11 +100,52 @@ return function(parent: Instance): CanvasGroup
 	number.TextScaled = true
 	number.Parent = root
 
-	-- Glitch pixels escaping the upper-right corner.
 	bar(root, 68, 24, 6, 6, 0, red)
 	bar(root, 75, 18, 4, 4, 0, red)
 	bar(root, 72, 30, 3, 3, 0, red)
 	bar(root, 64, 30, 3, 3, 0, graphite)
+end
+
+return function(parent: Instance): CanvasGroup
+	local root = Instance.new("CanvasGroup")
+	root.Name = "StudioMark"
+	root.AnchorPoint = Vector2.new(0.5, 0.5)
+	root.Position = UDim2.fromScale(0.5, 0.5)
+	root.Size = UDim2.fromScale(1, 1)
+	root.BackgroundTransparency = 1
+	root.BorderSizePixel = 0
+
+	local usedDeck = false
+	if assets.LogoStudio > 0 then
+		local image = Instance.new("ImageLabel")
+		image.Name = "StudioImage"
+		image.BackgroundTransparency = 1
+		image.Size = UDim2.fromScale(1, 1)
+		image.ScaleType = Enum.ScaleType.Fit
+		image.Image = "rbxassetid://" .. tostring(assets.LogoStudio)
+		image.Parent = root
+		usedDeck = true
+	else
+		local ready = pcall(function()
+			local image = localTexture()
+			if image then
+				local tile = Instance.new("ImageLabel")
+				tile.Name = "StudioDeck"
+				tile.BackgroundTransparency = 1
+				tile.Size = UDim2.fromScale(1, 1)
+				tile.ScaleType = Enum.ScaleType.Fit
+				tile.ImageContent = Content.fromObject(image)
+				tile.Parent = root
+				usedDeck = true
+			end
+		end)
+		if not ready then
+			usedDeck = false
+		end
+	end
+	if not usedDeck then
+		procedural(root)
+	end
 
 	root.Parent = parent
 	return root

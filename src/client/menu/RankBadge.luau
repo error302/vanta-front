@@ -48,7 +48,7 @@ local function diamond(parent: Instance, filled: boolean): (Frame, UIStroke)
 	return frame, stroke
 end
 
-function RankBadge.Build(parent: Instance, layout: MenuTheme.Layout): Handle
+function RankBadge.Build(parent: Instance, layout: MenuTheme.Layout, onActivate: (() -> ())?): Handle
 	local button = Instance.new("TextButton")
 	button.Name = "RankBadge"
 	button.AnchorPoint = Vector2.new(1, 0)
@@ -108,6 +108,14 @@ function RankBadge.Build(parent: Instance, layout: MenuTheme.Layout): Handle
 		textSize = 9,
 		truncate = Enum.TextTruncate.AtEnd,
 		name = "Rank",
+	})
+	local career = Components.Label(button, {
+		text = "CAREER",
+		name = "CareerLink",
+		color = MenuTheme.Color.Amber,
+		font = MenuTheme.Font.Heading,
+		textSize = 10,
+		size = UDim2.fromOffset(48, 12),
 	})
 	local xpLabel = Components.Label(button, {
 		text = "0 / 1000 XP",
@@ -176,9 +184,9 @@ function RankBadge.Build(parent: Instance, layout: MenuTheme.Layout): Handle
 
 		local columnX = pad + emblemSize + math.max(4, math.round(5 * scale))
 		local columnWidth = math.max(20, width - columnX - pad)
-		local rankSize = math.clamp(math.round(10 * scale), 10, 12)
-		local levelSize = math.clamp(math.round(11 * scale), 10, 13)
-		local xpSize = math.clamp(math.round(8 * scale), 8, 9)
+		local rankSize = math.clamp(math.round(11 * scale), 11, 13)
+		local levelSize = math.clamp(math.round(12 * scale), 11, 14)
+		local xpSize = math.clamp(math.round(10 * scale), 10, 11)
 		local rowHeight = math.max(rankSize, levelSize) + 2
 		local rowY = math.max(1, math.round(2 * scale))
 		local barHeight = math.max(3, math.round(3 * scale))
@@ -196,9 +204,13 @@ function RankBadge.Build(parent: Instance, layout: MenuTheme.Layout): Handle
 		rankLabel.Size = UDim2.fromOffset(math.max(10, columnWidth - levelWidth - 4), rowHeight)
 
 		xpLabel.TextSize = xpSize
-		xpLabel.Visible = xpVisible()
-		xpLabel.Size = UDim2.fromOffset(columnWidth, xpSize + 2)
-		xpLabel.Position = UDim2.fromOffset(columnX, math.max(rowY + rowHeight, railY - xpSize - 3))
+		local linkWidth = math.min(columnWidth, 49)
+		local showXP = xpVisible() and columnWidth >= 132
+		career.Position = UDim2.fromOffset(columnX, math.max(rowY + rowHeight, railY - xpSize - 3))
+		career.Size = UDim2.fromOffset(linkWidth, xpSize + 2)
+		xpLabel.Size = UDim2.fromOffset(math.max(0, columnWidth - linkWidth), xpSize + 2)
+		xpLabel.Visible = showXP
+		xpLabel.Position = UDim2.fromOffset(columnX + linkWidth, math.max(rowY + rowHeight, railY - xpSize - 3))
 
 		rail.Position = UDim2.fromOffset(columnX, railY)
 		rail.Size = UDim2.fromOffset(columnWidth, barHeight)
@@ -282,11 +294,13 @@ function RankBadge.Build(parent: Instance, layout: MenuTheme.Layout): Handle
 	end)
 	-- Touch, mouse and keyboard/gamepad activation pin the XP readout.
 	Components.Bind(button, function()
-		if handle.detail == "minimal" then
-			return
+		if handle.detail ~= "minimal" then
+			pinned = not pinned
 		end
-		pinned = not pinned
 		applyLayout(lastLayout)
+		if onActivate then
+			onActivate()
+		end
 	end)
 
 	applyLayout(layout)

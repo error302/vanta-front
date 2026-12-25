@@ -17,8 +17,7 @@ patrol.lanes = {
 		patrolSpeed = 3.6,
 		repositionSpeed = 5.2,
 		noticeRange = 52,
-		burstShots = 4,
-		damage = 20,
+		-- Use Encounter.Tuning burstShots/damage so the first Quay burst is readable.
 		advanceCover = true,
 		route = {
 			{ x = 55, z = 25.2 },

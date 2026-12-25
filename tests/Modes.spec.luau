@@ -99,6 +99,19 @@ for i = 3, 6 do
 	assert(s.Scores.Vanta == i)
 end
 finish()
+assert(table.find(config.Order, "FREE FOR ALL"), "FREE FOR ALL in mode order")
+local ffa = config.Get("FREE FOR ALL")
+assert(ffa.id == "FREE FOR ALL" and ffa.teamSize == 1 and ffa.livesPerRound == 1)
+engine.start(s, config, "FREE FOR ALL")
+assert(s.mode.id == "FREE FOR ALL" and s.Clock == 15)
+tick(14)
+assert(not engine.point(s, "Lumen", 1))
+tick(1)
+assert(s.Phase == "Active")
+o.alive = { Lumen = 1, Vanta = 0 }
+tick(1)
+assert(s.Phase == "Results" and s.Result.Reason == "LAST STANDING" and s.Result.Winner == "Lumen")
+finish()
 assert(#maps.List() == 5)
 for _, m in maps.List() do
 	assert(maps.Get(m.id).name == m.name and layout.get(m.id).color)
@@ -108,4 +121,4 @@ for _, m in maps.List() do
 	end)
 	assert(count >= 5)
 end
-print("Five mode lifecycles and map footprints passed")
+print("Six mode lifecycles and map footprints passed")

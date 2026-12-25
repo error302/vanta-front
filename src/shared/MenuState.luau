@@ -9,6 +9,8 @@ export type State = {
 	activeSlot: string,
 	reticle: string,
 	deployMap: string?,
+	playlistExpanded: boolean,
+	squadExpanded: boolean,
 	queue: string,
 }
 
@@ -31,6 +33,8 @@ function MenuState.New(operatorId: string?, owned: { [string]: boolean }?): Stat
 		activeSlot = "Primary",
 		reticle = "Clearline",
 		deployMap = nil,
+		playlistExpanded = false,
+		squadExpanded = false,
 		queue = "unavailable",
 	}
 end

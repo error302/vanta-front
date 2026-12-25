@@ -11,7 +11,9 @@ local controls = require(script.Parent.ControlMath)
 
 local MouseLook = {}
 local active = false
-local baseRotation: Enum.RotationType = Enum.RotationType.MovementRelative
+-- Captured before any lock changes it, so a player who starts in FPS still gets
+-- their own rotation setting back when the cursor is released (M1 fix).
+local baseRotation: Enum.RotationType = settings.RotationType
 local body: Humanoid? = nil
 -- Cursor lock changes make the native camera process the warp delta. Silence
 -- native mouse delta for a few frames so toggles and focus returns do not snap.

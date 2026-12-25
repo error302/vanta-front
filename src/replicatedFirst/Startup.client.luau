@@ -68,7 +68,7 @@ stack.Parent = lockup
 local markArea = Instance.new("Frame")
 markArea.Name = "StudioMarkArea"
 markArea.LayoutOrder = 1
-markArea.Size = UDim2.fromOffset(92, 92)
+markArea.Size = UDim2.fromOffset(112, 112)
 markArea.BackgroundTransparency = 1
 markArea.Parent = lockup
 local StudioMark = require(shared:WaitForChild("StudioMark"))
@@ -117,7 +117,7 @@ studioWord.BackgroundTransparency = 1
 studioWord.Font = Enum.Font.GothamBold
 studioWord.RichText = true
 studioWord.Text = string.format(
-	'<font color="#%s">——</font>  S T U D I O S  <font color="#%s">——</font>',
+	'<font color="#%s">â€”â€”</font>  S T U D I O S  <font color="#%s">â€”â€”</font>',
 	MenuTheme.Color.Signal,
 	MenuTheme.Color.Signal
 )
@@ -154,7 +154,7 @@ skip.Size = UDim2.fromOffset(132, 34)
 skip.BackgroundColor3 = hex(MenuTheme.Color.Panel)
 skip.BackgroundTransparency = 0.25
 skip.BorderSizePixel = 0
-skip.Text = "SKIP   ▸"
+skip.Text = "SKIP"
 skip.Font = Enum.Font.GothamBold
 skip.TextSize = 12
 skip.TextColor3 = hex(MenuTheme.Color.Muted)
@@ -245,6 +245,10 @@ introRender = RunService.RenderStepped:Connect(function(dt: number)
 	root.BackgroundTransparency = 0
 end)
 
+-- Backgrounded clients may stop receiving RenderStepped callbacks. The intro
+-- is decorative, so cap its lifetime independently of rendered frames.
+task.delay(introDuration + 1, finishIntro)
+
 -- Startup loading screen -----------------------------------------------------
 local loading: Frame? = nil
 local function buildLoading()
@@ -264,18 +268,18 @@ local function buildLoading()
 	sky.Name = "Atmosphere"
 	sky.BorderSizePixel = 0
 	sky.Size = UDim2.fromScale(1, 1)
-	sky.BackgroundColor3 = hex(MenuTheme.Color.Backdrop)
 	sky.Parent = frame
 	local skyGradient = Instance.new("UIGradient")
 	skyGradient.Rotation = 90
 	sky.BackgroundColor3 = Color3.new(1, 1, 1)
 	skyGradient.Color = ColorSequence.new({
 		ColorSequenceKeypoint.new(0, hex("090E17")),
-		ColorSequenceKeypoint.new(0.47, hex("23384A")),
-		ColorSequenceKeypoint.new(0.71, hex("49535D")),
+		ColorSequenceKeypoint.new(0.47, hex("111D28")),
+		ColorSequenceKeypoint.new(0.71, hex("294052")),
 		ColorSequenceKeypoint.new(0.72, hex("162431")),
 		ColorSequenceKeypoint.new(1, hex(MenuTheme.Color.Void)),
 	})
+	skyGradient.Parent = sky
 	-- Dock cranes and stacked freight in silhouette. No image download during boot.
 	local function shape(x: number, y: number, w: number, h: number, color: string, fade: number?)
 		local part = Instance.new("Frame")
@@ -310,32 +314,23 @@ local function buildLoading()
 			shape(col + 0.006, 0.729 + j % 2 * 0.005, 0.012, 0.002, MenuTheme.Color.Amber, 0.65)
 		end
 	end
+	-- Full owner lockup already includes the title and red underline.
 	local image = require(shared:WaitForChild("VantaLogo"))(frame)
 	image.AnchorPoint = Vector2.new(0.5, 0.5)
-	image.Position = UDim2.fromScale(0.5, 0.26)
-	image.Size = UDim2.fromScale(0.74, 0.38)
-	local square = Instance.new("UIAspectRatioConstraint")
-	square.AspectRatio = 1
-	square.Parent = image
-	local title = Instance.new("TextLabel")
-	title.AnchorPoint = Vector2.new(0.5, 0.5)
-	title.Position = UDim2.fromScale(0.5, 0.498)
-	title.Size = UDim2.fromScale(0.83, 0.087)
-	title.BackgroundTransparency = 1
-	title.Font = Enum.Font.GothamBlack
-	title.TextColor3 = hex(MenuTheme.Color.Text)
-	title.Text = "VANTA FRONT"
-	title.TextScaled = true
-	title.Parent = frame
+	image.Position = UDim2.fromScale(0.5, 0.32)
+	image.Size = UDim2.fromScale(0.80, 0.46)
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(280, 280)
+	limit.Parent = image
 	local tagline = Instance.new("TextLabel")
 	tagline.Name = "Tagline"
 	tagline.AnchorPoint = Vector2.new(0.5, 0.5)
-	tagline.Position = UDim2.fromScale(0.5, 0.58)
+	tagline.Position = UDim2.fromScale(0.5, 0.60)
 	tagline.Size = UDim2.new(0.9, 0, 0, 22)
 	tagline.BackgroundTransparency = 1
 	tagline.Font = Enum.Font.GothamBold
 	tagline.Text = "WHEN THE GRID FALLS, THE FIGHT BEGINS"
-	tagline.TextColor3 = hex(MenuTheme.Color.Muted)
+	tagline.TextColor3 = hex(MenuTheme.Color.Text)
 	tagline.TextSize = math.clamp(math.floor(root.AbsoluteSize.Y * 0.025), 10, 15)
 	tagline.Parent = frame
 	local stageLabel = Instance.new("TextLabel")
@@ -519,26 +514,20 @@ local function stopLoadingAnimation()
 end
 
 local function waitForReady(): boolean
-	-- Wait until MenuApp announces readiness and the character exists.
+	-- The lobby has its own stage and does not require a streamed player character.
+	-- Wait for the menu and the server's queue readiness, not world geometry.
 	local started = os.clock()
 	local timeout = MenuTheme.Timeout.Startup
-	local menuReady = false
-	local characterReady = false
 	setStage("BUILDING LOBBY", 0.55)
 	while os.clock() - started < timeout do
-		if playerGui:FindFirstChild("VF_MenuReady") then
-			menuReady = true
-		end
-		local character = player.Character
-		if character and character:FindFirstChildOfClass("Humanoid") then
-			characterReady = true
-		end
-		if menuReady and characterReady then
+		local menuReady = playerGui:FindFirstChild("VF_MenuReady") ~= nil
+		local profileReady = typeof(player:GetAttribute("VFQueue")) == "string"
+		if menuReady and profileReady then
 			setStage("JOINING LOBBY", 1)
 			return true
 		end
-		if menuReady and not characterReady then
-			setStage("WAITING FOR OPERATOR", 0.82)
+		if menuReady then
+			setStage("CONNECTING PROFILE", 0.82)
 		end
 		task.wait(0.1)
 	end

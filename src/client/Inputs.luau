@@ -36,6 +36,9 @@ local bindings: { [string]: InputBinding } = {}
 local held: { [string]: boolean } = {}
 local changed = Instance.new("BindableEvent")
 Inputs.changed = changed.Event
+-- Fires only for user remaps, never for applying a saved map on join.
+local remapped = Instance.new("BindableEvent")
+Inputs.remapped = remapped.Event
 local context = Instance.new("InputContext")
 context.Name = "VF_Training"
 context.Sink = false
@@ -129,6 +132,7 @@ function Inputs.remap(name: string, key: Enum.KeyCode): boolean
 	end
 	release(name)
 	binding.KeyCode = key
+	remapped:Fire()
 	return true
 end
 function Inputs.isHeld(name: string): boolean
@@ -149,13 +153,21 @@ function Inputs.snapshot(): { [string]: Enum.KeyCode }
 	end
 	return copy
 end
-function Inputs.restore(map: { [string]: Enum.KeyCode })
+-- Applies bindings without announcing them. Used when a saved profile arrives,
+-- so the client does not echo the server's own values back as a new save.
+function Inputs.apply(map: { [string]: Enum.KeyCode })
 	for name, key in map do
 		local binding = bindings[name]
 		if binding then
 			release(name)
 			binding.KeyCode = key
 		end
+	end
+end
+function Inputs.restore(map: { [string]: Enum.KeyCode }, silent: boolean?)
+	Inputs.apply(map)
+	if not silent then
+		remapped:Fire()
 	end
 end
 function Inputs.reset()

@@ -8,9 +8,13 @@ local FeatureFlags = require(shared:WaitForChild("Config"):WaitForChild("Feature
 local flags = FeatureFlags.new()
 print(`[DEV_ONLY] VANTA_FRONT client bootstrap loaded (combat={tostring(flags.CombatEnabled)})`)
 
+-- Lobby UI must not wait on streamed world objects or optional scene setup.
+-- Independent clients can receive those objects later than solo Studio does.
 if game:GetService("RunService"):IsStudio() or (game.PlaceId == 85291622942077 and game.GameId == 10787650062) then
-	require(script.Parent:WaitForChild("MainMapReady"))
-	require(script.Parent:WaitForChild("TrainingView"))
+	task.spawn(function()
+		require(script.Parent:WaitForChild("MainMapReady"))
+		require(script.Parent:WaitForChild("TrainingView"))
+	end)
 end
 
 -- Premium lobby, navigation and deployment loading (MENU-02..06).

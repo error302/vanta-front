@@ -2,6 +2,7 @@
 -- MENU-03 cinematic staging facility. Client-only placeholder scene built from
 -- original primitives. It uses no uploaded assets and no gameplay state.
 -- A low graphics preset replaces drift and idle animation with a static view.
+local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MenuTheme = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme"))
@@ -17,12 +18,43 @@ export type Stage = {
 	mount: (number) -> (),
 	update: (dt: number, destination: string) -> (),
 	setOperator: (operatorId: string, accent: string) -> (),
+	setParty: (members: { Player }) -> (),
 	setLow: (low: boolean) -> (),
 	destroy: () -> (),
 }
 
 local function hex(value: string): Color3
 	return Color3.fromHex(value)
+end
+
+-- PLAY/OPERATORS cameras share the 3D viewport with the menu chrome. Reserve
+-- the Roblox inset, top bar, optional stacked nav and footer so the helmet
+-- stays below the navigation and the boots stay above the footer.
+local function chromeFractions(viewport: Vector2, destination: string): (number, number)
+	local inset = GuiService:GetGuiInset()
+	local safeH = math.max(200, viewport.Y - inset.Y)
+	local chrome = MenuTheme.ChromeLayout(viewport.X, safeH)
+	local topBar = chrome.topBar
+	local stackedNav = not chrome.wide
+	local stackedPlay = destination == "play" and viewport.X < 620
+	-- Helmet mesh sits above the Head bone. Reserve extra top pixels so the
+	-- crown stays below the navigation instead of clipping the header.
+	local topPx = inset.Y + 6 + topBar + (if stackedNav then chrome.navH + 8 else 0) + 38
+	if stackedPlay then
+		-- Stacked nav already consumes the extra header. Keep a little more
+		-- helmet gap; the briefing stays on the left so the face remains visible.
+		topPx += 22
+	end
+	if destination == "operators" then
+		-- OPERATORS keeps a page title and BACK under the tab bar. Drop the
+		-- figure so the helmet stays below that chrome on desktop and narrow.
+		topPx += if stackedNav then 64 else 36
+	end
+	local bottomPx = math.max(68, math.round(viewport.Y * 0.14))
+	if stackedPlay then
+		bottomPx = math.max(bottomPx, 72)
+	end
+	return topPx / math.max(1, viewport.Y), bottomPx / math.max(1, viewport.Y)
 end
 
 local function block(
@@ -59,6 +91,41 @@ function LobbyStage.Build(): Stage
 	local folder = Instance.new("Folder")
 	folder.Name = "VF_LobbyStage"
 	folder.Parent = workspace
+	-- Curated harbor environment (owner-approved private import). It is
+	-- cloned from an isolated Workspace group; disabling the config restores
+	-- the procedural stage without touching the map.
+	local lobbyEnv =
+		require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("LobbyEnvironment"))
+	local galleryOn = lobbyEnv.InteriorGallery == true
+	local curatedMounted = false
+	if lobbyEnv.Enabled then
+		local assets = ReplicatedStorage:FindFirstChild("VF_CuratedHarborAssets_DEV_ONLY")
+			or workspace:FindFirstChild("VF_CuratedHarborAssets_DEV_ONLY")
+		local source = assets and assets:FindFirstChild("CuratedHarborLobby")
+		if source and source:IsA("Model") then
+			local curated = source:Clone()
+			curated.Name = "CuratedHarbor"
+			curated:SetAttribute("CuratedAssetId", lobbyEnv.AssetId)
+			curated:ScaleTo(curated:GetScale() * lobbyEnv.Scale)
+			curated:PivotTo(CFrame.new(origin + Vector3.new(lobbyEnv.OffsetX, lobbyEnv.OffsetY, lobbyEnv.OffsetZ)))
+			for _, item in curated:GetDescendants() do
+				if item:IsA("BasePart") then
+					item.Anchored = true
+					item.CanCollide = false
+					item.CanTouch = false
+					item.CanQuery = false
+					item.CastShadow = true
+				end
+			end
+			curated.Parent = folder
+			curatedMounted = true
+			folder:SetAttribute("CuratedHarbor", true)
+			local plane = curated:FindFirstChild("Plane", true)
+			if plane and plane:IsA("BasePart") then
+				folder:SetAttribute("DeckY", plane.Position.Y + plane.Size.Y * 0.5)
+			end
+		end
+	end
 	local lighting = {
 		Ambient = Lighting.Ambient,
 		OutdoorAmbient = Lighting.OutdoorAmbient,
@@ -69,21 +136,25 @@ function LobbyStage.Build(): Stage
 		FogStart = Lighting.FogStart,
 		EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
 		EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale,
+		ExposureCompensation = Lighting.ExposureCompensation,
 	}
-	Lighting.Ambient = Color3.fromRGB(165, 174, 186)
-	Lighting.OutdoorAmbient = Color3.fromRGB(181, 194, 202)
-	Lighting.Brightness = 2.3
-	Lighting.ClockTime = 15.4
-	Lighting.FogColor = hex("7492A1")
-	Lighting.FogStart = 28
-	Lighting.FogEnd = 120
-	Lighting.EnvironmentDiffuseScale = 0.3
-	Lighting.EnvironmentSpecularScale = 0.4
+	-- Owner-approved harbor direction: blue-gray dusk, warm practicals, wet
+	-- surfaces. Hold ambient and exposure down so the lamps and saturated
+	-- harbor steel do not flatten the scene or wash out the operator.
+	Lighting.Ambient = hex("3A4654")
+	Lighting.OutdoorAmbient = hex("465462")
+	Lighting.Brightness = 1.35
+	Lighting.ClockTime = 18.35
+	Lighting.FogColor = hex("243140")
+	Lighting.FogStart = 42
+	Lighting.FogEnd = 190
+	Lighting.EnvironmentDiffuseScale = 0.28
+	Lighting.EnvironmentSpecularScale = 0.78
+	Lighting.ExposureCompensation = -0.08
 
 	local concrete = hex("3A3F46")
 	local concreteDark = hex("2C3138")
 	local graphite = hex("1A2029")
-	local graphiteLight = hex("252D3A")
 	local amber = hex("FFB454")
 	local cyan = hex("4FD8E8")
 	local lights: { PointLight } = {}
@@ -91,22 +162,23 @@ function LobbyStage.Build(): Stage
 
 	-- Weathered concrete floor: offset slabs with alternating tone and seams.
 	local floorY = 0
-	for ix = -3, 3 do
-		for iz = 0, 2 do
+	for ix = -3, 0 do
+		for iz = -4, 3 do
 			local tone = if (ix + iz) % 2 == 0 then concrete else concreteDark
 			local slab = block(
 				folder,
 				"Floor",
 				Vector3.new(11.6, 1, 9.6),
-				CFrame.new(ix * 11.8, floorY - 0.5 + ((ix * 7 + iz * 3) % 5) * 0.008, iz * 9.8 - 9),
+				CFrame.new(ix * 11.8 + 6.0, floorY - 0.5 + ((ix * 7 + iz * 3) % 5) * 0.008, iz * 9.8 - 9),
 				tone,
 				Enum.Material.Concrete
 			)
+			slab.Reflectance = 0.2
 			slab.Color = tone:Lerp(concreteDark, math.abs(math.sin(ix * 1.3 + iz * 2.1)) * 0.35)
 		end
 	end
 	-- Drain grates and painted guide lanes add scale and depth.
-	for i = -2, 2 do
+	for i = -3, 1 do
 		block(
 			folder,
 			"LaneStripe",
@@ -117,6 +189,24 @@ function LobbyStage.Build(): Stage
 		)
 	end
 	block(folder, "Drain", Vector3.new(30, 0.04, 0.9), CFrame.new(0, 0.02, 5.4), hex("14181E"), Enum.Material.Metal)
+	-- Deterministic puddles: flat glass discs with high reflectance so the warm
+	-- practicals streak across the deck like the approved render.
+	for i = 1, 20 do
+		local x = -28 + (i * 7.3) % 52
+		local z = -24 + (i * 11.7) % 48
+		local radius = 0.9 + (i % 5) * 0.42
+		local puddle = block(
+			folder,
+			"Puddle",
+			Vector3.new(0.012, radius, radius * (0.55 + (i % 3) * 0.18)),
+			CFrame.new(x, 0.018, z) * CFrame.Angles(0, i * 0.7, math.pi / 2),
+			hex("1B2730")
+		)
+		puddle.Shape = Enum.PartType.Cylinder
+		puddle.Material = Enum.Material.Glass
+		puddle.Reflectance = 0.35
+		puddle.Transparency = 0.25
+	end
 
 	-- Open berth. All coordinates are local to the isolated preview deck.
 	local function steelwork(
@@ -143,12 +233,12 @@ function LobbyStage.Build(): Stage
 		shadow.Shape = Enum.PartType.Cylinder
 		shadow.Transparency = 0.76
 	end
-	local water = steelwork("Basin", 0, -1.2, -68, 220, 1, 110, "237582")
+	local water = steelwork("Basin", 58, -1.5, -56, 94, 1, 150, "1D3644")
 	water.Material = Enum.Material.Glass
 	water.Reflectance = 0.16
 	for i = 1, 38 do
-		local x = math.sin(i * 4.8) * 31
-		local ripple = steelwork("Wake", x, -0.68, -16 - (i * 11) % 31, 1 + (i % 6), 0.03, 0.13, "6FADB0")
+		local x = 31 + math.sin(i * 4.8) * 18
+		local ripple = steelwork("Wake", x, -0.68, -16 - (i * 11) % 31, 1 + (i % 6), 0.03, 0.13, "4E7C82")
 		ripple.Transparency = 0.58
 	end
 	for i = -6, 6 do
@@ -157,17 +247,20 @@ function LobbyStage.Build(): Stage
 		steelwork("Eaves", i * 12, h - 1, -72, 12, 0.34, 14, "24303A")
 		for j = -1, 1 do
 			steelwork("Shutter", i * 12 + j * 3.7, 1.3, -65.37, 3, 3, 0.18, "233343")
-			if h >= 6 then
+			if h >= 7 and j == 0 then
 				glow(
 					folder,
 					"Clerestory",
-					Vector3.new(2.8, 0.65, 0.12),
-					CFrame.new(i * 12 + j * 3.7, h - 2, -65.3),
-					hex(if (i + j) % 3 == 0 then "FFCF84" else "9DBDC7")
+					Vector3.new(2.2, 0.46, 0.1),
+					CFrame.new(i * 12, h - 2, -65.3),
+					hex(if i % 3 == 0 then "C7A36A" else "6F8992")
 				)
 			end
 		end
-		glow(folder, "PierLight", Vector3.new(4, 0.21, 0.1), CFrame.new(i * 12, 2, -65.4), amber)
+		-- Fewer, shorter warm strips: the terminal reads as lit, not a wall of orange bars.
+		if i % 2 == 0 then
+			glow(folder, "PierLight", Vector3.new(2.4, 0.13, 0.08), CFrame.new(i * 12, 2, -65.4), hex("B78242"))
+		end
 	end
 	for _, x in { -19, 22, 51 } do
 		local z = if x == 22 then -44 else -59
@@ -179,7 +272,7 @@ function LobbyStage.Build(): Stage
 				"Truss",
 				Vector3.new(w, w, (a - b).Magnitude),
 				CFrame.lookAt((a + b) / 2, b),
-				hex("BA702E"),
+				hex("7A5638"),
 				Enum.Material.Metal
 			)
 		end
@@ -188,18 +281,18 @@ function LobbyStage.Build(): Stage
 			truss(0, 19, side * 13, 11, 0.16)
 			truss(side * 6, 1, -side * 3, 10, 0.34)
 		end
-		steelwork("Bridge", x, 11, z, 32, 1.2, 2.6, "C77732")
-		steelwork("Mast", x, 15, z, 1.1, 9, 1.6, "D38940")
+		steelwork("Bridge", x, 11, z, 32, 1.2, 2.6, "8A5E3A")
+		steelwork("Mast", x, 15, z, 1.1, 9, 1.6, "94673F")
 		steelwork("Cab", x - 3, 12.6, z, 4, 2, 3, "39414A")
-		glow(folder, "CabWindow", Vector3.new(3, 0.62, 0.12), CFrame.new(x - 3, 12.8, z + 1.55), amber)
+		glow(folder, "CabWindow", Vector3.new(2.4, 0.42, 0.1), CFrame.new(x - 3, 12.8, z + 1.55), hex("D8A65C"))
 		for _, dx in { -1, 1 } do
 			truss(-10 + dx, 11, -10 + dx, 6, 0.1)
 		end
-		steelwork("Spreader", x - 10, 6, z, 4, 0.5, 1, "DC9340")
-		glow(folder, "Beacon", Vector3.new(0.44, 0.35, 0.44), CFrame.new(x, 19.9, z), hex("FF6045"))
+		steelwork("Spreader", x - 10, 6, z, 4, 0.5, 1, "8E6742")
+		glow(folder, "Beacon", Vector3.new(0.38, 0.3, 0.38), CFrame.new(x, 19.9, z), hex("C7563F"))
 	end
-	for _, side in { -1, 1 } do
-		local x = 5 + side * 15
+	for _, side in { -1 } do
+		local x = 5 + side * 13
 		for layer = 0, (if side < 0 then 1 else 0) do
 			local y = 2.2 + layer * 4.45
 			local tint = if layer == 1 then "3D5965" elseif side == 1 then "984938" else "50605F"
@@ -212,66 +305,112 @@ function LobbyStage.Build(): Stage
 			end
 		end
 	end
-	for _, side in { -1, 1 } do
-		local fill = steelwork("Softbox", 5 + side * 4, 5, 4, 0.1, 0.1, 0.1, "14191B")
-		fill.Transparency = 1
-		local light = Instance.new("PointLight")
-		light.Color = hex(if side < 0 then "FFD6A1" else "97D5FF")
-		light.Range = 13
-		light.Brightness = 2
-		light.Parent = fill
-		table.insert(lights, light)
-	end
-	-- Side columns frame the operator bay.
-	for _, side in { -1, 1 } do
-		block(
-			folder,
-			"Column",
-			Vector3.new(1.8, 10.4, 1.8),
-			CFrame.new(5 + side * 10.6, 5.2, -11.4),
-			graphiteLight,
-			Enum.Material.Metal
-		)
-		block(
-			folder,
-			"ColumnTrim",
-			Vector3.new(2.0, 0.34, 2.0),
-			CFrame.new(5 + side * 10.6, 2.1, -11.4),
-			hex("3B4656"),
-			Enum.Material.Metal
-		)
-		glow(folder, "BayStrip", Vector3.new(0.16, 5.6, 0.16), CFrame.new(5 + side * 9.62, 5.6, -11.4), cyan)
-	end
-
-	-- Warm amber overhead lights and cyan equipment displays.
-	for i = -2, 2 do
-		local x = i * 7.2
-		local housing = block(
-			folder,
-			"LightHousing",
-			Vector3.new(4.6, 0.32, 0.9),
-			CFrame.new(x, 8.5, -7 + math.abs(i) * 1.2),
-			hex("141920"),
-			Enum.Material.Metal
-		)
-		local bar =
-			glow(folder, "AmberBar", Vector3.new(4.1, 0.14, 0.34), CFrame.new(x, 8.3, housing.Position.Z), amber)
-		if i % 2 == 0 then
+	-- The gallery owns its own key/fill/rim lighting. Do not stack the legacy softboxes.
+	if not galleryOn then
+		for _, side in { -1, 1 } do
+			local fill = steelwork("Softbox", 5 + side * 4, 5, 4, 0.1, 0.1, 0.1, "14191B")
+			fill.Transparency = 1
 			local light = Instance.new("PointLight")
-			light.Color = amber
-			light.Brightness = 2.4
-			light.Range = 20
-			light.Shadows = false
-			light.Parent = bar
+			light.Color = hex(if side < 0 then "FFD6A1" else "97D5FF")
+			light.Range = 12
+			light.Brightness = 0.85
+			light.Parent = fill
 			table.insert(lights, light)
 		end
 	end
+	-- The offshore feeder reuses the original harbor hull and fittings.
+	local ship = Instance.new("Model")
+	ship.Name = "LobbyFeeder"
+	require(script.Parent.Parent.HarborHorizon)(ship, true)
+	for _, part in ship:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Size *= 0.43
+			part.CFrame = CFrame.new(origin + Vector3.new(-5, -0.65, -28) + part.Position * 0.43) * part.CFrame.Rotation
+			-- Pull the feeder into the dusk palette instead of bright container hues.
+			part.Color = part.Color:Lerp(hex("33404B"), 0.28)
+		end
+	end
+	ship.Parent = folder
+	-- Mooring edge, amber lamp towers and soft specular patches.
+	for i = 0, 9 do
+		local z = -39 + i * 6
+		local bumper = steelwork("QuayCoping", 11.65, 0.18, z, 0.55, 0.36, 5.8, "88816B")
+		bumper.Material = Enum.Material.Concrete
+		local bollard = steelwork("Bollard", 10.9, 0.51, z, 0.62, 1.02, 0.62, "28313A")
+		bollard.Shape = Enum.PartType.Cylinder
+		bollard.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
+		for j = 0, 2 do
+			local stripe = block(
+				folder,
+				"EdgeStripe",
+				Vector3.new(0.58, 0.026, 0.64),
+				CFrame.new(11.65, 0.371, z + j * 1.55 - 2) * CFrame.Angles(0, 0.36, 0),
+				hex("252A30")
+			)
+			stripe.CastShadow = false
+		end
+	end
+	for _, position in { Vector3.new(-4, 0, -33), Vector3.new(10.2, 0, -22), Vector3.new(-9, 0, -17) } do
+		steelwork("Mast", position.X, 5.9, position.Z, 0.26, 11.8, 0.26, "343F46")
+		for _, side in { -1, 1 } do
+			steelwork("LampArm", position.X + side * 0.85, 11.6, position.Z, 1.8, 0.2, 0.24, "37424B")
+			local emitter = glow(
+				folder,
+				"Flood",
+				Vector3.new(0.76, 0.18, 0.66),
+				CFrame.new(position.X + side * 1.43, 11.4, position.Z),
+				hex("FFE1AC")
+			)
+			local light = Instance.new("PointLight")
+			light.Color = emitter.Color
+			light.Range = 17
+			light.Brightness = 1.05
+			light.Parent = emitter
+			table.insert(lights, light)
+		end
+		for i = 1, 7 do
+			local wet = block(
+				folder,
+				"WetGlint",
+				Vector3.new(0.45 + (i % 3) * 0.3, 0.012, 1.8 + i * 0.28),
+				CFrame.new(position.X + math.sin(i * 2.3) * 0.8, 0.017, position.Z + i * 0.73),
+				hex("977D50")
+			)
+			wet.Transparency = 0.7 + i * 0.025
+			wet.Reflectance = 0.28
+		end
+	end
+	-- Rain lives only in the lobby scene. Avoid particle work on Low.
+	local nozzle = steelwork("LobbyRain", 5, 13, 2, 26, 0.05, 29, "273844")
+	nozzle.Transparency = 1
+	local rain = Instance.new("ParticleEmitter")
+	rain.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	rain.Orientation = Enum.ParticleOrientation.VelocityParallel
+	rain.Squash = NumberSequence.new(-2.5)
+	rain.Size = NumberSequence.new(0.36)
+	rain.Transparency = NumberSequence.new(0.73)
+	rain.Color = ColorSequence.new(hex("B7CAD7"))
+	rain.Rate = 170
+	rain.Lifetime = NumberRange.new(0.4, 0.55)
+	rain.Speed = NumberRange.new(38, 46)
+	rain.Acceleration = Vector3.new(-10, -10, 0)
+	rain.EmissionDirection = Enum.NormalId.Bottom
+	rain.Parent = nozzle
+	local gearScenery = Instance.new("Folder")
+	gearScenery.Name = "GearScenery"
 	-- Equipment racks and displays on the right side behind the operator.
 	for i = 0, 2 do
 		local z = -16 + i * 4.4
-		block(folder, "Rack", Vector3.new(2.2, 4.6, 1.4), CFrame.new(13.6, 2.3, z), hex("161D28"), Enum.Material.Metal)
 		block(
-			folder,
+			gearScenery,
+			"Rack",
+			Vector3.new(2.2, 4.6, 1.4),
+			CFrame.new(13.6, 2.3, z),
+			hex("161D28"),
+			Enum.Material.Metal
+		)
+		block(
+			gearScenery,
 			"RackCase",
 			Vector3.new(1.6, 1.3, 0.24),
 			CFrame.new(13.0, 3.3, z - 0.72),
@@ -279,14 +418,20 @@ function LobbyStage.Build(): Stage
 			Enum.Material.Metal
 		)
 		local screen = block(
-			folder,
+			gearScenery,
 			"DisplayPanel",
 			Vector3.new(2.4, 1.4, 0.18),
 			CFrame.new(-13.4, 4.4 + i * 0.2, z),
 			hex("0B2530"),
 			Enum.Material.SmoothPlastic
 		)
-		glow(folder, "DisplayEdge", Vector3.new(2.46, 0.06, 0.06), CFrame.new(-13.4, 5.13 + i * 0.2, z - 0.1), cyan)
+		glow(
+			gearScenery,
+			"DisplayEdge",
+			Vector3.new(2.46, 0.06, 0.06),
+			CFrame.new(-13.4, 5.13 + i * 0.2, z - 0.1),
+			cyan
+		)
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = Enum.NormalId.Right
 		gui.CanvasSize = Vector2.new(240, 140)
@@ -301,25 +446,6 @@ function LobbyStage.Build(): Stage
 		label.Text = "VANTA FRONT\nBAY 02 // READY"
 		label.Parent = gui
 		table.insert(displays, { label = label, part = screen, text = "" })
-	end
-	-- Low foreground console and safety rail near the camera.
-	block(
-		folder,
-		"ForegroundRail",
-		Vector3.new(26, 0.12, 0.3),
-		CFrame.new(0, 1.05, -9.6),
-		hex("2A3340"),
-		Enum.Material.Metal
-	)
-	for i = -3, 3 do
-		block(
-			folder,
-			"RailPost",
-			Vector3.new(0.14, 1.05, 0.14),
-			CFrame.new(i * 4.1, 0.52, -9.6),
-			hex("2A3340"),
-			Enum.Material.Metal
-		)
 	end
 	-- Restrained dust motes: a few anchored neon specks instead of particles.
 	local motes: { BasePart } = {}
@@ -404,9 +530,52 @@ function LobbyStage.Build(): Stage
 		Enum.Material.Neon
 	)
 
-	local base = CFrame.new(origin) * CFrame.new(5.0, 0, -1.2) * CFrame.Angles(0, math.rad(-26), 0)
+	local galleryLights: { Light } = {}
+	if galleryOn then
+		local curated = folder:FindFirstChild("CuratedHarbor")
+		local gallery = require(script.Parent.LobbyGallery).Apply(
+			folder,
+			origin,
+			if curated and curated:IsA("Model") then curated else nil
+		)
+		galleryLights = gallery.lights
+		folder:SetAttribute("DeckY", gallery.deckY)
+		folder:SetAttribute("InteriorGallery", true)
+		-- Keep the fabric legible even when Low disables all local lamps.
+		Lighting.Ambient = hex("606976")
+		Lighting.OutdoorAmbient = hex("798796")
+		Lighting.Brightness = 1.28
+		Lighting.ClockTime = 19.55
+		Lighting.FogColor = hex("1C2A38")
+		Lighting.FogStart = 26
+		Lighting.FogEnd = 84
+		Lighting.EnvironmentDiffuseScale = 0.58
+		Lighting.EnvironmentSpecularScale = 0.62
+		Lighting.ExposureCompensation = 0
+		local existingGrade = Lighting:FindFirstChild("VF_LobbyGrade")
+		if existingGrade then
+			existingGrade:Destroy()
+		end
+		local grade = Instance.new("ColorCorrectionEffect")
+		grade.Name = "VF_LobbyGrade"
+		grade.TintColor = Color3.fromRGB(232, 240, 248)
+		grade.Saturation = -0.06
+		grade.Contrast = 0.14
+		grade.Brightness = 0.02
+		grade.Parent = Lighting
+	end
+	local deckY = if typeof(folder:GetAttribute("DeckY")) == "number"
+		then folder:GetAttribute("DeckY") :: number
+		else origin.Y
+	local deck = Vector3.new(origin.X, deckY, origin.Z)
+	local base = CFrame.new(deck) * CFrame.new(5.0, 0, -1.2) * CFrame.Angles(0, math.rad(-26), 0)
 	local preview = require(script.Parent.ZeroPreview)
-	local drawZero = preview(folder, base, "op_zero")
+	local humanPreview = require(script.Parent.HumanZeroPreview)
+	local humanDraw = humanPreview(folder, base, "op_zero")
+	local partyPreview = require(script.Parent.PartyPreview).new(folder, base)
+	local drawZero = humanDraw or preview(folder, base, "op_zero")
+	folder:SetAttribute("ZeroPreview", if humanDraw then "human-posed" else "fallback")
+	folder:SetAttribute("DeckY", deckY)
 	local drawNova: typeof(drawZero) = nil
 	local activePreview = drawZero
 	local usingFieldRig = false
@@ -497,20 +666,42 @@ function LobbyStage.Build(): Stage
 	end
 	local lamp = Instance.new("PointLight")
 	lamp.Color = hex("FFE1BA")
-	lamp.Range = 6
-	lamp.Brightness = 2
+	lamp.Range = 10
+	lamp.Brightness = 1.8
 	local emitter = steel("TaskLight", Vector3.one * 0.1, -1, 1.9, 1.2, "FFFFFF")
 	emitter.Transparency = 1
 	lamp.Parent = emitter
-	local rim = lamp:Clone()
-	rim.Color = hex("99DCFF")
-	rim.Parent = block(folder, "Rim", Vector3.one * 0.05, CFrame.new(6.2, 5, -2.8), graphite)
-	rim.Parent.Transparency = 1
-	rim.Brightness = 0.6
+	local rim: PointLight? = nil
+	if not galleryOn then
+		local legacyRim = lamp:Clone()
+		legacyRim.Color = hex("99DCFF")
+		legacyRim.Parent = block(folder, "Rim", Vector3.one * 0.05, CFrame.new(6.2, 5, -2.8), graphite)
+		legacyRim.Parent.Transparency = 1
+		legacyRim.Brightness = 0.85
+		legacyRim.Range = 14
+		local heroKey = Instance.new("PointLight")
+		heroKey.Name = "HeroKey"
+		heroKey.Color = hex("F3F0EA")
+		heroKey.Brightness = 1.95
+		heroKey.Range = 12
+		local keyPart = block(folder, "HeroKey", Vector3.one * 0.05, CFrame.new(3.4, 5.4, 2.2), graphite)
+		keyPart.Transparency = 1
+		heroKey.Parent = keyPart
+		rim = legacyRim
+	end
 	local gun = require(script.Parent.WeaponPreview).buildArc(bench)
 	gun:PivotTo((center + origin) * CFrame.new(0, -0.2, 0) * CFrame.Angles(0, 1.49, 0))
 	local modules = {}
-	for i, xy in { { 0.48, 0.47 }, { -1.13, 0.01 }, { -1.79, -0.06 }, { -0.88, -0.28 }, { -0.27, -0.79 } } do
+	for i, xy in
+		{
+			{ 0.48, 0.47 },
+			{ -1.13, 0.01 },
+			{ -1.79, -0.06 },
+			{ -0.88, -0.28 },
+			{ -0.27, -0.79 },
+			{ 1.22, -0.2 },
+		}
+	do
 		modules[i] =
 			steel(arc.nodes[i], Vector3.new(if i == 2 then 0.52 else 0.24, 0.065, 0.38), xy[1], xy[2], 0, "EBAF41")
 		modules[i].Transparency = 1
@@ -553,6 +744,11 @@ function LobbyStage.Build(): Stage
 			end
 		end,
 		operator = "op_zero",
+		setParty = function(members)
+			if partyPreview.setMembers(members) then
+				previous = ""
+			end
+		end,
 		update = function(dt: number, destination: string)
 			elapsed += dt
 			local camera = workspace.CurrentCamera or cam
@@ -565,35 +761,111 @@ function LobbyStage.Build(): Stage
 			local narrow = aspect < 1
 			local key = if anchors[destination] then destination else "play"
 			local gear = key == "loadout"
+			partyPreview.update(key == "play", elapsed)
 			if key ~= "operators" then
 				rotation = 0
 			end
 			poseRig(elapsed, not low and not reduced, dt)
-			blur.Enabled = gear and not low
+			blur.Enabled = (galleryOn or gear) and not low
+			rain.Enabled = not galleryOn and not low and not reduced and key == "play"
 			lamp.Enabled = not low
-			rim.Enabled = not low
+			if rim then
+				rim.Enabled = not low
+			end
 			if previous ~= key or size ~= viewport or blur.Parent ~= camera or (reduced and tween) then
 				cancel()
 				blur.Parent = camera
 				local slope = math.tan(math.rad(16))
-				local inset = math.clamp(152 / math.max(1, viewport.Y), 0.16, 0.44)
-				local height = if narrow then 0.36 else 1 - inset - 0.105
-				local distance = 6.35 / (2 * height * slope)
-				local level = if narrow
-					then 3.15 + (0.5 - height / 2 - inset) * -2 * distance * slope
-					else 3.15 + (inset - 0.105) * distance * slope
-				local offset = if narrow then 0 else distance * slope * aspect * 0.45
-				local focus = CFrame.new(origin + Vector3.new(5, level, -1.2))
-				anchors.operators.Value = focus * CFrame.new(-offset, 0, distance)
-				anchors.play.Value = CFrame.new(origin + Vector3.new(5, 3.72, -1.2 + 6.35 / (2 * slope * 0.71)))
+				local playSlope = math.tan(math.rad(15))
+				local topFrac, botFrac = chromeFractions(viewport, key)
+				local usable = math.clamp(1 - topFrac - botFrac, 0.28, 0.76)
+				local inset = math.max(topFrac, 0.16)
+				local height = if narrow then 0.42 else math.min(0.50, usable)
+				-- Visible ZERO is now 5.6 studs on the harbor deck. Pull the
+				-- operators camera back so the boots stay above the rotate bar.
+				local distance = 5.6 / (2 * math.min(height, 0.50) * slope)
+				local bandCenter = topFrac + usable * 0.5
+				local worldSpan = 5.6 / math.max(0.40, height)
+				local level = 2.80 + (bandCenter - 0.5) * worldSpan
+				local offset = if narrow then 0 else distance * slope * aspect * 0.42
+				local operatorCam = deck + Vector3.new(5 - offset, level, -1.2 + distance)
+				if galleryOn then
+					-- Full-body three-quarter. The close portrait cropped the
+					-- boots and pushed the helmet into the header. Frame the
+					-- 5.6-stud figure in the chrome-safe band so both arms,
+					-- helmet and planted soles stay visible.
+					local stackedPlay = key == "play" and viewport.X < 620
+					-- Helmet gap after the first rescue pass was ~85 px on desktop.
+					-- Raise occupancy so the full-body figure fills the chrome-safe
+					-- band without returning the helmet to the navigation.
+					local occupancy = math.clamp(
+						usable * (if stackedPlay then 0.96 else 1.08),
+						if stackedPlay then 0.64 else 0.76,
+						0.86
+					)
+					local halfHeight = 5.6 / (2 * occupancy)
+					local playSpan = 5.6 / occupancy
+					local lookY = 2.78 + (bandCenter - 0.5) * playSpan
+					if stackedPlay then
+						lookY -= 0.04
+					end
+					-- Preserve the solo camera. A wider real party needs more stage width.
+					local groupCount = if key == "play" then partyPreview.count() else 1
+					local groupScale = 1 + 0.22 * (groupCount - 1)
+					local camZ = halfHeight / playSlope
+					-- Fit to the physical projection, including phone cutouts outside ViewportSize.
+					if key == "play" and (narrow or viewport.Y < 550) then
+						camera.FieldOfView = 34
+						local safeInset = GuiService:GetGuiInset()
+						local safeHeight = viewport.Y - safeInset.Y
+						local chrome = MenuTheme.ChromeLayout(viewport.X, safeHeight)
+						local top = safeInset.Y + chrome.contentY + (if narrow then 102 else 24)
+						local bottom = viewport.Y - (if narrow then chrome.bottomSafe + 102 else 16)
+						local span = math.max(86, bottom - top)
+						local focal = viewport.Y / 2
+							- camera:WorldToViewportPoint(camera.CFrame * Vector3.new(0, 1, -1)).Y
+						camZ = focal * 5.6 / span
+						lookY = 2.8 + ((top + bottom - viewport.Y) / 2) * 5.6 / span
+					end
+					local camX = if stackedPlay then 3.35 elseif narrow then 3.15 else 2.95
+					local lookX = if narrow then 5 elseif stackedPlay then 5.22 else 4.88
+					anchors.operators.Value = CFrame.lookAt(
+						deck + Vector3.new(camX, lookY + 0.06, -1.2 + camZ + 0.35),
+						deck + Vector3.new(lookX - 0.18, lookY, -1.2)
+					)
+					anchors.play.Value = CFrame.lookAt(
+						deck + Vector3.new(camX, lookY, -1.2 + camZ * groupScale),
+						deck + Vector3.new(lookX - (if groupCount == 4 then 0.52 else 0), lookY - 0.04, -1.2)
+					)
+				else
+					anchors.operators.Value = CFrame.lookAt(operatorCam, deck + Vector3.new(5, level, -1.2))
+					-- Frame the visible hero in the chrome-safe band, three-quarter,
+					-- so the helmet stays below the top nav and the boots stay planted.
+					local occupancy = math.clamp(usable * 0.90, if viewport.X < 620 then 0.34 else 0.40, 0.56)
+					local halfHeight = 5.6 / (2 * occupancy)
+					local playSpan = 5.6 / occupancy
+					local lookY = 2.78 + (bandCenter - 0.5) * playSpan
+					anchors.play.Value = CFrame.lookAt(
+						deck + Vector3.new(6.28, lookY + 0.16, -1.2 + halfHeight / playSlope),
+						deck + Vector3.new(5.02, lookY, -1.2)
+					)
+				end
 				local depth = math.max(9, 4.55 / (2 * slope * aspect * (if narrow then 0.88 else 0.49)))
 				local y = if narrow then 0.36 else (inset + 0.8) / 2
 				anchors.loadout.Value = (center + origin)
 					* CFrame.Angles(-0.075, 0, 0)
 					* CFrame.new(0, (y - 0.5) * 2 * slope * depth, depth)
-				blur.FocusDistance = depth
+				-- One camera effect follows the active subject, including wider squad shots.
+				local portrait = galleryOn and not gear
+				blur.FocusDistance = if portrait then (anchors[key].Value.Position - base.Position).Magnitude else depth
+				blur.InFocusRadius = if portrait then 2.8 else 1.5
+				blur.FarIntensity = if portrait then 0.55 else 0.32
 				bench.Parent = if gear then folder else nil
-				camera.FieldOfView = 32
+				gearScenery.Parent = if gear then folder else nil
+				camera.FieldOfView = if galleryOn
+					then (if key == "play" then 34 else 36)
+					elseif key == "play" then 30
+					else 32
 				local target = anchors[key].Value
 				if previous == "" or reduced or size ~= viewport then
 					pose.Value = target
@@ -618,7 +890,7 @@ function LobbyStage.Build(): Stage
 						* CFrame.new(math.sin(elapsed * 0.22 + i) * 0.5, math.cos(elapsed * 0.18 + i * 1.3) * 0.35, 0)
 				end
 				for _, light in lights do
-					light.Brightness = 2.25 + math.sin(elapsed * 1.3 + light.Range) * 0.12
+					light.Brightness = 0.95 + math.sin(elapsed * 1.3 + light.Range) * 0.05
 				end
 			end
 		end,
@@ -656,6 +928,9 @@ function LobbyStage.Build(): Stage
 			for _, light in lights do
 				light.Enabled = not state
 			end
+			for _, light in galleryLights do
+				light.Enabled = not state
+			end
 			for _, mote in motes do
 				mote.Transparency = if state then 1 else 0.55
 			end
@@ -665,13 +940,59 @@ function LobbyStage.Build(): Stage
 			cancel()
 			blur:Destroy()
 			bench:Destroy()
+			gearScenery:Destroy()
 			for key, value in lighting do
 				(Lighting :: any)[key] = value
+			end
+			local grade = Lighting:FindFirstChild("VF_LobbyGrade")
+			if grade then
+				grade:Destroy()
 			end
 			rig:Destroy()
 			folder:Destroy()
 		end,
 	}
+	if curatedMounted then
+		-- Keep the fallback geometry in the folder so disabling the config still
+		-- restores it, but hide it while the approved harbor is the backdrop.
+		local keep: { [string]: boolean } = {
+			CuratedHarbor = true,
+			TerminalGallery = true,
+			OperatorPreview = true,
+			HumanZeroPreview = true,
+			PartyPreview = true,
+			FootShadowL = true,
+			FootShadowR = true,
+			HeroKey = true,
+			Softbox = true,
+			Rim = true,
+			GearScenery = true,
+			SteelBench = true,
+			LobbyCam = true,
+			OperatorCam = true,
+			GunsmithCam = true,
+			CameraPose = true,
+		}
+		for _, child in folder:GetChildren() do
+			if not keep[child.Name] then
+				if child:IsA("BasePart") then
+					child.Transparency = 1
+					child.CastShadow = false
+				end
+				for _, item in child:GetDescendants() do
+					if item:IsA("BasePart") then
+						item.Transparency = 1
+						item.CastShadow = false
+					elseif item:IsA("ParticleEmitter") or item:IsA("SurfaceGui") or item:IsA("Light") then
+						item.Enabled = false
+					end
+				end
+				if child:IsA("ParticleEmitter") or child:IsA("SurfaceGui") then
+					child.Enabled = false
+				end
+			end
+		end
+	end
 	stage.setOperator("op_zero", "FFB454")
 	poseRig(0, true)
 	return stage

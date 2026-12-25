@@ -122,6 +122,10 @@ for _, frame in { { true, true }, { true, true }, { false, true }, { false, true
 end
 check(resumes == 1, "one held aim resumes and released aim stays off")
 check(m.exchange(0) == 0 and m.exchange(1) == 0, "support starts and ends on grip")
+check(m.wantsRun(false, false) == false, "keyboard walk does not auto-run")
+check(m.wantsRun(true, false) == true, "held sprint starts a run")
+check(m.wantsRun(false, true) == true, "full touch stick may auto-run")
+check(m.wantsRun(true, true) == true, "touch sprint still runs")
 check(m.exchange(0.4) == 1 and m.exchange(0.6) == 1, "support at exchange")
 for _, hz in { 30, 60, 120 } do
 	local previous = 0

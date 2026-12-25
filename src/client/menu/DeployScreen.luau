@@ -100,7 +100,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 		img.Size = UDim2.fromScale(1, 1)
 		img.Image = "rbxassetid://" .. tostring(mapImage)
 		img.ScaleType = Enum.ScaleType.Crop
-		img.ImageTransparency = 0.15
+		img.ImageTransparency = 0.63
 		img.Parent = art
 	end
 
@@ -124,7 +124,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	local harbor = map.id == "DeadHarbor"
 	Components.Label(safe, {
 		text = "VANTA FRONT   /   DEPLOYMENT",
-		size = UDim2.fromScale(0.4, 0.04),
+		size = UDim2.fromScale(if compact then 0.72 else 0.4, 0.04),
 		position = UDim2.fromScale(dx, top),
 		color = accent,
 		font = MenuTheme.Font.Heading,

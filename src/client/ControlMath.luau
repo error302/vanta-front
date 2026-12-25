@@ -14,6 +14,12 @@ function M.resumeAim(wasBlocked: boolean, blocked: boolean, held: boolean): bool
 	return wasBlocked and not blocked and held
 end
 
+-- Keyboard and gamepad walk until Sprint is held. A full touch stick may still
+-- auto-run so phones do not need a second finger just to leave walk speed.
+function M.wantsRun(sprintHeld: boolean, touchStick: boolean): boolean
+	return sprintHeld or touchStick
+end
+
 -- Normalized support-hand reach, exchange and return on the server refill clock.
 function M.exchange(phase: number): number
 	local u = math.clamp(math.min((phase - 0.05) / 0.32, (0.94 - phase) / 0.29), 0, 1)

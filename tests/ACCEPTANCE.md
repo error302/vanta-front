@@ -1,4 +1,46 @@
-MAP-10 IN PROGRESS | Offline rebuild tag Atlas24 with all Lune specs, Selene and StyLua clean; Studio runtime, device and performance gates NOT RUN. Evidence docs/evidence/MAP-10. Scenario matrix and logs in docs/evidence/MAP-10/README.md.
+LOBBY-07 READY FOR REVIEW | Local PlaceId 0 Play of saved `places/LOBBY-07-review.rbxl` (SHA-256 `4F36C3AC…226C`) captured 873x484 and 573x372. CAREER/STORE titles at top; SETTINGS/CHALLENGES/CAREER/STORE fit 873x484 without scroll; STORE chips clear of the footer; narrow OPERATORS portraits, names and EQUIPPED readable; narrow PLAY kit labels opened. ZERO still olive. Gallery still sparse. LOADOUT still busy. Not AAA. 1344x756 exact, touch, gamepad, two-client NOT RUN. Evidence docs/evidence/LOBBY-07/README.md.
+
+LOBBY-06 READY FOR REVIEW | Local PlaceId 0 Play of reopened `places/LOBBY-06-review.rbxl` (SHA-256 `DDD93B51…DE2F`) captured desktop 873x484 and narrow 573x372 before/after menu pages. Type, margins and card gaps opened. Narrow PLAY SQUAD/OBJECTIVE separated. Narrow OPERATORS roster and EQUIPPED usable. Not a finished AAA menu. ZERO still olive/flat. LOADOUT still dense. 1344x756, touch, gamepad, two-client NOT RUN. Evidence docs/evidence/LOBBY-06/README.md.
+
+LOBBY-05 READY FOR REVIEW | Local PlaceId 0 Play of reopened `places/LOBBY-05-review.rbxl` (SHA-256 `694B09DD…F3333`) captured desktop 873x484 and narrow 573x372. Mouse SETTINGS/OPERATORS BACK leave SelectedObject nil and no gold PLAY box. Gallery floor darker. ZERO still olive/flat. 1344x756, touch, gamepad, two-client NOT RUN. Evidence docs/evidence/LOBBY-05/README.md.
+
+RESCUE-01 READY FOR REVIEW | Local PlaceId 0 Play of reopened `places/RESCUE-01-review.rbxl` (SHA-256 `C498A945…F906D`) captured desktop 873x484 and narrow 573x372. Helmet clears nav, full limbs visible, narrow DEPLOY clear of ZERO, SETTINGS/OPERATORS BACK, TPS walk and lobby return verified. 1344x756, touch, gamepad, two-client NOT RUN. Evidence docs/evidence/RESCUE-01/README.md.
+
+LOBBY-04 READY FOR REVIEW | Local PlaceId 0 Play of `places/LOBBY-04-review.rbxl` (SHA-256 `2D1AC8EE…64A1D`). Art-only `01_art_only.png` before UI; desktop/narrow menu nav in `03_lobby.png`, `07_narrow_play.png`, settings/operators captures. Green corridor replaced by terminal gallery; ZERO placeholder retained. 1344x756, touch, gamepad, two-client NOT RUN. Evidence docs/evidence/LOBBY-04/README.md.
+
+LOBBY-03 READY FOR REVIEW | Local PlaceId 0 Play of `places/LOBBY-03-review.rbxl` captured desktop 873x484 and narrow 693x432 / 573x372. Helmet clears nav, logos render, BACK/return/cursor release verified. 1344x756, 750x381, touch, gamepad and two-client NOT RUN. Evidence docs/evidence/LOBBY-03/README.md.
+
+OPERATOR-02 REJECTED | NACRE failed director review. Sketchfab download BLOCKED. Evidence docs/evidence/OPERATOR-02.
+
+OPERATOR-01 IN PROGRESS | KINETIC failed the Blender visual gate (see docs/evidence/OPERATOR-01 KINETIC stills). Rocketbox Male_Adult_04 native rest passed; idle/walk deformation sheets exist; jacket-hand clipping remains. Studio import/upload and ZERO replacement NOT RUN. RECOVERY-02 preserved.
+
+RECOVERY-02 READY FOR REVIEW | Local PlaceId 0 Play capture 1746x968 shows ZERO boots on the harbor asphalt with contact shadow under the soles, helmet below the nav, and LOADOUT/OPERATORS/SETTINGS still opening. 1344x756, 750x381, real logo, touch, gamepad and two-client NOT RUN. Evidence docs/evidence/RECOVERY-02/README.md.
+
+RECOVERY-01 REJECTED | 15_verify_lobby.png showed ZERO floating above the contact oval. Occupancy 0.688 did not prove grounding. Evidence docs/evidence/RECOVERY-01/README.md.
+
+PLAY-FEEL-01 READY FOR REVIEW | Local PlaceId 0 Play recorded lobby, deploy, walk, sprint, ADS, fire, death and respawn. W walk 14 / FOV 80 and Shift+W tactical 26 / FOV 88 verified after the sprint gate. After Nova returned to 2×7 damage, a walk retest left health 87. Two-client, touch and gamepad NOT RUN. Evidence docs/evidence/PLAY-FEEL-01/README.md.
+
+ART-INTEGRATE-01 READY FOR REVIEW | Local PlaceId 0 Play at 873x484 showed approved human ZERO and curated harbor in the lobby, with menu tabs still opening. ZERO idle animation NOT RUN because the imported model has no clip. Evidence docs/evidence/ART-INTEGRATE-01/README.md.
+
+MENU-INTEGRATE-01 READY FOR REVIEW | Local PlaceId 0 Play verified A28 menu tabs, footer, CAREER BACK, DEPLOY and RETURN TO LOBBY at ~873-896x484. A03 touch, A04 gamepad, 1344x756, 750x381 and two-client NOT RUN. Evidence docs/evidence/MENU-INTEGRATE-01/README.md.
+
+CURATED-ART-01-A READY FOR REVIEW | Private lobby import integrated behind config; captures at 1344x756 and 750x381. Native 17.06/19.73 ms, 16:9 29.92/40.25. 3 loops pass (keyboard movement; deploy/return remote). Place v154, not published. EditableImage disabled -> shield logo fallback; no security change. A03 touch, A04 gamepad, two clients, phone perf NOT RUN. Evidence docs/evidence/CURATED-ART-01/README.md.
+
+CURATED-ART-01 READY FOR REVIEW | Blender candidate 1344x756 (43,471 tris) built from a few curated CC BY/CC0 assets with credits. Same-size before/after recorded. Native lobby 16.67 ms avg / 18.19 p95 (60 FPS, above the 45-49 baseline). Roblox import BLOCKED on owner approval for upload directory + GLB upload; no frame time after import can be claimed. Multiplayer/touch/device NOT RUN. Evidence docs/evidence/CURATED-ART-01/README.md.
+
+QUALITY-01-BRAND READY FOR REVIEW | Real Vanta logo from the local pixel deck verified in Studio at 1344x756 and 750x381; no invented asset ID or upload. A28 partial; A03 touch, A04 gamepad, two-client and device checks NOT RUN. Place v150, not published. Evidence docs/evidence/QUALITY-01/README.md.
+
+QUALITY-01 READY FOR REVIEW | 16:9 lobby composition captured at 1344x756; three lobby-practice-lobby loops passed with real movement; practice-death lobby bug fixed; frame times lobby 22.28 ms avg / 28.78 p95, practice 20.64 / 26.59. Place saved v148 (not published). A03 touch, A04 gamepad, A02 physical input, two-client and device checks NOT RUN. Evidence docs/evidence/QUALITY-01/README.md.
+
+QUALITY-01 IN PROGRESS | Lobby composition source-complete; Studio visual/device/two-client checks NOT RUN (Studio MCP disconnected). A28 partial only. Baseline perf recorded: avg 21.99 ms, p95 28.51 ms, worst 34.12 ms at 873x484. Evidence docs/evidence/QUALITY-01/README.md.
+
+MERGE-01 READY FOR REVIEW | Merged into place 85291622942077, saved version 141, not published. A28 partial: lobby/CAREER/STORE rendered in Studio Play at 873x484 after fixing a playScreen parent bug. A20/A24/A25 DataStore checks BLOCKED until Studio API access is enabled. A02-A07 input, multiplayer and device checks NOT RUN. Evidence docs/evidence/MERGE-01/README.md.
+
+M7-01-A READY FOR REVIEW | Persistence foundation offline-verified (ProfileSchema 58 checks, 34 suites, selene src, stylua, rojo). A20 save/rejoin, A24 DataStore failure and A25 concurrent session checks NOT RUN in Studio. Known limitation: last-write-wins across servers. Evidence docs/evidence/M7-01-A/README.md.
+
+VF-UI-07 READY FOR REVIEW | Lobby/Armory/marksman pass: PLAY reference layout, CAREER rank ladder, STORE wallet/catalog, Gunsmith 6 sockets (729 builds), sniper previews, ZENITH Blender renders. 33 Lune suites pass, selene src clean, stylua clean, rojo build exit 0. Studio A02/A03/A04/A06/A28 checks for the new screens NOT RUN. Evidence docs/evidence/VF-UI-07/README.md.
+
+MAP-10 READY FOR REVIEW | Offline rebuild tag Atlas24 with all Lune specs, Selene and StyLua clean; Studio runtime, device and performance gates NOT RUN. Evidence docs/evidence/MAP-10. Scenario matrix and logs in docs/evidence/MAP-10/README.md.
 MAP-09 READY FOR REVIEW | Atlas22 on codex/harbor-gameplay. Four revised arenas and a five-map comparison at docs/evidence/MAP-09/index.html. All 31 suites, Selene and StyLua passed. Open docs/ATLAS22_AGENT_HANDOFF.md and begin MAP-10 with Studio Server and three clients in places/DeadHarbor-Atlas22.rbxl. First test same-server pairing, then leave with two still playing. Use places/MapReview-Atlas22.rbxl only for visual inspection. Multiplayer, physical controls and performance remain open. Rollback e90f028.
 
 MAP-08 and LOBBY-10 READY FOR REVIEW | Dock20. See docs/evidence/MAP-08 and docs/evidence/LOBBY-10. Check all ten warehouse doors on two devices. Test queue cancel, pairing, death while paused, confirmed departure, natural results and redeploy with three Studio clients.

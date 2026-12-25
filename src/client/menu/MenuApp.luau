@@ -8,7 +8,6 @@ local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
-local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
 
 local shared = ReplicatedStorage:WaitForChild("shared")
@@ -16,16 +15,21 @@ local MenuTheme = require(shared:WaitForChild("Config"):WaitForChild("MenuTheme"
 local MenuData = require(shared:WaitForChild("MenuData"))
 local MenuState = require(shared:WaitForChild("MenuState"))
 local RankData = require(shared:WaitForChild("RankData"))
+local ProfileSchema = require(shared:WaitForChild("ProfileSchema"))
 local Components = require(script.Parent.Components)
 local RankBadge = require(script.Parent.RankBadge)
 local Screens = require(script.Parent.Screens)
 local LobbyStage = require(script.Parent.LobbyStage)
+local PartyRoster = require(script.Parent.PartyRoster)
 local DeployScreen = require(script.Parent.DeployScreen)
 local AudioBus = require(script.Parent.AudioBus)
+local CameraPolicy = require(script.Parent.Parent:WaitForChild("CameraPolicy"))
 local Inputs = require(script.Parent.Parent:WaitForChild("Inputs"))
 local GameAudio = require(script.Parent.Parent:WaitForChild("GameAudio"))
+local MouseLook = require(script.Parent.Parent:WaitForChild("MouseLook"))
 
 local player = Players.LocalPlayer
+local partyRoster = PartyRoster.new(player)
 local playerGui = player:WaitForChild("PlayerGui")
 local remoteEvent: RemoteEvent? = nil
 local say: (text: string) -> ()
@@ -39,25 +43,9 @@ local function numberAttr(name: string, fallback: number): number
 	return if typeof(value) == "number" then value else fallback
 end
 
--- Client-side defaults for settings attributes. The server owns profile data.
-local DEFAULTS: { [string]: any } = {
-	VFGraphicsPreset = "Medium",
-	VFVolumeMaster = 100,
-	VFVolumeWeapons = 100,
-	VFVolumeFoley = 100,
-	VFVolumeFootsteps = 100,
-	VFVolumeMusic = 70,
-	VFVolumeAmbience = 70,
-	VFVolumeInterface = 80,
-	VFReducedMotion = false,
-	VFCameraMotion = 100,
-	VFTextScale = 100,
-	VFColorblind = false,
-	VFFieldView = 80,
-	VFMenuPerspective = "FPS",
-	VFSensitivity = 100,
-	VFAdsSensitivity = 100,
-}
+-- One source for setting defaults: the same pure schema the server validates
+-- and saves, so a client default can never disagree with a stored profile.
+local DEFAULTS: { [string]: any } = ProfileSchema.DefaultSettings
 for name, value in DEFAULTS do
 	if player:GetAttribute(name) == nil then
 		player:SetAttribute(name, value)
@@ -140,12 +128,49 @@ local function placeMap(): string?
 	return if typeof(map) == "string" then map else nil
 end
 
+-- Saved key remaps arrive as VFBind_<action> attributes. Apply them silently
+-- so the client does not echo the server's own values back as a new save.
+local function applySavedBindings(): boolean
+	local map: { [string]: Enum.KeyCode } = {}
+	for name, value in player:GetAttributes() do
+		if string.sub(name, 1, 7) == "VFBind_" and typeof(value) == "string" then
+			local key = (Enum.KeyCode :: any)[value]
+			if key then
+				map[string.sub(name, 8)] = key
+			end
+		end
+	end
+	if next(map) then
+		Inputs.apply(map)
+		return true
+	end
+	return false
+end
+
+-- Attributes can replicate just after this script starts, so retry once.
+if not applySavedBindings() then
+	task.delay(3, applySavedBindings)
+end
+Inputs.remapped:Connect(function()
+	local payload: { [string]: string } = {}
+	for name, key in Inputs.snapshot() do
+		payload[name] = key.Name
+	end
+	send("SaveRemaps", payload)
+end)
+
 local function state_(): MenuState.State
 	local profile = readProfile()
 	return MenuState.New(profile.operator, table.clone(profile.owned))
 end
 
 local state: MenuState.State = state_()
+-- Assigned after the UI helpers exist; the rank badge closes over it now.
+local navigate: (string) -> ()
+-- Snapshot of the last finished match. The server resets the live attributes
+-- when it returns everyone to the lobby, so the results card must read this
+-- copy, not ReplicatedStorage.
+local lastResult: { [string]: any }? = nil
 local layout: MenuTheme.Layout = MenuTheme.Layout(1280, 720, nil)
 local menuOpen = false
 local stage: LobbyStage.Stage? = nil
@@ -164,6 +189,7 @@ gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 gui.DisplayOrder = 60
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Enabled = false
+gui:SetAttribute("VFFocusRing", false)
 gui.Parent = playerGui
 -- Continue the header behind the native controls without moving interactive UI.
 gui.ClipToDeviceSafeArea = false
@@ -171,8 +197,9 @@ local cap = Instance.new("Frame")
 cap.Name = "TopMatte"
 cap.BorderSizePixel = 0
 cap.BackgroundColor3 = hex(MenuTheme.Color.Void)
-cap.Size = UDim2.new(1, 240, 0, 140)
-cap.Position = UDim2.fromOffset(-120, -140)
+-- Tall enough to cover the full 134 px Roblox top bar inset at 1744x936.
+cap.Size = UDim2.new(1, 240, 0, 220)
+cap.Position = UDim2.fromOffset(-120, -220)
 cap.Parent = gui
 
 local root = Components.Frame(gui, {
@@ -188,51 +215,42 @@ backdrop.BackgroundColor3 = Color3.new(1, 1, 1)
 backdrop.BackgroundTransparency = 0
 backdrop.Size = UDim2.fromScale(1, 1)
 backdrop.Parent = root
--- A soft left-to-right gradient keeps the 3D lobby readable behind the UI.
+-- A soft edge gradient keeps the 3D lobby readable behind the UI.
 local shade = Instance.new("UIGradient")
 shade.Rotation = 0
 shade.Color = ColorSequence.new(hex(MenuTheme.Color.Void), hex(MenuTheme.Color.Backdrop))
-shade.Transparency = NumberSequence.new({
-	NumberSequenceKeypoint.new(0, 0.08),
-	NumberSequenceKeypoint.new(0.42, 0.38),
-	NumberSequenceKeypoint.new(1, 0.82),
-})
 shade.Parent = backdrop
-local lobbyFade = shade.Transparency
 
 local topBar = Components.Frame(root, {
 	size = UDim2.fromOffset(100, 40),
 	position = UDim2.fromOffset(0, 0),
-	color = MenuTheme.Color.Panel,
-	transparency = 0.35,
+	color = MenuTheme.Color.Glass,
+	transparency = MenuTheme.Chrome.HeaderTransparency,
 	name = "TopBar",
 })
-topBar.BackgroundColor3 = Color3.fromRGB(16, 19, 24)
-topBar.BackgroundTransparency = 0.35
+-- Blend the dark background of the official shield and lettering into the header.
+topBar.BackgroundColor3 = Color3.new(1, 1, 1)
+topBar.BackgroundTransparency = 0
+local headerTint = Instance.new("UIGradient")
+headerTint.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, hex("050607")),
+	ColorSequenceKeypoint.new(0.15, hex("080A0D")),
+	ColorSequenceKeypoint.new(0.35, hex(MenuTheme.Color.Glass)),
+	ColorSequenceKeypoint.new(1, hex(MenuTheme.Color.Glass)),
+})
+headerTint.Parent = topBar
+Components.Corner(topBar, 2)
 local topBarStroke = Instance.new("UIStroke")
-topBarStroke.Color = Color3.fromRGB(120, 134, 150)
-topBarStroke.Transparency = 0.65
+topBarStroke.Color = Color3.fromRGB(70, 78, 88)
+topBarStroke.Transparency = 0.82
 topBarStroke.Thickness = 1
 topBarStroke.Parent = topBar
-local brandMark = require(shared:WaitForChild("VantaLogo"))(topBar)
+local logo = require(shared:WaitForChild("VantaLogo"))
+local brandMark = logo(topBar, { iconOnly = true })
 brandMark.Name = "BrandMark"
-Components.Label(topBar, {
-	text = "VANTA FRONT",
-	size = UDim2.fromOffset(220, 22),
-	position = UDim2.fromOffset(40, 13),
-	color = MenuTheme.Color.Text,
-	font = MenuTheme.Font.Display,
-	textSize = 15,
-	name = "Brand",
-})
-local subtitle = Components.Label(topBar, {
-	text = "",
-	size = UDim2.fromOffset(210, 14),
-	color = MenuTheme.Color.Muted,
-	font = MenuTheme.Font.Mono,
-	textSize = 10,
-	name = "Season",
-})
+local brandLabel = logo(topBar, { wordmark = true })
+brandLabel.Name = "Brand"
+
 local profileLabel = Components.Label(topBar, {
 	text = "",
 	size = UDim2.new(0.5, 0, 0, 22),
@@ -245,7 +263,9 @@ local profileLabel = Components.Label(topBar, {
 	name = "ProfileLine",
 })
 profileLabel.TextTruncate = Enum.TextTruncate.AtEnd
-local rankBadge = RankBadge.Build(topBar, layout)
+local rankBadge = RankBadge.Build(topBar, layout, function()
+	navigate("career")
+end)
 local toast = Components.Label(root, {
 	text = "",
 	size = UDim2.fromOffset(320, 26),
@@ -259,6 +279,26 @@ local toast = Components.Label(root, {
 	name = "Toast",
 })
 local toastUntil = 0
+
+local studioCredit = Components.Frame(root, {
+	size = UDim2.fromOffset(168, 22),
+	position = UDim2.new(0.5, 0, 1, -10),
+	anchor = Vector2.new(0.5, 1),
+	color = MenuTheme.Color.Void,
+	transparency = 1,
+	name = "StudioCredit",
+})
+-- The game logo is already in the masthead. Keep the footer as a stable
+-- studio wordmark, without a second async image that can show a checkerboard.
+Components.Label(studioCredit, {
+	text = "error302 STUDIOS",
+	size = UDim2.fromScale(1, 1),
+	color = MenuTheme.Color.Muted,
+	font = MenuTheme.Font.Mono,
+	textSize = 10,
+	align = Enum.TextXAlignment.Center,
+	name = "StudioWord",
+})
 
 local nav = Components.Frame(root, {
 	size = UDim2.fromOffset(200, 400),
@@ -287,8 +327,6 @@ fadePush.Size = UDim2.fromScale(1, 1)
 fadePush.Visible = false
 fadePush.ZIndex = 20
 fadePush.Parent = root
-local lobbyDof: DepthOfFieldEffect? = nil
-local lobbyDofSaved: { enabled: boolean, focusDistance: number, inFocusRadius: number, farIntensity: number }? = nil
 local lobbyTime = 0
 local content = Components.Frame(root, {
 	size = UDim2.fromScale(0.6, 0.6),
@@ -309,9 +347,7 @@ end
 
 local function refreshProfileLine()
 	local profile = readProfile()
-	local operator = MenuData.Operator(profile.operator)
-	local name = if operator then operator.name else string.upper(profile.operator)
-	profileLabel.Text = string.format("%s   /   %d CR", name, profile.credits)
+	profileLabel.Text = string.format("%s  /  %d CR", player.DisplayName, profile.credits)
 end
 
 -- Rank changes are announced only when the published VFLevel rises.
@@ -337,26 +373,26 @@ local function applyLayout()
 	local safeH = if safe.Y > 8 then safe.Y else viewport.Y
 	layout = MenuTheme.Layout(safeW, safeH, nil)
 	local s = layout.scale
-	local margin = math.round(safeW * 0.015)
-	local wide = safeW >= 760
-	local h = math.clamp(math.round(safeH * 0.085), 44, 88)
+	local chrome = MenuTheme.ChromeLayout(safeW, safeH)
+	local margin = chrome.margin
+	local wide = chrome.wide
+	local h = chrome.topBar
 	layout.topBar = h
 	topBar.Size = UDim2.new(1, -2 * margin, 0, h)
-	topBar.Position = UDim2.fromOffset(margin, 3)
-	brandMark.Size = UDim2.fromOffset(h - 6, h - 6)
-	brandMark.Position = UDim2.fromOffset(4, 3)
-	local brandLabel = topBar:FindFirstChild("Brand") :: TextLabel
-	brandLabel.Text = "VANTA FRONT"
-	brandLabel.TextSize = math.clamp(math.round(17 * s), 12, 22)
-	brandLabel.Visible = not wide or safeW >= 1000
-	brandLabel.Position = UDim2.fromOffset(h + 6, 0)
-	brandLabel.Size = UDim2.fromOffset(180, h)
-	subtitle.Visible = false
+	topBar.Position = UDim2.fromOffset(margin, 6)
+	brandMark.Size = UDim2.fromOffset(h - 10, h - 10)
+	brandMark.Position = UDim2.fromOffset(6, 5)
+	local brandWidth = math.clamp(math.round(h * 1.9), 72, 148)
+	local logoWidth = h + 4
+	brandLabel.Position = UDim2.fromOffset(logoWidth, 0)
+	brandLabel.Size = UDim2.fromOffset(brandWidth, h)
 	local badge = rankBadge.layout(layout)
-	local left = if wide then h + (if brandLabel.Visible then math.round(178 * s) + 30 else 10) else 0
+	local left = if wide then logoWidth + brandWidth + 8 else 0
 	local right = if wide then badge + 28 else 0
 	local room = safeW - 2 * margin - left - right
-	local profileWidth = math.clamp(room - 820 * s, 0, 210 * s)
+	local wordmark = MenuState.BrandText(safeW, room)
+	brandLabel.Visible = wordmark ~= nil and (wide or safeW >= logoWidth + brandWidth + badge + margin * 2 + 24)
+	local profileWidth = math.clamp(room - 860 * s, 0, 180 * s)
 	if not wide then
 		profileWidth = math.max(0, safeW - 2 * margin - badge - h - 158)
 	end
@@ -364,29 +400,33 @@ local function applyLayout()
 	profileLabel.Size = UDim2.fromOffset(profileWidth, h)
 	profileLabel.AnchorPoint = Vector2.new(1, 0)
 	profileLabel.Position = UDim2.new(1, -badge - 24, 0, 0)
-	profileLabel.TextSize = math.clamp(math.round(13 * s), 11, 16)
+	profileLabel.TextSize = math.clamp(math.round(14 * s), 12, 16)
 	profileLabel.TextXAlignment = Enum.TextXAlignment.Right
 	profileLabel.TextTruncate = Enum.TextTruncate.AtEnd
-	local navH = if wide then h else 40
-	nav.Position = UDim2.fromOffset(margin + left, if wide then 3 else h + 4)
+	local navH = chrome.navH
+	nav.Position = UDim2.fromOffset(margin + left, if wide then 6 else h + chrome.stackGap)
 	nav.Size = UDim2.fromOffset(room - (if wide and profileLabel.Visible then profileWidth + 8 else 0), navH)
 	nav.BackgroundTransparency = if wide then 1 else 0.16
 	local strip = nav:FindFirstChildOfClass("UIListLayout")
 	if strip then
 		strip.FillDirection = Enum.FillDirection.Horizontal
-		strip.Padding = UDim.new(0, 4)
+		strip.Padding = UDim.new(0, 8)
 	end
 	for _, id in navOrder do
 		local button = navButtons[id]
-		button.Size = UDim2.new(1 / #navOrder, -4, 1, 0)
-		button.TextSize = math.clamp(math.round(16 * s), 11, 20)
+		button.Size = UDim2.new(1 / #navOrder, -6, 1, 0)
+		button.TextSize = math.clamp(math.round(17 * s), 12, 20)
 	end
-	local y = h + math.max(12, margin) + (if wide then 0 else navH)
+	local y = chrome.contentY
+	local bottomSafe = chrome.bottomSafe
 	content.Position = UDim2.fromOffset(margin, y)
-	content.Size = UDim2.new(1, -2 * margin, 1, -y - math.round(safeH * 0.03))
-	toast.Position = UDim2.new(0.5, 0, 1, -16)
+	content.Size = UDim2.new(1, -2 * margin, 1, -y - bottomSafe)
+	toast.Position = UDim2.new(0.5, 0, 1, -18)
 	toast.Size = UDim2.new(math.min(0.9, 0.6), 0, 0, 26)
-	toast.TextSize = MenuTheme.TextSize(11, s, textScale())
+	toast.TextSize = MenuTheme.TextSize(12, s, textScale())
+	studioCredit.Visible = safeW >= 560 and safeH >= 340
+	studioCredit.Size = UDim2.fromOffset(if safeW >= 760 then 176 else 152, 22)
+	studioCredit.Position = UDim2.new(0.5, 0, 1, -10)
 end
 
 local function clearToasts()
@@ -394,10 +434,49 @@ local function clearToasts()
 	toastUntil = 0
 end
 
-local function navigate(id: string)
-	if not MenuState.Select(state, id) then
+local function focusDestination(id: string)
+	local target: GuiObject? = navButtons[id]
+	if not target and id == "career" then
+		local badgeButton = topBar:FindFirstChild("RankBadge", true)
+		if badgeButton and badgeButton:IsA("TextButton") then
+			target = badgeButton
+		end
+	end
+	if target and target.Visible and target.Selectable then
+		GuiService.SelectedObject = target
+	end
+end
+
+local function goBack()
+	if state.destination == "play" then
+		local close = content:FindFirstChild("CloseFriends", true) or content:FindFirstChild("ClosePlaylist", true)
+		if close and close:IsA("GuiButton") then
+			Components.Invoke(close)
+		end
 		return
 	end
+	MenuState.Back(state)
+	sound("back")
+	rebuild()
+	-- Returning from a page restores gamepad/keyboard focus to the owning tab.
+	-- Mouse users keep the amber underline only; a restored SelectedObject
+	-- painted a gold PLAY box after BACK.
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad or gui:GetAttribute("VFFocusRing") == true then
+		focusDestination(state.destination)
+	else
+		GuiService.SelectedObject = nil
+	end
+end
+
+navigate = function(id: string)
+	if state.destination == "play" and id == "play" then
+		goBack()
+		return
+	end
+	if state.destination == id or not MenuState.Select(state, id) then
+		return
+	end
+	state.playlistExpanded = false
 	GameAudio.Play("RelayLink", { speed = 1.65, volume = 0.38 })
 	sound(if id == "play" then "back" else "hover")
 	rebuild()
@@ -417,6 +496,10 @@ local function selectOperator(id: string)
 	rebuild()
 end
 
+local function persistSetting(id: string)
+	send("SaveSetting", { id = id, value = player:GetAttribute(id) })
+end
+
 local function setSetting(id: string, direction: number)
 	local current = player:GetAttribute(id)
 	if id == "VFGraphicsPreset" then
@@ -428,19 +511,24 @@ local function setSetting(id: string, direction: number)
 			stage.setLow(list[nextIndex] == "Low")
 		end
 		sound("confirm")
+		persistSetting(id)
 		return
 	end
 	if id == "VFMenuPerspective" then
-		local list = { "TPS", "FPS" }
+		-- Matches the three perspective rows in SETTINGS.
+		local list = { "TPS", "FPS", "Fists" }
 		local index = table.find(list, if typeof(current) == "string" then current else "TPS") or 1
 		local nextIndex = (index - 1 + direction) % #list + 1
 		player:SetAttribute(id, list[nextIndex])
 		sound("confirm")
+		persistSetting(id)
 		return
 	end
 	if id == "VFReducedMotion" or id == "VFColorblind" then
-		player:SetAttribute(id, not (current == true))
+		-- Minus sets OFF and plus sets ON, so the stepper never flips backwards.
+		player:SetAttribute(id, direction > 0)
 		sound("confirm")
+		persistSetting(id)
 		return
 	end
 	local spec: { [string]: { number } } = {
@@ -465,11 +553,12 @@ local function setSetting(id: string, direction: number)
 	local nextValue = math.clamp(value + direction * rule[3], rule[1], rule[2])
 	player:SetAttribute(id, nextValue)
 	sound("confirm")
+	persistSetting(id)
 end
 
 local closeMenu: () -> ()
 
-local rejected = false
+local rejected: string? = nil
 local function deploy(mapId: string)
 	if deployHandle then
 		return
@@ -517,9 +606,11 @@ local function deploy(mapId: string)
 	local handle = DeployScreen.Show(
 		{
 			id = if rotation then rotation.id else map.id,
-			name = if rotation then rotation.name else map.name,
-			mode = if versus then spec.label elseif harbor then "SOLO" else map.mode,
-			objective = if versus then spec.objective else map.objective,
+			name = if rotation then rotation.name elseif harbor then map.name else "Foundry",
+			mode = if versus then spec.label elseif harbor then "SOLO RELAY" else "PRACTICE",
+			objective = if versus then spec.objective
+				elseif harbor then "Capture three relays. Hold each pad for two seconds."
+				else map.objective,
 			tip = map.tip,
 			status = map.status,
 			accent = map.accent,
@@ -548,7 +639,7 @@ local function deploy(mapId: string)
 		end
 	)
 	deployHandle = handle
-	rejected = false
+	rejected = nil
 
 	local function valid(): boolean
 		return deployHandle == handle and token == deployToken and not destroyed
@@ -566,7 +657,7 @@ local function deploy(mapId: string)
 		local ready = false
 		while os.clock() - started < MenuTheme.Timeout.Deploy and valid() do
 			if rejected then
-				handle.fail("The match is full or showing results. Retry or return to the lobby.")
+				handle.fail(rejected)
 				return
 			end
 			if player:GetAttribute("VFDeployReady") == mapId then
@@ -618,25 +709,27 @@ rebuild = function()
 	for id, button in navButtons do
 		local active = id == state.destination
 		button.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
-		button.BackgroundTransparency = if active then 0.54 else 1
-		button.TextStrokeTransparency = 0.48
+		-- The reference marks the active tab with the amber underline only.
+		button.BackgroundTransparency = 1
+		button.TextStrokeTransparency = 1
 		local indicator = button:FindFirstChild("Current") :: Frame
 		indicator.Visible = false
-		button.BackgroundColor3 = hex(if active then "614725" else "10141A")
+		button.BackgroundColor3 = hex("10141A")
 		button.TextColor3 = hex(if active then MenuTheme.Color.Amber else MenuTheme.Color.Text)
 		local stroke = button:FindFirstChildOfClass("UIStroke")
 		if stroke then
 			stroke.Color = hex(MenuTheme.Color.Amber)
-			stroke.Transparency = if GuiService.SelectedObject == button then 0.15 else 1
+			local showFocus = GuiService.SelectedObject == button
+				and (
+					UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+					or gui:GetAttribute("VFFocusRing") == true
+				)
+			stroke.Transparency = if showFocus then 0.15 else 1
 			stroke.Thickness = 1
 		end
-		local label = MenuData.Find(MenuData.Destinations, id).label
-		do
-			local short: { [string]: string } =
-				{ operators = "OPS", challenges = "GOALS", settings = "SETUP", loadout = "GEAR" }
-			button.Text = if layout.width < 960 then short[id] or label else label
-			button.TextXAlignment = Enum.TextXAlignment.Center
-		end
+		local label = MenuData.NavLabel(id)
+		button.Text = if layout.width < 650 then MenuData.ShortNavLabel(id) else label
+		button.TextXAlignment = Enum.TextXAlignment.Center
 	end
 	shade.Transparency = if (
 			state.destination == "operators"
@@ -644,17 +737,20 @@ rebuild = function()
 			or state.destination == "loadout"
 		)
 		then NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.1),
-			NumberSequenceKeypoint.new(0.61, 1),
-			NumberSequenceKeypoint.new(1, 0.98),
+			NumberSequenceKeypoint.new(0, 0.25),
+			NumberSequenceKeypoint.new(0.32, 0.78),
+			NumberSequenceKeypoint.new(0.5, 1),
+			NumberSequenceKeypoint.new(0.72, 0.82),
+			NumberSequenceKeypoint.new(1, 0.22),
 		})
-		elseif state.destination == "play" then lobbyFade
-		else NumberSequence.new(0.05, 0.17)
+		else NumberSequence.new(0.04, 0.14)
 	if state.destination ~= "operators" then
 		ctx.actions.preview(readProfile().operator)
 	end
 	Screens.Build(state.destination, content, ctx, rebuild)
 	local activeBtn = navButtons[state.destination]
+	-- CAREER is reached from the rank badge, so no tab is active there.
+	tabUnderline.Visible = activeBtn ~= nil
 	if activeBtn and #navOrder > 0 then
 		local idx = table.find(navOrder, state.destination) or 1
 		local targetPos = nav.Position
@@ -707,17 +803,18 @@ end
 do
 	local navLayout = Components.List(nav, 8, Enum.FillDirection.Vertical)
 	navLayout.Parent = nav
-	for index, destination in MenuData.Destinations do
-		navOrder[index] = destination.id
+	for index, id in MenuData.PrimaryTabs do
+		local label = MenuData.NavLabel(id)
+		navOrder[index] = id
 		local button = Components.Button(nav, {
-			text = "  " .. destination.label,
+			text = "  " .. label,
 			size = UDim2.new(1, 0, 0, 44),
 			left = false,
-			accent = if destination.primary then MenuTheme.Color.Amber else MenuTheme.Color.Line,
+			accent = if id == "play" then MenuTheme.Color.Amber else MenuTheme.Color.Line,
 			textSize = 13,
-			name = "Nav_" .. destination.id,
+			name = "Nav_" .. id,
 			onActivate = function()
-				navigate(destination.id)
+				navigate(id)
 			end,
 			onHover = function()
 				AudioBus.Cue("hover", "Interface")
@@ -734,7 +831,7 @@ do
 		indicator.BackgroundColor3 = hex(MenuTheme.Color.Amber)
 		indicator.BorderSizePixel = 0
 		indicator.Parent = button
-		navButtons[destination.id] = button
+		navButtons[id] = button
 	end
 end
 
@@ -743,6 +840,7 @@ end
 ctx = setmetatable({
 	state = state,
 	profile = readProfile,
+	party = partyRoster.get,
 	setting = function(id: string)
 		local value = player:GetAttribute(id)
 		if value == nil then
@@ -752,6 +850,9 @@ ctx = setmetatable({
 	end,
 	queueEnabled = queueEnabled,
 	placeMap = placeMap,
+	lastResult = function()
+		return lastResult
+	end,
 	textScale = textScale,
 	colorblind = colorblind,
 	gamepadBinding = Inputs.gamepadKey,
@@ -767,6 +868,7 @@ ctx = setmetatable({
 	end,
 	actions = {
 		navigate = navigate,
+		back = goBack,
 		turn = function(delta: number)
 			if stage then
 				stage.turn(delta)
@@ -802,12 +904,15 @@ ctx = setmetatable({
 			end
 		end,
 		deploy = deploy,
-		queue = function(action: string)
+		vote = function(id: number, map: string)
+			send("MapVote", { id = id, map = map })
+		end,
+		queue = function(action: string, modeId: string?)
 			if not queueEnabled() then
 				say("Matchmaking is not active yet.")
 				return
 			end
-			send(if action == "cancel" then "CancelQueue" else "Queue")
+			send(if action == "cancel" then "CancelQueue" else "Queue", modeId)
 			sound("queue")
 		end,
 		setting = setSetting,
@@ -932,6 +1037,13 @@ local function startRender()
 		if stage then
 			stage.update(dt, state.destination)
 		end
+		local userInput = UserInputService
+		if userInput.MouseIconEnabled ~= true then
+			userInput.MouseIconEnabled = true
+		end
+		if userInput.MouseBehavior ~= Enum.MouseBehavior.Default then
+			userInput.MouseBehavior = Enum.MouseBehavior.Default
+		end
 		lobbyTime += dt
 		if player:GetAttribute("VFReducedMotion") ~= true and player:GetAttribute("VFGraphicsPreset") ~= "Low" then
 			local sway = CFrame.new(math.sin(lobbyTime * 0.45) * 0.08, math.cos(lobbyTime * 0.35) * 0.05, 0)
@@ -959,6 +1071,7 @@ local function openMenu()
 	send("ReturnLobby", nil)
 	-- Reset the existing table so ctx.state and the UI keep the same reference.
 	state.destination = "play"
+	state.playlistExpanded = false
 	table.clear(state.history)
 	state.queue = readProfile().queue
 	local profile = readProfile()
@@ -968,6 +1081,10 @@ local function openMenu()
 	Inputs.setContext("Menu")
 	freezeCharacter(true)
 	disableCore()
+	MouseLook.release()
+	local userInput = game:GetService("UserInputService")
+	userInput.MouseIconEnabled = true
+	userInput.MouseBehavior = Enum.MouseBehavior.Default
 	task.delay(0.8, function()
 		if menuOpen then
 			pcall(function()
@@ -977,40 +1094,25 @@ local function openMenu()
 	end)
 	local camera = workspace.CurrentCamera
 	if camera then
-		cameraSave =
-			{ cameraType = camera.CameraType, fov = camera.FieldOfView, frame = camera.CFrame, focus = camera.Focus }
+		cameraSave = {
+			cameraType = CameraPolicy.MenuRestoreType(
+				camera.CameraType,
+				Enum.CameraType.Custom,
+				Enum.CameraType.Scriptable
+			),
+			fov = camera.FieldOfView,
+			frame = camera.CFrame,
+			focus = camera.Focus,
+		}
 		camera.CameraType = Enum.CameraType.Scriptable
 	end
 	stage = LobbyStage.Build()
+	stage.setParty(partyRoster.get().members)
 	local operator = MenuData.Operator(readProfile().operator)
 	if operator then
 		stage.setOperator(operator.id, operator.accent)
 	end
 	stage.setLow(player:GetAttribute("VFGraphicsPreset") == "Low")
-	if not lobbyDof then
-		local existing = Lighting:FindFirstChild("VF_LobbyDepthOfField")
-		if existing and existing:IsA("DepthOfFieldEffect") then
-			lobbyDof = existing
-		else
-			local created = Instance.new("DepthOfFieldEffect")
-			created.Name = "VF_LobbyDepthOfField"
-			created.Parent = Lighting
-			lobbyDof = created
-		end
-	end
-	if lobbyDof then
-		lobbyDofSaved = {
-			enabled = lobbyDof.Enabled,
-			focusDistance = lobbyDof.FocusDistance,
-			inFocusRadius = lobbyDof.InFocusRadius,
-			farIntensity = lobbyDof.FarIntensity,
-		}
-		lobbyDof.FocusDistance = 12
-		lobbyDof.InFocusRadius = 18
-		lobbyDof.FarIntensity = 0.45
-		lobbyDof.NearIntensity = 0
-		lobbyDof.Enabled = player:GetAttribute("VFGraphicsPreset") ~= "Low"
-	end
 	fadePush.Visible = false
 	fadePush.BackgroundTransparency = 1
 	lobbyTime = 0
@@ -1055,17 +1157,6 @@ closeMenu = function()
 		end
 		cameraSave = nil
 	end
-	if lobbyDof then
-		if lobbyDofSaved then
-			lobbyDof.Enabled = lobbyDofSaved.enabled
-			lobbyDof.FocusDistance = lobbyDofSaved.focusDistance
-			lobbyDof.InFocusRadius = lobbyDofSaved.inFocusRadius
-			lobbyDof.FarIntensity = lobbyDofSaved.farIntensity
-			lobbyDofSaved = nil
-		else
-			lobbyDof.Enabled = false
-		end
-	end
 	fadePush.Visible = false
 	fadePush.BackgroundTransparency = 1
 	freezeCharacter(false)
@@ -1073,6 +1164,13 @@ closeMenu = function()
 	GuiService.SelectedObject = nil
 	player:SetAttribute("VFMenuOpen", false)
 	Inputs.setContext("Training")
+	-- TrainingView / MouseLook reacquire look on the next frame. Leave the
+	-- cursor visible until that lock lands so a return never sticks in menu mode.
+	local userInput = game:GetService("UserInputService")
+	if userInput.PreferredInput == Enum.PreferredInput.KeyboardAndMouse then
+		userInput.MouseIconEnabled = false
+		userInput.MouseBehavior = Enum.MouseBehavior.LockCenter
+	end
 end
 
 -- Keyboard shortcuts. Gamepad focus uses GuiService.SelectedObject.
@@ -1111,12 +1209,21 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
 	if UserInputService:GetFocusedTextBox() then
 		return
 	end
-	if input.UserInputType == Enum.UserInputType.Gamepad1 then
+	if
+		input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.MouseButton2
+		or input.UserInputType == Enum.UserInputType.Touch
+	then
+		gui:SetAttribute("VFFocusRing", false)
+	elseif input.UserInputType == Enum.UserInputType.Gamepad1 then
+		gui:SetAttribute("VFFocusRing", true)
 		-- Native gamepad selection handles D-pad and A/B. Only add shoulder tabs.
 		if input.KeyCode == Enum.KeyCode.ButtonL1 then
 			moveFocus(-1)
 		elseif input.KeyCode == Enum.KeyCode.ButtonR1 then
 			moveFocus(1)
+		elseif input.KeyCode == Enum.KeyCode.ButtonB and not processed then
+			goBack()
 		end
 		return
 	end
@@ -1125,23 +1232,39 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
 	end
 	local key = input.KeyCode
 	local index = table.find(shortcuts, key)
+	if
+		key == Enum.KeyCode.Up
+		or key == Enum.KeyCode.Down
+		or key == Enum.KeyCode.Left
+		or key == Enum.KeyCode.Right
+		or key == Enum.KeyCode.Tab
+		or key == Enum.KeyCode.Return
+		or key == Enum.KeyCode.KeypadEnter
+		or key == Enum.KeyCode.Backspace
+		or index ~= nil
+	then
+		gui:SetAttribute("VFFocusRing", true)
+	end
 	if key == Enum.KeyCode.Up or key == Enum.KeyCode.W then
 		moveFocus(-1)
 	elseif key == Enum.KeyCode.Down or key == Enum.KeyCode.S then
 		moveFocus(1)
-	elseif index then
-		if navOrder[index] then
-			navigate(navOrder[index])
-		end
+	elseif index and navOrder[index] then
+		navigate(navOrder[index])
+	elseif key == Enum.KeyCode.Seven then
+		-- CAREER has no tab; keep a keyboard route to it.
+		navigate("career")
 	elseif key == Enum.KeyCode.Backspace then
-		if state.destination ~= "play" then
-			MenuState.Back(state)
-			rebuild()
-		end
+		goBack()
 	elseif key == Enum.KeyCode.Return or key == Enum.KeyCode.KeypadEnter then
 		local selected = GuiService.SelectedObject
-		if selected and selected.Visible then
+		if selected and selected.Visible and selected:IsDescendantOf(gui) then
 			Components.Invoke(selected)
+		elseif state.destination == "play" and not deployHandle then
+			local button = content:FindFirstChild("Btn_DEPLOY", true)
+			if button and button:IsA("GuiButton") then
+				Components.Invoke(button)
+			end
 		end
 	end
 end)
@@ -1163,9 +1286,15 @@ task.spawn(function()
 	local remote = ReplicatedStorage:WaitForChild("VF_Menu", 15)
 	if remote and remote:IsA("RemoteEvent") then
 		local listener = remote.OnClientEvent:Connect(function(reason)
-			if reason == "Unavailable" then
-				rejected = true
-				say("Match full or ending. Try again shortly.")
+			local message = if reason == "Unavailable" then "Match full or ending. Try again shortly."
+				elseif reason == "VoteBusy" then "Arena in use. Join the open vote or try Foundry."
+				elseif reason == "VoteTimeout" then "No second player joined. Choose a mode to try again."
+				else nil
+			if message then
+				if deployHandle then
+					rejected = message
+				end
+				say(message)
 			end
 		end)
 		script.Destroying:Once(function()
@@ -1210,13 +1339,17 @@ for _, attribute in
 		"VFQueue",
 		"VFPrimary",
 		"VFSecondary",
+		"VFTrialPrimary",
+		"VFSide",
+		"VFArcBuild",
 	}
 do
 	player:GetAttributeChangedSignal(attribute):Connect(scheduleRefresh)
 end
 
 player:GetAttributeChangedSignal("VFPlaylist"):Connect(scheduleRefresh)
-for _, key in { "VFMap", "VFPracticeAvailable", "VFRotationMap", "VFMatchMode", "VFPvP" } do
+player:GetAttributeChangedSignal("VFVoteId"):Connect(scheduleRefresh)
+for _, key in { "VFMap", "VFPracticeAvailable", "VFVoteMode", "VFRotationMap", "VFMatchMode", "VFPvP" } do
 	ReplicatedStorage:GetAttributeChangedSignal(key):Connect(scheduleRefresh)
 end
 root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
@@ -1284,6 +1417,14 @@ ReplicatedStorage:GetAttributeChangedSignal("VFMatchPhase"):Connect(function()
 		and ReplicatedStorage:GetAttribute("VFMatchPhase") == "Results"
 	then
 		results = true
+		lastResult = {
+			mode = ReplicatedStorage:GetAttribute("VFMatchMode") or "MATCH",
+			winner = ReplicatedStorage:GetAttribute("VFMatchWinner") or "",
+			lumen = ReplicatedStorage:GetAttribute("VFScoreLumen") or 0,
+			vanta = ReplicatedStorage:GetAttribute("VFScoreVanta") or 0,
+			kills = player:GetAttribute("VFRoundKills") or 0,
+			deaths = player:GetAttribute("VFRoundDeaths") or 0,
+		}
 	end
 end)
 local function reconcileMenu()
@@ -1315,9 +1456,10 @@ local function watchCharacter(character: Model)
 		return
 	end
 	humanoid.Died:Connect(function()
-		-- Relay and TDM both respawn through TrainingSession. Returning to
-		-- the lobby here would clear deployment and interrupt the round.
-		if destroyed or deployHandle or player:GetAttribute("VFDeployReady") == "DeadHarbor" then
+		-- Every active deployment (Harbor, practice, TDM) respawns through
+		-- TrainingSession. Returning to the lobby on death would clear the
+		-- deployment and break the practice loop.
+		if destroyed or deployHandle or player:GetAttribute("VFDeployReady") ~= nil then
 			return
 		end
 		-- openMenu also asks the server to clear the deployment.
@@ -1329,6 +1471,32 @@ player.CharacterAdded:Connect(watchCharacter)
 if player.Character then
 	task.spawn(watchCharacter, player.Character)
 end
+
+-- Read the native party roster only while the lobby is open. A changed roster
+-- repaints PLAY, but don't destroy an open Friends/playlist overlay.
+task.spawn(function()
+	local pending = false
+	while not destroyed do
+		if menuOpen then
+			pending = partyRoster.refresh() or pending
+			if stage and not destroyed and menuOpen then
+				stage.setParty(partyRoster.get().members)
+			end
+			if
+				pending
+				and not destroyed
+				and menuOpen
+				and state.destination == "play"
+				and not content:FindFirstChild("FriendsPanel", true)
+				and not content:FindFirstChild("PlaylistOverlay", true)
+			then
+				pending = false
+				rebuild()
+			end
+		end
+		task.wait(4)
+	end
+end)
 
 script.Destroying:Connect(function()
 	destroyed = true

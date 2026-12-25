@@ -2,7 +2,7 @@
 -- Modular, server-authoritative multiplayer game mode configurations and state machine helpers.
 -- Pure Luau: no Roblox services required, testable in Lune.
 
-export type ModeId = "TDM" | "RELAY" | "DOMINATION" | "KILL CONFIRMED" | "SEARCH & DESTROY"
+export type ModeId = "TDM" | "RELAY" | "DOMINATION" | "KILL CONFIRMED" | "SEARCH & DESTROY" | "FREE FOR ALL"
 export type MatchPhase = "LobbyCountdown" | "Active" | "Halftime" | "RoundTransition" | "Results" | "ReturnLobby"
 
 export type ModeSpec = {
@@ -106,6 +106,17 @@ local MODES: { [string]: ModeSpec } = {
 		bombDefuseSeconds = 5,
 		sites = { "A", "B" },
 	}),
+	["FREE FOR ALL"] = table.freeze({
+		id = "FREE FOR ALL",
+		objective = "Be the last player standing.",
+		label = "FREE FOR ALL",
+		teamSize = 1,
+		scoreLimit = 1,
+		timeLimit = 480,
+		killPoints = 0,
+		flipSpawns = false,
+		livesPerRound = 1,
+	}),
 }
 
 GameModeConfig.Order = table.freeze({
@@ -114,6 +125,7 @@ GameModeConfig.Order = table.freeze({
 	"DOMINATION",
 	"KILL CONFIRMED",
 	"SEARCH & DESTROY",
+	"FREE FOR ALL",
 })
 
 local TRANSITIONS: { [MatchPhase]: { [MatchPhase]: boolean } } = {
