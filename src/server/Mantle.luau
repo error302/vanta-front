@@ -20,9 +20,11 @@ local function mantle(h: Humanoid, dir: Vector3): boolean
 	local height = h.HipHeight + root.Size.Y / 2
 	local feet = root.Position - up * height
 	local face = workspace:Raycast(feet + up * 1.6, dir * 3.25, filter)
+	local arena = workspace:FindFirstChild("VF_Practice")
+	local range = arena and arena:FindFirstChild("VF_Training")
 	if
 		not face
-		or face.Instance.Parent ~= workspace:FindFirstChild("VF_Training")
+		or (face.Instance.Parent ~= workspace:FindFirstChild("VF_Training") and face.Instance.Parent ~= range)
 		or (face.Instance.Name ~= "Launch" and face.Instance.Name ~= "Landing")
 		or face.Normal:Dot(dir) > -0.68
 	then
@@ -53,6 +55,9 @@ local function mantle(h: Humanoid, dir: Vector3): boolean
 		local t = 0
 		while t < 1 and root.Parent and h.Health > 0 do
 			t = math.min(1, t + game:GetService("RunService").Heartbeat:Wait() / cfg.MantleTime)
+			if not root.Parent or (root.Position - start.Position).Magnitude > 14 then
+				break
+			end
 			local x = math.clamp((t - 0.38) / 0.62, 0, 1)
 			local y = math.min(t / 0.52, 1)
 			local nextFrame = start

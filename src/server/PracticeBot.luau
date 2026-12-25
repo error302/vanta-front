@@ -21,7 +21,6 @@ local LANE_MIN_X = -4
 local LANE_MAX_X = 24
 local LANE_Y = 0.2
 local LANE_SPEED = 7
-local harbor = if storage:GetAttribute("VFMap") == "DeadHarbor" then require(storage.shared.DeadHarbor) else nil
 local MAX_HEALTH = 100
 local SHOT_DAMAGE = 8
 local SHOT_INTERVAL = 1.35
@@ -167,7 +166,7 @@ local function build(): Model
 	gui.Adornee = headPart
 	gui.Size = UDim2.fromOffset(92, 21)
 	gui.StudsOffset = v(0, 1.15, 0)
-	gui.MaxDistance = if harbor then 32 else 140
+	gui.MaxDistance = 140
 	gui.Parent = headPart
 	local plate = Instance.new("Frame")
 	plate.Size = UDim2.fromScale(1, 1)
@@ -242,6 +241,12 @@ local function fire()
 	local center = Vector3.zero
 	local bestGap = SHOT_RANGE
 	for _, p in players:GetPlayers() do
+		if p:GetAttribute("VFDeployReady") ~= "TrainingFacility" then
+			continue
+		end
+		if workspace:GetServerTimeNow() - (p:GetAttribute("VFDeployedAt") or 0) < 4 then
+			continue
+		end
 		local character = p.Character
 		local h = character and character:FindFirstChildOfClass("Humanoid")
 		local root = h and h.RootPart
@@ -274,6 +279,9 @@ local function fire()
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { bot }
+	if require(game.ReplicatedStorage.shared.FieldKit).blocked(muzzlePos, aim) then
+		return
+	end
 	local ray = workspace:Raycast(muzzlePos, (aim - muzzlePos) * 1.05, params)
 	local hitPos = if ray then ray.Position else aim
 	local hitPlayer = ray ~= nil and ray.Instance:IsDescendantOf(targetCharacter)
@@ -290,7 +298,8 @@ local function fire()
 	end
 end
 
-function PracticeBot.Start()
+function PracticeBot.Start(origin: Vector3?)
+	local offset = origin or Vector3.zero
 	PracticeBot.Stop()
 	local old = workspace:FindFirstChild(MODEL_NAME)
 	if old then
@@ -301,6 +310,7 @@ function PracticeBot.Start()
 	elapsed = 0
 	nextShot = os.clock() + 1.2
 	model = build()
+	model:PivotTo(CFrame.new(offset + v(LANE_MIN_X, LANE_Y, LANE_Z)))
 	model.Parent = workspace
 	setTargetable(true)
 	updateBar()
@@ -320,31 +330,7 @@ function PracticeBot.Start()
 			end
 			local x = PracticeMath.laneX(elapsed, LANE_MIN_X, LANE_MAX_X, LANE_SPEED)
 			local bob = math.sin(elapsed * 3.1) * 0.1
-			if harbor then
-				local index = storage:GetAttribute("RelayIndex") or 1
-				local relay = harbor.relays[index]
-				if not relay then
-					bot:PivotTo(CFrame.new(0, -60, 0))
-					return
-				end
-				local pos = v(relay.x + PracticeMath.laneX(elapsed, -7, 7, 5), bob, relay.z - 5)
-				local facing = pos + Vector3.zAxis
-				local best = SHOT_RANGE
-				for _, player in players:GetPlayers() do
-					local character = player.Character
-					local root = character and character:FindFirstChild("HumanoidRootPart")
-					if root and root:IsA("BasePart") then
-						local delta = (root.Position - pos) * v(1, 0, 1)
-						if delta.Magnitude > 0.1 and delta.Magnitude < best then
-							facing = pos - delta
-							best = delta.Magnitude
-						end
-					end
-				end
-				bot:PivotTo(CFrame.lookAt(pos, facing))
-			else
-				bot:PivotTo(CFrame.new(x, LANE_Y + bob, LANE_Z))
-			end
+			bot:PivotTo(CFrame.new(offset + v(x, LANE_Y + bob, LANE_Z)))
 			if os.clock() >= nextShot then
 				nextShot = os.clock() + SHOT_INTERVAL
 				fire()
@@ -376,17 +362,23 @@ function PracticeBot.IsTarget(instance: Instance): boolean
 	return bot ~= nil and not down and instance:IsDescendantOf(bot)
 end
 
-function PracticeBot.Hit(damage: number, _attacker: Player?, position: Vector3?): boolean
+-- Shared practice-bot contract, implemented here and by HarborOpponents:
+--   IsTarget(instance: Instance): boolean
+--   Hit(damage: number, attacker: Player?, position: Vector3?, target: Instance?): (boolean, boolean)
+-- `target` is the hit instance. Single-bot ranges ignore it; multi-bot implementations
+-- (Harbor) use it to select the bot, so callers always pass all four arguments.
+function PracticeBot.Hit(damage: number, _attacker: Player?, position: Vector3?, _target: Instance?): (boolean, boolean)
 	local bot = model
 	if not bot or down then
-		return false
+		return false, false
 	end
 	health = PracticeMath.health(health, damage)
 	bot:SetAttribute("VFBotHealth", health)
 	if position then
 		flash(position, amber, 0.5, 0.12)
 	end
-	if health <= 0 then
+	local killed = health <= 0
+	if killed then
 		down = true
 		respawnAt = os.clock() + RESPAWN_TIME
 		bot:SetAttribute("VFBotDown", true)
@@ -397,7 +389,7 @@ function PracticeBot.Hit(damage: number, _attacker: Player?, position: Vector3?)
 		setTargetable(false)
 	end
 	updateBar()
-	return true
+	return true, killed
 end
 
 return PracticeBot

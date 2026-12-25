@@ -5,7 +5,7 @@ local WeaponFeel = {}
 
 WeaponFeel.Version = 1
 WeaponFeel.Capacity = 24
-WeaponFeel.FireInterval = 0.108
+WeaponFeel.FireInterval = 0.1
 WeaponFeel.ReloadTime = 1.45
 WeaponFeel.BurstReset = 0.34
 
@@ -31,11 +31,51 @@ WeaponFeel.Spread = table.freeze({
 	BloomDecay = 6.4,
 })
 
--- Server cadence tolerance for latency between accepted shots.
-WeaponFeel.Tolerance = 0.03
+-- Local frame tolerance. The server validates arrival times separately.
+WeaponFeel.Tolerance = 0.001
 
-function WeaponFeel.CanFire(lastShot: number, now: number): boolean
-	return now - lastShot >= WeaponFeel.FireInterval - WeaponFeel.Tolerance
+-- Server aim validation for the Pulse payload. The client reports the camera
+-- ray direction; the server re-derives the target direction from the
+-- authoritative head position and rejects anything outside these cones.
+WeaponFeel.AimCone = table.freeze({
+	-- Widest legal scatter is 4.5 degrees (sprint 2.1 + max bloom 2.4). The
+	-- remainder covers camera-to-head parallax in third person and head drift
+	-- over one round trip while moving.
+	Shot = math.rad(18),
+	-- Third-person free look and steep vertical aim stay usable, while shots
+	-- outside a 160-degree arc around the character's facing are rejected.
+	View = math.rad(80),
+})
+
+-- True when toTarget, normalized, lies within maxAngle radians of look.
+-- Zero-length, NaN or negative-angle inputs never pass, so a malformed or
+-- empty payload fails closed.
+function WeaponFeel.AimWithinCone(look: Vector3, toTarget: Vector3, maxAngle: number): boolean
+	if not (maxAngle >= 0) then
+		return false
+	end
+	local lookLength = look.Magnitude
+	local targetLength = toTarget.Magnitude
+	if not (lookLength > 0) or not (targetLength > 0) then
+		return false
+	end
+	local dot = look:Dot(toTarget) / (lookLength * targetLength)
+	if dot ~= dot then
+		return false
+	end
+	return math.acos(math.clamp(dot, -1, 1)) <= maxAngle + 1e-6
+end
+
+function WeaponFeel.CanFire(lastShot: number, now: number, intervalScale: number?): boolean
+	return now - lastShot >= WeaponFeel.FireInterval * (intervalScale or 1) - WeaponFeel.Tolerance
+end
+
+-- Preserve the scheduled cycle across small frame overruns. Never bank a
+-- missed shot after a pause, and never advance multiple shots in one frame.
+function WeaponFeel.NextPulse(due: number, now: number, scale: number): number
+	local late = now - due
+	local anchor = if late > 1 / 30 + 1e-6 then now else math.max(due, now - 0.020)
+	return anchor + WeaponFeel.FireInterval * scale
 end
 
 -- Index restarts when the trigger pauses longer than BurstReset.
@@ -82,6 +122,195 @@ end
 
 function WeaponFeel.SpreadDegrees(base: number, bloom: number): number
 	return base + bloom
+end
+
+-- ---------------------------------------------------------------------------
+-- Viewmodel presentation (client-only). These clocks and poses never change
+-- ammo, cadence, spread, damage or the server-owned aim contract.
+-- ---------------------------------------------------------------------------
+
+local presentation = {
+	EquipTime = 0.23,
+	AimInTime = 0.19,
+	AimOutTime = 0.15,
+	InspectTime = 1.9,
+	InspectReturn = 2.4,
+	BreathRate = 1.25,
+}
+WeaponFeel.Presentation = table.freeze(presentation)
+
+export type ViewInput = {
+	ready: boolean,
+	aim: boolean,
+	stowed: boolean,
+	blocked: boolean,
+	reloading: boolean,
+	inspect: boolean,
+	fire: boolean,
+	reduced: boolean,
+}
+
+export type ViewState = {
+	equip: number,
+	aim: number,
+	inspect: number,
+	inspecting: boolean,
+	breath: number,
+}
+
+export type MountPose = {
+	x: number,
+	y: number,
+	z: number,
+	pitch: number,
+	yaw: number,
+	roll: number,
+}
+
+export type ReloadPose = {
+	roll: number,
+	lift: number,
+	magOut: number,
+	magIn: number,
+	seat: number,
+}
+
+local function moveToward(value: number, target: number, distance: number): number
+	-- The epsilon absorbs float accumulation from many small frame steps so a
+	-- finished transition lands on the target instead of 1e-16 short of it.
+	if math.abs(target - value) <= distance + 1e-9 then
+		return target
+	end
+	if value < target then
+		return value + distance
+	end
+	return value - distance
+end
+WeaponFeel.MoveToward = moveToward
+
+function WeaponFeel.NewView(): ViewState
+	return { equip = 0, aim = 0, inspect = 0, inspecting = false, breath = 0 }
+end
+
+-- Advance the visual state machine by dt seconds. Every transition is
+-- rate-based, so 30, 60 and 120 fps produce the same pose at the same time.
+function WeaponFeel.StepView(state: ViewState, input: ViewInput, dt: number): ViewState
+	local step = if dt > 0 and dt == dt then dt else 0
+	local p = presentation
+	local equipTarget = if input.ready and not input.stowed then 1 else 0
+	local equip = moveToward(state.equip, equipTarget, step / p.EquipTime)
+	local canAim = input.aim and not input.stowed and not input.blocked
+	local aimTarget = if canAim then 1 else 0
+	local aimTime = if aimTarget > state.aim then p.AimInTime else p.AimOutTime
+	local aim = moveToward(state.aim, aimTarget, step / aimTime)
+	local inspecting = state.inspecting
+	local inspect = state.inspect
+	if
+		input.inspect
+		and not inspecting
+		and not input.stowed
+		and not input.blocked
+		and not input.reloading
+		and not input.reduced
+		and not input.aim
+	then
+		inspecting = true
+		inspect = 0
+	end
+	if inspecting then
+		if input.fire or input.aim or input.stowed or input.blocked or input.reloading or input.reduced then
+			inspecting = false
+		else
+			inspect = math.min(1, inspect + step / p.InspectTime)
+			if inspect >= 1 then
+				-- The authored sequence ends neutral, so clearing is seamless.
+				inspecting = false
+				inspect = 0
+			end
+		end
+	elseif inspect > 0 then
+		inspect = moveToward(inspect, 0, step * p.InspectReturn)
+	end
+	local breath = (state.breath + step * p.BreathRate) % (math.pi * 2)
+	return { equip = equip, aim = aim, inspect = inspect, inspecting = inspecting, breath = breath }
+end
+
+-- Hip-to-aim mount offset. At aim = 1 the eye attachment sits on the camera
+-- optical axis: x = 0 and y cancels eyeY, so the M1-04-G sight contract holds.
+function WeaponFeel.AimMount(aim: number, eyeY: number): MountPose
+	local a = math.clamp(if aim == aim then aim else 0, 0, 1)
+	local e = a * a * (3 - 2 * a)
+	-- Exact endpoints keep the sight contract testable: sin(pi) is not 0.
+	local dip = if e <= 0 or e >= 1 then 0 else math.sin(math.pi * e)
+	return {
+		x = 0.54 * (1 - e) - 0.03 * dip,
+		y = -0.51 * (1 - e) - eyeY * e - 0.028 * dip,
+		z = -1.83 - 0.23 * e,
+		pitch = 0.035 * (1 - e) - 0.04 * dip,
+		yaw = 0.129 * (1 - e),
+		roll = -0.035 * (1 - e) + 0.018 * dip,
+	}
+end
+
+local neutral: MountPose = { x = 0, y = 0, z = 0, pitch = 0, yaw = 0, roll = 0 }
+
+-- Weapon rising from below on spawn or re-equip.
+function WeaponEquipPose(equip: number): MountPose
+	local e = 1 - math.clamp(if equip == equip then equip else 1, 0, 1)
+	local k = e * e
+	return { x = 0.08 * k, y = -0.36 * k, z = 0.24 * k, pitch = -0.38 * k, yaw = 0.22 * k, roll = 0.28 * k }
+end
+WeaponFeel.EquipPose = WeaponEquipPose
+
+-- Short authored inspect turn: raise, twist, settle, return. The reduced
+-- variant is a smaller readable turn for callers that keep it; StepView
+-- cancels inspect when reduced motion is on.
+function WeaponFeel.InspectPose(progress: number, reduced: boolean): MountPose
+	local p = math.clamp(if progress == progress then progress else 0, 0, 1)
+	if p <= 0 or p >= 1 then
+		return table.clone(neutral)
+	end
+	local amp = if reduced then 0.32 else 1
+	local envelope = math.sin(math.pi * p)
+	local twist = math.sin(math.pi * math.clamp((p - 0.08) / 0.62, 0, 1))
+	local settle = math.sin(math.pi * math.clamp((p - 0.55) / 0.4, 0, 1))
+	return {
+		x = -0.05 * twist * amp,
+		y = 0.09 * envelope * amp,
+		z = -0.07 * envelope * amp,
+		pitch = (-0.22 * twist + 0.08 * settle) * amp,
+		yaw = 0.55 * twist * amp,
+		roll = 0.42 * twist * amp,
+	}
+end
+
+-- Normalized refill phase from the server timestamp in VFRefill.
+function WeaponFeel.ReloadPhase(startedAt: number, now: number): number
+	if startedAt ~= startedAt or now ~= now then
+		return 0
+	end
+	return math.clamp((now - startedAt) / WeaponFeel.ReloadTime, 0, 1)
+end
+
+-- Reload beats on the server clock: tilt, magazine out, magazine in, seat.
+-- Every component is zero at phase 0 and 1 so a finished or cancelled reload
+-- returns to the neutral pose without a snap.
+function WeaponFeel.ReloadPose(phase: number): ReloadPose
+	local p = math.clamp(if phase == phase then phase else 0, 0, 1)
+	local function bump(a: number, b: number): number
+		if p <= a or p >= b then
+			return 0
+		end
+		return math.sin(math.pi * (p - a) / (b - a))
+	end
+	local wave = if p <= 0 or p >= 1 then 0 else math.sin(math.pi * p)
+	return {
+		roll = wave,
+		lift = wave,
+		magOut = bump(0.14, 0.42),
+		magIn = bump(0.44, 0.66),
+		seat = bump(0.62, 0.76),
+	}
 end
 
 -- Deterministic unit-disc sample in [-1, 1] for a seed and shot number.

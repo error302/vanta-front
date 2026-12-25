@@ -5,16 +5,49 @@ function M.canFocus(mode: string, stowed: boolean, refilling: boolean, mantling:
 	return not mantling and not stowed and not refilling and mode ~= "Mantle" and mode ~= "Roll" and mode ~= "Dive"
 end
 
+function M.proneSwipe(dx: number, dy: number): boolean
+	return dy >= 24 and dy > math.abs(dx) * 1.4
+end
 -- The server drops Aim presses during a climb and clears Aim on stow.
 -- Only replay a still-held press on the first available frame.
 function M.resumeAim(wasBlocked: boolean, blocked: boolean, held: boolean): boolean
 	return wasBlocked and not blocked and held
 end
 
+-- Keyboard and gamepad walk until Sprint is held. A full touch stick may still
+-- auto-run so phones do not need a second finger just to leave walk speed.
+function M.wantsRun(sprintHeld: boolean, touchStick: boolean): boolean
+	return sprintHeld or touchStick
+end
+
 -- Normalized support-hand reach, exchange and return on the server refill clock.
 function M.exchange(phase: number): number
 	local u = math.clamp(math.min((phase - 0.05) / 0.32, (0.94 - phase) / 0.29), 0, 1)
 	return u * u * (3 - 2 * u)
+end
+
+-- The Roblox controls can load after the first layout pass.
+-- Character facing yaw for a look direction, matching CFrame.Angles(0, yaw, 0).
+-- Returns nil for a vertical or invalid view with no reliable heading.
+function M.heading(x: number, z: number): number?
+	if x ~= x or z ~= z or x * x + z * z < 0.0001 then
+		return nil
+	end
+	return math.atan2(-x, -z)
+end
+
+function M.mapTop(originY: number, insetY: number): number
+	return math.max(58, -originY, insetY)
+end
+
+function M.relayPoint(right: number, forward: number): (number, number)
+	-- Match the 550-stud overhead lens and keep distant objectives inside the rim.
+	local divisor = math.max(115.6, math.sqrt(right * right + forward * forward) / 0.37)
+	return 0.5 + right / divisor, 0.5 - forward / divisor
+end
+
+function M.touchRadar(height: number, width: number, top: number): number
+	return math.floor(math.max(56, math.min(142, height * 0.31, width * 0.19, height - top - 155)))
 end
 
 function M.mapSize(height: number, top: number): number
@@ -39,6 +72,25 @@ end
 function M.look(before: number, after: number, gain: number): number
 	local delta = (after - before + math.pi) % (math.pi * 2) - math.pi
 	return if math.abs(delta) > 0.6 then after else after + delta * (gain - 1)
+end
+-- Accumulate the extra rotation a sensitivity gain adds. Native input is
+-- measured between frames, so the presented frame never feeds back in.
+function M.lead(lead: number, before: number, after: number, gain: number): number
+	local delta = (after - before + math.pi) % (math.pi * 2) - math.pi
+	if math.abs(delta) > 0.6 then
+		return 0
+	end
+	return lead + (gain - 1) * delta
+end
+-- Shorten only the horizontal shoulder offset against a wall. The vertical
+-- stance drop is not a wall probe and stays intact. distance is the ray hit.
+function M.clearance(x: number, z: number, y: number, distance: number?): (number, number, number)
+	local length = math.sqrt(x * x + z * z)
+	if not distance or length < 0.0001 then
+		return x, y, z
+	end
+	local reach = math.max(0, math.min(length, distance - 0.3))
+	return x / length * reach, y, z / length * reach
 end
 function M.center(x: number, width: number, extent: number): number
 	local edge = math.min(extent * 0.5, width * 0.5 + 4)

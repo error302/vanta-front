@@ -28,6 +28,29 @@ for _, side in { "Left", "Right" } do
 		end
 	end
 end
+-- Menu-only standing idle. Builds each link from the floor transform with a
+-- restrained weight shift and head turn; the field solver below stays untouched.
+local idleAngles: { [string]: CFrame } = {
+	LeftUpperLeg = CFrame.Angles(0.01, 0, 0.014),
+	RightUpperLeg = CFrame.Angles(-0.006, 0, -0.012),
+	LeftLowerLeg = CFrame.Angles(-0.016, 0, 0),
+	RightLowerLeg = CFrame.Angles(0.01, 0, 0),
+	LeftFoot = CFrame.Angles(0.006, 0, -0.014),
+	RightFoot = CFrame.Angles(-0.004, 0, 0.012),
+}
+local function idle(frames: { [string]: CFrame }, floor: CFrame, breath: number, glance: number, inspect: number?)
+	local pose: { [string]: CFrame } = {
+		LowerTorso = CFrame.Angles(0, 0.012 + 0.006 * glance, 0.01 + 0.004 * breath),
+		UpperTorso = CFrame.Angles(-0.055 + 0.014 * breath, -0.22 + 0.025 * glance, 0.03 + 0.006 * breath),
+		Head = CFrame.Angles(0.025 - 0.23 * (inspect or 0), 0.24 + 0.11 * glance, -0.03),
+	}
+	for _, link in links do
+		local parent = if link.parent == "" then floor else frames[link.parent]
+		local turn = pose[link.name] or idleAngles[link.name] or CFrame.identity
+		frames[link.name] = parent * CFrame.new(link.pivot) * turn * CFrame.new(-link.pivot)
+	end
+	return frames
+end
 local function solve(frames: { [string]: CFrame }, drivers: { [string]: BasePart }, pelvis: Vector3)
 	for _, link in links do
 		local position = if link.parent == "" then pelvis else frames[link.parent] * link.pivot
@@ -95,4 +118,4 @@ local function carry(
 	local mid = holster:Lerp(arc, t):Lerp(arc:Lerp(equipped, t), t)
 	return back:Lerp(torso, t) * (mid + v(0.57 * math.sin(math.pi * t), 0, 0))
 end
-return { links = links, solve = solve, carry = carry }
+return { links = links, idle = idle, solve = solve, carry = carry }

@@ -2,7 +2,8 @@
 -- DEV_ONLY. Paint, drainage and rain films on the Dead Harbor quay.
 local v, rgb = Vector3.new, Color3.fromHex
 local tar, iron, chalk, gold = rgb("151F26"), rgb("43515A"), rgb("BAB9AA"), rgb("BF903D")
-local wet, frost, copper, glint = rgb("1D2933"), rgb("869CAC"), rgb("CC8951"), rgb("FFC483")
+local wet, frost = rgb("455765"), rgb("90ACBA")
+local flatDisc = CFrame.Angles(0, 0, math.pi / 2)
 
 return function(scene: Instance)
 	local function patch(
@@ -79,36 +80,104 @@ return function(scene: Instance)
 		end
 	end
 
-	-- Interrupted glints follow the two mast lights toward the entry. Each thin
-	-- run has its own width and pitch in plan so the edges break up in perspective.
-	local function reflection(x: number, z: number, direction: number)
-		for i = 1, 8 do
-			local dx = math.sin(i * 9.7) * 1.16
-			local posX, posZ = x + direction * i * 0.36 + dx, z + i * 2.25
-			local skew = direction * math.cos(i * 4.1) * 0.14
-			local width = 2.7 + math.sin(i * 2.4) * 1.32
-			local film = patch("Runoff", posX, posZ, width + 0.68, 1.49, 0.021, skew, wet, 0.42)
-			film.Reflectance = 0.18
-			patch("Sheen", posX + dx, posZ + 0.55, width, 0.72, 0.024, -skew, frost, 0.8).Reflectance = 0.24
-			patch("LightWash", posX - dx * 0.4, posZ, width * 0.68, 0.63, 0.027, skew, copper, 0.7)
-			local stripe = patch(
-				"Glimmer",
-				posX - dx * 0.56,
-				posZ + 0.05,
-				width * 0.43,
-				0.12 + i % 3 * 0.05,
-				0.03,
-				skew,
-				glint,
-				0.57 + i * 0.039
+	-- Flatten round parts onto the deck. Offset lobes join into shallow pools
+	-- without a rectangular border. Keep the same twelve parts per site.
+	local function film(
+		name: string,
+		x: number,
+		z: number,
+		w: number,
+		d: number,
+		y: number,
+		angle: number,
+		tint: Color3,
+		fade: number
+	)
+		local p = patch(name, x, z, w, d, y, angle, tint, fade)
+		p.Shape = Enum.PartType.Cylinder
+		p.Size = v(0.05, w, d)
+		p.CFrame = p.CFrame * flatDisc
+		p.Reflectance = 0.18
+	end
+	for _, lane in { { 54, 69 }, { 59, 59 }, { 52, 47 }, { 58, 36 }, { 48, 23 }, { 8, 18 }, { 0, -42 }, { -10, 7 } } do
+		for i = 1, 6 do
+			local seed = i * 4.53 + lane[2]
+			local x, z = lane[1] + math.sin(seed) * 1.1, lane[2] - i * 0.87
+			local width = 3.7 + math.cos(seed * 1.7) * 1.75
+			local tilt = math.sin(seed * 0.77) * 0.32
+			film("Runoff", x, z, width, 1.52 + 0.64 * math.cos(seed), 0.014 + i * 0.002, tilt, wet, 0.64)
+			film(
+				"Sheen",
+				x + width * 0.19 * math.cos(seed),
+				z - 0.32,
+				width * 0.56,
+				0.08 + (i % 3) * 0.055,
+				0.029 + i * 0.001,
+				tilt * 0.6,
+				frost,
+				0.82
 			)
-			stripe.Material = Enum.Material.Neon
-			if i % 2 == 1 then
-				patch("Ripple", posX - dx * 0.3, posZ - 0.46, 0.66, 0.078, 0.03, -skew, glint, 0.63).Material =
-					Enum.Material.Neon
-			end
 		end
 	end
-	reflection(65, 48, -1)
-	reflection(49, 34, 1)
+
+	-- The collision fence is invisible, so every edge needs a readable barrier.
+	local function solid(
+		name: string,
+		x: number,
+		y: number,
+		z: number,
+		w: number,
+		h: number,
+		d: number,
+		color: Color3,
+		material: Enum.Material?
+	)
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanTouch = false
+		p.CanQuery = false
+		p.CastShadow = false
+		p.Material = material or Enum.Material.Metal
+		p.Color = color
+		p.Size = v(w, h, d)
+		p.CFrame = CFrame.new(x, y, z)
+		p.Parent = scene
+		return p
+	end
+	-- Follow the real deck instead of assuming the harbor's 200 x 170 quay.
+	local range = scene.Parent and scene.Parent:FindFirstChild("VF_Training")
+	local deck = range and range:FindFirstChild("Deck")
+	local halfX, halfZ = 100, 85
+	if deck and deck:IsA("BasePart") then
+		halfX, halfZ = deck.Size.X / 2, deck.Size.Z / 2
+	end
+	local edgeX, edgeZ = halfX - 0.4, halfZ - 0.4
+	local function bollard(x: number, z: number)
+		solid("Bollard", x, 0.45, z, 0.72, 0.9, 0.72, iron, Enum.Material.CorrodedMetal)
+		solid("BollardCap", x, 0.98, z, 1.02, 0.24, 1.02, chalk)
+	end
+	for _, s in { -1, 1 } do
+		for i = -math.floor((edgeZ - 2) / 13), math.floor((edgeZ - 2) / 13) do
+			solid("Stanchion", edgeX * s, 4.6, i * 13, 0.14, 2.6, 0.14, iron)
+			solid("Stanchion", i * 13, 4.6, edgeZ * s, 0.14, 2.6, 0.14, iron)
+			solid("Edge", (edgeX - 0.6) * s, 0.11, i * 13, 0.5, 0.23, 2.6, gold)
+			solid("Edge", i * 13, 0.11, (edgeZ - 0.6) * s, 2.6, 0.23, 0.5, gold)
+		end
+		for _, corner in { -1, 1 } do
+			solid("Stanchion", edgeX * s, 4.6, edgeZ * corner, 0.14, 2.6, 0.14, iron)
+		end
+		for _, y in { 4.3, 5.85 } do
+			solid("Handrail", edgeX * s, y, 0, 0.16, 0.14, edgeZ * 2 - 0.2, iron)
+			solid("Handrail", 0, y, edgeZ * s, edgeX * 2 - 0.2, 0.14, 0.16, iron)
+		end
+		-- Mooring furniture follows the same bounds so it never floats off a smaller deck.
+		for i = -3, 3 do
+			local along = i * (edgeZ - 8) / 3
+			bollard((edgeX - 1.6) * s, along)
+			solid("Cleat", (edgeX - 1.6) * s, 0.2, along + 4.6, 0.42, 0.32, 2.1, iron)
+			bollard(i * (edgeX - 8) / 3, (edgeZ - 2.2) * s)
+		end
+	end
 end

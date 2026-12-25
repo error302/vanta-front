@@ -9,6 +9,8 @@ export type State = {
 	activeSlot: string,
 	reticle: string,
 	deployMap: string?,
+	playlistExpanded: boolean,
+	squadExpanded: boolean,
 	queue: string,
 }
 
@@ -31,6 +33,8 @@ function MenuState.New(operatorId: string?, owned: { [string]: boolean }?): Stat
 		activeSlot = "Primary",
 		reticle = "Clearline",
 		deployMap = nil,
+		playlistExpanded = false,
+		squadExpanded = false,
 		queue = "unavailable",
 	}
 end
@@ -90,6 +94,21 @@ function MenuState.EndDeploy(state: State): ()
 	state.deployMap = nil
 end
 
+export type MenuAction = "open" | "close" | "none"
+
+-- The menu is the lobby: it is open exactly when the player is not deployed.
+-- A deploy still in flight owns the transition, so it is never interrupted;
+-- a destroyed menu never acts.
+function MenuState.MenuAction(deployed: boolean, open: boolean, deploying: boolean, destroyed: boolean): MenuAction
+	if destroyed or deploying then
+		return "none"
+	end
+	if deployed then
+		return if open then "close" else "none"
+	end
+	return if open then "none" else "open"
+end
+
 -- Matchmaking stays unavailable until the server feature flag is enabled.
 function MenuState.Queue(state: State, action: string, enabled: boolean): boolean
 	if not enabled then
@@ -105,6 +124,33 @@ function MenuState.Queue(state: State, action: string, enabled: boolean): boolea
 		return true
 	end
 	return false
+end
+
+-- Next focus index in a ring of `count` items. `current` is 1-based, or 0 when
+-- nothing is selected: forward then starts at the first item, backward at the
+-- last. Returns 0 only for an empty list.
+function MenuState.FocusIndex(current: number, step: number, count: number): number
+	if count <= 0 then
+		return 0
+	end
+	local index = current
+	if index < 1 or index > count then
+		index = if step >= 0 then 0 else count + 1
+	end
+	return (index - 1 + step) % count + 1
+end
+
+-- Header wordmark that fits a viewport. The logo mark is always drawn; the
+-- text shortens or hides when the header runs out of room next to the profile
+-- block (narrow phones, large UI scale). `room` is the pixel space between the
+-- logo and the right-hand profile block.
+function MenuState.BrandText(width: number, room: number): string?
+	if width < 400 or room < 72 then
+		return nil
+	elseif width < 560 or room < 150 then
+		return "VANTA"
+	end
+	return "VANTA FRONT"
 end
 
 return MenuState

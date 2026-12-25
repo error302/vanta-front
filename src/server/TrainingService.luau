@@ -1,6 +1,7 @@
 --!strict
 local Training = require(script.Parent.Training)
 local trial: RBXScriptConnection? = nil
+local relay: RBXScriptConnection? = nil
 local lab: Model? = nil
 local active: Model? = nil
 local art: Model? = nil
@@ -10,7 +11,25 @@ return {
 		if game.ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor" then
 			local harbor = workspace:FindFirstChild("VF_Training")
 			assert(harbor and harbor:GetAttribute("MapId") == "DeadHarbor", "Missing local harbor layout")
-			trial = require(script.Parent.HarborRelay)(harbor)
+			relay = require(script.Parent.HarborRelay)(harbor, require(script.Parent.HarborOpponents).LinkState)
+			game.ReplicatedStorage:SetAttribute("VFPracticeAvailable", false)
+			local ok, message = pcall(function()
+				assert(not workspace:FindFirstChild("VF_Practice"), "Unexpected practice root")
+				local parked = game:GetService("ServerStorage"):FindFirstChild("VF_ParkedPractice")
+				local arena = require(script.Parent.PracticeArena)(
+					parked,
+					Training,
+					require(script.Parent.Foundry),
+					require(script.Parent.MovementLab)
+				)
+				trial = require(script.Parent.TimeTrial)(arena:GetAttribute("Origin"))
+				active = arena
+				arena.Parent = workspace
+				game.ReplicatedStorage:SetAttribute("VFPracticeAvailable", true)
+			end)
+			if not ok then
+				warn("[DEV_ONLY] Practice unavailable", message)
+			end
 			return
 		end
 		if game:GetService("RunService"):IsStudio() and not workspace:FindFirstChild("VF_MovementLab") then
@@ -45,6 +64,11 @@ return {
 		trial = require(script.Parent.TimeTrial)()
 	end,
 	Stop = function()
+		if relay then
+			relay:Disconnect()
+			relay = nil
+			game.ReplicatedStorage:SetAttribute("VFPracticeAvailable", false)
+		end
 		if lab then
 			lab:Destroy()
 			lab = nil

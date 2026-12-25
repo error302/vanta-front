@@ -1,0 +1,43 @@
+--!strict
+local vote = require("../src/server/MapBallot")
+local maps = require("../src/shared/MapRotationConfig")
+local b = vote.new()
+assert(vote.join(b, 1, "RELAY", 0), "first player")
+assert(not vote.join(b, 1, "RELAY", 0), "duplicate join")
+assert(not vote.join(b, 2, "TDM", 1), "different playlist")
+assert(not vote.cast(b, 2, b.id, "Gridshift", 1), "nonmember")
+assert(not vote.cast(b, 1, 0, "Gridshift", 1), "wrong ballot")
+assert(vote.cast(b, 1, b.id, "Gridshift", 1), "first vote")
+assert(not vote.cast(b, 1, b.id, "SectorZero", 1.1), "throttle")
+assert(vote.cast(b, 1, b.id, "SectorZero", 2), "change vote")
+assert(not vote.tally(b).Gridshift and vote.tally(b).SectorZero == 1, "one vote each")
+assert(not vote.winner(b, 10, maps, "DeadHarbor"), "no early solo result")
+assert(vote.join(b, 2, "RELAY", 10) and b.ends == 22, "minimum quorum")
+assert(vote.cast(b, 2, b.id, "TheGrid", 11), "second vote")
+assert(vote.join(b, 3, "RELAY", 13) and b.ends == 22, "fixed deadline")
+assert(vote.cast(b, 3, b.id, "TheGrid", 14), "third vote")
+assert(not vote.winner(b, 21.99, maps, "DeadHarbor"), "no early winner")
+assert(not vote.cast(b, 1, b.id, "TheGrid", 22), "no late vote")
+assert(not vote.join(b, 4, "RELAY", 22), "no late join")
+assert(vote.winner(b, 22, maps, "DeadHarbor") == "TheGrid", "plurality")
+local tie = table.clone(b)
+tie.votes = { [1] = "TheGrid", [2] = "Gridshift" }
+for _ = 1, 20 do
+	local win = vote.winner(tie, 22, maps, nil)
+	assert(win == "TheGrid" or win == "Gridshift", "tie stays within leaders")
+end
+vote.leave(b, 3, 23)
+vote.leave(b, 2, 24)
+assert(b.ends == nil and b.expires == 114 and not vote.tally(b).TheGrid, "cancel countdown")
+assert(not vote.winner(b, 25, maps, nil), "lost quorum")
+assert(not vote.join(b, 2, "RELAY", 114), "expired queue")
+local prior = b.id
+vote.leave(b, 1, 115)
+assert(not b.mode and not next(b.votes), "cleanup")
+for i = 1, 12 do
+	assert(vote.join(b, i, "TDM", 116), "admit up to twelve")
+end
+assert(not vote.join(b, 13, "TDM", 117), "capacity")
+assert(not vote.cast(b, 1, prior, "TheGrid", 117), "prior ballot")
+assert(vote.winner(b, 128, maps, "DeadHarbor") == "Gridshift", "abstention rotation")
+print("Map ballot membership, votes, tie, disconnects, deadlines and rotation passed")

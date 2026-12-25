@@ -1,10 +1,10 @@
 --!strict
 -- DEV_ONLY Foundry art pass. All extra surfaces stay out of camera and gameplay raycasts.
 local light = game:GetService("Lighting")
-local player = game.Players.LocalPlayer
 local v, rgb = Vector3.new, Color3.fromHex
 local metal, neon = Enum.Material.Metal, Enum.Material.Neon
 local warm, black = rgb("FFCA83"), rgb("19232C")
+local quality = require(script.Parent.HarborQuality)
 
 local function dusk()
 	light.ClockTime = 18.72
@@ -16,16 +16,19 @@ local function dusk()
 	local air = light:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 	air.Color = rgb("95AFC6")
 	air.Decay = rgb("677B97")
-	air.Density = 0.42
+	air.Density = if quality.low() then 0.3 else 0.42
 	air.Offset = 0.05
-	air.Haze = 2.4
+	air.Haze = if quality.low() then 1.8 else 2.4
 	air.Glare = 0
 	air.Parent = light
 	local bloom = light:FindFirstChildOfClass("BloomEffect")
 	if bloom then
-		bloom.Intensity = 0.38
-		bloom.Size = 28
+		bloom.Intensity = if quality.low() then 0.2 else 0.38
+		bloom.Size = if quality.low() then 20 else 28
 		bloom.Threshold = 1.32
+	end
+	if quality.low() then
+		return
 	end
 	local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
 	clouds.Cover = 0.94
@@ -40,6 +43,8 @@ return function()
 	if not foundry or workspace:FindFirstChild("VF_Berth") then
 		return
 	end
+	local player = game:GetService("Players").LocalPlayer
+	local lights: { PointLight } = {}
 	local scene = Instance.new("Folder")
 	scene.Name = "VF_Berth"
 	scene.Parent = workspace
@@ -116,18 +121,24 @@ return function()
 		-- Illuminate the bot from each apron edge without blocking either lane.
 		local beam = trim(v(s * 14, 14, -42), v(0.24, 28, 0.24), black)
 		beam.Transparency = 1
-		local fill = Instance.new("PointLight")
-		fill.Color = if s < 0 then rgb("A2C9EE") else rgb("FFD09C")
-		fill.Brightness = 1.65
-		fill.Range = 26
-		fill.Parent = beam
+		if not quality.low() then
+			local fill = Instance.new("PointLight")
+			fill.Color = if s < 0 then rgb("A2C9EE") else rgb("FFD09C")
+			fill.Brightness = 1.65
+			fill.Range = 26
+			fill.Parent = beam
+			table.insert(lights, fill)
+		end
 		for _, x in { 7, 43 } do
 			local lamp = trim(v(s * x, 9.65, -12.18), v(1.5, 0.18, 0.52), warm, neon)
-			local pool = Instance.new("PointLight")
-			pool.Color = warm
-			pool.Brightness = 3.1
-			pool.Range = 19
-			pool.Parent = lamp
+			if not quality.low() then
+				local pool = Instance.new("PointLight")
+				pool.Color = warm
+				pool.Brightness = 3.1
+				pool.Range = 19
+				pool.Parent = lamp
+				table.insert(lights, pool)
+			end
 		end
 		for i = 0, 6 do
 			local z = -9 - i * 12
@@ -138,6 +149,17 @@ return function()
 			trim(v(s * 6, 0.21, -4 - i * 10), v(0.5, 0.016, 9.96), black, Enum.Material.DiamondPlate)
 		end
 	end
+	local function syncLights()
+		local on = quality.lights()
+		for _, point in lights do
+			point.Enabled = on
+		end
+	end
+	if player then
+		player:GetAttributeChangedSignal("VFMenuOpen"):Connect(syncLights)
+		player:GetAttributeChangedSignal("VFGraphicsPreset"):Connect(syncLights)
+	end
+	syncLights()
 	require(script.Parent.HarborBackdrop)(scene)
 	require(script.Parent.HarborCargo)(scene)
 	require(script.Parent.HarborDeck)(scene)
@@ -151,7 +173,8 @@ return function()
 	rain.Size = NumberSequence.new(0.43)
 	rain.Transparency = NumberSequence.new(0.63)
 	rain.Color = ColorSequence.new(rgb("C0D4EA"))
-	rain.Rate = if game:GetService("UserInputService").TouchEnabled then 90 else 245
+	local base = if game:GetService("UserInputService").TouchEnabled then 90 else 245
+	rain.Rate = quality.rate(base)
 	rain.Lifetime = NumberRange.new(0.44)
 	rain.Speed = NumberRange.new(47, 53)
 	rain.EmissionDirection = Enum.NormalId.Bottom
@@ -159,10 +182,12 @@ return function()
 	rain.Parent = source
 	while source.Parent do
 		local cam = workspace.CurrentCamera
-		rain.Enabled = player:GetAttribute("VFReducedMotion") ~= true
+		rain.Rate += (quality.rate(base) - rain.Rate) * 0.3
+		-- A disabled emitter costs nothing: no particles are simulated or drawn.
+		rain.Enabled = rain.Rate > 0.5
 		if cam and rain.Enabled then
 			source.Position = cam.CFrame.Position + v(0, 17, 0)
 		end
-		task.wait(0.25)
+		task.wait(0.12)
 	end
 end

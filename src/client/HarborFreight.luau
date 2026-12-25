@@ -4,6 +4,7 @@ local v, rgb, cf = Vector3.new, Color3.fromHex, CFrame.new
 local iron, seam, zinc = rgb("344044"), rgb("152027"), rgb("879496")
 local amber, chalk = rgb("D5A446"), rgb("D5D5C6")
 local rust = rgb("684732")
+local warm = rgb("FFD39B")
 local back, left, right = Enum.NormalId.Back, Enum.NormalId.Left, Enum.NormalId.Right
 
 local function paint(p: BasePart, side: Enum.NormalId, distance: number): SurfaceGui
@@ -100,6 +101,29 @@ return function(scene: Instance, map: Instance)
 		for _, side in (if broad then { back, Enum.NormalId.Front } else { left, right }) do
 			local wall = paint(p, side, 118)
 			sheet(wall, 4)
+			-- Grade the edges of each bay like accumulated salt and grime.
+			local edge = Instance.new("UIGradient")
+			edge.Rotation = 90
+			edge.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.48),
+				NumberSequenceKeypoint.new(0.14, 1),
+				NumberSequenceKeypoint.new(0.73, 1),
+				NumberSequenceKeypoint.new(1, 0.31),
+			})
+			edge.Parent = stripe(wall, 0, 0, 1, 1, seam)
+			if detailed then
+				local number = stripe(wall, 0.56, 0.28 / layers, 0.32, 0.45 / layers, chalk)
+				number.BackgroundTransparency = 1
+				local stencil = Instance.new("TextLabel")
+				stencil.Size = UDim2.fromScale(1, 1)
+				stencil.BackgroundTransparency = 1
+				stencil.Text = string.format("DH  %02d", index)
+				stencil.TextScaled = true
+				stencil.Font = Enum.Font.Oswald
+				stencil.TextColor3 = chalk
+				stencil.TextTransparency = 0.48
+				stencil.Parent = number
+			end
 			code(wall, 0.065, 0.12 / layers, 0.223, 0.088 / layers, "VF   /   QUAY")
 			if layers > 1 then
 				stripe(wall, 0, 0.5, 1, 0.5, rgb("223331")).BackgroundTransparency = 0.68
@@ -208,6 +232,24 @@ return function(scene: Instance, map: Instance)
 				bar("Fascia", base * cf(0, 0, s * size.Z / 2), v(size.X, 0.83, 0.166), iron)
 				bar("Gutter", base * cf(s * size.X / 2, 0, 0), v(0.166, 0.83, size.Z), rust, true)
 				bar("Rafter", base * cf(s * size.X * 0.346, -0.44, 0), v(0.393, 0.35, size.Z), iron)
+			end
+			-- A service lamp under each shelter keeps the bays readable in the storm.
+			bar("LampRod", base * cf(0, -size.Y / 2 - 0.34, 0), v(0.1, 0.68, 0.1), iron)
+			local lamp = bar("BayLamp", base * cf(0, -size.Y / 2 - 0.75, 0), v(2.8, 0.14, 0.52), warm)
+			lamp.Material = Enum.Material.Neon
+			for _, s in { -1, 1 } do
+				bar("LampBrace", base * cf(s * 1.2, -size.Y / 2 - 0.52, 0), v(0.08, 0.4, 0.08), iron)
+			end
+		elseif p.Name:match("^Relay%d+$") then
+			local caption = p:GetAttribute("Label")
+			if type(caption) == "string" then
+				bar("SignFoot", base * cf(3.45, 0.11, 3.45), v(0.72, 0.22, 0.72), seam)
+				bar("SignPost", base * cf(3.45, 1.3, 3.45), v(0.22, 2.6, 0.22), iron)
+				local plate = bar("SignPlate", base * cf(3.45, 2.35, 3.45), v(3.3, 0.78, 0.16), seam, true)
+				plate:SetAttribute("Label", caption)
+				plate:SetAttribute("Detail", "RELAY  /  HOLD ZONE")
+				local cap = bar("SignLamp", base * cf(3.45, 2.82, 3.45), v(0.34, 0.2, 0.34), amber)
+				cap.Material = Enum.Material.Neon
 			end
 		end
 	end

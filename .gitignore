@@ -17,3 +17,10 @@ __pycache__/
 .rojo/
 /places/*.rbxl.lock
 /assets/blender/BlenderData.luau
+/places/zero_motion_review/
+/places/map-art-work/
+/places/blender-local/
+*.blend1
+
+# Local source art, pending patches and archived reviews
+/local-work/

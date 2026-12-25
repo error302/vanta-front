@@ -2,12 +2,14 @@
 local players = game:GetService("Players")
 local player = players.LocalPlayer
 local controls = require(script.Parent.ControlMath)
+local quality = require(script.Parent.HarborQuality)
 local harbor = game.ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor"
+local guiService = game:GetService("GuiService")
 return function(gui: ScreenGui)
 	local map = Instance.new("ViewportFrame")
 	map.Name = "RangeMap"
 	map.BackgroundColor3 = Color3.fromHex("101924")
-	map.BackgroundTransparency = 0.14
+	map.BackgroundTransparency = 0.32
 	map.Ambient = Color3.new(1, 1, 1)
 	map.LightColor = Color3.new()
 	map.Parent = gui
@@ -21,11 +23,27 @@ return function(gui: ScreenGui)
 	lens.FieldOfView = 12
 	map.CurrentCamera = lens
 	local blocks: { [BasePart]: Part } = {}
+	-- The lens sits far above the deck at a narrow FOV, so clones outside its
+	-- footprint can never be seen. Cull them from the viewport's render set.
+	local cullRadius = quality.mapViewRadius(550, lens.FieldOfView) + 20
+	local cullOrigin: Vector3? = nil
+	local function within(position: Vector3): boolean
+		return not cullOrigin or (position - cullOrigin).Magnitude <= cullRadius
+	end
 	local function add(v: Instance)
 		if not v:IsA("BasePart") or not v.CanCollide or blocks[v] or v.Size.Y < 0.25 or v.Size.X * v.Size.Z > 4000 then
 			return
 		end
-		if harbor and (v.Name == "Roof" or v.Name == "Fence") then
+		if
+			harbor
+			and (
+				v.Name == "WestCut"
+				or v.Name == "Roof"
+				or v.Name == "Lintel"
+				or v.Name == "Cladding"
+				or v.Name == "Fence"
+			)
+		then
 			return
 		end
 		local b = Instance.new("Part")
@@ -34,11 +52,35 @@ return function(gui: ScreenGui)
 		b.Color = if v.Size.Y > 4 then Color3.fromHex("93A4B2") else Color3.fromHex("465B70")
 		b.Size = Vector3.new(math.max(1, v.Size.X), v.Size.Y, math.max(1, v.Size.Z))
 		b.CFrame = v.CFrame
-		b.Parent = map
+		b.Parent = if within(v.Position) then map else nil
 		blocks[v] = b
 	end
+	local function cull(position: Vector3)
+		if cullOrigin and (position - cullOrigin).Magnitude < 6 then
+			return
+		end
+		cullOrigin = position
+		for _, b in blocks do
+			local distance = (b.Position - position).Magnitude
+			if b.Parent then
+				-- Hysteresis: only leave once clearly outside the lens footprint.
+				if distance > cullRadius + 12 then
+					b.Parent = nil
+				end
+			elseif distance <= cullRadius then
+				b.Parent = map
+			end
+		end
+	end
 	local function watch(folder: Instance)
-		if folder.Name ~= "VF_Training" and folder.Name ~= "VF_MovementLab" then
+		if folder.Name == "VF_Practice" then
+			folder.ChildAdded:Connect(watch)
+			for _, child in folder:GetChildren() do
+				watch(child)
+			end
+			return
+		end
+		if folder.Name ~= "VF_Training" and folder.Name ~= "VF_MovementLab" and folder.Name ~= "VF_Arena" then
 			return
 		end
 		folder.DescendantAdded:Connect(add)
@@ -60,7 +102,7 @@ return function(gui: ScreenGui)
 		local t = Instance.new("TextLabel")
 		t.BackgroundTransparency = 1
 		t.Text = symbol
-		t.Font = Enum.Font.GothamBold
+		t.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 		t.TextSize = size
 		t.TextColor3 = color
 		t.TextStrokeTransparency = 0.15
@@ -72,7 +114,20 @@ return function(gui: ScreenGui)
 	end
 	local arrow = marker("▲", Color3.fromHex("FFC15C"), 15)
 	local north = marker("N", Color3.new(1, 1, 1), 10)
-	local title = marker("FOUNDRY", Color3.new(1, 1, 1), 10)
+	local objective = marker("◇", Color3.fromHex("FFC875"), 18)
+	objective.Name = "ActiveRelay"
+	objective.Visible = false
+	arrow.ZIndex = 2
+	local title = marker(
+		if harbor
+			then if game.ReplicatedStorage:GetAttribute("VFPvP")
+				then string.upper(game.ReplicatedStorage:GetAttribute("VFRotationMap") or "Dead Harbor")
+				else "DEAD HARBOR"
+			else "FOUNDRY",
+		Color3.new(1, 1, 1),
+		10
+	)
+	title.Name = "MapTitle"
 	title.Size = UDim2.fromOffset(105, 14)
 	title.Parent = gui
 	local button = Instance.new("TextButton")
@@ -85,6 +140,7 @@ return function(gui: ScreenGui)
 	button.Activated:Connect(function()
 		fixed = not fixed
 	end)
+	local bots: { [Instance]: TextLabel } = {}
 	local dots: { [Player]: TextLabel } = {}
 	players.PlayerRemoving:Connect(function(p)
 		if dots[p] then
@@ -92,24 +148,49 @@ return function(gui: ScreenGui)
 			dots[p] = nil
 		end
 	end)
+	local mapDiameter = 0
 	local function layout()
-		local top = math.max(0, -gui.AbsolutePosition.Y)
-		local d = controls.mapSize(gui.AbsoluteSize.Y, top)
+		local top = controls.mapTop(gui.AbsolutePosition.Y, guiService:GetGuiInset().Y)
+		local d = math.min(controls.mapSize(gui.AbsoluteSize.Y, top), math.floor(gui.AbsoluteSize.Y * 0.21))
+		mapDiameter = d
 		map.Size = UDim2.fromOffset(d, d)
 		map.Position = UDim2.fromOffset(9, top + 20)
+		title.AnchorPoint = Vector2.new(0.5, 0.5)
 		title.Position = UDim2.fromOffset(9 + d / 2, top + 10)
 	end
+	guiService:GetPropertyChangedSignal("TopbarInset"):Connect(layout)
+	game:GetService("UserInputService"):GetPropertyChangedSignal("PreferredInput"):Connect(layout)
 	gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(layout)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	layout()
 	local nextTime = 0
 	local lastPosition: Vector3? = nil
 	local lastAngle = 0
+	local relayPad: BasePart? = nil
+	local nextRelay = 0
+	local lastTitle = ""
+	local hidden = false
+	local function refreshRelay()
+		local stage = game.ReplicatedStorage:GetAttribute("RelayIndex") or 0
+		local folder = workspace:FindFirstChild("VF_Training")
+		local pad = folder and folder:FindFirstChild("Relay" .. stage)
+		relayPad = if pad and pad:IsA("BasePart") then pad else nil
+	end
+	if harbor then
+		game.ReplicatedStorage:GetAttributeChangedSignal("RelayIndex"):Connect(refreshRelay)
+	end
 	return function(cam: Camera)
-		if os.clock() < nextTime then
+		local now = os.clock()
+		-- The lobby is an opaque screen; drop the viewport's render pass behind it.
+		local menu = player:GetAttribute("VFMenuOpen") == true
+		if menu ~= hidden then
+			hidden = menu
+			map.Visible = not menu
+		end
+		if menu or now < nextTime then
 			return
 		end
-		nextTime = os.clock() + 1 / 20
+		nextTime = now + 1 / 20
 		local c = player.Character
 		local root = c and c:FindFirstChild("HumanoidRootPart")
 		if not root or not root:IsA("BasePart") then
@@ -125,13 +206,80 @@ return function(gui: ScreenGui)
 			lens.CFrame = CFrame.lookAt(pos + Vector3.yAxis * 550, pos, up)
 			lastPosition, lastAngle = pos, angle
 		end
+		cull(pos)
 		arrow.Rotation = math.deg(heading - angle)
-		north.Position = UDim2.fromScale(0.5 - 0.39 * math.sin(angle), 0.5 - 0.39 * math.cos(angle))
-		title.Text = if harbor
-			then "DEAD HARBOR"
-			elseif pos.X < -42 then "MOTION LAB"
-			elseif pos.X < -9 then "TRAVERSAL"
+		local nx, ny = -math.sin(angle), -math.cos(angle)
+		local northRadius = 0.39
+		local deployment = player:GetAttribute("VFDeployReady")
+		local onDock = deployment == "DeadHarbor"
+		local duel = game.ReplicatedStorage:GetAttribute("VFPvP") == true
+		if not onDock or duel then
+			objective.Visible = false
+		else
+			-- Relay parts appear late and move with the map: re-resolve sparingly.
+			if now >= nextRelay then
+				nextRelay = now + 0.5
+				refreshRelay()
+			end
+			local pad = relayPad
+			if objective.Visible ~= (pad ~= nil) then
+				objective.Visible = pad ~= nil
+			end
+			if pad then
+				local delta = pad.Position - pos
+				local x, y = controls.relayPoint(delta:Dot(lens.CFrame.RightVector), delta:Dot(up))
+				objective.Position = UDim2.fromScale(x, y)
+				-- Keep the bearing true when the destination is due north.
+				local dx, dy = x - 0.5 - nx * northRadius, y - 0.5 - ny * northRadius
+				local diameter = mapDiameter
+				if (dx * dx + dy * dy) * diameter * diameter < 14 * 14 then
+					northRadius = if diameter >= 105 and (x - 0.5) * nx + (y - 0.5) * ny > 0.3 then 0.16 else 0
+				end
+			end
+		end
+		north.Visible = northRadius > 0
+		north.Position = UDim2.fromScale(0.5 + nx * northRadius, 0.5 + ny * northRadius)
+		local practice = workspace:FindFirstChild("VF_Practice")
+		local localX = pos.X - (if practice then (practice:GetAttribute("Origin") or Vector3.zero).X else 0)
+		local text = if onDock
+			then if game.ReplicatedStorage:GetAttribute("VFPvP")
+				then string.upper(game.ReplicatedStorage:GetAttribute("VFRotationMap") or "Dead Harbor")
+				else "DEAD HARBOR"
+			elseif localX < -42 then "MOTION LAB"
+			elseif localX < -9 then "TRAVERSAL"
 			else "FOUNDRY"
+		if text ~= lastTitle then
+			lastTitle = text
+			title.Text = text
+		end
+		local body = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		local stamp = workspace:GetServerTimeNow()
+		local jam = body and (body:GetAttribute("VFBlackout") or 0) > stamp
+		local scan = body and (body:GetAttribute("VFSweep") or 0) > stamp
+		for bot, d in bots do
+			if not bot.Parent then
+				d:Destroy()
+				bots[bot] = nil
+			else
+				d.Visible = false
+			end
+		end
+		local folder = workspace:FindFirstChild("VF_Opponents")
+		if folder and onDock and not duel and not jam then
+			for _, bot in folder:GetChildren() do
+				local point = bot:GetAttribute("VFPingPosition")
+				if point and (bot:GetAttribute("VFPingUntil") or 0) > stamp then
+					local d = bots[bot] or marker("●", Color3.fromHex("FF5149"), 14)
+					bots[bot] = d
+					local offset = point - pos
+					local x, y = controls.relayPoint(offset:Dot(lens.CFrame.RightVector), offset:Dot(up))
+					d.Position = UDim2.fromScale(x, y)
+					d.Visible = true
+				end
+			end
+		end
+		map.ImageTransparency = if jam then 0.88 else 0
+		title.Text = if jam then "BLACKOUT" elseif scan then "SWEEP" else text
 		for _, p in players:GetPlayers() do
 			if p == player then
 				continue
@@ -144,9 +292,45 @@ return function(gui: ScreenGui)
 			local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 			local peer = h and h.RootPart
 			local visible = false
-			if peer and h and h.Health > 0 and (player.Team == nil or player.Team == p.Team) then
-				local delta = peer.Position - pos
-				if delta.Magnitude < 51 then
+			local enemy = onDock
+				and duel
+				and p:GetAttribute("VFTeam") ~= nil
+				and player:GetAttribute("VFTeam") ~= p:GetAttribute("VFTeam")
+			dot.TextColor3 = if enemy then Color3.fromHex("FF695E") else Color3.fromHex("7ACFFF")
+			local ping = enemy
+				and p.Character
+				and (p.Character:GetAttribute("VFPingUntil") or 0) > stamp
+				and p.Character:GetAttribute("VFPingPosition")
+			local ghostHidden = enemy
+				and p:GetAttribute("VFPerkGhost") == true
+				and peer ~= nil
+				and (peer.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude > 1.5
+			local detectedByScan = scan and not ghostHidden
+			dot.Text = if enemy and not detectedByScan then "●" elseif enemy then "▲" else "◆"
+			if
+				peer
+				and not jam
+				and h
+				and h.Health > 0
+				and deployment == p:GetAttribute("VFDeployReady")
+				and (
+					not onDock
+					or (
+						duel
+						and player:GetAttribute("VFTeam") ~= nil
+						and (
+							player:GetAttribute("VFTeam") == p:GetAttribute("VFTeam")
+							or (enemy and (detectedByScan or ping))
+						)
+					)
+				)
+			then
+				local delta = (if ping and not scan then ping else peer.Position) - pos
+				if enemy then
+					local x, y = controls.relayPoint(delta:Dot(lens.CFrame.RightVector), delta:Dot(up))
+					dot.Position = UDim2.fromScale(x, y)
+					visible = true
+				elseif delta.Magnitude < 51 then
 					dot.Position =
 						UDim2.fromScale(0.5 + delta:Dot(lens.CFrame.RightVector) / 115.6, 0.5 - delta:Dot(up) / 115.6)
 					visible = true

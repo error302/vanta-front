@@ -36,6 +36,9 @@ local bindings: { [string]: InputBinding } = {}
 local held: { [string]: boolean } = {}
 local changed = Instance.new("BindableEvent")
 Inputs.changed = changed.Event
+-- Fires only for user remaps, never for applying a saved map on join.
+local remapped = Instance.new("BindableEvent")
+Inputs.remapped = remapped.Event
 local context = Instance.new("InputContext")
 context.Name = "VF_Training"
 context.Sink = false
@@ -44,15 +47,23 @@ function Inputs.enabled(): boolean
 	return context.Enabled
 end
 local focused = true
+local tracked: Model? = nil
+local pendingTrigger: InputObject? = nil
 local mode = "Training"
 local alive = false
 local crouchFinger: InputObject? = nil
 local slideSequence = 0
+-- Crouch keeps one hold per source so a keyboard release cannot free a touch
+-- hold, or the reverse.
+local actionCrouch = false
+local touchCrouch = false
 local function release(name: string)
 	-- A device switch can cancel a gesture without disabling the context.
 	if name == "Crouch" then
 		crouchFinger = nil
 		slideSequence += 1
+		actionCrouch = false
+		touchCrouch = false
 	end
 	if name == "Sprint" and touch then
 		touch.lock(false)
@@ -62,13 +73,27 @@ local function release(name: string)
 		changed:Fire(name, false)
 	end
 end
+local function setCrouch()
+	local nextHeld = actionCrouch or touchCrouch
+	if held.Crouch == nextHeld then
+		return
+	end
+	if nextHeld then
+		held.Crouch = true
+		changed:Fire("Crouch", true)
+	else
+		release("Crouch")
+	end
+end
 local function cancel()
+	pendingTrigger = nil
 	for name in bindings do
 		release(name)
 	end
 end
 local function refresh()
-	local allowed = focused
+	local allowed = player:GetAttribute("VFMenuOpen") ~= true
+		and focused
 		and alive
 		and not gui.MenuIsOpen
 		and not input:GetFocusedTextBox()
@@ -78,6 +103,7 @@ local function refresh()
 	end
 	context.Enabled = allowed
 end
+player:GetAttributeChangedSignal("VFMenuOpen"):Connect(refresh)
 function Inputs.setContext(nextMode: string)
 	assert(table.find({ "Training", "Gameplay", "Menu", "TextEntry", "Spectator" }, nextMode), "Unknown input context")
 	cancel()
@@ -106,6 +132,7 @@ function Inputs.remap(name: string, key: Enum.KeyCode): boolean
 	end
 	release(name)
 	binding.KeyCode = key
+	remapped:Fire()
 	return true
 end
 function Inputs.isHeld(name: string): boolean
@@ -115,6 +142,10 @@ function Inputs.current(name: string): Enum.KeyCode?
 	local binding = bindings[name]
 	return if binding then binding.KeyCode else nil
 end
+
+function Inputs.gamepadKey(name: string): Enum.KeyCode?
+	return gamepad[name]
+end
 function Inputs.snapshot(): { [string]: Enum.KeyCode }
 	local copy: { [string]: Enum.KeyCode } = {}
 	for name, binding in bindings do
@@ -122,7 +153,9 @@ function Inputs.snapshot(): { [string]: Enum.KeyCode }
 	end
 	return copy
 end
-function Inputs.restore(map: { [string]: Enum.KeyCode })
+-- Applies bindings without announcing them. Used when a saved profile arrives,
+-- so the client does not echo the server's own values back as a new save.
+function Inputs.apply(map: { [string]: Enum.KeyCode })
 	for name, key in map do
 		local binding = bindings[name]
 		if binding then
@@ -131,9 +164,16 @@ function Inputs.restore(map: { [string]: Enum.KeyCode })
 		end
 	end
 end
+function Inputs.restore(map: { [string]: Enum.KeyCode }, silent: boolean?)
+	Inputs.apply(map)
+	if not silent then
+		remapped:Fire()
+	end
+end
 function Inputs.reset()
 	Inputs.restore(defaults)
 end
+local edges: { [string]: (boolean) -> () } = {}
 for name, key in defaults do
 	local action = Instance.new("InputAction")
 	action.Name = name
@@ -154,7 +194,7 @@ for name, key in defaults do
 		pad.Name = "Gamepad"
 		pad.KeyCode = padKey
 		pad.Parent = action
-		if touch and name ~= "Sprint" and name ~= "Crouch" and name ~= "Prone" then
+		if touch and touch[name] and name ~= "Sprint" and name ~= "Crouch" and name ~= "Prone" then
 			local tap = Instance.new("InputBinding")
 			tap.Name = "Touch"
 			tap.UIButton = touch[name]
@@ -163,6 +203,14 @@ for name, key in defaults do
 	end
 	local function edge(pressed: boolean)
 		if not context.Enabled then
+			return
+		end
+		if name == "Crouch" then
+			if actionCrouch == pressed then
+				return
+			end
+			actionCrouch = pressed
+			setCrouch()
 			return
 		end
 		local toggle = (name == "Aim" and player:GetAttribute("VFFocusToggle") == true)
@@ -182,6 +230,7 @@ for name, key in defaults do
 			release(name)
 		end
 	end
+	edges[name] = edge
 	action.Pressed:Connect(function()
 		edge(true)
 	end)
@@ -191,34 +240,42 @@ for name, key in defaults do
 	action.Parent = context
 end
 if touch then
-	touch.Prone.InputBegan:Connect(function(i)
-		if i.UserInputType ~= Enum.UserInputType.Touch then
-			return
-		end
-		if context.Enabled then
-			changed:Fire("Prone", true)
-			if held.Crouch then
-				release("Crouch")
-			end
-		end
-	end)
+	local lowOrigin = Vector3.zero
 	-- A brief tap completes a slide. Hold and lift, or tap again, to cancel early.
 	local pressedAt = 0
 	touch.Crouch.InputBegan:Connect(function(i)
 		if i.UserInputType ~= Enum.UserInputType.Touch or crouchFinger or not context.Enabled then
 			return
 		end
-		if held.Crouch then
-			release("Crouch")
+		if touchCrouch then
+			touchCrouch = false
+			setCrouch()
 			return
 		end
 		local c = player.Character
 		local h = c and c:FindFirstChildOfClass("Humanoid")
 		local movement = h and h:GetAttribute("VFMode")
+		if movement == "Prone" or movement == "Dive" then
+			changed:Fire("Prone", true)
+			return
+		end
+		lowOrigin = i.Position
 		crouchFinger = i
 		pressedAt = if movement == "Sprint" or movement == "Tactical" then os.clock() else -1
-		held.Crouch = true
-		changed:Fire("Crouch", true)
+		touchCrouch = true
+		setCrouch()
+	end)
+	input.InputChanged:Connect(function(i)
+		if crouchFinger ~= i or pressedAt >= 0 or not context.Enabled then
+			return
+		end
+		local delta = i.Position - lowOrigin
+		if controls.proneSwipe(delta.X, delta.Y) then
+			crouchFinger = nil
+			touchCrouch = false
+			setCrouch()
+			changed:Fire("Prone", true)
+		end
 	end)
 	input.InputEnded:Connect(function(i)
 		if crouchFinger ~= i then
@@ -229,12 +286,14 @@ if touch then
 		local elapsed = os.clock() - pressedAt
 		if elapsed < 0.16 then
 			task.delay(0.62 - elapsed, function()
-				if token == slideSequence and held.Crouch then
-					release("Crouch")
+				if token == slideSequence and touchCrouch then
+					touchCrouch = false
+					setCrouch()
 				end
 			end)
 		else
-			release("Crouch")
+			touchCrouch = false
+			setCrouch()
 		end
 	end)
 	touch.Sprint.Activated:Connect(function()
@@ -253,6 +312,7 @@ end
 context.Parent = game:GetService("ReplicatedStorage")
 input.WindowFocusReleased:Connect(function()
 	focused = false
+	pendingTrigger = nil
 	refresh()
 end)
 input.WindowFocused:Connect(function()
@@ -265,24 +325,107 @@ input.TextBoxFocusReleased:Connect(function()
 	task.defer(refresh)
 end)
 gui:GetPropertyChangedSignal("MenuIsOpen"):Connect(refresh)
+-- A new character can exist for several frames before its Humanoid.
+-- Recover only a trigger still down from this spawn, never a queued tap.
+local function trigger(event: InputObject)
+	local kind = event.UserInputType
+	local key = if kind == Enum.UserInputType.MouseButton1
+		then Enum.KeyCode.MouseLeftButton
+		elseif kind == Enum.UserInputType.MouseButton2 then Enum.KeyCode.MouseRightButton
+		else event.KeyCode
+	return key ~= nil and (key == Inputs.current("Pulse") or key == gamepad.Pulse)
+end
+input.InputBegan:Connect(function(event, processed)
+	if
+		processed
+		or context.Enabled
+		or player:GetAttribute("VFMenuOpen")
+		or gui.MenuIsOpen
+		or input:GetFocusedTextBox()
+	then
+		return
+	end
+	local kind = event.UserInputType
+	if
+		not focused
+		and (
+			kind == Enum.UserInputType.Keyboard
+			or kind == Enum.UserInputType.MouseButton1
+			or kind == Enum.UserInputType.MouseButton2
+			or kind == Enum.UserInputType.Touch
+		)
+	then
+		focused = true
+		refresh()
+	end
+	if
+		focused
+		and tracked
+		and tracked == player.Character
+		and (mode == "Training" or mode == "Gameplay")
+		and trigger(event)
+	then
+		pendingTrigger = event
+		if context.Enabled then
+			edges.Pulse(true)
+		end
+	end
+end)
+input.InputEnded:Connect(function(event)
+	local pending = pendingTrigger
+	if pending and pending.UserInputType == event.UserInputType and pending.KeyCode == event.KeyCode then
+		pendingTrigger = nil
+		edges.Pulse(false)
+	end
+end)
+
 local death: RBXScriptConnection? = nil
-local function detach()
+local health: RBXScriptConnection? = nil
+local function detach(character: Model?)
+	if character ~= tracked then
+		return
+	end
+	tracked = nil
 	if death then
 		death:Disconnect()
 		death = nil
 	end
+	if health then
+		health:Disconnect()
+		health = nil
+	end
 	alive = false
+	pendingTrigger = nil
 	refresh()
 end
 local function attach(character: Model)
-	detach()
-	local h = character:WaitForChild("Humanoid", 10)
-	if not h or not h:IsA("Humanoid") or character ~= player.Character or h.Health <= 0 then
+	if character ~= player.Character or character == tracked then
 		return
 	end
-	death = h.Died:Once(detach)
-	alive = true
-	refresh()
+	detach(tracked)
+	tracked = character
+	local h = character:WaitForChild("Humanoid", 10)
+	if not h or not h:IsA("Humanoid") or character ~= tracked or character ~= player.Character then
+		return
+	end
+	death = h.Died:Once(function()
+		detach(character)
+	end)
+	local function syncLife()
+		if character ~= tracked or player.Character ~= character then
+			return
+		end
+		local ready = h.Health > 0
+		if ready ~= alive then
+			alive = ready
+			refresh()
+			if context.Enabled and pendingTrigger and trigger(pendingTrigger) then
+				edges.Pulse(true)
+			end
+		end
+	end
+	health = h.HealthChanged:Connect(syncLife)
+	syncLife()
 end
 player.CharacterRemoving:Connect(detach)
 player.CharacterAdded:Connect(attach)

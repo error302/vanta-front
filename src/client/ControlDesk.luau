@@ -2,6 +2,7 @@
 local input = game:GetService("UserInputService")
 local player = game:GetService("Players").LocalPlayer
 local mathControl = require(script.Parent.ControlMath)
+local cameraPolicy = require(script.Parent.CameraPolicy)
 local inputs = require(script.Parent.Inputs)
 local touch = inputs.touch
 local gui = Instance.new("ScreenGui")
@@ -33,10 +34,25 @@ local function box(parent: Instance, name: string, x: number, y: number, w: numb
 	r.Parent = b
 	return b
 end
-local launcher = box(gui, "HUD", 12, 72, 48, 38, ink)
-launcher.BackgroundTransparency = 0.28
-launcher.TextColor3 = gold
-launcher.Text = "HUD"
+local launcher = box(gui, "Settings", 12, 72, 44, 40, ink)
+launcher.BackgroundTransparency = 1
+launcher.TextSize = 10
+launcher.TextStrokeTransparency = 0.25
+launcher.TextColor3 = white
+launcher.Text = ""
+launcher.AnchorPoint = Vector2.new(1, 0.5)
+for i = -1, 1 do
+	local rule = Instance.new("Frame")
+	rule.BorderSizePixel = 0
+	rule.BackgroundColor3 = white
+	rule.Size = UDim2.fromOffset(18, 2)
+	rule.Position = UDim2.new(0.5, -9, 0.5, i * 6 - 1)
+	rule.Parent = launcher
+	local knob = rule:Clone()
+	knob.Size = UDim2.fromOffset(4, 6)
+	knob.Position = UDim2.fromOffset(if i == 0 then 11 else 3, -2)
+	knob.Parent = rule
+end
 local layer = box(gui, "", 0, 0, 0, 0, ink)
 layer.Name = "Overlay"
 layer.Size = UDim2.fromScale(1, 1)
@@ -49,11 +65,20 @@ panel.AutoButtonColor = false
 local zoom = Instance.new("UIScale")
 zoom.Parent = panel
 local title = box(panel, "", 14, 8, 245, 32, ink)
+local perspective = box(panel, "Perspective", 164, 8, 88, 34, slate)
+local fps = false
+local function refreshPerspective()
+	perspective.Text = if fps then "FPS" else "TPS"
+end
+perspective.Activated:Connect(function()
+	fps = not fps
+	refreshPerspective()
+end)
 title.TextColor3 = gold
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.TextSize = 14
 title.AutoButtonColor = false
-local switch = box(panel, "EDIT HUD", 260, 8, 106, 34, slate)
+local switch = box(panel, "EDIT KEYS", 260, 8, 106, 34, slate)
 switch.Visible = true
 local note = box(panel, "", 14, 46, 352, 19, ink)
 note.TextSize = 11
@@ -106,7 +131,7 @@ local function clone(data: Layout): Layout
 end
 local function item(): Item
 	if not layout[chosen] then
-		layout[chosen] = { size = 1, opacity = 0.43 }
+		layout[chosen] = { size = 1, opacity = 0.18 }
 	end
 	return layout[chosen]
 end
@@ -121,8 +146,8 @@ local function position()
 		panel.AnchorPoint = Vector2.new(if side then 1 else 0, 0)
 		panel.Position = UDim2.new(if side then 1 else 0, if side then -6 else 6, 0, 6)
 	end
-	local top = math.max(0, -gui.AbsolutePosition.Y)
-	launcher.Position = UDim2.fromOffset(mathControl.mapSize(size.Y, top) + 18, top + 4)
+	local k = math.clamp(math.min(size.Y / 375, size.X / 690), 0.8, 1.12)
+	launcher.Position = UDim2.new(1, -68 * k, 0, 34 * k)
 end
 local function blocked(b: TextButton): boolean
 	local size = b.AbsoluteSize
@@ -179,11 +204,12 @@ local function redraw()
 			else if capturing
 				then "Press a key or RMB   /   Backspace cancels"
 				else "Select an action, then press a keyboard key or RMB")
-		else "Camera sensitivity    /    This session"
-	switch.Text = if editing then "CAMERA" elseif keyMode then (if touch then "EDIT HUD" else "CAMERA") else "KEYS"
+		else "Camera settings"
+	perspective.Visible = not editing and not keyMode
+	switch.Text = if editing then "CAMERA" elseif keyMode then (if touch then "EDIT KEYS" else "CAMERA") else "KEYS"
 	layer.BackgroundTransparency = if editing then 0.87 else 0.34
 	panel.Size = UDim2.fromOffset(if editing then 296 else 380, if editing then 218 elseif keyMode then 390 else 418)
-	title.Size = UDim2.fromOffset(if editing then 164 else 245, 32)
+	title.Size = UDim2.fromOffset(if editing then 164 elseif keyMode then 245 else 148, 32)
 	note.Size = UDim2.fromOffset(if editing then 266 else 352, 19)
 	switch.Position = UDim2.fromOffset(if editing then 182 else 260, 8)
 	for i, row in rows do
@@ -438,6 +464,17 @@ input.InputChanged:Connect(function(i)
 		end
 	end
 end)
+local function releaseDrag()
+	if not drag then
+		return
+	end
+	drag = nil
+	for b in hits do
+		if b.Name == chosen then
+			validate(b)
+		end
+	end
+end
 input.InputEnded:Connect(function(i)
 	if
 		not drag
@@ -451,14 +488,68 @@ input.InputEnded:Connect(function(i)
 	then
 		return
 	end
-	drag = nil
-	for b in hits do
-		if b.Name == chosen then
-			validate(b)
-		end
-	end
+	releaseDrag()
 end)
+-- A pointer released outside the window never sends InputEnded. Clear the drag
+-- so the tab switch and APPLY do not stay silently blocked.
+input.WindowFocusReleased:Connect(releaseDrag)
 local frozen: CFrame? = nil
+local frozenType: Enum.CameraType? = nil
+local frozenCamera: Camera? = nil
+local function menuOpen(): boolean
+	return player:GetAttribute("VFMenuOpen") == true
+end
+-- The lobby menu owns the screen while it is open. Hiding the whole desk keeps
+-- the HUD launcher and an open settings layer from bleeding over the menu.
+local function syncMenuVisibility()
+	local open = menuOpen()
+	gui.Enabled = not open
+	local cam = workspace.CurrentCamera
+	if open then
+		local action = cameraPolicy.OnMenuOpen({
+			layerVisible = layer.Visible,
+			frozenType = frozenType,
+			frozenCamera = frozenCamera,
+			camera = cam,
+			cameraScriptable = cam ~= nil and cam.CameraType == Enum.CameraType.Scriptable,
+		})
+		if action.dismissPanel then
+			inputs.restore(keySnapshot)
+			drag = nil
+			editing = false
+			keyMode = false
+			capturing = false
+			feedback = nil
+			layer.Visible = false
+			launcher.Visible = true
+			if touch then
+				touch.configure(saved)
+			end
+		end
+		if action.restoreCamera and cam and frozenType then
+			cam.CameraType = frozenType
+		end
+		frozen = nil
+		frozenType = nil
+		frozenCamera = nil
+		return
+	end
+	if not layer.Visible and frozenType then
+		if cam and cam == frozenCamera and cam.CameraType == Enum.CameraType.Scriptable then
+			cam.CameraType = frozenType
+		end
+		frozenType = nil
+		frozenCamera = nil
+	end
+end
+player:GetAttributeChangedSignal("VFMenuOpen"):Connect(syncMenuVisibility)
+syncMenuVisibility()
+local function persistSetting(id: string)
+	local remote = game.ReplicatedStorage:FindFirstChild("VF_Menu")
+	if remote and remote:IsA("RemoteEvent") then
+		remote:FireServer("SaveSetting", { id = id, value = player:GetAttribute(id) })
+	end
+end
 local function close(commit: boolean)
 	if not layer.Visible then
 		return
@@ -474,6 +565,15 @@ local function close(commit: boolean)
 		player:SetAttribute("VFCameraMotion", live[6])
 		player:SetAttribute("VFSprintToggle", live[7] == 1)
 		player:SetAttribute("VFFocusToggle", live[8] == 1)
+		-- Keep an explicit Fists choice instead of collapsing it to FPS.
+		local currentPerspective = player:GetAttribute("VFMenuPerspective")
+		player:SetAttribute(
+			"VFMenuPerspective",
+			if fps then (if currentPerspective == "Fists" then "Fists" else "FPS") else "TPS"
+		)
+		for _, id in { "VFReducedMotion", "VFFieldView", "VFCameraMotion", "VFMenuPerspective" } do
+			persistSetting(id)
+		end
 	else
 		inputs.restore(keySnapshot)
 	end
@@ -484,22 +584,79 @@ local function close(commit: boolean)
 	feedback = nil
 	layer.Visible = false
 	frozen = nil
+	-- Restore the camera only if the menu did not take it over in the meantime.
+	-- While the menu is open the saved type is kept for syncMenuVisibility.
+	local cam = workspace.CurrentCamera
+	if frozenType and cam and cam == frozenCamera and cam.CameraType == Enum.CameraType.Scriptable then
+		if not menuOpen() then
+			cam.CameraType = frozenType
+			frozenType = nil
+			frozenCamera = nil
+		end
+	else
+		frozenType = nil
+		frozenCamera = nil
+	end
 	launcher.Visible = true
 	if touch then
 		touch.configure(saved)
 	end
 	inputs.setContext("Training")
 end
+-- Settings live in player attributes shared with the lobby menu. Seed them
+-- before cloning the draft so APPLY never writes back stale defaults.
+local settingAttributes = { "VFReducedMotion", "VFFieldView", "VFCameraMotion", "VFSprintToggle", "VFFocusToggle" }
+local function readSettings(target: { number })
+	for offset, attribute in settingAttributes do
+		local value = player:GetAttribute(attribute)
+		if typeof(value) == "boolean" then
+			target[offset + 3] = if value then 1 else 0
+		elseif typeof(value) == "number" then
+			target[offset + 3] = value
+		end
+	end
+end
+for _, attribute in settingAttributes do
+	player:GetAttributeChangedSignal(attribute):Connect(function()
+		local before = table.clone(live)
+		readSettings(live)
+		if not layer.Visible then
+			return
+		end
+		-- Follow the change unless that row was adjusted by hand in the panel.
+		local dirty = false
+		for offset in settingAttributes do
+			local index = offset + 3
+			if draft[index] == before[index] and draft[index] ~= live[index] then
+				draft[index] = live[index]
+				dirty = true
+			end
+		end
+		if dirty and not editing then
+			redraw()
+		end
+	end)
+end
 local function open()
-	if layer.Visible or not inputs.enabled() then
+	if layer.Visible or not inputs.enabled() or menuOpen() then
 		return
 	end
 	inputs.setContext("Menu")
 	local cam = workspace.CurrentCamera
 	frozen = if cam then cam.CFrame else nil
+	frozenType = if cam then cam.CameraType else nil
+	frozenCamera = cam
+	-- Stop the native camera while the panel is open. Otherwise mouse movement
+	-- over the panel keeps turning the camera and it jumps when the panel closes.
+	if cam and cam.CameraType ~= Enum.CameraType.Scriptable then
+		cam.CameraType = Enum.CameraType.Scriptable
+	end
 	launcher.Visible = false
+	fps = player:GetAttribute("VFMenuPerspective") == "FPS" or player:GetAttribute("VFMenuPerspective") == "Fists"
+	refreshPerspective()
 	layer.Visible = true
 	selected = 1
+	readSettings(live)
 	draft = table.clone(live)
 	layout = clone(saved)
 	side = false
@@ -576,6 +733,11 @@ input.InputBegan:Connect(function(i, processed)
 		end
 		return
 	end
+	-- A new press means the previous drag lost its release; recover it first so
+	-- the press is handled normally instead of being swallowed.
+	if drag and i ~= drag then
+		releaseDrag()
+	end
 	if k == key.F4 or k == key.ButtonB then
 		close(false)
 		return
@@ -632,7 +794,7 @@ input.InputBegan:Connect(function(i, processed)
 	elseif editing and k == key.L then
 		nudge(6, 0)
 	elseif editing and k == key.N then
-		local list = { "LOW", "Prone", "Roll", "Evade", "RUN", "FOCUS", "PULSE", "Reload", "View", "Shoulder", "FISTS" }
+		local list = { "LOW", "Roll", "Evade", "RUN", "FOCUS", "PULSE", "Reload", "Shoulder" }
 		chosen = list[(table.find(list, chosen) or 0) % #list + 1]
 		redraw()
 	elseif k == key.Delete or k == key.ButtonX then
@@ -680,8 +842,23 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 end)
 position()
 local before: CFrame? = nil
+local lastNative: CFrame? = nil
+local pitchLead, yawLead = 0, 0
+local function clear()
+	before = nil
+	lastNative = nil
+	pitchLead, yawLead = 0, 0
+end
 local function start(cam: Camera)
-	before = cam.CFrame
+	if cam.CameraType ~= Enum.CameraType.Custom then
+		clear()
+		return
+	end
+	-- Compare consecutive native camera frames. This runs after the native
+	-- camera update and before any presentation layer, so offsets applied last
+	-- frame are never mistaken for player look input.
+	before = lastNative
+	lastNative = cam.CFrame
 	sync()
 end
 local function finish(cam: Camera, focus: boolean)
@@ -697,13 +874,21 @@ local function finish(cam: Camera, focus: boolean)
 	local adsSensitivity = (player:GetAttribute("VFAdsSensitivity") or 100) / 100
 	local factor = (if focus then live[3] / 100 * adsSensitivity else 1) * menuSensitivity
 	local x, y = live[1] * factor / 100, live[2] * factor / 100
-	if x == 1 and y == 1 then
-		return
-	end
 	local p0, y0 = cf:ToOrientation()
 	local p1, y1, r = cam.CFrame:ToOrientation()
-	local pitch = math.clamp(mathControl.look(p0, p1, y), -math.rad(80), math.rad(80))
-	local yaw = mathControl.look(y0, y1, x)
+	if x == 1 and y == 1 then
+		pitchLead, yawLead = 0, 0
+		return
+	end
+	-- Accumulate the extra rotation instead of feeding the presented frame
+	-- back in. The old loop alternated or diverged once the gain reached 2.
+	pitchLead = mathControl.lead(pitchLead, p0, p1, y)
+	yawLead = mathControl.lead(yawLead, y0, y1, x)
+	-- Do not bank extra pitch past the native limit. Keeping it would hold the
+	-- view at the clamp long after the player reverses.
+	pitchLead = math.clamp(pitchLead, -math.rad(80) - p1, math.rad(80) - p1)
+	local pitch = math.clamp(p1 + pitchLead, -math.rad(80), math.rad(80))
+	local yaw = y1 + yawLead
 	local rot = CFrame.fromOrientation(pitch, yaw, r)
 	local delta = rot * cam.CFrame.Rotation:Inverse()
 	local pivot = cam.Focus.Position
@@ -712,6 +897,7 @@ end
 return {
 	start = start,
 	finish = finish,
+	reset = clear,
 	active = function()
 		return layer.Visible
 	end,

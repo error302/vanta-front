@@ -5,6 +5,7 @@ screen.Name = "VF_TrainingControls"
 screen.ResetOnSpawn = false
 screen.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 screen.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+local userInput = game:GetService("UserInputService")
 local ink = Color3.fromHex("0D1420")
 local snow = Color3.fromHex("F2F7FD")
 local mint = Color3.fromHex("FFC15C")
@@ -34,7 +35,8 @@ local function button(name: string, d: number, x: number, y: number, wide: boole
 	b.AutoButtonColor = false
 	b.TextSize = 11
 	b.TextColor3 = snow
-	b.Font = Enum.Font.GothamBold
+	b.TextStrokeTransparency = 0.26
+	b.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	b.BorderSizePixel = 0
 	b.Selectable = false
 	if wide then
@@ -43,20 +45,28 @@ local function button(name: string, d: number, x: number, y: number, wide: boole
 		round(b, 0)
 	end
 	local stroke = rim(b, snow, 1)
-	stroke.Transparency = 0.46
+	stroke.Transparency = if wide then 0.91 else 0.76
 	b.Parent = screen
+	local finger: InputObject? = nil
+	local function reset()
+		finger = nil
+		b.BackgroundTransparency = b:GetAttribute("RestAlpha") or 0.57
+		stroke.Color = snow
+	end
 	b.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch then
-			b.BackgroundTransparency = 0.05
+		if i.UserInputType == Enum.UserInputType.Touch and not finger then
+			finger = i
+			b.BackgroundTransparency = 0.45
 			stroke.Color = mint
 		end
 	end)
-	b.InputEnded:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch then
-			b.BackgroundTransparency = b:GetAttribute("RestAlpha") or 0.57
-			stroke.Color = snow
+	userInput.InputEnded:Connect(function(i)
+		if i == finger then
+			reset()
 		end
 	end)
+	userInput.WindowFocusReleased:Connect(reset)
+	screen:GetPropertyChangedSignal("Enabled"):Connect(reset)
 	return b
 end
 local function shape(p: GuiObject, x: number, y: number, w: number, h: number, angle: number, color: Color3?)
@@ -76,13 +86,15 @@ local function ring(p: GuiObject, d: number, color: Color3)
 	a.BackgroundTransparency = 1
 	rim(a, color, 2)
 end
-local view = button("View", 54, -39, 34, true)
 local shoulder = button("Shoulder", 64, -105, 34, true)
-local stow = button("FISTS", 66, -201, -40, true)
+-- Pause/menu parity with F2 and the gamepad Start button. MenuApp wires the
+-- activation so the menu's own open guards stay in one place.
+local menu = button("MENU", 54, 39, 84, true)
+for j = -1, 1 do
+	shape(menu, 0, j * 5, 18, 2, 0)
+end
 local evade = button("Evade", 53, -185, -108)
 evade.Text = "DIVE"
-local prone = button("Prone", 60, -212, -41)
-prone.Text = "PRONE"
 local roll = button("Roll", 56, -211, -148)
 roll.Text = "ROLL"
 -- Draw movement glyphs locally so they stay legible across phone resolutions.
@@ -96,7 +108,7 @@ local function caption(b: TextButton, word: string)
 	t.TextColor3 = snow
 	t.TextSize = 9
 	t.Text = word
-	t.Font = Enum.Font.GothamBold
+	t.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	t.Parent = b
 	return t
 end
@@ -113,18 +125,26 @@ rim(circle, snow, 2)
 shape(roll, 8, -9, 6, 6, 45, mint)
 shape(roll, 0, -6, 5, 5, 0)
 local reload = button("Reload", 48, -47, -213)
-reload.Text = "RLD"
+caption(reload, "RELOAD")
+-- Two chasing arrows with open corners.
+for _, sign in { -1, 1 } do
+	shape(reload, 0, -6 + sign * 6, 16, 2, 0)
+	shape(reload, sign * 6, -6 + sign * 4, 7, 2, 42)
+	shape(reload, -sign * 8, -6 + sign * 3, 2, 6, 0)
+end
 local sprint = button("RUN", 54, 70, -169)
 local crouch = button("LOW", 56, -125, -53)
 local aim = button("FOCUS", 52, -130, -180)
 local pulse = button("PULSE", 72, -58, -137)
-ring(pulse, 62, mint)
-ring(pulse, 24, snow)
-shape(pulse, 0, 0, 10, 10, 0, mint)
-ring(aim, 21, snow)
+ring(pulse, 48, mint)
+caption(pulse, "FIRE")
+shape(pulse, 0, -7, 11, 11, 0, mint)
+caption(aim, "AIM")
+local aimRing = shape(aim, 0, -6, 16, 16, 0)
+aimRing.BackgroundTransparency = 1
+rim(aimRing, snow, 2)
 for _, s in { -1, 1 } do
-	shape(aim, 13 * s, 0, 9, 2, 0)
-	shape(aim, 0, s * 13, 2, 9, 0)
+	shape(aim, 12 * s, -6, 7, 2, 0)
 	for _, y in { -10, -3 } do
 		shape(sprint, 5 * s, y, 13, 3, 36 * s, mint)
 	end
@@ -134,7 +154,7 @@ status.Position = UDim2.new(0, 0, 0.5, 5)
 status.Size = UDim2.new(1, 0, 0, 14)
 status.Text = "RUN"
 status.TextColor3 = snow
-status.Font = Enum.Font.GothamBold
+status.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 status.TextSize = 10
 status.BackgroundTransparency = 1
 status.Parent = sprint
@@ -144,9 +164,10 @@ shape(crouch, 4, -3, 14, 3, 16)
 shape(crouch, 2, 5, 17, 5, -19)
 shape(crouch, 6, 9, 13, 4, -49)
 shape(crouch, -9, 9, 12, 4, -37)
-shape(crouch, -4, 15, 27, 2, 0, mint)
+for _, side in { -1, 1 } do
+	shape(crouch, side * 3, 20, 9, 2, -side * 35, mint)
+end
 local function update(first: boolean, side: number)
-	view.Text = if first then "TPP" else "FPP"
 	shoulder.Visible = not first
 	shoulder.Text = if side == 1 then "◀  L" else "R  ▶"
 end
@@ -160,23 +181,24 @@ hint.AnchorPoint = Vector2.new(0.5, 1)
 hint.Position = UDim2.new(0.5, 0, 0, -1)
 hint.BackgroundTransparency = 1
 hint.Text = "LOW"
-stow.Text = "FISTS"
 hint.TextColor3 = mint
 hint.TextStrokeTransparency = 0.18
-hint.Font = Enum.Font.GothamBold
+hint.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 hint.TextSize = 10
 hint.Parent = crouch
+local proneHint = caption(crouch, "PRONE")
+proneHint.Position = UDim2.new(0, 0, 1, -1)
 local function motion(mode: string, tac: boolean, manual: boolean, queued: boolean?)
 	local diving = mode == "Dive"
-	prone.Text = if mode == "Prone" then "RISE" elseif diving then (if queued then "UNDO" else "STAY LOW") else "PRONE"
-	prone.BackgroundColor3 = if mode == "Prone" or (diving and queued) then Color3.fromHex("805317") else ink
 	local fast = (tac or manual) and mode ~= "Prone"
 	local sliding = mode == "Slide"
 	hint.Text = if diving
-		then (if queued then "LAND LOW" else "DIVE")
+		then (if queued then "UNDO" else "STAY LOW")
+		elseif mode == "Prone" then "RISE"
 		elseif sliding then "CANCEL"
 		elseif fast then "SLIDE"
 		else "LOW"
+	proneHint.Visible = hint.Text == "LOW"
 	status.Text = if tac then "TAC" elseif manual then "AUTO" else "RUN"
 	sprint.BackgroundColor3 = if fast then Color3.fromHex("805317") else ink
 	crouch.BackgroundColor3 = if sliding then Color3.fromHex("805317") else ink
@@ -194,7 +216,7 @@ local function layout()
 		zoom.Parent = b
 		b.Size = UDim2.fromOffset(d, if wide then 42 else d)
 		b.Position = UDim2.new(if x < 0 then 1 else 0, x * scale, if y < 0 then 1 else 0, y * scale)
-		local opacity = if spec then spec.opacity else 0.43
+		local opacity = if spec then spec.opacity elseif wide then 0.1 else 0.18
 		b:SetAttribute("RestAlpha", 1 - opacity)
 		b.BackgroundTransparency = 1 - opacity
 		if spec and spec.x then
@@ -209,18 +231,20 @@ local function layout()
 		end
 	end
 	local tight = size.X < 555
-	place(view, -37, 34, 49, true)
-	place(shoulder, -101, 34, 58, true)
-	place(stow, if size.X < 680 then -200 else -176, if size.X < 680 then 83 else 34, 59, true)
+	-- Reserve the entire left header for Roblox chrome and the map.
+	place(menu, -36, 34, 54, true)
+	place(shoulder, -36, 84, 58, true)
 	place(reload, -136, -212, 48)
 	place(aim, -55, if tight then -224 else -216, 53)
 	place(pulse, -55, if tight then -155 else -143, 70)
-	place(evade, -143, -148, 56)
-	place(prone, if tight then -233 else -216, -44, 72, true)
+	place(evade, -144, -147, 55)
 	place(roll, if tight then -233 else -216, -111, 55)
 	place(crouch, if tight then -159 else -143, -55, 60)
-	place(sprint, if size.Y < 340 then 114 else 74, -182, 56)
+	-- Leave the score rows below the map reachable by eye while sprinting.
+	local radar = require(script.Parent.ControlMath).touchRadar(size.Y, size.X, 0)
+	place(sprint, if size.Y < 540 then (math.max(100, radar) + 16) / scale + 28 else 74, -182, 56)
 end
+game.ReplicatedStorage:GetAttributeChangedSignal("VFPvP"):Connect(layout)
 screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 layout()
 update(false, 1)
@@ -232,15 +256,13 @@ return {
 	end,
 	Evade = evade,
 	Roll = roll,
-	Prone = prone,
 	Reload = reload,
-	Stow = stow,
 	Sprint = sprint,
 	Crouch = crouch,
 	Aim = aim,
 	Pulse = pulse,
-	View = view,
 	Shoulder = shoulder,
+	Menu = menu,
 	motion = motion,
 	update = update,
 	lock = lock,

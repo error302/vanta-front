@@ -1,8 +1,8 @@
 --!strict
 -- DEV_ONLY. Local ZERO protective gear uses the existing suit pose pass.
 local v, rgb = Vector3.new, Color3.fromHex
-local rubber, web, shell = rgb("101A1C"), rgb("263234"), rgb("394849")
-local sage, trim, alloy = rgb("535943"), rgb("626E68"), rgb("91988E")
+local rubber, web, shell = rgb("101A1C"), rgb("263234"), rgb("283442")
+local sage, trim, alloy = rgb("394653"), rgb("626E68"), rgb("91988E")
 local ember = rgb("B85A30")
 local metal = Enum.Material.Metal
 local cf, rot = CFrame.new, CFrame.Angles
@@ -79,16 +79,27 @@ local function fit(suit: Model, parts: { BasePart }, centers: { CFrame }, bones:
 	add("Tensioner", v(0.463, 0.147, 0.124), cf(0, 5.315, 0.524), rubber)
 	add("Adjuster", v(0.172, 0.058, 0.172), cf(0, 5.306, 0.589) * rot(math.pi / 2, 0, 0), trim, barrel, true)
 	add("Dial", v(0.11, 0.062, 0.11), cf(0, 5.306, 0.61) * rot(math.pi / 2, 0, 0), web, barrel)
-	local crown = cf(0, 5.777, 0.418) * rot(0.84, 0, 0)
-	add("Patch", v(0.294, 0.157, 0.052), crown, web)
+	-- Sit above the cowl ellipse so the recognition patch reads from the chase camera.
+	local crown = cf(0, 5.788, 0.48) * rot(-0.70, 0, 0)
+	add("Patch", v(0.346, 0.187, 0.052), crown, rubber)
 	for i = -1, 1 do
-		add("PatchBar", v(0.207, 0.015, 0.018), crown * cf(0, i * 0.035, 0.026), if i == 0 then sage else trim)
+		add("PatchBar", v(0.258, 0.022, 0.02), crown * cf(0, i * 0.048, 0.027), if i == 0 then sage else alloy)
 	end
 	add("Bridge", v(0.266, 0.092, 0.361), cf(0, 5.943, -0.111) * rot(-0.17, 0, 0), web, barrel, true)
 	for _, s in { -1, 1 } do
 		add("RearBand", v(0.414, 0.103, 0.064), cf(s * 0.341, 5.311, 0.41) * rot(0, s * 0.714, 0), rubber)
 		add("Bail", v(0.078, 0.301, 0.09), cf(s * 0.528, 5.367, 0.167) * rot(0.19, 0, -s * 0.193), trim, nil, true)
-		add("Channel", v(0.112, 0.086, 0.576), cf(s * 0.328, 5.78, 0.115) * rot(0.28, 0, s * -0.67), web, dome, true)
+		add("Channel", v(0.136, 0.105, 0.675), cf(s * 0.327, 5.811, 0.107) * rot(0.18, 0, s * -0.67), trim, dome, true)
+		local rail = cf(s * 0.341, 5.601, 0.48) * rot(-0.21, s * 0.72, 0)
+		add("NapeRail", v(0.29, 0.147, 0.078), rail, web)
+		add(
+			"RailFastener",
+			v(0.063, 0.032, 0.063),
+			rail * cf(s * 0.069, 0, 0.043) * rot(math.pi / 2, 0, 0),
+			alloy,
+			barrel,
+			true
+		)
 		local ear = cf(s * 0.492, 5.216, 0.066) * rot(-0.24, 0, math.pi / 2)
 		add("Cushion", v(0.485, 0.211, 0.405), ear, rubber, barrel)
 		add("Receiver", v(0.449, 0.178, 0.346), ear * cf(0, -s * 0.101, 0), sage, barrel, true)
@@ -99,7 +110,8 @@ local function fit(suit: Model, parts: { BasePart }, centers: { CFrame }, bones:
 		local side = if s == 1 then "Right" else "Left"
 		bone = side .. "UpperArm"
 		local shoulder = cf(0.796 * s, 4.144, 0) * rot(0, 0, 0.22 * s)
-		add("Mantle", v(0.548, 0.657, 0.685), shoulder, shell, dome, true)
+		add("Mantle", v(0.512, 0.562, 0.635), shoulder, shell, dome, true)
+		add("Scapula", v(0.465, 0.151, 0.556), shoulder * cf(0, 0.14, 0) * rot(0.09, 0, -s * 0.49), web, barrel, true)
 		add("ShoulderRim", v(0.532, 0.125, 0.639), shoulder * cf(0, -0.151, 0), rubber, barrel)
 		add("ArmBand", v(0.51, 0.179, 0.577), shoulder * cf(0, -0.313, 0), sage, barrel)
 		add("Badge", v(0.049, 0.178, 0.264), shoulder * cf(s * 0.25, 0.043, 0), rubber)
@@ -109,6 +121,14 @@ local function fit(suit: Model, parts: { BasePart }, centers: { CFrame }, bones:
 		add("Forearm", v(0.404, 0.564, 0.434), arm, web, barrel)
 		add("Guard", v(0.204, 0.532, 0.397), arm * cf(s * 0.149, 0.022, 0), shell, dome, true)
 		add("Cuff", v(0.428, 0.094, 0.454), arm * cf(0, -0.253, 0), rubber, barrel)
+		bone = side .. "LowerLeg"
+		local knee = cf(s * 0.405, 1.48, -0.227) * rot(-0.09, 0, 0)
+		add("KneeShell", v(0.46, 0.54, 0.275), knee, shell, dome, true)
+		add("KneeInset", v(0.27, 0.069, 0.037), knee * cf(0, 0.04, -0.133), rubber)
+		bone = side .. "Foot"
+		local heel = cf(s * 0.47, 0.258, 0.19)
+		add("HeelCup", v(0.462, 0.25, 0.239), heel, rubber, barrel)
+		add("HeelTab", v(0.21, 0.038, 0.021), heel * cf(0, 0.035, 0.119), ember)
 		bone = side .. "UpperLeg"
 		local hip = cf(s * 0.334, 2.343, -0.005) * rot(0, 0, s * 0.08)
 		add("ThighLoop", v(0.551, 0.125, 0.628), hip, rubber, barrel)

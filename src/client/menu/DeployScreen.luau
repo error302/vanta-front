@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MenuTheme = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme"))
 local BrandAssets = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("BrandAssets"))
 local Components = require(script.Parent.Components)
+local logo = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("VantaLogo"))
 
 local DeployScreen = {}
 
@@ -27,11 +28,14 @@ export type Handle = {
 	destroy: () -> (),
 }
 
-local TIMEOUT = 14
+local TIMEOUT = MenuTheme.Timeout.Deploy
 
 function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () -> (), onRetry: () -> ()): Handle
 	local player = Players.LocalPlayer
 	local scale = layout.scale
+	local function px(value: number): number
+		return math.max(value, math.round(value * scale))
+	end
 	local compact = layout.compact
 	local accent = map.accent
 	local gui = Instance.new("ScreenGui")
@@ -68,8 +72,8 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	gradient.Parent = art
 	for i = 1, 5 do
 		local bar = Components.Frame(art, {
-			size = UDim2.new(0.012, 0, 0.9, 0),
-			position = UDim2.new(0.05 + i * 0.055, 0, 0.05 + (i % 2) * 0.06, 0),
+			size = UDim2.fromScale(0.012, 0.9),
+			position = UDim2.fromScale(0.05 + i * 0.055, 0.05 + (i % 2) * 0.06),
 			anchor = Vector2.new(0.5, 0),
 			color = accent,
 			name = "AccentBar",
@@ -82,7 +86,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 		local height = 0.12 + ((i * 37) % 26) / 100
 		local tower = Components.Frame(art, {
 			size = UDim2.new(1 / blockCount, -6, height, 0),
-			position = UDim2.new((i - 1) / blockCount, 0, 1 - height - 0.02, 0),
+			position = UDim2.fromScale((i - 1) / blockCount, 1 - height - 0.02),
 			color = if i % 3 == 0 then accent else MenuTheme.Color.Panel,
 			name = "Skyline",
 		})
@@ -96,30 +100,79 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 		img.Size = UDim2.fromScale(1, 1)
 		img.Image = "rbxassetid://" .. tostring(mapImage)
 		img.ScaleType = Enum.ScaleType.Crop
-		img.ImageTransparency = 0.15
+		img.ImageTransparency = 0.63
 		img.Parent = art
 	end
 
+	if map.id ~= "TrainingFacility" and (typeof(mapImage) ~= "number" or mapImage <= 0) then
+		local window = Components.Frame(art, {
+			name = "Arena",
+			position = UDim2.fromScale(if compact then 0.58 else 0.56, 0.16),
+			size = UDim2.fromScale(0.44, 0.68),
+			transparency = 1,
+		})
+		require(script.Parent.Armory).preview(window, map.id, true)
+	end
 	local dx = if compact then 0.05 else 0.07
 	local top = if compact then 0.06 else 0.1
 	local titleWidth = if compact then 0.9 else 0.56
+	local mark = logo(safe, { iconOnly = true })
+	mark.AnchorPoint = Vector2.new(1, 0)
+	mark.Position = UDim2.fromScale(1 - dx, 0.012)
+	local markSize = math.floor(math.min(layout.width * 0.18, layout.height * (if compact then 0.14 else 0.17)))
+	mark.Size = UDim2.fromOffset(markSize, markSize)
+	local harbor = map.id == "DeadHarbor"
 	Components.Label(safe, {
-		text = "DEPLOYMENT",
-		size = UDim2.fromScale(0.4, 0.04),
+		text = "VANTA FRONT   /   DEPLOYMENT",
+		size = UDim2.fromScale(if compact then 0.72 else 0.4, 0.04),
 		position = UDim2.fromScale(dx, top),
 		color = accent,
 		font = MenuTheme.Font.Heading,
 		textSize = math.max(12, math.round(12 * scale)),
 	})
-	Components.Label(safe, {
+	local title = Components.Label(safe, {
 		text = string.upper(map.name),
-		size = UDim2.new(titleWidth, 0, 0.2, 0),
+		size = UDim2.fromScale(titleWidth, 0.2),
 		position = UDim2.fromScale(dx, top + 0.05),
 		color = MenuTheme.Color.Text,
 		font = MenuTheme.Font.Display,
 		textSize = math.max(28, math.round(44 * scale)),
 		wrap = true,
 	})
+	if harbor then
+		if compact then
+			local badge = math.floor(layout.height * 0.09)
+			mark.Size = UDim2.fromOffset(badge, badge)
+		end
+		local plan = require(ReplicatedStorage.shared.DeadHarbor)
+		local band = Components.Frame(safe, {
+			name = "HarborPlan",
+			size = UDim2.fromScale(titleWidth, 0.17),
+			position = UDim2.fromScale(dx, top + 0.055),
+			color = accent,
+		})
+		local wash = Instance.new("UIGradient")
+		wash.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(167, 211, 230))
+		wash.Parent = band
+		for _, cargo in plan.cargo do
+			local block = Components.Frame(band, {
+				name = "Cargo",
+				anchor = Vector2.new(0.5, 0.5),
+				position = UDim2.fromScale(0.5 + cargo[1] / plan.width, 0.5 + cargo[2] / plan.depth),
+				size = UDim2.fromScale(cargo[3] / plan.width, cargo[4] / plan.depth),
+				color = MenuTheme.Color.Void,
+				transparency = 0.88,
+			})
+			Components.Stroke(block, MenuTheme.Color.Text, 0.65)
+		end
+		title.Parent = band
+		title.Size = UDim2.fromScale(0.96, 0.96)
+		title.Position = UDim2.fromScale(0.02, 0.02)
+		title.TextColor3 = Color3.fromHex(MenuTheme.Color.Void)
+		title.TextXAlignment = Enum.TextXAlignment.Center
+		title.TextWrapped = false
+		title.TextScaled = true
+	end
 	Components.Label(safe, {
 		text = string.upper(map.mode) .. "   /   " .. string.upper(map.status),
 		size = UDim2.fromScale(titleWidth, 0.05),
@@ -129,7 +182,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 		textSize = math.max(11, math.round(13 * scale)),
 	})
 	local card = Components.Frame(safe, {
-		size = UDim2.new(titleWidth, 0, if compact then 0.26 else 0.2, 0),
+		size = UDim2.fromScale(titleWidth, if compact then 0.26 else 0.2),
 		position = UDim2.fromScale(dx, top + 0.31),
 		color = MenuTheme.Color.Panel,
 		transparency = 0.14,
@@ -192,7 +245,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	local pct = Components.Label(safe, {
 		text = "WAITING",
 		size = UDim2.fromScale(0.2, 0.04),
-		position = UDim2.new(dx + railWidth, -140 * scale, railY, -4),
+		position = UDim2.fromScale(dx + railWidth - 0.2, railY - 0.07),
 		color = MenuTheme.Color.Muted,
 		font = MenuTheme.Font.Mono,
 		textSize = math.max(11, math.round(12 * scale)),
@@ -209,13 +262,13 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	})
 	local returnBtn = Components.Button(safe, {
 		text = "RETURN TO LOBBY",
-		size = UDim2.fromOffset(math.round(190 * scale) + 30, math.round(42 * scale)),
-		position = UDim2.new(dx, math.round(170 * scale) + 30, railY + 0.13, 0),
+		size = UDim2.fromOffset(px(190) + 30, px(42)),
+		position = UDim2.new(dx, px(170) + 30, railY + 0.13, 0),
 		onActivate = onReturn,
 	})
 	local retryButton = Components.Button(safe, {
 		text = "RETRY",
-		size = UDim2.fromOffset(math.round(140 * scale) + 30, math.round(42 * scale)),
+		size = UDim2.fromOffset(px(140) + 30, px(42)),
 		position = UDim2.fromScale(dx, railY + 0.13),
 		primary = true,
 		onActivate = function()
@@ -227,6 +280,8 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	})
 	retryButton.Visible = false
 	returnBtn.Visible = false
+	retryButton.Selectable = false
+	returnBtn.Selectable = false
 
 	local handle: Handle = nil :: any
 	local started = os.clock()
@@ -234,10 +289,14 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	local spinning = true
 	local fraction: number? = nil
 	local done = false
+	local cancelled = false
 	local failureMessage = ""
 	local timeoutAt = TIMEOUT
 
 	local function showFailure(message: string)
+		if done then
+			return
+		end
 		failureMessage = message
 		failure.Text = message
 		stage.Text = "DEPLOYMENT PAUSED"
@@ -246,6 +305,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 		retryButton.Visible = true
 		returnBtn.Visible = true
 		retryButton.Selectable = true
+		returnBtn.Selectable = true
 	end
 
 	handle = {
@@ -257,6 +317,8 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 			failure.Text = ""
 			retryButton.Visible = false
 			returnBtn.Visible = false
+			retryButton.Selectable = false
+			returnBtn.Selectable = false
 			stage.Text = text
 			fraction = value
 			spinning = value == nil
@@ -276,31 +338,40 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 			pct.Text = "READY"
 			fill.Size = UDim2.fromScale(1, 1)
 			task.spawn(function()
-				local steps = 8
-				for i = 1, steps do
-					fill.Size = UDim2.fromScale(1 - i / steps * 0.001, 1)
-					root.BackgroundTransparency = i / steps * 0.85
-					art.BackgroundTransparency = i / steps * 0.85
-					task.wait(MenuTheme.Motion.Deploy * 0.06)
+				local begin = os.clock()
+				local duration = if game.Players.LocalPlayer:GetAttribute("VFReducedMotion")
+					then 0
+					else MenuTheme.Motion.Deploy
+				while os.clock() - begin < duration do
+					if cancelled or not gui.Parent then
+						return
+					end
+					local alpha = math.min(1, (os.clock() - begin) / duration) * 0.85
+					root.BackgroundTransparency = alpha
+					art.BackgroundTransparency = alpha
+					game:GetService("RunService").RenderStepped:Wait()
 				end
-				task.wait(0.18)
+				if cancelled or not gui.Parent then
+					return
+				end
 				gui:Destroy()
 				onDone()
 			end)
 		end,
 		destroy = function()
 			done = true
+			cancelled = true
 			spinning = false
 			gui:Destroy()
 		end,
 	}
 
 	local connection = RunService.RenderStepped:Connect(function(dt: number)
-		if done then
+		if done or failureMessage ~= "" then
 			return
 		end
 		phase += dt
-		if failureMessage == "" and os.clock() - started > timeoutAt then
+		if os.clock() - started > timeoutAt then
 			showFailure("Deployment is taking longer than expected. Check your connection and retry.")
 			return
 		end

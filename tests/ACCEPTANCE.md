@@ -1,4 +1,71 @@
+LOBBY-07 READY FOR REVIEW | Local PlaceId 0 Play of saved `places/LOBBY-07-review.rbxl` (SHA-256 `4F36C3AC…226C`) captured 873x484 and 573x372. CAREER/STORE titles at top; SETTINGS/CHALLENGES/CAREER/STORE fit 873x484 without scroll; STORE chips clear of the footer; narrow OPERATORS portraits, names and EQUIPPED readable; narrow PLAY kit labels opened. ZERO still olive. Gallery still sparse. LOADOUT still busy. Not AAA. 1344x756 exact, touch, gamepad, two-client NOT RUN. Evidence docs/evidence/LOBBY-07/README.md.
+
+LOBBY-06 READY FOR REVIEW | Local PlaceId 0 Play of reopened `places/LOBBY-06-review.rbxl` (SHA-256 `DDD93B51…DE2F`) captured desktop 873x484 and narrow 573x372 before/after menu pages. Type, margins and card gaps opened. Narrow PLAY SQUAD/OBJECTIVE separated. Narrow OPERATORS roster and EQUIPPED usable. Not a finished AAA menu. ZERO still olive/flat. LOADOUT still dense. 1344x756, touch, gamepad, two-client NOT RUN. Evidence docs/evidence/LOBBY-06/README.md.
+
+LOBBY-05 READY FOR REVIEW | Local PlaceId 0 Play of reopened `places/LOBBY-05-review.rbxl` (SHA-256 `694B09DD…F3333`) captured desktop 873x484 and narrow 573x372. Mouse SETTINGS/OPERATORS BACK leave SelectedObject nil and no gold PLAY box. Gallery floor darker. ZERO still olive/flat. 1344x756, touch, gamepad, two-client NOT RUN. Evidence docs/evidence/LOBBY-05/README.md.
+
+RESCUE-01 READY FOR REVIEW | Local PlaceId 0 Play of reopened `places/RESCUE-01-review.rbxl` (SHA-256 `C498A945…F906D`) captured desktop 873x484 and narrow 573x372. Helmet clears nav, full limbs visible, narrow DEPLOY clear of ZERO, SETTINGS/OPERATORS BACK, TPS walk and lobby return verified. 1344x756, touch, gamepad, two-client NOT RUN. Evidence docs/evidence/RESCUE-01/README.md.
+
+LOBBY-04 READY FOR REVIEW | Local PlaceId 0 Play of `places/LOBBY-04-review.rbxl` (SHA-256 `2D1AC8EE…64A1D`). Art-only `01_art_only.png` before UI; desktop/narrow menu nav in `03_lobby.png`, `07_narrow_play.png`, settings/operators captures. Green corridor replaced by terminal gallery; ZERO placeholder retained. 1344x756, touch, gamepad, two-client NOT RUN. Evidence docs/evidence/LOBBY-04/README.md.
+
+LOBBY-03 READY FOR REVIEW | Local PlaceId 0 Play of `places/LOBBY-03-review.rbxl` captured desktop 873x484 and narrow 693x432 / 573x372. Helmet clears nav, logos render, BACK/return/cursor release verified. 1344x756, 750x381, touch, gamepad and two-client NOT RUN. Evidence docs/evidence/LOBBY-03/README.md.
+
+OPERATOR-02 REJECTED | NACRE failed director review. Sketchfab download BLOCKED. Evidence docs/evidence/OPERATOR-02.
+
+OPERATOR-01 IN PROGRESS | KINETIC failed the Blender visual gate (see docs/evidence/OPERATOR-01 KINETIC stills). Rocketbox Male_Adult_04 native rest passed; idle/walk deformation sheets exist; jacket-hand clipping remains. Studio import/upload and ZERO replacement NOT RUN. RECOVERY-02 preserved.
+
+RECOVERY-02 READY FOR REVIEW | Local PlaceId 0 Play capture 1746x968 shows ZERO boots on the harbor asphalt with contact shadow under the soles, helmet below the nav, and LOADOUT/OPERATORS/SETTINGS still opening. 1344x756, 750x381, real logo, touch, gamepad and two-client NOT RUN. Evidence docs/evidence/RECOVERY-02/README.md.
+
+RECOVERY-01 REJECTED | 15_verify_lobby.png showed ZERO floating above the contact oval. Occupancy 0.688 did not prove grounding. Evidence docs/evidence/RECOVERY-01/README.md.
+
+PLAY-FEEL-01 READY FOR REVIEW | Local PlaceId 0 Play recorded lobby, deploy, walk, sprint, ADS, fire, death and respawn. W walk 14 / FOV 80 and Shift+W tactical 26 / FOV 88 verified after the sprint gate. After Nova returned to 2×7 damage, a walk retest left health 87. Two-client, touch and gamepad NOT RUN. Evidence docs/evidence/PLAY-FEEL-01/README.md.
+
+ART-INTEGRATE-01 READY FOR REVIEW | Local PlaceId 0 Play at 873x484 showed approved human ZERO and curated harbor in the lobby, with menu tabs still opening. ZERO idle animation NOT RUN because the imported model has no clip. Evidence docs/evidence/ART-INTEGRATE-01/README.md.
+
+MENU-INTEGRATE-01 READY FOR REVIEW | Local PlaceId 0 Play verified A28 menu tabs, footer, CAREER BACK, DEPLOY and RETURN TO LOBBY at ~873-896x484. A03 touch, A04 gamepad, 1344x756, 750x381 and two-client NOT RUN. Evidence docs/evidence/MENU-INTEGRATE-01/README.md.
+
+CURATED-ART-01-A READY FOR REVIEW | Private lobby import integrated behind config; captures at 1344x756 and 750x381. Native 17.06/19.73 ms, 16:9 29.92/40.25. 3 loops pass (keyboard movement; deploy/return remote). Place v154, not published. EditableImage disabled -> shield logo fallback; no security change. A03 touch, A04 gamepad, two clients, phone perf NOT RUN. Evidence docs/evidence/CURATED-ART-01/README.md.
+
+CURATED-ART-01 READY FOR REVIEW | Blender candidate 1344x756 (43,471 tris) built from a few curated CC BY/CC0 assets with credits. Same-size before/after recorded. Native lobby 16.67 ms avg / 18.19 p95 (60 FPS, above the 45-49 baseline). Roblox import BLOCKED on owner approval for upload directory + GLB upload; no frame time after import can be claimed. Multiplayer/touch/device NOT RUN. Evidence docs/evidence/CURATED-ART-01/README.md.
+
+QUALITY-01-BRAND READY FOR REVIEW | Real Vanta logo from the local pixel deck verified in Studio at 1344x756 and 750x381; no invented asset ID or upload. A28 partial; A03 touch, A04 gamepad, two-client and device checks NOT RUN. Place v150, not published. Evidence docs/evidence/QUALITY-01/README.md.
+
+QUALITY-01 READY FOR REVIEW | 16:9 lobby composition captured at 1344x756; three lobby-practice-lobby loops passed with real movement; practice-death lobby bug fixed; frame times lobby 22.28 ms avg / 28.78 p95, practice 20.64 / 26.59. Place saved v148 (not published). A03 touch, A04 gamepad, A02 physical input, two-client and device checks NOT RUN. Evidence docs/evidence/QUALITY-01/README.md.
+
+QUALITY-01 IN PROGRESS | Lobby composition source-complete; Studio visual/device/two-client checks NOT RUN (Studio MCP disconnected). A28 partial only. Baseline perf recorded: avg 21.99 ms, p95 28.51 ms, worst 34.12 ms at 873x484. Evidence docs/evidence/QUALITY-01/README.md.
+
+MERGE-01 READY FOR REVIEW | Merged into place 85291622942077, saved version 141, not published. A28 partial: lobby/CAREER/STORE rendered in Studio Play at 873x484 after fixing a playScreen parent bug. A20/A24/A25 DataStore checks BLOCKED until Studio API access is enabled. A02-A07 input, multiplayer and device checks NOT RUN. Evidence docs/evidence/MERGE-01/README.md.
+
+M7-01-A READY FOR REVIEW | Persistence foundation offline-verified (ProfileSchema 58 checks, 34 suites, selene src, stylua, rojo). A20 save/rejoin, A24 DataStore failure and A25 concurrent session checks NOT RUN in Studio. Known limitation: last-write-wins across servers. Evidence docs/evidence/M7-01-A/README.md.
+
+VF-UI-07 READY FOR REVIEW | Lobby/Armory/marksman pass: PLAY reference layout, CAREER rank ladder, STORE wallet/catalog, Gunsmith 6 sockets (729 builds), sniper previews, ZENITH Blender renders. 33 Lune suites pass, selene src clean, stylua clean, rojo build exit 0. Studio A02/A03/A04/A06/A28 checks for the new screens NOT RUN. Evidence docs/evidence/VF-UI-07/README.md.
+
+MAP-10 READY FOR REVIEW | Offline rebuild tag Atlas24 with all Lune specs, Selene and StyLua clean; Studio runtime, device and performance gates NOT RUN. Evidence docs/evidence/MAP-10. Scenario matrix and logs in docs/evidence/MAP-10/README.md.
+MAP-09 READY FOR REVIEW | Atlas22 on codex/harbor-gameplay. Four revised arenas and a five-map comparison at docs/evidence/MAP-09/index.html. All 31 suites, Selene and StyLua passed. Open docs/ATLAS22_AGENT_HANDOFF.md and begin MAP-10 with Studio Server and three clients in places/DeadHarbor-Atlas22.rbxl. First test same-server pairing, then leave with two still playing. Use places/MapReview-Atlas22.rbxl only for visual inspection. Multiplayer, physical controls and performance remain open. Rollback e90f028.
+
+MAP-08 and LOBBY-10 READY FOR REVIEW | Dock20. See docs/evidence/MAP-08 and docs/evidence/LOBBY-10. Check all ten warehouse doors on two devices. Test queue cancel, pairing, death while paused, confirmed departure, natural results and redeploy with three Studio clients.
+
+MAP-07 READY FOR REVIEW | Map08 on codex/harbor-gameplay. Open docs/evidence/MAP-07/index.html for five Studio captures and five Blender studies. Play places/MapReview-Map08.rbxl for the gallery, or places/DeadHarbor-Map08.rbxl for gameplay. All 31 suites, Selene and StyLua passed. Next check a two-client exit and new deployment, then 6v6 readability and low-device performance. See docs/evidence/MAP-07/README.md. Rollback 9c322f8.
+
+PLAY-06 READY FOR REVIEW | Response23 on codex/harbor-gameplay. Five local modes, server rotation and firearm-gated solo Harbor. 30 suites pass. Studio solo win 24.10 s on Response20. Response23 playlist replication verified, visual retest blocked at 1x1. First unfinished check is live multiplayer. Open places/DeadHarbor-Response23.rbxl alone on a graphics-capable machine and start two clients for Kill Confirmed as detailed in docs/evidence/PLAY-06/README.md. Rollback 000f7d8 predates inherited Gemini changes.
+
+PLAY-05 READY FOR REVIEW | Response19 on codex/harbor-gameplay. Three solo encounters, warning indicators, sight-dependent capture speed and session best. 29 suites and solo keyboard win in 33.26 s. See docs/evidence/PLAY-05/README.md. Next run the aimed and smoke routes in places/DeadHarbor-Response19.rbxl alone. Multiplayer blocked by Studio graphics memory crash, physical controls and new tester assessment open. Rollback 47721c1.
+
+PLAY-05 IN PROGRESS | Deliverable A (Quay/NOVA alone) on local branch codex/harbor-gameplay from checkpoint 4798ecf; build Response16. [Baseline and before/after timings](../docs/evidence/PLAY-05/DELIVERABLE-A.md). 29 suites pass tagged and untagged, selene 0/0/0, stylua clean. Studio Play, full normal-input 60-90 s clip, two-client 1->2->1 and device checks are BLOCKED - awaiting owner Studio session. Next: Deliverable B and final README.md return package. Rollback 4798ecf.
+
+PLAY-02 READY FOR REVIEW | Local Response08b from 5791fa3. Input recovery, local shot feedback, two-client 3�1 and simulated touch verified. Evidence docs/evidence/PLAY-02/README.md. Rollback 5791fa3. First open check is physical input. Run adb devices -l and verify S22 identity before an owner-authorized private device test. No public deployment. Controller, physical multitouch and higher streak tiers still open.
+
+VF-UI-06 / PLAY-01 | READY FOR REVIEW | Local Tempo07d on 18c298c. Shared lobby header, session classes, cosmetic roster, FPS default, faster handling and uninterrupted solo Harbor respawn. See docs/evidence/VF-UI-06/README.md. Rollback 18c298c. First unfinished check is input recovery on focus and respawn. Open places/DeadHarbor-Tempo07d.rbxl, Play, deploy Harbor, switch away and back during death, verify VF_Training.Enabled, movement and shots on the first live frame. Then run two-client TDM and physical touch/controller checks. VF-UI-05 acceptance and release gates remain open.
+
+VF-UI-04 READY FOR REVIEW | [Shared stance and visual comparison](../docs/evidence/VF-UI-04/README.md). Open places/DeadHarbor-VisualUI04c.rbxl and test LOW swipe, dive queue and chat overlap with two clients and touch. Rollback VisualUI03.
+
+VF-UI-03 READY FOR REVIEW | [Combat overlays](../docs/evidence/VF-UI-03/README.md). Open places/DeadHarbor-VisualUI03.rbxl for two-client and phone contrast checks. Rollback VisualUI02b.
+
 # Acceptance matrix — initial status NOT RUN for every row
+
+VF-UI-02 READY FOR REVIEW | [Comparison evidence](../docs/evidence/VF-UI-02/README.md). Physical input, multiplayer and art acceptance outstanding.
+
+DH-03 READY FOR REVIEW | Deploy in main Studio. Walk through Quay, Exchange and North Shed in order with two seconds on each pad. Check the diamond advances, clears at completion and returns after reset. Repeat with two clients and a compact touch viewport. Solo evidence in docs/evidence/DH-03.
 
 Record result and evidence per build in `docs/evidence/<ticket>/`. Do not edit expected criteria simply to make a failing test pass. If device/Studio is unavailable, record NOT RUN. Automated pure Luau tests complement but never replace Roblox runtime tests. Use private test universes for cloud behavior. No production purchases in test without permission.
 
@@ -96,3 +163,21 @@ A-02-B READY FOR REVIEW. Run python tests/check_zero_v002.py and python scripts/
 M1-04-G READY FOR REVIEW | ARC-7 now suppresses local shots during mantle and requests held Aim once after mantle or equip. 71 controls checks passed. Local Studio solo at 873 × 524 showed one aim layer and less than 0.001 px sight error at 45/55/65 degrees using scripted first-person rendering. See docs/evidence/M1-04-G. Rollback 246500a. M1-02-C remains first unfinished. Next run the Shift focus-loss and touch-to-C checks, then verify held Aim recovery against the server and repeat projection in notched landscape.
 
 M1-04-H READY FOR REVIEW | 2026-12-18. Local Foundry harbor study with PROPOSED ZERO gear. Desktop and iPhone 17 Pro simulation passed scripted equip recovery and optical alignment at 45/55/65 degrees. Two confirmed feedback hits and a five-hit bot down with respawn passed in solo Play. 220 offline checks passed. See docs/evidence/M1-04-H. Check actual touch and Shift focus loss before closing M1.
+
+## DH01g | READY FOR REVIEW
+
+Build and run docs/evidence/DH-01. Confirm no timer or damage before Deploy. Check the three patrols, cover, two-second interrupted holds, one down per elimination, respawn, timeout and F2 lobby reset. Repeat with two clients, both perspectives, gamepad and touch. Only scenarios recorded in evidence have passed.
+
+## MAIN-01 | READY FOR REVIEW
+
+In main Studio only, run both PreviewMap choices sequentially. Check 100 HP before deployment, active combat after deployment, and unchanged practice geometry in Edit after Stop. Confirm no probe remains. Follow docs/evidence/DH-02. Repeat with two clients and touch before closing.
+## VF-UI-01 Visual presentation
+
+- PLAY presents the active Harbor and Practice deployments and identifies the planned modes. LOADOUT lists all six families, with ARC-7 available and Spark preview. Verify each lobby destination renders and can be reached by controller.
+- In TDM, verify scores and limit, countdown, results, the 300/550/850 streak milestones and new-life reset. Verify final-shot review only opens for the eliminated client, then closes on skip, respawn, menu entry or timeout.
+- On a landscape phone, hold movement while aiming and firing, then release fingers in both orders. Check the minimap, magazine, vitals, jump and touch controls for obstruction. Test changes between touch, keyboard and controller when available. Check controller stick movement and aim, trigger actions, reload, view, shoulder swap and menu navigation.
+- [Evidence and open checks](../docs/evidence/VF-UI-01/README.md).
+
+PLAY-03 | Run the [full two-client match and input checks](../docs/evidence/PLAY-03/README.md). Verify correct victory and defeat HUD, both teams scoring, three streaks, 0-0 reset, post-death movement and fire. On a physical S22 test simultaneous move, aim and trigger across death. On controller verify L2 + D-pad right avoids evade and sprint, D-pad right alone deploys gear, and release restores normal trigger input. Record latency under load and human time to first contact separately.
+
+PLAY-04 | See docs/evidence/PLAY-04/README.md. Repeat A/S, crouch-walk, W/X and view switch on independent clients and inspect foot sliding and wall clearance. Test respawn under mobile input and simultaneous sprint, aim and trigger on controller. Verify the original camera motion preferences at 0 and 100.

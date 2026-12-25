@@ -4,8 +4,10 @@ local v = Vector3.new
 local up = Vector3.yAxis
 local flat = v(1, 0, 1)
 local clips = require(game.ReplicatedStorage.shared.ZeroMotion)
+local AudioMixer = require(game.ReplicatedStorage.shared.AudioMixer)
+local GameAudio = require(script.Parent.GameAudio)
 local mathControl = require(script.Parent.ControlMath)
-local function new()
+local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 	local params = RaycastParams.new()
 	params.RespectCanCollide = true
 	local phase, weight = 0, 0
@@ -17,6 +19,8 @@ local function new()
 	local ready = 0
 	local breath = 0
 	local crouch, fall, elapsed, landing = 0, 0, 1, 0
+	local contacts: { [string]: boolean } = {}
+	local lastStep = -100
 
 	local function advance(
 		mode: string,
@@ -41,14 +45,14 @@ local function new()
 			lead = if phase < 0.5 then -1 else 1
 		end
 		slide = math.clamp(
-			slide + (if mode == "Slide" then dt / 0.18 else -dt / (if mode == "Prone" then 0.40 else 0.19)),
+			slide + (if mode == "Slide" then dt / 0.15 else -dt / (if mode == "Prone" then 0.40 else 0.22)),
 			0,
 			1
 		)
 		if mode ~= "Prone" or depth == 1 then
 			slideSink = slide
 		end
-		crouch += ((if mode == "Crouch" then 1 else 0) - crouch) * (1 - math.exp(-14 * dt))
+		crouch += ((if mode == "Crouch" then 1 else 0) - crouch) * (1 - math.exp(-16 * dt))
 		if mode == "Airborne" then
 			fall = math.max(fall, -(vertical or 0))
 			elapsed = 0
@@ -77,6 +81,8 @@ local function new()
 	local function reset()
 		owner = nil
 		table.clear(plants)
+		table.clear(contacts)
+		lastStep = -100
 		velocity = Vector3.zero
 		phase, weight = 0, 0
 		runBlend = 0
@@ -104,10 +110,11 @@ local function new()
 			weight = 0
 			velocity = root.AssemblyLinearVelocity * flat
 			local speed = math.min(velocity.Magnitude, 26)
-			phase = (phase + dt * speed / math.clamp(2.5 + speed * 0.21, 2.5, 7.8)) % 1
+			phase = (phase + dt * speed / clips.stride(speed)) % 1
 			return 0
 		end
-		weight = math.min(1, weight + dt * 9)
+		weight = math.min(1, weight + dt * 11)
+		local now = os.clock()
 
 		local low = smooth(extension)
 		local skid = smooth(slide)
@@ -115,20 +122,25 @@ local function new()
 		local facing = CFrame.lookAt(Vector3.zero, view)
 		local floor = root.Position - up * (h.HipHeight + root.Size.Y / 2)
 		local planar = root.AssemblyLinearVelocity * flat
-		velocity = velocity:Lerp(planar, 1 - math.exp(-22 * dt))
+		velocity = velocity:Lerp(planar, 1 - math.exp(-26 * dt))
 		local speed = math.min(26, velocity.Magnitude)
 		local travel = if speed > 0.25 then velocity.Unit else Vector3.zero
 		local amount = math.min(1, speed / 5)
-		local stride = math.clamp(2.5 + speed * 0.21, 2.5, 7.8)
+		local stride = clips.stride(speed)
 		phase = (phase + dt * speed / stride) % 1
 		local beat = phase * 2 * math.pi
 		local sway = math.sin(beat) * amount * (1 - skid) * (1 - flight)
 		local localDir = facing:VectorToObjectSpace(velocity) / 26
-		local sink = (0.1 + 0.27 * amount) * (1 - crouch) + 0.78 * crouch + landing
+		local sink = 0.1 + landing
 		local lateral = math.abs(travel:Dot(facing.RightVector)) * amount
-		local height = 2.93 - sink + 0.052 * amount * math.cos(2 * beat)
+		local height = 2.93 - sink
 		runBlend += (clips.sprint(speed) - runBlend) * (1 - math.exp(-16 * dt))
 		local run = runBlend * (1 - skid) * (1 - low)
+		local bendWeight = if crouch > 0.01 then crouch else 0
+		local pelvis, pitch = clips.body(phase, run, bendWeight)
+		local gaitWeight = math.max(amount, bendWeight) * (1 - skid) * (1 - low)
+		height += (0.10 + pelvis * 3.2) * gaitWeight
+		local tilt = (pitch - 0.14) * gaitWeight
 		-- Left shoulder leads. Leave the native rig and its movement inputs untouched.
 		local armed = not h:GetAttribute("VFStowed") and not h:GetAttribute("VFMantle")
 		ready += ((if armed then 1 else 0) - ready) * (1 - math.exp(-14 * dt))
@@ -145,7 +157,7 @@ local function new()
 		local spine = CFrame.new(pivot)
 			* facing
 			* CFrame.Angles(
-				-1.39 * low + (0.15 * localDir.Z - 0.095 * run) * (1 - low) * (1 - skid) + 0.29 * skid,
+				-1.39 * low + (0.07 * localDir.Z - 0.12 * run) * (1 - low) * (1 - skid) + 0.29 * skid,
 				0.065 * sway + lead * skid * 0.18,
 				-(0.13 + 0.29 * flight) * localDir.X
 			)
@@ -160,7 +172,7 @@ local function new()
 		local drive = base
 			* CFrame.new(waist)
 			* CFrame.Angles(
-				-0.11 * run - 0.14 * skid - 0.14 * hold + 0.012 * rise * hold,
+				-tilt + 0.1 * run - 0.14 * skid - 0.14 * hold + 0.012 * rise * hold,
 				-0.21 * run * sway - 0.34 * hold - 0.11 * hold * sway,
 				-0.045 * run * sway - 0.052 * hold
 			)
@@ -200,7 +212,8 @@ local function new()
 			local t = (phase + (if s == 1 then 0.5 else 0)) % 1
 			local stance = math.min(0.52, (2.18 - 0.26 * lateral) / stride)
 			local u = math.clamp((t - stance) / (1 - stance), 0, 1)
-			local lift = math.sin(math.pi * u) * amount
+			local shoeLift, shoePitch = clips.foot(u, run, bendWeight)
+			local lift = shoeLift * amount * 3.2
 			local reach = stride * stance * 0.5 * amount
 			local home = floor + facing.RightVector * (0.43 * s)
 			home += (facing.RightVector * 0.105 - facing.LookVector * 0.32) * s * hold * (1 - amount)
@@ -227,9 +240,18 @@ local function new()
 			goal = goal:Lerp(shoe, skid):Lerp(crawl, low)
 			local hit = workspace:Raycast(goal + up * 1.35, -up * 2.55, params)
 			local normal = if hit and hit.Normal.Y > 0.55 then hit.Normal else up
+			-- One surface-tagged footstep per plant. Observer solvers and
+			-- special stances stay silent; this never touches gameplay state.
+			local planted = t < stance and speed > 0.7 and skid < 0.1 and low < 0.5
+			if emitSteps and planted and not contacts[side] and now - lastStep >= AudioMixer.StepInterval(speed) then
+				lastStep = now
+				local surface = AudioMixer.Surface(if hit then hit.Material.Name else "Default")
+				GameAudio.Footstep(surface, speed, crouch > 0.5, if stepOrigin then stepOrigin() else nil)
+			end
+			contacts[side] = planted
 			local target = (if hit then hit.Position else goal)
 				+ up
-					* (0.448 + flight * (if s == lead then 1.41 else 1.02) + lift * (0.43 - 0.34 * low) * (1 - skid) + 0.17 * low)
+					* (0.448 + flight * (if s == lead then 1.41 else 1.02) + lift * (1 - 0.87 * low) * (1 - skid) + 0.17 * low)
 			local axis = target - origin
 			local dir = if axis.Magnitude > 0.001 then axis.Unit else -up
 			local l1, l2 = (b - a).Magnitude, (c - b).Magnitude
@@ -260,11 +282,15 @@ local function new()
 				f[side .. "LowerLeg"] * c,
 				align(up, normal)
 					* facing
-					* CFrame.Angles(0.54 * skid - 0.22 * lift * (1 - skid) - 1.13 * low, -s * (0.09 + 0.32 * low), 0)
+					* CFrame.Angles(
+						0.54 * skid + shoePitch * amount * (1 - skid) * (1 - low) - 1.13 * low,
+						-s * (0.09 + 0.32 * low),
+						0
+					)
 			)
 		end
 		return low
 	end
 	return { pose = pose, reset = reset, advance = advance }
 end
-return { new = new, localFeet = new() }
+return { new = new, localFeet = new(true) }

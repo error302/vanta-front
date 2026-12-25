@@ -4,7 +4,8 @@ local players = game:GetService("Players")
 local run = game:GetService("RunService")
 local v = Vector3.new
 local pads = { v(-25, 0.2, -14), v(-25, 4.7, -40), v(-23, 4.7, -53), v(-28, 4.7, -65), v(-23, 4.7, -77) }
-local function start()
+local function start(origin: Vector3?)
+	local offset = origin or Vector3.zero
 	local elapsed = 0
 	return run.Heartbeat:Connect(function(dt)
 		elapsed += dt
@@ -20,7 +21,14 @@ local function start()
 			if not h or not root or h.Health <= 0 then
 				continue
 			end
-			local pos = root.Position
+			if p:GetAttribute("VFDeployReady") ~= "TrainingFacility" then
+				if h:GetAttribute("TrialPad") then
+					h:SetAttribute("TrialPad", nil)
+					h:SetAttribute("TrialStart", nil)
+				end
+				continue
+			end
+			local pos = root.Position - offset
 			local stage = h:GetAttribute("TrialPad") or 0
 			local floor = pos.Y - h.HipHeight - root.Size.Y / 2
 			local function on(index: number)

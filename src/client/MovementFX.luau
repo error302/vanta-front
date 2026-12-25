@@ -1,5 +1,6 @@
 --!strict
 -- Remove only our own last local transform before native camera input runs.
+local clips = require(game.ReplicatedStorage.shared.ZeroMotion)
 local input = game:GetService("UserInputService")
 local player = game.Players.LocalPlayer
 local gui = Instance.new("ScreenGui")
@@ -34,8 +35,7 @@ local function before(cam: Camera)
 	last = nil
 end
 -- Exact critical damping with a constant goal over a render step.
-local function spring(x: number, v: number, target: number, dt: number)
-	local k = 24
+local function spring(x: number, v: number, target: number, dt: number, k: number)
 	local a = x - target
 	local b = v + k * a
 	local d = math.exp(-k * dt)
@@ -45,6 +45,7 @@ local elapsed = 0
 local old = Vector3.zero
 local floorY: number? = nil
 local stepOffset = 0
+local dip, dipV, airTime, fallSpeed = 0, 0, 0, 0
 local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet: boolean)
 	local root = h.RootPart
 	if not root then
@@ -55,8 +56,22 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 	local mode = h:GetAttribute("VFMode") or "Idle"
 	local walking = mode == "Walk" or mode == "Tactical" or mode == "Sprint" or mode == "Crouch"
 	local ground = h.FloorMaterial ~= Enum.Material.Air
+	-- Landing weight: only a real fall counts, so stair steps and floor flicker stay quiet.
+	if ground then
+		if airTime > 0.08 and fallSpeed < -10 then
+			dipV += math.clamp(-fallSpeed * 0.006, 0, 0.18)
+		end
+		airTime, fallSpeed = 0, 0
+	else
+		airTime += dt
+		fallSpeed = math.min(fallSpeed, root.AssemblyLinearVelocity.Y)
+	end
 	local step = if walking and ground then math.min(speed / 22, 1) else 0
-	phase = (phase + dt * math.min(speed, 26) * math.pi * 2 / math.clamp(2.5 + speed * 0.21, 2.5, 7.8)) % (math.pi * 2)
+	phase = (phase + dt * math.min(speed, 26) * math.pi * 2 / clips.stride(speed)) % (math.pi * 2)
+	local running = clips.sprint(speed)
+	local crouched = mode == "Crouch"
+	local pelvis = clips.body(phase / (2 * math.pi), running, if crouched then 1 else 0)
+	local bobTarget = pelvis + (if crouched then 0.268 else 0.066 + 0.053 * running)
 	local lateral = math.clamp(vel:Dot(cam.CFrame.RightVector) / 24, -1, 1)
 	local lean = if mode == "Dive" then 0.045 elseif mode == "Slide" then 0.03 elseif walking then 0.017 else 0
 	local amount = (player:GetAttribute("VFCameraMotion") or 100) / 100
@@ -69,10 +84,12 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 	end
 	if quiet or amount == 0 then
 		bank, bob, bankV, bobV = 0, 0, 0, 0
+		dip, dipV = 0, 0
 	else
-		bank, bankV = spring(bank, bankV, -lean * lateral * amount, dt)
-		bob, bobV = spring(bob, bobV, if first then 0.045 * amount * math.sin(phase * 2) * step else 0, dt)
-		offset = CFrame.new(0, bob, 0) * CFrame.Angles(0, 0, bank)
+		bank, bankV = spring(bank, bankV, -lean * lateral * amount, dt, 28)
+		bob, bobV = spring(bob, bobV, if first then 1.2 * amount * bobTarget * step else 0, dt, 24)
+		dip, dipV = spring(dip, dipV, 0, dt, 20)
+		offset = CFrame.new(0, bob - dip, 0) * CFrame.Angles(0, 0, bank)
 		if first then
 			offset += cam.CFrame:VectorToObjectSpace(Vector3.yAxis * stepOffset * amount)
 		end
@@ -96,4 +113,10 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 		elapsed = 0
 	end
 end
-return { before = before, after = after }
+return {
+	phase = function()
+		return phase
+	end,
+	before = before,
+	after = after,
+}

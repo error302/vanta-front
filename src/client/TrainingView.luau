@@ -1,19 +1,29 @@
 --!strict
 local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
+local CameraPolicy = require(script.Parent.CameraPolicy)
 local effects = require(script.Parent.MovementFX)
 local player = game:GetService("Players").LocalPlayer
 local run = game:GetService("RunService")
+local lighting = game:GetService("Lighting")
+local userInput = game:GetService("UserInputService")
 local storage = game:GetService("ReplicatedStorage")
 local Inputs = require(script.Parent:WaitForChild("Inputs"))
 local desk = require(script.Parent.ControlDesk)
+local MouseLook = require(script.Parent.MouseLook)
 local Pulse = require(script.Parent:WaitForChild("Pulse"))
 local request = storage:WaitForChild("VF_Request") :: RemoteEvent
 local response = storage:WaitForChild("VF_Response") :: RemoteEvent
 response.OnClientEvent:Connect(Pulse.response)
+require(script.Parent.DeathReview).start(storage:WaitForChild("VF_DeathReview") :: RemoteEvent, script)
 require(script.Parent:WaitForChild("TrainingPose"))
 local harbor = storage:GetAttribute("VFMap") == "DeadHarbor"
 if harbor then
 	require(script.Parent:WaitForChild("RelayDisplay"))
+	task.spawn(function()
+		if workspace:WaitForChild("VF_Practice", 30) then
+			require(script.Parent:WaitForChild("TrialDisplay"))
+		end
+	end)
 else
 	require(script.Parent:WaitForChild("TrialDisplay"))
 end
@@ -23,6 +33,7 @@ task.spawn(function()
 end)
 local side = 1
 local body: Humanoid? = nil
+local shoulder = 4.65
 local aimBlocked = false
 local controls = require(script.Parent.ControlMath)
 local ticket, deadline = 0, 0
@@ -37,27 +48,62 @@ local function previewMode(h: Humanoid)
 	return controls.preview(mode, previewLow, deadline, now, ack)
 end
 local lastLiveView: CFrame? = nil
-local function apply()
+local function apply(transition: boolean?)
+	if
+		transition
+		and userInput.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		and Inputs.enabled()
+		and player:GetAttribute("VFMenuOpen") ~= true
+	then
+		MouseLook.beforeViewChange()
+	end
 	player.CameraMode = if first then Enum.CameraMode.LockFirstPerson else Enum.CameraMode.Classic
-	player.CameraMaxZoomDistance = if first then 0.5 else 4.65
-	player.CameraMinZoomDistance = player.CameraMaxZoomDistance
+	if first then
+		player.CameraMinZoomDistance = 0.5
+		player.CameraMaxZoomDistance = 0.5
+	else
+		player.CameraMaxZoomDistance = 4.65
+		player.CameraMinZoomDistance = 4.65
+	end
 	if Inputs.touch then
 		Inputs.touch.update(first, side)
 	end
 end
+player:GetAttributeChangedSignal("VFMenuPerspective"):Connect(function()
+	first = player:GetAttribute("VFMenuPerspective") == "FPS" or player:GetAttribute("VFMenuPerspective") == "Fists"
+	if not player:GetAttribute("VFMenuOpen") then
+		apply(true)
+	end
+end)
+local openingView = true
+local shownSpawn: number? = nil
+player:GetAttributeChangedSignal("VFMenuOpen"):Connect(function()
+	if not player:GetAttribute("VFMenuOpen") then
+		first = player:GetAttribute("VFMenuPerspective") == "FPS" or player:GetAttribute("VFMenuPerspective") == "Fists"
+		apply()
+		-- Preserve the saved view until a fresh server spawn is replicated.
+		openingView = false
+		desk.reset()
+	end
+end)
 local function spawnView(character: Model)
 	local h = character:WaitForChild("Humanoid", 10)
 	if h and h:IsA("Humanoid") and player.Character == character then
 		body = h
+		openingView = true
 		aimBlocked = false
-		first = player:GetAttribute("VFMenuPerspective") == "FPS"
+		first = player:GetAttribute("VFMenuPerspective") == "FPS" or player:GetAttribute("VFMenuPerspective") == "Fists"
 		apply()
 	end
 end
 player.CharacterAdded:Connect(spawnView)
-player.CharacterRemoving:Connect(function()
+player.CharacterRemoving:Connect(function(character)
+	if body and body.Parent ~= character then
+		return
+	end
 	previewLow = nil
 	body = nil
+	MouseLook.release()
 end)
 if player.Character then
 	task.spawn(spawnView, player.Character)
@@ -105,7 +151,7 @@ Inputs.changed:Connect(function(name: string, pressed: boolean)
 			request:FireServer(name, true)
 		end
 	elseif name == "Stow" and pressed and body then
-		request:FireServer("Stow", not body:GetAttribute("VFStowed"))
+		request:FireServer("Cycle")
 	elseif name == "Aim" then
 		if not pressed or not aimBlocked then
 			request:FireServer(name, pressed)
@@ -115,20 +161,55 @@ Inputs.changed:Connect(function(name: string, pressed: boolean)
 			previewLow = nil
 		end
 		request:FireServer(name, pressed)
-	elseif pressed and name == "Pulse" and body and not body:GetAttribute("VFStowed") then
-		Pulse.pulse(request)
+	elseif pressed and name == "Pulse" and body then
+		if body:GetAttribute("VFStowed") then
+			request:FireServer("Gear", "Strike", workspace.CurrentCamera.CFrame.LookVector)
+		elseif not openingView and shownSpawn == body:GetAttribute("VFSpawnAt") then
+			Pulse.pulse(request)
+		end
 	elseif pressed and name == "View" then
 		first = not first
-		apply()
+		player:SetAttribute("VFMenuPerspective", if first then "FPS" else "TPS")
 	elseif pressed and name == "Shoulder" and not first then
 		side = -side
-		apply()
+		apply(true)
 	end
 end)
+if run:IsStudio() and game.PlaceId == 0 then
+	local padSmoke = false
+	userInput.InputBegan:Connect(function(i, used)
+		if used or not Inputs.enabled() then
+			return
+		end
+		local k = i.KeyCode
+		if
+			k == Enum.KeyCode.Four
+			or k == Enum.KeyCode.DPadRight and userInput:IsGamepadButtonDown(i.UserInputType, Enum.KeyCode.ButtonL2)
+		then
+			request:FireServer("Streak")
+		elseif k == Enum.KeyCode.G or k == Enum.KeyCode.B or k == Enum.KeyCode.DPadRight then
+			local smoke = k == Enum.KeyCode.B or (k == Enum.KeyCode.DPadRight and padSmoke)
+			request:FireServer("Gear", if smoke then "Smoke" else "Frag", workspace.CurrentCamera.CFrame.LookVector)
+			if k == Enum.KeyCode.DPadRight then
+				padSmoke = not padSmoke
+			end
+		end
+	end)
+end
 -- Native controls supply a normalized direction, with brief momentum only while sliding.
 local paramsMantle = RaycastParams.new()
 paramsMantle.FilterType = Enum.RaycastFilterType.Include
-paramsMantle.FilterDescendantsInstances = { workspace:WaitForChild("VF_Training") }
+local primaryMap = workspace:WaitForChild("VF_Training")
+paramsMantle.FilterDescendantsInstances = { primaryMap }
+if harbor then
+	task.spawn(function()
+		local arena = workspace:WaitForChild("VF_Practice", 30)
+		local range = arena and arena:WaitForChild("VF_Training", 30)
+		if range then
+			paramsMantle.FilterDescendantsInstances = { primaryMap, range }
+		end
+	end)
+end
 local runTime = 0
 local tactical = false
 local probe = 0
@@ -140,7 +221,6 @@ local function setTac(on: boolean)
 end
 local grace = 0
 local activeBody: Humanoid? = nil
-local userInput = game:GetService("UserInputService")
 local finger: InputObject? = nil
 local origin = Vector2.zero
 local function clearStick()
@@ -195,7 +275,7 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		return
 	end
 	local desired = h.MoveDirection
-	local touchStick = userInput:GetLastInputType() == Enum.UserInputType.Touch
+	local touchStick = userInput.PreferredInput == Enum.PreferredInput.Touch
 	local cam = workspace.CurrentCamera
 	local look = if cam then cam.CFrame.LookVector * Vector3.new(1, 0, 1) else Vector3.zero
 	local stick = finger
@@ -210,24 +290,30 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		desired = if delta.Magnitude > 5 then axis.Unit * controls.travel(delta.Magnitude, radius) else Vector3.zero
 	end
 	local upright = h:GetAttribute("VFMode") ~= "Prone"
+	-- Side steps and reversals should not start a sprint or pump the camera.
+	local forwardInput = look.Magnitude > 0.01 and desired.Magnitude > 0.01 and desired.Unit:Dot(look.Unit) or 0
 	local strong = upright
+		and forwardInput >= (if tactical then 0.38 else 0.62)
 		and desired.Magnitude >= (if tactical then 0.63 elseif touchStick then 0.9 else 0.81)
 		and not Inputs.isHeld("Aim")
 		and (tactical or not Inputs.isHeld("Crouch"))
 		and not h:GetAttribute("VFRefill")
-	if strong then
-		grace = 0.24
+	local wantsRun = controls.wantsRun(Inputs.isHeld("Sprint"), touchStick)
+	if strong and wantsRun then
+		grace = 0.12
 	else
 		grace = math.max(0, grace - dt)
 	end
 	local keep = upright
 		and tactical
+		and wantsRun
 		and grace > 0
+		and forwardInput > 0.12
 		and desired.Magnitude > 0.12
 		and not Inputs.isHeld("Aim")
 		and not h:GetAttribute("VFRefill")
-	runTime = if strong then runTime + dt elseif keep then runTime else 0
-	setTac(runTime > 0.24)
+	runTime = if strong and wantsRun then runTime + dt elseif keep then runTime else 0
+	setTac(runTime >= cfg.TacticalDelay)
 
 	if
 		strong
@@ -283,7 +369,7 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		local x, z = controls.stick(direction.X, direction.Z, desired.X, desired.Z, dt)
 		direction = Vector3.new(x, 0, z)
 		h:Move(direction, false)
-	elseif state == "Airborne" or state == "Tactical" or state == "Sprint" or state == "Walk" then
+	elseif state == "Airborne" or state == "Tactical" or state == "Sprint" or state == "Walk" or state == "Crouch" then
 		local rate = if state == "Airborne" then cfg.AirSteer elseif desired.Magnitude < 0.1 then cfg.Brake else cfg.Turn
 		direction = direction:Lerp(desired, 1 - math.exp(-dt * rate))
 		if direction.Magnitude < 0.015 then
@@ -296,9 +382,21 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 end)
 local feet = require(script.Parent.Footwork).localFeet
 require(script.Parent.ZeroObservers)
+local adsDof = lighting:FindFirstChild("VF_AdsDepthOfField") :: DepthOfFieldEffect?
+if not adsDof or not adsDof:IsA("DepthOfFieldEffect") then
+	local dof = Instance.new("DepthOfFieldEffect")
+	dof.Name = "VF_AdsDepthOfField"
+	dof.Enabled = false
+	dof.FocusDistance = 28
+	dof.InFocusRadius = 22
+	dof.NearIntensity = 0
+	dof.FarIntensity = 0
+	dof.Parent = lighting
+	adsDof = dof
+end
 local cameraDepth, slideDepth = 3.22, 0
-local openingView = true
 local lastRoot = CFrame.identity
+local lastFirst: boolean? = nil
 local params = RaycastParams.new()
 local function focusActive(h: Humanoid, mode: string): boolean
 	return Inputs.isHeld("Aim")
@@ -312,16 +410,21 @@ end
 run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, function(dt)
 	local cam = workspace.CurrentCamera
 	local h = body
-	local visible = h ~= nil and h.Health > 0
+	local visible = h ~= nil and h.Health > 0 and not player:GetAttribute("VFMenuOpen")
 	Pulse.gui.Enabled = visible
 	if Inputs.touch then
 		Inputs.touch.screen.Enabled = visible
+			and (userInput.PreferredInput == Enum.PreferredInput.Touch or desk.active())
 	end
 	if not visible then
 		feet.advance("Idle", 1)
 		Pulse.hideHands()
 		Pulse.suit.Parent = nil
 		Pulse.model.Parent = nil
+		if adsDof then
+			adsDof.FarIntensity = 0
+			adsDof.Enabled = false
+		end
 		return
 	end
 	if not cam or not h then
@@ -329,7 +432,6 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	end
 	local mode = previewMode(h)
 	effects.before(cam)
-	desk.start(cam)
 	local diveTime = if mode == "Dive"
 		then (workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)) / cfg.DiveTime
 		else nil
@@ -367,8 +469,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	end
 	aimBlocked = blocked
 	if Inputs.touch then
-		Inputs.touch.Stow.Text = if stowed then "EQUIP" else "FISTS"
-		Inputs.touch.Pulse.Visible = not stowed
+		Inputs.touch.Pulse.Visible = not stowed or h:GetAttribute("VFFrag") ~= nil
 		Inputs.touch.Aim.Visible = not stowed
 		Inputs.touch.Reload.Visible = not stowed
 		Inputs.touch.motion(mode, tactical, Inputs.isHeld("Sprint"), h:GetAttribute("VFStayLow") == true)
@@ -379,21 +480,38 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		low += impact * 0.56 * ((player:GetAttribute("VFCameraMotion") or 100) / 100)
 	end
 	local blend = 1 - math.exp(-dt * 15)
+	if not first then
+		shoulder += ((if focus then 3.65 else 4.65) - shoulder) * blend
+		player.CameraMaxZoomDistance = shoulder
+		player.CameraMinZoomDistance = shoulder
+	else
+		shoulder = 4.65
+	end
 	local target = (player:GetAttribute("VFFieldView") or cfg.FirstFov) - (if first then 0 else 5)
-	if (mode == "Sprint" or mode == "Tactical" or (mode == "Slide" and tactical)) and not reduced then
+	if (mode == "Sprint" or mode == "Tactical" or (mode == "Slide" and tactical)) and not reduced and not focus then
 		target += if tactical then cfg.TacticalFov else cfg.SprintFov
 	end
 	if focus then
 		target -= if first then 21 else 12
 	end
-	cam.FieldOfView += (target - cam.FieldOfView) * blend
+	local fovBlend = 1 - math.exp(-dt * (if focus then 22 else 15))
+	cam.FieldOfView += (target - cam.FieldOfView) * fovBlend
+	if adsDof then
+		local targetFar = if focus and not reduced then 0.28 else 0
+		adsDof.FarIntensity += (targetFar - adsDof.FarIntensity) * fovBlend
+		adsDof.Enabled = adsDof.FarIntensity >= 0.005
+	end
 	local offset =
 		Vector3.new(if first then 0 else side * (if focus then 1.25 else 1.72), (if first then 0 else -0.1) - low, 0)
 	-- Third-person offset stays on the chosen screen side even when running in reverse.
 	local root = h.RootPart
-	local flat = cam.CFrame.LookVector * Vector3.new(1, 0, 1)
-	if root and not first and flat.Magnitude > 0.01 then
-		offset = root.CFrame:VectorToObjectSpace(CFrame.lookAt(Vector3.zero, flat):VectorToWorldSpace(offset))
+	-- Project the camera's right vector instead of its look vector. The look
+	-- projection collapses when aiming near straight up or down and makes the
+	-- shoulder offset swing between frames.
+	local right = cam.CFrame.RightVector * Vector3.new(1, 0, 1)
+	if root and not first and right.Magnitude > 0.01 then
+		right = right.Unit
+		offset = root.CFrame:VectorToObjectSpace(right * offset.X + Vector3.yAxis * offset.Y)
 	end
 	local previous = if root
 		then root.CFrame:VectorToObjectSpace(lastRoot:VectorToWorldSpace(h.CameraOffset))
@@ -402,16 +520,26 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		lastRoot = root.CFrame.Rotation
 	end
 	local cameraRate = if mode == "Slide" or mode == "Crouch"
-		then 13
+		then 15
 		elseif mode == "Dive" or mode == "Roll" then 26
 		else 17
-	local nextOffset = previous:Lerp(offset, if reduced then 1 else 1 - math.exp(-cameraRate * dt))
-	if root and h.Parent and nextOffset.Magnitude > 0.05 then
+	-- A perspective flip is a cut, not a glide: snap the offset so the camera
+	-- never slides from the TPS shoulder into FPS (or back).
+	local nextOffset = if lastFirst ~= nil and lastFirst ~= first
+		then offset
+		else previous:Lerp(offset, if reduced then 1 else 1 - math.exp(-cameraRate * dt))
+	lastFirst = first
+	-- Only the shoulder offset needs wall clearance. Casting the full offset
+	-- let the vertical stance drop hit the floor and shortened it, so crouch
+	-- and prone never reached their camera depth and popped near walls.
+	local horizontal = if first then Vector3.zero else nextOffset * Vector3.new(1, 0, 1)
+	if root and h.Parent and horizontal.Magnitude > 0.05 then
 		params.FilterDescendantsInstances = { h.Parent }
-		local dir = root.CFrame:VectorToWorldSpace(nextOffset)
-		local wall = workspace:Raycast(root.Position + Vector3.yAxis * 1.5, dir, params)
+		local world = root.CFrame:VectorToWorldSpace(horizontal)
+		local wall = workspace:Raycast(root.Position + Vector3.yAxis * 1.5, world, params)
 		if wall then
-			nextOffset = nextOffset.Unit * math.max(0, wall.Distance - 0.3)
+			local x, y, z = controls.clearance(horizontal.X, horizontal.Z, nextOffset.Y, wall.Distance)
+			nextOffset = Vector3.new(x, y, z)
 		end
 	end
 	h.CameraOffset = nextOffset
@@ -419,21 +547,73 @@ end)
 run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	local cam = workspace.CurrentCamera
 	local h = body
-	if cam and h and h.Health > 0 then
-		-- Let the native camera set its spawn transform before framing the lane once.
-		if openingView and cam.CameraType == Enum.CameraType.Custom and cam.CameraSubject == h and h.RootPart then
-			local distance = (cam.CFrame.Position - h.RootPart.Position).Magnitude
-			if first or distance < 9 then
-				openingView = false
-				if not first then
-					local target = cam.Focus.Position
-					cam.CFrame = CFrame.lookAt(target + Vector3.new(0, 0.26, 4.65), target)
+	if player:GetAttribute("VFMenuOpen") then
+		MouseLook.release()
+		return
+	end
+	if cam and player:GetAttribute("VFOut") then
+		MouseLook.release()
+		openingView = true
+		Pulse.model.Parent = nil
+		for _, ally in game.Players:GetPlayers() do
+			if
+				ally ~= player
+				and ally:GetAttribute("VFTeam") == player:GetAttribute("VFTeam")
+				and not ally:GetAttribute("VFOut")
+			then
+				local live = ally.Character and ally.Character:FindFirstChildOfClass("Humanoid")
+				if live and live.Health > 0 then
+					cam.CameraSubject = live
+					cam.CameraType = Enum.CameraType.Custom
+					return
 				end
 			end
 		end
+		if lastLiveView then
+			cam.CFrame = lastLiveView
+		end
+		return
+	end
+	if cam and h and h.Health > 0 then
+		-- The lobby may have taken the camera before a native subject existed.
+		local stamp = h:GetAttribute("VFSpawnAt")
+		local newSpawn = stamp ~= nil and shownSpawn ~= stamp
+		if (openingView or newSpawn) and h.RootPart then
+			shownSpawn = stamp
+			openingView = false
+			desk.reset()
+			local root = h.RootPart
+			local look = (h:GetAttribute("VFSpawnLook") or root.CFrame.LookVector) * Vector3.new(1, 0, 1)
+			if look.Magnitude < 0.01 then
+				look = Vector3.new(0, 0, -1)
+			end
+			look = look.Unit
+			local head = root.Position + Vector3.yAxis * 1.5
+			local target = head + (if first then Vector3.zero else look:Cross(Vector3.yAxis) * (side * 1.65))
+			cam.CameraSubject = h
+			cam.Focus = CFrame.new(head)
+			cam.CFrame = if first
+				then CFrame.lookAt(head, head + look)
+				else CFrame.lookAt(target - look * shoulder + Vector3.yAxis * 0.18, target)
+			cam.CameraType = Enum.CameraType.Custom
+		end
 		local mode = h:GetAttribute("VFMode") or "Idle"
 		local focus = focusActive(h, mode)
+		-- Sample consecutive native camera frames. Presentation layers run
+		-- after this step, so the previous presented frame must not be used as
+		-- the baseline or their offsets feed back into the sensitivity gain.
+		desk.start(cam)
 		desk.finish(cam, focus)
+		local livePlay = CameraPolicy.CanLockDesktop(
+			Inputs.enabled(),
+			desk.active(),
+			userInput.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		)
+		MouseLook.update(cam, h, not first and livePlay, livePlay, first)
+		if livePlay then
+			userInput.MouseBehavior = Enum.MouseBehavior.LockCenter
+			userInput.MouseIconEnabled = false
+		end
 		local blocked = h:GetAttribute("VFStowed") == true or mode == "Mantle" or h:GetAttribute("VFMantle") ~= nil
 		Pulse.camera(cam, dt, blocked)
 		effects.after(cam, h, first, dt, desk.active() or focus or player:GetAttribute("VFReducedMotion") == true)
@@ -444,9 +624,12 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 			Pulse.pulse(request)
 		end
 		Pulse.render(cam, h, first, side, mode, focus, dt)
-	elseif cam and lastLiveView and cam.CameraType == Enum.CameraType.Custom then
-		-- Hold the last live view while the native character is being replaced.
-		cam.CFrame = lastLiveView
+	else
+		MouseLook.release()
+		if cam and lastLiveView and cam.CameraType == Enum.CameraType.Custom then
+			-- Hold the last live view while the native character is being replaced.
+			cam.CFrame = lastLiveView
+		end
 	end
 end)
 return true

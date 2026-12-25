@@ -1,10 +1,12 @@
 --!strict
 -- MENU-01 shared UI primitives built from MenuTheme tokens.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local MenuTheme = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme"))
 
 local Components = {}
-local handlers: { [TextButton]: () -> () } = {}
+-- Weak keys: destroyed screen buttons must not be kept alive by this table.
+local handlers: { [TextButton]: () -> () } = setmetatable({}, { __mode = "k" }) :: any
 
 -- Programmatic activation for keyboard Return on the focused button.
 function Components.Invoke(button: GuiObject): boolean
@@ -19,6 +21,12 @@ function Components.Invoke(button: GuiObject): boolean
 	return true
 end
 
+-- Register a programmatic handler for a TextButton built outside this module.
+function Components.Bind(button: TextButton, onActivate: () -> ())
+	handlers[button] = onActivate
+	button.Activated:Connect(onActivate)
+end
+
 export type LabelOptions = {
 	text: string?,
 	size: UDim2,
@@ -29,6 +37,7 @@ export type LabelOptions = {
 	textSize: number?,
 	align: Enum.TextXAlignment?,
 	wrap: boolean?,
+	truncate: Enum.TextTruncate?,
 	zIndex: number?,
 	name: string?,
 }
@@ -62,6 +71,12 @@ export type ButtonOptions = {
 
 function Components.Hex(hex: string): Color3
 	return Color3.fromHex(hex)
+end
+
+-- Shared condensed display face. Medium for lobby labels, Bold/Heavy for
+-- titles and the primary action.
+function Components.Face(weight: Enum.FontWeight?): Font
+	return Font.new(MenuTheme.FontAsset.Condensed, weight or Enum.FontWeight.Medium)
 end
 
 function Components.Corner(parent: Instance, radius: number): UICorner
@@ -127,6 +142,7 @@ function Components.Label(parent: Instance, opts: LabelOptions): TextLabel
 	label.TextXAlignment = opts.align or Enum.TextXAlignment.Left
 	label.TextYAlignment = Enum.TextYAlignment.Center
 	label.TextWrapped = opts.wrap == true
+	label.TextTruncate = opts.truncate or Enum.TextTruncate.None
 	label.Text = opts.text or ""
 	label.RichText = false
 	if opts.zIndex then
@@ -176,6 +192,13 @@ function Components.Button(parent: Instance, opts: ButtonOptions): TextButton
 	button.Selectable = true
 	button.Active = not opts.disabled
 	button.AutoLocalize = false
+	button.TextTruncate = Enum.TextTruncate.AtEnd
+	-- Empty focus template: focus feedback comes from the accent stroke.
+	local selection = Instance.new("Frame")
+	selection.BackgroundTransparency = 1
+	selection.BorderSizePixel = 0
+	selection.Size = UDim2.fromScale(1, 1)
+	button.SelectionImageObject = selection
 	if opts.left then
 		Components.Padding(button, 14, 0, 8, 0)
 	end
@@ -183,58 +206,213 @@ function Components.Button(parent: Instance, opts: ButtonOptions): TextButton
 	local stroke = Components.Stroke(button, accent, if opts.primary then 0.15 else 0.55, 1)
 	button.BackgroundColor3 = if opts.primary then Color3.fromHex(MenuTheme.Color.Amber) else button.BackgroundColor3
 	button.TextColor3 = Color3.fromHex(if opts.primary then MenuTheme.Color.Ink else MenuTheme.Color.Text)
-	local function restore()
-		if opts.disabled then
-			stroke.Color = Color3.fromHex(MenuTheme.Color.Line)
-			stroke.Transparency = 0.8
-			button.BackgroundTransparency = 0.55
-			button.TextTransparency = 0.5
-			return
-		end
-		stroke.Color = Color3.fromHex(accent)
-		stroke.Transparency = if opts.primary then 0.05 else 0.55
-		stroke.Thickness = 1
-		button.TextTransparency = 0
-	end
-	restore()
+
 	if opts.disabled then
 		button.Selectable = false
+		stroke.Color = Color3.fromHex(MenuTheme.Color.Line)
+		stroke.Transparency = 0.8
+		button.BackgroundTransparency = 0.55
+		button.TextTransparency = 0.5
+	else
+		stroke.Color = Color3.fromHex(accent)
+		stroke.Transparency = if opts.primary then 0.05 else 0.55
 	end
+
+	-- Hover and focus share one stroke. Remember the resting look and only
+	-- restore properties nobody else changed meanwhile, because the nav rail
+	-- restyles its buttons on every rebuild.
+	local restColor = stroke.Color
+	local restTransparency = stroke.Transparency
+	local restThickness = stroke.Thickness
+	local restBackground = button.BackgroundColor3
+	local hovered = false
+	local focused = false
+	local appliedBackground: Color3? = nil
+	local appliedColor: Color3? = nil
+	local appliedTransparency: number? = nil
+	local appliedThickness: number? = nil
+
+	local function rememberRest()
+		if hovered or focused then
+			return
+		end
+		restColor = stroke.Color
+		restTransparency = stroke.Transparency
+		restThickness = stroke.Thickness
+		restBackground = button.BackgroundColor3
+	end
+
+	local function paint(background: Color3?, color: Color3, transparency: number, thickness: number)
+		if background then
+			button.BackgroundColor3 = background
+			appliedBackground = background
+		end
+		stroke.Color = color
+		stroke.Transparency = transparency
+		stroke.Thickness = thickness
+		appliedColor = color
+		appliedTransparency = transparency
+		appliedThickness = thickness
+	end
+
+	local function paintRest()
+		if opts.disabled then
+			return
+		end
+		if appliedBackground and button.BackgroundColor3 == appliedBackground then
+			button.BackgroundColor3 = restBackground
+		end
+		if appliedColor and stroke.Color == appliedColor then
+			stroke.Color = restColor
+		end
+		if appliedTransparency and stroke.Transparency == appliedTransparency then
+			stroke.Transparency = restTransparency
+		end
+		if appliedThickness and stroke.Thickness == appliedThickness then
+			stroke.Thickness = restThickness
+		end
+		appliedBackground = nil
+		appliedColor = nil
+		appliedTransparency = nil
+		appliedThickness = nil
+	end
+
+	local function paintHover()
+		paint(if opts.primary then nil else Color3.fromHex(MenuTheme.Color.Line), Color3.fromHex(accent), 0, 1.5)
+	end
+
+	local function paintFocus()
+		-- Ink keeps the ring visible on the amber primary fill; every other
+		-- button rings in its own accent instead of a fixed amber.
+		local focus = if opts.primary then MenuTheme.Color.Ink else accent
+		paint(nil, Color3.fromHex(focus), 0, 2)
+	end
+
 	button.MouseEnter:Connect(function()
 		if opts.disabled then
 			return
 		end
-		stroke.Color = Color3.fromHex(accent)
-		stroke.Transparency = 0
-		stroke.Thickness = 1.5
-		if not opts.primary then
-			button.BackgroundColor3 = Color3.fromHex(MenuTheme.Color.Line)
-		end
+		rememberRest()
+		hovered = true
+		paintHover()
 		if opts.onHover then
 			opts.onHover()
 		end
 	end)
-	button.MouseLeave:Connect(restore)
+	button.MouseLeave:Connect(function()
+		if opts.disabled then
+			return
+		end
+		hovered = false
+		if focused then
+			paintFocus()
+		else
+			paintRest()
+		end
+	end)
+	local function wantsFocusRing(): boolean
+		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+			return true
+		end
+		local gui = button:FindFirstAncestorOfClass("ScreenGui")
+		return gui ~= nil and gui:GetAttribute("VFFocusRing") == true
+	end
+
 	button.SelectionGained:Connect(function()
 		if opts.disabled then
 			return
 		end
-		stroke.Color = Color3.fromHex(MenuTheme.Color.Amber)
-		stroke.Transparency = 0
-		stroke.Thickness = 2
+		rememberRest()
+		focused = wantsFocusRing()
+		if focused then
+			paintFocus()
+		end
 	end)
-	button.SelectionLost:Connect(restore)
+	button.SelectionLost:Connect(function()
+		if opts.disabled then
+			return
+		end
+		focused = false
+		if hovered then
+			paintHover()
+		else
+			paintRest()
+		end
+	end)
 	if not opts.disabled and opts.onActivate then
-		handlers[button] = opts.onActivate
+		Components.Bind(button, opts.onActivate)
 	end
-	if not opts.disabled then
-		button.Activated:Connect(function()
-			if opts.onActivate then
-				opts.onActivate()
-			end
-		end)
-	end
+	button.Parent = parent
 	return button
+end
+
+export type PageHeaderOptions = {
+	title: string,
+	subtitle: string,
+	titleSize: number,
+	subtitleSize: number,
+	backSize: number?,
+	backWidth: number?,
+	ruleWidth: number?,
+	accent: string?,
+	onBack: (() -> ())?,
+	width: UDim2?,
+	minHeight: number?,
+	compact: boolean?,
+	name: string?,
+}
+
+-- Shared page title block: uppercase display title, one-line subtitle, accent
+-- rule and an optional BACK control. Every non-PLAY page uses this so titles,
+-- spacing and the back action stay identical.
+function Components.PageHeader(parent: Instance, opts: PageHeaderOptions): Frame
+	local height = MenuTheme.HeaderHeight(opts.titleSize, opts.subtitleSize, opts.minHeight, opts.compact)
+	local frame = Components.Frame(parent, {
+		size = opts.width or UDim2.new(1, -10, 0, height),
+		color = MenuTheme.Color.Panel,
+		transparency = 1,
+		name = opts.name or "Header",
+	})
+	local backSize = opts.backSize or opts.subtitleSize
+	local backWidth = opts.backWidth or 86
+	local textInset = if opts.onBack then -(backWidth + 16) else 0
+	local titleHeight = opts.titleSize + 10
+	Components.Label(frame, {
+		text = string.upper(opts.title),
+		size = UDim2.new(1, textInset, 0, titleHeight),
+		position = UDim2.fromOffset(0, 0),
+		color = MenuTheme.Color.Text,
+		font = MenuTheme.Font.Display,
+		textSize = opts.titleSize,
+	})
+	Components.Label(frame, {
+		text = opts.subtitle,
+		size = UDim2.new(1, textInset, 0, opts.subtitleSize + 8),
+		position = UDim2.fromOffset(0, titleHeight),
+		color = MenuTheme.Color.Muted,
+		font = MenuTheme.Font.Body,
+		textSize = opts.subtitleSize,
+	})
+	local rule = Components.Frame(frame, {
+		size = UDim2.fromOffset(opts.ruleWidth or 74, 2),
+		position = UDim2.fromOffset(0, height - 2),
+		color = opts.accent or MenuTheme.Color.Amber,
+		name = "Rule",
+	})
+	rule.BackgroundTransparency = 0.1
+	if opts.onBack then
+		Components.Button(frame, {
+			name = "Back",
+			text = "BACK",
+			size = UDim2.fromOffset(math.max(backWidth, 96), math.max(backSize + 20, 40)),
+			position = UDim2.fromScale(1, 0),
+			anchor = Vector2.new(1, 0),
+			textSize = backSize,
+			transparent = true,
+			onActivate = opts.onBack,
+		})
+	end
+	return frame
 end
 
 function Components.Bar(parent: Instance, width: number, height: number, color: string, track: string?): (Frame, Frame)

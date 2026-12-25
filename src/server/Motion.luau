@@ -28,6 +28,9 @@ export type State = {
 	dive: boolean,
 	proneRoll: boolean,
 	finishLow: boolean,
+	evadeKind: string,
+	evadeBuffer: number,
+	doubleTime: boolean?,
 }
 function Motion.new(): State
 	return {
@@ -48,6 +51,8 @@ function Motion.new(): State
 		dive = false,
 		proneRoll = false,
 		finishLow = false,
+		evadeKind = "",
+		evadeBuffer = 0,
 	}
 end
 function Motion.input(
@@ -103,6 +108,20 @@ function Motion.input(
 		s.dodgeEnd = t + (if s.dive then cfg.DiveTime else cfg.RollTime)
 		s.evadeReady = s.dodgeEnd + cfg.DodgeCooldown
 		s.ready = math.max(s.ready, s.dodgeEnd + 0.08)
+	elseif
+		(key == "Evade" or key == "Roll")
+		and down
+		and not grounded
+		and moving
+		and not s.aim
+		and not s.prone
+		and t >= s.evadeReady
+		and t >= s.dodgeEnd
+	then
+		-- Latency grace: remember an air press and start it on touchdown.
+		s.buffered = 0
+		s.evadeKind = key
+		s.evadeBuffer = t + cfg.Buffer
 	elseif key == "Tactical" then
 		s.tactical = down and not s.prone
 	elseif key == "Sprint" then
@@ -156,6 +175,15 @@ function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean, 
 	if s.buffered > 0 and t <= s.buffered and t >= s.ready and grounded and moving and s.crouch and not s.aim then
 		s.crouch = false
 		Motion.input(s, "Crouch", true, t, true, true, contact)
+	end
+	if s.evadeBuffer > 0 then
+		if t <= s.evadeBuffer and grounded and moving and not s.prone and not s.aim then
+			local kind = s.evadeKind
+			s.evadeKind, s.evadeBuffer = "", 0
+			Motion.input(s, kind, true, t, true, moving)
+		elseif t > s.evadeBuffer then
+			s.evadeKind, s.evadeBuffer = "", 0
+		end
 	end
 	if t < s.dodgeEnd then
 		local launch = if s.dive then cfg.DiveSpeed elseif s.proneRoll then cfg.ProneRollSpeed else cfg.RollSpeed

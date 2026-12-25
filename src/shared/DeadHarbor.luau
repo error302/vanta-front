@@ -3,6 +3,19 @@
 -- All measurements are in studs. Only the local harbor package opts in.
 local map = {
 	seed = 302101,
+	floodlights = {
+		{ 68, 45, 18 },
+		{ 47, 31, 18 },
+		{ 82, -3, 24 },
+		{ 45, -23, 21 },
+		{ 8, 24, 19 },
+		{ -23, 9, 17 },
+		{ -43, 45, 22 },
+		{ -43, -32, 18 },
+		{ 17, -51, 20 },
+		{ -30, -71, 21 },
+		{ -86, -23, 19 },
+	},
 	width = 200,
 	depth = 170,
 	spawn = { 55, 71 },
@@ -13,7 +26,15 @@ local map = {
 	},
 	seconds = 90,
 	hold = 2,
+	linkRates = table.freeze({ EXPOSED = 0.5, CLEAR = 1, SECURED = 3 }) :: { [string]: number },
 	radius = 6,
+	-- Four roofed work bays: x, z, width, depth. Their corner columns are collision.
+	bays = {
+		{ 0, -55, 57, 26 },
+		{ 0, 0, 26, 18 },
+		{ -74, 0, 24, 32 },
+		{ 77, 68, 20, 17 },
+	},
 	-- x, z, width, depth, tiers, paint index
 	cargo = {
 		{ 38, 39, 13, 29, 2, 1 },
@@ -29,13 +50,15 @@ local map = {
 		{ -35, -8, 12, 27, 1, 1 },
 		{ -19, -39, 12, 25, 2, 3 },
 		{ -54, 52, 26, 12, 1, 4 },
-		{ -79, 37, 12, 26, 2, 1 },
+		{ -79, 28, 12, 8, 2, 1 },
 		{ -58, -43, 26, 12, 1, 2 },
 		{ -79, -62, 12, 24, 2, 4 },
 		{ 21, -70, 12, 23, 1, 1 },
 		{ -39, -65, 12, 24, 1, 1 },
 		{ 91, 59, 12, 26, 1, 3 },
 		{ -91, 6, 10, 24, 1, 4 },
+		-- Second half of West Cut. The ten-stud opening runs east to west.
+		{ -79, 46, 12, 8, 2, 1 },
 	},
 	crates = {
 		{ 68, 45 },

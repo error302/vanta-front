@@ -67,7 +67,21 @@ local gates: { { BasePart } } = {}
 local bars: { Frame } = {}
 local track = Instance.new("Folder")
 track.Name = "VF_Splits"
-track.Parent = workspace
+-- Gate markers belong to the map, so replacing or tearing down the map also
+-- removes them. Keep a GUI teardown path for the workspace fallback.
+local arena = workspace:FindFirstChild("VF_Practice")
+local origin = if arena then arena:GetAttribute("Origin") else Vector3.zero
+local map = if arena
+	then arena:WaitForChild("VF_Training")
+	else workspace:FindFirstChild("VF_Training") or workspace:FindFirstChild("VF_MovementLab")
+local stale = (map or workspace):FindFirstChild("VF_Splits")
+if stale then
+	stale:Destroy()
+end
+track.Parent = map or workspace
+gui.Destroying:Connect(function()
+	track:Destroy()
+end)
 for i, p in { v(-25, 0.2, -14), v(-25, 4.7, -40), v(-23, 4.7, -53), v(-28, 4.7, -65), v(-23, 4.7, -77) } do
 	local bar = Instance.new("Frame")
 	bar.BorderSizePixel = 0
@@ -84,7 +98,7 @@ for i, p in { v(-25, 0.2, -14), v(-25, 4.7, -40), v(-23, 4.7, -53), v(-28, 4.7, 
 		part.CanQuery = false
 		part.CastShadow = false
 		part.Size = size
-		part.Position = p + offset
+		part.Position = origin + p + offset
 		part.Material = Enum.Material.Neon
 		part.Parent = track
 		table.insert(gates[i], part)
@@ -100,12 +114,13 @@ local previous = -10
 game:GetService("RunService").Heartbeat:Connect(function()
 	local c = player.Character
 	local h = c and c:FindFirstChildOfClass("Humanoid")
-	if not h or not h.RootPart then
+	if player:GetAttribute("VFDeployReady") ~= "TrainingFacility" or not h or not h.RootPart then
 		panel.Visible = false
 		return
 	end
 	local stage = h:GetAttribute("TrialPad") or 0
-	panel.Visible = h.Health > 0 and h.RootPart.Position.X > -42 and (stage ~= 0 or h.RootPart.Position.X < -9)
+	local x = h.RootPart.Position.X - origin.X
+	panel.Visible = h.Health > 0 and x > -42 and (stage ~= 0 or x < -9)
 	if previous ~= stage then
 		previous = stage
 		for i, lights in gates do

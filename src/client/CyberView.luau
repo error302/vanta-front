@@ -5,7 +5,15 @@ local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):
 local rig = require(script.Parent.CyberRig)
 local controls = require(script.Parent.ControlMath)
 local shell = require(script.Parent.ZeroShell)
-local folder = game.ReplicatedStorage:WaitForChild("VF_Cyber", 3)
+local harborKit = require(script.Parent.HarborKit)
+local players = game:GetService("Players")
+local folder: Instance? = game.ReplicatedStorage:WaitForChild("VF_Cyber", 3)
+local function resolve(): Instance?
+	if not folder then
+		folder = game.ReplicatedStorage:FindFirstChild("VF_Cyber")
+	end
+	return folder
+end
 local flip = CFrame.Angles(0, math.pi, 0)
 local v = Vector3.new
 local function tone(mesh: MeshPart)
@@ -16,6 +24,25 @@ local function tone(mesh: MeshPart)
 	if surface then
 		surface.Color = mesh.Color
 	end
+end
+-- Shoulder loading follows the planted shoe, even on a strafe. Build every
+-- rotation around the bind joint so the existing arm solver retains both grips.
+local function shoulder(frames: { [string]: CFrame }, load: number, focus: number, kick: number, pitch: number)
+	local back = frames.UpperTorso
+	local waist, neck = v(0, 3.09, 0), v(0, 4.81, 0)
+	local brace = CFrame.Angles(0.041 * kick - 0.046 * focus, 0.019 * kick, 0.048 * load - 0.032 * focus)
+	local chest = back * CFrame.new(waist) * brace * CFrame.new(-waist)
+	local shift = chest * back:Inverse()
+	for _, key in { "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand" } do
+		frames[key] = shift * frames[key]
+	end
+	frames.UpperTorso = chest
+	frames.Head = chest
+		* CFrame.new(neck)
+		* CFrame.Angles(0.58 * pitch - 0.026 * kick, 0, -0.039 * load - 0.12 * focus)
+		* CFrame.new(-neck)
+		* back:Inverse()
+		* frames.Head
 end
 local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	local frames: { [string]: CFrame } = {}
@@ -28,17 +55,12 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	local last: Model? = nil
 	local suit = Instance.new("Model")
 	suit.Name = "VF_CyberZero"
-	local body = folder and folder:FindFirstChild("CyberZero")
-	local art = folder and folder:FindFirstChild("CyberArc")
+	local sourceFolder = resolve()
+	local body = sourceFolder and sourceFolder:FindFirstChild("CyberZero")
+	local art = sourceFolder and sourceFolder:FindFirstChild("CyberArc")
 	local arc = art and art:FindFirstChild("ARC7", true)
 	local pelvis = body and body:FindFirstChild("LowerTorso", true)
 	if body and pelvis and pelvis:IsA("BasePart") then
-		local head = shell(parts, centers, bones)
-		head.Parent = suit
-		skins.Head = head
-		if not observer then
-			require(script.Parent.ZeroGear)(suit, parts, centers, bones)
-		end
 		for _, p in body:GetDescendants() do
 			if p:IsA("MeshPart") and p.Name ~= "Head" then
 				local copy = p:Clone()
@@ -57,6 +79,36 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 				)
 			end
 		end
+	end
+	-- Everything after the shared body belongs to the operator. Keep the model
+	-- and its external weapon reference stable when changing kits in the lobby.
+	local bodyCount = #parts
+	local operator = ""
+	local actor: Player? = nil
+	local function dress()
+		local id = if actor and actor:GetAttribute("VFOperator") == "op_nova" then "op_nova" else "op_zero"
+		if operator == id or bodyCount == 0 then
+			return
+		end
+		for i = #parts, bodyCount + 1, -1 do
+			parts[i]:Destroy()
+			table.remove(parts)
+			table.remove(bones)
+			table.remove(centers)
+		end
+		table.clear(poses)
+		if id == "op_nova" then
+			skins.Head = harborKit(id, suit, parts, centers, bones)
+		else
+			local head = shell(parts, centers, bones)
+			head.Parent = suit
+			skins.Head = head
+			if not observer then
+				require(script.Parent.ZeroGear)(suit, parts, centers, bones)
+			end
+		end
+		operator = id
+		suit:SetAttribute("VFOperator", id)
 	end
 	local original: { [BasePart]: number } = {}
 	local watch: RBXScriptConnection? = nil
@@ -181,6 +233,7 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	end
 	local facingBlend: CFrame? = nil
 	local focus, sprint, pitch = 0, 0, 0
+	local load = 0
 	local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number, recoil: number?): CFrame?
 		local c = h.Parent
 		if last and last ~= c then
@@ -189,6 +242,12 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 			focus, sprint, pitch = 0, 0, 0
 		end
 		local root = h.RootPart
+		if c and c:IsA("Model") then
+			if last ~= c then
+				actor = if observer then players:GetPlayerFromCharacter(c) else players.LocalPlayer
+			end
+			dress()
+		end
 		if not c or not c:IsA("Model") or not root or not c:FindFirstChild("ZERO") or (last ~= c and not bind(c)) then
 			if last then
 				restore()
@@ -205,6 +264,7 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		end
 		blend = math.clamp(blend + (if stowed or h:GetAttribute("VFMantle") then -1 else 1) * dt * 4.6, 0, 1)
 		if first then
+			load = 0
 			prior = ""
 			feet.reset()
 			suit.Parent = nil
@@ -329,6 +389,28 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		local sweep = math.sin(math.pi * phase)
 		local kick = recoil or 0
 		local ready = (1 - sprint) * (1 - prone)
+		local grounded = mode ~= "Mantle"
+			and mode ~= "Roll"
+			and mode ~= "Slide"
+			and mode ~= "Dive"
+			and mode ~= "Airborne"
+		if grounded and not observer and blend > 0 and not game.Players.LocalPlayer:GetAttribute("VFReducedMotion") then
+			local left = frames.LeftFoot * v(-0.47, 0.448, 0)
+			local right = frames.RightFoot * v(0.47, 0.448, 0)
+			local movement = math.min(1, (root.AssemblyLinearVelocity * v(1, 0, 1)).Magnitude / 6)
+			local weight = math.clamp((left.Y - right.Y) / 0.36, -1, 1) * movement
+			load += (weight - load) * (1 - math.exp(-20 * dt))
+			local raised = ready * blend
+			shoulder(
+				frames,
+				load * (1 - 0.72 * focus) * blend * (1 - prone),
+				focus * raised,
+				kick * raised,
+				pitch * raised
+			)
+		else
+			load = 0
+		end
 		local pivot = v(0, 4.31, 0)
 		local mount = CFrame.new(pivot)
 			* CFrame.Angles(0.14 * ready, 0.34 * ready, 0.05 * ready)
@@ -361,9 +443,46 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		end,
 		draw = draw,
 		suit = suit,
+		ready = body ~= nil,
 		arc = if arc and arc:IsA("MeshPart") then arc else nil,
 		flip = flip,
 	}
 end
 local own = create(Footwork.localFeet, false)
-return { draw = own.draw, suit = own.suit, arc = own.arc, flip = flip, create = create, tone = tone }
+if not own.ready then
+	-- VF_Cyber can replicate after this module loads. Try again when it
+	-- appears or the character respawns, and stop as soon as a build succeeds.
+	local retry: RBXScriptConnection? = nil
+	local storageRetry: RBXScriptConnection? = nil
+	local function attempt()
+		if own.ready then
+			return
+		end
+		local replacement = create(Footwork.localFeet, false)
+		if not replacement.ready then
+			replacement.destroy()
+			return
+		end
+		own.destroy()
+		own = replacement
+		if retry then
+			retry:Disconnect()
+		end
+		if storageRetry then
+			storageRetry:Disconnect()
+		end
+	end
+	retry = game.Players.LocalPlayer.CharacterAdded:Connect(attempt)
+	storageRetry = game.ReplicatedStorage.ChildAdded:Connect(function(child)
+		if child.Name == "VF_Cyber" then
+			attempt()
+		end
+	end)
+end
+-- Read through `own` so a late build is visible without changing the
+-- identity of the table returned to callers.
+return setmetatable({ flip = flip, create = create, tone = tone }, {
+	__index = function(_, key)
+		return (own :: any)[key]
+	end,
+}) :: any

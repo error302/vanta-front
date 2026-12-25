@@ -1,0 +1,75 @@
+-- DEV_ONLY. Drive HarborQuality with a fake Players service so the throttle and
+-- presets stay checkable without Studio.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local source = fs.readFile("src/client/HarborQuality.luau")
+local factory = luau.load("return function(game)\n" .. source .. "\nend")()
+local player = { attributes = {} }
+function player:GetAttribute(key)
+	return self.attributes[key]
+end
+local players = { LocalPlayer = player }
+local quality = factory({
+	GetService = function(_, name)
+		assert(name == "Players", "Unexpected service: " .. tostring(name))
+		return players
+	end,
+})
+local count = 0
+local function check(ok, label)
+	assert(ok, label)
+	count += 1
+end
+
+check(quality.preset() == "Medium", "Missing preset must default to Medium")
+check(not quality.low() and not quality.menuOpen() and not quality.reduced(), "Defaults must be neutral")
+check(quality.rate(100) == 100, "High graphics must keep the full emission rate")
+check(quality.lights(), "Decorative lights on by default")
+
+-- Solve cadence: every frame near, then 30, 24 and 20 Hz tiers, then offscreen.
+check(quality.solveInterval(0, false) == 0, "Near subject solves every frame")
+check(quality.solveInterval(70, false) == 0, "70 studs still solves every frame")
+check(quality.solveInterval(70.5, false) == 1 / 30, "Past 70 studs defers to 30 Hz")
+check(quality.solveInterval(90, false) == 1 / 30, "90 studs stays at 30 Hz")
+check(quality.solveInterval(90.5, false) == 1 / 24, "Past 90 studs defers to 24 Hz")
+check(quality.solveInterval(140, false) == 1 / 24, "140 studs stays at 24 Hz")
+check(quality.solveInterval(140.5, false) == 0.05, "Past 140 studs defers to 20 Hz")
+check(quality.solveInterval(5000, false) == 0.05, "Very far subject stays at 20 Hz")
+check(quality.solveInterval(0, true) == 0.1, "Offscreen subject waits longest")
+check(quality.solveInterval(5000, true) == 0.1, "Offscreen overrides the distance tier")
+local prior = -1
+for distance = 0, 400, 5 do
+	local interval = quality.solveInterval(distance, false)
+	check(interval >= prior, "Solve interval must not speed up with distance at " .. distance)
+	prior = interval
+end
+
+-- Presets and the lobby gate.
+player.attributes.VFGraphicsPreset = "Low"
+check(quality.low(), "Low preset must be detected")
+check(quality.rate(100) == 45, "Low preset cuts decorative emission")
+check(not quality.lights(), "Low preset drops decorative lights")
+check(quality.solveInterval(10, false) == 0, "Solve cadence must not depend on the preset")
+player.attributes.VFMenuOpen = true
+check(quality.menuOpen(), "Open menu must be detected")
+check(quality.rate(100) == 0, "Open menu must stop decorative emission")
+check(not quality.lights(), "Open menu must drop decorative lights")
+player.attributes.VFMenuOpen = false
+player.attributes.VFGraphicsPreset = nil
+player.attributes.VFReducedMotion = true
+check(quality.reduced(), "Reduced motion must be detected")
+check(quality.rate(100) == 0, "Reduced motion must stop decorative emission")
+check(quality.lights(), "Reduced motion keeps lights")
+player.attributes.VFReducedMotion = false
+
+-- Minimap lens footprint.
+local radius = quality.mapViewRadius(550, 12)
+check(radius > 80 and radius < 83, "550 studs up at 12 degrees sees just over 80 studs")
+check(quality.mapViewRadius(0, 12) == 0, "Zero height sees nothing")
+check(quality.mapViewRadius(550, 0) == 0, "Zero field of view sees nothing")
+check(quality.mapViewRadius(1100, 12) > radius, "A higher camera sees more")
+check(quality.mapViewRadius(550, 24) > radius, "A wider lens sees more")
+
+players.LocalPlayer = nil
+check(quality.preset() == "Medium" and not quality.menuOpen(), "Server without a local player stays neutral")
+print(string.format("Harbor quality: %d checks across solve cadence, presets, lights and lens radius", count))

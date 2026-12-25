@@ -56,8 +56,11 @@ if tag then
 	for i, relay in dh.relays do
 		local marker = map["Relay" .. i]
 		assert(not marker.CanCollide and not marker.CanQuery and marker.Anchored, "Invalid relay flags")
+		assert(marker:GetAttribute("Label") == relay.name, "Relay must publish its name for signage")
 		at(marker, relay.x, 0.012, relay.z)
 	end
+	local static = world:FindFirstChild("DH_Static")
+	assert(static and static:FindFirstChild("SpawnDressing"), "Missing baked harbor dressing")
 	local crates, seen = {}, {}
 	for _, a in dh.crates do
 		crates[cell(a[1], a[2])] = true
@@ -86,6 +89,7 @@ if tag then
 			block(c.X, c.Z, s.X, s.Z)
 		end
 	end
+	assert(counts.WestCut == 1, "Missing overhead cargo at West Cut")
 	assert(counts.Cargo == #dh.cargo and not next(crates), "Missing cover")
 	assert(counts.Column == 16 and counts.Roof == 4 and counts.Fence == 4 and counts.Quay == 4, "Incomplete harbor")
 end
@@ -115,6 +119,7 @@ end
 assert(math.abs(dh.spawn[1]) < halfX and math.abs(dh.spawn[2]) < halfZ, "Spawn out of bounds")
 local origin = cell(dh.spawn[1], dh.spawn[2])
 local previous = origin
+assert(route(cell(-89, 37), cell(-68, 37)) == 21, "West Cut is no longer a straight crossing")
 for _, relay in dh.relays do
 	assert(math.abs(relay.x) + dh.radius < halfX and math.abs(relay.z) + dh.radius < halfZ, "Relay outside deck")
 	local target = cell(relay.x, relay.z)

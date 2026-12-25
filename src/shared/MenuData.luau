@@ -53,6 +53,10 @@ local MenuData = {}
 
 MenuData.Version = 1
 
+-- Tabs shown in the top navigation, matching the lobby reference. CAREER stays
+-- a valid destination reached from the rank badge, and SETTINGS keeps its tab.
+MenuData.PrimaryTabs = table.freeze({ "play", "loadout", "operators", "challenges", "store", "settings" })
+
 -- Main navigation order. PLAY is first and receives the primary accent.
 MenuData.Destinations = table.freeze({
 	{ id = "play", label = "PLAY", hint = "Modes, queue and deployment", primary = true },
@@ -156,10 +160,10 @@ MenuData.Maps = table.freeze({
 	{
 		id = "DeadHarbor",
 		name = "Dead Harbor",
-		mode = "Training study",
-		objective = "Cross the freight dock and hold the three relay stops before the timer ends.",
-		tip = "Relay stops pause when you leave the ring.",
-		status = "Local prototype (DH-01)",
+		mode = "Relay / Team Deathmatch",
+		objective = "Capture three relays solo. When a second player deploys here, face off in Team Deathmatch.",
+		tip = "Solo, hold each pad for two seconds. In a match, use the cargo lanes for cover.",
+		status = "Playable",
 		playable = true,
 		accent = "4FD8E8",
 	},
@@ -186,6 +190,17 @@ MenuData.Maps = table.freeze({
 }) :: { MapInfo }
 
 -- Loadout information that matches the current DEV_ONLY training build.
+MenuData.WeaponFamilies = table.freeze({
+	{ name = "Assault rifle", code = "AR", detail = "ARC-7 available" },
+	{ name = "Submachine gun", code = "SMG", detail = "FLICKER / PULSEFIN trial" },
+	{ name = "Light machine gun", code = "LMG", detail = "BASTION / DYNAMO trial" },
+	{ name = "Shotgun", code = "SG", detail = "BREAKWATER / SHATTER trial" },
+	{ name = "Sniper", code = "SR", detail = "ZENITH / PARALLAX trial" },
+	{ name = "Sidearm", code = "SIDE", detail = "Spark preview / NIMBUS trial" },
+})
+
+-- Ranged kit entries. ARC-7 and Spark are the shipped loadout; everything else
+-- is a Studio-only trial preset from TrialArsenal, and says so.
 MenuData.Weapons = table.freeze({
 	{
 		id = "ar_01",
@@ -197,6 +212,78 @@ MenuData.Weapons = table.freeze({
 		status = "In training build",
 	},
 	{
+		id = "sr_01",
+		name = "ZENITH",
+		slot = "Primary",
+		classId = "Sniper",
+		role = "Long-range marksman",
+		capacity = 5,
+		status = "Studio trial preset",
+	},
+	{
+		id = "sr_02",
+		name = "PARALLAX",
+		slot = "Primary",
+		classId = "Sniper",
+		role = "Fast-follow-up marksman",
+		capacity = 8,
+		status = "Studio trial preset",
+	},
+	{
+		id = "lmg_01",
+		name = "BASTION",
+		slot = "Primary",
+		classId = "Light machine gun",
+		role = "Sustained fire",
+		capacity = 64,
+		status = "Studio trial preset",
+	},
+	{
+		id = "lmg_02",
+		name = "DYNAMO",
+		slot = "Primary",
+		classId = "Light machine gun",
+		role = "Deep belt",
+		capacity = 80,
+		status = "Studio trial preset",
+	},
+	{
+		id = "smg_01",
+		name = "FLICKER",
+		slot = "Primary",
+		classId = "Submachine gun",
+		role = "Close-quarter speed",
+		capacity = 32,
+		status = "Studio trial preset",
+	},
+	{
+		id = "smg_02",
+		name = "PULSEFIN",
+		slot = "Primary",
+		classId = "Submachine gun",
+		role = "Quiet handling",
+		capacity = 26,
+		status = "Studio trial preset",
+	},
+	{
+		id = "sg_01",
+		name = "BREAKWATER",
+		slot = "Primary",
+		classId = "Shotgun",
+		role = "Close-range punch",
+		capacity = 6,
+		status = "Studio trial preset",
+	},
+	{
+		id = "sg_02",
+		name = "SHATTER",
+		slot = "Primary",
+		classId = "Shotgun",
+		role = "Fast pump",
+		capacity = 9,
+		status = "Studio trial preset",
+	},
+	{
 		id = "side_01",
 		name = "Spark",
 		slot = "Secondary",
@@ -205,20 +292,31 @@ MenuData.Weapons = table.freeze({
 		capacity = 12,
 		status = "Not implemented yet",
 	},
+	{
+		id = "side_02",
+		name = "NIMBUS",
+		slot = "Secondary",
+		classId = "Sidearm",
+		role = "Quiet sidearm",
+		capacity = 16,
+		status = "Studio trial preset",
+	},
 }) :: { Weapon }
 
--- Gunsmith categories from masterplan 5.2. No modules exist in the build yet.
+-- Gunsmith categories from masterplan 5.2. The first six are implemented by
+-- ArcBuild in this session; the rest stay listed as planned, never as working.
 MenuData.GunsmithSlots = table.freeze({
 	"Optic",
-	"Muzzle exterior",
 	"Barrel exterior",
+	"Muzzle exterior",
 	"Underbarrel",
-	"Rear grip",
-	"Stock exterior",
 	"Magazine exterior",
+	"Stock exterior",
+	"Rear grip",
 	"Laser or indicator",
 	"Camo, reticle, charm",
 })
+MenuData.GunsmithImplemented = 6
 
 MenuData.ReticleOptions = table.freeze({ "Clearline", "Halo", "Frame", "Horizon" })
 
@@ -294,12 +392,121 @@ function MenuData.Find(list: { any }, id: string): any?
 	return nil
 end
 
+-- Keep the original roster identities; group only by acquisition route.
+function MenuData.OperatorRoster(starter: boolean): { Operator }
+	local roster: { Operator } = {}
+	for _, operator in MenuData.Operators do
+		if operator.starter == starter then
+			table.insert(roster, operator)
+		end
+	end
+	return roster
+end
+
 function MenuData.Operator(id: string): Operator?
 	return MenuData.Find(MenuData.Operators, id)
 end
 
+function MenuData.InBuild(id: string, loaded: string?, practiceAvailable: boolean?): boolean
+	if id == "TrainingFacility" and loaded == "DeadHarbor" and practiceAvailable == true then
+		return true
+	end
+	return id == (loaded or "TrainingFacility") and (id == "DeadHarbor" or id == "TrainingFacility")
+end
+
+-- What the lobby may say about a map. The server stages one runtime map per
+-- server session (see MainMap), so a playable map that is not active can be
+-- listed but not deployed until the session restarts with it.
+export type MapAccess = "active" | "standby" | "unavailable" | "planned"
+
+-- Server-published pool: a comma-separated list of staged map ids.
+function MenuData.IsStaged(pool: string?, id: string): boolean
+	if not pool then
+		return false
+	end
+	for entry in string.gmatch(pool, "[^,]+") do
+		if entry == id then
+			return true
+		end
+	end
+	return false
+end
+
+function MenuData.MapAccess(map: MapInfo, activeMap: string?, pool: string?): MapAccess
+	if not map.playable then
+		return "planned"
+	end
+	if map.id == activeMap then
+		return "active"
+	end
+	if MenuData.IsStaged(pool, map.id) then
+		return "standby"
+	end
+	return "unavailable"
+end
+
+function MenuData.MapAccessLabel(access: MapAccess): string
+	if access == "active" then
+		return "ACTIVE"
+	elseif access == "standby" then
+		return "STAGED"
+	elseif access == "unavailable" then
+		return "UNAVAILABLE"
+	end
+	return "PLANNED"
+end
+
+function MenuData.MapAccessHint(map: MapInfo, access: MapAccess, activeMap: string?): string
+	if access == "active" then
+		return map.tip
+	elseif access == "standby" then
+		local current = MenuData.Map(activeMap or "")
+		return string.format(
+			"Staged here. This session runs %s; restart Play with PreviewMap %s to deploy.",
+			if current then current.name else (activeMap or "the active map"),
+			map.id
+		)
+	elseif access == "unavailable" then
+		return "Not staged in this build."
+	end
+	return map.tip
+end
+
+-- Selecting a map only changes the lobby readout. Planned maps are not
+-- selectable; a standby map can be inspected but not deployed.
+function MenuData.SelectMap(current: string?, requested: string): string?
+	local map = MenuData.Map(requested)
+	if map and map.playable then
+		return map.id
+	end
+	return current
+end
+
+function MenuData.CanDeploy(selected: string?, activeMap: string?): boolean
+	local map = if selected then MenuData.Map(selected) else nil
+	return map ~= nil and map.playable and map.id == (activeMap or "TrainingFacility")
+end
+
 function MenuData.Map(id: string): MapInfo?
 	return MenuData.Find(MenuData.Maps, id)
+end
+
+-- Short tab labels for narrow headers. One source so the tab strip, the page
+-- title and the tests cannot drift apart.
+local SHORT_NAV: { [string]: string } = {
+	loadout = "GEAR",
+	operators = "OPS",
+	challenges = "TASKS",
+	settings = "SETUP",
+}
+
+function MenuData.NavLabel(id: string): string
+	local destination = MenuData.Find(MenuData.Destinations, id)
+	return if destination then destination.label else string.upper(id)
+end
+
+function MenuData.ShortNavLabel(id: string): string
+	return SHORT_NAV[id] or MenuData.NavLabel(id)
 end
 
 function MenuData.Weapon(id: string): Weapon?
@@ -317,9 +524,9 @@ export type Progress = {
 
 function MenuData.Progress(xp: number): Progress
 	local safe = math.max(0, math.floor(xp))
-	local firstTier = #MenuData.TierNames - 1
 	local level = 1 + math.floor(safe / MenuData.TierXP)
-	local tierIndex = math.min(level, firstTier)
+	-- The final tier is a cap, not an exclusive bound: level 6 is MERIDIAN.
+	local tierIndex = math.min(level, #MenuData.TierNames)
 	local from = (level - 1) * MenuData.TierXP
 	local into = safe - from
 	return {

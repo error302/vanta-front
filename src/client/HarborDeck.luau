@@ -3,6 +3,7 @@
 local rgb, v = Color3.fromHex, Vector3.new
 local tar, slate, sky = rgb("172028"), rgb("273545"), rgb("526476")
 local ochre, amber, pearl = rgb("B69257"), rgb("CE9564"), rgb("FFE1AD")
+local quality = require(script.Parent.HarborQuality)
 
 return function(scene: Instance)
 	local range = workspace:FindFirstChild("VF_Training")
@@ -50,7 +51,7 @@ return function(scene: Instance)
 		mesh.Scale = v(1, 0.24, 1)
 		mesh.Parent = p
 		p.Transparency = fade
-		p.Reflectance = 0.17
+		p.Reflectance = if quality.low() then 0 else 0.17
 	end
 
 	local function pool(x: number, z: number, size: number, y: number, lit: boolean)
