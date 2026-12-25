@@ -277,7 +277,9 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			color = tint,
 			align = if center then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left,
 		})
-		label.FontFace = Components.Face(Enum.FontWeight.Medium)
+		-- Heading-scale lobby labels carry Bold so the location and kit values
+		-- separate from the Medium body and Mono metadata without moving layout.
+		label.FontFace = Components.Face(if size >= 18 then Enum.FontWeight.Bold else Enum.FontWeight.Medium)
 		-- Explicit TextSize (not TextScaled) so the accessibility text scale
 		-- actually changes lobby text.
 		label.TextScaled = false
@@ -683,7 +685,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	accent.Name = "BriefingRule"
 	accent.BorderSizePixel = 0
 	accent.BackgroundColor3 = Color3.fromHex(theme.Amber)
-	accent.Size = UDim2.fromOffset(32, 2)
+	accent.Size = UDim2.fromOffset(40, 2)
 	accent.Position = UDim2.new(0.07, 0, 0, if tight then 28 else 40)
 	accent.Parent = briefing
 	Components.Button(briefing, {

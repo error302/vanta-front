@@ -541,27 +541,29 @@ function LobbyStage.Build(): Stage
 		galleryLights = gallery.lights
 		folder:SetAttribute("DeckY", gallery.deckY)
 		folder:SetAttribute("InteriorGallery", true)
-		-- Keep the fabric legible even when Low disables all local lamps.
-		Lighting.Ambient = hex("606976")
-		Lighting.OutdoorAmbient = hex("798796")
+		-- Keep the fabric legible even when Low disables all local lamps, but
+		-- hold ambient down so the terminal stays deep and the key/rim sculpt
+		-- the operator instead of washing the olive atlas into flat grey.
+		Lighting.Ambient = hex("5C6674")
+		Lighting.OutdoorAmbient = hex("728091")
 		Lighting.Brightness = 1.28
-		Lighting.ClockTime = 19.55
-		Lighting.FogColor = hex("1C2A38")
-		Lighting.FogStart = 26
-		Lighting.FogEnd = 84
-		Lighting.EnvironmentDiffuseScale = 0.58
-		Lighting.EnvironmentSpecularScale = 0.62
-		Lighting.ExposureCompensation = 0
+		Lighting.ClockTime = 19.25
+		Lighting.FogColor = hex("16232F")
+		Lighting.FogStart = 30
+		Lighting.FogEnd = 92
+		Lighting.EnvironmentDiffuseScale = 0.56
+		Lighting.EnvironmentSpecularScale = 0.66
+		Lighting.ExposureCompensation = 0.02
 		local existingGrade = Lighting:FindFirstChild("VF_LobbyGrade")
 		if existingGrade then
 			existingGrade:Destroy()
 		end
 		local grade = Instance.new("ColorCorrectionEffect")
 		grade.Name = "VF_LobbyGrade"
-		grade.TintColor = Color3.fromRGB(232, 240, 248)
-		grade.Saturation = -0.06
-		grade.Contrast = 0.14
-		grade.Brightness = 0.02
+		grade.TintColor = Color3.fromRGB(224, 234, 244)
+		grade.Saturation = -0.03
+		grade.Contrast = 0.12
+		grade.Brightness = 0.025
 		grade.Parent = Lighting
 	end
 	local deckY = if typeof(folder:GetAttribute("DeckY")) == "number"
@@ -667,7 +669,7 @@ function LobbyStage.Build(): Stage
 	local lamp = Instance.new("PointLight")
 	lamp.Color = hex("FFE1BA")
 	lamp.Range = 10
-	lamp.Brightness = 1.8
+	lamp.Brightness = 1.5
 	local emitter = steel("TaskLight", Vector3.one * 0.1, -1, 1.9, 1.2, "FFFFFF")
 	emitter.Transparency = 1
 	lamp.Parent = emitter
@@ -799,7 +801,7 @@ function LobbyStage.Build(): Stage
 					-- Raise occupancy so the full-body figure fills the chrome-safe
 					-- band without returning the helmet to the navigation.
 					local occupancy = math.clamp(
-						usable * (if stackedPlay then 0.96 else 1.08),
+						usable * (if stackedPlay then 0.96 else 1.02),
 						if stackedPlay then 0.64 else 0.76,
 						0.86
 					)
@@ -819,16 +821,18 @@ function LobbyStage.Build(): Stage
 						local safeInset = GuiService:GetGuiInset()
 						local safeHeight = viewport.Y - safeInset.Y
 						local chrome = MenuTheme.ChromeLayout(viewport.X, safeHeight)
-						local top = safeInset.Y + chrome.contentY + (if narrow then 102 else 24)
-						local bottom = viewport.Y - (if narrow then chrome.bottomSafe + 102 else 16)
+						local top = safeInset.Y + chrome.contentY + (if narrow then 102 else 48)
+						local bottom = viewport.Y - (if narrow then chrome.bottomSafe + 102 else 36)
 						local span = math.max(86, bottom - top)
 						local focal = viewport.Y / 2
 							- camera:WorldToViewportPoint(camera.CFrame * Vector3.new(0, 1, -1)).Y
 						camZ = focal * 5.6 / span
 						lookY = 2.8 + ((top + bottom - viewport.Y) / 2) * 5.6 / span
 					end
-					local camX = if stackedPlay then 3.35 elseif narrow then 3.15 else 2.95
-					local lookX = if narrow then 5 elseif stackedPlay then 5.22 else 4.88
+					-- Desktop sits nearer the subject's right shoulder so the
+					-- three-quarter pose, dock window and rim light read together.
+					local camX = if stackedPlay then 3.35 elseif narrow then 3.15 else 4.15
+					local lookX = if narrow then 5 elseif stackedPlay then 5.22 else 4.65
 					anchors.operators.Value = CFrame.lookAt(
 						deck + Vector3.new(camX, lookY + 0.06, -1.2 + camZ + 0.35),
 						deck + Vector3.new(lookX - 0.18, lookY, -1.2)
@@ -858,8 +862,8 @@ function LobbyStage.Build(): Stage
 				-- One camera effect follows the active subject, including wider squad shots.
 				local portrait = galleryOn and not gear
 				blur.FocusDistance = if portrait then (anchors[key].Value.Position - base.Position).Magnitude else depth
-				blur.InFocusRadius = if portrait then 2.8 else 1.5
-				blur.FarIntensity = if portrait then 0.55 else 0.32
+				blur.InFocusRadius = if portrait then 3.0 else 1.5
+				blur.FarIntensity = if portrait then 0.46 else 0.32
 				bench.Parent = if gear then folder else nil
 				gearScenery.Parent = if gear then folder else nil
 				camera.FieldOfView = if galleryOn
