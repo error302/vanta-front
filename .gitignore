@@ -24,3 +24,4 @@ __pycache__/
 
 # Local source art, pending patches and archived reviews
 /local-work/
+/src/client/menu/EchoLocal/

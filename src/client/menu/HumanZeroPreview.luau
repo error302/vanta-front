@@ -184,7 +184,7 @@ local function placeShadow(shadow: Part, foot: Vector3, floorY: number)
 	shadow.CFrame = CFrame.new(foot.X, floorY + 0.02, foot.Z) * CFrame.Angles(0, 0, math.rad(90))
 end
 
-return function(folder: Folder, base: CFrame, operatorId: string, _portrait: boolean?): Draw?
+return function(folder: Folder, base: CFrame, operatorId: string, portrait: boolean?, localPreview: boolean?): Draw?
 	if operatorId ~= "op_zero" then
 		return nil
 	end
@@ -217,13 +217,68 @@ return function(folder: Folder, base: CFrame, operatorId: string, _portrait: boo
 	model:SetAttribute("IdlePlayback", "menu-idle-clip")
 	local leftShadow = shadowPart(folder, "FootShadowL")
 	local rightShadow = shadowPart(folder, "FootShadowR")
-	folder.Destroying:Connect(function()
-		model:Destroy()
-	end)
-
 	local shown = false
 	local previousYaw = 0
+	local fallback: Draw? = nil
+	local watches: { RBXScriptConnection } = {}
+	local function disconnect()
+		for _, watch in watches do
+			watch:Disconnect()
+		end
+		table.clear(watches)
+	end
+	folder.Destroying:Connect(function()
+		disconnect()
+		model:Destroy()
+		leftShadow:Destroy()
+		rightShadow:Destroy()
+	end)
+
+	-- A failed mesh can leave a perfectly posed skeleton with only shadows
+	-- visible. Use the existing alternate ZERO for this preview's lifetime.
+	-- Remote squad members keep their separate, unarmed presentation.
+	if localPreview then
+		local alternate = require(script.Parent.ZeroPreview)
+		local function checkMesh(id: string)
+			local status = if id == "" then Enum.AssetFetchStatus.Failure else ContentProvider:GetAssetFetchStatus(id)
+			if fallback or (status ~= Enum.AssetFetchStatus.Failure and status ~= Enum.AssetFetchStatus.TimedOut) then
+				return
+			end
+			-- Keep the taller helmet below the PLAY header on the rear of the deck.
+			local origin = if portrait then base else base + Vector3.new(0, 0, -2.2)
+			local draw = alternate(folder, origin, operatorId, portrait)
+			if draw then
+				disconnect()
+				fallback = draw
+				model.Parent = nil
+				leftShadow.Parent = nil
+				rightShadow.Parent = nil
+				folder:SetAttribute("ZeroPreview", "mesh-fallback")
+				if shown then
+					draw(true, 0, false, previousYaw)
+				end
+			end
+		end
+		for _, item in model:GetDescendants() do
+			if item:IsA("MeshPart") then
+				local id = item.MeshId
+				checkMesh(id)
+				if fallback then
+					break
+				end
+				if id ~= "" then
+					table.insert(watches, ContentProvider:GetAssetFetchStatusChangedSignal(id):Connect(function()
+						checkMesh(id)
+					end))
+				end
+			end
+		end
+	end
 	return function(visible: boolean, time: number, animate: boolean, yaw: number?)
+		if fallback then
+			fallback(visible, time, animate, yaw)
+			return
+		end
 		if not visible then
 			model.Parent = nil
 			leftShadow.Parent = nil

@@ -111,7 +111,7 @@ local function label(
 	return t
 end
 local function caption(ctx: any, b: Instance, text: string, color: string?)
-	label(ctx, b, text, 0.04, 0.1, 0.92, 0.8, color, 16, true)
+	return label(ctx, b, text, 0.04, 0.1, 0.92, 0.8, color, 16, true)
 end
 local function focus(root: Instance, name: string)
 	local target = root:FindFirstChild(name, true)
@@ -749,7 +749,7 @@ local function portraitCard(ctx: any, tile: Instance, op: any)
 	view.CurrentCamera = camera
 	local folder = Instance.new("Folder")
 	folder.Parent = view
-	local draw = require(script.Parent.HumanZeroPreview)(folder, CFrame.identity, op.id, true)
+	local draw = require(script.Parent.HumanZeroPreview)(folder, CFrame.identity, op.id, true, true)
 		or require(script.Parent.ZeroPreview)(folder, CFrame.identity, op.id, true)
 	if draw then
 		draw(true, 0, false)
@@ -890,7 +890,11 @@ function Armory.operators(ctx: any, parent: Instance)
 		local op = data.Operator(chosen)
 		if op then
 			local owned = ctx.profile().owned[chosen] == true
-			ctx.actions.preview(if owned then chosen else ctx.profile().operator)
+			-- DEV_ONLY. Inspect a locked rig without going through the equip action.
+			local inspectEcho = not owned and chosen == "op_echo" and RunService:IsStudio()
+				and script.Parent:FindFirstChild("EchoLocal") ~= nil
+			local stage = if inspectEcho then workspace:FindFirstChild("VF_LobbyStage") else nil
+			ctx.actions.preview(if owned or inspectEcho then chosen else ctx.profile().operator)
 			local bio = box(
 				panel,
 				"Bio",
@@ -918,6 +922,7 @@ function Armory.operators(ctx: any, parent: Instance)
 					bio,
 					if owned
 						then "COSMETIC ONLY    /    NO PASSIVE"
+						elseif inspectEcho then "LOCKED   /   MATERIALS PENDING"
 						else "LOCKED   /   " .. string.upper(op.availability) .. "   /   PREVIEW UNAVAILABLE",
 					0.04,
 					0.295,
@@ -929,6 +934,11 @@ function Armory.operators(ctx: any, parent: Instance)
 			end
 			local equipped = chosen == ctx.profile().operator
 			local canEquip = owned and not equipped
+			local function toggleWalk()
+				if stage and stage:GetAttribute("EchoStatus") == "geometry" then
+					stage:SetAttribute("EchoWalk", not stage:GetAttribute("EchoWalk"))
+				end
+			end
 			local equip = box(
 				bio,
 				"Equip",
@@ -940,6 +950,7 @@ function Armory.operators(ctx: any, parent: Instance)
 					then function()
 						ctx.actions.selectOperator(chosen)
 					end
+					elseif stage then toggleWalk
 					else nil,
 				false,
 				owned
@@ -951,12 +962,29 @@ function Armory.operators(ctx: any, parent: Instance)
 				equip.Size = UDim2.new(0.94, 0, 0, 28)
 				equip.Position = UDim2.new(0.03, 0, 1, -30)
 			end
-			caption(
+			local actionLabel = caption(
 				ctx,
 				equip,
 				if equipped then "EQUIPPED" elseif owned then "EQUIP OPERATOR" else "LOCKED",
-				if owned then "14181D" else muted
+				if owned then "14181D" elseif stage then gold else muted
 			)
+			if stage then
+				local function refresh()
+					local status = stage:GetAttribute("EchoStatus")
+					equip.Interactable = status == "geometry"
+					actionLabel.Text = if status == "loading" then "LOADING"
+						elseif status ~= "geometry" then "UNAVAILABLE"
+						elseif stage:GetAttribute("EchoWalk") then "VIEW IDLE"
+						else "VIEW WALK"
+				end
+				local statusChanged = stage:GetAttributeChangedSignal("EchoStatus"):Connect(refresh)
+				local walkChanged = stage:GetAttributeChangedSignal("EchoWalk"):Connect(refresh)
+				equip.Destroying:Once(function()
+					statusChanged:Disconnect()
+					walkChanged:Disconnect()
+				end)
+				refresh()
+			end
 		end
 		if key then
 			focus(panel, key)

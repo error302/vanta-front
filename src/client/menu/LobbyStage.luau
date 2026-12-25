@@ -573,12 +573,15 @@ function LobbyStage.Build(): Stage
 	local base = CFrame.new(deck) * CFrame.new(5.0, 0, -1.2) * CFrame.Angles(0, math.rad(-26), 0)
 	local preview = require(script.Parent.ZeroPreview)
 	local humanPreview = require(script.Parent.HumanZeroPreview)
-	local humanDraw = humanPreview(folder, base, "op_zero")
+	local humanDraw = humanPreview(folder, base, "op_zero", false, true)
 	local partyPreview = require(script.Parent.PartyPreview).new(folder, base)
 	local drawZero = humanDraw or preview(folder, base, "op_zero")
-	folder:SetAttribute("ZeroPreview", if humanDraw then "human-posed" else "fallback")
+	if not folder:GetAttribute("ZeroPreview") then
+		folder:SetAttribute("ZeroPreview", if humanDraw then "human-posed" else "fallback")
+	end
 	folder:SetAttribute("DeckY", deckY)
 	local drawNova: typeof(drawZero) = nil
+	local drawEcho: typeof(drawZero) = nil
 	local activePreview = drawZero
 	local usingFieldRig = false
 	local cam = workspace.CurrentCamera
@@ -906,9 +909,14 @@ function LobbyStage.Build(): Stage
 			if operatorId == "op_nova" and not drawNova then
 				drawNova = preview(folder, base, operatorId)
 			end
+			if operatorId == "op_echo" and not drawEcho then
+				drawEcho = require(script.Parent.EchoPreview)(folder, base)
+			end
+			folder:SetAttribute("EchoWalk", false)
 			activePreview = if operatorId == "op_zero"
 				then drawZero
 				elseif operatorId == "op_nova" then drawNova
+				elseif operatorId == "op_echo" then drawEcho
 				else nil
 			usingFieldRig = activePreview ~= nil
 			rig.Parent = if usingFieldRig then nil else folder
