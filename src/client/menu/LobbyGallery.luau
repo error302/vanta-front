@@ -601,16 +601,18 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 		return light
 	end
 
-	practical("SconceLeft", Vector3.new(-0.7, 3, -12.8), hex("E8A24A"), 2.4, 9)
-	practical("SconceWindow", Vector3.new(13.4, 4.8, -13.6), hex("D7E6F2"), 1.45, 14)
-	practical("CeilingPractical", Vector3.new(5.1, 9.6, -0.4), hex("F4E6D0"), 1.22, 16)
+	practical("SconceLeft", Vector3.new(-0.7, 3, -12.8), hex("E8A24A"), 2.0, 9)
+	practical("SconceWindow", Vector3.new(13.4, 4.8, -13.6), hex("D7E6F2"), 1.25, 14)
+	practical("CeilingPractical", Vector3.new(5.1, 9.6, -0.4), hex("F4E6D0"), 0.95, 16)
 
-	-- Shape light around the character: warm key, cool window rim.
+	-- Shape light around the character: a tighter, higher warm key models the
+	-- vest and helmet instead of flooding them, and a cool rear rim separates
+	-- the olive/khaki atlas from the dark terminal window.
 	local keyPart = slab(
 		folder,
 		"GalleryKey",
 		Vector3.new(0.08, 0.08, 0.08),
-		CFrame.new(2.15, 5.55, 2.35),
+		CFrame.new(1.9, 5.9, 2.7),
 		hex("FFE2B8"),
 		Enum.Material.SmoothPlastic,
 		origin
@@ -620,20 +622,20 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 	local key = Instance.new("SpotLight")
 	key.Name = "GalleryKeyLight"
 	key.Face = Enum.NormalId.Front
-	key.Angle = 68
-	key.Range = 16
-	key.Brightness = 4.6
-	key.Color = hex("FFC585")
+	key.Angle = 54
+	key.Range = 15
+	key.Brightness = 4.3
+	key.Color = hex("FFD09A")
 	key.Shadows = true
 	key.Parent = keyPart
-	keyPart.CFrame = CFrame.lookAt(origin + Vector3.new(2.15, 5.55, 2.35), origin + Vector3.new(5.05, 4.15, -1.2))
+	keyPart.CFrame = CFrame.lookAt(origin + Vector3.new(1.9, 5.9, 2.7), origin + Vector3.new(5.05, 3.9, -1.2))
 	table.insert(lights, key)
 
 	local rimPart = slab(
 		folder,
 		"GalleryRim",
 		Vector3.new(0.08, 0.08, 0.08),
-		CFrame.new(8, 5, -5.9),
+		CFrame.new(8.6, 5.4, -6.4),
 		hex("9FCBE8"),
 		Enum.Material.SmoothPlastic,
 		origin
@@ -643,13 +645,13 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 	local rim = Instance.new("SpotLight")
 	rim.Name = "GalleryRimLight"
 	rim.Face = Enum.NormalId.Front
-	rim.Angle = 56
+	rim.Angle = 48
 	rim.Range = 18
-	rim.Brightness = 8
-	rim.Color = hex("81D3FF")
+	rim.Brightness = 6.4
+	rim.Color = hex("7AC8F2")
 	rim.Shadows = true
 	rim.Parent = rimPart
-	rimPart.CFrame = CFrame.lookAt(origin + Vector3.new(8, 5, -5.9), origin + Vector3.new(5, 3, -1.2))
+	rimPart.CFrame = CFrame.lookAt(origin + Vector3.new(8.6, 5.4, -6.4), origin + Vector3.new(5, 3.2, -1.2))
 	table.insert(lights, rim)
 
 	local fillPart = slab(
@@ -665,8 +667,8 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 	fillPart.CastShadow = false
 	local fill = Instance.new("PointLight")
 	fill.Name = "GalleryFillLight"
-	fill.Color = hex("D5E2EC")
-	fill.Brightness = 0.28
+	fill.Color = hex("C6D7E6")
+	fill.Brightness = 0.42
 	fill.Range = 14
 	fill.Parent = fillPart
 	table.insert(lights, fill)

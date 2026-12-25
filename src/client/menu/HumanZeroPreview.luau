@@ -11,18 +11,34 @@ local ZeroMenuIdle = require(script.Parent:WaitForChild("ZeroMenuIdle"))
 -- mesh IDs were matched against source primitive bounding-box dimensions.
 local atlasColor = "rbxassetid://136574955705992"
 local atlasNormal = "rbxassetid://129171422842018"
-local palette: { [string]: { color: Color3, material: Enum.Material } } = {
+local palette: { [string]: { color: Color3, material: Enum.Material, reflectance: number? } } = {
 	["rbxassetid://136117310877873"] = { color = Color3.fromRGB(64, 71, 57), material = Enum.Material.Plastic },
 	["rbxassetid://82303506928718"] = { color = Color3.fromRGB(84, 93, 80), material = Enum.Material.Plastic },
 	["rbxassetid://125592717449770"] = { color = Color3.fromRGB(41, 45, 43), material = Enum.Material.Plastic },
 	["rbxassetid://76516210515943"] = { color = Color3.fromRGB(117, 112, 93), material = Enum.Material.Plastic },
 	["rbxassetid://74841718733050"] = { color = Color3.fromRGB(103, 108, 88), material = Enum.Material.Plastic },
-	["rbxassetid://112318176663379"] = { color = Color3.fromRGB(42, 48, 43), material = Enum.Material.SmoothPlastic },
-	["rbxassetid://89804399226026"] = { color = Color3.fromRGB(86, 94, 80), material = Enum.Material.SmoothPlastic },
-	["rbxassetid://135509018775413"] = { color = Color3.fromRGB(71, 73, 69), material = Enum.Material.Metal },
+	["rbxassetid://112318176663379"] = {
+		color = Color3.fromRGB(42, 48, 43),
+		material = Enum.Material.SmoothPlastic,
+		reflectance = 0.04,
+	},
+	["rbxassetid://89804399226026"] = {
+		color = Color3.fromRGB(86, 94, 80),
+		material = Enum.Material.SmoothPlastic,
+		reflectance = 0.04,
+	},
+	["rbxassetid://135509018775413"] = {
+		color = Color3.fromRGB(71, 73, 69),
+		material = Enum.Material.Metal,
+		reflectance = 0.16,
+	},
 	["rbxassetid://120591160434116"] = { color = Color3.fromRGB(67, 66, 59), material = Enum.Material.Plastic },
 	["rbxassetid://130166625244675"] = { color = Color3.fromRGB(169, 167, 149), material = Enum.Material.Plastic },
-	["rbxassetid://82016501844745"] = { color = Color3.fromRGB(33, 45, 45), material = Enum.Material.SmoothPlastic },
+	["rbxassetid://82016501844745"] = {
+		color = Color3.fromRGB(33, 45, 45),
+		material = Enum.Material.SmoothPlastic,
+		reflectance = 0.04,
+	},
 }
 
 local function findSource(): Model?
@@ -58,6 +74,7 @@ local function prepare(model: Model, knownAsset: boolean)
 					-- Detach the cloned PBR surface while the two authored images load.
 					item.Color = fallback.color
 					item.Material = fallback.material
+					item.Reflectance = fallback.reflectance or 0
 					appearance.Parent = nil
 					table.insert(pending, { part = item, appearance = appearance })
 				end
@@ -99,6 +116,7 @@ local function prepare(model: Model, knownAsset: boolean)
 			if ready then
 				entry.part.Color = Color3.new(1, 1, 1)
 				entry.part.Material = Enum.Material.SmoothPlastic
+				entry.part.Reflectance = 0
 				entry.appearance.Color = Color3.new(1, 1, 1)
 				entry.appearance.Parent = entry.part
 			else
