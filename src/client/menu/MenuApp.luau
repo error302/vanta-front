@@ -1344,7 +1344,13 @@ for _, attribute in
 		"VFArcBuild",
 	}
 do
-	player:GetAttributeChangedSignal(attribute):Connect(scheduleRefresh)
+	player:GetAttributeChangedSignal(attribute):Connect(function()
+		-- Armory already redrew these choices. A server echo must not close the active socket.
+		if state.destination == "loadout" and (attribute == "VFArcBuild" or attribute == "VFSide" or attribute == "VFTrialPrimary") then
+			return
+		end
+		scheduleRefresh()
+	end)
 end
 
 player:GetAttributeChangedSignal("VFPlaylist"):Connect(scheduleRefresh)

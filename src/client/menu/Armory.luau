@@ -129,6 +129,7 @@ local function page(ctx: any, parent: Instance, frameName: string, bodyName: str
 		hostH = (parent :: GuiObject).AbsoluteSize.Y
 	end
 	local compactPage = hostH < 240
+	local railLayout = bodyName == "LoadoutBody" and hostH < 365 and ctx.layout.width >= ctx.layout.height
 	local titleSize = fs(ctx, if compactPage then 22 else 30)
 	local subtitleSize = fs(ctx, if compactPage then 12 else 13)
 	local headerHeight = MenuTheme.HeaderHeight(titleSize, subtitleSize, nil, compactPage)
@@ -147,14 +148,16 @@ local function page(ctx: any, parent: Instance, frameName: string, bodyName: str
 		name = "PageHeader",
 	})
 	header.Position = UDim2.fromScale(0.025, 0)
-	local top = headerHeight + (if compactPage then 8 else 16)
+	header.Visible = not railLayout
+	local top = if railLayout then 0 else headerHeight + (if compactPage then 8 else 16)
 	-- Keep the canvas inside the actual content frame. A 160 px floor overflowed
 	-- short landscape views and clipped OPERATORS / SETTINGS actions.
 	local available = math.max(96, hostH - top)
 	-- At 100% text the original scale layout must stay fully on screen, including
 	-- the LOADOUT tray and OPERATORS equip row. Larger text still grows the canvas.
-	local canvas = if ctx.textScale() > 100
-		then MenuTheme.PageBodyHeight(available, 360, ctx.textScale())
+	local canvas = if railLayout
+		then MenuTheme.PageBodyHeight(available, 148, ctx.textScale())
+		elseif ctx.textScale() > 100 then MenuTheme.PageBodyHeight(available, 360, ctx.textScale())
 		else available
 	local view = Instance.new("ScrollingFrame")
 	view.Name = bodyName .. "Scroll"
@@ -170,7 +173,7 @@ local function page(ctx: any, parent: Instance, frameName: string, bodyName: str
 	view.Parent = root
 	local body = flat(view, bodyName, 0, 0, 1, 1)
 	body.Size = UDim2.new(1, 0, 0, canvas)
-	return root, body
+	return root, body, railLayout
 end
 -- Modal sheet with its own scroll canvas, so pickers and inspection remain
 -- readable at compact sizes and 130% text scale.
@@ -188,7 +191,9 @@ local function modal(
 	sheet.Position = scale(0.01, 0.01)
 	sheet.Size = scale(0.98, 0.98)
 	sheet.BackgroundColor3 = slateGlass
-	sheet.BackgroundTransparency = math.max(transparency, MenuTheme.Chrome.DeepTransparency)
+	sheet.BackgroundTransparency = if name == "Trials"
+		then 0.035
+		else math.max(transparency, MenuTheme.Chrome.DeepTransparency)
 	sheet.BorderSizePixel = 0
 	sheet.ZIndex = 5
 	sheet.Active = true
@@ -205,7 +210,7 @@ local function modal(
 	return sheet, content
 end
 local catalog = require(shared.TrialArsenal)
-local trial = game:GetService("RunService"):IsStudio() and game.PlaceId == 0
+local trial = catalog.available(game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId)
 local presets = {}
 for i = 1, 5 do
 	presets[i] = { Gun = "ar_01", Secondary = "side_01", Melee = "Knife", start = "Gun" }
@@ -253,7 +258,7 @@ end
 function Armory.loadout(ctx: any, parent: Instance)
 	local portrait = ctx.layout.width < ctx.layout.height
 	local small = ctx.layout.width < 1100
-	local root, body = page(
+	local root, body, compact = page(
 		ctx,
 		parent,
 		"LoadoutFrame",
@@ -281,8 +286,8 @@ function Armory.loadout(ctx: any, parent: Instance)
 		end
 		ctx.actions.build(code)
 		local y = if portrait then 0.45 elseif ctx.layout.height < 540 then 0.025 else 0.075
-		local h = if portrait then 0.315 else 0.68 - y
-		local left = box(body, "Classes", 0.016, y, if portrait then 0.465 else 0.19, h)
+		local h = if compact then 0.95 elseif portrait then 0.315 else 0.68 - y
+		local left = box(body, "Classes", 0.016, y, if compact then 0.257 elseif portrait then 0.465 else 0.19, h)
 		label(
 			ctx,
 			left,
@@ -312,15 +317,24 @@ function Armory.loadout(ctx: any, parent: Instance)
 		layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 		if node == 0 then
 			for i = 1, 5 do
-				local b = box(list, "Class" .. i, 0, 0, 0.97, if small then 0.15 else 0.17, function()
-					previous = classes[current]
-					current = i
-					if trial then
-						preset = presets[i]
-						sync()
-					end
-					draw()
-				end, i == current)
+				local b = box(
+					list,
+					"Class" .. i,
+					0,
+					0,
+					0.97,
+					if compact then 0.27 elseif small then 0.15 else 0.17,
+					function()
+						previous = classes[current]
+						current = i
+						if trial then
+							preset = presets[i]
+							sync()
+						end
+						draw()
+					end,
+					i == current
+				)
 				b.LayoutOrder = i
 				if i == current then
 					flat(b, "Accent", 0, 0.1, 0.016, 0.8, gold)
@@ -328,7 +342,9 @@ function Armory.loadout(ctx: any, parent: Instance)
 				label(
 					ctx,
 					b,
-					string.format("LOADOUT  %02d", i),
+					if compact
+						then string.format("%02d   /   %s", i, catalog.get(presets[i].Gun).name)
+						else string.format("LOADOUT  %02d", i),
 					0.07,
 					0.08,
 					0.88,
@@ -336,7 +352,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 					if i == current then gold else white,
 					17
 				)
-				if not small then
+				if not small and not compact then
 					label(
 						ctx,
 						b,
@@ -357,14 +373,26 @@ function Armory.loadout(ctx: any, parent: Instance)
 					continue
 				end
 				local equipped = arc.choice(code, node) == i - 1
-				local b = box(list, "Option" .. i, 0, 0, 0.97, 0.34, function()
+				local b = box(list, "Option" .. i, 0, 0, 0.97, 0.306, function()
 					previous = code
 					classes[current] = arc.swap(code, node, i - 1)
 					draw()
 				end, equipped)
 				b.LayoutOrder = i
-				label(ctx, b, option.name, 0.07, 0.035, 0.86, 0.28, if equipped then gold else white, 16)
-				label(ctx, b, option.detail, 0.07, 0.33, 0.86, 0.23, muted, 12)
+				label(
+					ctx,
+					b,
+					option.name,
+					0.07,
+					0.035,
+					0.86,
+					if compact then 0.45 else 0.28,
+					if equipped then gold else white,
+					16
+				)
+				if not compact then
+					label(ctx, b, option.detail, 0.07, 0.33, 0.86, 0.23, muted, 12)
+				end
 				local diff = arc.stats(arc.swap(code, node, i - 1)).meters
 				local now = arc.stats(code).meters
 				local diffLabel = label(
@@ -391,7 +419,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 		local function picker()
 			local sheet, content = modal(ctx, root, "Trials", 0.015, 360)
 			sheet.SelectionGroup = true
-			label(ctx, content, "LOCAL TRIALS    /    SELECT STARTING WEAPON", 0.035, 0.015, 0.91, 0.085, gold, 18)
+			label(ctx, content, "SELECT STARTING WEAPON    /    STUDIO SESSION", 0.035, 0.015, 0.91, 0.085, gold, 18)
 			for i, id in catalog.order do
 				local w = catalog.get(id)
 				local b = box(
@@ -405,6 +433,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 						preset.Gun, preset.Secondary, preset.Melee, preset.start =
 							catalog.select(id, preset.Gun, preset.Secondary, preset.Melee)
 						sync()
+						sheet:Destroy()
 						node = 0
 						draw()
 						if gui.SelectedObject or restore then
@@ -443,6 +472,65 @@ function Armory.loadout(ctx: any, parent: Instance)
 				focus(sheet, preset[preset.start])
 			end
 		end
+		if compact then
+			-- A short landscape screen has room for two rails and the bench.
+			-- Keep the socket choices and actions on screen together.
+			local actions = flat(body, "Actions", 0.711, y, 0.28, h)
+			if node == 0 then
+				local starting = catalog.get(preset[preset.start])
+				label(ctx, actions, starting.name .. "   /   " .. starting.kind, 0, 0, 1, 0.18, white, 16, true)
+				if trial then
+					caption(ctx, box(actions, "Choose", 0, 0.2, 1, 0.23, picker, true), "CHANGE WEAPON", gold)
+				end
+				if preset.Gun == "ar_01" then
+					caption(
+						ctx,
+						box(actions, "Customize", 0, 0.47, 1, 0.24, function()
+							node = 1
+							previous = code
+							draw()
+							if restore then
+								focus(root, "Node1")
+							end
+						end, false, true),
+						"GUNSMITH",
+						"151A21"
+					)
+				end
+				caption(ctx, box(actions, "Back", 0, 0.75, 1, 0.24, ctx.actions.back), "BACK")
+			else
+				for i, name in arc.nodes do
+					local b = box(
+						actions,
+						"Node" .. i,
+						((i - 1) % 2) * 0.51,
+						math.floor((i - 1) / 2) * 0.25,
+						0.49,
+						0.22,
+						function()
+							node = i
+							previous = code
+							draw()
+						end,
+						node == i
+					)
+					label(ctx, b, name, 0, 0, 1, 1, if node == i then gold else white, 13, true)
+				end
+				caption(
+					ctx,
+					box(actions, "Customize", 0, 0.76, 1, 0.23, function()
+						node = 0
+						draw()
+					end, false, true),
+					"DONE",
+					"151A21"
+				)
+			end
+			if restore then
+				focus(root, key)
+			end
+			return
+		end
 		local x, width = if portrait then 0.51 else 0.792, if portrait then 0.47 else 0.192
 		local panel = box(body, "Stats", x, y, width, h * (if trial and node == 0 then 0.81 else 0.92))
 		if node > 0 or preset[preset.start] == "ar_01" then
@@ -463,12 +551,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 			end
 		end
 		if trial and node == 0 then
-			caption(
-				ctx,
-				box(body, "Choose", x, y + 0.84 * h, width, 0.16 * h, picker, true),
-				"TRIALS   /   " .. catalog.get(preset[preset.start]).name,
-				gold
-			)
+			caption(ctx, box(body, "Choose", x, y + 0.84 * h, width, 0.16 * h, picker, true), "CHANGE WEAPON", gold)
 		end
 		if node > 0 then
 			local nodes = flat(
@@ -477,7 +560,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 				if portrait then 0.02 else 0.222,
 				if portrait then 0.035 else y,
 				if portrait then 0.96 else 0.535,
-				if portrait then 0.075 else 0.14
+				if portrait then 0.075 else 0.112
 			)
 			for i, name in arc.nodes do
 				local step = 1 / #arc.nodes
@@ -676,7 +759,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 					focus(root, if node == 0 then "Customize" else "Node1")
 				end
 			end, false, true),
-			if preset.Gun ~= "ar_01" then "CHANGE" elseif node == 0 then "CUSTOMIZE" else "DONE",
+			if preset.Gun ~= "ar_01" then "CHANGE" elseif node == 0 then "GUNSMITH" else "DONE",
 			"151A21"
 		)
 		local side = box(

@@ -1,7 +1,7 @@
 --!strict
 local catalog = require(game.ReplicatedStorage.shared.TrialArsenal)
 local inventory = {}
-local studio = game:GetService("RunService"):IsStudio() and game.PlaceId == 0
+local studio = catalog.available(game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId)
 inventory.enabled = studio
 local function equip(s: any, slot: string)
 	local id = s.slots[slot]

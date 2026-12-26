@@ -1,6 +1,10 @@
 --!strict
 -- DEV_ONLY. Studio session presets only. Values are fictional game tuning.
 local A = {}
+function A.available(isStudio: boolean, placeId: number, universeId: number): boolean
+	return isStudio and (placeId == 0 or (placeId == 85291622942077 and universeId == 10787650062))
+end
+
 local function profile(
 	name: string,
 	kind: string,

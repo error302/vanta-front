@@ -1,4 +1,10 @@
 local a = require("../src/shared/TrialArsenal")
+assert(a.available(true, 0, 0), "Offline Studio trials")
+assert(a.available(true, 85291622942077, 10787650062), "Canonical Studio trials")
+assert(not a.available(false, 85291622942077, 10787650062), "No published trials")
+assert(not a.available(false, 0, 0), "Studio required")
+assert(not a.available(true, 85291622942077, 1), "Universe mismatch")
+assert(not a.available(true, 1, 10787650062), "Place mismatch")
 local seen, counts = {}, {}
 for _, id in a.order do
 	assert(a.valid(id) and not seen[id], "Unique preset")

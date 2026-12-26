@@ -243,8 +243,7 @@ function MenuService.Start()
 			elseif action == "TrialWeapon" then
 				local catalog = require(ReplicatedStorage.shared.TrialArsenal)
 				if
-					game.PlaceId == 0
-					and game:GetService("RunService"):IsStudio()
+					catalog.available(game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId)
 					and not player:GetAttribute("VFDeployReady")
 					and catalog.valid(value)
 				then

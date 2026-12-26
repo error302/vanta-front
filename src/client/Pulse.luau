@@ -256,6 +256,7 @@ for i = 0, 4 do
 end
 local cyber = require(script.Parent.CyberView)
 local eye = v(0, 0.64, 0.19)
+local updateSight: ((string) -> ())? = nil
 if cyber.arc then
 	for _, p in model:GetChildren() do
 		if p == base or p == core then
@@ -280,12 +281,49 @@ if cyber.arc then
 	anchor.Name = "FocusCenter"
 	anchor.Position = eye
 	anchor.Parent = base
-	for _, side in { -1, 1 } do
-		piece(eye + v(side * 0.122, -0.043, 0), v(0.041, 0.198, 0.104), alloy, false, 0)
-		piece(eye + v(side * 0.096, 0.077, 0), v(0.04, 0.099, 0.104), alloy, false, side * math.pi / 4)
-		piece(eye + v(side * 0.122, 0, 0.053), v(0.022, 0.009, 0.004), aqua, true, 0)
+	-- FocusCenter is unchanged. Rebuild only the cosmetic sight when the
+	-- equipped socket changes, never on camera or movement updates.
+	local parts: { Part } = {}
+	local lastStyle = -1
+	updateSight = function(id: string)
+		local code = player:GetAttribute("VFArcBuild") or 0
+		local style = if id == "ar_01" and Arc.valid(code) then Arc.choice(code, 1) else 1
+		if style == lastStyle then
+			return
+		end
+		lastStyle = style
+		for _, old in parts do
+			old:Destroy()
+		end
+		table.clear(parts)
+		local function rail(offset: Vector3, size: Vector3, color: Color3, angle: number?): Part
+			local p = piece(Vector3.zero, size, color, false, 0)
+			p.Name = "SightFrame"
+			p.CFrame = base.CFrame * CFrame.new(eye + offset) * CFrame.Angles(0, 0, angle or 0)
+			table.insert(parts, p)
+			return p
+		end
+		local width = if style == 2 then 0.173 else 0.122
+		local tint = if style == 2 then Color3.fromHex("FFBC60") else aqua
+		for _, side in { -1, 1 } do
+			local x = side * width
+			rail(v(x, -0.043, 0), v(0.035, 0.198, 0.104), alloy)
+			rail(v(x, 0, 0.053), v(0.022, 0.009, 0.004), tint).Material = Enum.Material.Neon
+			if style ~= 0 then
+				rail(v(side * (width - 0.026), 0.077, 0), v(0.034, 0.099, 0.104), alloy, side * math.pi / 4)
+			end
+		end
+		if style ~= 0 then
+			rail(v(0, 0.107, 0), v(2 * width - 0.092, 0.032, 0.104), dark)
+			local lens = rail(v(0, -0.015, 0), v(2 * width - 0.035, 0.185, 0.012), tint)
+			lens.Name = "SightLens"
+			lens.Material = Enum.Material.Glass
+			lens.Transparency = 0.8
+		end
+		-- The existing FocusDot draws the aligned reticle at the optical
+		-- center. A second physical dot produces a false off-axis hip mark.
+		model:SetAttribute("SightStyle", style)
 	end
-	piece(eye + v(0, 0.107, 0), v(0.146, 0.032, 0.104), dark, false, 0)
 end
 local leftGrip = model:FindFirstChild("LeftGripAttachment", true) :: Attachment?
 if not leftGrip or not leftGrip:IsA("Attachment") then
@@ -483,6 +521,9 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local refill = h:GetAttribute("VFRefill")
 	local charge = h:GetAttribute("VFCharge") or 24
 	local id = h:GetAttribute("VFWeapon") or "ar_01"
+	if updateSight then
+		updateSight(id)
+	end
 	local reloadScale = if player:GetAttribute("VFPerkQuickHands") == true then 0.75 else 1
 	local phase = if refill
 		then math.clamp(

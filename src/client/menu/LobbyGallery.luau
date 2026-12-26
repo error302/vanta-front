@@ -100,7 +100,46 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 		end
 	end
 
-	local concrete = hex("171C22")
+	-- Local gallery copies. Leave the party positions in the center unobstructed.
+	if curated then
+		local function freight(name: string, x: number, z: number, factor: number, yaw: number)
+			local prop = curated:FindFirstChild(name, true)
+			if prop and prop:IsA("BasePart") then
+				prop.Size *= factor
+				prop.CFrame = CFrame.new(origin + Vector3.new(x, prop.Size.Y / 2, z)) * CFrame.Angles(0, yaw, 0)
+				prop.Transparency = 0
+				prop.CastShadow = true
+			end
+		end
+		freight("WoodenPalet_Wood_02", 10.3, -3.5, 1.65, 0.4)
+	end
+	local containers = Instance.new("Model")
+	containers.Name = "DockFreight"
+	containers.WorldPivot = CFrame.identity
+	for i, side in { -1, 1 } do
+		local cargo = slab(
+			containers,
+			"Cargo",
+			Vector3.new(10, 11, 19),
+			CFrame.new(side * 19, 5.5, -2.4) * CFrame.Angles(0, side * 0.4, 0),
+			hex(if i == 1 then "7A4030" else "345464"),
+			Enum.Material.Metal,
+			Vector3.zero
+		)
+		cargo:SetAttribute("Serial", i + 4)
+	end
+	require(script.Parent.Parent.HarborFreight)(containers, containers)
+	-- Corrugation reads at this distance, tiny stencils fight the overlay.
+	for _, item in containers:GetDescendants() do
+		if item:IsA("TextLabel") then
+			item.Visible = false
+		end
+	end
+	containers:ScaleTo(0.43)
+	containers:PivotTo(CFrame.new(origin + Vector3.new(5, 0, -9.3)))
+	containers.Parent = folder
+
+	local concrete = hex("303C47")
 	local concreteDark = hex("0F1419")
 	local graphite = hex("10151B")
 	local steel = hex("4A5560")
@@ -314,6 +353,46 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 		origin
 	)
 	sky.CastShadow = false
+	local horizon = Instance.new("SurfaceGui")
+	horizon.Face = Enum.NormalId.Back
+	horizon.LightInfluence = 0
+	horizon.Parent = sky
+	local dusk = Instance.new("Frame")
+	dusk.Size = UDim2.fromScale(1, 1)
+	dusk.BackgroundColor3 = Color3.new(1, 1, 1)
+	dusk.BorderSizePixel = 0
+	dusk.Parent = horizon
+	local haze = Instance.new("UIGradient")
+	haze.Rotation = 90
+	haze.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, hex("0B1624")),
+		ColorSequenceKeypoint.new(0.48, hex("294350")),
+		ColorSequenceKeypoint.new(0.79, hex("A7B5B1")),
+		ColorSequenceKeypoint.new(1, hex("FFBC7A")),
+	})
+	haze.Parent = dusk
+	for i = 1, 9 do
+		local x = -3 + i * 2.1
+		local height = 2.2 + (i * 13 % 7) * 0.46
+		slab(
+			folder,
+			"Breakwater",
+			Vector3.new(2, height, 1.1),
+			CFrame.new(x, height / 2, -24.7),
+			hex("23333A"),
+			Enum.Material.Concrete,
+			origin
+		)
+		slab(
+			folder,
+			"HarborLamp",
+			Vector3.new(0.42, 0.09, 0.08),
+			CFrame.new(x, height - 0.29, -24.1),
+			hex("FFC17F"),
+			Enum.Material.Neon,
+			origin
+		)
+	end
 	local water = slab(
 		folder,
 		"DockWater",
@@ -601,8 +680,8 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 		return light
 	end
 
-	practical("SconceLeft", Vector3.new(-0.7, 3, -12.8), hex("E8A24A"), 2.0, 9)
-	practical("SconceWindow", Vector3.new(13.4, 4.8, -13.6), hex("D7E6F2"), 1.25, 14)
+	practical("SconceLeft", Vector3.new(0.3, 3, -3.7), hex("FFC47A"), 1.45, 9)
+	practical("SconceWindow", Vector3.new(9.8, 3.4, -3.7), hex("ADD9FA"), 1.6, 9)
 	practical("CeilingPractical", Vector3.new(5.1, 9.6, -0.4), hex("F4E6D0"), 0.95, 16)
 
 	-- Shape light around the character: a tighter, higher warm key models the
@@ -624,9 +703,9 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 	key.Face = Enum.NormalId.Front
 	key.Angle = 54
 	key.Range = 15
-	key.Brightness = 4.3
+	key.Brightness = 5.4
 	key.Color = hex("FFD09A")
-	key.Shadows = true
+	key.Shadows = false
 	key.Parent = keyPart
 	keyPart.CFrame = CFrame.lookAt(origin + Vector3.new(1.9, 5.9, 2.7), origin + Vector3.new(5.05, 3.9, -1.2))
 	table.insert(lights, key)

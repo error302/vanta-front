@@ -531,6 +531,7 @@ function LobbyStage.Build(): Stage
 	)
 
 	local galleryLights: { Light } = {}
+	local weatherReady: RBXScriptConnection? = nil
 	if galleryOn then
 		local curated = folder:FindFirstChild("CuratedHarbor")
 		local gallery = require(script.Parent.LobbyGallery).Apply(
@@ -544,16 +545,40 @@ function LobbyStage.Build(): Stage
 		-- Keep the fabric legible even when Low disables all local lamps, but
 		-- hold ambient down so the terminal stays deep and the key/rim sculpt
 		-- the operator instead of washing the olive atlas into flat grey.
-		Lighting.Ambient = hex("5C6674")
-		Lighting.OutdoorAmbient = hex("728091")
-		Lighting.Brightness = 1.28
-		Lighting.ClockTime = 19.25
-		Lighting.FogColor = hex("16232F")
-		Lighting.FogStart = 30
-		Lighting.FogEnd = 92
-		Lighting.EnvironmentDiffuseScale = 0.56
-		Lighting.EnvironmentSpecularScale = 0.66
-		Lighting.ExposureCompensation = 0.02
+		local function lightGallery()
+			Lighting.Ambient = hex("555E66")
+			Lighting.OutdoorAmbient = hex("9DADB9")
+			Lighting.Brightness = 2.1
+			Lighting.ClockTime = 16
+			Lighting.FogColor = hex("16232F")
+			Lighting.FogStart = 30
+			Lighting.FogEnd = 92
+			Lighting.EnvironmentDiffuseScale = 0.44
+			Lighting.EnvironmentSpecularScale = 0.66
+			Lighting.ExposureCompensation = 0.24
+		end
+		lightGallery()
+		-- HarborStorm may finish initializing after the lobby. Save its match
+		-- values once, then restore the gallery until this stage is destroyed.
+		if not workspace:FindFirstChild("VF_Port") then
+			weatherReady = workspace.ChildAdded:Connect(function(child)
+				if child.Name ~= "VF_Port" then
+					return
+				end
+				if weatherReady then
+					weatherReady:Disconnect()
+					weatherReady = nil
+				end
+				lighting.Ambient = Lighting.Ambient
+				lighting.OutdoorAmbient = Lighting.OutdoorAmbient
+				lighting.Brightness = Lighting.Brightness
+				lighting.ClockTime = Lighting.ClockTime
+				lighting.EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale
+				lighting.EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale
+				lighting.ExposureCompensation = Lighting.ExposureCompensation
+				lightGallery()
+			end)
+		end
 		local existingGrade = Lighting:FindFirstChild("VF_LobbyGrade")
 		if existingGrade then
 			existingGrade:Destroy()
@@ -591,10 +616,11 @@ function LobbyStage.Build(): Stage
 	local accentColor = amber
 
 	local rotation = 0
+	local showBench = false
 	local function poseRig(t: number, animate: boolean, dt: number?)
 		local step = dt or 1 / 60
 		if activePreview then
-			activePreview(usingFieldRig, t, animate, rotation)
+			activePreview(usingFieldRig and not showBench, t, animate, rotation)
 		end
 		if usingFieldRig then
 			return
@@ -652,7 +678,7 @@ function LobbyStage.Build(): Stage
 
 	local tweenService = game:GetService("TweenService")
 	local player = game:GetService("Players").LocalPlayer
-	local arc = require(ReplicatedStorage.shared.ArcBuild)
+	local weaponPreview = require(script.Parent.WeaponPreview)
 	local bench = Instance.new("Folder")
 	bench.Name = "SteelBench"
 	local center = CFrame.new(2.45, 4, 4.8)
@@ -694,23 +720,29 @@ function LobbyStage.Build(): Stage
 		heroKey.Parent = keyPart
 		rim = legacyRim
 	end
-	local gun = require(script.Parent.WeaponPreview).buildArc(bench)
-	gun:PivotTo((center + origin) * CFrame.new(0, -0.2, 0) * CFrame.Angles(0, 1.49, 0))
-	local modules = {}
-	for i, xy in
-		{
-			{ 0.48, 0.47 },
-			{ -1.13, 0.01 },
-			{ -1.79, -0.06 },
-			{ -0.88, -0.28 },
-			{ -0.27, -0.79 },
-			{ 1.22, -0.2 },
-		}
-	do
-		modules[i] =
-			steel(arc.nodes[i], Vector3.new(if i == 2 then 0.52 else 0.24, 0.065, 0.38), xy[1], xy[2], 0, "EBAF41")
-		modules[i].Transparency = 1
+	local mounted: Model? = nil
+	local function mount(code: number)
+		local id = player:GetAttribute("VFTrialPrimary") or "ar_01"
+		if mounted then
+			if
+				mounted:GetAttribute("WeaponId") == id
+				and mounted:GetAttribute("Build") == (if id == "ar_01" then code else 0)
+			then
+				return
+			end
+			mounted:Destroy()
+		end
+		local gun = weaponPreview.primary(bench, id, code)
+		local extent = gun:GetExtentsSize().Z
+		if extent > 3.8 then
+			gun:ScaleTo(3.8 / extent)
+		end
+		gun:PivotTo((center + origin) * CFrame.new(0, -0.2, 0) * CFrame.Angles(0, 1.49, 0))
+		mounted = gun
 	end
+	local selection = player:GetAttributeChangedSignal("VFTrialPrimary"):Connect(function()
+		mount(player:GetAttribute("VFArcBuild") or 0)
+	end)
 	local blur = Instance.new("DepthOfFieldEffect")
 	blur.FarIntensity = 0.32
 	blur.NearIntensity = 0
@@ -725,6 +757,7 @@ function LobbyStage.Build(): Stage
 	end
 	local previous = ""
 	local size = Vector2.zero
+	local lastInset = -1
 	local tween: Tween? = nil
 	local pose = Instance.new("CFrameValue")
 	pose.Name = "CameraPose"
@@ -741,13 +774,7 @@ function LobbyStage.Build(): Stage
 		turn = function(delta)
 			rotation += delta
 		end,
-		mount = function(code)
-			for i, m in modules do
-				local choice = arc.choice(code, i)
-				m.Transparency = if choice == 0 then 1 else 0
-				m.Color = if choice == 1 then amber else cyan
-			end
-		end,
+		mount = mount,
 		operator = "op_zero",
 		setParty = function(members)
 			if partyPreview.setMembers(members) then
@@ -766,6 +793,10 @@ function LobbyStage.Build(): Stage
 			local narrow = aspect < 1
 			local key = if anchors[destination] then destination else "play"
 			local gear = key == "loadout"
+			showBench = gear
+			if not usingFieldRig then
+				rig.Parent = if gear then nil else folder
+			end
 			partyPreview.update(key == "play", elapsed)
 			if key ~= "operators" then
 				rotation = 0
@@ -777,7 +808,15 @@ function LobbyStage.Build(): Stage
 			if rim then
 				rim.Enabled = not low
 			end
-			if previous ~= key or size ~= viewport or blur.Parent ~= camera or (reduced and tween) then
+			local topInset = GuiService:GetGuiInset().Y
+			if
+				previous ~= key
+				or size ~= viewport
+				or lastInset ~= topInset
+				or blur.Parent ~= camera
+				or (reduced and tween)
+			then
+				lastInset = topInset
 				cancel()
 				blur.Parent = camera
 				local slope = math.tan(math.rad(16))
@@ -810,7 +849,7 @@ function LobbyStage.Build(): Stage
 					)
 					local halfHeight = 5.6 / (2 * occupancy)
 					local playSpan = 5.6 / occupancy
-					local lookY = 2.78 + (bandCenter - 0.5) * playSpan
+					local lookY = 2.88 + (bandCenter - 0.5) * playSpan
 					if stackedPlay then
 						lookY -= 0.04
 					end
@@ -951,6 +990,10 @@ function LobbyStage.Build(): Stage
 		destroy = function()
 			cancel()
 			blur:Destroy()
+			if weatherReady then
+				weatherReady:Disconnect()
+			end
+			selection:Disconnect()
 			bench:Destroy()
 			gearScenery:Destroy()
 			for key, value in lighting do

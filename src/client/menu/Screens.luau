@@ -818,6 +818,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		transparency = 0.16,
 		radius = MenuTheme.Chrome.Radius,
 	})
+	kit.Visible = portrait or h >= panelTop + socialH + 8 + kitH + 12 + deployH + marginB
 	if tight or stacked then
 		text(kit, primary.kind, 0.08, 8, 0.84, 18, small, theme.Muted)
 		text(kit, primary.name .. "   ·   " .. secondary.name, 0.08, 30, 0.84, 20, small, theme.Text)

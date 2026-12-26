@@ -184,6 +184,40 @@ local function placeShadow(shadow: Part, foot: Vector3, floorY: number)
 	shadow.CFrame = CFrame.new(foot.X, floorY + 0.02, foot.Z) * CFrame.Angles(0, 0, math.rad(90))
 end
 
+-- The imported arms have no IK controls. Rotate the two existing segments
+-- after sampling the idle, keeping their rest lengths and wrist skin weights.
+local function armSolver(model: Model, side: string)
+	local upper = model:FindFirstChild("UpperArm." .. side, true)
+	local elbow = model:FindFirstChild("Forearm." .. side, true)
+	local wrist = model:FindFirstChild("Hand." .. side, true)
+	if not (upper and upper:IsA("Bone") and elbow and elbow:IsA("Bone") and wrist and wrist:IsA("Bone")) then
+		return nil
+	end
+	local function point(joint: Bone, child: Bone, goal: Vector3)
+		local frame = joint.TransformedWorldCFrame
+		local from = frame:PointToObjectSpace(child.TransformedWorldCFrame.Position)
+		local to = frame:PointToObjectSpace(goal)
+		joint.Transform *= CFrame.fromRotationBetweenVectors(from.Unit, to.Unit)
+	end
+	return function(target: Vector3, pole: Vector3, palm: Vector3?)
+		local shoulder = upper.TransformedWorldCFrame.Position
+		local hinge = elbow.TransformedWorldCFrame.Position
+		local a = (hinge - shoulder).Magnitude
+		local b = (wrist.TransformedWorldCFrame.Position - hinge).Magnitude
+		local delta = target - shoulder
+		local dir = delta.Unit
+		local distance = math.clamp(delta.Magnitude, math.abs(a - b) + 0.001, a + b - 0.001)
+		local along = (a * a - b * b + distance * distance) / (2 * distance)
+		local bend = (pole - dir * dir:Dot(pole)).Unit
+		point(upper, elbow, shoulder + dir * along + bend * math.sqrt(math.max(0, a * a - along * along)))
+		point(elbow, wrist, target)
+		if palm then
+			local direction = wrist.TransformedWorldCFrame:VectorToObjectSpace(palm)
+			wrist.Transform *= CFrame.fromRotationBetweenVectors(Vector3.yAxis, direction.Unit)
+		end
+	end
+end
+
 return function(folder: Folder, base: CFrame, operatorId: string, portrait: boolean?, localPreview: boolean?): Draw?
 	if operatorId ~= "op_zero" then
 		return nil
@@ -211,8 +245,49 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 			item:Destroy()
 		end
 	end
-	-- Keep the baked idle pose. Extra upper-arm adduction buried both arms
-	-- inside the vest; the source clip already hangs the hands clear of the torso.
+	local chest = model:FindFirstChild("Chest", true)
+	local rightArm = if localPreview
+			and not portrait
+			and chest
+			and chest:IsA("Bone")
+		then armSolver(model, "R")
+		else nil
+	local leftArm = if rightArm then armSolver(model, "L") else nil
+	local prop: Model? = nil
+	local player = game:GetService("Players").LocalPlayer
+	local function carry(time: number, animate: boolean)
+		if not (rightArm and leftArm and chest and chest:IsA("Bone")) then
+			return
+		end
+		local id = player:GetAttribute("VFTrialPrimary") or "ar_01"
+		local code = if id == "ar_01" then player:GetAttribute("VFArcBuild") or 0 else 0
+		if not prop or prop:GetAttribute("WeaponId") ~= id or prop:GetAttribute("Build") ~= code then
+			if prop then
+				prop:Destroy()
+			end
+			local gun = require(script.Parent.WeaponPreview).primary(folder, id, code)
+			gun:ScaleTo(math.min(0.88, 3.65 / gun:GetExtentsSize().Z))
+			prop = gun
+		end
+		-- Follow the sampled chest while keeping the barrel steady.
+		local axis = model:GetPivot().Rotation + chest.TransformedWorldCFrame.Position
+		local breath = if animate then math.sin(time * 2 * math.pi / ZeroMenuIdle.Duration) else 0
+		local pose = axis * CFrame.new(-0.14, -0.33 + 0.034 * breath, -0.82)
+			* CFrame.Angles(0, 1.52, 0)
+			* CFrame.Angles(-0.43 + 0.016 * breath, 0, 0)
+		local gun = prop :: Model
+		gun:PivotTo(pose)
+		gun.Parent = folder
+		rightArm(
+			pose:PointToWorldSpace(Vector3.new(0.13, -0.18, 0.61)),
+			axis:VectorToWorldSpace(Vector3.new(0.62, -1, 0.25))
+		)
+		leftArm(
+			pose:PointToWorldSpace(Vector3.new(0.035, -0.24, -0.87)),
+			axis:VectorToWorldSpace(Vector3.new(-0.68, -1, 0.12)),
+			pose.UpVector * 0.69 + pose.RightVector * 0.72
+		)
+	end
 	ZeroMenuIdle.apply(model, 0, false)
 	model:SetAttribute("IdlePlayback", "menu-idle-clip")
 	local leftShadow = shadowPart(folder, "FootShadowL")
@@ -230,6 +305,9 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 	folder.Destroying:Connect(function()
 		disconnect()
 		model:Destroy()
+		if prop then
+			prop:Destroy()
+		end
 		leftShadow:Destroy()
 		rightShadow:Destroy()
 	end)
@@ -250,6 +328,10 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 			if draw then
 				disconnect()
 				fallback = draw
+				if prop then
+					prop:Destroy()
+					prop = nil
+				end
 				model.Parent = nil
 				leftShadow.Parent = nil
 				rightShadow.Parent = nil
@@ -267,9 +349,12 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 					break
 				end
 				if id ~= "" then
-					table.insert(watches, ContentProvider:GetAssetFetchStatusChangedSignal(id):Connect(function()
-						checkMesh(id)
-					end))
+					table.insert(
+						watches,
+						ContentProvider:GetAssetFetchStatusChangedSignal(id):Connect(function()
+							checkMesh(id)
+						end)
+					)
 				end
 			end
 		end
@@ -280,6 +365,9 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 			return
 		end
 		if not visible then
+			if prop then
+				prop.Parent = nil
+			end
 			model.Parent = nil
 			leftShadow.Parent = nil
 			rightShadow.Parent = nil
@@ -301,6 +389,7 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 				model:PivotTo(model:GetPivot() + Vector3.new(0, base.Position.Y - soleY, 0))
 			end
 		end
+		carry(time, animate)
 		local left = model:FindFirstChild("Foot.L", true)
 		local right = model:FindFirstChild("Foot.R", true)
 		leftShadow.Parent = folder

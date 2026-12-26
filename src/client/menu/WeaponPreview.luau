@@ -319,6 +319,85 @@ local function buildWeapon(id: string, parent: Instance): Model
 	return buildArc(parent)
 end
 
+-- The lobby and bench share the same cosmetic primary. Never clone gameplay tools.
+local catalog = require(ReplicatedStorage.shared.TrialArsenal)
+local arc = require(ReplicatedStorage.shared.ArcBuild)
+function WeaponPreview.primary(parent: Instance, id: string, code: number): Model
+	local body = buildWeapon(id, parent)
+	local kind = catalog.get(id).kind
+	body.Name = "PrimaryPreview"
+	body:SetAttribute("WeaponId", id)
+	body:SetAttribute("Build", if id == "ar_01" then code else 0)
+	local function trim(name: string, size: Vector3, at: CFrame, color: string)
+		local p = part(body, size, hex(color), Enum.Material.Metal)
+		p.Name = name
+		p.CFrame = at
+		return p
+	end
+	local v, cf = Vector3.new, CFrame.new
+	local mesh = body:FindFirstChild("ARC7")
+	if mesh and mesh:IsA("MeshPart") then
+		if kind == "SMG" then
+			mesh.Size *= v(1, 1, 0.76)
+		elseif kind == "LMG" then
+			trim("Drum", v(0.53, 0.68, 0.68), cf(0, -0.37, -0.34), "354048").Shape = Enum.PartType.Cylinder
+		elseif kind == "SHOTGUN" then
+			for i = 1, 6 do
+				trim("Rib", v(0.35, 0.33, 0.068), cf(0, -0.11, -0.85 - i * 0.1), "394047")
+			end
+		end
+		if catalog.get(id).quiet then
+			trim(
+				"Shroud",
+				v(0.46, 0.2, 0.2),
+				cf(0, 0.09, -mesh.Size.Z / 2 - 0.2) * CFrame.Angles(0, math.pi / 2, 0),
+				"273039"
+			).Shape =
+				Enum.PartType.Cylinder
+		end
+	end
+	if id == "ar_01" then
+		local optic = arc.choice(code, 1)
+		if optic ~= 0 then
+			local width = if optic == 1 then 0.34 else 0.51
+			local glass =
+				trim("Sight", v(width, 0.25, 0.04), cf(0, 0.47, 0.19), if optic == 1 then "61CCE0" else "FBB565")
+			glass.Material = Enum.Material.Glass
+			glass.Transparency = 0.25
+			for _, side in { -1, 1 } do
+				trim("Frame", v(0.048, 0.34, 0.21), cf(side * width / 2, 0.435, 0.19), "3B464C")
+			end
+			trim("Hood", v(width + 0.046, 0.05, 0.21), cf(0, 0.62, 0.19), "75848B")
+		end
+		local offsets = {
+			[2] = cf(0, 0.07, -1.41),
+			[3] = cf(0, 0.07, -1.94),
+			[4] = cf(0, -0.32, -1.03),
+			[5] = cf(0, -0.59, -0.32),
+			[6] = cf(0, 0, 1.82),
+		}
+		local sizes = {
+			[2] = v(0.32, 0.3, 0.44),
+			[3] = v(0.27, 0.27, 0.36),
+			[4] = v(0.16, 0.41, 0.2),
+			[5] = v(0.26, 0.16, 0.37),
+			[6] = v(0.27, 0.52, 0.13),
+		}
+		for slot, at in offsets do
+			local choice = arc.choice(code, slot)
+			if choice > 0 then
+				trim(
+					arc.nodes[slot],
+					sizes[slot] * (if choice == 1 then 1 else 1.18),
+					at,
+					if choice == 1 then "6D797E" else "313C46"
+				)
+			end
+		end
+	end
+	return body
+end
+
 WeaponPreview.buildArc = buildArc
 WeaponPreview.buildSpark = buildSpark
 WeaponPreview.buildSniper = buildSniper

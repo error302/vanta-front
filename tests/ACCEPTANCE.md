@@ -1,3 +1,5 @@
+RECOVERY-04 READY FOR REVIEW | Reproduce docs/evidence/RECOVERY-04/README.md. Check the three ARC-7 sights and return flow in solo Play, then repeat on physical touch hardware. Studio phone simulation is separate evidence.
+
 ECHO-05 BLOCKED | See docs/evidence/ECHO-05/README.md. In solo Play open Operators, Earned, ECHO, View Walk, View Idle, Starters, NOVA, then Play. Expect one preview, unchanged ownership and equipped ZERO restored. Require source-matched textures and clean hair alpha before visual acceptance.
 
 LOBBY-07 READY FOR REVIEW | Local PlaceId 0 Play of saved `places/LOBBY-07-review.rbxl` (SHA-256 `4F36C3AC…226C`) captured 873x484 and 573x372. CAREER/STORE titles at top; SETTINGS/CHALLENGES/CAREER/STORE fit 873x484 without scroll; STORE chips clear of the footer; narrow OPERATORS portraits, names and EQUIPPED readable; narrow PLAY kit labels opened. ZERO still olive. Gallery still sparse. LOADOUT still busy. Not AAA. 1344x756 exact, touch, gamepad, two-client NOT RUN. Evidence docs/evidence/LOBBY-07/README.md.
