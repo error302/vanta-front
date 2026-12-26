@@ -1,3 +1,11 @@
+## HUD-09 combat presentation
+
+This section supersedes Tempo07d. Pulse mounts CombatHUD, with HudArt primitives and individually anchored clusters. Desktop keeps the radar and map title on the left, activity on the right, and vitals, perks, streaks and ammunition along the bottom. Compact touch puts perks under the radar and leaves space for both thumbs. Solo Relay uses the current relay and timer. Team matches read the server clock, scores and mode objectives. Domination uses A/B/C diamonds. A cyan and amber pennant signals Crossflow for rapid eliminations or Breakwater below 31 percent health. It has no scoring effect.
+
+FieldKit reads per-life counters. The server validates each activation, marks each slot separately and broadcasts its expiry. The visual states are LOCKED, READY, ACTIVE with seconds remaining and USED. Sweep supplies coarse radar contacts, Drone marks a resupply, and Shield mitigates damage. Studio equipment uses the existing trial gate. Flow, Relay and Capacitor are the default assigned perks. Selectable perk loadouts remain open. G and B throw, 4 through 6 activate. Gamepad uses R3, LT + R3 and LT + D-pad right for the first available streak. Tap the corresponding cards on touch, including the magazine to cycle weapons. Both perspectives share state.
+
+See docs/evidence/HUD-09/README.md for device and server validation, remaining gates and reproduction steps.
+
 ## Tempo07d working revision
 
 This section supersedes conflicting older measurements. FieldHUD owns the desktop 180 × 54 magazine panel. KitDisplay places the silhouette at x74 with width 47. FieldHUD owns the x125 title and restores it on resize. Compact input uses the existing folded layout. Local active TDM alone can show available streaks. Desktop has three rows, compact uses the next reward and segmented progress. Server counts downs and spent tiers. No reserve pool or perk activation event exists. Keep these off the HUD until supported. See docs/evidence/VF-UI-06/README.md for validation limits.

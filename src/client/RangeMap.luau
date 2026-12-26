@@ -13,7 +13,11 @@ return function(gui: ScreenGui)
 	map.Ambient = Color3.new(1, 1, 1)
 	map.LightColor = Color3.new()
 	map.Parent = gui
-	Instance.new("UICorner", map).CornerRadius = UDim.new(1, 0)
+	local A = require(script.Parent.HudArt)
+	local footer = A.panel(gui, 0, 0, 224, 56, 12)
+	local scale = Instance.new("UIScale")
+	scale.Parent = footer
+	local playlist = A.label(footer, 11, 28, 207, 23, 20, "", A.amber, "l")
 	local rim = Instance.new("UIStroke")
 	rim.Parent = map
 	rim.Color = Color3.fromHex("BDCBD9")
@@ -112,7 +116,7 @@ return function(gui: ScreenGui)
 		t.Parent = map
 		return t
 	end
-	local arrow = marker("▲", Color3.fromHex("FFC15C"), 15)
+	local arrow = marker("▲", A.cyan, 19)
 	local north = marker("N", Color3.new(1, 1, 1), 10)
 	local objective = marker("◇", Color3.fromHex("FFC875"), 18)
 	objective.Name = "ActiveRelay"
@@ -129,7 +133,10 @@ return function(gui: ScreenGui)
 	)
 	title.Name = "MapTitle"
 	title.Size = UDim2.fromOffset(105, 14)
-	title.Parent = gui
+	title.Parent = footer
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.TextSize = 23
+	title.Size = UDim2.fromOffset(209, 25)
 	local button = Instance.new("TextButton")
 	button.Name = "Orientation"
 	button.BackgroundTransparency = 1
@@ -151,18 +158,31 @@ return function(gui: ScreenGui)
 	local mapDiameter = 0
 	local function layout()
 		local top = controls.mapTop(gui.AbsolutePosition.Y, guiService:GetGuiInset().Y)
-		local d = math.min(controls.mapSize(gui.AbsoluteSize.Y, top), math.floor(gui.AbsoluteSize.Y * 0.21))
+		local d = math.floor(math.clamp(math.min(gui.AbsoluteSize.Y * 0.217, gui.AbsoluteSize.X * 0.134), 70, 278))
 		mapDiameter = d
 		map.Size = UDim2.fromOffset(d, d)
-		map.Position = UDim2.fromOffset(9, top + 20)
-		title.AnchorPoint = Vector2.new(0.5, 0.5)
-		title.Position = UDim2.fromOffset(9 + d / 2, top + 10)
+		local x = math.floor(math.max(8, d * 0.104))
+		map.Position = UDim2.fromOffset(x, top)
+		footer.Position = UDim2.fromOffset(x, top + d)
+		scale.Scale = d / 224
+		title.AnchorPoint = Vector2.zero
+		title.Position = UDim2.fromOffset(11, 4)
 	end
 	guiService:GetPropertyChangedSignal("TopbarInset"):Connect(layout)
 	game:GetService("UserInputService"):GetPropertyChangedSignal("PreferredInput"):Connect(layout)
 	gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(layout)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	layout()
+	local flags = {}
+	for i = 1, 3 do
+		local icon, color = A.diamond(map, "", 0, 0, 28)
+		icon.Visible = false
+		local scaler = Instance.new("UIScale")
+		scaler.Parent = icon
+		flags[i] = { icon = icon, color = color, scale = scaler }
+	end
+	local drone = marker("✚", A.cyan, 19)
+	drone.Visible = false
 	local nextTime = 0
 	local lastPosition: Vector3? = nil
 	local lastAngle = 0
@@ -256,6 +276,35 @@ return function(gui: ScreenGui)
 		local stamp = workspace:GetServerTimeNow()
 		local jam = body and (body:GetAttribute("VFBlackout") or 0) > stamp
 		local scan = body and (body:GetAttribute("VFSweep") or 0) > stamp
+		local rs = game.ReplicatedStorage
+		local mode = rs:GetAttribute("VFMatchMode")
+		playlist.Text = if onDock then (if duel then mode or "" else "SOLO RELAY") else "TRAINING"
+		local arena = workspace:FindFirstChild("VF_Arena")
+		local function plot(icon: GuiObject, point: Vector3)
+			local delta = point - pos
+			local x, y = controls.relayPoint(delta:Dot(lens.CFrame.RightVector), delta:Dot(up))
+			icon.Position = UDim2.fromScale(x, y)
+		end
+		for i, f in flags do
+			local zone = duel and onDock and arena and arena:FindFirstChild("Zone" .. i)
+			f.icon.Visible = zone ~= nil and zone ~= false and (mode ~= "RELAY" or rs:GetAttribute("VFZone") == i)
+			if f.icon.Visible and zone and zone:IsA("BasePart") then
+				plot(f.icon, zone.Position)
+				local owner = rs:GetAttribute("VFFlag" .. i)
+				f.scale.Scale = math.clamp(mapDiameter / 160, 0.62, 1.3)
+				f.color(
+					if owner == "Lumen" then A.amber elseif owner == "Vanta" then A.cyan else A.white,
+					if mode == "SEARCH & DESTROY" and i == 3 then "B" else string.char(64 + i)
+				)
+			end
+		end
+		drone.Visible = body ~= nil and (body:GetAttribute("VFDrone") or 0) > stamp
+		if drone.Visible and body and body:GetAttribute("VFDronePosition") then
+			plot(drone, body:GetAttribute("VFDronePosition"))
+		end
+		local function sector(point: Vector3)
+			return Vector3.new(math.round(point.X / 32) * 32, point.Y, math.round(point.Z / 32) * 32)
+		end
 		for bot, d in bots do
 			if not bot.Parent then
 				d:Destroy()
@@ -268,7 +317,12 @@ return function(gui: ScreenGui)
 		if folder and onDock and not duel and not jam then
 			for _, bot in folder:GetChildren() do
 				local point = bot:GetAttribute("VFPingPosition")
-				if point and (bot:GetAttribute("VFPingUntil") or 0) > stamp then
+				local pinged = point and (bot:GetAttribute("VFPingUntil") or 0) > stamp
+				if scan and not pinged and bot:IsA("Model") and (bot:GetAttribute("VFBotHealth") or 0) > 0 then
+					point = sector(bot:GetPivot().Position)
+					pinged = true
+				end
+				if pinged then
 					local d = bots[bot] or marker("●", Color3.fromHex("FF5149"), 14)
 					bots[bot] = d
 					local offset = point - pos
@@ -279,7 +333,11 @@ return function(gui: ScreenGui)
 			end
 		end
 		map.ImageTransparency = if jam then 0.88 else 0
-		title.Text = if jam then "BLACKOUT" elseif scan then "SWEEP" else text
+		title.Text = if jam
+			then "BLACKOUT"
+			elseif scan then "SIGNAL SWEEP"
+			elseif text == "DEADHARBOR" then "DEAD HARBOR"
+			else text
 		for _, p in players:GetPlayers() do
 			if p == player then
 				continue
@@ -325,7 +383,8 @@ return function(gui: ScreenGui)
 					)
 				)
 			then
-				local delta = (if ping and not scan then ping else peer.Position) - pos
+				local delta = (if ping then ping elseif enemy and scan then sector(peer.Position) else peer.Position)
+					- pos
 				if enemy then
 					local x, y = controls.relayPoint(delta:Dot(lens.CFrame.RightVector), delta:Dot(up))
 					dot.Position = UDim2.fromScale(x, y)

@@ -1,0 +1,35 @@
+# HUD-09 · Dead Harbor combat presentation
+
+READY FOR REVIEW · 26 December 2026 · codex/harbor-gameplay · b30733a plus inherited changes. Windows Studio, universe 10787650062, place 85291622942077. No publish, purchases, audience change or new asset IDs.
+
+## What changed
+
+- CombatHUD combines the shared shot/health state with HudEvents, RangeMap, MatchOverlay and KitDisplay. HudArt builds the glyphs, diamonds, typography, angled cards and meter in Roblox UI. No screenshot texture. The earlier FieldHUD remains in the tree for prior work.
+- The prior ultrawide view combined an unchanged vertical FOV and full sprint boost with a very short viewport. CameraPolicy adjusts above 16:9, keeps the existing ADS transition and reduces sprint expansion. The Dead Harbor afternoon preset is cooler and less saturated. The reference post caption was readable. Its video was inaccessible.
+- Personal points are separate from the match score and permanent progression. Server counters award 100 per down, 50 per head bonus, 50 per relay, 150 per flag capture and server tag values. Default test perks affect mantle recovery, drone time and equipment recovery. Signal Sweep returns coarse contacts on the radar. Relay Drone marks the drop and resupplies the squad once. Shield Relay provides 25 percent damage reduction for eligible squad members in 40 studs at activation. Costs are per-life thresholds, not persistent currency.
+- Test equipment remains under the Studio trial gate. Activation requires a live authorized session. Locked, ready, active and consumed are displayed independently. No asset uploads. Original timed patterns combine Roblox sound clips. External voice lines, ElevenLabs samples and an original mastered audio pack are outstanding.
+
+## Verification
+
+- Ran python scripts/studio/sync_studio_mcp.py --identity-only, .\Start-VantaRojo.ps1 -Check, python tests/test_canonical_workspace.py -v and python scripts/studio/sync_studio_mcp.py in Edit. Seven guards passed. Rojo 7.7.1 matched all 133 scripts after restoring both RecoveryProbe files and LobbyStage byte-for-byte.
+- Ran lune run for each tests/*.spec.luau with Lune 0.11.2. All 39 passed. See local-work/HUD-09/suite.txt. Selene 0.33 checked the 26 manifest paths with no warnings or errors.
+- In Studio Edit, used temporary Studio-only probes in the existing RecoveryProbe paths. Called `return game:GetService("StudioTestService"):ExecuteMultiplayerTestAsync(2,"VF_HUD09")`. Both clients selected Domination and voted for Dead Harbor. The server fixture positioned avatars on B and induced one death. Actual occupancy, mode timer, score, contest, spawn and menu return logic ran. First attempt hit OutOfMemoryGraphics. The retry omitted the lobby 3D preview in the fixture. Two intermediate attempts timed out waiting for the arena. Final fixture waited for Zone2 and checked mode, recorded map ID, then exercised the match. Reproduction sources in local-work/HUD-09/RecoveryProbe.* and LobbyStage.luau are test-only.
+- Final two-client log follows. This was a scripted check, without a multiplayer video or a complete human match.
+
+> PASS | two menus | two votes | vote DOMINATION | after DOMINATION phase LobbyCountdown ballot 0 arena VF_Arena | DOMINATION DeadHarbor | DOMINATION DeadHarbor | rotation=DeadHarbor mapId=DeadHarbor pvp=true | arena built | map DeadHarbor | both HUDs | dom active | opposed DRY DOCK / TRANSFER | B captured | 150 points | score tick | contest | both HUDs show A B C and contested feed | new placement | respawn BREAKWATER | both menus
+
+## Private captures
+
+The files in local-work/HUD-09 include local Studio overlays. Keep them private. Captures are unaltered game renders with virtual inputs. No performance measurement is implied.
+
+- Harbor-Gameplay.mp4 is a short edit of South-Ramp.mp4 (starting 3.25 s) and North-Shed.mp4 (starting 6.05 s) with one cut, proportional rescaling and brief audio fades. These two clips are from the same final Solo Relay run. The player started on South Ramp, downed NOVA at Quay, passed Exchange, downed ECHO at North Shed and completed 3/3 in 60.36 s with 7 rounds left. Virtual keyboard/mouse and scripted camera steering followed map waypoints. No teleports, counter changes or damage overrides in these wins. Earlier attempts died or timed out, including Harbor-Final.mp4. The uncut North-Shed recording measured -29.0 dB mean and -5.9 dB peak with FFmpeg volumedetect.
+- Quay.jpg and Quay-Score.jpg at 9.6 and 10.52 s in South-Ramp show contact, the hitmarker and +100. Signal.jpg and Harbor-Win.jpg at 19.95 and 22.72 s in North-Shed show the next elimination, 300 ready and the end of the run at 350. Quay-Fight and Exchange-Fight are an earlier 47.05 s win with 3 eliminations and 12 rounds remaining before moving the settings shortcut clear of the feed.
+- Kit-Test.mp4 shows the separate Studio server fixture. It set the existing counters in a disposable solo session to test thresholds of 300, 550 and 850. Virtual keys 4, 5 and 6 triggered all three real server handlers. The server set three expiries and VFUsed reached 3. V switched to third person, G and B spent both charges. TierCheck.jpg shows USED and ACTIVE. PhoneHUD.jpg shows all used after expiry, before touch spacing adjustments. These are staged threshold checks, not earned gameplay or recorded progression.
+- Touch-Run.mp4 and Touch-Run.jpg show the Samsung Galaxy S22 Ultra simulation at 677 × 338 safe viewport. VirtualInput with CoreUISafeInsets tapped the two equipment buttons and magazine. The live charges went from 1/1 to 0/1 and 0/0, and weapon changed from ar_01 to side_01. Restored the default viewport and stopped Play. The last desktop settings and score styling changes followed this phone run. Kit and device clips precede those changes.
+- Last edits were StyLua whitespace only in MatchOverlay, Armory, Pulse and HarborOpponents. TrainingView has inherited formatting differences, left in place.
+
+## Gates and rollback
+
+First run the two canonical checks in docs/CANONICAL_WORKSPACE.md. Next play through one entire Domination game with two eligible human accounts, real hardware gamepad and touch, including party voice, flag control, shield range, resupply, and return to lobby. Repeat without the test preview substitution. Capture both client views. Check the two earned pennants in motion, accessibility, reduced motion and real low-tier performance. A test of a second human voice, every control, every mode and full-match stability is outstanding. No release sign-off.
+
+build.csv records LF-normalized SHA-256 for the 26 edited source and test paths. The working tree includes inherited uncommitted code, especially alternate relay markers, camera, bindings and harbor changes. The local commit isolates HUD work against b30733a. The combined workspace is the Studio-tested build. Preserve local-work/HUD-09/before and baseline.txt. For rollback close Play, compare against the manifest, and reverse only the HUD delta against the matching pre-run files. Do not hard reset or overwrite subsequent changes.

@@ -249,6 +249,11 @@ local function clip(name: string, file: string, speed: number, gain: number, off
 	clips[name] = table.freeze({ file = "rbxasset://sounds/" .. file, speed = speed, gain = gain, offset = offset })
 end
 local snap, thud, rustle = "action_jump.mp3", "action_jump_land.mp3", "action_get_up.mp3"
+clip("HudThrow", rustle, 1.26, 1.35, 0.105)
+clip("HudReady", "volume_slider.ogg", 1.59, 0.96, 0)
+clip("HudActivate", rustle, 0.73, 1.64, 0.087)
+clip("HudScore", thud, 0.85, 1.53, 0.026)
+clip("HudClick", snap, 2.07, 1.49, 0.072)
 clip("HarborDrop", rustle, 0.84, 1.1, 0.045)
 clip("Elimination", thud, 0.79, 1.68, 0.016)
 clip("SlideStart", rustle, 0.76, 1.22, 0.06)

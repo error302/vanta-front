@@ -147,8 +147,10 @@ local function position()
 		panel.Position = UDim2.new(if side then 1 else 0, if side then -6 else 6, 0, 6)
 	end
 	local k = math.clamp(math.min(size.Y / 375, size.X / 690), 0.8, 1.12)
-	launcher.Position = UDim2.new(1, -68 * k, 0, 34 * k)
+	local touchLayout = game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch
+	launcher.Position = UDim2.new(1, if touchLayout then -68 * k else -15 * k, 0, 34 * k)
 end
+game:GetService("UserInputService"):GetPropertyChangedSignal("PreferredInput"):Connect(position)
 local function blocked(b: TextButton): boolean
 	local size = b.AbsoluteSize
 	local center = b.AbsolutePosition + size / 2
@@ -728,7 +730,7 @@ input.InputBegan:Connect(function(i, processed)
 	local k = i.KeyCode
 	local key = Enum.KeyCode
 	if not layer.Visible then
-		if not processed and (k == key.F4 or k == key.DPadRight) then
+		if not processed and (k == key.F4 or (k == key.DPadRight and not inputs.isHeld("Aim"))) then
 			open()
 		end
 		return

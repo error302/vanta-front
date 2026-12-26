@@ -48,7 +48,7 @@ local function label(size: UDim2, pos: UDim2, fontSize: number): TextLabel
 	t.Parent = aimLayer
 	return t
 end
-local updateHUD = require(script.Parent.FieldHUD)(gui)
+local updateHUD = require(script.Parent.CombatHUD)(gui)
 local controls = require(script.Parent.ControlMath)
 local reticle = label(UDim2.fromOffset(32, 32), UDim2.fromScale(0.5, 0.5), 24)
 reticle.Name = "TrainingReticle"
@@ -391,7 +391,8 @@ end
 user.InputBegan:Connect(function(input: InputObject, processed: boolean)
 	if
 		processed
-		or (input.KeyCode ~= Enum.KeyCode.F and input.KeyCode ~= Enum.KeyCode.ButtonR3)
+		or (input.KeyCode ~= Enum.KeyCode.F and (input.KeyCode ~= Enum.KeyCode.ButtonR3 or game:GetService("RunService")
+			:IsStudio()))
 		or not Inputs.enabled()
 	then
 		return
@@ -931,7 +932,7 @@ local function response(character: Model, pos: Vector3, hit: boolean, total: num
 		hitUntil = os.clock() + 0.16
 		for _, line in confirm:GetChildren() do
 			if line:IsA("Frame") then
-				line.BackgroundColor3 = if head then Color3.fromHex("FF5533") else Color3.new(1, 1, 1)
+				line.BackgroundColor3 = if head then Color3.fromHex("FFAF29") else Color3.new(1, 1, 1)
 			end
 		end
 		if head then

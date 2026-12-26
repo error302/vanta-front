@@ -20,3 +20,30 @@ assert(controls.touchRadar(338, 677, 58) == 104, "touchRadar cap 338/677")
 assert(controls.touchRadar(270, 530, 58) <= 60, "touchRadar cap 270/530")
 assert(controls.touchRadar(900, 1600, 58) == 142, "touchRadar cap 900/1600")
 print("FieldKit cycle, ranges, tiers and touch radar passed")
+
+local attrs = { VFPracticeDowns = 3, VFHeadBonuses = 1, VFRelayCaptures = 1, VFTagPoints = 150 }
+local actor = {
+	GetAttribute = function(_, key)
+		return attrs[key]
+	end,
+}
+assert(kit.points(actor) == 550, "server counter sum")
+attrs.VFFlagCaptures = 2
+assert(kit.points(actor) == 850, "two objective captures")
+for i, n in kit.tiers do
+	assert(kit.state(n - 1, i, nil, 1) == "LOCKED", "streak locked")
+	assert(kit.state(n, i, nil, 1) == "READY", "streak ready")
+	assert(kit.state(n, i, 11, 10) == "ACTIVE", "streak active")
+	assert(kit.state(n, i, 11, 11) == "USED", "streak consumed")
+	assert(kit.canSpend(n, i, nil, 9) and not kit.canSpend(n, i, 11, 18), "no second spend")
+end
+for _, n in { "1", 1.5, -1, 0, 4, math.huge, 0 / 0 } do
+	assert(not kit.canSpend(900, n, nil, 1), "invalid request")
+end
+assert(kit.highlight(1, 1, 9, 0.30) == "BREAKWATER", "critical health")
+assert(kit.highlight(1, 1, 9, 0.31) == nil, "critical boundary")
+assert(kit.highlight(2, 1, 4, 1) == "CROSSFLOW", "combo window")
+assert(kit.highlight(2, 1, 4.01, 1) == nil, "combo expired")
+assert(kit.highlight(2, 2, 9, 1) == "CROSSFLOW", "coalesced hits")
+assert(kit.highlight(2, 1, 3, 0) == nil, "dead")
+print("Score, highlights, thresholds and token lifecycle passed")

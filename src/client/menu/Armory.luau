@@ -795,7 +795,18 @@ function Armory.loadout(ctx: any, parent: Instance)
 		if not compactTray then
 			for i, name in { "FRAG", "SMOKE" } do
 				local b = box(tray, name, 0.491 + (i - 1) * 0.134, 0, 0.123, 1)
-				label(ctx, b, "PLANNED", 0.08, 0.035, 0.84, 0.2, muted, 14, true)
+				label(
+					ctx,
+					b,
+					if game:GetService("RunService"):IsStudio() then "EQUIPPED" else "PLANNED",
+					0.08,
+					0.035,
+					0.84,
+					0.2,
+					muted,
+					14,
+					true
+				)
 				local shell = flat(b, "Canister", 0.35, 0.35, 0.3, 0.34, if i == 1 then "8B9067" else "788998")
 				ui.Corner(shell, if i == 1 then 18 else 4)
 				flat(b, "Cap", 0.41, 0.28, 0.18, 0.07, "BEC7CA")
@@ -804,11 +815,27 @@ function Armory.loadout(ctx: any, parent: Instance)
 			end
 			local perks = box(tray, "Perks", 0.76, 0, 0.24, 1)
 			label(ctx, perks, "PERKS", 0.06, 0.035, 0.85, 0.2, muted, 14)
+			local perkNames = require(game.ReplicatedStorage.shared.FieldKit).perks
 			for i, tint in { "B67660", "93AC83", "7DABCA" } do
 				local badge = box(perks, "Slot" .. i, 0.065 + 0.3 * (i - 1), 0.29, 0.265, 0.41)
-				caption(ctx, badge, "◇", tint)
+				caption(
+					ctx,
+					badge,
+					if game:GetService("RunService"):IsStudio() then string.sub(perkNames[i], 1, 1) else "â—‡",
+					tint
+				)
 			end
-			label(ctx, perks, "LOCKED", 0.06, 0.76, 0.88, 0.19, muted, 13)
+			label(
+				ctx,
+				perks,
+				if game:GetService("RunService"):IsStudio() then table.concat(perkNames, " / ") else "LOCKED",
+				0.06,
+				0.76,
+				0.88,
+				0.19,
+				muted,
+				13
+			)
 		end
 		if restore then
 			focus(root, key)

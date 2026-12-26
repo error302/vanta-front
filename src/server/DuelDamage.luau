@@ -26,7 +26,8 @@ return function(
 		return false
 	end
 	local before = h.Health
-	h:TakeDamage(damage or 20)
+	local shield = character:GetAttribute("VFShield")
+	h:TakeDamage((damage or 20) * (if shield and shield > workspace:GetServerTimeNow() then 0.75 else 1))
 	if h.Health >= before then
 		return false
 	end

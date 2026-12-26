@@ -1,3 +1,5 @@
+HUD-09 | Keep HUD and game camera separate. Scale each cluster uniformly. Share FieldKit scoring and per-life server tokens. Reward short elimination chains and critical-health wins visually without extra score. Use existing built-in sound clips until original assets are approved. Retain inherited work and do not publish the trial arsenal.
+
 DH-PLAY-08 | Use the server placement stamp for entry feedback. Score cover and enemy distance above variety. Limit the cancelable aerial view to Solo Relay and honor reduced motion. Keep the deployed rig in the lobby while human textures fail delivery. Permit same-server queues in the canonical place and Studio only. Cross-server matching stays gated.
 
 MAP-09 | Keep structural walls, piers and the West Cut header authoritative. ArenaLandmarks supplies decorative silhouettes to all rendering tiers. The train, turbines, optical rings and spreader are static. Rain shelter is camera-based. Blackout Pier retains the Dock20 warehouse.

@@ -6,42 +6,96 @@ local feel = require(storage.shared.WeaponFeel)
 local debris = game:GetService("Debris")
 local run = game:GetService("RunService")
 local gear = {}
-gear.enabled = run:IsStudio() and game.PlaceId == 0
-function gear.streak(player: Player, s: any, sessions: any, match: any)
-	if not gear.enabled or not s.inHarbor or not match.IsPvP() or match.State().Phase ~= "Active" then
-		return
+gear.enabled = require(storage.shared.TrialArsenal).available(run:IsStudio(), game.PlaceId, game.GameId)
+function gear.spawn(c: Model, h: Humanoid)
+	c:SetAttribute("VFFlagCaptures", 0)
+	c:SetAttribute("VFShield", nil)
+	for i, name in kit.perks do
+		h:SetAttribute("VFPerk" .. i, if gear.enabled then name else nil)
+		h:SetAttribute("VFTier" .. i, nil)
 	end
+	h:SetAttribute("VFDrone", nil)
+	h:SetAttribute("VFDronePosition", nil)
+end
+function gear.streak(player: Player, s: any, sessions: any, match: any, requested: unknown)
 	local team = player:GetAttribute("VFTeam")
 	local c = player.Character
-	if not team or not c then
+	local now = workspace:GetServerTimeNow()
+	if
+		not gear.enabled
+		or not s.inHarbor
+		or s.paused
+		or not team
+		or not c
+		or c ~= s.body.Parent
+		or s.body.Health <= 0
+		or player:GetAttribute("VFOut")
+		or s.round ~= match.Round()
+		or match.State().Phase ~= "Active"
+		or now < (s.nextStreak or 0)
+	then
 		return
 	end
-	local nextTier = kit.ready(
-		(c:GetAttribute("VFPracticeDowns") or 0) * 100
-			+ 50 * (c:GetAttribute("VFHeadBonuses") or 0)
-			+ 50 * (c:GetAttribute("VFRelayCaptures") or 0)
-			+ (c:GetAttribute("VFTagPoints") or 0),
-		s.body:GetAttribute("VFUsed") or 0,
-		player:GetAttribute("VFPerkHardline") == true
-	)
-	if not nextTier then
+	if not match.IsPvP() and (storage:GetAttribute("RelayIndex") or 0) <= 0 then
 		return
 	end
-	s.body:SetAttribute("VFUsed", nextTier)
+	if type(requested) ~= "number" or not (requested == 1 or requested == 2 or requested == 3) then
+		return
+	end
+	local key = "VFTier" .. requested
+	if not kit.canSpend(kit.points(c), requested, s.body:GetAttribute(key), now) then
+		return
+	end
+	local root = s.body.RootPart
+	if not root then
+		return
+	end
+	local origin = root.Position
+	local expires = now
+		+ kit.duration[requested]
+		+ (if requested == 2 and s.body:GetAttribute("VFPerk2") == "RELAY" then 2 else 0)
+	local targets = {}
 	for peer, target in sessions do
-		local other = peer:GetAttribute("VFTeam")
-		if not other or target.paused or not target.inHarbor or target.round ~= s.round or target.body.Health <= 0 then
-			continue
+		local body = target.body
+		if
+			target.inHarbor
+			and not target.paused
+			and target.round == s.round
+			and body.Health > 0
+			and body.RootPart
+			and body.Parent == peer.Character
+			and peer:GetAttribute("VFTeam") == team
+			and not peer:GetAttribute("VFOut")
+		then
+			local member = body.Parent
+			local eligible = if requested == 1
+				then (body:GetAttribute("VFSweep") or 0) <= now
+				elseif requested == 2 then (body:GetAttribute("VFDrone") or 0) <= now
+				else (member:GetAttribute("VFShield") or 0) <= now and (body.RootPart.Position - origin).Magnitude <= 40
+			if eligible then
+				table.insert(targets, target)
+			end
 		end
-		if nextTier == 3 and other == team then
+	end
+	if #targets == 0 then
+		return
+	end
+	s.nextStreak = now + 0.7
+	s.body:SetAttribute(key, expires)
+	s.body:SetAttribute("VFUsed", (s.body:GetAttribute("VFUsed") or 0) + 1)
+	for _, target in targets do
+		local h = target.body
+		if requested == 1 then
+			h:SetAttribute("VFSweep", expires)
+		elseif requested == 2 then
+			-- The drone marks the support drop and resupplies the live squad once.
+			h:SetAttribute("VFDronePosition", origin)
+			h:SetAttribute("VFDrone", expires)
 			require(script.Parent.TrialInventory).refill(target, true)
-			target.body:SetAttribute("VFFrag", 1)
-			target.body:SetAttribute("VFSmoke", 1)
-		elseif (nextTier == 1 and other == team) or (nextTier == 2 and other ~= team) then
-			target.body:SetAttribute(
-				if nextTier == 1 then "VFSweep" else "VFBlackout",
-				workspace:GetServerTimeNow() + 12
-			)
+			h:SetAttribute("VFFrag", 1)
+			h:SetAttribute("VFSmoke", 1)
+		else
+			h.Parent:SetAttribute("VFShield", expires)
 		end
 	end
 end
@@ -111,7 +165,7 @@ function gear.use(
 		return
 	end
 	s.body:SetAttribute(attr, 0)
-	s.nextPulse = now + 0.65
+	s.nextPulse = now + (if s.body:GetAttribute("VFPerk3") == "CAPACITOR" then 0.55 else 0.65)
 	s.shieldUntil = 0
 	local ball = orb("VF_Throw", pos, 0.65, if action == "Frag" then "FFAC42" else "91C5DB")
 	debris:AddItem(ball, 2)
@@ -165,7 +219,7 @@ function gear.use(
 				continue
 			end
 			local delta = part.Position - pos
-			local damage = if s.weapon.kind == "MELEE" then s.weapon.damage else kit.damage("Frag", delta.Magnitude)
+			local damage = kit.damage("Frag", delta.Magnitude)
 			local victimPlayer = game:GetService("Players"):GetPlayerFromCharacter(target)
 			if victimPlayer and victimPlayer:GetAttribute("VFPerkFlakJacket") == true and damage > 0 then
 				damage = math.max(1, math.floor(damage * 0.55))

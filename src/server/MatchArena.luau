@@ -185,6 +185,8 @@ function arena.occupancy(peers: { any }): any
 			local delta = peer.pos - pos
 			if math.abs(delta.Y - 3) < 4 and delta.X ^ 2 + delta.Z ^ 2 <= 64 then
 				local zone = o[i]
+				zone.members = zone.members or {}
+				zone.members[peer.uid] = true
 				if zone.team == "" then
 					zone.team = peer.team
 					zone.actor = peer.uid

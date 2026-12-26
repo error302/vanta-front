@@ -1,3 +1,5 @@
+HUD-09 READY FOR REVIEW | See docs/evidence/HUD-09/README.md. Recheck independent streak tokens, team refill and shield radius, B ownership and contest, touch safe areas, ADS and reduced motion. Physical controls, human multiplayer, voice and the final audio mix remain open.
+
 DH-PLAY-08 READY FOR REVIEW | Follow docs/evidence/DH-PLAY-08/README.md. Confirm distinct safe spawns, no aerial view in PvP, solo cancellation and reduced motion, ADS recovery, objective feedback and equipped identity across respawns. Human PvP, devices, voice and persistence still require verification.
 
 RECOVERY-07 READY FOR REVIEW | See docs/evidence/RECOVERY-07/README.md. Reproduce the five-slide return lap, double-tap, crouch hold, jump cancel and delayed replication cases. Keep device and private pair verification separate from Studio solo.

@@ -1,8 +1,41 @@
 --!strict
+-- HUD-09 uses a separate server token for each streak.
 -- DEV_ONLY local test gear. No inventory or progression writes.
 local Kit = {}
 Kit.tiers = table.freeze({ 300, 550, 850 })
-Kit.names = table.freeze({ "SWEEP", "BLACKOUT", "RESUPPLY" })
+Kit.names = table.freeze({ "SIGNAL SWEEP", "RELAY DRONE", "SHIELD RELAY" })
+Kit.perks = table.freeze({ "FLOW", "RELAY", "CAPACITOR" })
+Kit.duration = table.freeze({ 9, 12, 8 })
+Kit.counters = table.freeze({ "VFPracticeDowns", "VFHeadBonuses", "VFRelayCaptures", "VFFlagCaptures", "VFTagPoints" })
+Kit.weights = table.freeze({ 100, 50, 50, 150, 1 })
+function Kit.highlight(downs: number, delta: number, interval: number, healthFraction: number): string?
+	if delta <= 0 or healthFraction <= 0 then
+		return nil
+	end
+	if delta > 1 or (downs >= 2 and interval <= 4) then
+		return "CROSSFLOW"
+	end
+	if healthFraction < 0.31 then
+		return "BREAKWATER"
+	end
+	return nil
+end
+function Kit.points(c: Instance): number
+	local sum = 0
+	for i, key in Kit.counters do
+		sum += (c:GetAttribute(key) or 0) * Kit.weights[i]
+	end
+	return sum
+end
+function Kit.state(score: number, i: number, expiry: number?, now: number): string
+	if expiry then
+		return if expiry > now then "ACTIVE" else "USED"
+	end
+	return if score >= Kit.tiers[i] then "READY" else "LOCKED"
+end
+function Kit.canSpend(score: number, i: unknown, expiry: number?, now: number): boolean
+	return type(i) == "number" and (i == 1 or i == 2 or i == 3) and Kit.state(score, i, expiry, now) == "READY"
+end
 function Kit.ready(score: number, used: number, hardline: boolean?): number?
 	local threshold = Kit.tiers[used + 1]
 	if not threshold then

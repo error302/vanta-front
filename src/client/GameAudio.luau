@@ -27,6 +27,11 @@ end
 -- Source paths mirror assets/audio/weapons/manifest.json. The id arrays stay
 -- zero until upload; GameAudio.Register fills one slot after owner approval.
 local Sources: { [string]: Source } = {
+	HudThrow = cue("FOLEY", 0.53, 2, 0.015, { "rbxasset://sounds/action_get_up.mp3" }),
+	HudReady = cue("UI", 0.56, 3, 0, { "rbxasset://sounds/volume_slider.ogg" }),
+	HudActivate = cue("UI", 0.58, 3, 0, { "rbxasset://sounds/action_get_up.mp3" }),
+	HudScore = cue("WEAPON_LOCAL", 0.69, 4, 0.02, { "rbxasset://sounds/action_jump_land.mp3" }),
+	HudClick = cue("UI", 0.47, 3, 0, { "rbxasset://sounds/action_jump.mp3" }),
 	HarborDrop = cue("UI", 0.58, 3, 0, { "rbxasset://sounds/action_get_up.mp3" }),
 	Elimination = cue("WEAPON_LOCAL", 0.68, 4, 0.025, { "rbxasset://sounds/action_jump_land.mp3" }),
 	SlideStart = cue("FOLEY", 0.54, 2, 0.04, { "rbxasset://sounds/action_get_up.mp3" }),

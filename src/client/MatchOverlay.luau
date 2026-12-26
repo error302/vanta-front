@@ -1,198 +1,215 @@
 --!strict
 local rs = game.ReplicatedStorage
-local players = game.Players
-local player = players.LocalPlayer
-local icons: any = {
-	TDM = "✕",
-	RELAY = "◆",
-	DOMINATION = "⚑",
-	["KILL CONFIRMED"] = "◇",
-	["SEARCH & DESTROY"] = "◈",
-	["FREE FOR ALL"] = "✚",
-}
-local function attr(key: string): any
-	return rs:GetAttribute("VF" .. key)
+local player = game.Players.LocalPlayer
+local A = require(script.Parent.HudArt)
+local C, G, W = A.cyan, A.amber, A.white
+local function attr(k: string): any
+	return rs:GetAttribute("VF" .. k)
 end
-local function teamName(t: string): string
-	return if t == "" then "OPEN" else string.upper(t:gsub("Lumen", "BLU"):gsub("Vanta", "RED"))
+local function tone(s: string)
+	if s:find("Vanta") then
+		return C
+	elseif s:find("Lumen") then
+		return G
+	end
+	return W
 end
-local function line(parent: Instance, y: number, h: number, size: number)
-	local t = Instance.new("TextLabel")
-	t.BackgroundColor3 = Color3.fromHex("10141A")
-	t.BackgroundTransparency = 0.22
-	t.BorderSizePixel = 0
-	t.TextColor3 = Color3.fromHex("F1F5F7")
-	t.Text = ""
-	t.Font = Enum.Font.RobotoCondensed
-	t.TextSize = size
-	t.Position = UDim2.fromOffset(0, y)
-	t.Size = UDim2.new(1, 0, 0, h)
-	t.Parent = parent
-	return t
-end
-return function(gui: ScreenGui)
-	local pane = Instance.new("Frame")
-	pane.Name = "Match"
-	pane.Visible = false
-	pane.BackgroundTransparency = 1
-	pane.AnchorPoint = Vector2.new(0.5, 0)
-	pane.Size = UDim2.fromOffset(350, 54)
-	pane.Position = UDim2.new(0.5, 0, 0, 8)
-	pane.Parent = gui
-	local scale = Instance.new("UIScale")
-	scale.Parent = pane
-	local score = line(pane, 0, 29, 19)
-	score.RichText = true
-	local status = line(pane, 30, 24, 14)
-	local verdict = line(pane, 68, 35, 23)
-	local board = line(pane, 104, 232, 16)
-	local points = line(pane, 55, 22, 15)
-	points.TextColor3 = Color3.fromHex("FFD178")
-	local previous, untilTime, nextUpdate = 0, 0, 0
-	local markers: { [BasePart]: BillboardGui } = {}
-	return function(active: boolean)
+return function(gui: ScreenGui, events: any)
+	local pane, zoom = A.anchor(gui, "Match", 0.5, 0, 620, 120)
+	local center = A.box(pane, 215, 0, 190, 50, A.ink, 0.08)
+	local clock = A.label(center, 35, 0, 120, 50, 34, "")
+	local v = A.panel(pane, 0, 0, 250, 50, 26, C, "wing", Color3.fromHex("062330"))
+	local l = A.panel(pane, 370, 0, 250, 50, 26, G, "reverse", Color3.fromHex("291F16"))
+	A.line(v, 225, 1, 250, 49, 6, C)
+	A.line(l, 25, 1, 0, 49, 6, G)
+	A.label(v, 28, 0, 132, 50, 29, "VANTA", C)
+	local vs = A.label(v, 148, -1, 85, 50, 43, "", C)
+	local ls = A.label(l, 17, -1, 85, 50, 43, "", G)
+	A.label(l, 102, 0, 122, 50, 29, "LUMEN", G)
+	local status = A.label(pane, 0, 56, 620, 33, 22, "")
+	local result = A.panel(pane, 81, 95, 458, 328, 16, A.edge, "all")
+	local verdict = A.label(result, 0, 12, 458, 46, 38, "")
+	local board = A.label(result, 12, 60, 434, 256, 19, "")
+	local flags = {}
+	for i = 1, 3 do
+		local icon, paint = A.diamond(pane, string.char(64 + i), 310 + (i - 2) * 69, 87, 54)
+		flags[i] = { icon = icon, paint = paint, last = "" }
+	end
+	local markers = {}
+	local prevV, prevL, flashV, flashL = 0, 0, 0, 0
+	local nextUpdate = 0
+	local lastSize = Vector2.zero
+	local function tag(part: BasePart)
+		local root, s = A.anchor(gui, "WorldObjective", 0.5, 0.5, 0, 0)
+		local ribbon, line = A.panel(root, 16, -14, 135, 28, 5)
+		local text = A.label(ribbon, 13, 0, 121, 28, 18, "")
+		local icon, paint = A.diamond(root, "", 0, 0, 52)
+		A.box(root, -1, 32, 2, 23, W)
+		return {
+			root = root,
+			text = text,
+			ribbon = ribbon,
+			icon = icon,
+			scale = s,
+			paint = paint,
+			line = line,
+			part = part,
+		}
+	end
+	local function update(active: boolean, cam: Camera, now: number)
 		pane.Visible = active
-		local now = os.clock()
-		if now < nextUpdate then
-			return
-		end
-		nextUpdate = now + 0.1
-		for p, b in markers do
-			if not active or not p:IsDescendantOf(workspace) then
-				b:Destroy()
-				markers[p] = nil
-			end
-		end
 		if not active then
-			previous = 0
+			if next(markers) then
+				for part, m in markers do
+					m.root:Destroy()
+					markers[part] = nil
+				end
+			end
 			return
 		end
-		scale.Scale = math.clamp(math.min(gui.AbsoluteSize.X / 760, gui.AbsoluteSize.Y / 395), 0.58, 1.12)
-		local phase, mode = attr("MatchPhase"), attr("MatchMode") or ""
-		local team = player:GetAttribute("VFTeam")
-		local clock = attr("MatchClock") or 0
-		local red = if player:GetAttribute("VFColorblind") then "FFBC53" else "FF786A"
-		score.Text = string.format(
-			'<font color="#83D6FF">BLU  %d</font>    %s  %s   %02d:%02d    <font color="#%s">%d  RED</font>',
-			attr("ScoreLumen") or 0,
-			icons[mode] or "",
-			({ ["KILL CONFIRMED"] = "KC", ["SEARCH & DESTROY"] = "S&D", DOMINATION = "DOM" } :: any)[mode] or mode,
-			clock // 60,
-			clock % 60,
-			red,
-			attr("ScoreVanta") or 0
-		)
-		local info = attr("MatchStatus") or ""
-		if mode == "DOMINATION" then
-			local flags = {}
-			for i = 1, 3 do
-				table.insert(flags, string.char(64 + i) .. " [" .. teamName(attr("Flag" .. i) or "") .. "]")
-			end
-			info = table.concat(flags, "   ")
-		elseif mode == "RELAY" then
-			info ..= "   /   " .. teamName(attr("Holder") or "")
-		elseif mode == "SEARCH & DESTROY" then
-			local attack = team == attr("Attack")
-			if not attack and attr("ChargeSite") == 0 and not string.find(info, "PLANT ") then
-				info = "GUARD A OR B"
-			end
-			if not attack and attr("ChargeSite") ~= 0 and not string.find(info, "DEFUSE") then
-				info ..= "  /  HOLD TO DEFUSE"
-			end
-			info = "R"
-				.. tostring(attr("Round"))
-				.. "  "
-				.. (if player:GetAttribute("VFOut") then "OUT" elseif attack then "ATTACK" else "DEFEND")
-				.. "   /   "
-				.. info
-		elseif mode == "KILL CONFIRMED" then
-			info = "AMBER   CONFIRM     /     BLUE   DENY"
-		elseif mode == "FREE FOR ALL" then
-			info = "LAST STANDING"
-		else
-			info = "TEAM DEATHMATCH    /    FIRST TO 75"
+		local size = gui.AbsoluteSize
+		if size ~= lastSize then
+			lastSize = size
+			zoom.Scale = math.min(size.X / 1640, size.Y / 780, 1.55)
+			pane.Position = UDim2.new(0.5, 0, 0, math.max(4, 6 * zoom.Scale))
 		end
-		status.Text = if phase == "LobbyCountdown"
-			then teamName(team or "") .. "   //   GET READY"
-			elseif phase == "Halftime" then "HALFTIME   //   SWITCH SIDES"
-			elseif phase == "RoundTransition" then attr("MatchStatus") or ""
-			else info
-		local results = phase == "Results"
-		verdict.Visible = results
-		board.Visible = results
-		if results then
-			local winner = attr("MatchWinner")
-			verdict.Text = if winner == "Draw" then "DRAW" elseif winner == team then "VICTORY" else "DEFEAT"
-			local rows = { "TEAM        OPERATOR        K  /  D" }
-			for _, side in { "Lumen", "Vanta" } do
-				for _, p in players:GetPlayers() do
-					if p:GetAttribute("VFTeam") == side then
-						table.insert(
-							rows,
-							string.format(
-								"%s     %s     %d / %d",
-								teamName(side),
-								p.DisplayName,
-								p:GetAttribute("VFRoundKills") or 0,
-								p:GetAttribute("VFRoundDeaths") or 0
+		local phase, mode = attr("MatchPhase"), attr("MatchMode") or ""
+		local zone, site = attr("Zone"), attr("ChargeSite")
+		local team = player:GetAttribute("VFTeam")
+		if now >= nextUpdate then
+			nextUpdate = now + 0.08
+			local a, b = attr("ScoreVanta") or 0, attr("ScoreLumen") or 0
+			if a > prevV then
+				flashV = now + 0.28
+			end
+			if b > prevL then
+				flashL = now + 0.28
+			end
+			prevV, prevL = a, b
+			vs.Text = tostring(a)
+			ls.Text = tostring(b)
+			local t = math.max(0, attr("MatchClock") or 0)
+			clock.Text = string.format("%02d:%02d", t // 60, t % 60)
+			for i, f in flags do
+				local key = string.char(64 + i)
+				local state = attr("Flag" .. i) or ""
+				f.icon.Visible = mode == "DOMINATION" and phase == "Active"
+				if f.icon.Visible then
+					if state == "Contested" and f.last ~= state then
+						events.push(key, "CONTESTED")
+					end
+					f.paint(if state == "Contested" then G else tone(state), key)
+					f.last = state
+				else
+					f.last = ""
+				end
+			end
+			local info = attr("MatchStatus") or ""
+			if mode == "SEARCH & DESTROY" then
+				info = "R"
+					.. tostring(attr("Round"))
+					.. "  /  "
+					.. (if player:GetAttribute("VFOut")
+						then "OUT"
+						elseif team == attr("Attack") then "ATTACK"
+						elseif site ~= 0 then "HOLD TO DEFUSE"
+						else "DEFEND A OR B")
+					.. "  "
+					.. info
+			elseif mode == "KILL CONFIRMED" then
+				info = "AMBER   CONFIRM    /    CYAN   DENY"
+			elseif mode == "RELAY" then
+				info ..= "   " .. string.upper(attr("Holder") or "")
+			elseif mode == "TDM" or mode == "DOMINATION" then
+				info = ""
+			end
+			status.Text = if phase == "LobbyCountdown"
+				then string.upper(team or "") .. "   /   GET READY"
+				elseif phase == "Halftime" then "HALFTIME    /    SWITCH SIDES"
+				elseif phase == "RoundTransition" then attr("MatchStatus") or ""
+				else info
+			result.Visible = phase == "Results"
+			if result.Visible then
+				local winner = attr("MatchWinner")
+				verdict.Text = if winner == "Draw" then "DRAW" elseif winner == team then "VICTORY" else "DEFEAT"
+				local lines = { "TEAM       OPERATOR       K / D" }
+				for _, side in { "Vanta", "Lumen" } do
+					for _, p in game.Players:GetPlayers() do
+						if p:GetAttribute("VFTeam") == side then
+							table.insert(
+								lines,
+								string.format(
+									"%s     %s     %d / %d",
+									string.upper(side),
+									p.DisplayName,
+									p:GetAttribute("VFRoundKills") or 0,
+									p:GetAttribute("VFRoundDeaths") or 0
+								)
 							)
-						)
+						end
+					end
+				end
+				board.Text = table.concat(lines, "\n")
+			end
+			local arena = workspace:FindFirstChild("VF_Arena")
+			for part, m in markers do
+				if not arena or part.Parent ~= arena then
+					m.root:Destroy()
+					markers[part] = nil
+				end
+			end
+			if arena then
+				for _, part in arena:GetChildren() do
+					if
+						part:IsA("BasePart")
+						and (part.Name == "DogTag" or part.Name:match("^Zone%d$"))
+						and not markers[part]
+					then
+						markers[part] = tag(part)
 					end
 				end
 			end
-			board.Text = table.concat(rows, "\n")
 		end
-		local value = player.Character and player.Character:GetAttribute("VFTagPoints") or 0
-		if value > previous then
-			points.Text = if value - previous == 50 then "+50   DENIED" else "+100   CONFIRMED"
-			untilTime = now + 0.85
-		end
-		previous = value
-		points.Visible = now < untilTime and not results
-		local arena = workspace:FindFirstChild("VF_Arena")
-		if not arena then
-			return
-		end
-		for _, p in arena:GetChildren() do
-			if not p:IsA("BasePart") then
+		local reduced = player:GetAttribute("VFReducedMotion") or game.GuiService.ReducedMotionEnabled
+		vs.TextSize = 43 + (if reduced then 0 else math.max(0, flashV - now) * 23)
+		ls.TextSize = 43 + (if reduced then 0 else math.max(0, flashL - now) * 23)
+		for part, m in markers do
+			local i = tonumber(part.Name:match("^Zone(%d)$"))
+			local enabled = phase == "Active"
+				and (mode ~= "RELAY" or i == zone)
+				and (mode ~= "SEARCH & DESTROY" or site == 0 or i == site)
+			local pos = part.Position + Vector3.yAxis * (if i then 9 else 3)
+			local pt, visible = cam:WorldToScreenPoint(pos)
+			local x, y = pt.X - gui.AbsolutePosition.X, pt.Y - gui.AbsolutePosition.Y
+			local s = math.max(0.51, zoom.Scale)
+			if math.abs(x - size.X * 0.5) < 72 * s and math.abs(y - size.Y * 0.5) < 70 * s then
+				y = size.Y * 0.5 - 81 * s
+			end
+			m.root.Visible = enabled and visible and y > 119 * zoom.Scale and y < size.Y - 131 * zoom.Scale
+			part.LocalTransparencyModifier = if enabled then 0 else 1
+			if not m.root.Visible then
 				continue
 			end
-			local i = tonumber(p.Name:match("^Zone(%d)$"))
-			local tag = p.Name == "DogTag"
-			if not i and not tag then
-				continue
+			m.root.Position = UDim2.fromOffset(x, y)
+			m.scale.Scale = s
+			local state = if not i then "" elseif mode == "RELAY" then attr("Holder") or "" else attr("Flag" .. i) or ""
+			local contested = state == "Contested"
+			local deny = not i and part:GetAttribute("VictimTeam") == team
+			local key = if not i then "+" elseif mode == "SEARCH & DESTROY" and i == 3 then "B" else string.char(64 + i)
+			local col = if not i then (if deny then C else G) elseif contested then G else tone(state)
+			if not i then
+				part.Color = col
 			end
-			local mark = markers[p]
-			if not mark then
-				mark = Instance.new("BillboardGui")
-				mark.Adornee = p
-				mark.Size = UDim2.fromOffset(82, 20)
-				mark.StudsOffsetWorldSpace = Vector3.yAxis * (if tag then 1.8 else 5)
-				mark.AlwaysOnTop = true
-				mark.Parent = gui
-				line(mark, 0, 20, 14).Name = "Caption"
-				markers[p] = mark
-			end
-			mark.Enabled = phase == "Active"
-				and (mode ~= "RELAY" or i == attr("Zone"))
-				and (mode ~= "SEARCH & DESTROY" or attr("ChargeSite") == 0 or i == attr("ChargeSite"))
-			local caption = mark:FindFirstChild("Caption") :: TextLabel
-			if tag then
-				local deny = p:GetAttribute("VictimTeam") == team
-				p.Color = Color3.fromHex(if deny then "83D6FF" else "FFBC53")
-				caption.TextColor3 = p.Color
-				caption.Text = if deny then "DENY" else "CONFIRM"
-			elseif i then
-				local key = if mode == "RELAY"
-					then "◆"
-					elseif mode == "SEARCH & DESTROY" and i == 3 then "B"
-					else string.char(64 + i)
-				caption.Text = key
-					.. "   "
-					.. math.round((workspace.CurrentCamera.CFrame.Position - p.Position).Magnitude)
-					.. " st"
-				p.LocalTransparencyModifier = if mark.Enabled then 0 else 1
-			end
+			m.paint(if contested then W else col, key)
+			m.line(col)
+			local progress = state:match("%d+%%")
+			m.ribbon.Visible = (not i or contested or progress ~= nil or mode ~= "DOMINATION") and x + 154 * s < size.X
+			m.text.Text = if not i
+				then (if deny then "DENY" else "CONFIRM")
+				elseif contested then "CONTESTED"
+				elseif progress then "LINK  " .. progress
+				else math.round((cam.CFrame.Position - part.Position).Magnitude) .. " ST"
 		end
 	end
+	return update
 end

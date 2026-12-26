@@ -97,3 +97,11 @@ for _, closing in { false, true } do
 	check(travel == (if closing then 0 else 1), "finish after a dropped frame")
 end
 print(`camera.spec.luau: {count} checks passed`)
+
+local wide = CameraPolicy.Lens(80, 1251, 484)
+check(math.abs(CameraPolicy.Lens(80, 1920, 1080) - 80) < 0.001, "16:9 field")
+check(wide < 69 and wide > 62, "ultrawide edges")
+check(CameraPolicy.Lens(59, 1251, 484) < wide, "ADS magnification")
+check(CameraPolicy.Lens(86, 1251, 484) > wide, "sprint expansion")
+check(CameraPolicy.Lens(90, 1000, 0) < 90, "zero height")
+print("Camera framing passed")

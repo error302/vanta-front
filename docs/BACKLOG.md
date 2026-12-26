@@ -1,3 +1,5 @@
+HUD-09 READY FOR REVIEW | Combat HUD and Dead Harbor camera pass. Next verify two human players, hardware controller, actual phone, proximity voice and final mix. Keep the Studio trial gate closed outside tests. See docs/evidence/HUD-09/README.md.
+
 DH-PLAY-08 READY FOR REVIEW | Solo Relay win and two-client TDM placement passed. Open gates are human PvP, actual devices, peer voice, saved selection, ECHO and human textures, and final audio. Continue RECOVERY-07 device checks with this build.
 
 MAP-10 IN PROGRESS | Offline rebuild tag Atlas24 (rojo build, Harbor bake, gallery bake, all Lune specs, selene 0/0/0, stylua clean) with preserved owner edits in ControlDesk, HarborHorizon, TrainingView, LobbyStage, MenuApp, Screens, MenuState, tests/menu.spec plus new CameraPolicy, camera.spec and cursors.spec; tests/inputs.spec gained Lobby13 reproduction checks (77 checks). Studio runtime, device and performance gates NOT RUN (no connected Studio session). Evidence docs/evidence/MAP-10. Scenario matrix and logs in docs/evidence/MAP-10/README.md. Rollback 06e2f21.

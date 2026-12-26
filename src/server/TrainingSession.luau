@@ -149,6 +149,7 @@ local function session(p: Player): Session?
 		character:SetAttribute("VFTagPoints", 0)
 		body:SetAttribute("VFStowed", false)
 		body:SetAttribute("VFSlot", "Gun")
+		equipment.spawn(character, body)
 		body:SetAttribute("VFUsed", 0)
 		body:SetAttribute("VFSweep", nil)
 		body:SetAttribute("VFBlackout", nil)
@@ -268,7 +269,7 @@ local function start()
 				and not s.state.prone
 			then
 				if mantle(s.body, value) then
-					s.state.ready = now + 1
+					s.state.ready = now + (if s.body:GetAttribute("VFPerk1") == "FLOW" then 0.9 else 1)
 				end
 				return
 			end
@@ -276,7 +277,7 @@ local function start()
 				return
 			end
 			if key == "Streak" then
-				equipment.streak(p, s, sessions, MatchService)
+				equipment.streak(p, s, sessions, MatchService, value)
 				return
 			end
 			if key == "Gear" and equipment.enabled then
@@ -314,7 +315,7 @@ local function start()
 					elseif not s.inHarbor and PracticeBot.IsTarget(ray.Instance) then
 						applied = PracticeBot.Hit(damage, p, ray.Position, ray.Instance)
 					end
-					if applied and value == "Strike" then
+					if applied then
 						s.hits += 1
 						result:FireClient(p, p.Character, ray.Position, true, s.hits, false, true)
 					end

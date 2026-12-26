@@ -177,27 +177,6 @@ Inputs.changed:Connect(function(name: string, pressed: boolean)
 		apply(true)
 	end
 end)
-if run:IsStudio() and game.PlaceId == 0 then
-	local padSmoke = false
-	userInput.InputBegan:Connect(function(i, used)
-		if used or not Inputs.enabled() then
-			return
-		end
-		local k = i.KeyCode
-		if
-			k == Enum.KeyCode.Four
-			or k == Enum.KeyCode.DPadRight and userInput:IsGamepadButtonDown(i.UserInputType, Enum.KeyCode.ButtonL2)
-		then
-			request:FireServer("Streak")
-		elseif k == Enum.KeyCode.G or k == Enum.KeyCode.B or k == Enum.KeyCode.DPadRight then
-			local smoke = k == Enum.KeyCode.B or (k == Enum.KeyCode.DPadRight and padSmoke)
-			request:FireServer("Gear", if smoke then "Smoke" else "Frag", workspace.CurrentCamera.CFrame.LookVector)
-			if k == Enum.KeyCode.DPadRight then
-				padSmoke = not padSmoke
-			end
-		end
-	end)
-end
 -- Native controls supply a normalized direction, with brief momentum only while sliding.
 local paramsMantle = RaycastParams.new()
 paramsMantle.FilterType = Enum.RaycastFilterType.Include
@@ -491,12 +470,13 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	end
 	local target = (player:GetAttribute("VFFieldView") or cfg.FirstFov) - (if first then 0 else 5)
 	if (mode == "Sprint" or mode == "Tactical" or (mode == "Slide" and tactical)) and not reduced and not focus then
-		target += if tactical then cfg.TacticalFov else cfg.SprintFov
+		target += 0.44 * (if tactical then cfg.TacticalFov else cfg.SprintFov)
 	end
 	if focus then
 		target -= if first then 21 else 12
 	end
 	local fovBlend = 1 - math.exp(-dt * (if focus then 22 else 15))
+	target = CameraPolicy.Lens(target, cam.ViewportSize.X, cam.ViewportSize.Y)
 	cam.FieldOfView += (target - cam.FieldOfView) * fovBlend
 	if adsDof then
 		local targetFar = if focus and not reduced then 0.28 else 0

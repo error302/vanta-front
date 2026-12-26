@@ -42,7 +42,7 @@ local function publish()
 			if not f
 				then ""
 				elseif f.contested then "Contested"
-				elseif f.by ~= "" then f.by .. " " .. math.floor(f.progress * 100 / 8) .. "%"
+				elseif f.by ~= "" then f.by .. " " .. math.floor(f.progress * 100 / s.mode.flagCaptureSeconds) .. "%"
 				else f.owner
 		)
 	end
@@ -257,7 +257,23 @@ local function heartbeat(dt: number)
 			end
 		end
 	end
+	local owners = if o and s.mode.id == "DOMINATION"
+		then { s.flags[1].owner, s.flags[2].owner, s.flags[3].owner }
+		else nil
 	engine.tick(s, step, o)
+	if owners and o and s.epoch == epoch then
+		for i, prev in owners do
+			local current = s.flags[i].owner
+			if current ~= "" and current ~= prev and o[i].members then
+				for _, p in roster do
+					local c = p.Character
+					if c and o[i].members[p.UserId] and s.Players[p.UserId] == current then
+						c:SetAttribute("VFFlagCaptures", (c:GetAttribute("VFFlagCaptures") or 0) + 1)
+					end
+				end
+			end
+		end
+	end
 	if s.epoch ~= epoch then
 		invalidate()
 	end

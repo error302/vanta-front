@@ -19,7 +19,9 @@ local defaults: { [string]: Enum.KeyCode } = {
 	Aim = Enum.KeyCode.MouseRightButton,
 	Pulse = Enum.KeyCode.MouseLeftButton,
 }
-local touch = if input.TouchEnabled then require(script.Parent:WaitForChild("TrainingTouch")) else nil
+local touch = if input.TouchEnabled or game:GetService("RunService"):IsStudio()
+	then require(script.Parent:WaitForChild("TrainingTouch"))
+	else nil
 local gamepad: { [string]: Enum.KeyCode } = {
 	Evade = Enum.KeyCode.ButtonR1,
 	Prone = Enum.KeyCode.DPadDown,
@@ -108,8 +110,13 @@ local function crouchEdge(pressed: boolean)
 		local h = character and character:FindFirstChildOfClass("Humanoid")
 		local modeNow = h and h:GetAttribute("VFMode")
 		local running = held.Sprint or modeNow == "Sprint" or modeNow == "Tactical"
-		actionStart = if running and not held.Aim and not touchCrouch and h and h.MoveDirection.Magnitude > 0.1
-			then os.clock() else -1
+		actionStart = if running
+				and not held.Aim
+				and not touchCrouch
+				and h
+				and h.MoveDirection.Magnitude > 0.1
+			then os.clock()
+			else -1
 	elseif actionStart >= 0 and not touchCrouch then
 		local elapsed = os.clock() - actionStart
 		actionStart = -1

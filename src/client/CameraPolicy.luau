@@ -62,4 +62,10 @@ function CameraPolicy.Shoulder(t: number, distance: number, native: number): (nu
 	return ease, math.min(native, 0.5 + (distance - 0.5) * ease)
 end
 
+-- Preserve 16:9 framing. On ultrawide, share the extra width between a
+-- modest horizontal expansion and a narrower vertical cone.
+function CameraPolicy.Lens(vertical: number, width: number, height: number): number
+	local ratio = math.clamp(width / math.max(1, height) / (16 / 9), 1, 1.68)
+	return math.deg(2 * math.atan(math.tan(math.rad(vertical) * 0.5) / ratio ^ 0.68))
+end
 return CameraPolicy

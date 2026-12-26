@@ -1,3 +1,5 @@
+HUD-09 READY FOR REVIEW | Base b30733a with inherited edits. 133 mapped scripts, 39 offline suites, private Solo Relay, timed streak drill, phone simulator. See docs/evidence/HUD-09/README.md for multiplayer scope and limitations.
+
 DH-PLAY-08 READY FOR REVIEW | Implementation c36a43e and the integrated local changes. Combined tree on 86baae4. Canonical Studio 130 scripts, 39 suites, Solo Relay 23.65 s and two-client TDM respawn. Keep five interleaved client files. See docs/evidence/DH-PLAY-08/README.md.
 
 MAP-10 IN PROGRESS | Offline rebuild tag Atlas24 (rojo build, Harbor bake, gallery bake, all Lune specs, selene 0/0/0, stylua clean) with preserved owner edits in ControlDesk, HarborHorizon, TrainingView, LobbyStage, MenuApp, Screens, MenuState, tests/menu.spec plus new CameraPolicy, camera.spec and cursors.spec; tests/inputs.spec gained Lobby13 reproduction checks (77 checks). Studio runtime, device and performance gates NOT RUN (no connected Studio session). Evidence docs/evidence/MAP-10. Scenario matrix and logs in docs/evidence/MAP-10/README.md. Rollback 06e2f21.

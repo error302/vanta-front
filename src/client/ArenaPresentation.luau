@@ -30,7 +30,7 @@ local function indexPaint(root: Instance, entries: { Paint })
 	end
 end
 local presets: any = {
-	DeadHarbor = { 16.75, "697890", "8AA0B5", "FFE2C0", 0.045 },
+	DeadHarbor = { 17.58, "607289", "849EB4", "D0E2EC", 0.085 },
 	Gridshift = { 1.3, "566D88", "5D7891", "ACDCFA", 0.20 },
 	SectorZero = { 17.68, "7A8B9B", "99B4CA", "BFDAE1", 0.22 },
 	TheGrid = { 18.68, "8395B0", "94ABC2", "B3C3E3", 0.36 },
@@ -116,10 +116,10 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 			local practice = deployed == "TrainingFacility"
 			lighting.ClockTime = if practice then 15.4 else p[1]
 			if key ~= "" and id == "DeadHarbor" then
-				air.Density = if tier == 1 then 0.24 else 0.29
-				air.Haze = 1.55
+				air.Density = if tier == 1 then 0.29 else 0.37
+				air.Haze = 2.45
 				air.Decay = Color3.fromHex("93A8C2")
-				grade.Saturation = 0.015
+				grade.Saturation = -0.28
 			else
 				air.Density = if tier == 1 then 0.34 else 0.46
 				air.Haze = if tier == 1 then 2.4 else 3.25

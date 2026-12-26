@@ -3,6 +3,7 @@
 local screen = Instance.new("ScreenGui")
 screen.Name = "VF_TrainingControls"
 screen.ResetOnSpawn = false
+screen.Enabled = false
 screen.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 screen.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 local userInput = game:GetService("UserInputService")
@@ -239,7 +240,7 @@ local function layout()
 	place(pulse, -55, if tight then -155 else -143, 70)
 	place(evade, -144, -147, 55)
 	place(roll, if tight then -233 else -216, -111, 55)
-	place(crouch, if tight then -159 else -143, -55, 60)
+	place(crouch, if tight then -121 else -131, -58, 54)
 	-- Leave the score rows below the map reachable by eye while sprinting.
 	local radar = require(script.Parent.ControlMath).touchRadar(size.Y, size.X, 0)
 	place(sprint, if size.Y < 540 then (math.max(100, radar) + 16) / scale + 28 else 74, -182, 56)
