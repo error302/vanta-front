@@ -188,8 +188,7 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 			-- Re-blending their solved rotations here delayed the exit stride.
 			duration = if (group == "Slide" and prior == "Stride") or (group == "Stride" and prior == "Slide")
 				then 0
-				elseif group == "Prone" and prior == "Dive"
-				then 0.09
+				elseif group == "Prone" and prior == "Dive" then 0.09
 				elseif group == "Prone" or prior == "Prone" then 0.14
 				elseif group == "Roll" or group == "Dive" then 0.105
 				elseif group == "Slide" then 0.145
@@ -238,14 +237,14 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		end
 	end
 	local facingBlend: CFrame? = nil
-	local focus, sprint, pitch = 0, 0, 0
+	local focus, sprint, pitch, highCarry = 0, 0, 0, 0
 	local load = 0
 	local function draw(h: Humanoid, first: boolean, stowed: boolean, dt: number, recoil: number?): CFrame?
 		local c = h.Parent
 		if last and last ~= c then
 			restore()
 			prior = ""
-			focus, sprint, pitch = 0, 0, 0
+			focus, sprint, pitch, highCarry = 0, 0, 0, 0
 		end
 		local root = h.RootPart
 		if c and c:IsA("Model") then
@@ -271,6 +270,7 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		blend = math.clamp(blend + (if stowed or h:GetAttribute("VFMantle") then -1 else 1) * dt * 4.6, 0, 1)
 		if first then
 			load = 0
+			highCarry = 0
 			prior = ""
 			if suit.Parent then
 				feet.reset()
@@ -421,6 +421,17 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		else
 			load = 0
 		end
+		-- Use the planted feet as the cadence source for local and remote rigs.
+		local high = mode == "Tactical" and not refill and not stowed
+		highCarry += ((if high then 1 else 0) - highCarry) * (1 - math.exp(-dt * (if high then 12 else 22)))
+		local lift = highCarry * highCarry * (3 - 2 * highCarry) * (1 - sweep)
+		local step = if game.Players.LocalPlayer:GetAttribute("VFReducedMotion")
+			then 0
+			else math.clamp(
+				((frames.LeftFoot * v(-0.47, 0.448, 0)).Y - (frames.RightFoot * v(0.47, 0.448, 0)).Y) * 1.9,
+				-1,
+				1
+			)
 		local pivot = v(0, 4.31, 0)
 		local mount = CFrame.new(pivot)
 			* CFrame.Angles(0.14 * ready, 0.34 * ready, 0.05 * ready)
@@ -435,8 +446,20 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 				0.04 + 0.47 * sprint - 0.19 * sweep,
 				0.55 * sweep - 0.35 * sprint
 			)
-		local prop =
-			rig.carry(frames, blend * blend * (3 - 2 * blend), prone, not observer, mount, controls.exchange(phase))
+		if lift > 0.001 then
+			local raised = CFrame.new(0.52 + 0.055 * step, 4.27 + 0.08 * step, -0.83 + 0.075 * step)
+				* CFrame.Angles(1.30 + 0.07 * step, -0.16, -0.21 + 0.06 * step)
+			mount = mount:Lerp(raised, lift)
+		end
+		local prop = rig.carry(
+			frames,
+			blend * blend * (3 - 2 * blend),
+			prone,
+			not observer,
+			mount,
+			controls.exchange(phase),
+			lift
+		)
 		for index, name in bones do
 			poses[index] = frames[name] * centers[index]
 		end

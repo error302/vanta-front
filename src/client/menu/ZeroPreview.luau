@@ -5,7 +5,7 @@ local client = script.Parent.Parent
 local performance = require(script.Parent.LobbyPerformance)
 local cf, rot = CFrame.new, CFrame.Angles
 
-return function(folder: Folder, base: CFrame, operatorId: string, portrait: boolean?): Draw?
+return function(folder: Folder, base: CFrame, operatorId: string, portrait: boolean?, localHero: boolean?): Draw?
 	local art = game:GetService("ReplicatedStorage"):FindFirstChild("VF_Cyber")
 	local body = art and art:FindFirstChild("CyberZero")
 	local pelvis = body and body:FindFirstChild("LowerTorso", true)
@@ -29,6 +29,8 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 
 	local model = Instance.new("Model")
 	model.Name = operatorId
+	model:SetAttribute("VFOperator", operatorId)
+	local primary: Model? = nil
 	local parts: { BasePart } = {}
 	local offsets: { CFrame } = {}
 	local bones: { string } = {}
@@ -51,7 +53,9 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 		local delta = cyber.flip:VectorToWorldSpace(mesh.Position - pelvis.Position)
 		piece(mesh, mesh.Name, cf(Vector3.new(0, 2.927, -0.0169) + delta) * cyber.flip)
 	end
-	piece(source, "ARC7", cf(0, -0.02, -0.1627) * cyber.flip)
+	if portrait then
+		piece(source, "ARC7", cf(0, -0.02, -0.1627) * cyber.flip)
+	end
 	if operatorId == "op_zero" then
 		local head = require(client.ZeroShell)(parts, offsets, bones)
 		head.Parent = model
@@ -98,6 +102,20 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 			)
 			* cf(0.36, -0.23 + 0.008 * breath + 0.10 * inspect, -0.89)
 		frames.ARC7 = rig.carry(frames, 1, 0, true, mount)
+		if localHero then
+			local player = game.Players.LocalPlayer
+			local id = player:GetAttribute("VFTrialPrimary") or "ar_01"
+			local code = if id == "ar_01" then player:GetAttribute("VFArcBuild") or 0 else 0
+			if not primary or primary:GetAttribute("WeaponId") ~= id or primary:GetAttribute("Build") ~= code then
+				if primary then
+					primary:Destroy()
+				end
+				local prop = require(script.Parent.WeaponPreview).primary(model, id, code)
+				prop:ScaleTo(math.min(0.88, 3.65 / prop:GetExtentsSize().Z))
+				primary = prop
+			end
+			(primary :: Model):PivotTo(frames.ARC7)
+		end
 		for index, bone in bones do
 			poses[index] = frames[bone] * offsets[index]
 		end

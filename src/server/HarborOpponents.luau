@@ -27,6 +27,7 @@ type Bot = {
 	brain: any,
 	lastState: string,
 	firstSpawn: boolean,
+	lastEntry: Vector3?,
 }
 local bots: { Bot } = {}
 local targets: { [Instance]: Bot } = {}
@@ -148,6 +149,8 @@ local function create(parent: Folder, index: number, lane: any)
 	volume("Head", 5.33, v(1.16, 1.16, 1.16))
 	placeBot(bot)
 	health(bot, 0)
+	-- Keep the three small guard proxies intact across the lobby and arena.
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	model.Parent = parent
 end
 
@@ -165,7 +168,7 @@ end
 
 -- Picks an authored route point far enough from every live deployed player.
 -- Returns nil when every point is inside the safe radius, so the caller waits.
-local function safeRevivePoint(lane: any, alive: { Vector3 }): (number?, number?)
+local function safeRevivePoint(lane: any, alive: { Vector3 }, last: Vector3?): (number?, number?)
 	local candidates = {}
 	for _, point in lane.route do
 		table.insert(candidates, point)
@@ -181,11 +184,15 @@ local function safeRevivePoint(lane: any, alive: { Vector3 }): (number?, number?
 				nearest = d
 			end
 		end
-		if nearest > bestDistance then
-			best, bestDistance = point, nearest
+		if nearest >= T.safeReviveRadius then
+			local moved = not last or (point.x - last.X) ^ 2 + (point.z - last.Z) ^ 2 >= 64
+			local rank = math.min(100, nearest) + (if moved then 120 else 0)
+			if rank > bestDistance then
+				best, bestDistance = point, rank
+			end
 		end
 	end
-	if best and bestDistance >= T.safeReviveRadius then
+	if best then
 		return best.x, best.z
 	end
 	return nil, nil
@@ -193,7 +200,7 @@ end
 
 -- Round start uses the authored lane start when it is already safe, so the first
 -- opponent is visible on its route instead of waiting behind the pad. Revives
--- after a down still use the farthest safe authored point.
+-- prefer a different safe section of the route.
 local function safeStartPoint(lane: any, alive: { Vector3 }): (number?, number?)
 	local start = lane.route[1]
 	local nearest = math.huge
@@ -207,7 +214,7 @@ local function safeStartPoint(lane: any, alive: { Vector3 }): (number?, number?)
 	if nearest >= T.safeReviveRadius then
 		return start.x, start.z
 	end
-	return safeRevivePoint(lane, alive)
+	return safeRevivePoint(lane, alive, nil)
 end
 
 local function fireShot(
@@ -365,10 +372,11 @@ function opponents.Start()
 				if bot.firstSpawn then
 					rx, rz = safeStartPoint(bot.lane, alivePositions)
 				else
-					rx, rz = safeRevivePoint(bot.lane, alivePositions)
+					rx, rz = safeRevivePoint(bot.lane, alivePositions, bot.lastEntry)
 				end
 				if rx and rz then
 					bot.firstSpawn = false
+					bot.lastEntry = v(rx, 0, rz)
 					bot.brain:reset(now, rx, rz)
 					placeBot(bot)
 					health(bot, T.health)
@@ -436,6 +444,16 @@ function opponents.LinkState(index: number, character: Model, position: Vector3)
 		end
 	end
 	return "CLEAR"
+end
+
+function opponents.Threats(): { any }
+	local peers = {}
+	for _, bot in bots do
+		if bot.health > 0 then
+			table.insert(peers, { team = "Guard", pos = v(bot.brain.x, 4, bot.brain.z) })
+		end
+	end
+	return peers
 end
 
 function opponents.IsTarget(instance: Instance)

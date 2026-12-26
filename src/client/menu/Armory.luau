@@ -832,8 +832,8 @@ local function portraitCard(ctx: any, tile: Instance, op: any)
 	view.CurrentCamera = camera
 	local folder = Instance.new("Folder")
 	folder.Parent = view
-	local draw = require(script.Parent.HumanZeroPreview)(folder, CFrame.identity, op.id, true, true)
-		or require(script.Parent.ZeroPreview)(folder, CFrame.identity, op.id, true)
+	local draw = require(script.Parent.ZeroPreview)(folder, CFrame.identity, op.id, true)
+		or require(script.Parent.HumanZeroPreview)(folder, CFrame.identity, op.id, true, true)
 	if draw then
 		draw(true, 0, false)
 		view.Parent = tile
@@ -974,7 +974,9 @@ function Armory.operators(ctx: any, parent: Instance)
 		if op then
 			local owned = ctx.profile().owned[chosen] == true
 			-- DEV_ONLY. Inspect a locked rig without going through the equip action.
-			local inspectEcho = not owned and chosen == "op_echo" and RunService:IsStudio()
+			local inspectEcho = not owned
+				and chosen == "op_echo"
+				and RunService:IsStudio()
 				and script.Parent:FindFirstChild("EchoLocal") ~= nil
 			local stage = if inspectEcho then workspace:FindFirstChild("VF_LobbyStage") else nil
 			ctx.actions.preview(if owned or inspectEcho then chosen else ctx.profile().operator)
@@ -1055,7 +1057,8 @@ function Armory.operators(ctx: any, parent: Instance)
 				local function refresh()
 					local status = stage:GetAttribute("EchoStatus")
 					equip.Interactable = status == "geometry"
-					actionLabel.Text = if status == "loading" then "LOADING"
+					actionLabel.Text = if status == "loading"
+						then "LOADING"
 						elseif status ~= "geometry" then "UNAVAILABLE"
 						elseif stage:GetAttribute("EchoWalk") then "VIEW IDLE"
 						else "VIEW WALK"

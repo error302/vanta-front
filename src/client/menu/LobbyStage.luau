@@ -597,12 +597,12 @@ function LobbyStage.Build(): Stage
 	local deck = Vector3.new(origin.X, deckY, origin.Z)
 	local base = CFrame.new(deck) * CFrame.new(5.0, 0, -1.2) * CFrame.Angles(0, math.rad(-26), 0)
 	local preview = require(script.Parent.ZeroPreview)
-	local humanPreview = require(script.Parent.HumanZeroPreview)
-	local humanDraw = humanPreview(folder, base, "op_zero", false, true)
+	-- Match the wearable rig, even when the separate human study is available.
+	local fieldDraw = preview(folder, base, "op_zero", false, true)
 	local partyPreview = require(script.Parent.PartyPreview).new(folder, base)
-	local drawZero = humanDraw or preview(folder, base, "op_zero")
+	local drawZero = fieldDraw or require(script.Parent.HumanZeroPreview)(folder, base, "op_zero", false, true)
 	if not folder:GetAttribute("ZeroPreview") then
-		folder:SetAttribute("ZeroPreview", if humanDraw then "human-posed" else "fallback")
+		folder:SetAttribute("ZeroPreview", if fieldDraw then "field" else "fallback")
 	end
 	folder:SetAttribute("DeckY", deckY)
 	local drawNova: typeof(drawZero) = nil
@@ -946,7 +946,7 @@ function LobbyStage.Build(): Stage
 				activePreview(false, 0, false)
 			end
 			if operatorId == "op_nova" and not drawNova then
-				drawNova = preview(folder, base, operatorId)
+				drawNova = preview(folder, base, operatorId, false, true)
 			end
 			if operatorId == "op_echo" and not drawEcho then
 				drawEcho = require(script.Parent.EchoPreview)(folder, base)

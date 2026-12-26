@@ -43,6 +43,19 @@ local function dress(id: string, model: Model, parts: { BasePart }, offsets: { C
 		add("Insert", v(0.06, 0.18, 0.2), cf(s * 0.536, 5.27, 0.03), trim)
 	end
 	if nova then
+		-- A wraparound circuit visor, swept undercut and high race collar.
+		add("Undercut", v(0.99, 0.85, 0.79), cf(0, 5.39, 0.156), hair)
+		add("Nape", v(0.61, 0.68, 0.6), cf(0, 4.88, 0.055), dark)
+		add("Carbon", v(1.035, 0.40, 1.16), cf(0, 5.345, -0.026), rgb("101A2E"))
+		for _, s in { -1, 1 } do
+			local glass = cf(0.197 * s, 5.343, -0.538) * rot(0, -0.38 * s, 0.08 * s)
+			add("Polarized", v(0.46, 0.25, 0.085), glass, rgb("143755"), true)
+			add("Edge", v(0.425, 0.03, 0.02), glass * cf(0, 0.086, -0.05), rgb("61FFEB"), true)
+			add("Inlay", v(0.14, 0.03, 0.02), glass * cf(0.13 * s, -0.069, -0.051), trim, true)
+		end
+		add("ChinGuard", v(0.89, 0.5, 1.12), cf(0, 5.045, -0.024), dark)
+		add("Respirator", v(0.54, 0.30, 0.18), cf(0, 5.058, -0.51) * rot(-0.25, 0, 0), rgb("372C55"))
+		add("Meter", v(0.21, 0.037, 0.025), cf(0, 5.05, -0.606), trim, true)
 		for i = 0, 3 do
 			add(
 				"Sweep",
@@ -69,7 +82,10 @@ local function dress(id: string, model: Model, parts: { BasePart }, offsets: { C
 		add("Plating", v(1.024 - i * 0.046, 0.314, 0.24), cf(0, 4.13 - i * 0.284, -0.467), dark)
 	end
 	if nova then
-		add("Circuit", v(1.26, 0.25, 0.18), cf(0, 4.23, 0.477) * rot(0, 0, -0.21), trim)
+		add("Mantle", v(1.39, 0.97, 0.45), cf(0, 4.08, 0.365), rgb("392E60"))
+		for _, s in { -1, 1 } do
+			add("Circuit", v(0.6, 0.083, 0.075), cf(0.25 * s, 4.15, 0.594) * rot(0, 0, s * 0.44), trim, true)
+		end
 	elseif echo then
 		add("Lapel", v(0.27, 1.31, 0.106), cf(-0.12, 3.937, -0.578) * rot(0, 0, 0.49), jacket)
 		add("Clasp", v(0.16, 0.16, 0.04), cf(-0.2, 4.02, -0.64) * rot(0, 0, 0.78), trim, true)

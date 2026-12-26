@@ -27,15 +27,15 @@ local function sky()
 	air.Glare = 0
 	air.Parent = lighting
 	local bloom = Instance.new("BloomEffect")
-	bloom.Threshold = 1.17
+	bloom.Threshold = 1.65
 	bloom.Intensity = 0
 	bloom.Size = if low then 20 else 32
 	bloom.Parent = lighting
 	if not low then
 		local clouds = Instance.new("Clouds")
-		clouds.Cover = 0.72
+		clouds.Cover = 0.42
 		clouds.Density = 0.68
-		clouds.Color = rgb("667F98")
+		clouds.Color = rgb("9DB2C9")
 		clouds.Parent = workspace.Terrain
 	end
 	local grade = Instance.new("ColorCorrectionEffect")
@@ -43,7 +43,7 @@ local function sky()
 	grade.Saturation = 0
 	grade.Parent = lighting
 	local density = if low then 0.34 else 0.46
-	local glow = if low then 0.18 else 0.28
+	local glow = if low then 0.055 else 0.105
 	local saturation = if low then -0.12 else -0.21
 	if quality.reduced() then
 		air.Density, bloom.Intensity, grade.Saturation = density, glow, saturation
@@ -62,6 +62,19 @@ return function()
 		return
 	end
 	local bloom, bloomTarget, air, grade = sky()
+	-- Repaint existing cargo on the client. Retain the server collision volumes.
+	for _, item in map:GetChildren() do
+		if item.Name == "Cargo" and item:IsA("BasePart") then
+			local p = item.Position
+			item.Color = rgb(
+				if p.Z < -30
+					then "BE4832"
+					elseif p.X > 30 then (if p.Z > 30 then "CA592D" else "176782")
+					elseif p.X < -40 then "405A83"
+					else "15837F"
+			)
+		end
+	end
 	local updateMap = require(script.Parent.ArenaPresentation)(air, grade)
 	local activeMap = ""
 	local scene = Instance.new("Folder")
@@ -273,7 +286,7 @@ return function()
 	rain.Size = NumberSequence.new(0.48)
 	rain.Transparency = NumberSequence.new(0.64)
 	rain.Color = ColorSequence.new(rgb("ADBFD3"))
-	local base = if game:GetService("UserInputService").TouchEnabled then 185 else 410
+	local base = if game:GetService("UserInputService").TouchEnabled then 95 else 190
 	rain.Rate = quality.rate(base)
 	rain.Lifetime = NumberRange.new(0.46)
 	rain.Speed = NumberRange.new(47, 53)

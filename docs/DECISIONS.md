@@ -1,3 +1,5 @@
+DH-PLAY-08 | Use the server placement stamp for entry feedback. Score cover and enemy distance above variety. Limit the cancelable aerial view to Solo Relay and honor reduced motion. Keep the deployed rig in the lobby while human textures fail delivery. Permit same-server queues in the canonical place and Studio only. Cross-server matching stays gated.
+
 MAP-09 | Keep structural walls, piers and the West Cut header authoritative. ArenaLandmarks supplies decorative silhouettes to all rendering tiers. The train, turbines, optical rings and spreader are static. Rain shelter is camera-based. Blackout Pier retains the Dock20 warehouse.
 
 MAP-08 and LOBBY-10 | Use ArenaLayout for server partitions, lintels and roofs. Derive portal art from the same coordinates. Keep same-server pairing optional in Studio and immediate solo deployment available. VFDeployReady remains authoritative.

@@ -1,3 +1,5 @@
+DH-PLAY-08 | Dead Harbor sector spawns and safer guard returns, solo overhead entry, cargo and beacon colors, numbered relays, separate capture and elimination feedback, upward tactical carry, ZERO and NOVA preview parity, same-server pairing scope and movement audio. Tested in private Studio.
+
 MAP-10 IN PROGRESS | Offline rebuild tag Atlas24: rojo build, Harbor bake (1308 inert details, 66 map objects), gallery bake, all Lune specs (inputs 77 checks), selene 0/0/0, stylua clean. Studio runtime, device and performance gates NOT RUN. Evidence docs/evidence/MAP-10. Scenario matrix and logs in docs/evidence/MAP-10/README.md.
 MAP-09 | Built West Cut, the optical core and server aisles, walk-in signal bunkers, and Meridian Station. Added four Blender renders and six local Studio captures. See docs/ATLAS22_AGENT_HANDOFF.md.
 

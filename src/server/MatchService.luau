@@ -87,6 +87,7 @@ local function sync(leaving: Player?)
 		else
 			rules.RemovePlayer(s, p.UserId)
 			spawned[p.UserId] = nil
+			arena.forget(p.UserId)
 			p:SetAttribute("VFTeam", nil)
 			p:SetAttribute("VFOut", nil)
 		end
@@ -150,10 +151,19 @@ function MatchService.State()
 end
 function MatchService.Spawn(p: Player): CFrame?
 	local team = s.Players[p.UserId]
-	if not team or not pvp or s.out[p.UserId] then
+	if not team or (pvp and s.out[p.UserId]) then
 		return nil
 	end
-	local cf = arena.spawn(team, s.half or s.attack == "Vanta", s.mode.flipSpawns, peers(p))
+	local others = if pvp then peers(p) else require(script.Parent.HarborOpponents).Threats()
+	local cf, sector = arena.spawn(
+		team,
+		s.half or s.attack == "Vanta",
+		not pvp or s.mode.flipSpawns,
+		others,
+		p.UserId,
+		if pvp then nil else rs:GetAttribute("RelayIndex") or 1
+	)
+	p:SetAttribute("VFEntry", sector)
 	spawned[p.UserId] = round
 	return cf
 end

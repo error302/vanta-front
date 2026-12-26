@@ -240,12 +240,28 @@ local function build(
 				local x, z, w, d = bay[1], bay[2], bay[3], bay[4]
 				for _, s in sides do
 					local side = cf(x, 0, z + s * d * 0.5) * rot(0, if s == 1 then 0 else math.pi, 0)
-					box("Fascia", side * cf(0, 13.2, 0), w, 1.55, 0.38, "91532B")
+					local zone = ({ "D9563D", "139E9F", "416490", "EDA62D" })[i]
+					box("Fascia", side * cf(0, 13.2, 0), w, 1.55, 0.38, zone)
+					if i <= 2 then
+						-- Twin tide gauges over North Shed and a signal crown on Exchange.
+						local xEdge = w * 0.37
+						for _, e in sides do
+							box("TideGauge", side * cf(e * xEdge, 16, -1.5), 2.7, 5.2, 2.7, zone)
+							lamp(side * cf(e * xEdge, 18.7, -1.5), 2.7, if i == 1 then amber else ice)
+						end
+						if i == 2 then
+							box("ExchangeRoof", side * cf(0, 16, -1.5), 17, 3, 1.8, zone)
+							sign(side * cf(0, 16, -0.54), 14, 2.5, "02    EXCHANGE", white)
+						else
+							sign(side * cf(0, 15.6, -1.5), 23, 3.25, "03    NORTH SHED", white)
+							box("Header", side * cf(0, 15.55, -1.8), w * 0.75, 3.4, 0.38, zone)
+						end
+					end
 					sign(
 						side * cf(0, 13.2, 0.27),
 						math.min(15, w * 0.8),
 						1.55,
-						({ "NORTH SHED", "EXCHANGE", "WEST BAY", "QUAY 07" })[i],
+						({ "TIDE STATION", "SWITCHING HALL", "WEST BAY", "QUAY 07" })[i],
 						amber
 					)
 					lamp(side * cf(0, 12.3, -1), w * 0.42, white, if s == 1 then 27 else nil)
@@ -262,7 +278,7 @@ local function build(
 				end
 			end
 			-- Manifest plates face across the lanes. Use actual container widths and stack heights.
-			for i, c in harbor.cargo do
+			for _, c in harbor.cargo do
 				local w, d = c[3], c[4]
 				local base = cf(c[1], 0, c[2]) * rot(0, if d > w then math.pi / 2 else 0, 0)
 				for _, s in sides do
@@ -271,7 +287,11 @@ local function build(
 						f * cf(-math.max(w, d) * 0.19, 7.7, 0),
 						8.5,
 						1.45,
-						string.format("VF   /   %03d", 300 + i),
+						if c[2] < -30
+							then "NORTH    /    03"
+							elseif c[1] > 30 then "QUAY    /    01"
+							elseif c[1] < -40 then "WEST    /    CUT"
+							else "EXCHANGE    /    02",
 						white
 					)
 					if detail and math.max(w, d) > 20 then

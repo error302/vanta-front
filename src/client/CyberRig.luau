@@ -71,7 +71,8 @@ local function carry(
 	prone: number,
 	pack: boolean?,
 	mount: CFrame?,
-	reach: number?
+	reach: number?,
+	freeArm: number?
 ): CFrame
 	local back = frames.UpperTorso
 	local shoulder = v(0, 4.31, 0)
@@ -82,6 +83,7 @@ local function carry(
 	local equipped = mount or (CFrame.new(0.32, 4.16, -1.04) * CFrame.Angles(-0.16, 0.1, 0))
 	if alpha > 0.001 then
 		for _, side in { "Left", "Right" } do
+			local weight = if side == "Left" then alpha * (1 - (freeArm or 0)) else alpha
 			local s = if side == "Left" then -1 else 1
 			local a, b, c = v(0.687 * s, 4.31, 0), v(0.84 * s, 3.54, 0), v(s, 2.72, -0.035)
 			local exchange = reach or 0
@@ -104,7 +106,7 @@ local function carry(
 				+ (pole - dir * dir:Dot(pole)).Unit * math.sqrt(math.max(0, len1 ^ 2 - along ^ 2))
 			local function bend(segment: string, start: Vector3, origin: Vector3, rot: CFrame)
 				local key = side .. segment
-				local orientation = frames[key].Rotation:Lerp(torso.Rotation * rot, alpha)
+				local orientation = frames[key].Rotation:Lerp(torso.Rotation * rot, weight)
 				frames[key] = CFrame.new(start) * orientation * CFrame.new(-origin)
 			end
 			bend("UpperArm", torso * a, a, swing(b - a, elbow - a))

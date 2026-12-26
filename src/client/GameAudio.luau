@@ -27,6 +27,10 @@ end
 -- Source paths mirror assets/audio/weapons/manifest.json. The id arrays stay
 -- zero until upload; GameAudio.Register fills one slot after owner approval.
 local Sources: { [string]: Source } = {
+	HarborDrop = cue("UI", 0.58, 3, 0, { "rbxasset://sounds/action_get_up.mp3" }),
+	Elimination = cue("WEAPON_LOCAL", 0.68, 4, 0.025, { "rbxasset://sounds/action_jump_land.mp3" }),
+	SlideStart = cue("FOLEY", 0.54, 2, 0.04, { "rbxasset://sounds/action_get_up.mp3" }),
+	GearLift = cue("FOLEY", 0.45, 2, 0.04, { "rbxasset://sounds/action_jump.mp3" }),
 	RelayLink = cue("UI", 0.56, 3, 0, { "rbxasset://sounds/volume_slider.ogg" }),
 	ConfirmHit = cue("WEAPON_LOCAL", 0.5, 4, 0, { "rbxasset://sounds/volume_slider.ogg" }),
 	ConfirmHeadshot = cue("WEAPON_LOCAL", 0.65, 4, 0, { "rbxasset://sounds/volume_slider.ogg" }),
@@ -233,8 +237,30 @@ function GameAudio.Play(name: string, options: Options?): boolean
 	sound.Ended:Once(cleanup)
 	task.delay(8, cleanup)
 	sound:Play()
+	if clip and (name == "Arc7FireLocal" or name == "Arc7FireWorld") then
+		-- Cut the stock explosion rumble before the next impulse builds up.
+		local tail = game:GetService("TweenService"):Create(
+			sound,
+			TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.035),
+			{ Volume = 0 }
+		)
+		tail.Completed:Once(cleanup)
+		tail:Play()
+	end
 	return true
 end
+
+player:GetAttributeChangedSignal("VFMenuOpen"):Connect(function()
+	if player:GetAttribute("VFMenuOpen") then
+		for _, voice in active do
+			if voice.anchor then
+				voice.anchor:Destroy()
+			end
+			voice.sound:Destroy()
+		end
+		table.clear(active)
+	end
+end)
 
 function GameAudio.Footstep(surface: string, speed: number, crouch: boolean, position: Vector3?): boolean
 	local name = "Footstep" .. surface

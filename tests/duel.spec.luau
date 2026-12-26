@@ -71,6 +71,7 @@ local rs = services.ReplicatedStorage
 local beat = services.RunService.Heartbeat
 local arena = {
 	clear = function() end,
+	forget = function() end,
 	build = function() end,
 	occupancy = function()
 		return {}
@@ -83,6 +84,11 @@ local rotated = 0
 rs.shared = { MatchRules = rules, GameModeConfig = require("../src/shared/GameModeConfig") }
 local parent = {
 	MatchArena = arena,
+	HarborOpponents = {
+		Threats = function()
+			return {}
+		end,
+	},
 	ModeEngine = require("../src/server/ModeEngine"),
 	MenuService = {
 		Rotate = function()
@@ -163,32 +169,32 @@ services.Players.PlayerRemoving.fire(b)
 assert(a.VFTeam ~= c.VFTeam and rs.VFPvP, "Teams recover on departure")
 roster = { a, c }
 c:deploy("TrainingFacility")
-assert(not rs.VFPvP and not match.CanDamage(a, c) and not match.Spawn(a), "Leave restores solo")
+assert(not rs.VFPvP and not match.CanDamage(a, c) and match.Spawn(a) ~= nil, "Leave restores solo entry")
 a:deploy(nil)
 assert(rs.VFMatchPhase == "Waiting", "Waiting after all leave")
 a.VFPlaylist = "KILL CONFIRMED"
 local pickup
 arena.tag = function(_, team, fn)
-	assert(team == c.VFTeam)
+	assert(team == c.VFTeam, "tag team")
 	pickup = fn
 end
 a:deploy("DeadHarbor")
 c:deploy("DeadHarbor")
 beat.fire(15)
-assert(rs.VFMatchMode == "KILL CONFIRMED")
+assert(rs.VFMatchMode == "KILL CONFIRMED", "mode admission")
 match.Elimination(a, c, rb.Vector3.zero)
-assert(rs.VFScoreLumen == 0 and pickup(c) and c.Character.VFTagPoints == 50 and rs.VFScoreLumen == 0)
+assert(rs.VFScoreLumen == 0 and pickup(c) and c.Character.VFTagPoints == 50 and rs.VFScoreLumen == 0, "deny tag")
 match.Elimination(a, c, rb.Vector3.zero)
-assert(pickup(a) and a.Character.VFTagPoints == 100 and rs.VFScoreLumen == 1)
+assert(pickup(a) and a.Character.VFTagPoints == 100 and rs.VFScoreLumen == 1, "confirm tag")
 a:deploy(nil)
-assert(not pickup(a))
+assert(not pickup(a), "duplicate tag")
 c:deploy(nil)
 a.VFPlaylist = "SEARCH & DESTROY"
 a:deploy("DeadHarbor")
 c:deploy("DeadHarbor")
 beat.fire(15)
 match.Elimination(a, c, rb.Vector3.zero)
-assert(c.VFOut and not match.CanDamage(a, c) and not match.Spawn(c))
+assert(c.VFOut and not match.CanDamage(a, c) and not match.Spawn(c), "one life lockout")
 match.Stop()
 assert(rs.VFMatchPhase == "Disabled" and not a.changed.fire, "Listeners disconnected")
 print(

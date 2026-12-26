@@ -1,0 +1,464 @@
+--- a/src/client/FieldHUD.luau
++++ b/src/client/FieldHUD.luau
+@@ -35,6 +35,8 @@
+ 	box.BackgroundTransparency = 1
+ 	return box
+ end
++local audio = require(script.Parent.GameAudio)
++local modes = require(ReplicatedStorage.shared.GameModeConfig)
+ local function build(gui: ScreenGui)
+ 	local player = game.Players.LocalPlayer
+ 	-- FieldStatus already shows health. Leave the other Roblox controls untouched.
+@@ -166,7 +168,22 @@
+ 		local tierTrack = frame(streak, offset, 18, 36, 3, Color3.fromHex("354551"))
+ 		tierFill[index] = frame(tierTrack, 0, 0, 0, 3, gold)
+ 	end
+-	local endAt = 0
++	local endAt, downUntil = 0, 0
++	-- A brief port manifest tied to an actual server placement, never a timer
++	-- started by pressing Deploy. It yields the view immediately on damage.
++	local arrival = frame(gui, 0, 0, 252, 60, ink)
++	arrival.Name = "HarborArrival"
++	arrival.Visible = false
++	arrival.AnchorPoint = Vector2.new(0, 1)
++	local railMark = frame(arrival, 0, 0, 4, 60, gold)
++	local sector = label(arrival, 14, 4, 232, 15, 12, gold)
++	local briefing = label(arrival, 14, 19, 232, 23, 20, white)
++	local route = label(arrival, 14, 41, 232, 16, 12, cyan)
++	for _, line in { sector, briefing, route } do
++		line.TextXAlignment = Enum.TextXAlignment.Left
++		line.TextTruncate = Enum.TextTruncate.AtEnd
++	end
++	local stamp, arrived = -1, -10
+ 	local lastHealth = -1
+ 	local bonuses, bonusUntil = 0, 0
+ 	local captures, captureUntil = 0, 0
+@@ -292,16 +309,31 @@
+ 			downs = 0
+ 			bonuses, bonusUntil = 0, 0
+ 			captures, captureUntil = 0, 0
+-			endAt = 0
++			endAt, downUntil = 0, 0
+ 			damageAt = 0
+ 			healAt = 0
+ 		end
+ 		if h and character then
++			local placement = h:GetAttribute("VFSpawnAt")
++			if placement and placement ~= stamp then
++				stamp = placement
++				arrived = -10
++				if player:GetAttribute("VFDeployReady") == "DeadHarbor" and player:GetAttribute("VFEntry") then
++					arrived = now
++					local pvp = ReplicatedStorage:GetAttribute("VFPvP")
++					local spec = modes.Get(ReplicatedStorage:GetAttribute("VFMatchMode"))
++					sector.Text = "DH   /   07     +     " .. player:GetAttribute("VFEntry")
++					briefing.Text = if pvp then spec.label else "SOLO RELAY"
++					route.Text = if pvp then spec.objective else "QUAY   /   EXCHANGE   /   NORTH SHED"
++					audio.Play("HarborDrop")
++				end
++			end
+ 			if h.Health ~= lastHealth or h.MaxHealth ~= lastMax then
+ 				lastMax = h.MaxHealth
+ 				local fraction = math.clamp(h.Health / math.max(1, lastMax), 0, 1)
+ 				if lastHealth >= 0 and h.Health < lastHealth then
+ 					damageAt = now + 0.34
++					arrived = -10
+ 				elseif lastHealth >= 0 and h.Health > lastHealth + 0.5 then
+ 					healAt = now + 0.5
+ 				end
+@@ -337,11 +369,30 @@
+ 				if bonusUntil < now + 0.78 then
+ 					bonusUntil = 0
+ 				end
+-				endAt = now + 0.9
++				downUntil = now + 1.05
++				endAt = downUntil
++				arrived = -10
++				audio.Play("Elimination")
+ 			end
+ 			downs = nextDowns
+ 		end
+ 		local reduced = player:GetAttribute("VFReducedMotion") == true
++		local age = now - arrived
++		arrival.Visible = age < 2.65
++			and h ~= nil
++			and h.Health > 0
++			and not compact
++			and gui.AbsoluteSize.X >= 680
++			and gui.AbsoluteSize.Y >= 390
++		if arrival.Visible then
++			local fade = math.clamp((age - 2.25) / 0.4, 0, 1)
++			local slide = if reduced then 0 else (1 - math.min(1, age / 0.32)) ^ 3
++			arrival.Position = UDim2.new(0, 20 - 28 * slide, 1, -98)
++			arrival.BackgroundTransparency = 0.17 + fade * 0.83
++			railMark.BackgroundTransparency = fade
++			sector.TextTransparency, briefing.TextTransparency, route.TextTransparency = fade, fade, fade
++			sector.TextStrokeTransparency, briefing.TextStrokeTransparency, route.TextStrokeTransparency = 1, 1, 1
++		end
+ 		flash.BackgroundTransparency = if reduced then 1 else 1 - math.clamp((damageAt - now) * 2.4, 0, 0.8)
+ 		local hurt = math.clamp((damageAt - now) / 0.34, 0, 1)
+ 		local life = if h then math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1) else 1
+@@ -354,20 +405,19 @@
+ 		feedback.Visible = now < endAt
+ 		if feedback.Visible then
+ 			local parts = {}
+-			if now < captureUntil and downs == 0 then
+-				table.insert(parts, "+50 RELAY CAPTURE")
+-			else
++			if now < downUntil then
+ 				table.insert(parts, "+100 ELIMINATION")
+ 				if now < bonusUntil then
+ 					table.insert(parts, "+50 HEADSHOT")
+ 				end
+-				if now < captureUntil then
+-					table.insert(parts, "+50 RELAY CAPTURE")
+-				end
++			end
++			if now < captureUntil then
++				table.insert(parts, "+50 RELAY CAPTURE")
+ 			end
+ 			feedback.Text = table.concat(parts, "\n")
+ 			feedback.Size = UDim2.fromOffset(172, 16 + #parts * 14)
+-			local fade = math.clamp(1 - (endAt - now) / 0.9, 0, 1)
++			local fade = math.clamp(1 - (endAt - now) / 0.32, 0, 1)
++			feedback.TextStrokeTransparency = 0.28 + fade * 0.72
+ 			feedback.TextTransparency = fade
+ 			feedback.BackgroundTransparency = 0.42 + 0.58 * fade
+ 			feedStroke.Transparency = 0.62 + 0.38 * fade
+--- a/src/client/MovementFX.luau
++++ b/src/client/MovementFX.luau
+@@ -46,6 +46,7 @@
+ local previousBody: Humanoid? = nil
+ local nextContact = 0
+ local shift, shiftRate = 0, 0
++local previousMode, nextGear = "", 0
+ local lastTravel = Vector3.zero
+ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet: boolean, mode: string, aim: number)
+ 	if previousBody ~= h then
+@@ -60,6 +61,15 @@
+ 	local root = h.RootPart
+ 	if not root then
+ 		return
++	end
++	if mode ~= previousMode then
++		previousMode = mode
++		if mode == "Slide" then
++			audio.Play("SlideStart")
++		elseif mode == "Tactical" and os.clock() >= nextGear then
++			nextGear = os.clock() + 0.65
++			audio.Play("GearLift")
++		end
+ 	end
+ 	local vel = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+ 	local speed = vel.Magnitude
+--- a/src/client/Pulse.luau
++++ b/src/client/Pulse.luau
+@@ -7,7 +7,7 @@
+ local WeaponFeel = require(shared:WaitForChild("WeaponFeel"))
+ local AudioMixer = require(shared:WaitForChild("AudioMixer"))
+ local motionFX = require(script.Parent.MovementFX)
+-local sprintCarry = 0
++local sprintCarry, tacticalCarry = 0, 0
+ local GameAudio = require(script.Parent.GameAudio)
+ local Inputs = require(script.Parent.Inputs)
+ local players = game:GetService("Players")
+@@ -382,7 +382,7 @@
+ 	reloadBeats = 0
+ 	lastReloadPhase = 0
+ 	reloadSeen = false
+-	strideWeight, slideWeight, sprintCarry = 0, 0, 0
++	strideWeight, slideWeight, sprintCarry, tacticalCarry = 0, 0, 0, 0
+ 	reloadPose = WeaponFeel.ReloadPose(0)
+ 	reloadWeight = 0
+ 	lastCamLook = nil
+@@ -503,6 +503,22 @@
+ 	reloadMag = mag
+ 	sleeve.WorldPivot = CFrame.identity
+ end
++local function matchSleeve()
++	local id = player:GetAttribute("VFOperator") or "op_zero"
++	sleeve:SetAttribute("VFOperator", id)
++	local nova = id == "op_nova"
++	for _, panel in sleeve:GetChildren() do
++		if panel:IsA("BasePart") then
++			if panel.Name == "ForearmPlate" then
++				panel.Color = Color3.fromHex(if nova then "7259B5" else "4B5961")
++			elseif panel.Name == "ForearmStrap" or (panel.Name == "Cuff" and panel.Size.X < 0.1) then
++				panel.Color = Color3.fromHex(if nova then "33DCCB" else "D7A954")
++			end
++		end
++	end
++end
++matchSleeve()
++player:GetAttributeChangedSignal("VFOperator"):Connect(matchSleeve)
+ local blade = Instance.new("Model")
+ blade.Name = "VF_Knife"
+ local function bladePart(size: Vector3, offset: CFrame, color: string, tip: boolean?)
+@@ -540,7 +556,9 @@
+ 	if updateSight then
+ 		updateSight(id)
+ 	end
+-	local phase = if refill then WeaponFeel.ReloadPhase(refill, workspace:GetServerTimeNow(), catalog.get(id).reload) else 0
++	local phase = if refill
++		then WeaponFeel.ReloadPhase(refill, workspace:GetServerTimeNow(), catalog.get(id).reload)
++		else 0
+ 	local dodge = mode == "Mantle" or mode == "Roll" or mode == "Dive"
+ 	local stowed = h:GetAttribute("VFStowed") == true
+ 	local strike =
+@@ -651,6 +669,9 @@
+ 	sprintCarry += (carryPace - sprintCarry) * (1 - math.exp(-dt * (if lifted then 14 else 30)))
+ 	local turn = trialView.step(cam, id, dt, reduced) * (1 - view.aim)
+ 	local carryWeight = sprintCarry * (1 - view.aim) * (1 - view.inspect)
++	local high = mode == "Tactical" and lifted
++	tacticalCarry += ((if high then 1 else 0) - tacticalCarry) * (1 - math.exp(-dt * (if high then 12 else 24)))
++	local raiseWeight = tacticalCarry * tacticalCarry * (3 - 2 * tacticalCarry) * carryWeight
+ 	local grounded = movingRoot and h.FloorMaterial ~= Enum.Material.Air
+ 	local step = if grounded and (fast or mode == "Walk" or mode == "Crouch")
+ 		then pace * (if fast then 1.32 elseif mode == "Crouch" then 0.52 else 0.94)
+@@ -750,15 +771,28 @@
+ 			local aimLock = if aligned then 0 else 1
+ 			mount = cam.CFrame
+ 				* CFrame.new(
+-					aim.x + equip.x + look.x + (bobX + 0.17 * carryWeight) * aimLock + swayX - 0.17 * reload.lift - 0.06 * skid,
+-					aim.y + equip.y + look.y + 0.18 * reload.lift - (if dodge then 0.34 else 0) - 0.07 * skid + swayY + bobY * aimLock,
++					aim.x
++						+ equip.x
++						+ look.x
++						+ (bobX + 0.13 * carryWeight + 0.24 * raiseWeight) * aimLock
++						+ swayX
++						- 0.17 * reload.lift
++						- 0.06 * skid,
++					aim.y
++						+ equip.y
++						+ look.y
++						+ 0.18 * reload.lift
++						- (if dodge then 0.34 else 0)
++						- 0.07 * skid
++						+ swayY
++						+ (bobY - 0.07 * raiseWeight) * aimLock,
+ 					aim.z + equip.z + look.z - 0.08 * reload.lift + 0.16 * recoil
+ 				)
+ 				* CFrame.Angles(
+ 					aim.pitch
+ 						+ equip.pitch
+ 						+ look.pitch
+-						+ (0.72 * carryWeight) * aimLock
++						+ (0.36 * carryWeight + 0.91 * raiseWeight) * aimLock
+ 						+ swayPitch
+ 						+ 0.066 * recoil
+ 						+ 0.075 * reload.lift,
+@@ -766,7 +800,8 @@
+ 					aim.roll
+ 						+ equip.roll
+ 						+ look.roll
+-						+ 0.42 * reload.roll + 0.14 * skid
++						+ 0.42 * reload.roll
++						+ 0.14 * skid
+ 						+ (bobRoll - 0.28 * carryWeight) * aimLock
+ 						+ swayRoll
+ 				)
+@@ -790,7 +825,8 @@
+ 				local socket = if sidearm then CFrame.new(0, -0.42, 0.18) else CFrame.new(0, -0.36, -0.46)
+ 				local depth = if reduced then 0.26 else 0.48
+ 				local travel = reload.travel
+-				reloadMag.CFrame = mount * socket
++				reloadMag.CFrame = mount
++					* socket
+ 					* CFrame.new(-0.36 * travel, -depth * travel + 0.055 * reload.seat, -0.10 * travel)
+ 					* CFrame.Angles(0.12 + 0.32 * travel, 0, -0.23 * travel)
+ 				reloadMag.Transparency = if reloadWeight > 0 then 1 - reload.grasp else 1
+@@ -817,8 +853,18 @@
+ 					* CFrame.new(-0.09 * inspect, -0.1 * inspect, 0)
+ 					* CFrame.Angles(-0.35 * inspect, 0.4 * inspect, 0.3 * inspect)
+ 				if reloadMag and reload.grasp > 0 then
+-					local grasp = reloadMag.CFrame * CFrame.new(-0.145, -0.045, 0.04) * CFrame.Angles(-0.18, -0.44, -0.9)
++					local grasp = reloadMag.CFrame
++						* CFrame.new(-0.145, -0.045, 0.04)
++						* CFrame.Angles(-0.18, -0.44, -0.9)
+ 					hold = hold:Lerp(grasp, reload.grasp)
++				end
++				-- Release the support hand into the run, then recover the exact grip.
++				if raiseWeight > 0.001 then
++					local drive = math.sin(motionFX.phase() - 0.35)
++					local pump = cam.CFrame
++						* CFrame.new(-0.68, -0.83 + 0.18 * drive, -1.16 - 0.26 * drive)
++						* CFrame.Angles(0.48 + 0.2 * drive, 0.23, -0.26)
++					hold = hold:Lerp(pump, raiseWeight)
+ 				end
+ 				hand:PivotTo(hold)
+ 				local wrist = hand:GetPivot() * v(0, -0.09, 0.38)
+@@ -999,7 +1045,7 @@
+ 	hits = 0
+ 	hitUntil = 0
+ 	nextPulse = -100
+-	sprintCarry = 0
++	sprintCarry, tacticalCarry = 0, 0
+ 	shotCount = 0
+ 	lastShotAt = -100
+ 	absorbPitch, absorbYaw = 0, 0
+--- a/src/client/RelayDisplay.luau
++++ b/src/client/RelayDisplay.luau
+@@ -68,6 +68,66 @@
+ linkedCorner.CornerRadius = UDim.new(0, 6)
+ linkedCorner.Parent = linkedPill
+ local linked = line(2, 12, Color3.fromHex("80F1C6"), linkedPill)
++-- One reusable deck marker. Its actual diameter matches the server radius.
++local circle = Instance.new("Part")
++circle.Name = "VF_LinkRadius"
++circle.Shape = Enum.PartType.Cylinder
++circle.Size = Vector3.new(0.025, 2 * config.radius, 2 * config.radius)
++circle.Anchored = true
++circle.CanCollide, circle.CanQuery, circle.CanTouch, circle.CastShadow = false, false, false, false
++circle.Material = Enum.Material.Neon
++circle.Transparency = 0.78
++local marker = Instance.new("Frame")
++marker.Name = "CurrentRelay"
++marker.Size = UDim2.fromOffset(36, 36)
++marker.AnchorPoint = Vector2.new(0.5, 0.5)
++marker.BackgroundTransparency = 1
++marker.Visible = false
++marker.Parent = gui
++local target: BasePart? = nil
++local function project()
++	local cam = workspace.CurrentCamera
++	if not target or not cam or not gui.Enabled then
++		marker.Visible = false
++		return
++	end
++	local point, visible = cam:WorldToScreenPoint(target.Position + Vector3.yAxis * 11)
++	local x, y = point.X - gui.AbsolutePosition.X, point.Y - gui.AbsolutePosition.Y
++	local outsideAim = math.abs(x - gui.AbsoluteSize.X / 2) > 46 or math.abs(y - gui.AbsoluteSize.Y / 2) > 38
++	marker.Visible = visible and outsideAim and y > 20 and (y > 118 or math.abs(x - gui.AbsoluteSize.X / 2) > 118)
++	if marker.Visible then
++		marker.Position = UDim2.fromOffset(x, y)
++	end
++end
++local update = game:GetService("RunService").RenderStepped:Connect(project)
++local badge = Instance.new("Frame")
++badge.Size = UDim2.fromOffset(22, 22)
++badge.Position = UDim2.fromScale(0.5, 0.5)
++badge.AnchorPoint = Vector2.new(0.5, 0.5)
++badge.Rotation = 45
++badge.BorderSizePixel = 0
++badge.BackgroundColor3 = card.BackgroundColor3
++badge.Parent = marker
++local outline = Instance.new("UIStroke")
++outline.Thickness = 2
++outline.Color = amber
++outline.Parent = badge
++local ordinal = line(8, 14, white, marker)
++ordinal.ZIndex = 2
++ordinal.Size = UDim2.fromOffset(24, 20)
++local down = line(0, 18, white, gui)
++down.Name = "Reconnecting"
++down.Position = UDim2.fromScale(0.5, 0.68)
++down.Size = UDim2.fromOffset(226, 36)
++down.BackgroundColor3 = card.BackgroundColor3
++down.BackgroundTransparency = 0.16
++down.Text = "SIGNAL LOST    /    REDEPLOYING"
++down.TextSize = 14
++down.Visible = false
++gui.Destroying:Once(function()
++	circle:Destroy()
++	update:Disconnect()
++end)
+ local linkedUntil = 0
+ local best = math.huge
+ local record = false
+@@ -83,6 +143,8 @@
+ 		and player:GetAttribute("VFDeployReady") == "DeadHarbor"
+ 		and storage:GetAttribute("VFPvP") ~= true
+ 	if not gui.Enabled then
++		circle.Parent = nil
++		target, down.Visible = nil, false
+ 		last = -1
+ 		linkedUntil = 0
+ 		return
+@@ -96,6 +158,8 @@
+ 	local result = storage:GetAttribute("RelayResult")
+ 	local complete = result == "ALL RELAYS ONLINE"
+ 	local now = os.clock()
++	local body = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
++	down.Visible = running and (not body or body.Health <= 0 or not body:GetAttribute("VFSpawnAt"))
+ 	if stage == 0 and not result then
+ 		return
+ 	end
+@@ -116,6 +180,15 @@
+ 			linkedUntil = 0
+ 		end
+ 		last = stage
++		circle.Parent = nil
++		target = nil
++		if running then
++			local active = pads[stage]
++			circle.CFrame = CFrame.new(active.Position + Vector3.yAxis * 0.065) * CFrame.Angles(0, 0, math.pi / 2)
++			circle.Color = amber
++			circle.Parent = workspace
++			ordinal.Text = tostring(stage)
++		end
+ 		for i, pad in pads do
+ 			pad.Color = if i == stage
+ 				then Color3.fromHex("A56B24")
+@@ -150,13 +223,14 @@
+ 		return
+ 	end
+ 	local delta = pads[stage].Position - root.Position
++	target = if not down.Visible and delta.Magnitude > 13 then pads[stage] else nil
+ 	local localDir = cam.CFrame:VectorToObjectSpace(delta)
+ 	local dir = if math.abs(localDir.X) > math.abs(localDir.Z) * 0.35
+ 		then (if localDir.X > 0 then "RIGHT" else "LEFT")
+ 		elseif localDir.Z > 0 then "BEHIND"
+ 		else "AHEAD"
+ 	local needsKill = not storage:GetAttribute("VFRelayGunKill")
+-	if needsKill then
++	if needsKill and (stage == 3 or (now >= linkedUntil and percent == 0)) then
+ 		linked.Visible = true
+ 		linkedPill.Visible = true
+ 		linked.TextTransparency = 0
+@@ -173,6 +247,8 @@
+ 	local secured = percent > 0 and state == "SECURED"
+ 	hint.TextColor3 = if exposed then Color3.fromHex("FF9375") elseif secured then linked.TextColor3 else amber
+ 	progress.BackgroundColor3 = hint.TextColor3
++	circle.Color = hint.TextColor3
++	circle.Transparency = if percent > 0 then 0.66 else 0.8
+ 	if exposed then
+ 		linked.Visible = true
+ 		linkedPill.Visible = true
+@@ -182,7 +258,7 @@
+ 	end
+ 	hint.Text = if exposed
+ 		then string.format("EXPOSED   /   %d%%", percent)
+-		elseif secured then string.format("SECURED   /   3×   %d%%", percent)
++		elseif secured then string.format("SECURED   /   3Ã—   %d%%", percent)
+ 		elseif percent > 0 then string.format("LINKING   %d%%", percent)
+ 		else string.format("%d / %d    %s   %d ST", stage, #config.relays, dir, math.round(delta.Magnitude))
+ end)
+--- a/src/client/TrainingView.luau
++++ b/src/client/TrainingView.luau
+@@ -3,6 +3,7 @@
+ local spring = require(game.ReplicatedStorage.shared.ZeroMotion).spring
+ local CameraPolicy = require(script.Parent.CameraPolicy)
+ local effects = require(script.Parent.MovementFX)
++local drop = require(script.Parent.HarborDrop)
+ local player = game:GetService("Players").LocalPlayer
+ local run = game:GetService("RunService")
+ local lighting = game:GetService("Lighting")
+@@ -528,6 +529,7 @@
+ end
+ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, function(dt)
+ 	local cam = workspace.CurrentCamera
++	drop.restore(cam)
+ 	local h = body
+ 	local visible = h ~= nil and h.Health > 0 and h.RootPart ~= nil
+ 		and h:GetAttribute("VFSpawnAt") ~= nil and not player:GetAttribute("VFMenuOpen")
+@@ -779,6 +781,10 @@
+ 			Pulse.pulse(request)
+ 		end
+ 		Pulse.render(cam, h, showHands, side, mode, focus, dt)
++		if harbor and drop.step(cam, h, newSpawn, focus or Inputs.isHeld("Pulse") or desk.active()) and showHands then
++			Pulse.hideHands()
++			Pulse.model.Parent = nil
++		end
+ 	else
+ 		MouseLook.release()
+ 		if cam and lastLiveView and cam.CameraType == Enum.CameraType.Custom then

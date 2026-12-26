@@ -2,7 +2,12 @@
 local rs = game.ReplicatedStorage
 local layout = require(rs.shared.ArenaLayout)
 local dh = require(rs.shared.DeadHarbor)
+local arrivals = require(rs.shared.HarborArrivals)
 local arena = {}
+local history: { [number]: { Vector3 } } = {}
+function arena.forget(uid: number)
+	history[uid] = nil
+end
 local root: Folder? = nil
 local origin = Vector3.zero
 local depth = 70
@@ -29,6 +34,7 @@ function arena.clear()
 	end
 	table.clear(points)
 	table.clear(spawns)
+	table.clear(history)
 end
 function arena.build(id: string, mode: string)
 	arena.clear()
@@ -74,53 +80,101 @@ function arena.build(id: string, mode: string)
 			pad.Transparency = 0.73
 		end
 	end
+	if id == "DeadHarbor" then
+		for _, entry in arrivals.entries do
+			table.insert(spawns, { side = entry.side, pos = Vector3.new(entry.x, 4, entry.z), name = entry.name })
+		end
+		folder.Parent = workspace
+		return
+	end
 	for _, sign in { 1, -1 } do
-		for i, x in { -50, -30, -16, 0, 33, 55 } do
+		for i = 1, 6 do
 			local pos = origin
-				+ Vector3.new(
-					if id == "DeadHarbor" then x elseif d.compact then (i - 3.5) * 13 else (i - 3.5) * 20,
-					4,
-					if id == "DeadHarbor" then sign * 76 else sign * (depth - 6)
-				)
+				+ Vector3.new(if d.compact then (i - 3.5) * 13 else (i - 3.5) * 20, 4, sign * (depth - 6))
 			table.insert(spawns, { side = sign, pos = pos })
 		end
 	end
 	folder.Parent = workspace
 end
-function arena.spawn(team: string, flip: boolean, allowFlip: boolean, peers: { any }): CFrame
+function arena.spawn(
+	team: string,
+	flip: boolean,
+	allowFlip: boolean,
+	peers: { any },
+	uid: number,
+	solo: number?
+): (CFrame, string?)
 	local side = if (team == "Lumen") ~= flip then 1 else -1
-	local best, highest = spawns[1], -math.huge
+	local recent = history[uid] or {}
+	local pool = spawns
+	if solo then
+		pool = {}
+		for _, entry in arrivals.entries do
+			table.insert(pool, { side = entry.side, pos = Vector3.new(entry.x, 4, entry.z), name = entry.name })
+		end
+	end
+	local best, highest = pool[1], -math.huge
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	local world = workspace:FindFirstChild("VF_Training")
-	params.FilterDescendantsInstances = if world then { root :: Folder, world } else { root :: Folder }
-	for _, candidate in spawns do
+	local filters: { Instance } = {}
+	if root then
+		table.insert(filters, root)
+	end
+	if world then
+		table.insert(filters, world)
+	end
+	params.FilterDescendantsInstances = filters
+	for index, candidate in pool do
+		if solo and #recent == 0 and index == 1 then
+			break
+		end
 		if not allowFlip and side ~= candidate.side then
 			continue
 		end
 		local rank = if side == candidate.side then 30 else 0
-		local nearest = 110
+		local nearest, exposed = 110, 0
+		if solo then
+			local goal = dh.relays[solo] or dh.relays[1]
+			local distance = (candidate.pos - Vector3.new(goal.x, 4, goal.z)).Magnitude
+			-- Spawn outside the capture circle, with room for a short approach.
+			rank = -math.abs(distance - 47) * 0.8 - (if distance < 20 then 450 else 0)
+		end
 		for _, peer in peers do
 			local offset = peer.pos - candidate.pos
 			if offset.Magnitude < 7 then
-				rank -= 2000
+				rank -= 4000
 			end
 			if peer.team ~= team then
 				nearest = math.min(nearest, offset.Magnitude)
 				if not workspace:Raycast(candidate.pos, offset, params) then
-					rank -= 150
+					exposed += 1
 				end
 			end
 		end
-		rank += nearest
-		if nearest < 28 then
-			rank -= 800
+		if candidate.name then
+			rank += arrivals.score(
+				nearest,
+				exposed,
+				if recent[1] then (recent[1] - candidate.pos).Magnitude else math.huge,
+				if recent[2] then (recent[2] - candidate.pos).Magnitude else math.huge
+			)
+			if #recent > 0 then
+				rank += math.random() * 18
+			end
+		else
+			rank += nearest - 150 * exposed - (if nearest < 28 then 800 else 0)
 		end
 		if rank > highest then
 			best, highest = candidate, rank
 		end
 	end
-	return CFrame.lookAt(best.pos, best.pos - Vector3.zAxis * best.side)
+	if recent[1] then
+		recent[2] = recent[1]
+	end
+	recent[1] = best.pos
+	history[uid] = recent
+	return CFrame.lookAt(best.pos, best.pos - Vector3.zAxis * best.side), best.name
 end
 function arena.occupancy(peers: { any }): any
 	local o: any = { { team = "" }, { team = "" }, { team = "" } }

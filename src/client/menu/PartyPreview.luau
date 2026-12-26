@@ -2,7 +2,7 @@
 -- Cosmetic lobby-only stage. The server supplies actual same-server Roblox
 -- Party members. No synthetic rigs, fake leaders or combat equipment.
 local Players = game:GetService("Players")
-local HumanZero = require(script.Parent.HumanZeroPreview)
+local preview = require(script.Parent.ZeroPreview)
 local Components = require(script.Parent.Components)
 local Theme = require(
 	game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme")
@@ -39,16 +39,13 @@ local function addName(host: Folder, point: Vector3, label: string): BillboardGu
 		gui,
 		{ size = UDim2.fromScale(1, 1), color = Theme.Color.Ink, transparency = 0.12, radius = 4 }
 	)
-	Components.Label(
-		bg,
-		{
-			text = label,
-			size = UDim2.fromScale(1, 1),
-			align = Enum.TextXAlignment.Center,
-			textSize = 12,
-			truncate = Enum.TextTruncate.AtEnd,
-		}
-	)
+	Components.Label(bg, {
+		text = label,
+		size = UDim2.fromScale(1, 1),
+		align = Enum.TextXAlignment.Center,
+		textSize = 12,
+		truncate = Enum.TextTruncate.AtEnd,
+	})
 	return gui
 end
 
@@ -100,8 +97,9 @@ function PartyPreview.new(stageFolder: Folder, base: CFrame)
 			host.Parent = group
 			local position = base.Position + offsets[index]
 			local plate = addName(host, position + Vector3.new(0, 5.85, 0), member.DisplayName)
-			local draw = if member:GetAttribute("VFOperator") == "op_zero"
-				then HumanZero(host, CFrame.new(position), "op_zero")
+			local operator = member:GetAttribute("VFOperator")
+			local draw = if operator == "op_zero" or operator == "op_nova"
+				then preview(host, CFrame.new(position), operator, false, false)
 				else nil
 			if draw then
 				local direction = draw

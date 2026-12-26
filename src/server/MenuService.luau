@@ -49,6 +49,7 @@ end
 
 -- Same-server pairing is independent of the cross-server feature gate.
 local localQueue = game:GetService("RunService"):IsStudio()
+	or (game.PlaceId == 85291622942077 and game.GameId == 10787650062)
 local function join(player: Player)
 	local session: Session = { profile = ProfileStore.Load(player), activeSlot = "Primary" }
 	sessions[player] = session
