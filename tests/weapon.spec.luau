@@ -223,6 +223,20 @@ check(feel.ReloadPhase(10, 999) == 1, "reload clamps at one")
 check(feel.ReloadPhase(10, 9) == 0, "reload clamps below zero")
 check(feel.ReloadPhase(0 / 0, 1) == 0, "reload rejects NaN start")
 local start = feel.ReloadPose(0)
+for _, duration in { 1, 1.45, 1.86, 2.75 } do
+	for _, fps in { 30, 60, 120 } do
+		local prev = 0
+		for i = 0, math.ceil(duration * fps) do
+			local phase = feel.ReloadPhase(0, i / fps, duration)
+			local pose = feel.ReloadPose(phase)
+			assert(pose.travel >= 0 and pose.travel <= 1, "magazine travel bounds")
+			assert(pose.travel == 0 or pose.grasp == 1, "hand must stay on the moving magazine")
+			assert(phase < 0.41 or pose.travel <= prev + 1e-6 or prev > 0.93, "single insertion")
+			prev = pose.travel
+		end
+		assert(prev == 0 and feel.ReloadPose(1).grasp == 0, "reload returns to grip")
+	end
+end
 check(
 	start.roll == 0 and start.lift == 0 and start.magOut == 0 and start.magIn == 0 and start.seat == 0,
 	"reload starts neutral"

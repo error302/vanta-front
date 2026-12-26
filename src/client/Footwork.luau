@@ -109,7 +109,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			table.clear(plants)
 			weight = 0
 			velocity = root.AssemblyLinearVelocity * flat
-			local speed = math.min(velocity.Magnitude, 26)
+			local speed = math.min(velocity.Magnitude, 32)
 			phase = (phase + dt * speed / clips.stride(speed)) % 1
 			return 0
 		end
@@ -123,14 +123,14 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local floor = root.Position - up * (h.HipHeight + root.Size.Y / 2)
 		local planar = root.AssemblyLinearVelocity * flat
 		velocity = velocity:Lerp(planar, 1 - math.exp(-26 * dt))
-		local speed = math.min(26, velocity.Magnitude)
+		local speed = math.min(32, velocity.Magnitude)
 		local travel = if speed > 0.25 then velocity.Unit else Vector3.zero
 		local amount = math.min(1, speed / 5)
 		local stride = clips.stride(speed)
 		phase = (phase + dt * speed / stride) % 1
 		local beat = phase * 2 * math.pi
 		local sway = math.sin(beat) * amount * (1 - skid) * (1 - flight)
-		local localDir = facing:VectorToObjectSpace(velocity) / 26
+		local localDir = facing:VectorToObjectSpace(velocity) / math.max(26, speed)
 		local sink = 0.1 + landing
 		local lateral = math.abs(travel:Dot(facing.RightVector)) * amount
 		local height = 2.93 - sink

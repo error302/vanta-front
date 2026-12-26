@@ -4,6 +4,8 @@ local input = game:GetService("UserInputService")
 local gui = game:GetService("GuiService")
 local player = game:GetService("Players").LocalPlayer
 local controls = require(script.Parent.ControlMath)
+local slideTime = require(game.ReplicatedStorage.shared.MovementConfig).SlideTime
+local tapWindow = 0.16
 local defaults: { [string]: Enum.KeyCode } = {
 	Evade = Enum.KeyCode.X,
 	Prone = Enum.KeyCode.P,
@@ -56,6 +58,8 @@ local slideSequence = 0
 -- Crouch keeps one hold per source so a keyboard release cannot free a touch
 -- hold, or the reverse.
 local actionCrouch = false
+local actionTap = false
+local actionStart = -1
 local touchCrouch = false
 local function release(name: string)
 	-- A device switch can cancel a gesture without disabling the context.
@@ -63,6 +67,8 @@ local function release(name: string)
 		crouchFinger = nil
 		slideSequence += 1
 		actionCrouch = false
+		actionTap = false
+		actionStart = -1
 		touchCrouch = false
 	end
 	if name == "Sprint" and touch then
@@ -74,7 +80,7 @@ local function release(name: string)
 	end
 end
 local function setCrouch()
-	local nextHeld = actionCrouch or touchCrouch
+	local nextHeld = actionCrouch or touchCrouch or actionTap
 	if held.Crouch == nextHeld then
 		return
 	end
@@ -84,6 +90,41 @@ local function setCrouch()
 	else
 		release("Crouch")
 	end
+end
+-- Keyboard and pad share the touch gesture. Tap to coast, tap again to
+-- stand, or hold past the tap window and lift to cancel deliberately.
+local function crouchEdge(pressed: boolean)
+	if pressed and actionTap then
+		actionTap = false
+		setCrouch()
+		return
+	end
+	if actionCrouch == pressed then
+		return
+	end
+	actionCrouch = pressed
+	if pressed then
+		local character = player.Character
+		local h = character and character:FindFirstChildOfClass("Humanoid")
+		local modeNow = h and h:GetAttribute("VFMode")
+		local running = held.Sprint or modeNow == "Sprint" or modeNow == "Tactical"
+		actionStart = if running and not held.Aim and not touchCrouch and h and h.MoveDirection.Magnitude > 0.1
+			then os.clock() else -1
+	elseif actionStart >= 0 and not touchCrouch then
+		local elapsed = os.clock() - actionStart
+		actionStart = -1
+		if elapsed < tapWindow then
+			actionTap = true
+			local token = slideSequence
+			task.delay(slideTime - elapsed, function()
+				if token == slideSequence and actionTap then
+					actionTap = false
+					setCrouch()
+				end
+			end)
+		end
+	end
+	setCrouch()
 end
 local function cancel()
 	pendingTrigger = nil
@@ -206,11 +247,7 @@ for name, key in defaults do
 			return
 		end
 		if name == "Crouch" then
-			if actionCrouch == pressed then
-				return
-			end
-			actionCrouch = pressed
-			setCrouch()
+			crouchEdge(pressed)
 			return
 		end
 		local toggle = (name == "Aim" and player:GetAttribute("VFFocusToggle") == true)
@@ -284,8 +321,8 @@ if touch then
 		crouchFinger = nil
 		local token = slideSequence
 		local elapsed = os.clock() - pressedAt
-		if elapsed < 0.16 then
-			task.delay(0.62 - elapsed, function()
+		if elapsed < tapWindow then
+			task.delay(slideTime - elapsed, function()
 				if token == slideSequence and touchCrouch then
 					touchCrouch = false
 					setCrouch()

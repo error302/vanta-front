@@ -1,3 +1,5 @@
+RECOVERY-05 READY FOR REVIEW | Repeat the Deep Harbor sprint, slide, aim, fire and perspective route in docs/evidence/RECOVERY-05/README.md. Compare frame times with and without capture. Hardware and private multiplayer remain open.
+
 RECOVERY-04 READY FOR REVIEW | Reproduce docs/evidence/RECOVERY-04/README.md. Check the three ARC-7 sights and return flow in solo Play, then repeat on physical touch hardware. Studio phone simulation is separate evidence.
 
 ECHO-05 BLOCKED | See docs/evidence/ECHO-05/README.md. In solo Play open Operators, Earned, ECHO, View Walk, View Idle, Starters, NOVA, then Play. Expect one preview, unchanged ownership and equipped ZERO restored. Require source-matched textures and clean hair alpha before visual acceptance.

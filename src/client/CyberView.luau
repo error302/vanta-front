@@ -1,6 +1,8 @@
 --!strict
 -- DEV_ONLY client presentation. The native character remains the sole physics rig.
 local Footwork = require(script.Parent.Footwork)
+local weapons = require(game.ReplicatedStorage.shared.TrialArsenal)
+local feel = require(game.ReplicatedStorage.shared.WeaponFeel)
 local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
 local rig = require(script.Parent.CyberRig)
 local controls = require(script.Parent.ControlMath)
@@ -385,7 +387,9 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		local aim = if cam and not observer then math.asin(math.clamp(cam.CFrame.LookVector.Y, -0.7, 0.7)) else 0
 		pitch += (aim - pitch) * ease
 		local refill = h:GetAttribute("VFRefill")
-		local phase = if refill then math.clamp((workspace:GetServerTimeNow() - refill) / 1.45, 0, 1) else 0
+		local phase = if refill
+			then feel.ReloadPhase(refill, workspace:GetServerTimeNow(), weapons.get(h:GetAttribute("VFWeapon")).reload)
+			else 0
 		local sweep = math.sin(math.pi * phase)
 		local kick = recoil or 0
 		local ready = (1 - sprint) * (1 - prone)

@@ -172,6 +172,8 @@ export type ReloadPose = {
 	lift: number,
 	magOut: number,
 	magIn: number,
+	travel: number,
+	grasp: number,
 	seat: number,
 }
 
@@ -192,6 +194,12 @@ function WeaponFeel.NewView(): ViewState
 	return { equip = 0, aim = 0, inspect = 0, inspecting = false, breath = 0 }
 end
 
+-- Camera and viewmodel sample the same clock before and after native camera input.
+function WeaponFeel.NextAim(current: number, aiming: boolean, dt: number): number
+	local duration = if aiming then presentation.AimInTime else presentation.AimOutTime
+	return moveToward(current, if aiming then 1 else 0, math.max(0, dt) / duration)
+end
+
 -- Advance the visual state machine by dt seconds. Every transition is
 -- rate-based, so 30, 60 and 120 fps produce the same pose at the same time.
 function WeaponFeel.StepView(state: ViewState, input: ViewInput, dt: number): ViewState
@@ -200,9 +208,7 @@ function WeaponFeel.StepView(state: ViewState, input: ViewInput, dt: number): Vi
 	local equipTarget = if input.ready and not input.stowed then 1 else 0
 	local equip = moveToward(state.equip, equipTarget, step / p.EquipTime)
 	local canAim = input.aim and not input.stowed and not input.blocked
-	local aimTarget = if canAim then 1 else 0
-	local aimTime = if aimTarget > state.aim then p.AimInTime else p.AimOutTime
-	local aim = moveToward(state.aim, aimTarget, step / aimTime)
+	local aim = WeaponFeel.NextAim(state.aim, canAim, step)
 	local inspecting = state.inspecting
 	local inspect = state.inspect
 	if
@@ -285,11 +291,11 @@ function WeaponFeel.InspectPose(progress: number, reduced: boolean): MountPose
 end
 
 -- Normalized refill phase from the server timestamp in VFRefill.
-function WeaponFeel.ReloadPhase(startedAt: number, now: number): number
+function WeaponFeel.ReloadPhase(startedAt: number, now: number, duration: number?): number
 	if startedAt ~= startedAt or now ~= now then
 		return 0
 	end
-	return math.clamp((now - startedAt) / WeaponFeel.ReloadTime, 0, 1)
+	return math.clamp((now - startedAt) / math.max(0.01, duration or WeaponFeel.ReloadTime), 0, 1)
 end
 
 -- Reload beats on the server clock: tilt, magazine out, magazine in, seat.
@@ -304,11 +310,18 @@ function WeaponFeel.ReloadPose(phase: number): ReloadPose
 		return math.sin(math.pi * (p - a) / (b - a))
 	end
 	local wave = if p <= 0 or p >= 1 then 0 else math.sin(math.pi * p)
+	local function ease(a: number, b: number): number
+		local t = math.clamp((p - a) / (b - a), 0, 1)
+		return t * t * (3 - 2 * t)
+	end
 	return {
 		roll = wave,
 		lift = wave,
 		magOut = bump(0.14, 0.42),
 		magIn = bump(0.44, 0.66),
+		-- Acquire the magazine before withdrawal and hold it through seating.
+		travel = ease(0.18, 0.41) * (1 - ease(0.45, 0.66)),
+		grasp = ease(0.015, 0.18) * (1 - ease(0.74, 0.94)),
 		seat = bump(0.62, 0.76),
 	}
 end

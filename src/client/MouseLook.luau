@@ -194,7 +194,10 @@ function MouseLook.update(cam: Camera?, h: Humanoid?, allowed: boolean, gameplay
 end
 
 function MouseLook.beforeViewChange()
-	suspendDelta()
+	-- Switching between two already centred views does not warp the cursor.
+	if user.MouseBehavior ~= Enum.MouseBehavior.LockCenter then
+		suspendDelta()
+	end
 end
 
 function MouseLook.release()

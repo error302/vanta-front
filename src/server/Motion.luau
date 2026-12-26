@@ -13,6 +13,7 @@ end
 export type State = {
 	slideTime: number,
 	buffered: number,
+	launchTactical: boolean?,
 	airSpeed: number,
 	airborne: boolean,
 	prone: boolean,
@@ -55,6 +56,13 @@ function Motion.new(): State
 		evadeBuffer = 0,
 	}
 end
+local function startSlide(s: State, t: number, contact: Contact, tactical: boolean)
+	s.slideSpeed, s.slideTime = Motion.slide(contact, tactical)
+	s.untilTime = t + s.slideTime
+	s.ready = s.untilTime + cfg.SlideCooldown
+	s.buffered = 0
+	s.launchTactical = nil
+end
 function Motion.input(
 	s: State,
 	key: string,
@@ -66,6 +74,7 @@ function Motion.input(
 )
 	if key == "Crouch" then
 		s.buffered = 0
+		s.launchTactical = nil
 	end
 	if key == "Prone" and down and s.dive and t < s.dodgeEnd then
 		s.finishLow = not s.finishLow
@@ -131,7 +140,7 @@ function Motion.input(
 		s.sprint = down
 	elseif key == "Aim" then
 		s.aim = down
-		if down then
+		if down and s.launchTactical == nil then
 			s.buffered = 0
 		end
 	elseif key == "Crouch" then
@@ -141,19 +150,19 @@ function Motion.input(
 			and not s.crouch
 			and (s.sprint or s.tactical)
 			and not s.aim
-			and moving
 			and t >= s.dodgeEnd
 			and t + cfg.Buffer >= s.ready
 		then
-			if not grounded or t < s.ready then
+			if grounded and t >= s.ready and not moving and contact then
+				-- A sprint-start key can beat the first replicated physics packet.
+				-- Preserve its order relative to ADS, but never accept client speed.
 				s.buffered = t + cfg.Buffer
-			elseif not contact or contact.speed >= cfg.SlideMin then
-				s.slideSpeed, s.slideTime = Motion.slide(
-					contact or { speed = if s.tactical then cfg.Tactical else cfg.Sprint, grade = 0, drag = 0 },
-					s.tactical
-				)
-				s.untilTime = t + s.slideTime
-				s.ready = s.untilTime + cfg.SlideCooldown
+				s.launchTactical = s.tactical
+			elseif moving and (not grounded or t < s.ready) then
+				s.buffered = t + cfg.Buffer
+			elseif moving and (not contact or contact.speed >= cfg.SlideMin) then
+				local entry = contact or { speed = if s.tactical then cfg.Tactical else cfg.Sprint, grade = 0, drag = 0 }
+				startSlide(s, t, entry, s.tactical)
 			end
 		end
 		if down then
@@ -161,10 +170,9 @@ function Motion.input(
 		end
 		s.crouch = down
 	end
-	if s.aim and s.untilTime > t then
-		s.crouch = false
-	end
-	if s.aim or not s.crouch then
+	-- ADS changes the sight picture, not the momentum of an accepted slide.
+	-- Release, jumping and loss of ground still cancel it.
+	if not s.crouch then
 		if t < s.untilTime then
 			s.ready = math.min(s.ready, t + cfg.CancelCooldown)
 		end
@@ -172,7 +180,18 @@ function Motion.input(
 	end
 end
 function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean, contact: Contact?): (string, number)
-	if s.buffered > 0 and t <= s.buffered and t >= s.ready and grounded and moving and s.crouch and not s.aim then
+	if s.launchTactical ~= nil then
+		if t > s.buffered or not s.crouch or not grounded or s.prone or t < s.dodgeEnd then
+			s.launchTactical = nil
+			s.buffered = 0
+		elseif moving and contact and contact.speed >= cfg.SlideMin and t >= s.ready then
+			startSlide(s, t, contact, s.launchTactical)
+		else
+			-- A partial velocity update can be nonzero but still too slow.
+			-- Hold the existing cap until a valid sample or buffer expiry.
+			return if moving then "Walk" else "Idle", if s.launchTactical then cfg.Tactical else cfg.Sprint
+		end
+	elseif s.buffered > 0 and t <= s.buffered and t >= s.ready and grounded and moving and s.crouch and not s.aim then
 		s.crouch = false
 		Motion.input(s, "Crouch", true, t, true, true, contact)
 	end
@@ -235,11 +254,13 @@ function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean, 
 	if s.aim then
 		return "Focus", cfg.Focus
 	end
-	if s.tactical and moving then
-		return "Tactical", cfg.Tactical
+	-- Replicated velocity can trail the input edge by several ticks. Arm the
+	-- server speed cap immediately, leaving the pose idle until actual travel.
+	if s.tactical then
+		return if moving then "Tactical" else "Idle", cfg.Tactical
 	end
-	if s.sprint and moving then
-		return "Sprint", cfg.Sprint
+	if s.sprint then
+		return if moving then "Sprint" else "Idle", cfg.Sprint
 	end
 	return if moving then "Walk" else "Idle", cfg.Walk
 end

@@ -30,7 +30,9 @@ local function foot(swing: number, run: number, crouch: number): (number, number
 	return channel(1, 0, swing, run, crouch), channel(4, 0, swing, run, crouch)
 end
 local function stride(speed: number): number
-	return math.clamp(3.2 + speed * 0.267, 3.2, 10.15)
+	-- Lengthen the stride above sprint speed so tactical travel doesn't
+	-- accelerate the authored footfall cycle past its contact window.
+	return math.clamp(3.2 + speed * 0.267, 3.2, 10.15) + math.clamp(speed - 26, 0, 6) * 0.36
 end
 local function ramp(t: number, a: number, b: number): number
 	local u = math.clamp((t - a) / (b - a), 0, 1)

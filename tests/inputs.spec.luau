@@ -69,6 +69,7 @@ local touch = {
 	end,
 }
 local humanoid = {
+	MoveDirection = vector.zero,
 	Health = 100,
 	IsA = function(_, name)
 		return name == "Humanoid"
@@ -124,6 +125,7 @@ local loadInputs = luau.load(
 		.. "\nend"
 )()
 local inputs = loadInputs({
+	ReplicatedStorage = { shared = { MovementConfig = require("../src/shared/MovementConfig") } },
 	GetService = function(_, key)
 		return services[key]
 	end,
@@ -203,6 +205,29 @@ check(inputs.isHeld("Crouch"), "touch hold survives the keyboard release")
 input.InputEnded:Fire(second)
 timers[4]()
 check(not inputs.isHeld("Crouch"), "touch release ends the mixed hold")
+humanoid.MoveDirection = vector.zAxis
+action("Crouch").Pressed:Fire()
+action("Crouch").Released:Fire()
+action("Aim").Pressed:Fire()
+action("Pulse").Pressed:Fire()
+check(inputs.isHeld("Crouch") and inputs.isHeld("Aim") and inputs.isHeld("Pulse"), "tap plus aim and fire")
+action("Pulse").Released:Fire()
+timers[5]()
+check(not inputs.isHeld("Crouch") and inputs.isHeld("Aim"), "slide ends with aim held")
+action("Aim").Released:Fire()
+action("Crouch").Pressed:Fire()
+action("Crouch").Released:Fire()
+action("Crouch").Pressed:Fire()
+action("Crouch").Released:Fire()
+check(not inputs.isHeld("Crouch"), "second tap cancels")
+action("Crouch").Pressed:Fire()
+action("Crouch").Released:Fire()
+timers[6]()
+check(inputs.isHeld("Crouch"), "old tap cannot clear next slide")
+input.WindowFocusReleased:Fire()
+timers[7]()
+check(not inputs.isHeld("Crouch"), "focus loss cancels a slide")
+input.WindowFocused:Fire()
 local mode = "Walk"
 humanoid.GetAttribute = function()
 	return mode

@@ -144,5 +144,7 @@ for _ = 1, 3 do
 	MouseLook.update(cam, humanoid, true, true, nil)
 end
 check(user.MouseDeltaSensitivity == 1, "mouse delta returns after three frames")
+MouseLook.beforeViewChange()
+check(user.MouseDeltaSensitivity == 1, "a locked shoulder change keeps mouse look live")
 
 print(`cursors.spec.luau: {count} checks passed`)
