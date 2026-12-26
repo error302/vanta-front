@@ -1,3 +1,5 @@
+RECOVERY-07 READY FOR REVIEW | See docs/evidence/RECOVERY-07/README.md. Reproduce the five-slide return lap, double-tap, crouch hold, jump cancel and delayed replication cases. Keep device and private pair verification separate from Studio solo.
+
 RECOVERY-06 READY FOR REVIEW | Repeat docs/evidence/RECOVERY-06/README.md in canonical solo Play. Review the two private real-time clips. Check rapid shoulder reversals near cover, low-frame-rate slide recovery, sustained pacing, phone, controller and private multiplayer before signing off.
 
 RECOVERY-05 READY FOR REVIEW | Repeat the Deep Harbor sprint, slide, aim, fire and perspective route in docs/evidence/RECOVERY-05/README.md. Compare frame times with and without capture. Hardware and private multiplayer remain open.

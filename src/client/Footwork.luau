@@ -19,6 +19,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 
 	local depth, extension, flight, slide = 0, 0, 0, 0
 	local lead = 1
+	local corner, cornerRate = 0, 0
 	local slideSink = 0
 	local runBlend = 0
 	local ready = 0
@@ -50,7 +51,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			lead = if phase < 0.5 then -1 else 1
 		end
 		slide = math.clamp(
-			slide + (if mode == "Slide" then dt / 0.15 else -dt / (if mode == "Prone" then 0.40 else 0.22)),
+			slide + (if mode == "Slide" then dt / 0.14 else -dt / (if mode == "Prone" then 0.40 else 0.165)),
 			0,
 			1
 		)
@@ -90,6 +91,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		lastStep = -100
 		velocity = Vector3.zero
 		phase, weight = 0, 0
+		corner, cornerRate = 0, 0
 		runBlend = 0
 		ready = 0
 	end
@@ -127,9 +129,16 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local facing = CFrame.lookAt(Vector3.zero, view)
 		local floor = root.Position - up * (h.HipHeight + root.Size.Y / 2)
 		local planar = root.AssemblyLinearVelocity * flat
+		local priorVelocity = velocity
 		velocity = velocity:Lerp(planar, 1 - math.exp(-26 * dt))
 		local speed = math.min(32, velocity.Magnitude)
 		local travel = if speed > 0.25 then velocity.Unit else Vector3.zero
+		local turn = 0
+		if priorVelocity.Magnitude > 5 and speed > 5 then
+			local prev = priorVelocity.Unit
+			turn = clips.corner(prev:Cross(travel).Y, prev:Dot(travel), speed, dt)
+		end
+		corner, cornerRate = clips.spring(corner, cornerRate, turn * (1 - low), dt, 20)
 		local amount = math.min(1, speed / 5)
 		local stride = clips.stride(speed)
 		phase = sharedPhase or (phase + dt * speed / stride) % 1
@@ -156,15 +165,19 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			then 0
 			else math.sin(breath) * (1 - amount)
 		height -= 0.105 * hold * (1 - crouch)
-		height += (0.95 - height) * smooth(slideSink) + 0.24 * flight
+		height += (1.10 - height) * smooth(slideSink) + 0.24 * flight
 		local hip = v(0, 2.93, 0)
-		local pivot = floor + up * (height + (0.62 - height) * ground) + facing.RightVector * 0.058 * sway
+		-- Carry weight on one hip. Keep the lead leg clear of the pack
+		-- in the rear camera while the chest stays oriented toward the view.
+		local bias = lead * skid * (1 - low)
+		local pivot = floor + up * (height + (0.62 - height) * ground)
+			+ facing.RightVector * (0.058 * sway - 0.16 * bias - 0.10 * corner)
 		local spine = CFrame.new(pivot)
 			* facing
 			* CFrame.Angles(
 				-1.39 * low + (0.07 * localDir.Z - 0.12 * run) * (1 - low) * (1 - skid) + 0.29 * skid,
-				0.065 * sway + lead * skid * 0.18,
-				-(0.13 + 0.29 * flight) * localDir.X
+				0.065 * sway - bias * 0.46,
+				-(0.13 + 0.29 * flight) * localDir.X + 0.19 * bias + 0.16 * corner
 			)
 			* CFrame.new(-hip)
 		local prior = f.LowerTorso
@@ -178,8 +191,8 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			* CFrame.new(waist)
 			* CFrame.Angles(
 				-tilt + 0.1 * run - 0.14 * skid - 0.14 * hold + 0.012 * rise * hold,
-				-0.21 * run * sway - 0.34 * hold - 0.11 * hold * sway,
-				-0.045 * run * sway - 0.052 * hold
+				-0.21 * run * sway - 0.34 * hold - 0.11 * hold * sway + 0.27 * bias,
+				-0.045 * run * sway - 0.052 * hold - 0.04 * corner
 			)
 			* CFrame.new(-waist)
 		local chest = f.UpperTorso:Lerp(drive, math.max(low, skid, run, brace) * weight)
@@ -187,7 +200,8 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local neck = v(0, 4.81, 0)
 		f.Head = chest
 			* CFrame.new(neck)
-			* CFrame.Angles(1.14 * low + 0.075 * hold, 0.31 * hold + 0.09 * hold * sway, -0.05 * hold)
+			* CFrame.Angles(1.14 * low + 0.075 * hold, 0.31 * hold + 0.09 * hold * sway + 0.19 * bias,
+				-0.05 * hold - 0.13 * bias - 0.09 * corner)
 			* CFrame.new(-neck)
 			* f.UpperTorso:Inverse()
 			* f.Head
@@ -219,7 +233,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			local u = math.clamp((t - stance) / (1 - stance), 0, 1)
 			local shoeLift, shoePitch = clips.foot(u, run, bendWeight)
 			local lift = shoeLift * amount * 3.2
-			local reach = stride * stance * 0.5 * amount
+			local reach = stride * stance * 0.5 * amount * (1 - 0.26 * lateral)
 			local home = floor + facing.RightVector * (0.43 * s)
 			home += (facing.RightVector * 0.105 - facing.LookVector * 0.32) * s * hold * (1 - amount)
 			local lane = home + (facing.RightVector * 0.24 + facing.LookVector * 0.34) * s * lateral
@@ -241,7 +255,9 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 				+ facing.RightVector * s * (0.33 + 0.16 * sway * s)
 				- facing.LookVector * (2.24 - 0.22 * sway * s)
 			local forward = if travel.Magnitude > 0 then travel else facing.LookVector
-			local shoe = home + forward * (if s == lead then 2.04 else 0.83)
+			local acrossSlide = forward:Cross(up)
+			local shoe = home + forward * (if s == lead then 1.72 else 0.60)
+				+ acrossSlide * s * (if s == lead then 1.05 else 0.48)
 			goal = goal:Lerp(shoe, skid):Lerp(crawl, low)
 			local hit = workspace:Raycast(goal + up * 1.35, -up * 2.55, params)
 			local normal = if hit and hit.Normal.Y > 0.55 then hit.Normal else up
@@ -263,7 +279,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			local length = math.clamp(axis.Magnitude, 0.2, l1 + l2 - 0.001)
 			local along = (l1 * l1 - l2 * l2 + length * length) / (2 * length)
 			local pole = facing.LookVector * (1 - low) + facing.RightVector * s * (0.19 + 0.95 * low) - up * 0.19 * low
-			pole = pole:Lerp(up + facing.RightVector * s * 0.36, skid * (1 - low))
+			pole = pole:Lerp(up + acrossSlide * s * (if s == lead then 0.38 else 0.92), skid * (1 - low))
 			local bend = pole - dir * pole:Dot(dir)
 			if bend.Magnitude < 0.001 then
 				bend = facing.RightVector

@@ -51,7 +51,69 @@ assert(Motion.sample(waiting, 0.38, true, true, floor) == "Slide" and waiting.ai
 assert(waiting.slideSpeed == cfg.SlideCap, "preserve tactical entry")
 local expired = quickStart()
 assert(Motion.sample(expired, 0.6, true, true, floor) == "Crouch", "stale press")
+local lost = quickStart()
+Motion.tap(lost, 0.31)
+assert(Motion.sample(lost, 0.6, true, false) == "Focus", "expired tap never forces crouch")
+assert(not lost.coast and not lost.crouch and lost.untilTime == 0, "no unverified boost")
+local late = Motion.new()
+Motion.input(late, "Sprint", true, 0, true, false)
+Motion.input(late, "Crouch", true, 0.1, true, false, { speed = 0, grade = 0, drag = 0 })
+Motion.tap(late, 0.17)
+local lateMode, lateSpeed = Motion.sample(late, 0.38, true, false)
+assert(lateMode == "Idle" and lateSpeed == cfg.Sprint, "preserve the authorized speed until replication")
+assert(Motion.sample(late, 0.42, true, true, floor) == "Sprint", "late movement cannot restart the slide")
+for _, rate in { 20, 30, 40, 45, 60, 75, 90, 120, 144 } do
+	local credit, updates = 0, 0
+	for _ = 1, rate * 4 do
+		local due, nextCredit = Motion.due(credit, 1 / rate)
+		credit = nextCredit
+		if due then
+			updates += 1
+		end
+	end
+	assert(updates == 4 * math.min(rate, 30), "movement cadence at " .. rate)
+end
 local cancel = quickStart()
 Motion.input(cancel, "Crouch", false, 0.31, true, false)
 assert(Motion.sample(cancel, 0.38, true, true, floor) == "Focus", "cancel buffered slide")
-print("Slide / ADS / release / sprint recovery passed at 30, 60 and 120 Hz")
+for _, hz in { 20, 30, 60, 120 } do
+	for _, speed in { 9, 15, 22, 31, 60 } do
+		for _, drag in { 0, 0.17, -0.16 } do
+			local s = Motion.new()
+			Motion.input(s, "Sprint", true, 0, true, true)
+			Motion.input(s, "Tactical", true, 0.1, true, true)
+			Motion.input(s, "Crouch", true, 1, true, true, { speed = speed, grade = 0, drag = drag })
+			local finish, ready, entry = s.untilTime, s.ready, s.slideSpeed
+			Motion.tap(s, 1.07)
+			local last = entry
+			for i = 1, math.ceil((finish - 1) * hz) - 1 do
+				local t = 1 + i / hz
+				if t >= finish then break end
+				local mode, value = Motion.sample(s, t, true, true)
+				assert(mode == "Slide" and value <= last + 1e-5 and value <= cfg.SlideCap, "bounded tap speed")
+				assert(value >= math.min(cfg.Sprint, entry), "no crouch brake on tap")
+				last = value
+			end
+			assert(Motion.sample(s, finish, true, true) == "Tactical", "no stray crouch")
+			assert(s.ready == ready and not s.coast and not s.crouch, "keep cooldown")
+			Motion.tap(s, finish + 0.01)
+			assert(not s.coast, "ignore stale tap")
+			Motion.input(s, "Crouch", true, ready + 0.1, true, true, floor)
+			assert(Motion.sample(s, s.untilTime, true, true) == "Crouch", "deliberate hold stays low")
+		end
+	end
+end
+local early = quickStart()
+Motion.tap(early, 0.32)
+assert(Motion.sample(early, 0.35, true, true, floor) == "Slide" and early.coast, "queued tap after acceleration")
+assert(Motion.sample(early, early.untilTime, true, true) == "Focus", "aim through a buffered tap")
+local landing = Motion.new()
+Motion.tap(landing, 0)
+assert(not landing.coast, "a tap alone cannot start motion")
+Motion.input(landing, "Sprint", true, 0, true, true)
+Motion.input(landing, "Crouch", true, 1, false, true)
+Motion.tap(landing, 1.05)
+assert(Motion.sample(landing, 1.1, true, true, floor) == "Slide" and landing.coast, "tap before landing")
+Motion.input(landing, "Crouch", false, 1.25, true, true)
+assert(not landing.coast and Motion.sample(landing, 1.26, true, true) == "Sprint", "explicit cancellation")
+print("Slide, ADS, tap and hold recovery passed at 20, 30, 60 and 120 Hz")

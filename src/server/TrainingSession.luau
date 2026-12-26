@@ -361,6 +361,12 @@ local function start()
 				end
 				return
 			end
+			if key == "SlideTap" then
+				if value == true then
+					motion.tap(s.state, now)
+				end
+				return
+			end
 			if key == "Prone" or key == "Tactical" or key == "Sprint" or key == "Crouch" or key == "Aim" then
 				if typeof(value) == "boolean" then
 					if
@@ -531,12 +537,14 @@ local function start()
 			sessions[p] = nil
 		end)
 	)
-	local elapsed = 0
+	local elapsed, credit = 0, 0
 	table.insert(
 		connections,
 		run.Heartbeat:Connect(function(dt)
 			elapsed += dt
-			if elapsed < 1 / 30 then
+			local due, remaining = motion.due(credit, dt)
+			credit = remaining
+			if not due then
 				return
 			end
 			local interval = elapsed

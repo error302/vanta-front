@@ -184,7 +184,11 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 			source = table.clone(history)
 			startOffset = offset
 			age = 0
-			duration = if group == "Prone" and prior == "Dive"
+			-- Footwork already blends these joints and keeps both feet grounded.
+			-- Re-blending their solved rotations here delayed the exit stride.
+			duration = if (group == "Slide" and prior == "Stride") or (group == "Stride" and prior == "Slide")
+				then 0
+				elseif group == "Prone" and prior == "Dive"
 				then 0.09
 				elseif group == "Prone" or prior == "Prone" then 0.14
 				elseif group == "Roll" or group == "Dive" then 0.105

@@ -80,7 +80,16 @@ local function spring(x: number, v: number, target: number, dt: number, k: numbe
 	return target + (a + b * dt) * d, (v - b * k * dt) * d
 end
 
+-- Signed curvature of actual travel. Ignore a stationary camera swivel,
+-- a near reversal and tiny speed changes. The caller smooths the weight.
+local function corner(crossY: number, dot: number, speed: number, dt: number): number
+	if dt <= 0 or speed < 5 or dot < -0.35 then
+		return 0
+	end
+	return math.clamp(crossY / (dt * 2.8), -1, 1) * ramp(speed, 5, 25)
+end
+
 return table.freeze({
 	stride = stride, body = body, foot = foot, dive = dive, sprint = sprint, outside = outside,
-	advance = advance, spring = spring,
+	advance = advance, spring = spring, corner = corner,
 })

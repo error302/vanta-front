@@ -115,6 +115,7 @@ local function crouchEdge(pressed: boolean)
 		actionStart = -1
 		if elapsed < tapWindow then
 			actionTap = true
+			changed:Fire("SlideTap", true)
 			local token = slideSequence
 			task.delay(slideTime - elapsed, function()
 				if token == slideSequence and actionTap then
@@ -322,6 +323,9 @@ if touch then
 		local token = slideSequence
 		local elapsed = os.clock() - pressedAt
 		if elapsed < tapWindow then
+			if not actionCrouch then
+				changed:Fire("SlideTap", true)
+			end
 			task.delay(slideTime - elapsed, function()
 				if token == slideSequence and touchCrouch then
 					touchCrouch = false

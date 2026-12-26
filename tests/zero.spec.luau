@@ -84,4 +84,20 @@ for _, state in { { 0, 0 }, { 1, 0 }, { 0, 1 } } do
 end
 check(clips.body(0, 0, 1) < clips.body(0, 0, 0))
 check(52 / clips.stride(26) < 5.2 and 52 / clips.stride(26) > 5)
+for _, hz in { 20, 30, 60, 120 } do
+	local dt = 1 / hz
+	local angle = 2 / hz
+	local left = clips.corner(math.sin(angle), math.cos(angle), 31, dt)
+	check(math.abs(left - 2 / 2.8) < 0.003)
+	check(clips.corner(-math.sin(angle), math.cos(angle), 31, dt) == -left)
+	check(clips.corner(1, 0, 31, dt) == 1)
+	check(clips.corner(0.4, -0.9, 31, dt) == 0)
+	check(clips.corner(0.8, 0.6, 2, dt) == 0)
+	local y, dy, peak = 0, 5.5, 0
+	for _ = 1, hz do
+		y, dy = clips.spring(y, dy, 0, dt, 22)
+		peak = math.max(y, peak)
+	end
+	check(peak < 0.10 and peak > 0.08 and math.abs(y) < 1e-6)
+end
 print("ZERO checks", count)

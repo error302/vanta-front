@@ -12,6 +12,7 @@ function Motion.slide(contact: Contact, tactical: boolean): (number, number)
 end
 export type State = {
 	slideTime: number,
+	coast: boolean,
 	buffered: number,
 	launchTactical: boolean?,
 	airSpeed: number,
@@ -36,6 +37,7 @@ export type State = {
 function Motion.new(): State
 	return {
 		slideTime = cfg.SlideTime,
+		coast = false,
 		buffered = 0,
 		airSpeed = cfg.Walk,
 		airborne = false,
@@ -56,6 +58,13 @@ function Motion.new(): State
 		evadeBuffer = 0,
 	}
 end
+-- Only an accepted slide (or a valid queued press) may change its exit.
+-- The client supplies no velocity, duration, cooldown or direction.
+function Motion.tap(s: State, t: number)
+	if s.crouch and (t < s.untilTime or (s.buffered > 0 and t <= s.buffered)) then
+		s.coast = true
+	end
+end
 local function startSlide(s: State, t: number, contact: Contact, tactical: boolean)
 	s.slideSpeed, s.slideTime = Motion.slide(contact, tactical)
 	s.untilTime = t + s.slideTime
@@ -73,6 +82,7 @@ function Motion.input(
 	contact: Contact?
 )
 	if key == "Crouch" then
+		s.coast = false
 		s.buffered = 0
 		s.launchTactical = nil
 	end
@@ -173,6 +183,7 @@ function Motion.input(
 	-- ADS changes the sight picture, not the momentum of an accepted slide.
 	-- Release, jumping and loss of ground still cancel it.
 	if not s.crouch then
+		s.coast = false
 		if t < s.untilTime then
 			s.ready = math.min(s.ready, t + cfg.CancelCooldown)
 		end
@@ -182,6 +193,11 @@ end
 function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean, contact: Contact?): (string, number)
 	if s.launchTactical ~= nil then
 		if t > s.buffered or not s.crouch or not grounded or s.prone or t < s.dodgeEnd then
+			-- A delayed velocity packet cannot authorize a slide. A released
+			-- tap also cannot be treated as an intentional crouch hold.
+			if s.coast then
+				s.coast, s.crouch = false, false
+			end
 			s.launchTactical = nil
 			s.buffered = 0
 		elseif moving and contact and contact.speed >= cfg.SlideMin and t >= s.ready then
@@ -192,8 +208,12 @@ function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean, 
 			return if moving then "Walk" else "Idle", if s.launchTactical then cfg.Tactical else cfg.Sprint
 		end
 	elseif s.buffered > 0 and t <= s.buffered and t >= s.ready and grounded and moving and s.crouch and not s.aim then
+		local tapped = s.coast
 		s.crouch = false
 		Motion.input(s, "Crouch", true, t, true, true, contact)
+		if tapped then
+			Motion.tap(s, t)
+		end
 	end
 	if s.evadeBuffer > 0 then
 		if t <= s.evadeBuffer and grounded and moving and not s.prone and not s.aim then
@@ -231,6 +251,9 @@ function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean, 
 		s.ready = math.min(s.ready, t + cfg.CancelCooldown)
 	end
 	if not grounded or not moving then
+		if s.coast and s.untilTime > 0 then
+			s.coast, s.crouch = false, false
+		end
 		s.untilTime = 0
 	end
 	if not grounded then
@@ -246,7 +269,27 @@ function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean, 
 		return "Prone", cfg.Prone
 	end
 	if t < s.untilTime then
-		return "Slide", cfg.Crouch + (s.slideSpeed - cfg.Crouch) * (s.untilTime - t) / s.slideTime
+		local remaining = math.clamp((s.untilTime - t) / s.slideTime, 0, 1)
+		local speed = cfg.Crouch + (s.slideSpeed - cfg.Crouch) * remaining
+		if s.coast then
+			-- Keep the entry identical. Round off the falling speed into a
+			-- running exit instead of making every tap brake to a crouch.
+			-- Never grant a weak entry extra speed or extend the slide.
+			local floor = math.min(s.slideSpeed, if s.sprint or s.tactical then cfg.Sprint else cfg.Walk)
+			local band = math.min(5, s.slideSpeed - floor)
+			if band > 0 and speed < floor + band then
+				local u = math.clamp((speed - floor + band) / (2 * band), 0, 1)
+				speed = floor + band * u * u
+			else
+				speed = math.max(speed, floor)
+			end
+		end
+		return "Slide", speed
+	end
+	if s.coast and s.untilTime > 0 then
+		-- The key-up packet can trail the server clock by a frame. Do not
+		-- emit a one-frame crouch between an accepted tap and the next run.
+		s.coast, s.crouch, s.untilTime = false, false, 0
 	end
 	if s.crouch then
 		return "Crouch", cfg.Crouch
@@ -264,6 +307,17 @@ function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean, 
 	end
 	return if moving then "Walk" else "Idle", cfg.Walk
 end
+-- Keep scheduling credit separate from the real elapsed time used by
+-- movement and reconciliation. A slow frame gets one solve, never a burst.
+function Motion.due(credit: number, dt: number): (boolean, number)
+	local period = 1 / 30
+	local total = credit + dt
+	if total + 1e-7 < period then
+		return false, total
+	end
+	return true, math.max(0, total - period) % period
+end
+
 -- One speed cap for all headings. Ease starts, stops and cancellations independently of update rate.
 function Motion.ease(speed: number, goal: number, dt: number): number
 	local response = if speed < goal then cfg.Acceleration else cfg.Deceleration

@@ -156,6 +156,8 @@ Inputs.changed:Connect(function(name: string, pressed: boolean)
 		if not pressed or not aimBlocked then
 			request:FireServer(name, pressed)
 		end
+	elseif name == "SlideTap" then
+		request:FireServer(name, true)
 	elseif name == "Sprint" or name == "Crouch" then
 		if pressed then
 			previewLow = nil
