@@ -451,6 +451,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	aimBlocked = blocked
 	if Inputs.touch then
 		Inputs.touch.Pulse.Visible = not stowed or h:GetAttribute("VFFrag") ~= nil
+		Inputs.touch.LeftFire.Visible = not stowed
 		Inputs.touch.Aim.Visible = not stowed
 		Inputs.touch.Reload.Visible = not stowed
 		Inputs.touch.motion(mode, tactical, Inputs.isHeld("Sprint"), h:GetAttribute("VFStayLow") == true)
@@ -591,7 +592,7 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 			desk.active(),
 			userInput.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 		)
-		MouseLook.update(cam, h, not first and livePlay, livePlay, first)
+		MouseLook.update(cam, h, not first and livePlay, Inputs.enabled() and not desk.active(), first)
 		if livePlay then
 			userInput.MouseBehavior = Enum.MouseBehavior.LockCenter
 			userInput.MouseIconEnabled = false

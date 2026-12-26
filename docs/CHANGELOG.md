@@ -1,3 +1,5 @@
+MOB-10 | Restaged the lobby, opened the map title, added two independent trigger holds and a view switch, corrected touch and pad facing, separated the compact jump and fire hit areas, and added capacity-relative low ammo feedback.
+
 HUD-09 | CombatHUD takes over from FieldHUD. Added live score, activity, objectives, scorestreak states, equipped perks, gear controls, squad resupply and shield. Reduced ultrawide camera distortion and Dead Harbor saturation. Studio only for equipment and trial content.
 
 DH-PLAY-08 | Dead Harbor sector spawns and safer guard returns, solo overhead entry, cargo and beacon colors, numbered relays, separate capture and elimination feedback, upward tactical carry, ZERO and NOVA preview parity, same-server pairing scope and movement audio. Tested in private Studio.

@@ -134,6 +134,20 @@ cam.CameraType = enum.CameraType.Custom
 user.PreferredInput = enum.PreferredInput.Gamepad
 MouseLook.update(cam, humanoid, true, true, false)
 check(released(), "gamepad releases desktop lock")
+for _, device in { enum.PreferredInput.Touch, enum.PreferredInput.Gamepad } do
+	user.PreferredInput = device
+	for _, first in { true, false } do
+		cam.CFrame = rb.CFrame.Angles(0, if first then 1.6 else -1.6, 0)
+		MouseLook.update(cam, humanoid, false, true, first)
+		check(
+			root.CFrame.LookVector:Dot(cam.CFrame.LookVector) > 0.999 and not humanoid.AutoRotate,
+			"operator tracks camera yaw"
+		)
+		check(released(), "no desktop lock on touch or pad")
+		MouseLook.update(cam, humanoid, false, false, first)
+		check(humanoid.AutoRotate, "restore native rotation outside combat")
+	end
+end
 user.PreferredInput = enum.PreferredInput.KeyboardAndMouse
 MouseLook.update(cam, humanoid, true, true, false)
 check(locked(), "keyboard/mouse relocks after device switch")

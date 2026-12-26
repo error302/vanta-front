@@ -6,6 +6,7 @@ screen.ResetOnSpawn = false
 screen.Enabled = false
 screen.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 screen.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+local mobile = require(game.ReplicatedStorage.shared.MobileLayout)
 local userInput = game:GetService("UserInputService")
 local ink = Color3.fromHex("0D1420")
 local snow = Color3.fromHex("F2F7FD")
@@ -57,7 +58,7 @@ local function button(name: string, d: number, x: number, y: number, wide: boole
 	b.InputBegan:Connect(function(i)
 		if i.UserInputType == Enum.UserInputType.Touch and not finger then
 			finger = i
-			b.BackgroundTransparency = 0.45
+			b.BackgroundTransparency = 0.23
 			stroke.Color = mint
 		end
 	end)
@@ -87,6 +88,9 @@ local function ring(p: GuiObject, d: number, color: Color3)
 	a.BackgroundTransparency = 1
 	rim(a, color, 2)
 end
+local view = button("View", 52, -97, 84, true)
+view.TextColor3 = Color3.fromHex("76E7FD")
+view.TextSize = 13
 local shoulder = button("Shoulder", 64, -105, 34, true)
 -- Pause/menu parity with F2 and the gamepad Start button. MenuApp wires the
 -- activation so the menu's own open guards stay in one place.
@@ -137,9 +141,17 @@ local sprint = button("RUN", 54, 70, -169)
 local crouch = button("LOW", 56, -125, -53)
 local aim = button("FOCUS", 52, -130, -180)
 local pulse = button("PULSE", 72, -58, -137)
-ring(pulse, 48, mint)
-caption(pulse, "FIRE")
-shape(pulse, 0, -7, 11, 11, 0, mint)
+local leftFire = button("LeftFire", 60, 145, 106)
+local function trigger(b: TextButton, diameter: number, main: boolean)
+	local accent = if main then mint else Color3.fromHex("76E7FD")
+	ring(b, diameter, accent)
+	-- Split bolt, repeated on either side for a single fire action.
+	shape(b, -2, 2, 21, 8, -45)
+	shape(b, 8, -8, 5, 7, -45, accent)
+	shape(b, -12, 12, 3, 11, -45, accent)
+end
+trigger(pulse, 58, true)
+trigger(leftFire, 48, false)
 caption(aim, "AIM")
 local aimRing = shape(aim, 0, -6, 16, 16, 0)
 aimRing.BackgroundTransparency = 1
@@ -169,6 +181,7 @@ for _, side in { -1, 1 } do
 	shape(crouch, side * 3, 20, 9, 2, -side * 35, mint)
 end
 local function update(first: boolean, side: number)
+	view.Text = if first then "TPS" else "FPS"
 	shoulder.Visible = not first
 	shoulder.Text = if side == 1 then "◀  L" else "R  ▶"
 end
@@ -199,7 +212,7 @@ local function motion(mode: string, tac: boolean, manual: boolean, queued: boole
 		elseif sliding then "CANCEL"
 		elseif fast then "SLIDE"
 		else "LOW"
-	proneHint.Visible = hint.Text == "LOW"
+	proneHint.Visible = hint.Text == "LOW" and screen.AbsoluteSize.Y >= 320
 	status.Text = if tac then "TAC" elseif manual then "AUTO" else "RUN"
 	sprint.BackgroundColor3 = if fast then Color3.fromHex("805317") else ink
 	crouch.BackgroundColor3 = if sliding then Color3.fromHex("805317") else ink
@@ -209,7 +222,9 @@ end
 local custom = {}
 local function layout()
 	local size = screen.AbsoluteSize
-	local scale = math.clamp(math.min(size.Y / 375, size.X / 690), 0.8, 1.12)
+	local fit = mobile.fit(size.X, size.Y)
+	local scale = fit.scale
+	screen:SetAttribute("TouchScale", scale)
 	local function place(b: TextButton, x: number, y: number, d: number, wide: boolean?)
 		local zoom = b:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
 		local spec = custom[b.Name]
@@ -217,7 +232,11 @@ local function layout()
 		zoom.Parent = b
 		b.Size = UDim2.fromOffset(d, if wide then 42 else d)
 		b.Position = UDim2.new(if x < 0 then 1 else 0, x * scale, if y < 0 then 1 else 0, y * scale)
-		local opacity = if spec then spec.opacity elseif wide then 0.1 else 0.18
+		local opacity = if spec
+			then spec.opacity
+			elseif b == pulse or b == leftFire then 0.54
+			elseif wide then 0.32
+			else 0.36
 		b:SetAttribute("RestAlpha", 1 - opacity)
 		b.BackgroundTransparency = 1 - opacity
 		if spec and spec.x then
@@ -231,19 +250,10 @@ local function layout()
 			end
 		end
 	end
-	local tight = size.X < 555
-	-- Reserve the entire left header for Roblox chrome and the map.
-	place(menu, -36, 34, 54, true)
-	place(shoulder, -36, 84, 58, true)
-	place(reload, -136, -212, 48)
-	place(aim, -55, if tight then -224 else -216, 53)
-	place(pulse, -55, if tight then -155 else -143, 70)
-	place(evade, -144, -147, 55)
-	place(roll, if tight then -233 else -216, -111, 55)
-	place(crouch, if tight then -121 else -131, -58, 54)
-	-- Leave the score rows below the map reachable by eye while sprinting.
-	local radar = require(script.Parent.ControlMath).touchRadar(size.Y, size.X, 0)
-	place(sprint, if size.Y < 540 then (math.max(100, radar) + 16) / scale + 28 else 74, -182, 56)
+	for _, b in { menu, view, shoulder, reload, aim, pulse, leftFire, evade, roll, crouch, sprint } do
+		local p = fit.controls[b.Name]
+		place(b, p[1], p[2], p[3], p[4])
+	end
 end
 game.ReplicatedStorage:GetAttributeChangedSignal("VFPvP"):Connect(layout)
 screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
@@ -262,6 +272,8 @@ return {
 	Crouch = crouch,
 	Aim = aim,
 	Pulse = pulse,
+	LeftFire = leftFire,
+	View = view,
 	Shoulder = shoulder,
 	Menu = menu,
 	motion = motion,

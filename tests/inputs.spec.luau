@@ -60,7 +60,16 @@ local input = {
 	end,
 }
 local locked = false
+local screenChanged = signal()
 local touch = {
+	screen = {
+		Enabled = true,
+		GetPropertyChangedSignal = function()
+			return screenChanged
+		end,
+	},
+	Pulse = { InputBegan = signal() },
+	LeftFire = { InputBegan = signal() },
 	Sprint = { Activated = signal() },
 	Crouch = { InputBegan = signal() },
 
@@ -166,6 +175,25 @@ check(not locked and not inputs.isHeld("Sprint"), "device switch releases sprint
 local function finger()
 	return { UserInputType = "touch", Position = vector.zero }
 end
+local left, right = finger(), finger()
+touch.LeftFire.InputBegan:Fire(left)
+check(inputs.isHeld("Pulse"), "left fire starts shooting")
+touch.Pulse.InputBegan:Fire(right)
+input.InputEnded:Fire(left)
+check(inputs.isHeld("Pulse"), "right trigger survives releasing left")
+input.InputEnded:Fire(right)
+check(not inputs.isHeld("Pulse"), "last release stops shooting")
+touch.Pulse.InputBegan:Fire(right)
+action("Pulse").Pressed:Fire()
+input.InputEnded:Fire(right)
+check(inputs.isHeld("Pulse"), "physical trigger keeps ownership")
+action("Pulse").Released:Fire()
+check(not inputs.isHeld("Pulse"), "physical trigger releases")
+touch.LeftFire.InputBegan:Fire(left)
+touch.screen.Enabled = false
+screenChanged:Fire()
+check(not inputs.isHeld("Pulse"), "hidden UI cancels fire")
+touch.screen.Enabled = true
 local tap = finger()
 touch.Crouch.InputBegan:Fire(tap)
 input.InputEnded:Fire(tap)

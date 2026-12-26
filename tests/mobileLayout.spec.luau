@@ -1,0 +1,69 @@
+local layout = require("../src/shared/MobileLayout")
+assert(layout.lobbyLift(479, 191, 58, 315) == 52, "compact uses safe header")
+assert(layout.lobbyLift(677, 280, 58, 513) == 52, "phone shares top bar")
+assert(layout.lobbyLift(677, 280, 58, 241) == 0, "avoid native actions")
+assert(layout.lobbyLift(677, 280, 36, 513) == 0, "shallow inset stacks")
+assert(layout.lobbyLift(1280, 720, 58, 1040) == 0, "desktop stays wide")
+local screens = {
+	{ 479, 249 },
+	{ 530, 270 },
+	{ 568, 320 },
+	{ 640, 320 },
+	{ 677, 338 },
+	{ 844, 390 },
+	{ 960, 432 },
+	{ 1024, 768 },
+	{
+		1280,
+		720,
+	},
+	{
+		1366,
+		1024,
+	},
+}
+local count = 0
+for _, size in screens do
+	local w, h = size[1], size[2]
+	local fit = layout.fit(w, h)
+	local scale = fit.scale
+	local rects = {}
+	local function add(name, x, y, width, height)
+		local function verify(ok, reason)
+			count += 1
+			assert(ok, w .. "x" .. h .. " " .. name .. " " .. reason)
+		end
+		local l, t, r, b = x - width / 2, y - height / 2, x + width / 2, y + height / 2
+		verify(l >= 0 and r <= w and t >= 0 and b <= h, "off screen")
+		for other, box in rects do
+			verify(r <= box[1] or l >= box[3] or b <= box[2] or t >= box[4], "overlaps " .. other)
+		end
+		rects[name] = { l, t, r, b }
+	end
+	if h < 510 then
+		add("jump", w - 60, h - 55, 70, 70)
+	end
+	add("sight", w / 2, h / 2, 0.22 * w, 0.20 * h)
+	add(
+		"perks",
+		8 + 249 * fit.bar * 0.93 / 2,
+		61 + fit.radar * 1.25 + 76 * fit.bar * 0.93 / 2,
+		249 * fit.bar * 0.93,
+		76 * fit.bar * 0.93
+	)
+	add("radar", 8 + fit.radar / 2, 58 + fit.radar * 1.25 / 2, fit.radar, fit.radar * 1.25)
+	add("gear", w * 0.770 - 106 * fit.kitScale, h - 5 - 51 * fit.kitScale, 212 * fit.kitScale, 102 * fit.kitScale)
+	add("magazine", w * 0.618 - 99.5 * fit.kitScale, h - 5 - 51 * fit.kitScale, 199 * fit.kitScale, 102 * fit.kitScale)
+	add("streaks", w * 0.302, h - 3 - 51.5 * fit.bar * 0.87, 582 * fit.bar * 0.87, 103 * fit.bar * 0.87)
+	for name, control in fit.controls do
+		local x, y, d, wide = table.unpack(control)
+		add(
+			name,
+			(if x < 0 then w else 0) + x * scale,
+			(if y < 0 then h else 0) + y * scale,
+			d * scale,
+			(if wide then 42 else d) * scale
+		)
+	end
+end
+print("Mobile landscape checks", count)

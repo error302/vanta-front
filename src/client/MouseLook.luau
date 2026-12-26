@@ -125,7 +125,20 @@ function MouseLook.update(cam: Camera?, h: Humanoid?, allowed: boolean, gameplay
 		return
 	end
 	if user.PreferredInput == Enum.PreferredInput.Gamepad or user.PreferredInput == Enum.PreferredInput.Touch then
-		stop(true)
+		-- A free cursor must not leave the operator facing the spawn bearing
+		-- or the movement stick. Keep the same server-checked heading as desktop.
+		if gameplay and cam and cam.CameraType == Enum.CameraType.Custom and h and h.Health > 0 and h.RootPart then
+			if active or body ~= h then
+				stop(true)
+				body = h
+			end
+			if h.AutoRotate then
+				h.AutoRotate = false
+			end
+			face(h, cam)
+		else
+			stop(true)
+		end
 		tickDelta()
 		return
 	end

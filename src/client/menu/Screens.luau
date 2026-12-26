@@ -253,7 +253,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local secondary = catalog.get(player:GetAttribute("VFSide") or profile.secondary)
 	local operator = MenuData.Operator(profile.operator)
 	local operatorName = if operator then operator.name else "ZERO"
-	local heading = math.clamp(fs(ctx, 24), 18, 28)
+	local heading = math.clamp(fs(ctx, 34), 24, 58)
 	-- Compact landscape keeps the 11 px readable minimum from MenuTheme.TextSize.
 	local body = if compact then 13 else fs(ctx, 15)
 	local small = if compact then 12 else fs(ctx, 13)
@@ -643,74 +643,80 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		return
 	end
 
-	-- Left briefing card ------------------------------------------------------
+	-- One transparent target keeps map and mode together over the live harbor.
 	local roster = ctx.party()
 	local squad = roster.members
 	local partyKnown = roster.status == "solo" or roster.status == "party"
 	local squadCount = #squad
-	-- Below this width the left card and the right action column would overlap.
-	-- Keep the briefing on the left at every stacked size so the hero face
-	-- stays in the right band instead of sitting under a full-width strip.
 	local stacked = w < 620
 	local portrait = w < h and stacked
-	local tight = stacked and h < 160
-	local briefingW = if portrait
-		then math.floor(w * 0.59)
-		elseif stacked then math.clamp(math.round(w * 0.42), 168, 236)
-		else math.clamp(math.round(w * 0.30), 188, 360)
-	local panelTop = if portrait or tight then 2 else math.round(h * 0.035)
-	local briefingH = if tight then 52 else 69
-	local briefing = Components.Frame(parent, {
-		name = "Briefing",
-		size = UDim2.fromOffset(briefingW, briefingH),
-		position = UDim2.fromOffset(2, panelTop),
-		color = theme.Ink,
-		transparency = 0.12,
-		radius = MenuTheme.Chrome.Radius,
-	})
-	local changeW = if stacked then 56 else 68
-	local shortTitle = briefingW < 248
-	local titleWidth = 0.93 - (changeW + 10) / briefingW
-	text(
-		briefing,
-		string.upper(title),
-		0.07,
-		if tight then 6 else 12,
-		titleWidth,
-		heading + 6,
-		if shortTitle then 14 else heading + 2,
-		theme.Text
-	)
-	local accent = Instance.new("Frame")
-	accent.Name = "BriefingRule"
-	accent.BorderSizePixel = 0
-	accent.BackgroundColor3 = Color3.fromHex(theme.Amber)
-	accent.Size = UDim2.fromOffset(40, 2)
-	accent.Position = UDim2.new(0.07, 0, 0, if tight then 28 else 40)
-	accent.Parent = briefing
-	Components.Button(briefing, {
+	local tight = h < 150
+	local briefingW = math.floor(w * (if portrait then 0.58 else 0.35))
+	local panelTop = math.clamp(math.round(h * 0.06), 3, 36)
+	local replay = player:GetAttribute("VFMenuReplay") and ctx.lastResult ~= nil
+	local twoLines = h >= 154 and not replay and title:find(" ") ~= nil and #title <= 16
+	local words = if twoLines then string.upper(title):gsub(" ", "\n", 1) else string.upper(title)
+	local longest = 1
+	for line in words:gmatch("[^\n]+") do
+		longest = math.max(longest, #line)
+	end
+	local titleSize = math.floor(math.min(heading * (if twoLines then 2.2 else 1.45),
+		briefingW / (0.58 * longest), h * (if twoLines then 0.256 else 0.30)))
+	local lineH = math.ceil(titleSize * (if twoLines then 1.85 else 1.1))
+	local briefingH = math.max(44, lineH + 34)
+	local briefing = Components.Button(parent, {
 		name = "OpenPlaylist",
-		text = "MODES",
-		size = UDim2.fromOffset(changeW, 30),
-		position = UDim2.new(1, -changeW - 6, 0, if tight then 5 else 8),
-		textSize = small,
-		transparent = true,
-		accent = theme.Line,
+		text = "",
+		size = UDim2.fromOffset(briefingW, briefingH),
+		position = UDim2.fromOffset(math.floor(w * 0.02), panelTop),
 		onActivate = function()
 			ctx.state.playlistExpanded = true
 			rebuild()
 		end,
 	})
-	text(
-		briefing,
-		"MODE: " .. briefingMode,
-		0.07,
-		if tight then 32 else 48,
-		0.86,
-		15,
-		small,
-		theme.Muted
-	)
+	local function unbox(button: TextButton)
+		button.BackgroundTransparency = 1
+		local stroke = button:FindFirstChildOfClass("UIStroke")
+		if stroke then
+			stroke.Transparency = 1
+		end
+	end
+	unbox(briefing)
+	local function mark(host: GuiObject, x: number, y: number, width: number, height: number, angle: number, tint: string)
+		local strip = Components.Frame(host, {
+			position = UDim2.fromOffset(x, y),
+			size = UDim2.fromOffset(width, height),
+			color = tint,
+		})
+		strip.Rotation = angle
+	end
+	local location = text(briefing, words, 0, 0, 1, lineH, titleSize, "F6FAFF")
+	location.Name = "Location"
+	location.TextTruncate = Enum.TextTruncate.None
+	location.LineHeight = 0.89
+	location.FontFace = Components.Face(Enum.FontWeight.Heavy)
+	location.TextStrokeTransparency = 0.68
+	local modeH = math.clamp(small + 2, 13, 20)
+	for i = 0, 1 do
+		mark(briefing, 3 + i * 6, lineH + 6, 3, modeH, 18, theme.Amber)
+	end
+	local modeLabel = text(briefing, briefingMode, 0, lineH, 1, modeH + 12, modeH, theme.Amber)
+	modeLabel.Position = UDim2.fromOffset(20, lineH)
+	modeLabel.Size = UDim2.fromOffset(math.min(briefingW - 36, math.ceil(#briefingMode * modeH * 0.62)), modeH + 12)
+	local drop = Components.Frame(modeLabel, {
+		name = "ModeChevron",
+		size = UDim2.fromOffset(14, 12),
+		transparency = 1,
+	})
+	local function placeArrow()
+		drop.Position = UDim2.fromOffset(math.min(modeLabel.TextBounds.X, modeLabel.AbsoluteSize.X) + 6, modeH / 2)
+	end
+	modeLabel:GetPropertyChangedSignal("TextBounds"):Connect(placeArrow)
+	placeArrow()
+	mark(drop, 0, 5, 7, 2, 40, theme.Amber)
+	mark(drop, 5, 5, 7, 2, -40, theme.Amber)
+	modeLabel.FontFace = Components.Face(Enum.FontWeight.Bold)
+	modeLabel.TextStrokeTransparency = 0.36
 	-- Bottom-right: kit summary and the single dominant action ------------------
 	-- Tight landscape keeps DEPLOY on the right so the operator stays visible
 	-- in the centre band instead of sitting behind a full-width action bar.
@@ -720,7 +726,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		then math.floor(w * 0.48)
 		elseif tight then math.clamp(math.round(w * 0.34), 148, 176)
 		elseif stacked then math.clamp(math.round(w * 0.34), 164, 200)
-		else math.clamp(math.round(w * 0.225), 168, 320)
+		else math.clamp(math.round(w * 0.238), 180, 332)
 	local deployH = if tight
 		then 36
 		elseif stacked then math.clamp(math.round(h * 0.12), 36, 46)
@@ -734,11 +740,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local marginR = if portrait then 2 elseif stacked then 6 else math.round(w * 0.032)
 	-- Footer band stays inside the safe area so the launch caption and
 	-- session strip never touch the screen edge.
-	local marginB = if portrait
-		then 38
-		elseif tight then 10
-		elseif stacked then math.max(28, math.round(h * 0.075))
-		else math.max(44, math.round(h * 0.085))
+	local marginB = if portrait then 38 elseif compact then -8 else math.max(16, math.round(h * 0.04))
 	-- Social is independent of the map card, aligned with its top edge.
 	-- A compact closed state protects the hero and avoids eager presence calls.
 	local socialW = math.min(rightW, math.max(88, w - briefingW - marginR - 12))
@@ -749,7 +751,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		position = UDim2.new(1, -marginR, 0, panelTop),
 		anchor = Vector2.new(1, 0),
 		color = theme.Ink,
-		transparency = 0.12,
+		transparency = 1,
 		radius = MenuTheme.Chrome.Radius,
 	})
 	local friendsButton: TextButton
@@ -780,6 +782,10 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			)
 		end,
 	})
+	unbox(friendsButton)
+	friendsButton.TextXAlignment = Enum.TextXAlignment.Right
+	friendsButton.FontFace = Components.Face(Enum.FontWeight.Bold)
+	friendsButton.TextStrokeTransparency = 0.42
 	local deploy = Components.Button(parent, {
 		name = "Btn_DEPLOY",
 		text = if pendingMode then "JOIN VOTE" elseif player:GetAttribute("VFMenuReplay") then "PLAY AGAIN" else "DEPLOY",
@@ -799,7 +805,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	deploy.FontFace = Components.Face(Enum.FontWeight.Heavy)
 	local deployCorner = deploy:FindFirstChildOfClass("UICorner")
 	if deployCorner then
-		deployCorner.CornerRadius = UDim.new(0, MenuTheme.Radius.Button)
+		deployCorner.CornerRadius = UDim.new(0, 2)
 	end
 	local amber = Color3.fromHex(theme.Amber)
 	local deployStroke = deploy:FindFirstChildOfClass("UIStroke")
@@ -807,29 +813,30 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		deployStroke.Color = amber
 		deployStroke.Transparency = 0.18
 	end
+	local gold = Instance.new("UIGradient")
+	gold.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(249, 206, 158))
+	gold.Parent = deploy
+	for j = 0, 1 do
+		for _, side in { -1, 1 } do
+			mark(deploy, rightW - 27 + j * 6, deployH / 2 - 1 + side * 3, 10, 2, side * 47, theme.Ink)
+		end
+	end
 	local kit = Components.Frame(parent, {
 		name = "EquippedKit",
 		size = UDim2.fromOffset(rightW, kitH),
-		position = if portrait
-			then UDim2.new(0, rightW + 2, 1, -marginB)
-			else UDim2.new(1, -marginR, 1, -marginB - deployH - 12),
+		position = UDim2.new(1, -marginR, 1, -marginB - deployH - 12),
 		anchor = Vector2.new(1, 1),
-		color = theme.Ink,
-		transparency = 0.16,
-		radius = MenuTheme.Chrome.Radius,
+		transparency = 1,
 	})
-	kit.Visible = portrait or h >= panelTop + socialH + 8 + kitH + 12 + deployH + marginB
-	if tight or stacked then
-		text(kit, primary.kind, 0.08, 8, 0.84, 18, small, theme.Muted)
-		text(kit, primary.name .. "   ·   " .. secondary.name, 0.08, 30, 0.84, 20, small, theme.Text)
-	else
-		for index, row in { { "CLASS", primary.kind }, { "PRIMARY", primary.name }, { "SECONDARY", secondary.name } } do
-			local rowH = math.max(16, math.floor((kitH - 10) / 3))
-			local rowY = 5 + (index - 1) * rowH
-			text(kit, row[1], 0.06, rowY, 0.32, rowH, small, theme.Muted)
-			local cell = text(kit, row[2], 0.38, rowY, 0.56, rowH, small, theme.Text)
-			cell.TextXAlignment = Enum.TextXAlignment.Right
-		end
+	kit.Visible = not portrait and h >= panelTop + socialH + kitH + 12 + deployH + marginB
+	local canSwitch = catalog.available(game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId)
+	local gunName = if canSwitch then primary.name .. "   /   " .. secondary.name else catalog.get("ar_01").name
+	local info = text(kit, string.upper(operatorName), 0, kitH - 48, 1, 20, small + 1, "71E3F2")
+	local weapons = text(kit, string.upper(gunName), 0, kitH - 28, 1, 27, math.clamp(body + 4, 16, 24), theme.Text)
+	for _, line in { info, weapons } do
+		line.TextXAlignment = Enum.TextXAlignment.Right
+		line.TextStrokeTransparency = 0.45
+		line.FontFace = Components.Face(Enum.FontWeight.Bold)
 	end
 
 	-- Bottom-left: last match result or a truthful session strip --------------
@@ -869,38 +876,16 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			theme.Amber
 		)
 	else
-		local strip = Components.Frame(parent, {
-			name = "SessionStrip",
-			size = UDim2.fromOffset(math.clamp(math.round(w * 0.32), 188, 372), 26),
-			position = UDim2.new(0, 2, 1, -math.max(34, math.round(marginB * 0.58))),
-			color = theme.Void,
-			transparency = 0.45,
-			radius = 4,
-		})
-		strip.Visible = not tight
-		text(
-			strip,
-			if stacked
-				then string.format(
-					"%s   //   %dms   //   %s",
-					if not partyKnown then "UNKNOWN" elseif roster.status == "solo" then "SOLO" else "PARTY",
-					ping,
-					operatorName
-				)
-				else string.format(
-					"SQUAD %s [%s]   //   PING %dms   //   %s",
-					if partyKnown then tostring(squadCount) else "--",
-					if not partyKnown then "UNKNOWN" elseif roster.status == "solo" then "SOLO" else "PARTY",
-					ping,
-					operatorName
-				),
-			0.03,
-			3,
-			0.94,
-			15,
-			small,
-			theme.Muted
-		)
+		local signal = text(parent, string.format("%d ms", ping), 0.02, h - 24, 0.26, 24, small, "B6CADB")
+		signal.Name = "SessionStrip"
+		signal.Position = UDim2.new(0.02, 22, 1, -24)
+		signal.TextStrokeTransparency = 0.45
+		signal.Visible = h >= briefingH + panelTop + 28
+		if signal.Visible then
+			for i = 1, 3 do
+				mark(signal, -23 + i * 4, 17 - i * 3, 2, i * 3, 0, "71E3F2")
+			end
+		end
 	end
 end
 local function careerScreen(ctx: Context, parent: Instance)

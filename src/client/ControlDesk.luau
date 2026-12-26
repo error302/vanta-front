@@ -796,7 +796,7 @@ input.InputBegan:Connect(function(i, processed)
 	elseif editing and k == key.L then
 		nudge(6, 0)
 	elseif editing and k == key.N then
-		local list = { "LOW", "Roll", "Evade", "RUN", "FOCUS", "PULSE", "Reload", "Shoulder" }
+		local list = { "LOW", "Roll", "Evade", "RUN", "FOCUS", "PULSE", "LeftFire", "Reload", "Shoulder", "View" }
 		chosen = list[(table.find(list, chosen) or 0) % #list + 1]
 		redraw()
 	elseif k == key.Delete or k == key.ButtonX then

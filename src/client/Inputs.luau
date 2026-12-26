@@ -63,7 +63,13 @@ local actionCrouch = false
 local actionTap = false
 local actionStart = -1
 local touchCrouch = false
+local fireTouches: { [InputObject]: boolean } = {}
+local physicalFire = false
 local function release(name: string)
+	if name == "Pulse" then
+		physicalFire = false
+		table.clear(fireTouches)
+	end
 	-- A device switch can cancel a gesture without disabling the context.
 	if name == "Crouch" then
 		crouchFinger = nil
@@ -222,7 +228,7 @@ end
 function Inputs.reset()
 	Inputs.restore(defaults)
 end
-local edges: { [string]: (boolean) -> () } = {}
+local edges: { [string]: (boolean, boolean?) -> () } = {}
 for name, key in defaults do
 	local action = Instance.new("InputAction")
 	action.Name = name
@@ -243,16 +249,22 @@ for name, key in defaults do
 		pad.Name = "Gamepad"
 		pad.KeyCode = padKey
 		pad.Parent = action
-		if touch and touch[name] and name ~= "Sprint" and name ~= "Crouch" and name ~= "Prone" then
+		if touch and touch[name] and name ~= "Pulse" and name ~= "Sprint" and name ~= "Crouch" and name ~= "Prone" then
 			local tap = Instance.new("InputBinding")
 			tap.Name = "Touch"
 			tap.UIButton = touch[name]
 			tap.Parent = action
 		end
 	end
-	local function edge(pressed: boolean)
+	local function edge(pressed: boolean, fromTouch: boolean?)
 		if not context.Enabled then
 			return
+		end
+		if name == "Pulse" then
+			if not fromTouch then
+				physicalFire = pressed
+			end
+			pressed = physicalFire or next(fireTouches) ~= nil
 		end
 		if name == "Crouch" then
 			crouchEdge(pressed)
@@ -285,6 +297,29 @@ for name, key in defaults do
 	action.Parent = context
 end
 if touch then
+	-- Mobile triggers share a hold. Releasing aim, dragging off the button,
+	-- or lifting just one of two shooting fingers must not lose the other.
+	local function lift(i: InputObject)
+		if fireTouches[i] then
+			fireTouches[i] = nil
+			edges.Pulse(false, true)
+		end
+	end
+	for _, triggerButton in { touch.Pulse, touch.LeftFire } do
+		triggerButton.InputBegan:Connect(function(i)
+			if i.UserInputType == Enum.UserInputType.Touch and context.Enabled and not fireTouches[i] then
+				fireTouches[i] = true
+				edges.Pulse(true, true)
+			end
+		end)
+	end
+	input.InputEnded:Connect(lift)
+	touch.screen:GetPropertyChangedSignal("Enabled"):Connect(function()
+		if not touch.screen.Enabled and next(fireTouches) then
+			table.clear(fireTouches)
+			edges.Pulse(false, true)
+		end
+	end)
 	local lowOrigin = Vector3.zero
 	-- A brief tap completes a slide. Hold and lift, or tap again, to cancel early.
 	local pressedAt = 0

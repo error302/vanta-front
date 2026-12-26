@@ -1,3 +1,5 @@
+MOB-10 READY FOR REVIEW | Private Studio desktop and phone simulator evidence in docs/evidence/MOB-10. Human device and release gates remain open.
+
 HUD-09 READY FOR REVIEW | Combat HUD and Dead Harbor camera pass. Next verify two human players, hardware controller, actual phone, proximity voice and final mix. Keep the Studio trial gate closed outside tests. See docs/evidence/HUD-09/README.md.
 
 DH-PLAY-08 READY FOR REVIEW | Solo Relay win and two-client TDM placement passed. Open gates are human PvP, actual devices, peer voice, saved selection, ECHO and human textures, and final audio. Continue RECOVERY-07 device checks with this build.

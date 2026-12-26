@@ -5,6 +5,7 @@
 local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MobileLayout = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("MobileLayout"))
 local MenuTheme = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme"))
 
 local LobbyStage = {}
@@ -540,13 +541,28 @@ function LobbyStage.Build(): Stage
 			if curated and curated:IsA("Model") then curated else nil
 		)
 		galleryLights = gallery.lights
+		-- Recessed berth lights on the two loading frames. Lit geometry
+		-- carries the color split even when local lighting is disabled.
+		for _, side in { -1, 1 } do
+			local upright = CFrame.new(origin + Vector3.new(5 + side * 3.05, 4.25, -5.5))
+			local tint = hex(if side == 1 then "76DFFF" else "FFAA47")
+			block(gallery.folder, "DockPost", Vector3.new(0.35, 8.5, 0.38), upright, hex("1A2633"), Enum.Material.Metal)
+			block(gallery.folder, "Channel", Vector3.new(0.18, 4.9, 0.06), upright * CFrame.new(0, -0.04, 0.21), hex("070D13"))
+			for _, level in { -1.55, 0, 1.55 } do
+				glow(gallery.folder, "BerthLamp", Vector3.new(0.075, 1.37, 0.04), upright * CFrame.new(0, level, 0.25), tint)
+			end
+			for i = 0, 2 do
+				block(gallery.folder, "Caution", Vector3.new(0.32, 0.11, 0.04),
+					upright * CFrame.new(0, -2.68 - i * 0.23, 0.20) * CFrame.Angles(0, 0, side * 0.46), tint)
+			end
+		end
 		folder:SetAttribute("DeckY", gallery.deckY)
 		folder:SetAttribute("InteriorGallery", true)
 		-- Keep the fabric legible even when Low disables all local lamps, but
 		-- hold ambient down so the terminal stays deep and the key/rim sculpt
 		-- the operator instead of washing the olive atlas into flat grey.
 		local function lightGallery()
-			Lighting.Ambient = hex("555E66")
+			Lighting.Ambient = hex("707982")
 			Lighting.OutdoorAmbient = hex("9DADB9")
 			Lighting.Brightness = 2.1
 			Lighting.ClockTime = 16
@@ -587,7 +603,7 @@ function LobbyStage.Build(): Stage
 		grade.Name = "VF_LobbyGrade"
 		grade.TintColor = Color3.fromRGB(224, 234, 244)
 		grade.Saturation = -0.03
-		grade.Contrast = 0.12
+		grade.Contrast = 0.065
 		grade.Brightness = 0.025
 		grade.Parent = Lighting
 	end
@@ -758,6 +774,7 @@ function LobbyStage.Build(): Stage
 	local previous = ""
 	local size = Vector2.zero
 	local lastInset = -1
+	local lastLift = -1
 	local tween: Tween? = nil
 	local pose = Instance.new("CFrameValue")
 	pose.Name = "CameraPose"
@@ -809,14 +826,19 @@ function LobbyStage.Build(): Stage
 				rim.Enabled = not low
 			end
 			local topInset = GuiService:GetGuiInset().Y
+			local bar = GuiService.TopbarInset
+			local lift = MobileLayout.lobbyLift(viewport.X, viewport.Y - topInset, math.min(topInset, bar.Height),
+				math.min(bar.Max.X, viewport.X) - bar.Min.X)
 			if
 				previous ~= key
 				or size ~= viewport
 				or lastInset ~= topInset
+				or lastLift ~= lift
 				or blur.Parent ~= camera
 				or (reduced and tween)
 			then
 				lastInset = topInset
+				lastLift = lift
 				cancel()
 				blur.Parent = camera
 				local slope = math.tan(math.rad(16))
@@ -873,8 +895,22 @@ function LobbyStage.Build(): Stage
 					end
 					-- Desktop sits nearer the subject's right shoulder so the
 					-- three-quarter pose, dock window and rim light read together.
-					local camX = if stackedPlay then 3.35 elseif narrow then 3.15 else 4.15
-					local lookX = if narrow then 5 elseif stackedPlay then 5.22 else 4.65
+					-- A closer solo framing on PLAY leaves room for the actual weapon
+					-- and visor. Keep the full squad and operator inspection shots.
+					if key == "play" and groupCount == 1 and not narrow then
+						camera.FieldOfView = 34
+						local top = GuiService:GetGuiInset().Y
+						local chrome = MenuTheme.ChromeLayout(viewport.X, viewport.Y - top)
+						local headRoom = top + chrome.contentY - lift + (if viewport.Y < 270 then 23 else 30)
+						local visible = math.max(76, viewport.Y - headRoom)
+						local focal = viewport.Y / 2
+							- camera:WorldToViewportPoint(camera.CFrame * Vector3.new(0, 1, -1)).Y
+						local span = if viewport.Y < 380 then 2.96 elseif viewport.Y < 530 then 3.18 else 3.92
+						camZ = focal * span / visible
+						lookY = 5.76 - (viewport.Y / 2 - headRoom) * span / visible
+					end
+					local camX = if key == "play" and groupCount == 1 and not narrow then 3.05 elseif stackedPlay then 3.35 elseif narrow then 3.15 else 4.15
+					local lookX = if narrow then 5 elseif key == "play" and groupCount == 1 then 4.72 elseif stackedPlay then 5.22 else 4.65
 					anchors.operators.Value = CFrame.lookAt(
 						deck + Vector3.new(camX, lookY + 0.06, -1.2 + camZ + 0.35),
 						deck + Vector3.new(lookX - 0.18, lookY, -1.2)

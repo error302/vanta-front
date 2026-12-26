@@ -1,3 +1,7 @@
+## MOB-10 landscape controls
+
+The mobile trigger pair shares a single firing action. Cyan and amber rings identify the two thumb zones. The upper-right view key names the destination camera. The compact HUD uses perk icons, supply counts and individual streak icons. A gray cost is locked, READY is available, cyan seconds indicate activation and USED marks consumption. At one fifth magazine capacity the near-reticle prompt clears within 0.92 s. A server with no trial gear gets a centered magazine tap for reload or rearm.
+
 ## HUD-09 combat presentation
 
 This section supersedes Tempo07d. Pulse mounts CombatHUD, with HudArt primitives and individually anchored clusters. Desktop keeps the radar and map title on the left, activity on the right, and vitals, perks, streaks and ammunition along the bottom. Compact touch puts perks under the radar and leaves space for both thumbs. Solo Relay uses the current relay and timer. Team matches read the server clock, scores and mode objectives. Domination uses A/B/C diamonds. A cyan and amber pennant signals Crossflow for rapid eliminations or Breakwater below 31 percent health. It has no scoring effect.

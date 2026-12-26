@@ -11,6 +11,7 @@ local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 
 local shared = ReplicatedStorage:WaitForChild("shared")
+local MobileLayout = require(shared:WaitForChild("MobileLayout"))
 local MenuTheme = require(shared:WaitForChild("Config"):WaitForChild("MenuTheme"))
 local MenuData = require(shared:WaitForChild("MenuData"))
 local MenuState = require(shared:WaitForChild("MenuState"))
@@ -213,13 +214,29 @@ backdrop.Name = "Backdrop"
 backdrop.BorderSizePixel = 0
 backdrop.BackgroundColor3 = Color3.new(1, 1, 1)
 backdrop.BackgroundTransparency = 0
-backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.Position = UDim2.fromOffset(-120, -140)
+backdrop.Size = UDim2.new(1, 240, 1, 220)
 backdrop.Parent = root
 -- A soft edge gradient keeps the 3D lobby readable behind the UI.
 local shade = Instance.new("UIGradient")
 shade.Rotation = 0
 shade.Color = ColorSequence.new(hex(MenuTheme.Color.Void), hex(MenuTheme.Color.Backdrop))
 shade.Parent = backdrop
+local headerShade = Components.Frame(root, {
+	name = "HeaderWash",
+	size = UDim2.new(1, 240, 0, 240),
+	position = UDim2.fromOffset(-120, -100),
+	color = "040914",
+})
+local headerFade = Instance.new("UIGradient")
+headerFade.Rotation = 90
+headerFade.Transparency = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.25),
+	NumberSequenceKeypoint.new(0.53, 0.10),
+	NumberSequenceKeypoint.new(0.78, 0.40),
+	NumberSequenceKeypoint.new(1, 1),
+})
+headerFade.Parent = headerShade
 
 local topBar = Components.Frame(root, {
 	size = UDim2.fromOffset(100, 40),
@@ -406,7 +423,28 @@ local function applyLayout()
 	local navH = chrome.navH
 	nav.Position = UDim2.fromOffset(margin + left, if wide then 6 else h + chrome.stackGap)
 	nav.Size = UDim2.fromOffset(room - (if wide and profileLabel.Visible then profileWidth + 8 else 0), navH)
-	nav.BackgroundTransparency = if wide then 1 else 0.16
+	local lobby = state.destination == "play"
+	local topSpace = GuiService.TopbarInset
+	local safeTop = GuiService:GetGuiInset().Y
+	local rightBound = math.min(topSpace.Max.X, safeW)
+	local free = rightBound - topSpace.Min.X
+	local lift = if lobby then MobileLayout.lobbyLift(safeW, safeH, math.min(safeTop, topSpace.Height), free) else 0
+	if lift > 0 then
+		local bandWidth = free - 8
+		topBar.Position = UDim2.fromOffset(topSpace.Min.X + 4, topSpace.Min.Y - safeTop + (topSpace.Height - h) * 0.5)
+		topBar.Size = UDim2.fromOffset(bandWidth, h)
+		brandLabel.Visible = bandWidth >= badge + brandWidth + logoWidth + 22
+		local space = bandWidth - badge - brandWidth - logoWidth - 38
+		profileLabel.Visible = space > 102
+		profileLabel.Size = UDim2.fromOffset(math.max(0, space), h)
+		nav.Position = UDim2.fromOffset(margin, h + chrome.stackGap - lift)
+	end
+	headerShade.Visible = lobby
+	cap.BackgroundTransparency = if lobby then 1 else 0
+	headerShade.Size = UDim2.new(1, 240, 0, chrome.contentY - lift + 114)
+	topBar.BackgroundTransparency = if lobby then 1 else 0
+	topBarStroke.Enabled = not lobby
+	nav.BackgroundTransparency = if wide or lobby then 1 else 0.16
 	local strip = nav:FindFirstChildOfClass("UIListLayout")
 	if strip then
 		strip.FillDirection = Enum.FillDirection.Horizontal
@@ -415,9 +453,9 @@ local function applyLayout()
 	for _, id in navOrder do
 		local button = navButtons[id]
 		button.Size = UDim2.new(1 / #navOrder, -6, 1, 0)
-		button.TextSize = math.clamp(math.round(17 * s), 12, 20)
+		button.TextSize = math.clamp(math.round(18 * s), if safeW < 580 then 12 else 13, 20)
 	end
-	local y = chrome.contentY
+	local y = chrome.contentY - lift
 	local bottomSafe = chrome.bottomSafe
 	content.Position = UDim2.fromOffset(margin, y)
 	content.Size = UDim2.new(1, -2 * margin, 1, -y - bottomSafe)
@@ -711,7 +749,7 @@ rebuild = function()
 		button.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 		-- The reference marks the active tab with the amber underline only.
 		button.BackgroundTransparency = 1
-		button.TextStrokeTransparency = 1
+		button.TextStrokeTransparency = if state.destination == "play" then 0.55 else 1
 		local indicator = button:FindFirstChild("Current") :: Frame
 		indicator.Visible = false
 		button.BackgroundColor3 = hex("10141A")
@@ -737,11 +775,13 @@ rebuild = function()
 			or state.destination == "loadout"
 		)
 		then NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.25),
-			NumberSequenceKeypoint.new(0.32, 0.78),
+			NumberSequenceKeypoint.new(0, 0.03),
+			NumberSequenceKeypoint.new(0.23, 0.16),
+			NumberSequenceKeypoint.new(0.40, 0.93),
 			NumberSequenceKeypoint.new(0.5, 1),
-			NumberSequenceKeypoint.new(0.72, 0.82),
-			NumberSequenceKeypoint.new(1, 0.22),
+			NumberSequenceKeypoint.new(0.67, 0.86),
+			NumberSequenceKeypoint.new(0.84, 0.28),
+			NumberSequenceKeypoint.new(1, 0.06),
 		})
 		else NumberSequence.new(0.04, 0.14)
 	if state.destination ~= "operators" then
@@ -1358,6 +1398,7 @@ player:GetAttributeChangedSignal("VFVoteId"):Connect(scheduleRefresh)
 for _, key in { "VFMap", "VFPracticeAvailable", "VFVoteMode", "VFRotationMap", "VFMatchMode", "VFPvP" } do
 	ReplicatedStorage:GetAttributeChangedSignal(key):Connect(scheduleRefresh)
 end
+GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(scheduleRefresh)
 root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	if menuOpen then
 		rebuild()

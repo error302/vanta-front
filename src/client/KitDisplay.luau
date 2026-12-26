@@ -5,6 +5,7 @@ local p = game.Players.LocalPlayer
 local input = game:GetService("UserInputService")
 local inputs = require(script.Parent.Inputs)
 local A = require(script.Parent.HudArt)
+local mobile = require(rs.shared.MobileLayout)
 local kit = require(rs.shared.FieldKit)
 local catalog = require(rs.shared.TrialArsenal)
 local request = rs:WaitForChild("VF_Request") :: RemoteEvent
@@ -29,7 +30,14 @@ local function send(name: string, tier: number?)
 		return
 	end
 	if name == "Cycle" then
-		request:FireServer(name)
+		local body = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+		if body and body:GetAttribute("VFFrag") ~= nil then
+			request:FireServer(name)
+		elseif body and body:GetAttribute("VFStowed") then
+			request:FireServer("Stow", false)
+		elseif body then
+			request:FireServer("Reload", true)
+		end
 	elseif name == "Streak" then
 		request:FireServer(name, tier)
 	else
@@ -57,13 +65,25 @@ return function(gui: ScreenGui, events: any)
 		badges[i] = f
 	end
 	local ammo, ms = A.anchor(gui, "Magazine", 1, 1, 199, 90)
-	local mag = A.panel(ammo, 0, 0, 199, 90, 13)
+	local mag, magEdge = A.panel(ammo, 0, 0, 199, 90, 13)
 	local chargeText = A.label(mag, 7, 0, 82, 56, 53, "", W)
 	local reserveText = A.label(mag, 88, 5, 108, 49, 34, "", W, "l")
 	local weapon = A.label(mag, 14, 54, 171, 27, 22, "", M, "l")
 	weapon.TextTruncate = Enum.TextTruncate.AtEnd
 	A.box(mag, 14, 83, 168, 4, A.edge)
 	local rail = A.box(mag, 14, 83, 168, 4, G)
+	local swap = A.box(mag, 156, 67, 1, 1, C)
+	swap.BackgroundTransparency = 1
+	for x = 0, 10, 10 do
+		A.line(swap, x, -8, x + 7, 0, 3, C)
+		A.line(swap, x, 8, x + 7, 0, 3, C)
+	end
+	local warning, zoom = A.anchor(gui, "LowAmmo", 0.5, 0.5, 148, 26)
+	warning.Visible = false
+	local notice = A.label(warning, 0, 0, 148, 26, 21, "LOW AMMO", G)
+	local points = gui:FindFirstChild("PersonalScore") :: Frame?
+	local warnedUntil = 0
+	local lastWeapon, lastCharge = "", 0
 	button(mag, "Cycle", function()
 		send("Cycle")
 	end)
@@ -146,6 +166,8 @@ return function(gui: ScreenGui, events: any)
 		local x, y = size.X, size.Y
 		compact = touch or x < 900
 		local s = math.min(x / 1740, y / 832, 1.5)
+		zoom.Scale = math.clamp(y / 670, 0.66, 1.25)
+		warning.Position = UDim2.fromScale(0.5, 0.64)
 		if not compact then
 			perks.AnchorPoint = Vector2.new(0, 1)
 			hs.Scale = s
@@ -159,31 +181,53 @@ return function(gui: ScreenGui, events: any)
 			ammo.Position = UDim2.new(1, -232 * s, 1, -29 * s)
 			streak.Position = UDim2.new(0.5, 0, 1, -24 * s)
 		else
-			local unit = math.clamp(math.min(x / 805, y / 370), 0.6, 1.45)
-			local bar = math.min(x / 1672, 0.61)
+			local fit = mobile.fit(x, y)
+			local bar = fit.bar
 			hs.Scale = bar * 0.86
 			ps.Scale = bar * 0.93
 			hp.Position = UDim2.new(0, 6, 1, -2)
-			perks.Position = UDim2.new(
-				0,
-				8,
-				0,
-				math.max(58, -gui.AbsolutePosition.Y) + math.max(70, math.min(y * 0.217, x * 0.134)) * 1.25 + 3
-			)
+			perks.Position = UDim2.fromOffset(8, math.max(58, -gui.AbsolutePosition.Y) + fit.radar * 1.25 + 3)
 			perks.AnchorPoint = Vector2.zero
-			ss.Scale = bar * 0.96
-			streak.Position = UDim2.new(0.322, 0, 1, -3)
-			ms.Scale = bar
+			ss.Scale = bar * 0.87
+			streak.Position = UDim2.new(0.302, 0, 1, -3)
+			ms.Scale = fit.kitScale
 			ammo.Position = UDim2.new(0.618, 0, 1, -5)
-			gs.Scale = math.min(bar * 1.03, 0.52 * unit)
-			gear.Position = UDim2.new(0.754, 0, 1, -5)
+			gs.Scale = fit.kitScale
+			gear.Position = UDim2.new(0.770, 0, 1, -5)
 		end
-		for _, card in cards do
+		-- At phone size, keep the icon plus one readable status. The callout
+		-- carries the full name on unlock and activation.
+		for i, badge in badges do
+			local glyph = badge:FindFirstChild(kit.perks[i]) :: Frame
+			glyph.Position = UDim2.fromOffset(39, if touch then 38 else 26)
+			local zoomIcon = glyph:FindFirstChildOfClass("UIScale")
+			if zoomIcon then
+				zoomIcon.Scale = if touch then 1.32 else 0.85
+			end
+			local caption = badge:FindFirstChildOfClass("TextLabel")
+			if caption then
+				caption.Visible = not touch
+			end
+		end
+		meter.TextSize = if compact then 31 else 28
+		for i, card in cards do
+			card.title.Visible = not touch
+			local glyph = card.frame:FindFirstChild(kit.names[i])
+			glyph.Position = UDim2.fromOffset(if touch then 37 else 30, 33)
+			glyph.UIScale.Scale = if touch then 1.16 else 0.93
+			card.state.Position = if touch then UDim2.fromOffset(65, 0) else UDim2.fromOffset(55, 34)
+			card.state.Size = if touch then UDim2.fromOffset(118, 66) else UDim2.fromOffset(130, 25)
 			card.key.Visible = not touch
-			card.title.TextSize = if compact then 21 else 19
-			card.state.TextSize = if compact then 22 else 19
+			card.title.TextSize = 19
+			card.state.TextSize = if touch then 34 else 19
 		end
 		for _, slot in slots do
+			local glyph = slot.count.Parent:FindFirstChild(slot.id)
+			glyph.Position = UDim2.fromOffset(33, if touch then 44 else 32)
+			glyph.UIScale.Scale = if touch then 1.35 else 0.88
+			slot.count.Position = UDim2.fromOffset(55, if touch then 22 else 10)
+			slot.count.TextSize = if touch then 43 else 35
+			slot.name.Visible = not touch
 			slot.key.Visible = not touch
 		end
 	end
@@ -214,6 +258,7 @@ return function(gui: ScreenGui, events: any)
 		end
 		if life ~= h then
 			life = h
+			lastWeapon, lastCharge, warnedUntil = "", 0, 0
 			table.clear(previous)
 			table.clear(oldGear)
 			oldScore = -1
@@ -253,19 +298,41 @@ return function(gui: ScreenGui, events: any)
 		local id = h:GetAttribute("VFWeapon") or "ar_01"
 		local slot = h:GetAttribute("VFSlot") or "Gun"
 		local reserve = h:GetAttribute("VFReserve")
-		local low = charge <= 5
+		local threshold = math.max(1, math.floor((h:GetAttribute("VFCapacity") or 24) / 5))
+		local low = charge <= threshold
+		if stowed or reloading or not low or h.Health <= 0 or lastWeapon ~= id or (points and points.Visible) then
+			warnedUntil = 0
+		elseif lastCharge > threshold then
+			warnedUntil = now + 0.92
+		end
+		lastWeapon, lastCharge = id, charge
+		warning.Visible = now < warnedUntil
+		if warning.Visible then
+			notice.Text = if charge > 0 then "LOW AMMO" elseif reserve == 0 then "EMPTY" else "RELOAD"
+			local alpha = math.clamp(1 - (warnedUntil - now) / 0.24, 0, 1)
+			notice.TextTransparency = alpha
+			notice.TextStrokeTransparency = 0.25 + 0.75 * alpha
+		end
+		local playable = h:GetAttribute("VFFrag") ~= nil
+		swap.Visible = touch and playable and not reloading and not stowed
+		weapon.Size = UDim2.fromOffset(if swap.Visible then 138 else 171, 27)
+		weapon.TextSize = if compact and not reloading then 25 else 22
+		if compact then
+			ammo.Position = UDim2.new(if playable then 0.618 else 0.5, if playable then 0 else 99 * ms.Scale, 1, -5)
+		end
+		magEdge(if reloading then C elseif low and not stowed then G else A.edge)
+		rail.BackgroundColor3 = if reloading then C else G
 		chargeText.Text = if stowed then "" else tostring(charge)
 		chargeText.TextColor3 = if low then G else W
 		reserveText.Text = if stowed then "" elseif reserve then "/ " .. reserve else "/ AUTO"
 		rail.Visible = not stowed
 		weapon.Text = if stowed
-			then string.upper(slot)
+			then (if touch and not playable then "REARM" else string.upper(slot))
 			elseif reloading then "RELOADING"
 			elseif charge == 0 then (if reserve == 0 then "EMPTY" else "RELOAD")
 			else string.upper(catalog.get(id).name)
 		weapon.TextColor3 = if low or reloading then G else M
 		weapon.Position = UDim2.fromOffset(14, if stowed then 30 else 54)
-		local playable = h:GetAttribute("VFFrag") ~= nil
 		gear.Visible = playable
 		for i, s in slots do
 			local n = h:GetAttribute("VF" .. s.id) or 0
@@ -289,8 +356,9 @@ return function(gui: ScreenGui, events: any)
 			return
 		end
 		score = kit.points(c)
-		if score ~= oldScore then
-			meter.Text = string.format("%d / %d  STREAK", score, kit.tiers[3])
+		if score ~= oldScore or meter:GetAttribute("Compact") ~= touch then
+			meter:SetAttribute("Compact", touch)
+			meter.Text = string.format("%d / %d", score, kit.tiers[3]) .. (if touch then "" else "  STREAK")
 			fill.Size = UDim2.fromScale(math.clamp(score / kit.tiers[3], 0, 1), 1)
 			oldScore = score
 		end
@@ -315,8 +383,12 @@ return function(gui: ScreenGui, events: any)
 				card.title.TextColor3 = if status == "USED" then A.edge elseif status == "LOCKED" then M else W
 				card.state.TextColor3 = col
 			end
-			card.state.Text = if active
-				then "ACTIVE  " .. math.ceil(expiry - stamp) .. "s"
+			card.state.Text = if touch
+				then (if active
+					then math.ceil(expiry - stamp) .. "s"
+					elseif status == "LOCKED" then tostring(kit.tiers[i])
+					else status)
+				elseif active then "ACTIVE  " .. math.ceil(expiry - stamp) .. "s"
 				else kit.tiers[i] .. "  " .. status
 			card.key.Text = if pad
 				then (if firstReady == i then "LT + RIGHT" else "")

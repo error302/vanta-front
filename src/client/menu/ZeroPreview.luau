@@ -66,7 +66,7 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 	-- Lobby-only neon damp: keep the silhouette readable without hot emissive
 	-- edges competing with the harbor backdrop. Field visuals stay untouched.
 	for _, item in model:GetDescendants() do
-		if item:IsA("BasePart") and item.Material == Enum.Material.Neon then
+		if item:IsA("BasePart") and item.Material == Enum.Material.Neon and item.Name ~= "Signal" then
 			item.Material = Enum.Material.SmoothPlastic
 			item.Color = item.Color:Lerp(Color3.fromRGB(26, 32, 40), 0.3)
 		end
