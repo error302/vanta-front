@@ -11,6 +11,7 @@ local rig = require(script.Parent.CyberRig)
 local cyber = require(script.Parent.CyberView)
 local geometry = require(script.Parent.HarborMath)
 local quality = require(script.Parent.HarborQuality)
+local fieldKit = require(storage.shared.FieldKit)
 local roster = require(storage.shared.MenuData)
 local body = storage:WaitForChild("VF_Cyber"):WaitForChild("CyberZero")
 local pelvis = assert(body:FindFirstChild("LowerTorso", true), "CyberZero is missing LowerTorso") :: BasePart
@@ -60,6 +61,16 @@ type Solver = {
 -- One render pass for every opponent instead of one connection each.
 local solvers: { [Solver]: boolean } = {}
 local sequence = 0
+local batch: { BasePart } = {}
+local poses: { CFrame } = {}
+local walls = RaycastParams.new()
+walls.RespectCanCollide = true
+local function behindWall(eye: Vector3, point: Vector3): boolean
+	local line = point - eye
+	local hit = workspace:Raycast(eye, line, walls)
+	return hit ~= nil and hit.Distance + 5 < line.Magnitude
+		and hit.Instance.Anchored and hit.Instance.Transparency == 0
+end
 run.RenderStepped:Connect(function(dt)
 	local cam = workspace.CurrentCamera
 	if not cam then
@@ -68,6 +79,11 @@ run.RenderStepped:Connect(function(dt)
 	local now = workspace:GetServerTimeNow()
 	for solver in solvers do
 		solver.step(dt, cam, now)
+	end
+	if #batch > 0 then
+		workspace:BulkMoveTo(batch, poses, Enum.BulkMoveMode.FireCFrameChanged)
+		table.clear(batch)
+		table.clear(poses)
 	end
 end)
 local function attach(proxy: Instance)
@@ -84,7 +100,6 @@ local function attach(proxy: Instance)
 	local offsets: { CFrame } = {}
 	local bones: { string } = {}
 	local frames: { [string]: CFrame } = {}
-	local poses: { CFrame } = {}
 	local function piece(source: MeshPart, bone: string, offset: CFrame)
 		local p = source:Clone()
 		cyber.tone(p)
@@ -154,6 +169,7 @@ local function attach(proxy: Instance)
 	local floor = torso.CFrame * torso.PivotOffset
 	local travel = Vector3.xAxis
 	local shown = false
+	local credit = 0
 	sequence += 1
 	local solver: Solver
 	solver = {
@@ -162,7 +178,6 @@ local function attach(proxy: Instance)
 		phase = (sequence * 0.61803398875) % 1,
 		step = function(dt: number, cam: Camera, now: number)
 			local target = torso.CFrame * torso.PivotOffset
-			plate.Enabled = not require(storage.shared.FieldKit).blocked(cam.CFrame.Position, torso.Position)
 			if storage:GetAttribute("VFPvP") or hp <= 0 or not select(2, cam:WorldToViewportPoint(torso.Position)) then
 				if shown then
 					model.Parent = nil
@@ -170,20 +185,36 @@ local function attach(proxy: Instance)
 				end
 				floor = target
 				speed = 0
-				priorHP = hp
+				if hp ~= priorHP then
+					fill.Size = UDim2.fromScale(hp / 100, 1)
+					priorHP = hp
+				end
 				solver.elapsed = 0
 				return
 			end
 			-- Defer far solves and spread opponents across frames. The solve uses the
 			-- accumulated time so stride, lerp and flinch stay time-correct.
-			local period = quality.solveInterval((target.Position - cam.CFrame.Position).Magnitude, false)
+			-- Keep distant rigs present behind solid cover but defer the expensive
+			-- pose solve. Recheck visibility each draw so emerging actors resume
+			-- immediately. Health and close actors always get the normal cadence.
+			local eye = cam.CFrame.Position
+			local range = (target.Position - eye).Magnitude
+			local covered = range > 70 and behindWall(eye, torso.Position)
+				and behindWall(eye, torso.Position + Vector3.yAxis * 2.5)
+			local period = quality.solveInterval(range, covered)
 			if period ~= solver.interval then
-				solver.elapsed = if period > solver.interval then solver.phase * period else 0
+				credit = solver.phase * period
 				solver.interval = period
 			end
 			solver.elapsed += dt
-			if solver.elapsed < period then
+			local due, remaining = quality.solveDue(credit, dt, period)
+			credit = remaining
+			if shown and not due and hp == priorHP then
 				return
+			end
+			local visible = range < 82 and not fieldKit.blocked(eye, torso.Position)
+			if plate.Enabled ~= visible then
+				plate.Enabled = visible
 			end
 			dt = math.min(solver.elapsed, 0.1)
 			solver.elapsed = 0
@@ -254,14 +285,15 @@ local function attach(proxy: Instance)
 				cf(0.32, 4.275 + 0.014 * math.sin(now * 2.1) - 0.052 * speed, -1.04 + 0.144 * recoil)
 					* rot(0.075 + 0.096 * recoil - 0.119 * flinch, 0.22 - 0.057 * sway, -0.045 * sway)
 			)
-			for i, bone in bones do
-				poses[i] = frames[bone] * offsets[i]
-			end
 			if not shown then
 				model.Parent = workspace
 				shown = true
 			end
-			workspace:BulkMoveTo(parts, poses, Enum.BulkMoveMode.FireCFrameChanged)
+			local base = #batch
+			table.move(parts, 1, #parts, base + 1, batch)
+			for i, bone in bones do
+				poses[base + i] = frames[bone] * offsets[i]
+			end
 		end,
 	}
 	solvers[solver] = true

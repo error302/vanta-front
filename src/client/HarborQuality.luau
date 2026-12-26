@@ -56,6 +56,26 @@ function quality.solveInterval(distance: number, outside: boolean): number
 	return 0
 end
 
+-- Keep the fractional remainder for scheduling, separate from the time the
+-- animation actually advances. A 24 Hz solver on a 40 Hz display would
+-- otherwise fall to 20 Hz, then to 15 Hz at only 30 displayed frames/s.
+function quality.solveDue(credit: number, dt: number, period: number): (boolean, number)
+	if period == 0 then
+		return true, 0
+	end
+	local nextCredit = credit + dt
+	if nextCredit + 1e-7 < period then
+		return false, nextCredit
+	end
+	return true, math.max(0, nextCredit - period) % period
+end
+
+-- Signed distances to the outward face and the plane behind the camera.
+-- Leave room for a full strafe between visibility checks.
+function quality.paintVisible(facing: number, depth: number, radius: number, distance: number, limit: number): boolean
+	return facing >= -5 and depth >= -radius - 6 and (limit <= 0 or distance <= limit + radius + 6)
+end
+
 -- Half-diagonal in studs of what a top-down camera at `height` can see. Used to
 -- cull the minimap's viewport clones to the area the lens can actually render.
 function quality.mapViewRadius(height: number, fieldOfView: number): number

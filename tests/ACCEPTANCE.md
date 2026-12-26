@@ -1,3 +1,5 @@
+RECOVERY-06 READY FOR REVIEW | Repeat docs/evidence/RECOVERY-06/README.md in canonical solo Play. Review the two private real-time clips. Check rapid shoulder reversals near cover, low-frame-rate slide recovery, sustained pacing, phone, controller and private multiplayer before signing off.
+
 RECOVERY-05 READY FOR REVIEW | Repeat the Deep Harbor sprint, slide, aim, fire and perspective route in docs/evidence/RECOVERY-05/README.md. Compare frame times with and without capture. Hardware and private multiplayer remain open.
 
 RECOVERY-04 READY FOR REVIEW | Reproduce docs/evidence/RECOVERY-04/README.md. Check the three ARC-7 sights and return flow in solo Play, then repeat on physical touch hardware. Studio phone simulation is separate evidence.

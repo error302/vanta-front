@@ -7,6 +7,28 @@ local quality = require(script.Parent.HarborQuality)
 local build = require(shared.ArenaScenery)
 local layout = require(shared.ArenaLayout)
 local harbor = require(shared.DeadHarbor)
+local run = game:GetService("RunService")
+type Paint = { gui: SurfaceGui, normal: Vector3, center: Vector3, radius: number, limit: number }
+
+-- Only static, authored surfaces. Skip dynamic objectives and avatar UI.
+local function indexPaint(root: Instance, entries: { Paint })
+	for _, gui in root:GetDescendants() do
+		if not gui:IsA("SurfaceGui") or not gui.Enabled or gui.Adornee then
+			continue
+		end
+		local part = gui.Parent
+		if part and part:IsA("BasePart") and part.Anchored then
+			local axis = Vector3.FromNormalId(gui.Face)
+			table.insert(entries, {
+				gui = gui,
+				normal = part.CFrame:VectorToWorldSpace(axis),
+				center = part.CFrame * (axis * part.Size * 0.5),
+				radius = part.Size.Magnitude * 0.5,
+				limit = gui.MaxDistance,
+			})
+		end
+	end
+end
 local presets: any = {
 	DeadHarbor = { 18.48, "475973", "6685A6", "C5D8EB", 0.04 },
 	Gridshift = { 1.3, "566D88", "5D7891", "ACDCFA", 0.20 },
@@ -17,6 +39,30 @@ local presets: any = {
 return function(air: Atmosphere, grade: ColorCorrectionEffect)
 	local current = ""
 	local shell: Folder? = nil
+	local paint: { Paint } = {}
+	local lastEye: Vector3? = nil
+	local forward = Vector3.zero
+	local elapsed = 0
+	run.Heartbeat:Connect(function(dt)
+		local cam = workspace.CurrentCamera
+		if not cam or #paint == 0 then
+			return
+		end
+		elapsed += dt
+		local eye, look = cam.CFrame.Position, cam.CFrame.LookVector
+		local turned = forward:Dot(look) < 0.97
+		if lastEye and not turned and (elapsed < 0.09 or (lastEye - eye).Magnitude < 1) then
+			return
+		end
+		lastEye, forward, elapsed = eye, look, 0
+		for _, item in paint do
+			local d = item.center - eye
+			local visible = quality.paintVisible(-d:Dot(item.normal), d:Dot(look), item.radius, d.Magnitude, item.limit)
+			if item.gui.Parent and item.gui.Enabled ~= visible then
+				item.gui.Enabled = visible
+			end
+		end
+	end)
 	local function update(): string
 		local arena = workspace:FindFirstChild("VF_Arena")
 		local id = if arena then arena:GetAttribute("MapId") or "DeadHarbor" else "DeadHarbor"
@@ -25,6 +71,13 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 		local tier = if quality.low() then 1 elseif quality.preset() == "High" then 3 else 2
 		local key = if deployed == "DeadHarbor" and not quality.menuOpen() then id .. tier else ""
 		if key ~= current then
+			for _, item in paint do
+				if item.gui.Parent then
+					item.gui.Enabled = true
+				end
+			end
+			table.clear(paint)
+			lastEye = nil
 			if shell then
 				shell:Destroy()
 				shell = nil
@@ -35,6 +88,11 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 				folder.Name = "VF_Environment"
 				build(id, layout, harbor, tier, folder, origin)
 				folder.Parent = workspace
+				indexPaint(folder, paint)
+				local map = workspace:FindFirstChild("VF_Training")
+				if id == "DeadHarbor" and map then
+					indexPaint(map, paint)
+				end
 				if tier > 1 and id ~= "Gridshift" and id ~= "DeadHarbor" then
 					local lights = {}
 					for _, part in folder:GetChildren() do

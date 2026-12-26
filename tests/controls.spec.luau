@@ -10,6 +10,18 @@ local function near(actual: number, expected: number): boolean
 	return math.abs(actual - expected) < 1e-9
 end
 
+for _, mode in { "Slide", "Dive", "Roll", "Mantle", "Airborne", "Crouch", "Prone", "Focus", "Idle" } do
+	check(m.reverseBrake(mode, -1, 31, 31, 31) == 0, "protect " .. mode)
+end
+for _, mode in { "Walk", "Sprint", "Tactical" } do
+	check(m.reverseBrake(mode, -1, 31, 31, 31) == 20, "bounded reversal")
+	check(m.reverseBrake(mode, 0, 20, 31, 31) == 0, "no corner brake")
+	check(m.reverseBrake(mode, -1, 31, 35, 31) == 0, "leave external velocity alone")
+	for along = -31, 31 do
+		local nextSpeed = along + m.reverseBrake(mode, -0.82, -along, 31, 31)
+		check(math.abs(nextSpeed) <= math.abs(along) and along * nextSpeed >= 0, "only dissipate")
+	end
+end
 check(m.proneSwipe(8, 24), "intentional downward swipe")
 check(not m.proneSwipe(0, 23), "ignore small movement")
 check(not m.proneSwipe(19, 25), "ignore diagonal")

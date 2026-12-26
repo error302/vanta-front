@@ -268,8 +268,10 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		if first then
 			load = 0
 			prior = ""
-			feet.reset()
-			suit.Parent = nil
+			if suit.Parent then
+				feet.reset()
+				suit.Parent = nil
+			end
 			return nil
 		end
 		if h:GetAttribute("VFMode") == nil then
@@ -278,7 +280,7 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		local hip = drivers.LowerTorso
 		local drop = math.clamp((hip.Position - root.Position).Y + 0.88, -1.1, 0.32)
 		rig.solve(frames, drivers, root.Position + v(0, 2.93 - h.HipHeight - root.Size.Y / 2 + drop, 0))
-		local mode = h:GetAttribute("VFMode")
+		local mode = feet.mode() or h:GetAttribute("VFMode")
 		-- Preserve the stride in world space while the upper body follows the camera.
 		local cam = workspace.CurrentCamera
 		local view = if cam then cam.CFrame.LookVector * v(1, 0, 1) else Vector3.zero

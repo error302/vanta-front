@@ -20,6 +20,19 @@ function M.wantsRun(sprintHeld: boolean, touchStick: boolean): boolean
 	return sprintHeld or touchStick
 end
 
+-- A deliberate reversal can shed part of the old velocity. Never accelerate
+-- into the requested heading or interfere with special movement.
+function M.reverseBrake(mode: string, turn: number, against: number, speed: number, cap: number): number
+	if mode ~= "Walk" and mode ~= "Sprint" and mode ~= "Tactical" then
+		return 0
+	end
+	if turn >= -0.55 or against <= 8 or speed > cap + 1 then
+		return 0
+	end
+	local weight = math.clamp((-turn - 0.55) / 0.35, 0, 1)
+	return math.min(20, against * 0.7) * weight
+end
+
 -- Normalized support-hand reach, exchange and return on the server refill clock.
 function M.exchange(phase: number): number
 	local u = math.clamp(math.min((phase - 0.05) / 0.32, (0.94 - phase) / 0.29), 0, 1)

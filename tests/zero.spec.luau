@@ -6,6 +6,37 @@ local function check(ok: boolean)
 	count += 1
 end
 check(clips.sprint(14) == 0)
+-- The camera, local contact sound and suit consume one stride clock.
+for _, speed in { 11, 18, 26, 31 } do
+	for _, fps in { 20, 30, 60, 120, 144 } do
+		local phase, contacts = 0, 0
+		for _ = 1, fps * 2 do
+			local nextPhase, planted = clips.advance(phase, speed, 1 / fps)
+			phase = nextPhase
+			if planted then
+				contacts += 1
+			end
+		end
+		local cycles = 2 * speed / clips.stride(speed)
+		check(math.abs(phase - cycles % 1) < 1e-6)
+		check(contacts == math.floor(2 * cycles))
+	end
+end
+local idle, cue = clips.advance(0.48, 0, 0.2)
+check(idle == 0.48 and not cue)
+for _, fps in { 20, 30, 60, 120 } do
+	local y, velocity = 0, 0
+	for _ = 1, fps / 5 do
+		local prior = y
+		y, velocity = clips.spring(y, velocity, -1.35, 1 / fps, 34)
+		check(y <= prior and y >= -1.35)
+	end
+	check(math.abs(y + 1.35) < 0.013)
+	for _ = 1, fps / 5 do
+		y, velocity = clips.spring(y, velocity, 0, 1 / fps, 30)
+	end
+	check(math.abs(y) < 0.025)
+end
 check(clips.sprint(20) > 0 and clips.sprint(20) < 1)
 check(clips.sprint(24) == 1)
 for _, fps in { 30, 60, 120 } do

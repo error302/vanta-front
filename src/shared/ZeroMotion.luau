@@ -61,4 +61,26 @@ local function outside(x: number, y: number, z: number, slope: number, aspect: n
 	local halfHeight = farDepth * slope
 	return farDepth < 0 or math.abs(y) > halfHeight + 6 or math.abs(x) > halfHeight * aspect + 6
 end
-return table.freeze({ stride = stride, body = body, foot = foot, dive = dive, sprint = sprint, outside = outside })
+-- Normalized distance through a pair of steps. A dropped frame can cross a
+-- contact once, never replay a backlog. Pause the clock while sliding.
+local function advance(phase: number, speed: number, dt: number): (number, boolean)
+	if speed < 0.7 or dt <= 0 then
+		return phase, false
+	end
+	local rate = math.min(speed, 32)
+	local nextPhase = phase + math.min(dt, 0.1) * rate / stride(rate)
+	return nextPhase % 1, math.floor(phase * 2) ~= math.floor(nextPhase * 2)
+end
+
+-- Exact critically damped motion for a constant goal over one render step.
+local function spring(x: number, v: number, target: number, dt: number, k: number): (number, number)
+	local a = x - target
+	local b = v + k * a
+	local d = math.exp(-k * dt)
+	return target + (a + b * dt) * d, (v - b * k * dt) * d
+end
+
+return table.freeze({
+	stride = stride, body = body, foot = foot, dive = dive, sprint = sprint, outside = outside,
+	advance = advance, spring = spring,
+})

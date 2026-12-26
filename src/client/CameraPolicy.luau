@@ -47,4 +47,19 @@ function CameraPolicy.CanLockDesktop(inputsEnabled: boolean, deskActive: boolean
 	return inputsEnabled and not deskActive and keyboardAndMouse
 end
 
+-- A slow frame must not consume most of the shoulder move at once.
+-- Only this visual transition slows down below 30 Hz, never input or physics.
+function CameraPolicy.ViewStep(t: number, closing: boolean, dt: number): number
+	local step = math.clamp(dt, 0, 1 / 30) / 0.18
+	return math.clamp(t + (if closing then -step else step), 0, 1)
+end
+
+-- The native camera can lag behind a requested zoom for several frames.
+-- Shorten its collision-tested arm while switching, never extend it.
+function CameraPolicy.Shoulder(t: number, distance: number, native: number): (number, number)
+	local x = math.clamp(t, 0, 1)
+	local ease = x * x * (3 - 2 * x)
+	return ease, math.min(native, 0.5 + (distance - 0.5) * ease)
+end
+
 return CameraPolicy

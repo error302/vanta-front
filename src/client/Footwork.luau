@@ -11,6 +11,11 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 	local params = RaycastParams.new()
 	params.RespectCanCollide = true
 	local phase, weight = 0, 0
+	local sharedPhase: number? = nil
+	local localMode: string? = nil
+	local function sync(nextPhase: number, mode: string)
+		sharedPhase, localMode = nextPhase, mode
+	end
 
 	local depth, extension, flight, slide = 0, 0, 0, 0
 	local lead = 1
@@ -127,7 +132,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local travel = if speed > 0.25 then velocity.Unit else Vector3.zero
 		local amount = math.min(1, speed / 5)
 		local stride = clips.stride(speed)
-		phase = (phase + dt * speed / stride) % 1
+		phase = sharedPhase or (phase + dt * speed / stride) % 1
 		local beat = phase * 2 * math.pi
 		local sway = math.sin(beat) * amount * (1 - skid) * (1 - flight)
 		local localDir = facing:VectorToObjectSpace(velocity) / math.max(26, speed)
@@ -243,7 +248,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			-- One surface-tagged footstep per plant. Observer solvers and
 			-- special stances stay silent; this never touches gameplay state.
 			local planted = t < stance and speed > 0.7 and skid < 0.1 and low < 0.5
-			if emitSteps and planted and not contacts[side] and now - lastStep >= AudioMixer.StepInterval(speed) then
+			if emitSteps and sharedPhase == nil and planted and not contacts[side] and now - lastStep >= AudioMixer.StepInterval(speed) then
 				lastStep = now
 				local surface = AudioMixer.Surface(if hit then hit.Material.Name else "Default")
 				GameAudio.Footstep(surface, speed, crouch > 0.5, if stepOrigin then stepOrigin() else nil)
@@ -291,6 +296,10 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		end
 		return low
 	end
-	return { pose = pose, reset = reset, advance = advance }
+	return { pose = pose, reset = reset, advance = advance, sync = sync, mode = function()
+		return localMode
+	end }
 end
+-- MovementFX owns local contacts in both perspectives. Observers still
+-- emit positional sound from their independent foot plants.
 return { new = new, localFeet = new(true) }

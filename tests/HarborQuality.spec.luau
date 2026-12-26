@@ -44,6 +44,26 @@ for distance = 0, 400, 5 do
 	prior = interval
 end
 
+for _, hz in { 20, 30, 40, 60, 90, 120, 144 } do
+	for _, target in { 20, 24, 30 } do
+		local credit, updates = 0, 0
+		for _ = 1, hz * 3 do
+			local due, rest = quality.solveDue(credit, 1 / hz, 1 / target)
+			credit = rest
+			if due then
+				updates += 1
+			end
+		end
+		check(updates == math.min(hz, target) * 3, "distant motion cadence")
+	end
+end
+check(quality.solveDue(0, 0.01, 0), "near actors update on every draw")
+check(quality.paintVisible(18, 14, 5, 18, 40), "visible sign")
+check(not quality.paintVisible(-12, 15, 5, 24, 40), "back face")
+check(not quality.paintVisible(6, -21, 5, 29, 35), "behind camera")
+check(not quality.paintVisible(19, 20, 5, 60, 35), "beyond distance")
+check(quality.paintVisible(-1, -4, 8, 16, 0), "margin on camera crossing")
+
 -- Presets and the lobby gate.
 player.attributes.VFGraphicsPreset = "Low"
 check(quality.low(), "Low preset must be detected")

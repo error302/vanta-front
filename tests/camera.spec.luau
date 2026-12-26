@@ -72,4 +72,28 @@ check(not CameraPolicy.CanLockDesktop(false, false, true), "menu/input-disabled 
 check(not CameraPolicy.CanLockDesktop(true, true, true), "active settings layer cannot lock")
 check(not CameraPolicy.CanLockDesktop(true, false, false), "gamepad/touch cannot take desktop lock")
 
+for _, hz in { 30, 60, 120 } do
+	local prior = 0.5
+	for frame = 0, math.ceil(hz * 0.18) do
+		local t = frame / (hz * 0.18)
+		local blend, arm = CameraPolicy.Shoulder(t, 4.65, 4.65)
+		local _, blocked = CameraPolicy.Shoulder(t, 4.65, 0.35)
+		check(blocked <= 0.35, "never push through native wall clearance")
+		check(arm >= prior and arm - prior <= 35 / hz, "bounded shoulder travel")
+		check(math.abs(arm - 0.5 - 4.15 * blend) < 1e-5, "travel stays on a single curve")
+		prior = arm
+	end
+	check(prior == 4.65, "third person reaches full distance")
+end
+local travel = 0
+local lastArm = 0.5
+for _, closing in { false, true } do
+	for _, dt in { 0.024, 0.026, 0.071, 0.09, 0.025, 0.025, 0.032, 0.026 } do
+		travel = CameraPolicy.ViewStep(travel, closing, dt)
+		local _, arm = CameraPolicy.Shoulder(travel, 4.65, 4.65)
+		check(math.abs(lastArm - arm) < 1.15, "bound perspective jumps during hitches")
+		lastArm = arm
+	end
+	check(travel == (if closing then 0 else 1), "finish after a dropped frame")
+end
 print(`camera.spec.luau: {count} checks passed`)
