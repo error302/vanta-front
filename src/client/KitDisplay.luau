@@ -24,6 +24,7 @@ local function button(parent: Instance, name: string, fn: () -> ())
 	b.ZIndex = 5
 	b.Parent = parent
 	b.Activated:Connect(fn)
+	return b
 end
 local function send(name: string, tier: number?)
 	if not inputs.enabled() or p:GetAttribute("VFMenuOpen") or input:GetFocusedTextBox() then
@@ -44,16 +45,33 @@ local function send(name: string, tier: number?)
 		request:FireServer("Gear", name, workspace.CurrentCamera.CFrame.LookVector)
 	end
 end
+-- Drop the hard outlines on persistent readouts. A short feathered
+-- shadow keeps the numerals readable over both sky and dark cargo.
+local function readout(parent: Instance, x: number, y: number, w: number, h: number)
+	local box = A.box(parent, x, y, w, h)
+	local wash = A.box(box, -5, 0, w + 10, h, A.ink, 0.36)
+	local g = Instance.new("UIGradient")
+	g.Rotation = 90
+	g.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.36, 0.4),
+		NumberSequenceKeypoint.new(0.9, 0.22),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	g.Parent = wash
+	return box
+end
 return function(gui: ScreenGui, events: any)
 	local hp, hs = A.anchor(gui, "Vitals", 0, 1, 232, 88)
-	local vitals, hpEdge = A.panel(hp, 0, 0, 232, 88, 15)
+	local vitals = readout(hp, 0, 0, 232, 88)
 	A.icon(vitals, "HP", 39, 34, C, 0.88)
 	local health = A.label(vitals, 70, -1, 151, 60, 54, "", W, "l")
 	local segments = {}
 	for i = 1, 5 do
-		local track = A.box(vitals, 18 + (i - 1) * 40, 63, 37, 12, Color3.fromHex("384855"))
-		segments[i] = A.box(track, 0, 0, 37, 12, C)
+		local track = A.box(vitals, 18 + (i - 1) * 40, 63, 37, 7, Color3.fromHex("384855"))
+		segments[i] = A.box(track, 0, 0, 37, 7, C)
 	end
+	health.TextStrokeTransparency = 0.16
 	local modeText = A.label(hp, 1, -26, 232, 24, 18, "", G, "l")
 	local perks, ps = A.anchor(gui, "EquippedPerks", 0, 1, 249, 76)
 	local badges = {}
@@ -65,10 +83,13 @@ return function(gui: ScreenGui, events: any)
 		badges[i] = f
 	end
 	local ammo, ms = A.anchor(gui, "Magazine", 1, 1, 199, 90)
-	local mag, magEdge = A.panel(ammo, 0, 0, 199, 90, 13)
+	local mag = readout(ammo, 0, 0, 199, 90)
 	local chargeText = A.label(mag, 7, 0, 82, 56, 53, "", W)
 	local reserveText = A.label(mag, 88, 5, 108, 49, 34, "", W, "l")
 	local weapon = A.label(mag, 14, 54, 171, 27, 22, "", M, "l")
+	chargeText.TextStrokeTransparency = 0.12
+	reserveText.TextStrokeTransparency = 0.16
+	weapon.TextStrokeTransparency = 0.12
 	weapon.TextTruncate = Enum.TextTruncate.AtEnd
 	A.box(mag, 14, 83, 168, 4, A.edge)
 	local rail = A.box(mag, 14, 83, 168, 4, G)
@@ -90,7 +111,7 @@ return function(gui: ScreenGui, events: any)
 	local gear, gs = A.anchor(gui, "Equipment", 1, 1, 212, 90)
 	local slots = {}
 	for i, id in { "Frag", "Smoke" } do
-		local f = A.panel(gear, (i - 1) * 108, 0, 102, 90, 10)
+		local f = readout(gear, (i - 1) * 108, 0, 102, 90)
 		f.Name = id
 		local icon = A.icon(f, id, 33, 32, W, 0.88)
 		local n = A.label(f, 55, 10, 43, 46, 31, "", W)
@@ -99,7 +120,7 @@ return function(gui: ScreenGui, events: any)
 		button(f, "Use" .. id, function()
 			send(id)
 		end)
-		slots[i] = { id = id, count = n, name = name, key = key, icon = icon }
+		slots[i] = { frame = f, id = id, count = n, name = name, key = key, icon = icon }
 	end
 	local streak, ss = A.anchor(gui, "ScorestreakProgress", 0.5, 1, 582, 139)
 	local meter = A.label(streak, 45, 0, 490, 29, 24, "", W, "l", true)
@@ -107,16 +128,17 @@ return function(gui: ScreenGui, events: any)
 	local fill = A.box(track, 0, 0, 0, 9, G)
 	local cards = {}
 	for i, name in kit.names do
-		local card, tint = A.panel(streak, (i - 1) * 196, 67, 188, 66, 10, nil, "all")
+		local card = readout(streak, (i - 1) * 196, 67, 188, 66)
+		local line = A.box(card, 8, 63, 172, 3, A.edge)
 		card.Name = name
 		local icon = A.icon(card, name, 30, 33, M, 0.93)
 		local title = A.label(card, 55, 7, 130, 27, 19, name)
 		local state = A.label(card, 55, 34, 130, 25, 19, "", M)
 		local key = A.label(card, 0, -25, 188, 24, 17, "", G)
-		button(card, "Activate" .. i, function()
+		local tap = button(card, "Activate" .. i, function()
 			send("Streak", i)
 		end)
-		cards[i] = { frame = card, tint = tint, icon = icon, title = title, state = state, key = key }
+		cards[i] = { frame = card, tap = tap, line = line, icon = icon, title = title, state = state, key = key }
 	end
 	local firstReady: number? = nil
 	local context = Instance.new("InputContext")
@@ -235,12 +257,17 @@ return function(gui: ScreenGui, events: any)
 	local previous = {}
 	local oldGear = {}
 	local oldScore = -1
+	local summaryUntil = 0
+	local perkUntil = { 0, 0, 0 }
+	local spentUntil = { 0, 0, 0 }
+	local mantling = false
+	local spawnStamp: number? = nil
 	local score = 0
 	local nextUpdate = 0
 	return function(
 		h: Humanoid,
 		c: Model,
-		mode: string,
+		_mode: string,
 		charge: number,
 		stowed: boolean,
 		reloading: boolean,
@@ -256,7 +283,15 @@ return function(gui: ScreenGui, events: any)
 			layout(lastSize, touch)
 			nextUpdate = 0
 		end
-		if life ~= h then
+		local birth = h:GetAttribute("VFSpawnAt")
+		if life ~= h or spawnStamp ~= birth then
+			spawnStamp = birth
+			mantling = false
+			summaryUntil = 0
+			for i = 1, 3 do
+				perkUntil[i] = if birth then now + 1.65 else 0
+				spentUntil[i] = 0
+			end
 			life = h
 			lastWeapon, lastCharge, warnedUntil = "", 0, 0
 			table.clear(previous)
@@ -280,21 +315,19 @@ return function(gui: ScreenGui, events: any)
 		local fraction = math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1)
 		local color = if fraction < 0.31 then Color3.fromHex("FF765C") else C
 		health.Text = tostring(math.ceil(h.Health))
-		hpEdge(if fraction < 0.31 then color else A.edge)
+		health.TextColor3 = if fraction < 0.31 then color else W
 		for i, seg in segments do
 			seg.Size = UDim2.fromScale(math.clamp(fraction * 5 - i + 1, 0, 1), 1)
 			seg.BackgroundColor3 = color
 		end
 		local stamp = workspace:GetServerTimeNow()
 		local shield = (c:GetAttribute("VFShield") or 0) - stamp
-		modeText.Text = if shield > 0
-			then "SHIELD  " .. math.ceil(shield) .. "s"
-			elseif mode == "Tactical" then "TAC SPRINT"
-			elseif mode == "Slide" or mode == "Crouch" or mode == "Dive" or mode == "Prone" then string.upper(mode)
-			else ""
-		for i, f in badges do
-			f.Visible = h:GetAttribute("VFPerk" .. i) == kit.perks[i]
+		modeText.Text = if shield > 0 then "SHIELD  " .. math.ceil(shield) .. "s" else ""
+		local climbing = h:GetAttribute("VFMantle") ~= nil
+		if climbing and not mantling then
+			perkUntil[1] = now + 1.05
 		end
+		mantling = climbing
 		local id = h:GetAttribute("VFWeapon") or "ar_01"
 		local slot = h:GetAttribute("VFSlot") or "Gun"
 		local reserve = h:GetAttribute("VFReserve")
@@ -316,11 +349,10 @@ return function(gui: ScreenGui, events: any)
 		local playable = h:GetAttribute("VFFrag") ~= nil
 		swap.Visible = touch and playable and not reloading and not stowed
 		weapon.Size = UDim2.fromOffset(if swap.Visible then 138 else 171, 27)
-		weapon.TextSize = if compact and not reloading then 25 else 22
+		weapon.TextSize = if compact and not reloading then 26 else 22
 		if compact then
 			ammo.Position = UDim2.new(if playable then 0.618 else 0.5, if playable then 0 else 99 * ms.Scale, 1, -5)
 		end
-		magEdge(if reloading then C elseif low and not stowed then G else A.edge)
 		rail.BackgroundColor3 = if reloading then C else G
 		chargeText.Text = if stowed then "" else tostring(charge)
 		chargeText.TextColor3 = if low then G else W
@@ -331,11 +363,13 @@ return function(gui: ScreenGui, events: any)
 			elseif reloading then "RELOADING"
 			elseif charge == 0 then (if reserve == 0 then "EMPTY" else "RELOAD")
 			else string.upper(catalog.get(id).name)
-		weapon.TextColor3 = if low or reloading then G else M
+		weapon.TextColor3 = if low or reloading then G else W
 		weapon.Position = UDim2.fromOffset(14, if stowed then 30 else 54)
-		gear.Visible = playable
+		local stocked = false
 		for i, s in slots do
 			local n = h:GetAttribute("VF" .. s.id) or 0
+			s.frame.Visible = n > 0
+			stocked = stocked or n > 0
 			s.count.Text = tostring(n)
 			s.key.Visible = not touch and n > 0
 			s.key.Text = if pad then (if i == 1 then "R3" else "LT + R3") else (if i == 1 then "[ G ]" else "[ B ]")
@@ -345,9 +379,21 @@ return function(gui: ScreenGui, events: any)
 			s.name.TextColor3 = col
 			if oldGear[i] and n < oldGear[i] then
 				events.sound("Throw")
+				perkUntil[3] = now + 0.95
 			end
 			oldGear[i] = n
 		end
+		gear.Visible = playable and stocked
+		local droneExpiry = h:GetAttribute("VFTier2")
+		if droneExpiry and droneExpiry > stamp and previous[2] ~= "ACTIVE" then
+			perkUntil[2] = now + 1.15
+		end
+		local equipped = false
+		for i, f in badges do
+			f.Visible = now < perkUntil[i] and h:GetAttribute("VFPerk" .. i) == kit.perks[i]
+			equipped = equipped or f.Visible
+		end
+		perks.Visible = equipped
 		streak.Visible = playable
 			and p:GetAttribute("VFDeployReady") == "DeadHarbor"
 			and rs:GetAttribute("VFMatchPhase") ~= "Results"
@@ -356,18 +402,30 @@ return function(gui: ScreenGui, events: any)
 			return
 		end
 		score = kit.points(c)
-		if score ~= oldScore or meter:GetAttribute("Compact") ~= touch then
-			meter:SetAttribute("Compact", touch)
-			meter.Text = string.format("%d / %d", score, kit.tiers[3]) .. (if touch then "" else "  STREAK")
-			fill.Size = UDim2.fromScale(math.clamp(score / kit.tiers[3], 0, 1), 1)
-			oldScore = score
+		if score > oldScore and oldScore >= 0 then
+			summaryUntil = now + 1.65
 		end
+		local target = mobile.nextTarget(score, kit.tiers)
+		local summary = target ~= nil and now < summaryUntil
+		meter.Visible = summary
+		track.Visible = summary
+		if target and (score ~= oldScore or meter:GetAttribute("Compact") ~= touch) then
+			meter:SetAttribute("Compact", touch)
+			meter.Text = string.format("%d / %d", score, target) .. (if touch then "" else "  STREAK")
+			fill.Size = UDim2.fromScale(math.clamp(score / target, 0, 1), 1)
+		end
+		oldScore = score
 		firstReady = nil
 		for i, card in cards do
 			local expiry = h:GetAttribute("VFTier" .. i)
 			local status = kit.state(score, i, expiry, stamp)
 			local ready = status == "READY"
 			local active = status == "ACTIVE"
+			if previous[i] == "ACTIVE" and status == "USED" then
+				spentUntil[i] = now + 1.4
+			end
+			card.frame.Visible = mobile.showTier(status, summary and kit.tiers[i] == target, now < spentUntil[i])
+			card.tap.Visible = ready
 			if ready and not firstReady then
 				firstReady = i
 			end
@@ -377,8 +435,9 @@ return function(gui: ScreenGui, events: any)
 				end
 				previous[i] = status
 				card.frame:SetAttribute("Status", status)
-				local col = if ready then G elseif active then C elseif status == "USED" then A.edge else M
-				card.tint(if active or ready then col else A.edge)
+				local col = if ready then G elseif active then C elseif status == "USED" then M else W
+				card.line.BackgroundColor3 = col
+				card.line.Visible = active or ready
 				card.icon(col)
 				card.title.TextColor3 = if status == "USED" then A.edge elseif status == "LOCKED" then M else W
 				card.state.TextColor3 = col

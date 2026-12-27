@@ -148,7 +148,8 @@ local function position()
 	end
 	local k = math.clamp(math.min(size.Y / 375, size.X / 690), 0.8, 1.12)
 	local touchLayout = game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch
-	launcher.Position = UDim2.new(1, if touchLayout then -68 * k else -15 * k, 0, 34 * k)
+	launcher.Visible = not touchLayout and not layer.Visible
+	launcher.Position = UDim2.new(1, -15 * k, 0, 34 * k)
 end
 game:GetService("UserInputService"):GetPropertyChangedSignal("PreferredInput"):Connect(position)
 local function blocked(b: TextButton): boolean
@@ -180,7 +181,7 @@ local function blocked(b: TextButton): boolean
 	if at.X - size.X * 0.5 < math.min(140, area.X * 0.26) and at.Y + size.Y * 0.5 > area.Y - 120 then
 		return true
 	end
-	return overlaps(launcher)
+	return launcher.Visible and overlaps(launcher)
 end
 local sync: () -> () = function() end
 local shortKeys: { [string]: string } = {
@@ -523,7 +524,7 @@ local function syncMenuVisibility()
 			capturing = false
 			feedback = nil
 			layer.Visible = false
-			launcher.Visible = true
+			launcher.Visible = input.PreferredInput ~= Enum.PreferredInput.Touch
 			if touch then
 				touch.configure(saved)
 			end
@@ -599,7 +600,7 @@ local function close(commit: boolean)
 		frozenType = nil
 		frozenCamera = nil
 	end
-	launcher.Visible = true
+	launcher.Visible = input.PreferredInput ~= Enum.PreferredInput.Touch
 	if touch then
 		touch.configure(saved)
 	end
@@ -897,6 +898,7 @@ local function finish(cam: Camera, focus: boolean)
 	cam.CFrame = CFrame.new(pivot + delta:VectorToWorldSpace(cam.CFrame.Position - pivot)) * rot
 end
 return {
+	open = open,
 	start = start,
 	finish = finish,
 	reset = clear,

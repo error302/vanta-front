@@ -189,6 +189,9 @@ return function(gui: ScreenGui)
 	local relayPad: BasePart? = nil
 	local nextRelay = 0
 	local lastTitle = ""
+	local lastMode = ""
+	local briefingUntil = 0
+	footer.Visible = false
 	local hidden = false
 	local function refreshRelay()
 		local stage = game.ReplicatedStorage:GetAttribute("RelayIndex") or 0
@@ -278,7 +281,15 @@ return function(gui: ScreenGui)
 		local scan = body and (body:GetAttribute("VFSweep") or 0) > stamp
 		local rs = game.ReplicatedStorage
 		local mode = rs:GetAttribute("VFMatchMode")
-		playlist.Text = if onDock then (if duel then mode or "" else "SOLO RELAY") else "TRAINING"
+		local currentMode = if onDock then (if duel then mode or "" else "SOLO RELAY") else "TRAINING"
+		if currentMode ~= lastMode then
+			lastMode = currentMode
+			playlist.Text = currentMode
+			briefingUntil = now + 2.35
+		end
+		footer.Visible = now < briefingUntil or jam == true or scan == true or not onDock
+		playlist.Visible = now < briefingUntil or not onDock
+
 		local arena = workspace:FindFirstChild("VF_Arena")
 		local function plot(icon: GuiObject, point: Vector3)
 			local delta = point - pos

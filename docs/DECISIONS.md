@@ -1,3 +1,5 @@
+HUD-11 | Reserve the center for aim and brief hit feedback. Keep fire, aim, stance and Menu in place. Present movement and reload in context and retain configured shortcuts. Keep ready streaks actionable and show only the next locked target briefly on score gain. Reuse the existing match menu for view and Controls. Preserve server authority and trial scope.
+
 MOB-10 | Put the live map name and current playlist on one transparent target. Share the free part of the native top bar only if it fits. Turn the local touch and pad operator with the camera in active combat. Preserve the authoritative aim cones, server counters, test-only arsenal scope and user layout overrides.
 
 HUD-09 | Keep HUD and game camera separate. Scale each cluster uniformly. Share FieldKit scoring and per-life server tokens. Reward short elimination chains and critical-health wins visually without extra score. Use existing built-in sound clips until original assets are approved. Retain inherited work and do not publish the trial arsenal.

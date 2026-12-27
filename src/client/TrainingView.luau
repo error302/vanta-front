@@ -453,8 +453,9 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		Inputs.touch.Pulse.Visible = not stowed or h:GetAttribute("VFFrag") ~= nil
 		Inputs.touch.LeftFire.Visible = not stowed
 		Inputs.touch.Aim.Visible = not stowed
-		Inputs.touch.Reload.Visible = not stowed
-		Inputs.touch.motion(mode, tactical, Inputs.isHeld("Sprint"), h:GetAttribute("VFStayLow") == true)
+		Inputs.touch.motion(mode, tactical, Inputs.isHeld("Sprint"), h:GetAttribute("VFStayLow") == true,
+			h.MoveDirection.Magnitude > 0.12, Inputs.isHeld("Aim"), desk.active(),
+			h:GetAttribute("VFRefill") == nil and (h:GetAttribute("VFCharge") or 0) < (h:GetAttribute("VFCapacity") or 24))
 	end
 	local focus = focusActive(h, mode)
 	local reduced = player:GetAttribute("VFReducedMotion") == true

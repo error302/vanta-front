@@ -1,3 +1,5 @@
+HUD-11 READY FOR REVIEW | Verified the seven updated HUD scripts in canonical Studio with inherited local edits. Five default touch controls at rest, contextual movement, one next streak target and shared camera and controls menu. Evidence in docs/evidence/HUD-11. Trial gear remains Studio-only. Private build, no release.
+
 MOB-10 READY FOR REVIEW | Implementation 9863602. Combined private Studio build on 48bd04a. Landscape lobby, touch fire, operator facing and compact HUD verified in Solo Relay. Read docs/evidence/MOB-10/README.md before any release. Trial inventory and equipment remain Studio-only. Human multiplayer and voice, physical devices, A47 and owner release approval are open.
 
 HUD-09 READY FOR REVIEW | Implementation 1bd1439 and the integrated local changes. Base b30733a with inherited edits. 133 mapped scripts, 39 offline suites, private Solo Relay, timed streak drill, phone simulator. See docs/evidence/HUD-09/README.md for multiplayer scope and limitations.

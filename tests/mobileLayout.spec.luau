@@ -4,6 +4,19 @@ assert(layout.lobbyLift(677, 280, 58, 513) == 52, "phone shares top bar")
 assert(layout.lobbyLift(677, 280, 58, 241) == 0, "avoid native actions")
 assert(layout.lobbyLift(677, 280, 36, 513) == 0, "shallow inset stacks")
 assert(layout.lobbyLift(1280, 720, 58, 1040) == 0, "desktop stays wide")
+for _, status in { "READY", "ACTIVE" } do
+	assert(layout.showTier(status, false, false), "usable and running tiers stay available")
+end
+local costs = { 300, 550, 850 }
+assert(layout.nextTarget(100, costs) == 300, "next score target should be 300")
+assert(layout.nextTarget(300, costs) == 550, "next score target should be 550")
+assert(layout.nextTarget(550, costs) == 850, "next score target should be 850")
+assert(layout.nextTarget(850, costs) == nil, "next score target should be nil")
+assert(not layout.showTier("USED", true, false), "a score gain never revives a consumed token")
+assert(not layout.showTier("LOCKED", false, false), "no idle locked tiles")
+assert(layout.showTier("LOCKED", true, false), "progress reveals the threshold")
+assert(layout.showTier("USED", false, true), "consumption acknowledgement")
+assert(not layout.showTier("USED", false, false), "expired tile clears")
 local screens = {
 	{ 479, 249 },
 	{ 530, 270 },

@@ -1,3 +1,5 @@
+HUD-11 | Simplified mobile combat controls, reduced health and ammo framing, timed map and perk labels, hidden depleted equipment and collapsed idle streaks. Shared match menu now uses the map title and a distinct Resume action. No gameplay balance changes.
+
 MOB-10 | Restaged the lobby, opened the map title, added two independent trigger holds and a view switch, corrected touch and pad facing, separated the compact jump and fire hit areas, and added capacity-relative low ammo feedback.
 
 HUD-09 | CombatHUD takes over from FieldHUD. Added live score, activity, objectives, scorestreak states, equipped perks, gear controls, squad resupply and shield. Reduced ultrawide camera distortion and Dead Harbor saturation. Studio only for equipment and trial content.

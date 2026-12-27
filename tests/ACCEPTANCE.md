@@ -1,3 +1,5 @@
+HUD-11 READY FOR REVIEW | See docs/evidence/HUD-11/README.md for the five-control baseline, active movement, real elimination, reload, camera and equipment, compact leave confirmation and separate seeded streak test. Require physical input, readable live team objectives, two-human voice, production kit scope and A47 before release.
+
 MOB-10 READY FOR REVIEW | See docs/evidence/MOB-10/README.md. Repeat mobile firing across a 90 degree turn, drag and lift each finger, check score and audio, test FPS and TPS after respawn, and play a full two-human Domination match with voice. Confirm trial gate differences before release.
 
 HUD-09 READY FOR REVIEW | See docs/evidence/HUD-09/README.md. Recheck independent streak tokens, team refill and shield radius, B ownership and contest, touch safe areas, ADS and reduced motion. Physical controls, human multiplayer, voice and the final audio mix remain open.

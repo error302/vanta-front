@@ -1,3 +1,5 @@
+HUD-11 READY FOR REVIEW | Reduced passive combat HUD and consolidated touch actions. Private Solo Relay and compact layout passed. Pending physical phone, controller and two-human Domination checks. See docs/evidence/HUD-11/README.md.
+
 MOB-10 READY FOR REVIEW | Private Studio desktop and phone simulator evidence in docs/evidence/MOB-10. Human device and release gates remain open.
 
 HUD-09 READY FOR REVIEW | Combat HUD and Dead Harbor camera pass. Next verify two human players, hardware controller, actual phone, proximity voice and final mix. Keep the Studio trial gate closed outside tests. See docs/evidence/HUD-09/README.md.

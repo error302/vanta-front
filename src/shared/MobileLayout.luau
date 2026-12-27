@@ -10,6 +10,21 @@ function M.lobbyLift(width: number, height: number, inset: number, free: number)
 	end
 	return 52
 end
+-- A ready charge stays reachable, and an active one keeps its countdown.
+-- Locked costs and consumed tokens are only needed during feedback.
+function M.showTier(status: string, summary: boolean, justSpent: boolean): boolean
+	return status == "READY" or status == "ACTIVE"
+		or (status == "LOCKED" and summary)
+		or (status == "USED" and justSpent)
+end
+function M.nextTarget(score: number, tiers: { number }): number?
+	for _, cost in ipairs(tiers) do
+		if score < cost then
+			return cost
+		end
+	end
+	return nil
+end
 function M.fit(x: number, y: number)
 	local scale = math.clamp(math.min(y / 375, x / 690), 0.76, 1.20)
 	local h = y / scale

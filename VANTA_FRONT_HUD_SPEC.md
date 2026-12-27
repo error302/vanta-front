@@ -1,3 +1,9 @@
+## HUD-11 contextual combat display
+
+These rules supersede permanent MOB-10 and HUD-09 readouts. At full ammo in default touch FPS, show two triggers, aim, stance and menu alongside the native stick, jump and available kit. Keep the control positions fixed. Reveal reload when needed, movement shortcuts during movement and shoulder swap in third person. Keep configured shortcuts and all editor targets reachable. Open camera and control settings through the match menu.
+
+Keep the map, score, health and weapon readable over the world. Show the map footer briefly at deployment and again on scan or interference. Show equipped perks on spawn and on use. Hide exhausted equipment. After a score increase, show the next locked threshold for 1.65 seconds. Keep available streaks actionable, time active effects and acknowledge spent tokens for 1.4 seconds. Only the server grants or consumes charges.
+
 ## MOB-10 landscape controls
 
 The mobile trigger pair shares a single firing action. Cyan and amber rings identify the two thumb zones. The upper-right view key names the destination camera. The compact HUD uses perk icons, supply counts and individual streak icons. A gray cost is locked, READY is available, cyan seconds indicate activation and USED marks consumption. At one fifth magazine capacity the near-reticle prompt clears within 0.92 s. A server with no trial gear gets a centered magazine tap for reload or rearm.
