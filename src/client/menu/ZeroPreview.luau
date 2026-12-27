@@ -111,7 +111,9 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 					primary:Destroy()
 				end
 				local prop = require(script.Parent.WeaponPreview).primary(model, id, code)
-				prop:ScaleTo(math.min(0.88, 3.65 / prop:GetExtentsSize().Z))
+				-- Undo the inspection zoom so both hand sockets sit on the same datum as the field rig.
+				local imported = id == "ar_01" and prop:FindFirstChild("ARC7")
+				prop:ScaleTo(if imported then 1 / 1.32 else math.min(0.88, 3.65 / prop:GetExtentsSize().Z))
 				primary = prop
 			end
 			(primary :: Model):PivotTo(frames.ARC7)

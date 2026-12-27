@@ -49,11 +49,28 @@ for i = 0, 3 do
 end
 table.insert(profile, NumberSequenceKeypoint.new(1, 1))
 local corrugation = NumberSequence.new(profile)
+-- Narrow catches of sky between rolled channels. A broken salt line and a
+-- damp lower seam replace uniform black bars. Reuse the existing gradients.
+local rolled = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, rgb("56636A")),
+	ColorSequenceKeypoint.new(0.18, rgb("313E45")),
+	ColorSequenceKeypoint.new(0.49, rgb("18272F")),
+	ColorSequenceKeypoint.new(0.74, rgb("263337")),
+	ColorSequenceKeypoint.new(1, rgb("485253")),
+})
+local runoff = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, rgb("6F7E81")),
+	ColorSequenceKeypoint.new(0.12, iron),
+	ColorSequenceKeypoint.new(0.83, seam),
+	ColorSequenceKeypoint.new(0.94, rgb("473A30")),
+	ColorSequenceKeypoint.new(1, rgb("1B252B")),
+})
 local function sheet(panel: SurfaceGui, count: number)
 	for n = 0, count - 1 do
 		local grad = Instance.new("UIGradient")
 		grad.Transparency = corrugation
-		grad.Parent = stripe(panel, n / count, 0, 1 / count, 1, seam)
+		grad.Color = rolled
+		grad.Parent = stripe(panel, n / count, 0, 1 / count, 1, rgb("FFFFFF"))
 	end
 end
 
@@ -104,13 +121,14 @@ return function(scene: Instance, map: Instance)
 			-- Grade the edges of each bay like accumulated salt and grime.
 			local edge = Instance.new("UIGradient")
 			edge.Rotation = 90
+			edge.Color = runoff
 			edge.Transparency = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 0.48),
 				NumberSequenceKeypoint.new(0.14, 1),
 				NumberSequenceKeypoint.new(0.73, 1),
 				NumberSequenceKeypoint.new(1, 0.31),
 			})
-			edge.Parent = stripe(wall, 0, 0, 1, 1, seam)
+			edge.Parent = stripe(wall, 0, 0, 1, 1, rgb("FFFFFF"))
 			if detailed then
 				local number = stripe(wall, 0.56, 0.28 / layers, 0.32, 0.45 / layers, chalk)
 				number.BackgroundTransparency = 1
@@ -186,8 +204,14 @@ return function(scene: Instance, map: Instance)
 						)
 					end
 					local blot = mark(edge + 0.032, 0.74, 0.019, 0.204, rust)
-					blot.BackgroundTransparency = 0.43
-					blot.Rotation = -4
+					blot.BackgroundTransparency = 0.31
+					local fade = Instance.new("UIGradient")
+					fade.Rotation = 90
+					fade.Transparency = NumberSequence.new({
+						NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.49, 0.81),
+						NumberSequenceKeypoint.new(0.9, 0.23), NumberSequenceKeypoint.new(1, 0.94),
+					})
+					fade.Parent = blot
 				end
 			end
 			if detailed then

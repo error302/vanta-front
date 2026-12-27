@@ -257,7 +257,6 @@ for i = 0, 4 do
 end
 local cyber = require(script.Parent.CyberView)
 local eye = v(0, 0.64, 0.19)
-local updateSight: ((string) -> ())? = nil
 if cyber.arc then
 	for _, p in model:GetChildren() do
 		if p == base or p == core then
@@ -282,53 +281,6 @@ if cyber.arc then
 	anchor.Name = "FocusCenter"
 	anchor.Position = eye
 	anchor.Parent = base
-	-- FocusCenter is unchanged. Rebuild only the cosmetic sight when the
-	-- equipped socket changes, never on camera or movement updates.
-	local parts: { Part } = {}
-	local lastStyle = -1
-	updateSight = function(id: string)
-		local code = player:GetAttribute("VFArcBuild") or 0
-		local style = if id == "ar_01" and Arc.valid(code) then Arc.choice(code, 1) else 1
-		if style == lastStyle then
-			return
-		end
-		lastStyle = style
-		for _, old in parts do
-			old:Destroy()
-		end
-		table.clear(parts)
-		local function rail(offset: Vector3, size: Vector3, color: Color3, angle: number?): Part
-			local p = piece(Vector3.zero, size, color, false, 0)
-			p.Name = "SightFrame"
-			p.CFrame = base.CFrame * CFrame.new(eye + offset) * CFrame.Angles(0, 0, angle or 0)
-			table.insert(parts, p)
-			return p
-		end
-		local width = if style == 2 then 0.173 else 0.122
-		local tint = if style == 2 then Color3.fromHex("FFBC60") else aqua
-		for _, side in { -1, 1 } do
-			local x = side * width
-			rail(v(x, -0.043, 0), v(0.035, 0.198, 0.104), alloy)
-			rail(v(x + side * 0.018, -0.073, 0), v(0.015, 0.104, 0.093), dark)
-			rail(v(x, -0.085, 0.055), v(0.021, 0.042, 0.011), dark)
-			rail(v(x, 0.034, 0.052), v(0.028, 0.011, 0.009), silver)
-			rail(v(x, 0, 0.053), v(0.022, 0.009, 0.004), tint).Material = Enum.Material.Neon
-			if style ~= 0 then
-				rail(v(side * (width - 0.026), 0.077, 0), v(0.034, 0.099, 0.104), alloy, side * math.pi / 4)
-			end
-		end
-		if style ~= 0 then
-			rail(v(0, 0.107, 0), v(2 * width - 0.092, 0.032, 0.104), dark)
-			rail(v(0, 0.119, 0.052), v(2 * width - 0.108, 0.009, 0.01), alloy)
-			local lens = rail(v(0, -0.015, 0), v(2 * width - 0.035, 0.185, 0.012), tint)
-			lens.Name = "SightLens"
-			lens.Material = Enum.Material.Glass
-			lens.Transparency = 0.8
-		end
-		-- The existing FocusDot draws the aligned reticle at the optical
-		-- center. A second physical dot produces a false off-axis hip mark.
-		model:SetAttribute("SightStyle", style)
-	end
 end
 local leftGrip = model:FindFirstChild("LeftGripAttachment", true) :: Attachment?
 if not leftGrip or not leftGrip:IsA("Attachment") then
@@ -437,36 +389,10 @@ local function point(cam: Camera): Vector2
 	end
 	return opticalCenter(cam)
 end
+local gloves = require(script.Parent.FieldGloves)
 local hands: { [number]: Model } = {}
 for _, s in { -1, 1 } do
-	local hand = Instance.new("Model")
-	hand.Name = "VF_Glove"
-	local palm = part("Palm", v(0.34, 0.3, 0.4), dark, false)
-	palm.CFrame = CFrame.identity
-	palm.Shape = Enum.PartType.Ball
-	palm.Parent = hand
-	hand.PrimaryPart = palm
-	local function detail(offset: Vector3, size: Vector3, color: Color3, angle: Vector3?): Part
-		local rx, ry, rz = if angle then angle.X else 0, if angle then angle.Y else 0, if angle then angle.Z else 0
-		local p = part("Glove", size, color, false)
-		p.CFrame = CFrame.new(offset) * CFrame.Angles(rx, ry, rz)
-		p.Parent = hand
-		return p
-	end
-	-- Back-of-hand shell, wrist cuff and a cloth band keep the glove readable
-	-- against the dark prop without adding uploaded geometry.
-	detail(v(0, -0.1, 0.28), v(0.3, 0.3, 0.52), alloy)
-	detail(v(0, -0.03, 0.5), v(0.315, 0.27, 0.09), dark)
-	detail(v(0, 0.005, 0.44), v(0.27, 0.19, 0.05), Color3.fromHex("827355"))
-	-- Four curled fingers in two segments wrap the grip (-z).
-	for i = -1, 2 do
-		local x = (i - 0.5) * 0.074
-		detail(v(x, 0.06, -0.12), v(0.068, 0.17, 0.17), alloy, v(-0.35, 0, 0))
-		detail(v(x, 0.035, -0.22), v(0.062, 0.12, 0.12), dark, v(-0.8, 0, 0))
-	end
-	-- Thumb crosses the grip from the palm side; the mirror keeps it inward.
-	detail(v(-s * 0.14, 0.02, -0.04), v(0.1, 0.12, 0.24), dark, v(0, 0, s * 0.5))
-	detail(v(-s * 0.15, 0.04, -0.17), v(0.085, 0.09, 0.14), alloy, v(0.4, 0, s * 0.7))
+	local hand = gloves.make(s)
 	hands[s] = hand
 end
 -- DEV_ONLY sleeve follows the cuff toward a camera-relative elbow. The
@@ -491,6 +417,7 @@ if cyber.arc then
 	end
 	band(1.62, 0.5, 0.535, Color3.fromHex("2E3534"))
 	band(2.2, 1.4, 0.535, Color3.fromHex("2E3534"))
+	gloves.finishSleeve(sleeve)
 	sleeve.WorldPivot = CFrame.identity
 end
 local blade = Instance.new("Model")
@@ -527,9 +454,6 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local refill = h:GetAttribute("VFRefill")
 	local charge = h:GetAttribute("VFCharge") or 24
 	local id = h:GetAttribute("VFWeapon") or "ar_01"
-	if updateSight then
-		updateSight(id)
-	end
 	local reloadScale = if player:GetAttribute("VFPerkQuickHands") == true then 0.75 else 1
 	local phase = if refill
 		then math.clamp(

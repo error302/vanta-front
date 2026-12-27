@@ -2,6 +2,8 @@
 -- DEV_ONLY visual variants reuse the local shell. None of these parts participate in queries.
 local catalog = require(game.ReplicatedStorage.shared.TrialArsenal)
 local finish = require(script.Parent.ArcFinish)
+local sockets = require(script.Parent.ArcSockets)
+local player = game:GetService("Players").LocalPlayer
 local v = Vector3.new
 local cf = CFrame.new
 local function metal(size: Vector3, color: string)
@@ -20,7 +22,8 @@ end
 return function(model: Model, core: BasePart)
 	local shell = model:FindFirstChild("TrialShell") :: MeshPart?
 	local original = if shell then shell.Size else Vector3.one
-	local previous = ""
+	local previous, previousCode = "", -1
+	local optics: Folder? = nil
 	local spark: Model? = nil
 	local trim: Folder? = nil
 	local pieces: { BasePart } = {}
@@ -44,10 +47,11 @@ return function(model: Model, core: BasePart)
 	local last: CFrame? = nil
 	local x, velocity = 0, 0
 	local function variant(id: string)
-		if previous == id or not shell then
+		local code = if id == "ar_01" then player:GetAttribute("VFArcBuild") or 0 else 1
+		if (previous == id and previousCode == code) or not shell then
 			return
 		end
-		previous = id
+		previous, previousCode = id, code
 		local w = catalog.get(id)
 		if w.kind == "MELEE" then
 			return
@@ -73,16 +77,24 @@ return function(model: Model, core: BasePart)
 			trim = finish(model, model:GetPivot(), 1)
 		end
 		local handgun = w.kind == "HANDGUN"
+		if optics then
+			optics:Destroy()
+			optics = nil
+		end
+		if handgun then
+			model:SetAttribute("SightStyle", nil)
+		else
+			optics = sockets(model, model:GetPivot(), 1, code)
+		end
 		shell.Transparency = if handgun then 1 else 0
 		if handgun then
 			if not spark then
-				spark = require(script.Parent.menu.WeaponPreview).buildSpark(model)
+				spark = require(script.Parent.SparkShell)(model)
 				assert(spark, "Missing Spark model")
 				spark.WorldPivot = CFrame.identity
 			end
 			spark:PivotTo(model:GetPivot() * cf(0, 0.16, -0.05))
 			spark.Parent = model
-			add(v(0.18, 0.095, 0.18), cf(0, 0.493, 0.19), "27313A")
 		elseif spark then
 			spark.Parent = nil
 		end
@@ -90,15 +102,6 @@ return function(model: Model, core: BasePart)
 		shell.Size = original * v(1, 1, length)
 		local tip = if handgun then -0.91 else -0.1627 - 1.3873 * length
 		local bore = if handgun then 0.34 else 0.065
-		if id == "ar_01" then
-			for _, side in { -1, 1 } do
-				add(v(0.022, 0.078, 0.62), cf(side * 0.122, 0.065, -0.83), "222B30")
-				add(v(0.024, 0.009, 0.59), cf(side * 0.123, 0.103, -0.83), "788388")
-				for i = 0, 2 do
-					add(v(0.03, 0.034, 0.034), cf(side * 0.127, 0.065, -0.59 - i * 0.24), "9A9278", true)
-				end
-			end
-		end
 		if w.kind == "LMG" then
 			add(v(0.39, 0.52, 0.52), cf(0, -0.32, -0.45), "30383D", true)
 		elseif w.kind == "SNIPER" then

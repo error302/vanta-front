@@ -1,3 +1,5 @@
+ART-15 READY FOR REVIEW | ARC-7, Spark, ZERO, NOVA, first-person hand and freight pass. PBR maps prepared. Verify as described in docs/evidence/ART-15/README.md when the owner's Play session ends.
+
 FRONTEND-14 / TRAVERSAL-13 / POLISH-12 READY FOR REVIEW | Arrival, lobby navigation, combat readability, ARC-7, mantle, safe areas, operators and Dead Harbor. Evidence in docs/evidence/POLISH-12/README.md. Next use the production kit on physical inputs for a two-human Domination match with saves and eligible peer voice. A47 remains open.
 
 HUD-11 READY FOR REVIEW | Reduced passive combat HUD and consolidated touch actions. Private Solo Relay and compact layout passed. Pending physical phone, controller and two-human Domination checks. See docs/evidence/HUD-11/README.md.

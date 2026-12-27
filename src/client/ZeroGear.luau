@@ -5,6 +5,20 @@ local rubber, web, shell = rgb("101A1C"), rgb("263234"), rgb("283442")
 local sage, trim, alloy = rgb("394653"), rgb("626E68"), rgb("91988E")
 local ember = rgb("B85A30")
 local metal = Enum.Material.Metal
+local woven: { [string]: boolean } = {
+	Collar = true,
+	Spine = true,
+	Harness = true,
+	Webbing = true,
+	Yoke = true,
+	Pouch = true,
+	Keeper = true,
+	Lid = true,
+	ThighLoop = true,
+	Forearm = true,
+	HipCase = true,
+	HipFlap = true,
+}
 local cf, rot = CFrame.new, CFrame.Angles
 local dome, barrel = Enum.MeshType.Sphere, Enum.MeshType.Cylinder
 
@@ -26,7 +40,11 @@ local function fit(suit: Model, parts: { BasePart }, centers: { CFrame }, bones:
 		p.CanQuery = false
 		p.CanTouch = false
 		p.CastShadow = false
-		p.Material = if hard then metal else Enum.Material.SmoothPlastic
+		p.Material = if woven[name]
+			then Enum.Material.Fabric
+			elseif color == rubber then Enum.Material.Rubber
+			elseif hard and color ~= shell then metal
+			else Enum.Material.SmoothPlastic
 		p.Color = color
 		if meshType then
 			local mesh = Instance.new("SpecialMesh")
@@ -41,9 +59,9 @@ local function fit(suit: Model, parts: { BasePart }, centers: { CFrame }, bones:
 	-- A tapered frame behind four separate overlapping, rounded back plates.
 	-- Keep all rear ridges below Z 0.87 to clear the holstered ARC-7.
 	add("Liner", v(1.26, 1.65, 0.67), cf(0, 3.89, 0.445), rubber, dome)
-	add("Spine", v(1.01, 1.23, 0.31), cf(0, 3.84, 0.536), web)
+	add("Spine", v(1.01, 1.23, 0.31), cf(0, 3.84, 0.536), web, dome)
 	add("Handle", v(0.44, 0.14, 0.15), cf(0, 4.589, 0.53), rubber, barrel)
-	add("Collar", v(1.07, 0.24, 1.04), cf(0, 4.685, 0.081) * rot(-0.15, 0, 0), web, barrel)
+	add("Collar", v(1.125, 0.338, 1.125), cf(0, 4.707, 0.027) * rot(0.055, 0, 0), web, dome)
 	for i = 0, 3 do
 		local w = if i == 0 then 0.99 elseif i == 3 then 1.01 else 1.115
 		local row = cf(0, 4.31 - i * 0.285, 0.565) * rot(-0.19, 0, 0)
@@ -52,7 +70,11 @@ local function fit(suit: Model, parts: { BasePart }, centers: { CFrame }, bones:
 	end
 	for _, s in { -1, 1 } do
 		add("Harness", v(0.226, 0.25, 0.92), cf(s * 0.508, 4.433, 0.031) * rot(0.36, 0, -s * 0.36), web, dome)
-		add("Yoke", v(0.15, 0.49, 0.168), cf(s * 0.46, 4.393, 0.408) * rot(-0.66, 0, s * 0.22), sage)
+		add("Yoke", v(0.15, 0.49, 0.168), cf(s * 0.46, 4.393, 0.408) * rot(-0.66, 0, s * 0.22), sage, dome)
+		local strap = cf(s * 0.428, 4.083, -0.369) * rot(-0.119, -s * 0.422, -s * 0.187)
+		add("Harness", v(0.148, 0.879, 0.173), strap, web, dome)
+		add("Webbing", v(0.102, 0.764, 0.051), strap * cf(0, -0.019, -0.061), rubber, dome)
+		add("Clip", v(0.159, 0.069, 0.074), strap * cf(0, 0.036, -0.083), trim, barrel, true)
 		add("Webbing", v(0.106, 1.17, 0.056), cf(s * 0.331, 3.88, 0.777) * rot(0, s * 0.31, 0), rubber)
 		add("Buckle", v(0.164, 0.148, 0.06), cf(s * 0.331, 4.146, 0.816) * rot(0, s * 0.31, 0), trim, nil, true)
 		add("Slot", v(0.102, 0.057, 0.041), cf(s * 0.343, 4.146, 0.842) * rot(0, s * 0.31, 0), rubber)
@@ -85,7 +107,7 @@ local function fit(suit: Model, parts: { BasePart }, centers: { CFrame }, bones:
 	for i = -1, 1 do
 		add("PatchBar", v(0.258, 0.022, 0.02), crown * cf(0, i * 0.048, 0.027), if i == 0 then sage else alloy)
 	end
-	add("Bridge", v(0.266, 0.092, 0.361), cf(0, 5.943, -0.111) * rot(-0.17, 0, 0), web, barrel, true)
+	add("Bridge", v(0.218, 0.085, 0.371), cf(0, 5.918, -0.111) * rot(-0.17, 0, 0), web, dome, true)
 	for _, s in { -1, 1 } do
 		add("RearBand", v(0.414, 0.103, 0.064), cf(s * 0.341, 5.311, 0.41) * rot(0, s * 0.714, 0), rubber)
 		add("Bail", v(0.078, 0.301, 0.09), cf(s * 0.528, 5.367, 0.167) * rot(0.19, 0, -s * 0.193), trim, nil, true)
@@ -111,9 +133,8 @@ local function fit(suit: Model, parts: { BasePart }, centers: { CFrame }, bones:
 		bone = side .. "UpperArm"
 		local shoulder = cf(0.796 * s, 4.144, 0) * rot(0, 0, 0.22 * s)
 		add("Mantle", v(0.512, 0.562, 0.635), shoulder, shell, dome, true)
-		add("Scapula", v(0.465, 0.151, 0.556), shoulder * cf(0, 0.14, 0) * rot(0.09, 0, -s * 0.49), web, barrel, true)
+		add("Scapula", v(0.519, 0.196, 0.612), shoulder * cf(0, 0.14, 0) * rot(0.09, 0, -s * 0.49), web, dome, true)
 		add("ShoulderRim", v(0.532, 0.125, 0.639), shoulder * cf(0, -0.151, 0), rubber, barrel)
-		add("ArmBand", v(0.51, 0.179, 0.577), shoulder * cf(0, -0.313, 0), sage, barrel)
 		add("Badge", v(0.049, 0.178, 0.264), shoulder * cf(s * 0.25, 0.043, 0), rubber)
 		add("Insignia", v(0.019, 0.044, 0.159), shoulder * cf(s * 0.279, 0.043, 0) * rot(0.53, 0, 0), alloy)
 		bone = side .. "LowerArm"

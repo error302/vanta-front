@@ -1,6 +1,43 @@
 --!strict
 -- PROPOSED field interpretations of roster sections 3.2, 3.4 and 3.6.
 local v, cf, rot, rgb = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromHex
+local cloth: { [string]: boolean } = {
+	Jacket = true,
+	Bib = true,
+	Lapel = true,
+	Harness = true,
+	Lining = true,
+	Collar = true,
+	RaceCollar = true,
+	Seam = true,
+	Sleeve = true,
+	Pocket = true,
+	Cowl = true,
+	Hood = true,
+	Placket = true,
+	Fold = true,
+	Woven = true,
+}
+local hardware: { [string]: boolean } =
+	{ Zip = true, Clasp = true, Lock = true, Insert = true, Filter = true, Sensor = true }
+local moulded: { [string]: boolean } = {
+	Intake = true,
+	Chin = true,
+	Jaw = true,
+	Headset = true,
+	Lock = true,
+	Insert = true,
+	Shoulder = true,
+	Cap = true,
+	Guard = true,
+	Knee = true,
+	Gasket = true,
+	Visor = true,
+	Lapel = true,
+	Pocket = true,
+	Bib = true,
+	Backplate = true,
+}
 local dark, hair = rgb("181E26"), rgb("14141A")
 local function dress(id: string, model: Model, parts: { BasePart }, offsets: { CFrame }, bones: { string }): BasePart
 	local nova, echo = id == "op_nova", id == "op_echo"
@@ -9,13 +46,17 @@ local function dress(id: string, model: Model, parts: { BasePart }, offsets: { C
 	local skin = rgb(if nova then "AD7459" elseif echo then "BC876D" else "664032")
 	-- Tint the cloned undersuit only. Retain the authored fabric and wear.
 	if nova or echo then
-		local tint = rgb(if nova then "137796" else "366F78")
+		local tint = rgb(if nova then "5D789D" else "798D8C")
 		for i, part in parts do
 			if bones[i] ~= "ARC7" and part:IsA("MeshPart") then
-				part.Color = tint
 				local surface = part:FindFirstChildOfClass("SurfaceAppearance")
 				if surface then
-					surface.Color = tint
+					part.Color = Color3.new(1, 1, 1)
+					surface.Color = if surface:GetAttribute("VFApproved") == true
+						then rgb(if nova then "B2ADDC" else "DDCDAF")
+						else tint
+				else
+					part.Color = if part.TextureID == "" then dark else tint
 				end
 			end
 		end
@@ -31,8 +72,12 @@ local function dress(id: string, model: Model, parts: { BasePart }, offsets: { C
 		p.CanTouch = false
 		p.CanCollide = false
 		p.CanQuery = false
-		p.Material = Enum.Material.SmoothPlastic
-		if not flat then
+		p.Material = if cloth[name]
+			then Enum.Material.Fabric
+			elseif hardware[name] then Enum.Material.Metal
+			elseif name == "Sole" or name == "Cuff" or name == "Gasket" then Enum.Material.Rubber
+			else Enum.Material.SmoothPlastic
+		if not flat or (nova and moulded[name]) then
 			local mesh = Instance.new("SpecialMesh")
 			mesh.MeshType = Enum.MeshType.Sphere
 			mesh.Parent = p
@@ -169,7 +214,7 @@ local function dress(id: string, model: Model, parts: { BasePart }, offsets: { C
 			local lens = helmet * cf(s * 0.216, 0.012, -0.481) * rot(0, -0.39 * s, 0.13 * s)
 			shell("Gasket", v(0.531, 0.36, 0.107), lens, dark)
 			shell("Visor", v(0.505, 0.258, 0.075), lens * cf(0, 0, -0.073), glass).Material = Enum.Material.Metal
-			shell("Signal", v(0.482, 0.055, 0.023), lens * cf(0, 0.038, -0.116), mint).Material = Enum.Material.Neon
+			shell("Signal", v(0.367, 0.024, 0.017), lens * cf(0, 0.038, -0.108), mint).Material = Enum.Material.Neon
 			shell("GlassEdge", v(0.245, 0.027, 0.021), lens * cf(s * 0.123, -0.068, -0.116), trim)
 			local side = helmet * cf(s * 0.465, 0, 0.018)
 			shell("Headset", v(0.16, 0.42, 0.355), side * rot(-0.19, 0, 0), plum)

@@ -18,14 +18,9 @@ local function resolve(): Instance?
 end
 local flip = CFrame.Angles(0, math.pi, 0)
 local v = Vector3.new
+local surfaceFinish = require(script.Parent.SurfaceFinish)
 local function tone(mesh: MeshPart)
-	-- Keep the source texture and its wear, subdue the hot red atlas channel.
-	mesh.Color = Color3.fromRGB(99, 151, 158)
-	mesh.Material = Enum.Material.Metal
-	local surface = mesh:FindFirstChildOfClass("SurfaceAppearance")
-	if surface then
-		surface.Color = mesh.Color
-	end
+	surfaceFinish(mesh, resolve())
 end
 -- Shoulder loading follows the planted shoe, even on a strafe. Build every
 -- rotation around the bind joint so the existing arm solver retains both grips.

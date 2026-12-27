@@ -5,11 +5,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MenuTheme = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme"))
 
 local WeaponPreview = {}
+local surfaceFinish = require(script.Parent.Parent.SurfaceFinish)
 
 export type Preview = {
 	frame: ViewportFrame,
 	model: Model,
-	setWeapon: (weaponId: string) -> (),
+	setWeapon: (weaponId: string, code: number?) -> (),
 	rotate: (deltaX: number, deltaY: number) -> (),
 	setZoom: (delta: number) -> (),
 	focusSlot: (slotName: string?) -> (),
@@ -44,6 +45,7 @@ local function buildArc(parent: Instance)
 	local mesh = folder and folder:FindFirstChild("ARC7", true)
 	if mesh and mesh:IsA("MeshPart") then
 		local copy = mesh:Clone()
+		surfaceFinish(copy, art)
 		copy.Anchored = true
 		copy.CanCollide = false
 		copy.CanTouch = false
@@ -265,48 +267,7 @@ local function buildSniper(parent: Instance)
 	return body
 end
 
--- Procedural Spark sidearm shell. Clearly marked as a placeholder.
-local function buildSpark(parent: Instance)
-	local body = Instance.new("Model")
-	body.Name = "Proc_Spark"
-	local dark = hex("161C26")
-	local graphite = hex("2B3543")
-	local steel = hex("5B6B7E")
-	local polymer = hex("232830")
-	local accent = hex("4FD8E8")
-	local amber = hex("FFB454")
-	local metal, plastic, neon = Enum.Material.Metal, Enum.Material.SmoothPlastic, Enum.Material.Neon
-
-	local function block(size: Vector3, at: CFrame, color: Color3, material: Enum.Material?)
-		part(body, size, color, material).CFrame = at
-	end
-	local function tube(diameter: number, length: number, at: CFrame, color: Color3, material: Enum.Material?)
-		local p = part(body, Vector3.new(length, diameter, diameter), color, material)
-		p.Shape = Enum.PartType.Cylinder
-		p.CFrame = at * CFrame.Angles(0, math.pi / 2, 0)
-	end
-
-	block(Vector3.new(0.26, 0.22, 0.95), CFrame.new(0, 0.18, -0.15), graphite, metal)
-	block(Vector3.new(0.22, 0.16, 0.7), CFrame.new(0, 0.02, 0), dark, metal)
-	local grip = CFrame.new(0, -0.28, 0.24) * CFrame.Angles(-0.24, 0, 0)
-	block(Vector3.new(0.22, 0.55, 0.3), grip, polymer, plastic)
-	block(Vector3.new(0.23, 0.06, 0.31), grip * CFrame.new(0, -0.3, 0), steel, metal)
-	tube(0.07, 0.26, CFrame.new(0, 0.18, -0.7), steel, metal)
-	tube(0.09, 0.08, CFrame.new(0, 0.18, -0.82), dark, metal)
-	-- Trigger guard and trigger.
-	block(Vector3.new(0.04, 0.14, 0.05), CFrame.new(0, -0.12, -0.16), steel, metal)
-	block(Vector3.new(0.04, 0.04, 0.26), CFrame.new(0, -0.18, -0.04), steel, metal)
-	block(Vector3.new(0.035, 0.08, 0.04), CFrame.new(0, -0.12, -0.06) * CFrame.Angles(0.2, 0, 0), dark, metal)
-	-- Sights and a single status accent.
-	block(Vector3.new(0.04, 0.06, 0.05), CFrame.new(0, 0.31, -0.5), steel, metal)
-	for _, side in { -1, 1 } do
-		block(Vector3.new(0.04, 0.05, 0.04), CFrame.new(side * 0.07, 0.31, 0.18), steel, metal)
-	end
-	block(Vector3.new(0.02, 0.04, 0.36), CFrame.new(0.13, 0.18, -0.2), accent, neon)
-	block(Vector3.new(0.05, 0.05, 0.05), CFrame.new(0, 0.28, 0.26), amber, neon)
-	body.Parent = parent
-	return body
-end
+local buildSpark = require(script.Parent.Parent.SparkShell)
 
 -- Choose an original procedural shell for a kit id. Sniper ids share the
 -- marksman model, sidearm ids the sidearm, everything else the ARC-7 pattern.
@@ -321,7 +282,7 @@ end
 
 -- The lobby and bench share the same cosmetic primary. Never clone gameplay tools.
 local catalog = require(ReplicatedStorage.shared.TrialArsenal)
-local arc = require(ReplicatedStorage.shared.ArcBuild)
+local sockets = require(script.Parent.Parent.ArcSockets)
 function WeaponPreview.primary(parent: Instance, id: string, code: number): Model
 	local body = buildWeapon(id, parent)
 	local kind = catalog.get(id).kind
@@ -356,48 +317,11 @@ function WeaponPreview.primary(parent: Instance, id: string, code: number): Mode
 				Enum.PartType.Cylinder
 		end
 	end
-	if id == "ar_01" then
-		if mesh and mesh:IsA("MeshPart") then
-			-- buildArc scales the imported mesh around its center.
-			require(script.Parent.Parent.ArcFinish)(body, cf(v(0, 0.02, 0.1627) * 1.32), 1.32)
-		end
-		local optic = arc.choice(code, 1)
-		if optic ~= 0 then
-			local width = if optic == 1 then 0.34 else 0.51
-			local glass =
-				trim("Sight", v(width, 0.25, 0.04), cf(0, 0.47, 0.19), if optic == 1 then "61CCE0" else "FBB565")
-			glass.Material = Enum.Material.Glass
-			glass.Transparency = 0.25
-			for _, side in { -1, 1 } do
-				trim("Frame", v(0.048, 0.34, 0.21), cf(side * width / 2, 0.435, 0.19), "3B464C")
-			end
-			trim("Hood", v(width + 0.046, 0.05, 0.21), cf(0, 0.62, 0.19), "75848B")
-		end
-		local offsets = {
-			[2] = cf(0, 0.07, -1.41),
-			[3] = cf(0, 0.07, -1.94),
-			[4] = cf(0, -0.32, -1.03),
-			[5] = cf(0, -0.59, -0.32),
-			[6] = cf(0, 0, 1.82),
-		}
-		local sizes = {
-			[2] = v(0.32, 0.3, 0.44),
-			[3] = v(0.27, 0.27, 0.36),
-			[4] = v(0.16, 0.41, 0.2),
-			[5] = v(0.26, 0.16, 0.37),
-			[6] = v(0.27, 0.52, 0.13),
-		}
-		for slot, at in offsets do
-			local choice = arc.choice(code, slot)
-			if choice > 0 then
-				trim(
-					arc.nodes[slot],
-					sizes[slot] * (if choice == 1 then 1 else 1.18),
-					at,
-					if choice == 1 then "6D797E" else "313C46"
-				)
-			end
-		end
+	if id == "ar_01" and mesh and mesh:IsA("MeshPart") then
+		local mount = cf(v(0, 0.02, 0.1627) * 1.32)
+		body.WorldPivot = mount
+		require(script.Parent.Parent.ArcFinish)(body, mount, 1.32)
+		sockets(body, mount, 1.32, code)
 	end
 	return body
 end
@@ -474,11 +398,11 @@ function WeaponPreview.New(parent: Instance, size: UDim2): Preview
 		frame = frame,
 		model = current :: Model,
 		tick = function(_dt: number) end,
-		setWeapon = function(weaponId: string)
+		setWeapon = function(weaponId: string, code: number?)
 			if current then
 				current:Destroy()
 			end
-			current = buildWeapon(weaponId, rig)
+			current = WeaponPreview.primary(rig, weaponId, code or 0)
 			preview.model = current
 			length = current:GetExtentsSize().Z * 1.13
 			distance = if weaponId == "side_01" or weaponId == "side_02"

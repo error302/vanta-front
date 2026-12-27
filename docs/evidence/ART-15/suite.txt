@@ -1,0 +1,45 @@
+ArcBuild.spec.luau True 729 ARC builds, 13122 swaps, invalid codes and stock verified
+ArenaArt.spec.luau True BlackoutPier 3 1855 24
+audio.spec.luau True audio.spec.luau: 277 checks passed
+bootstrap.spec.luau True bootstrap.spec.luau: 22 checks passed
+Breakwater.spec.luau True ARC-7 sockets, Spark, glove pivots, ZERO layers, tint and approval gates passed 129
+camera.spec.luau True Camera framing passed
+config.spec.luau True config.spec.luau: 32 checks passed
+controls.spec.luau True controls.spec.luau: 340 checks passed
+cursors.spec.luau True cursors.spec.luau: 29 checks passed
+duel.spec.luau True Duel passed isolated practice, solo-to-team transition, countdown, opponents, spawn protection, elimination, respawn, rematch and leave
+fieldFinish.spec.luau True ARC-7 fit, camera clearance, collision flags and capture states passed 39
+fieldKit.spec.luau True Score, highlights, thresholds and token lifecycle passed
+HarborArrivals.spec.luau True 12 entries, 9-stud exits, radius, side capacity and safety priorities passed
+HarborEncounter.spec.luau True Harbor encounter passed warmup/telegraph/burst/pause, turn rate, lost sight search/disengage, cap, range, relocation, determinism and authored-path checks (turn 3.8 rad/s, telegraph 0.55s, burst 2 x 0.20s, pause 1.6s, search 2.4s)
+harborKit.spec.luau True op_wraith 38 cosmetic pieces
+HarborMap.spec.luau True source NORTH SHED studs from spawn 181 leg 55
+HarborMath.spec.luau True Harbor math: 369 checks across swing, two-bone leg, 320 stride samples and mirror
+HarborOpponents.spec.luau True Harbor roster, 3 authored routes clear of cargo, crates and columns
+HarborOpponentsAdapter.spec.luau True HarborOpponents adapter passed grace/warmup/burst/pause/1.25s ping, cover+smoke, safe revive (12 studs), PvP quiesce, clean 2->1 solo resume, Quay rush/AFK/hold/evade timings and DEV gating (grace 4.0s)
+HarborQuality.spec.luau True Harbor quality: 143 checks across solve cadence, presets, lights and lens radius
+HarborRelay.spec.luau True Harbor relay passed deployment, spectator isolation, lobby reset, order, interrupted hold, death, completion, timeout and both resets
+inputs.spec.luau True inputs.spec.luau: 91 checks passed
+loadout.spec.luau True loadout checks 104 passed
+LobbyPerformance.spec.luau True PASS: loop continuity, bounded motion, reduced motion, both operator timings
+MainMap.spec.luau True MainMapReady waited for both attributes in either replication order
+mantleProbe.spec.luau True Mantle probe OK 22 arena ledges 86 rejected surfaces
+MapBallot.spec.luau True Map ballot membership, votes, tie, disconnects, deadlines and rotation passed
+maps.spec.luau True maps.spec.luau: 52 checks passed
+match.spec.luau True match.spec.luau: 43 checks passed
+menu.spec.luau True menu.spec.luau: 303 checks passed
+mobileLayout.spec.luau True Mobile landscape checks 1656
+Modes.spec.luau True Six mode lifecycles and map footprints passed
+momentum.spec.luau True momentum checks passed
+motion.spec.luau True motion checks 67
+movement_reconcile.spec.luau True movement_reconcile.spec.luau: 44 checks passed
+practice.spec.luau True practice.spec.luau: 10 checks passed
+practiceArena.spec.luau True Practice arena passed parked and generated range, inert models, movement lane, three targets and five trial gates
+ProfileSchema.spec.luau True 58 profile schema checks passed
+rank.spec.luau True rank.spec.luau: 228 checks passed
+recoveryPicker.spec.luau True Map picker layout, gallery IDs and icon passed
+RelayTraversal.spec.luau True Offline 12 stud/s relay walk 191 studs 21.92 s 0 solids checked
+slide_focus.spec.luau True Slide, ADS, tap and hold recovery passed at 20, 30, 60 and 120 Hz
+TrialArsenal.spec.luau True
+weapon.spec.luau True weapon.spec.luau: 1141 checks passed
+zero.spec.luau True ZERO checks 513
