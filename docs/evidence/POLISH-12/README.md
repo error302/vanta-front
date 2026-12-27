@@ -1,6 +1,17 @@
 # FRONTEND-14 / TRAVERSAL-13 / POLISH-12 | Arrival, traversal and combat
 
-READY FOR REVIEW. Combined working tree on a546aec, branch codex/harbor-gameplay. Implementation revision in docs/HANDOFF.md. Only the private Edit target 10787650062 / 85291622942077 was used. No place creation, public release, purchases, imported audio, entitlement changes or API settings changes. The unrelated recovery document was left alone. The combined tree includes 75 inherited status entries recorded in local-work/POLISH-12/baseline.txt. The implementation commit isolates this pass. Seven overlapping runtime files also contain pre-existing edits. Four files received subsequent independent edits, with TrainingView overlapping both groups. Preserve that working tree to reproduce the recordings.
+READY FOR REVIEW. Combined working tree on a546aec, branch codex/harbor-gameplay. Implementation ea43ea2. Only the private Edit target 10787650062 / 85291622942077 was used. No place creation, public release, purchases, imported audio, entitlement changes or API settings changes. The unrelated recovery document was left alone. The combined tree includes 75 inherited status entries recorded in local-work/POLISH-12/baseline.txt. The implementation commit isolates this pass. Seven overlapping runtime files also contain pre-existing edits. Four files received subsequent independent edits, with TrainingView overlapping both groups. Preserve that working tree to reproduce the recordings.
+
+## Review recordings
+
+Use the two edited reels in local-work/POLISH-12. They combine separate in-engine sessions and retain the recorded audio. The menu and gameplay clips were captured at different points in the iteration, as described below. Both reels and both full menu recordings passed decoding with FFmpeg using the video and audio streams.
+
+| File | What to check |
+| --- | --- |
+| VANTA-Desktop-Playtest.mp4 | 35.5 s. Title, lobby, loadout and roster, then the full Solo Relay route from 00:10 and keyboard mantle at 00:32. |
+| VANTA-S22-Playtest.mp4 | 23.1 s. Title and lobby, then NOVA selection, deployment, aiming and shoulder views, followed by a touch mantle at 00:19. |
+| VANTA-Front-Desktop.mp4 | 19.9 s. Complete opening and navigation recording with the fixed loading line. |
+| VANTA-Mobile.mp4 | 23.6 s. Full simulator navigation with the previous clipping implementation. |
 
 ## Repeat the checks
 
@@ -23,10 +34,10 @@ All media paths are relative to ignored local-work/POLISH-12. Windows Roblox Stu
 
 - The first frame builds before shared modules replicate. It has live typography, a 1.55 s skippable title and a 0.22 s reduced-motion path. The existing Dead Harbor art loads independently. A moving amber line indicates activity. The menu and VFQueue handshakes determine when the lobby is ready. Enter during a replay released the title in 0.63 s with queue idle and no deploy. The lobby sits behind an input guard until the title exits.
 - LateProfile.mp4 and LateProfile.json. Temporarily clear VFQueue in a disposable Studio client and restart the title. The delayed profile message, retry and lobby buttons appeared after 14.11 s. Simulated touch on Retry restored the activity line. Restoring idle released the lobby. This test simulates a delayed handshake. It does not exercise a live DataStore reconnect.
-- In the first menu review a closed Store was a primary tab. The final build hides the tab until products exist, suppresses an empty balance in the header, removes the untracked medals section, and reads challenge progress from server counters. Five tabs remain, with Career on the rank badge. Use 1 to 5 or the existing 6 shortcut for Settings and 7 for Career. Confirm Loadout, Operators, Challenges, Settings, Play, Career, Play and the mode picker, then close the picker.
+- In the first menu review a closed Store was a primary tab. The final build hides the tab until products exist, suppresses an empty balance in the header, removes the untracked medals section, and reads challenge progress from server counters. Five tabs remain, with Career on the rank badge. Use 1 through 5 for the visible tabs. The existing 6 shortcut still opens Settings and 7 opens Career. Confirm Loadout, Operators, Challenges, Settings, Play, Career, Play and the mode picker, then close the picker.
 - LobbyDesktop.json, LobbyPhone.json and MiniTabs.json show this sequence and return on all three sizes, with five active tab checks per run. Desktop 1251 x 484, Galaxy S22 Ultra simulator 677 x 338, VF_Compact_Test 479 x 249. MiniLobby.png, MiniRoster.png and MiniSettings.png are the compact layout. The recording identified a clipped two-pixel loader on some scales. RailCheck.mp4 compares the same frame with and without clipping. The final implementation computes both edges of the sweep directly.
 - VANTA-Front-Desktop.mp4 (2224 x 864), Title-Final.png and Lobby-Final.png were captured after the fix. ArrivalDesktop.json reports a warm title replay, image loaded, lobby active after 2.11 s including a 170 ms guard in the test. VANTA-Mobile.mp4 (1200 x 560) shows the S22 simulator with the five tabs, selected operator, mode picker and active loader before the last line clipping change. LobbyPhone.json reported 2.10 s with the same guard. These videos trim the recording lead-in. They use in-engine interfaces with recorded game audio.
-- Separate changes to controller logic and Studio-only equipment selection appeared after the first recordings. The disk and Edit versions of the affected scripts matched in a subsequent read-only comparison. They remain outside this commit. The live build can include those later edits. Check docs/evidence/CONTROLLER-FEEL-01 and docs/evidence/LOADOUT-01 for their scope.
+- Separate changes to controller logic and Studio-only equipment selection appeared after the first recordings. The disk and Edit versions of the affected scripts matched in a subsequent read-only comparison. They remain outside this commit. The combined workspace includes those later edits. All 34 scripts matched the earlier Edit preflight. After reopening, 31 matched immediately. The three independent menu and service edits matched the disk on the subsequent targeted read. At handoff the original 75 status entries remained plus 11 paths from independent work. Check docs/evidence/CONTROLLER-FEEL-01 and docs/evidence/LOADOUT-01 for their scope.
 
 ## Dead Harbor, devices and traversal
 
@@ -42,7 +53,7 @@ All media paths are relative to ignored local-work/POLISH-12. Windows Roblox Stu
 
 TwoPlayer.json, Test.server.luau and Test.client.luau. A disposable StudioTestService test ran two clients against the canonical place. Both queued through the menus, voted for Dead Harbor and entered opposing sides at West Cut and Customs. The fixture positioned both at B, moved one outside the radius, waited for a real capture and score, then aimed scripted Pulse requests at the opposing player. Five hits, one elimination and one death. Respawn moved to East Ramp. After the capture and respawn the fixture reduced the remaining clock to 2.25 seconds. Both players reached results and returned to the lobby. Temporary scripts were removed. This run preceded the final HUD.
 
-FinalTest.server.luau and FinalTest.client.luau extend this test to observe CONTESTED and CAPTURING on the client along with the deck dial. The later session was in use for another playtest. No input was injected into it. The last measured Domination result is TwoPlayer.json. Repeat the extended fixture when the single canonical Edit session is available.
+FinalTest.server.luau and FinalTest.client.luau extend this test to observe CONTESTED and CAPTURING on the client along with the deck dial. The owner chose to keep the later playtest running. No input was injected into it. The last measured Domination result is TwoPlayer.json. Repeat the extended fixture when the single canonical Edit session is available.
 
 ## Performance and remaining checks
 
