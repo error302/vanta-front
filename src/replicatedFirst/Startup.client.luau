@@ -1,620 +1,265 @@
 --!strict
--- MENU-02 studio introduction and startup loading screen. Runs from
--- ReplicatedFirst before client modules. Short, skippable, reduced-motion
--- aware, and never delays entry beyond the intro duration.
-local ReplicatedFirst = game:GetService("ReplicatedFirst")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
-
-local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
-local shared = ReplicatedStorage:WaitForChild("shared", 30)
-if not shared then
-	-- Keep the Roblox loading screen rather than returning to a blank viewport.
-	return
-end
--- Only drop the default loading screen once the shared modules exist.
-ReplicatedFirst:RemoveDefaultLoadingScreen()
-local MenuTheme = require(shared:WaitForChild("Config"):WaitForChild("MenuTheme"))
-local BrandAssets = require(shared:WaitForChild("Config"):WaitForChild("BrandAssets"))
-
-local function hex(value: string): Color3
-	return Color3.fromHex(value)
+-- One title sequence. Build the first frame before shared modules replicate.
+local first = game:GetService("ReplicatedFirst")
+local storage = game:GetService("ReplicatedStorage")
+local player = game:GetService("Players").LocalPlayer
+local pg = player:WaitForChild("PlayerGui")
+local service = game:GetService("GuiService")
+local input = game:GetService("UserInputService")
+local run = game:GetService("RunService")
+local tween = game:GetService("TweenService")
+local hex = Color3.fromHex
+local function reduced()
+	return service.ReducedMotionEnabled or player:GetAttribute("VFReducedMotion") == true
 end
 
-local reduced = player:GetAttribute("VFReducedMotion") == true
-
-local gui = Instance.new("ScreenGui")
-gui.Name = "VF_Startup"
-gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
-gui.DisplayOrder = 200
-gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-gui.Parent = playerGui
-
-local root = Instance.new("Frame")
-root.Name = "Root"
-root.BackgroundColor3 = hex(MenuTheme.Color.Void)
-root.BorderSizePixel = 0
-root.Size = UDim2.fromScale(1, 1)
-root.Parent = gui
-
--- Studio introduction --------------------------------------------------------
-local intro = Instance.new("Frame")
-intro.Name = "Intro"
-intro.BackgroundTransparency = 1
-intro.Size = UDim2.fromScale(1, 1)
-intro.Parent = root
-
--- Centred vertical lockup: mark, name, STUDIOS, presenter credit. Auto-sized so
--- the hierarchy cannot overlap on short landscape phones.
-local lockup = Instance.new("Frame")
-lockup.Name = "Lockup"
-lockup.AnchorPoint = Vector2.new(0.5, 0.5)
-lockup.Position = UDim2.fromScale(0.5, 0.48)
-lockup.Size = UDim2.fromScale(0.9, 0)
-lockup.AutomaticSize = Enum.AutomaticSize.Y
-lockup.BackgroundTransparency = 1
-lockup.Parent = intro
-local stack = Instance.new("UIListLayout")
-stack.Padding = UDim.new(0, 8)
-stack.HorizontalAlignment = Enum.HorizontalAlignment.Center
-stack.SortOrder = Enum.SortOrder.LayoutOrder
-stack.Parent = lockup
-
-local markArea = Instance.new("Frame")
-markArea.Name = "StudioMarkArea"
-markArea.LayoutOrder = 1
-markArea.Size = UDim2.fromOffset(112, 112)
-markArea.BackgroundTransparency = 1
-markArea.Parent = lockup
-local StudioMark = require(shared:WaitForChild("StudioMark"))
-local emblem = StudioMark(markArea)
-local markScale = Instance.new("UIScale")
-markScale.Parent = emblem
-
-local studioLogo = BrandAssets.LogoStudio
-local studioImage: ImageLabel? = nil
-if typeof(studioLogo) == "number" and studioLogo > 0 then
-	studioImage = Instance.new("ImageLabel")
-	studioImage.Name = "StudioImage"
-	studioImage.AnchorPoint = Vector2.new(0.5, 0.5)
-	studioImage.Position = UDim2.fromScale(0.5, 0.5)
-	studioImage.Size = UDim2.fromScale(1, 1)
-	studioImage.BackgroundTransparency = 1
-	studioImage.Image = "rbxassetid://" .. tostring(studioLogo)
-	studioImage.ImageTransparency = 1
-	studioImage.ScaleType = Enum.ScaleType.Fit
-	studioImage.Parent = markArea
-	emblem.Visible = false
+local screen = Instance.new("ScreenGui")
+screen.Name = "VF_Startup"
+screen.ScreenInsets = Enum.ScreenInsets.None
+screen.ClipToDeviceSafeArea = false
+screen.ResetOnSpawn = false
+screen.DisplayOrder = 200
+screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+local function layer(name: string, parent: Instance, color: string, opacity: number): Frame
+	local f = Instance.new("Frame")
+	f.Name = name
+	f.Size = UDim2.fromScale(1, 1)
+	f.BackgroundColor3 = hex(color)
+	f.BackgroundTransparency = 1 - opacity
+	f.BorderSizePixel = 0
+	f.Parent = parent
+	return f
 end
-
-local studioName = Instance.new("TextLabel")
-studioName.Name = "StudioName"
-studioName.LayoutOrder = 2
-studioName.Size = UDim2.new(0.9, 0, 0, 42)
-studioName.BackgroundTransparency = 1
-studioName.Font = Enum.Font.GothamBlack
-studioName.RichText = true
-studioName.Text = string.format('error<font color="#%s">302</font>', MenuTheme.Color.Signal)
-studioName.TextColor3 = hex(MenuTheme.Color.Text)
-studioName.TextSize = 40
-studioName.TextScaled = true
-studioName.TextTransparency = 1
-studioName.Parent = lockup
-local nameLimit = Instance.new("UITextSizeConstraint")
-nameLimit.MaxTextSize = 40
-nameLimit.Parent = studioName
-
-local studioWord = Instance.new("TextLabel")
-studioWord.Name = "StudioWord"
-studioWord.LayoutOrder = 3
-studioWord.Size = UDim2.new(0.9, 0, 0, 18)
-studioWord.BackgroundTransparency = 1
-studioWord.Font = Enum.Font.GothamBold
-studioWord.RichText = true
-studioWord.Text = string.format(
-	'<font color="#%s">â€”â€”</font>  S T U D I O S  <font color="#%s">â€”â€”</font>',
-	MenuTheme.Color.Signal,
-	MenuTheme.Color.Signal
-)
-studioWord.TextColor3 = hex(MenuTheme.Color.Muted)
-studioWord.TextSize = 14
-studioWord.TextScaled = true
-studioWord.TextTransparency = 1
-studioWord.Parent = lockup
-local wordLimit = Instance.new("UITextSizeConstraint")
-wordLimit.MaxTextSize = 14
-wordLimit.Parent = studioWord
-
-local studioPreset = Instance.new("TextLabel")
-studioPreset.Name = "Preset"
-studioPreset.LayoutOrder = 4
-studioPreset.Size = UDim2.new(0.9, 0, 0, 16)
-studioPreset.BackgroundTransparency = 1
-studioPreset.Font = Enum.Font.Gotham
-studioPreset.Text = "P R E S E N T S"
-studioPreset.TextColor3 = hex(MenuTheme.Color.Dim)
-studioPreset.TextSize = 11
-studioPreset.TextScaled = true
-studioPreset.TextTransparency = 1
-studioPreset.Parent = lockup
-local presetLimit = Instance.new("UITextSizeConstraint")
-presetLimit.MaxTextSize = 11
-presetLimit.Parent = studioPreset
-
-local skip = Instance.new("TextButton")
-skip.Name = "Skip"
-skip.AnchorPoint = Vector2.new(1, 1)
-skip.Position = UDim2.new(1, -24, 1, -20)
-skip.Size = UDim2.fromOffset(132, 34)
-skip.BackgroundColor3 = hex(MenuTheme.Color.Panel)
-skip.BackgroundTransparency = 0.25
-skip.BorderSizePixel = 0
-skip.Text = "SKIP"
-skip.Font = Enum.Font.GothamBold
-skip.TextSize = 12
-skip.TextColor3 = hex(MenuTheme.Color.Muted)
-skip.AutoButtonColor = false
-skip.Parent = intro
-local skipCorner = Instance.new("UICorner")
-skipCorner.CornerRadius = UDim.new(0, 6)
-skipCorner.Parent = skip
-local skipStroke = Instance.new("UIStroke")
-skipStroke.Color = hex(MenuTheme.Color.Line)
-skipStroke.Transparency = 0.4
-skipStroke.Parent = skip
-
-if typeof(BrandAssets.Audio.intro) == "number" and BrandAssets.Audio.intro > 0 then
-	local cue = Instance.new("Sound")
-	cue.SoundId = "rbxassetid://" .. tostring(BrandAssets.Audio.intro)
-	cue.Volume = 0.55
-	cue.Parent = root
-	cue:Play()
+local root = layer("Root", screen, "080F18", 1)
+root.Active = true
+local sky = layer("Dawn", root, "FFFFFF", 1)
+local dawn = Instance.new("UIGradient")
+dawn.Rotation = 26
+dawn.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, hex("08111C")),
+	ColorSequenceKeypoint.new(0.56, hex("17364C")),
+	ColorSequenceKeypoint.new(0.83, hex("486F86")),
+	ColorSequenceKeypoint.new(1, hex("C59C6B")),
+})
+dawn.Parent = sky
+local image = Instance.new("ImageLabel")
+image.Name = "Harbor"
+image.BackgroundTransparency = 1
+image.AnchorPoint = Vector2.one / 2
+image.Position = UDim2.fromScale(0.5, 0.5)
+image.Size = UDim2.fromScale(1, 1)
+image.ScaleType = Enum.ScaleType.Crop
+image.ImageTransparency = 0.98
+image.Parent = root
+local function shade(angle: number, near: number, far: number)
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = angle
+	gradient.Transparency = NumberSequence.new(near, far)
+	gradient.Parent = layer("Exposure", root, "040A12", 1)
 end
-
-local skipped = false
-local skipConnection: RBXScriptConnection? = nil
-local function onSkip(_input: InputObject?, _processed: boolean?)
-	if not skipped then
-		skipped = true
-	end
+shade(0, 0.03, 0.98)
+shade(270, 0.01, 1)
+local canvas = layer("Loading", root, "03060B", 0)
+local function caption(name: string, message: string, color: string, weight: Enum.FontWeight)
+	local l = Instance.new("TextLabel")
+	l.Name = name
+	l.Text = message
+	l.TextColor3 = hex(color)
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.BackgroundTransparency = 1
+	l.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", weight)
+	l.Parent = canvas
+	return l
 end
-skip.Activated:Connect(function()
-	onSkip(nil, nil)
-end)
-skipConnection = UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-	if processed then
-		return
-	end
-	if
-		input.UserInputType == Enum.UserInputType.Keyboard
-		or input.UserInputType == Enum.UserInputType.Gamepad1
-		or input.UserInputType == Enum.UserInputType.Touch
-	then
-		onSkip(input, processed)
-	end
-end)
-
-local introDuration = if reduced then MenuTheme.Motion.IntroReduced else MenuTheme.Motion.Intro
-local introClock = 0
-local introDone = false
-local introRender: RBXScriptConnection? = nil
-local function finishIntro()
-	if introDone then
-		return
-	end
-	introDone = true
-	if introRender then
-		introRender:Disconnect()
-		introRender = nil
-	end
-	if skipConnection then
-		skipConnection:Disconnect()
-		skipConnection = nil
-	end
-	intro:Destroy()
+local amber, white = "FFB544", "F6FAFF"
+local studio = caption("StudioName", "error302    S T U D I O S", white, Enum.FontWeight.Bold)
+local title = caption("Title", "VANTA", white, Enum.FontWeight.Bold)
+local front = caption("Front", "FRONT", white, Enum.FontWeight.Bold)
+local stripe = layer("Signal", canvas, amber, 1)
+local stripe2 = layer("Signal", canvas, amber, 1)
+stripe.Rotation, stripe2.Rotation = 19, 19
+local status = caption("Stage", "CONNECTING", white, Enum.FontWeight.Bold)
+local track = layer("Rail", canvas, "ACC8DC", 0.26)
+local signal = layer("Signal", track, amber, 1)
+local function action(id: string, message: string, primary: boolean)
+	local b = Instance.new("TextButton")
+	b.Name = id
+	b.Text = message
+	b.TextColor3 = hex(if primary then "07121E" else white)
+	b.FontFace = status.FontFace
+	b.BackgroundColor3 = hex(if primary then amber else "0C151E")
+	b.BorderSizePixel = 0
+	b.BackgroundTransparency = if primary then 0 else 0.22
+	b.Visible = false
+	b.Parent = canvas
+	return b
 end
-
-introRender = RunService.RenderStepped:Connect(function(dt: number)
-	if introDone then
-		return
-	end
-	introClock += dt
-	if skipped or introClock >= introDuration then
-		finishIntro()
-		return
-	end
-	local u = math.clamp(introClock / introDuration, 0, 1)
-	-- Fade in over the first 35%, hold with a slow illumination ramp, fade out.
-	local alpha = if u < 0.35 then (u / 0.35) else if u > 0.82 then math.clamp((1 - u) / 0.18, 0, 1) else 1
-	if reduced then
-		alpha = math.min(1, u * 4) * math.clamp((1 - u) * 6, 0, 1)
-	end
-	emblem.GroupTransparency = 1 - alpha
-	if studioImage then
-		studioImage.ImageTransparency = 1 - alpha
-	end
-	markScale.Scale = if reduced then 1 else 0.94 + 0.06 * (u * u * (3 - 2 * u))
-	studioName.TextTransparency = 1 - alpha
-	studioWord.TextTransparency = 1 - alpha
-	studioPreset.TextTransparency = 1 - alpha * 0.8
-	root.BackgroundTransparency = 0
-end)
-
--- Backgrounded clients may stop receiving RenderStepped callbacks. The intro
--- is decorative, so cap its lifetime independently of rendered frames.
-task.delay(introDuration + 1, finishIntro)
-
--- Startup loading screen -----------------------------------------------------
-local loading: Frame? = nil
-local function buildLoading()
-	if loading then
-		return loading
-	end
-	local frame = Instance.new("Frame")
-	frame.Name = "Loading"
-	frame.BackgroundColor3 = hex(MenuTheme.Color.Void)
-	frame.BorderSizePixel = 0
-	frame.Size = UDim2.fromScale(1, 1)
-	frame.BackgroundTransparency = 1
-	frame.Parent = root
-
-	-- Original cinematic backdrop built from gradients and shapes.
-	local sky = Instance.new("Frame")
-	sky.Name = "Atmosphere"
-	sky.BorderSizePixel = 0
-	sky.Size = UDim2.fromScale(1, 1)
-	sky.Parent = frame
-	local skyGradient = Instance.new("UIGradient")
-	skyGradient.Rotation = 90
-	sky.BackgroundColor3 = Color3.new(1, 1, 1)
-	skyGradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, hex("090E17")),
-		ColorSequenceKeypoint.new(0.47, hex("111D28")),
-		ColorSequenceKeypoint.new(0.71, hex("294052")),
-		ColorSequenceKeypoint.new(0.72, hex("162431")),
-		ColorSequenceKeypoint.new(1, hex(MenuTheme.Color.Void)),
-	})
-	skyGradient.Parent = sky
-	-- Dock cranes and stacked freight in silhouette. No image download during boot.
-	local function shape(x: number, y: number, w: number, h: number, color: string, fade: number?)
-		local part = Instance.new("Frame")
-		part.Name = "Quay"
-		part.Size = UDim2.fromScale(w, h)
-		part.Position = UDim2.fromScale(x, y)
-		part.BackgroundColor3 = hex(color)
-		part.BackgroundTransparency = fade or 0
-		part.BorderSizePixel = 0
-		part.Parent = sky
-		return part
-	end
-	for i = 0, 19 do
-		local height = (1 + (i * 17) % 4) * 0.017
-		shape(i * 0.05, 0.72 - height, 0.049, height, "152332", 0.28)
-	end
-	for _, x in { 0.14, 0.83 } do
-		local y = if x < 0.5 then 0.45 else 0.36
-		shape(x - 0.106, y, 0.236, 0.014, "12202C")
-		shape(x - 0.046, y, 0.008, 0.72 - y, "132231")
-		shape(x + 0.046, y, 0.008, 0.72 - y, "132231")
-		shape(x, y - 0.088, 0.008, 0.09, "12202C")
-		shape(x, y - 0.095, 0.008, 0.007, MenuTheme.Color.Signal)
-		shape(x - 0.007, y + 0.014, 0.022, 0.029, "101E2B")
-		shape(x + 0.091, y + 0.014, 0.001, 0.095, "182A39")
-		shape(x + 0.071, y + 0.108, 0.043, 0.022, "192837")
-		for j = 0, 4 do
-			local h = (1 + j % 3) * 0.036
-			local col = x - 0.16 + j * 0.069
-			shape(col, 0.72 - h, 0.068, h, "0B1724")
-			shape(col + 0.008, 0.691, 0.008, 0.005, MenuTheme.Color.Amber)
-			shape(col + 0.006, 0.729 + j % 2 * 0.005, 0.012, 0.002, MenuTheme.Color.Amber, 0.65)
-		end
-	end
-	-- Full owner lockup already includes the title and red underline.
-	local image = require(shared:WaitForChild("VantaLogo"))(frame)
-	image.AnchorPoint = Vector2.new(0.5, 0.5)
-	image.Position = UDim2.fromScale(0.5, 0.32)
-	image.Size = UDim2.fromScale(0.80, 0.46)
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(280, 280)
-	limit.Parent = image
-	local tagline = Instance.new("TextLabel")
-	tagline.Name = "Tagline"
-	tagline.AnchorPoint = Vector2.new(0.5, 0.5)
-	tagline.Position = UDim2.fromScale(0.5, 0.60)
-	tagline.Size = UDim2.new(0.9, 0, 0, 22)
-	tagline.BackgroundTransparency = 1
-	tagline.Font = Enum.Font.GothamBold
-	tagline.Text = "WHEN THE GRID FALLS, THE FIGHT BEGINS"
-	tagline.TextColor3 = hex(MenuTheme.Color.Text)
-	tagline.TextSize = math.clamp(math.floor(root.AbsoluteSize.Y * 0.025), 10, 15)
-	tagline.Parent = frame
-	local stageLabel = Instance.new("TextLabel")
-	stageLabel.Name = "Stage"
-	stageLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-	stageLabel.Position = UDim2.fromScale(0.5, 0.84)
-	stageLabel.Size = UDim2.new(0.9, 0, 0, 20)
-	stageLabel.BackgroundTransparency = 1
-	stageLabel.Font = Enum.Font.GothamBold
-	stageLabel.Text = "STARTING"
-	stageLabel.TextColor3 = hex(MenuTheme.Color.Text)
-	stageLabel.TextSize = 12
-	stageLabel.Parent = frame
-
-	local rail = Instance.new("Frame")
-	rail.Name = "Rail"
-	rail.AnchorPoint = Vector2.new(0.5, 0.5)
-	rail.Position = UDim2.fromScale(0.5, 0.89)
-	rail.Size = UDim2.new(0.36, 0, 0, 4)
-	rail.BackgroundColor3 = hex(MenuTheme.Color.Line)
-	rail.BackgroundTransparency = 0.35
-	rail.BorderSizePixel = 0
-	rail.Parent = frame
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(1, 0)
-	corner.Parent = rail
-	local fill = Instance.new("Frame")
-	fill.Name = "Fill"
-	fill.Size = UDim2.fromScale(0, 1)
-	fill.BackgroundColor3 = hex(MenuTheme.Color.Amber)
-	fill.BorderSizePixel = 0
-	fill.Parent = rail
-	local fillCorner = Instance.new("UICorner")
-	fillCorner.CornerRadius = UDim.new(1, 0)
-	fillCorner.Parent = fill
-
-	local percent = Instance.new("TextLabel")
-	percent.Name = "Percent"
-	percent.AnchorPoint = Vector2.new(0.5, 0)
-	percent.Position = UDim2.fromScale(0.5, 0.915)
-	percent.Size = UDim2.new(0.6, 0, 0, 16)
-	percent.BackgroundTransparency = 1
-	percent.Font = Enum.Font.Code
-	percent.Text = "WAITING"
-	percent.TextColor3 = hex(MenuTheme.Color.Dim)
-	percent.TextSize = 11
-	percent.Parent = frame
-
-	local problem = Instance.new("TextLabel")
-	problem.Name = "Problem"
-	problem.AnchorPoint = Vector2.new(0.5, 0.5)
-	problem.Position = UDim2.fromScale(0.5, 0.64)
-	problem.Size = UDim2.new(0.7, 0, 0, 36)
-	problem.BackgroundColor3 = hex(MenuTheme.Color.Void)
-	problem.BorderSizePixel = 0
-	problem.BackgroundTransparency = 0.07
-	problem.Font = Enum.Font.Gotham
-	problem.Text = ""
-	problem.TextColor3 = hex(MenuTheme.Color.Red)
-	problem.TextSize = 12
-	problem.TextWrapped = true
-	problem.Visible = false
-	problem.Parent = frame
-
-	local retryButton = Instance.new("TextButton")
-	retryButton.Name = "Retry"
-	retryButton.AnchorPoint = Vector2.new(0.5, 0.5)
-	retryButton.Position = UDim2.new(0.5, -73, 0.80, 0)
-	retryButton.Size = UDim2.fromOffset(140, 36)
-	retryButton.BackgroundColor3 = hex(MenuTheme.Color.Raised)
-	retryButton.BorderSizePixel = 0
-	retryButton.Text = "RETRY"
-	retryButton.Font = Enum.Font.GothamBold
-	retryButton.TextSize = 12
-	retryButton.TextColor3 = hex(MenuTheme.Color.Text)
-	retryButton.Visible = false
-	retryButton.Parent = frame
-	local retryCorner = Instance.new("UICorner")
-	retryCorner.CornerRadius = UDim.new(0, 6)
-	retryCorner.Parent = retryButton
-	local continueButton = retryButton:Clone()
-	continueButton.Name = "Continue"
-	continueButton.Position = UDim2.new(0.5, 73, 0.80, 0)
-	continueButton.Size = UDim2.fromOffset(140, 36)
-	continueButton.Text = "CONTINUE ANYWAY"
-	continueButton.Parent = frame
-
-	loading = frame
-	return frame
-end
-
-local function setStage(text: string, fraction: number?)
-	local frame = loading or buildLoading()
-	local stageLabel = frame:FindFirstChild("Stage") :: TextLabel
-	local fill = frame:FindFirstChild("Rail"):FindFirstChild("Fill") :: Frame
-	local percent = frame:FindFirstChild("Percent") :: TextLabel
-	stageLabel.Text = string.upper(text)
-	if fraction then
-		fill.Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1)
-		percent.Text = string.format("%d%%", math.floor(fraction * 100))
-	else
-		percent.Text = "LOADING"
-	end
-end
-
--- Fades every visible element, including the opaque root and atmosphere, so the
--- menu is revealed instead of popping when the loading screen is destroyed.
-local function collectFade(container: Instance, info: TweenInfo, tweens: { Tween })
-	local objects: { Instance } = { container }
-	for _, descendant in container:GetDescendants() do
-		table.insert(objects, descendant)
-	end
-	for _, object in objects do
-		if object:IsA("GuiObject") then
-			local properties: { [string]: any } = { BackgroundTransparency = 1 }
-			if object:IsA("TextLabel") or object:IsA("TextButton") then
-				properties.TextTransparency = 1
-				properties.TextStrokeTransparency = 1
-			elseif object:IsA("ImageLabel") or object:IsA("ImageButton") then
-				properties.ImageTransparency = 1
-			end
-			table.insert(tweens, TweenService:Create(object, info, properties))
-		elseif object:IsA("UIStroke") then
-			table.insert(tweens, TweenService:Create(object, info, { Transparency = 1 }))
-		end
-	end
-end
-
-local dismissStarted = false
-local function dismiss()
-	if dismissStarted then
-		return
-	end
-	dismissStarted = true
-	local frame = loading
-	loading = nil
-	local time = if reduced then 0.12 else MenuTheme.Motion.LoadingFade
-	if frame then
-		local tweens: { Tween } = {}
-		collectFade(root, TweenInfo.new(time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), tweens)
-		for _, tween in tweens do
-			tween:Play()
-		end
-		task.wait(time)
-	end
-	gui:Destroy()
-end
-
-local loadingRender: RBXScriptConnection? = nil
-local loadingClock = 0
-local indeterminate = true
-local function startLoadingAnimation()
-	if loadingRender then
-		return
-	end
-	loadingRender = RunService.RenderStepped:Connect(function(dt: number)
-		loadingClock += dt
-		local frame = loading
-		if not frame then
-			return
-		end
-		local percent = frame:FindFirstChild("Percent") :: TextLabel
-		local fill = frame:FindFirstChild("Rail"):FindFirstChild("Fill") :: Frame
-		if indeterminate then
-			if reduced then
-				percent.Text = "LOADING"
-			else
-				local dots = 1 + math.floor(loadingClock * 2.2) % 3
-				percent.Text = "LOADING" .. string.rep(".", dots)
-				fill.Size = UDim2.fromScale(0.22 + 0.05 * math.sin(loadingClock * 2.6), 1)
-			end
-		end
-	end)
-end
-
-local function stopLoadingAnimation()
-	if loadingRender then
-		loadingRender:Disconnect()
-		loadingRender = nil
-	end
-end
-
-local function waitForReady(): boolean
-	-- The lobby has its own stage and does not require a streamed player character.
-	-- Wait for the menu and the server's queue readiness, not world geometry.
-	local started = os.clock()
-	local timeout = MenuTheme.Timeout.Startup
-	setStage("BUILDING LOBBY", 0.55)
-	while os.clock() - started < timeout do
-		local menuReady = playerGui:FindFirstChild("VF_MenuReady") ~= nil
-		local profileReady = typeof(player:GetAttribute("VFQueue")) == "string"
-		if menuReady and profileReady then
-			setStage("JOINING LOBBY", 1)
-			return true
-		end
-		if menuReady then
-			setStage("CONNECTING PROFILE", 0.82)
-		end
-		task.wait(0.1)
-	end
-	return false
-end
-
-task.spawn(function()
-	-- Wait for the short intro or a skip before the loading screen appears.
-	while not introDone do
-		task.wait(0.03)
-	end
-	buildLoading()
-	startLoadingAnimation()
-	setStage("LOADING SHARED MODULES", 0.14)
-	task.wait(0.05)
-	setStage("STARTING CLIENT SERVICES", 0.32)
-	indeterminate = false
-	local ok = waitForReady()
-	stopLoadingAnimation()
-	if ok then
-		dismiss()
-		return
-	end
-	-- Timeout or failure state with retry and continue.
-	indeterminate = true
-	local frame = loading
-	if not frame then
-		gui:Destroy()
-		return
-	end
-	local problem = frame:FindFirstChild("Problem") :: TextLabel
-	local retryButton = frame:FindFirstChild("Retry") :: TextButton
-	local continueButton = frame:FindFirstChild("Continue") :: TextButton
-	local function timeoutVisible(visible: boolean)
-		for _, id in { "Rail", "Percent", "Stage", "Tagline" } do
-			local ui = frame:FindFirstChild(id) :: GuiObject
-			ui.Visible = not visible
-		end
-	end
-	timeoutVisible(true)
-	problem.Text = "Still connecting. Retry or continue to the lobby."
-	problem.Visible = true
-	retryButton.Visible = true
-	continueButton.Visible = true
-	local retryNow = false
-	retryButton.Activated:Connect(function()
-		retryNow = true
-	end)
-	continueButton.Activated:Connect(function()
-		stopLoadingAnimation()
-		dismiss()
-	end)
-	while loading do
-		while not retryNow and loading do
-			task.wait(0.1)
-		end
-		if not loading then
-			break
-		end
-		retryNow = false
-		timeoutVisible(false)
-		problem.Visible = false
-		retryButton.Visible = false
-		continueButton.Visible = false
-		indeterminate = false
-		local again = waitForReady()
-		stopLoadingAnimation()
-		if again then
-			dismiss()
-			break
-		end
-		timeoutVisible(true)
-		problem.Text = "Still not ready. Retry again or continue."
-		problem.Visible = true
-		retryButton.Visible = true
-		continueButton.Visible = true
-	end
-end)
-
--- Expose a small marker so later startup diagnostics can detect the script.
+local skip = action("Skip", "SKIP", false)
+skip.BackgroundTransparency = 1
+skip.TextXAlignment = Enum.TextXAlignment.Right
+skip.Visible = true
+local retry = action("Retry", "RETRY", true)
+local proceed = action("Continue", "LOBBY", false)
 local marker = Instance.new("StringValue")
 marker.Name = "VF_StartupState"
 marker.Value = "intro"
-marker.Parent = playerGui
-task.delay(60, function()
-	if marker.Parent then
-		marker:Destroy()
+marker.Parent = pg
+local function arrange()
+	local w, h = math.max(1, root.AbsoluteSize.X), math.max(1, root.AbsoluteSize.Y)
+	local x = math.round(math.max(28, w * 0.081))
+	local row = math.clamp(math.round(h * 0.034), 13, 23)
+	local size = math.floor(math.min(w * 0.255, h * 0.235, 240))
+	local centre = math.round(h * 0.463)
+	local bottom = h - math.clamp(math.round(h * 0.102), 26, 110)
+	local function place(obj: GuiObject, a: number, b: number, c: number, d: number)
+		obj.Position = UDim2.fromOffset(a, b)
+		obj.Size = UDim2.fromOffset(c, d)
+	end
+	title.TextSize, front.TextSize = size, size
+	studio.TextSize = math.max(12, row - 1)
+	status.TextSize = row
+	skip.TextSize, retry.TextSize, proceed.TextSize = row, row, row
+	local leading = math.round(size * 0.78)
+	place(title, x - 0.04 * size, centre - leading * 0.5 - size * 0.55, w - 2 * x, size * 1.1)
+	place(front, x - 0.04 * size, centre + leading * 0.5 - size * 0.55, w - 2 * x, size * 1.1)
+	local studioY = math.floor(centre - leading * 1.2 - row * 1.8)
+	place(studio, x + row * 1.38, studioY, w - 2 * x - row * 1.38, row * 1.4)
+	for i, bar in { stripe, stripe2 } do
+		place(bar, x + (i - 1) * row * 0.42 + 2, studioY + row * 0.22, math.max(3, row * 0.26), row * 0.92)
+	end
+	place(track, x, bottom, w - 2 * x, math.clamp(math.round(h * 0.003), if w >= 800 then 3 else 2, 4))
+	place(status, x, bottom - row * 1.85 - 5, w - 2 * x, row * 1.6)
+	place(skip, w - x - 83, bottom - math.round(row * 1.05) - 27, 83, 44)
+	local width = math.min(142, (w - 2 * x - 12) / 2)
+	place(retry, x, bottom - 32, width, 40)
+	place(proceed, x + width + 12, bottom - 32, width, 40)
+end
+root:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
+screen.Parent = pg
+arrange()
+first:RemoveDefaultLoadingScreen()
+local opened = os.clock()
+local start = opened
+local intro, quick, timeout = 1.55, 0.22, 14
+local skipNow, stalled, released, finished = false, false, false, false
+local function requestSkip()
+	skipNow = true
+	skip.Visible = false
+end
+skip.Activated:Connect(requestSkip)
+local conn = input.InputBegan:Connect(function(key, processed)
+	if
+		not processed
+		and not stalled
+		and (
+			key.UserInputType == Enum.UserInputType.Keyboard
+			or key.KeyCode == Enum.KeyCode.ButtonA
+			or key.KeyCode == Enum.KeyCode.ButtonStart
+			or key.UserInputType == Enum.UserInputType.Touch
+			or key.UserInputType == Enum.UserInputType.MouseButton1
+		)
+	then
+		requestSkip()
 	end
 end)
-return
+local function restoreFocus()
+	if service.SelectedObject == retry or service.SelectedObject == proceed then
+		service.SelectedObject = pg:FindFirstChild("Btn_DEPLOY", true) :: GuiObject?
+	end
+end
+retry.Activated:Connect(function()
+	start = os.clock()
+	stalled = false
+	restoreFocus()
+	retry.Visible, proceed.Visible = false, false
+	track.Visible = true
+	arrange()
+end)
+proceed.Activated:Connect(function()
+	released = pg:FindFirstChild("VF_MenuReady") ~= nil
+end)
+-- This work must never block a cold join or keep a profile behind a missing image.
+task.spawn(function()
+	local shared = storage:WaitForChild("shared", timeout)
+	local config = shared and shared:WaitForChild("Config", timeout)
+	local brand = config and config:WaitForChild("BrandAssets", timeout)
+	if brand and brand:IsA("ModuleScript") and not finished then
+		local art = require(brand).MapImages.DeadHarbor
+		if art and art > 0 then
+			image.Image = "rbxassetid://" .. tostring(art)
+		end
+	end
+	local theme = config and config:WaitForChild("MenuTheme", timeout)
+	if theme and theme:IsA("ModuleScript") and not finished then
+		local t = require(theme)
+		intro, quick, timeout = t.Motion.Intro, t.Motion.IntroReduced, t.Timeout.Startup
+	end
+end)
+local motion = run.RenderStepped:Connect(function(dt)
+	local time = os.clock() - opened
+	if reduced() then
+		image.Size = UDim2.fromScale(1, 1)
+		signal.Size = UDim2.fromScale(1, 1)
+		signal.Position = UDim2.fromScale(0, 0)
+	else
+		local scale = 1 + 0.048 * math.exp(-time * 0.87)
+		image.Size = UDim2.fromScale(scale, scale)
+		-- Clamp both edges. Clipping a two-pixel rail can cull the entire
+		-- moving segment at fractional desktop and phone display scales.
+		local edge = (time * 0.74) % 1.24
+		local left = math.max(0, edge - 0.24)
+		signal.Position = UDim2.fromScale(left, 0)
+		signal.Size = UDim2.fromScale(math.min(1, edge) - left, 1)
+	end
+	if image.IsLoaded and image.Image ~= "" and image.ImageTransparency > 0 then
+		image.ImageTransparency = if reduced() then 0 else math.max(0, image.ImageTransparency - dt * 5.6)
+	end
+end)
+repeat
+	local menu = pg:FindFirstChild("VF_MenuReady") ~= nil
+	local profile = typeof(player:GetAttribute("VFQueue")) == "string"
+	local ready = menu and profile
+	local done = skipNow or os.clock() - opened >= (if reduced() then quick else intro)
+	if released or (ready and done) then
+		break
+	end
+	skip.Visible = not done and not reduced()
+	if os.clock() - start >= timeout then
+		stalled = true
+		marker.Value = "retry"
+		status.Text = if menu then "PROFILE CONNECTION DELAYED" else "LOBBY CONNECTION DELAYED"
+		status.Position = UDim2.fromOffset(retry.Position.X.Offset, retry.Position.Y.Offset - status.AbsoluteSize.Y - 4)
+		track.Visible = false
+		proceed.Visible = menu
+		if not retry.Visible and input.PreferredInput == Enum.PreferredInput.Gamepad then
+			service.SelectedObject = retry
+		end
+		retry.Visible = true
+	else
+		marker.Value = if ready then "ready" elseif menu then "profile" else "loading"
+		status.Text = if ready then "ENTERING LOBBY" elseif menu then "CONNECTING PROFILE" else "CONNECTING"
+	end
+	task.wait(0.04)
+until not screen.Parent
+finished = true
+motion:Disconnect()
+conn:Disconnect()
+restoreFocus()
+marker:Destroy()
+if not reduced() and screen.Parent then
+	local ti = TweenInfo.new(if skipNow then 0.10 else 0.30, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	for _, child in screen:GetDescendants() do
+		if child:IsA("GuiObject") then
+			local props: { [string]: number } = { BackgroundTransparency = 1 }
+			if child:IsA("TextButton") or child:IsA("TextLabel") then
+				props.TextTransparency = 1
+			end
+			if child:IsA("ImageLabel") then
+				props.ImageTransparency = 1
+			end
+			tween:Create(child, ti, props):Play()
+		end
+	end
+	task.wait(ti.Time)
+end
+screen:Destroy()

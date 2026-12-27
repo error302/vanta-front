@@ -1,7 +1,7 @@
 --!strict
 local p = game.Players.LocalPlayer
 local rs = game.ReplicatedStorage
-return function(gui: ScreenGui)
+return function(gui: ScreenGui, aimLayer: ScreenGui)
 	task.spawn(function()
 		for _ = 1, 8 do
 			if pcall(function()
@@ -12,7 +12,7 @@ return function(gui: ScreenGui)
 			task.wait(0.25)
 		end
 	end)
-	local events = require(script.Parent.HudEvents)(gui)
+	local events = require(script.Parent.HudEvents)(gui, aimLayer)
 	local map = require(script.Parent.RangeMap)(gui)
 	local overlay = require(script.Parent.MatchOverlay)(gui, events)
 	local kit = require(script.Parent.KitDisplay)(gui, events)

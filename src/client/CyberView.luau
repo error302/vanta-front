@@ -102,6 +102,14 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		if id == "op_nova" then
 			skins.Head = harborKit(id, suit, parts, centers, bones)
 		else
+			if operator == "op_nova" then
+				for i = 1, bodyCount do
+					local piece = parts[i]
+					if piece:IsA("MeshPart") then
+						tone(piece)
+					end
+				end
+			end
 			local head = shell(parts, centers, bones)
 			head.Parent = suit
 			skins.Head = head

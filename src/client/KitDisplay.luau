@@ -76,7 +76,7 @@ return function(gui: ScreenGui, events: any)
 	local perks, ps = A.anchor(gui, "EquippedPerks", 0, 1, 249, 76)
 	local badges = {}
 	for i, name in kit.perks do
-		local f = A.panel(perks, (i - 1) * 85, 0, 79, 76, 9, Color3.fromHex("6DB1C6"), "all")
+		local f = A.wash(perks, (i - 1) * 85, 0, 79, 76)
 		A.icon(f, name, 39, 26, W, 0.85)
 		A.label(f, 0, 47, 79, 24, if i == 3 then 14 else 17, name)
 		f.Name = name
@@ -85,7 +85,7 @@ return function(gui: ScreenGui, events: any)
 	local ammo, ms = A.anchor(gui, "Magazine", 1, 1, 199, 90)
 	local mag = readout(ammo, 0, 0, 199, 90)
 	local chargeText = A.label(mag, 7, 0, 82, 56, 53, "", W)
-	local reserveText = A.label(mag, 88, 5, 108, 49, 34, "", W, "l")
+	local reserveText = A.label(mag, 88, 9, 108, 49, 31, "", M, "l")
 	local weapon = A.label(mag, 14, 54, 171, 27, 22, "", M, "l")
 	chargeText.TextStrokeTransparency = 0.12
 	reserveText.TextStrokeTransparency = 0.16
@@ -123,7 +123,7 @@ return function(gui: ScreenGui, events: any)
 		slots[i] = { frame = f, id = id, count = n, name = name, key = key, icon = icon }
 	end
 	local streak, ss = A.anchor(gui, "ScorestreakProgress", 0.5, 1, 582, 139)
-	local meter = A.label(streak, 45, 0, 490, 29, 24, "", W, "l", true)
+	local meter = A.label(streak, 45, 0, 490, 29, 22, "", W, "l")
 	local track = A.box(streak, 46, 32, 490, 9, Color3.fromHex("59636F"))
 	local fill = A.box(track, 0, 0, 0, 9, G)
 	local cards = {}

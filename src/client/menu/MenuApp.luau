@@ -194,15 +194,6 @@ gui:SetAttribute("VFFocusRing", false)
 gui.Parent = playerGui
 -- Continue the header behind the native controls without moving interactive UI.
 gui.ClipToDeviceSafeArea = false
-local cap = Instance.new("Frame")
-cap.Name = "TopMatte"
-cap.BorderSizePixel = 0
-cap.BackgroundColor3 = hex(MenuTheme.Color.Void)
--- Tall enough to cover the full 134 px Roblox top bar inset at 1744x936.
-cap.Size = UDim2.new(1, 240, 0, 220)
-cap.Position = UDim2.fromOffset(-120, -220)
-cap.Parent = gui
-
 local root = Components.Frame(gui, {
 	size = UDim2.fromScale(1, 1),
 	color = MenuTheme.Color.Void,
@@ -242,30 +233,19 @@ local topBar = Components.Frame(root, {
 	size = UDim2.fromOffset(100, 40),
 	position = UDim2.fromOffset(0, 0),
 	color = MenuTheme.Color.Glass,
-	transparency = MenuTheme.Chrome.HeaderTransparency,
+	transparency = 1,
 	name = "TopBar",
 })
--- Blend the dark background of the official shield and lettering into the header.
-topBar.BackgroundColor3 = Color3.new(1, 1, 1)
-topBar.BackgroundTransparency = 0
-local headerTint = Instance.new("UIGradient")
-headerTint.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, hex("050607")),
-	ColorSequenceKeypoint.new(0.15, hex("080A0D")),
-	ColorSequenceKeypoint.new(0.35, hex(MenuTheme.Color.Glass)),
-	ColorSequenceKeypoint.new(1, hex(MenuTheme.Color.Glass)),
-})
-headerTint.Parent = topBar
-Components.Corner(topBar, 2)
-local topBarStroke = Instance.new("UIStroke")
-topBarStroke.Color = Color3.fromRGB(70, 78, 88)
-topBarStroke.Transparency = 0.82
-topBarStroke.Thickness = 1
-topBarStroke.Parent = topBar
 local logo = require(shared:WaitForChild("VantaLogo"))
 local brandMark = logo(topBar, { iconOnly = true })
 brandMark.Name = "BrandMark"
-local brandLabel = logo(topBar, { wordmark = true })
+-- Keep the existing emblem. Live type stays sharp at small sizes.
+local brandLabel = Components.Label(topBar, {
+	text = "VANTA FRONT",
+	size = UDim2.fromOffset(128, 38),
+	color = "F2F6FB",
+})
+brandLabel.FontFace = Components.Face(Enum.FontWeight.Bold)
 brandLabel.Name = "Brand"
 
 local profileLabel = Components.Label(topBar, {
@@ -297,26 +277,6 @@ local toast = Components.Label(root, {
 })
 local toastUntil = 0
 
-local studioCredit = Components.Frame(root, {
-	size = UDim2.fromOffset(168, 22),
-	position = UDim2.new(0.5, 0, 1, -10),
-	anchor = Vector2.new(0.5, 1),
-	color = MenuTheme.Color.Void,
-	transparency = 1,
-	name = "StudioCredit",
-})
--- The game logo is already in the masthead. Keep the footer as a stable
--- studio wordmark, without a second async image that can show a checkerboard.
-Components.Label(studioCredit, {
-	text = "error302 STUDIOS",
-	size = UDim2.fromScale(1, 1),
-	color = MenuTheme.Color.Muted,
-	font = MenuTheme.Font.Mono,
-	textSize = 10,
-	align = Enum.TextXAlignment.Center,
-	name = "StudioWord",
-})
-
 local nav = Components.Frame(root, {
 	size = UDim2.fromOffset(200, 400),
 	position = UDim2.fromOffset(0, 52),
@@ -325,7 +285,8 @@ local nav = Components.Frame(root, {
 	name = "Nav",
 })
 local navButtons: { [string]: TextButton } = {}
-local navOrder: { string } = {}
+local TAB_GAP = 8
+local navOrder = MenuState.VisibleTabs(#MenuData.Products)
 local tabUnderline = Instance.new("Frame")
 tabUnderline.Name = "ActiveTabUnderline"
 tabUnderline.BackgroundColor3 = Color3.fromRGB(255, 165, 45)
@@ -364,7 +325,7 @@ end
 
 local function refreshProfileLine()
 	local profile = readProfile()
-	profileLabel.Text = string.format("%s  /  %d CR", player.DisplayName, profile.credits)
+	profileLabel.Text = if #MenuData.Products > 0 then string.format("%s  /  %d CR", player.DisplayName, profile.credits) else player.DisplayName
 end
 
 -- Rank changes are announced only when the published VFLevel rises.
@@ -403,11 +364,13 @@ local function applyLayout()
 	local logoWidth = h + 4
 	brandLabel.Position = UDim2.fromOffset(logoWidth, 0)
 	brandLabel.Size = UDim2.fromOffset(brandWidth, h)
+	brandLabel.TextSize = math.floor(brandWidth / 5.94)
 	local badge = rankBadge.layout(layout)
 	local left = if wide then logoWidth + brandWidth + 8 else 0
 	local right = if wide then badge + 28 else 0
 	local room = safeW - 2 * margin - left - right
 	local wordmark = MenuState.BrandText(safeW, room)
+	brandLabel.Text = wordmark or ""
 	brandLabel.Visible = wordmark ~= nil and (wide or safeW >= logoWidth + brandWidth + badge + margin * 2 + 24)
 	local profileWidth = math.clamp(room - 860 * s, 0, 180 * s)
 	if not wide then
@@ -428,43 +391,35 @@ local function applyLayout()
 	local safeTop = GuiService:GetGuiInset().Y
 	local rightBound = math.min(topSpace.Max.X, safeW)
 	local free = rightBound - topSpace.Min.X
-	local lift = if lobby then MobileLayout.lobbyLift(safeW, safeH, math.min(safeTop, topSpace.Height), free) else 0
+	local lift = MobileLayout.lobbyLift(safeW, safeH, math.min(safeTop, topSpace.Height), free)
 	if lift > 0 then
 		local bandWidth = free - 8
 		topBar.Position = UDim2.fromOffset(topSpace.Min.X + 4, topSpace.Min.Y - safeTop + (topSpace.Height - h) * 0.5)
 		topBar.Size = UDim2.fromOffset(bandWidth, h)
-		brandLabel.Visible = bandWidth >= badge + brandWidth + logoWidth + 22
+		brandLabel.Visible = wordmark ~= nil and bandWidth >= badge + brandWidth + logoWidth + 22
 		local space = bandWidth - badge - brandWidth - logoWidth - 38
 		profileLabel.Visible = space > 102
 		profileLabel.Size = UDim2.fromOffset(math.max(0, space), h)
 		nav.Position = UDim2.fromOffset(margin, h + chrome.stackGap - lift)
 	end
-	headerShade.Visible = lobby
-	cap.BackgroundTransparency = if lobby then 1 else 0
 	headerShade.Size = UDim2.new(1, 240, 0, chrome.contentY - lift + 114)
-	topBar.BackgroundTransparency = if lobby then 1 else 0
-	topBarStroke.Enabled = not lobby
-	nav.BackgroundTransparency = if wide or lobby then 1 else 0.16
-	local strip = nav:FindFirstChildOfClass("UIListLayout")
-	if strip then
-		strip.FillDirection = Enum.FillDirection.Horizontal
-		strip.Padding = UDim.new(0, 8)
-	end
 	for _, id in navOrder do
 		local button = navButtons[id]
-		button.Size = UDim2.new(1 / #navOrder, -6, 1, 0)
+		button.Size = UDim2.new(1 / #navOrder, -TAB_GAP * (#navOrder - 1) / #navOrder, 1, 0)
 		button.TextSize = math.clamp(math.round(18 * s), if safeW < 580 then 12 else 13, 20)
 	end
 	local y = chrome.contentY - lift
 	local bottomSafe = chrome.bottomSafe
+	if not lobby then
+		local top, bottom = MenuTheme.PageBand(safeW, safeH, lift)
+		y, bottomSafe = top, safeH - bottom
+	end
 	content.Position = UDim2.fromOffset(margin, y)
 	content.Size = UDim2.new(1, -2 * margin, 1, -y - bottomSafe)
 	toast.Position = UDim2.new(0.5, 0, 1, -18)
-	toast.Size = UDim2.new(math.min(0.9, 0.6), 0, 0, 26)
+	toast.Size = UDim2.new(0.6, 0, 0, 26)
 	toast.TextSize = MenuTheme.TextSize(12, s, textScale())
-	studioCredit.Visible = safeW >= 560 and safeH >= 340
-	studioCredit.Size = UDim2.fromOffset(if safeW >= 760 then 176 else 152, 22)
-	studioCredit.Position = UDim2.new(0.5, 0, 1, -10)
+
 end
 
 local function clearToasts()
@@ -647,7 +602,7 @@ local function deploy(mapId: string)
 			name = if rotation then rotation.name elseif harbor then map.name else "Foundry",
 			mode = if versus then spec.label elseif harbor then "SOLO RELAY" else "PRACTICE",
 			objective = if versus then spec.objective
-				elseif harbor then "Capture three relays. Hold each pad for two seconds."
+				elseif harbor then "Link all three relays and eliminate a guard with a firearm."
 				else map.objective,
 			tip = map.tip,
 			status = map.status,
@@ -682,15 +637,12 @@ local function deploy(mapId: string)
 	local function valid(): boolean
 		return deployHandle == handle and token == deployToken and not destroyed
 	end
-	handle.setStage("CHECKING SERVER READINESS")
+	handle.setStage("CONNECTING")
 	task.spawn(function()
 		if not valid() then
 			return
 		end
-		if not player:GetAttribute("VFDeployReady") then
-			send("Deploy", mapId)
-		end
-		handle.setStage("WAITING FOR MATCH STATE")
+		local sent = false
 		local started = os.clock()
 		local ready = false
 		while os.clock() - started < MenuTheme.Timeout.Deploy and valid() do
@@ -698,9 +650,14 @@ local function deploy(mapId: string)
 				handle.fail(rejected)
 				return
 			end
-			if player:GetAttribute("VFDeployReady") == mapId then
+			local step = MenuState.DeployStep(mapId, player:GetAttribute("VFDeployReady"), player:GetAttribute("VFQueue"), sent)
+			if step == "enter" then
 				ready = true
 				break
+			elseif step == "request" and resolveRemote() then
+				sent = true
+				handle.setStage("JOINING MATCH")
+				send("Deploy", mapId)
 			end
 			RunService.Heartbeat:Wait()
 		end
@@ -708,7 +665,7 @@ local function deploy(mapId: string)
 			return
 		end
 		if not ready then
-			handle.fail("The server did not confirm the match state. Retry or return to the lobby.")
+			handle.fail("The server did not confirm entry. Try again.")
 			return
 		end
 		-- Resolve again once the server has admitted a second player and chosen the arena.
@@ -746,14 +703,12 @@ rebuild = function()
 	refreshRank()
 	for id, button in navButtons do
 		local active = id == state.destination
-		button.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
-		-- The reference marks the active tab with the amber underline only.
-		button.BackgroundTransparency = 1
-		button.TextStrokeTransparency = if state.destination == "play" then 0.55 else 1
-		local indicator = button:FindFirstChild("Current") :: Frame
-		indicator.Visible = false
-		button.BackgroundColor3 = hex("10141A")
-		button.TextColor3 = hex(if active then MenuTheme.Color.Amber else MenuTheme.Color.Text)
+		button.FontFace = Components.Face(Enum.FontWeight.Bold)
+		-- Pair the selected tab with the moving amber baseline.
+		button.BackgroundTransparency = if active then 0.03 else 1
+		button.TextStrokeTransparency = if active then 1 else 0.64
+		button.BackgroundColor3 = hex(if active then "EAF2F7" else "10141A")
+		button.TextColor3 = hex(if active then "081420" else "D1DDE6")
 		local stroke = button:FindFirstChildOfClass("UIStroke")
 		if stroke then
 			stroke.Color = hex(MenuTheme.Color.Amber)
@@ -783,7 +738,14 @@ rebuild = function()
 			NumberSequenceKeypoint.new(0.84, 0.28),
 			NumberSequenceKeypoint.new(1, 0.06),
 		})
-		else NumberSequence.new(0.04, 0.14)
+		elseif state.destination == "store" or state.destination == "challenges"
+		then NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.005),
+			NumberSequenceKeypoint.new(0.41, 0.10),
+			NumberSequenceKeypoint.new(0.61, 0.78),
+			NumberSequenceKeypoint.new(1, 0.24),
+		})
+		else NumberSequence.new(0.025, 0.18)
 	if state.destination ~= "operators" then
 		ctx.actions.preview(readProfile().operator)
 	end
@@ -793,9 +755,9 @@ rebuild = function()
 	tabUnderline.Visible = activeBtn ~= nil
 	if activeBtn and #navOrder > 0 then
 		local idx = table.find(navOrder, state.destination) or 1
-		local targetPos = nav.Position
-			+ UDim2.fromOffset(nav.AbsoluteSize.X * (idx - 1) / #navOrder, nav.AbsoluteSize.Y - 2)
-		local targetSize = UDim2.fromOffset(nav.AbsoluteSize.X / #navOrder - 4, 2)
+		local width = (nav.Size.X.Offset - TAB_GAP * (#navOrder - 1)) / #navOrder
+		local targetPos = nav.Position + UDim2.fromOffset((idx - 1) * (width + TAB_GAP), nav.Size.Y.Offset - 2)
+		local targetSize = UDim2.fromOffset(width, 2)
 		if tabUnderlineTween then
 			tabUnderlineTween:Cancel()
 			tabUnderlineTween = nil
@@ -831,6 +793,7 @@ rebuild = function()
 		destinationButton
 		and menuOpen
 		and gui.Enabled
+		and root.Interactable
 		and UserInputService.GamepadEnabled
 		and destinationButton.Selectable
 		and not hasValidSelection
@@ -841,11 +804,9 @@ end
 
 -- Build navigation buttons once.
 do
-	local navLayout = Components.List(nav, 8, Enum.FillDirection.Vertical)
-	navLayout.Parent = nav
-	for index, id in MenuData.PrimaryTabs do
+	Components.List(nav, TAB_GAP, Enum.FillDirection.Horizontal)
+	for index, id in navOrder do
 		local label = MenuData.NavLabel(id)
-		navOrder[index] = id
 		local button = Components.Button(nav, {
 			text = "  " .. label,
 			size = UDim2.new(1, 0, 0, 44),
@@ -853,6 +814,7 @@ do
 			accent = if id == "play" then MenuTheme.Color.Amber else MenuTheme.Color.Line,
 			textSize = 13,
 			name = "Nav_" .. id,
+			strokeOnlyHover = true,
 			onActivate = function()
 				navigate(id)
 			end,
@@ -866,11 +828,6 @@ do
 			corner:Destroy()
 		end
 		button.AutoButtonColor = false
-		local indicator = Instance.new("Frame")
-		indicator.Name = "Current"
-		indicator.BackgroundColor3 = hex(MenuTheme.Color.Amber)
-		indicator.BorderSizePixel = 0
-		indicator.Parent = button
 		navButtons[id] = button
 	end
 end
@@ -1243,7 +1200,7 @@ local shortcuts = {
 	Enum.KeyCode.Seven,
 }
 UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-	if not menuOpen or destroyed then
+	if not menuOpen or destroyed or deployHandle or not root.Interactable then
 		return
 	end
 	if UserInputService:GetFocusedTextBox() then
@@ -1291,6 +1248,9 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
 		moveFocus(1)
 	elseif index and navOrder[index] then
 		navigate(navOrder[index])
+	elseif key == Enum.KeyCode.Six then
+		-- Preserve the settings shortcut when the store is absent.
+		navigate("settings")
 	elseif key == Enum.KeyCode.Seven then
 		-- CAREER has no tab; keep a keyboard route to it.
 		navigate("career")
@@ -1410,6 +1370,20 @@ player.CharacterRemoving:Connect(function()
 		anchoredRoot = nil
 	end
 end)
+
+-- A skip or a retry must never also trigger the action behind the title.
+local function startupChanged(child: Instance)
+	if child.Name ~= "VF_Startup" then
+		return
+	end
+	root.Interactable = playerGui:FindFirstChild("VF_Startup") == nil
+	if root.Interactable and menuOpen and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		focusDestination(state.destination)
+	end
+end
+root.Interactable = playerGui:FindFirstChild("VF_Startup") == nil
+playerGui.ChildAdded:Connect(startupChanged)
+playerGui.ChildRemoved:Connect(startupChanged)
 
 -- Startup handshake for the ReplicatedFirst loading screen.
 local function announceReady()

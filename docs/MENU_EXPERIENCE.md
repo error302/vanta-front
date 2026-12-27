@@ -4,26 +4,25 @@ Status 2026-12-19: MENU-01 through MENU-06 are READY FOR REVIEW (offline checks 
 
 ## Entry points
 
-- `ReplicatedFirst/VantaStartup/Startup` (`src/replicatedFirst/Startup.client.luau`): studio intro, then startup loading screen. Calls `RemoveDefaultLoadingScreen()`.
-- `StarterPlayerScripts/client/Boot`: loads the training view in Studio, then `menu/MenuApp`.
-- `ReplicatedStorage.shared`: `Config/MenuTheme`, `Config/BrandAssets`, `MenuData`, `MenuState`, `WeaponFeel`.
-- `ServerScriptService/server/MenuService`: session-only profile attributes, `VF_Menu` remote, queue and deploy acknowledgement, shot/hit counters.
+- `ReplicatedFirst/VantaStartup/Startup` installs the first frame and then removes the default loading screen. The first interaction skips the title. The interactive lobby waits for the menu and server session. If a profile is delayed, Retry keeps listening and Lobby becomes available once the interface has loaded.
+- `StarterPlayerScripts/client/Boot` starts the gameplay client and `menu/MenuApp`. The rank badge opens Career. Play leads to the current mode, playlist or map ballot. A successful deployment closes the menu.
+- `ReplicatedStorage.shared` holds MenuTheme, BrandAssets, MenuData, MenuState and the mode and map configurations.
+- `ServerScriptService/server/MenuService` publishes session and profile attributes and handles queue and deployment requests.
 
 ## Opening and closing
 
-The menu opens at startup. F2 opens it again from the range. Closing happens only through a successful deployment or the launcher's close path. While open: Inputs context is `Menu`, the character root is anchored, the camera is Scriptable, and core HUD types are hidden. Closing restores all of them and sets the Inputs context back to `Training`.
+The lobby runs when the player is outside a deployment. Input is locked during the title and assigned to the menu while it is open. F2, the system button on a controller or the HUD menu opens the match controls. An ordinary respawn keeps the player in the match.
 
 ## Layout policy
 
-`MenuTheme.Layout(width, height)` scales from a 1600x900 reference: wide layout uses a left navigation rail and one content column; compact layout (safe width < 1100 or height < 520) uses a horizontal tab strip and a vertical scrolling list. Screens use scale-size frames and list/grid layouts so 1920x1080, 1366x768 and mobile landscape all reflow. The root ScreenGui uses `DeviceSafeInsets`.
+The horizontal tab strip shares the header on wide devices. On shorter phones the brand and career controls can occupy unused native header space while the tabs remain in a separate row. The interface uses CoreUISafeInsets for interactive content. Decorative fades and the full-screen title reach the edges. Test the sizes and controls in [the Studio evidence](evidence/POLISH-12/README.md).
 
 ## Truthful data rules
 
-- Profile values come from player attributes published by `MenuService` (level 1, 0 XP, 0 credits, 0 matches, session shots/hits). No fake stats, currency or activity.
-- Matchmaking is unavailable while `MatchmakingEnabled` is false; the button is disabled and says so.
-- Only Training Facility (always) and Dead Harbor (only when `ReplicatedStorage.VFMap == "DeadHarbor"`) can deploy. Sector Zero and The Grid are labelled Planned.
-- STORE is closed and has no products. LOADOUT marks Spark, Gunsmith modules and camos as not implemented. SETTINGS lists only wired controls plus read-only input facts.
-- `BrandAssets` IDs are 0: the UI draws procedural placeholders and stays silent. Original audio sources live in `assets/audio/menu/` and can be uploaded later by setting IDs and registering them.
+- Read rank and combat counters from the server. Show session data when a persistent profile could not be loaded.
+- Respect actual queue availability, server ballot state, selectable maps, equipment ownership and trial scope. Locked previews cannot equip.
+- Show Store in primary navigation only when MenuData.Products contains entries. No sales were enabled.
+- The game icon and map art are mapped in BrandAssets. The title retains a gradient if the image has not streamed in. AudioBus checks registered cues and uses the existing local fallback. Asset approval remains separate.
 
 ## Rebindable design tokens
 

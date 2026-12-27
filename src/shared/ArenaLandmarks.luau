@@ -8,7 +8,7 @@ return function(id: string, level: number, box: any, beam: any, drum: any, lamp:
 	local thumb, detail, fine = level == 0, level >= 2, level >= 3
 	if id == "DeadHarbor" then
 		-- Rail-mounted spreader on the cargo stacks above Quay.
-		local ochre = "BF6726"
+		local ochre = "A45D29"
 		for _, x in { 38, 73 } do
 			box("CraneFoot", cf(x, 11.6, 6), 8, 1.2, 14, iron)
 			for _, s in sides do
@@ -21,6 +21,26 @@ return function(id: string, level: number, box: any, beam: any, drum: any, lamp:
 		end
 		box("QuayLift", cf(55, 33, 6), 54, 3, 8, ochre)
 		box("Trolley", cf(57, 30.7, 6), 14, 1.7, 7, steel)
+		if not thumb then
+			-- A glazed operator cabin and an open lattice above the rail.
+			-- The whole silhouette is above all playable sightlines.
+			box("LiftCab", cf(41, 28.7, 6), 5.1, 5.9, 6, ochre)
+			box("LiftGlass", cf(41, 29, 6), 5.2, 3.1, 6.1, iron, "Glass")
+			box("LiftSill", cf(41, 25.8, 6), 6, 0.4, 7, iron)
+			for _, s in sides do
+				local z = 6 + s * 3.35
+				lamp(cf(41, 27.2, z), 3.7, "FBA04E")
+				box("Girder", cf(55, 31.6, z), 54.2, 0.46, 1.62, iron)
+				beam(v(31, 34, z), v(38, 42, z), 0.48, steel)
+				beam(v(38, 42, z), v(54, 34, z), 0.38, steel)
+				beam(v(54, 34, z), v(73, 42, z), 0.38, steel)
+				beam(v(73, 42, z), v(79, 34, z), 0.48, steel)
+			end
+			for _, x in { 38, 73 } do
+				box("LiftTower", cf(x, 38.25, 6), 1.2, 8.5, 7.5, ochre)
+				lamp(cf(x, 42.6, 6), 1, "FF563F")
+			end
+		end
 		box("SuspendedCargo", cf(57, 21, 6), 14, 5.8, 6, "8B3627")
 		for _, s in sides do
 			for _, t in sides do
@@ -35,9 +55,13 @@ return function(id: string, level: number, box: any, beam: any, drum: any, lamp:
 			for i = -6, 6 do
 				box("Flute", face * cf(i, 0, 3.08), 0.24, 5.36, 0.19, "652A21")
 			end
-			sign(face * cf(0, 0, 3.23), 8, 2.2, "VANTA  /  07", white)
-			sign(face * cf(0, 12, 4.15), 19, 2.46, "QUAY   07     //     LIFT", gold)
-			lamp(face * cf(0, -3, 2.8), 11, "FFE2AC", 29)
+			-- Keep the hanging load legible at a distance without another sign.
+			for _, d in sides do
+				box("Spreader", face * cf(0, 2.65 * d, 3.14), 14.4, 0.31, 0.25, iron)
+				box("Vane", face * cf(1.04 * d, 0, 3.23) * rot(0, 0, -d * 0.57), 0.82, 3.53, 0.12, white)
+			end
+			sign(face * cf(0, 12, 4.15), 13, 2.46, "QUAY   07", gold)
+			lamp(face * cf(0, -3, 2.8), 7, "FFB357", 28)
 			if detail then
 				for j = -6, 6 do
 					box("Stanchion", cf(55 + j * 4, 35.65, 6 + s * 3.8), 0.16, 2.4, 0.16, white)

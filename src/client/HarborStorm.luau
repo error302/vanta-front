@@ -2,10 +2,9 @@
 -- DEV_ONLY. Coastal lighting, deck lamps and wind-driven rain in the harbor fixture.
 local lighting = game:GetService("Lighting")
 local player = game.Players.LocalPlayer
-local tween = game:GetService("TweenService")
 local v, rgb = Vector3.new, Color3.fromHex
 local quality = require(script.Parent.HarborQuality)
-local warm, steel = rgb("FFCE94"), rgb("374652")
+local warm, steel = rgb("FFB15D"), rgb("374652")
 
 local function sky()
 	lighting.ClockTime = 18.26
@@ -18,8 +17,7 @@ local function sky()
 	lighting.GlobalShadows = true
 	local low = quality.low()
 	local air = Instance.new("Atmosphere")
-	-- Start thin and settle in so deploying does not snap the fog on.
-	air.Density = 0.02
+	air.Density = if low then 0.34 else 0.46
 	air.Offset = 0.05
 	air.Color = rgb("9BAEC1")
 	air.Decay = rgb("66748B")
@@ -31,29 +29,26 @@ local function sky()
 	bloom.Intensity = 0
 	bloom.Size = if low then 20 else 32
 	bloom.Parent = lighting
-	if not low then
-		local clouds = Instance.new("Clouds")
-		clouds.Cover = 0.42
-		clouds.Density = 0.68
-		clouds.Color = rgb("9DB2C9")
-		clouds.Parent = workspace.Terrain
-	end
+	local clouds = Instance.new("Clouds")
+	clouds.Enabled = not low
+	clouds.Density = 0.68
+	clouds.Parent = workspace.Terrain
 	local grade = Instance.new("ColorCorrectionEffect")
 	grade.Contrast = 0.045
-	grade.Saturation = 0
+	grade.Saturation = if low then -0.12 else -0.21
 	grade.Parent = lighting
-	local density = if low then 0.34 else 0.46
-	local glow = if low then 0.055 else 0.105
-	local saturation = if low then -0.12 else -0.21
-	if quality.reduced() then
-		air.Density, bloom.Intensity, grade.Saturation = density, glow, saturation
-	else
-		local info = TweenInfo.new(2.4, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
-		tween:Create(air, info, { Density = density }):Play()
-		tween:Create(bloom, info, { Intensity = glow }):Play()
-		tween:Create(grade, info, { Saturation = saturation }):Play()
+	-- Deployment and the lobby switch independently. Do not leave a tween
+	-- running that can overwrite the new map's exposure after a fast deploy.
+	local function weather(harbor: boolean)
+		local simple = quality.low()
+		clouds.Enabled = not simple
+		clouds.Cover = if harbor then 0.68 else 0.42
+		clouds.Color = if harbor then rgb("889DB2") else rgb("9DB2C9")
+		bloom.Intensity = if simple then 0.055 elseif harbor then 0.24 else 0.105
+		bloom.Size = if simple then 20 else 32
+		bloom.Threshold = if harbor then 1.35 else 1.65
 	end
-	return bloom, glow, air, grade
+	return weather, air, grade
 end
 
 return function()
@@ -61,20 +56,29 @@ return function()
 	if workspace:FindFirstChild("VF_Port") then
 		return
 	end
-	local bloom, bloomTarget, air, grade = sky()
+	local weather, air, grade = sky()
 	-- Repaint existing cargo on the client. Retain the server collision volumes.
-	for _, item in map:GetChildren() do
-		if item.Name == "Cargo" and item:IsA("BasePart") then
+	local function finish(item: Instance)
+		if not item:IsA("BasePart") then
+			return
+		end
+		if item.Name == "Cargo" then
 			local p = item.Position
-			item.Color = rgb(
-				if p.Z < -30
-					then "BE4832"
-					elseif p.X > 30 then (if p.Z > 30 then "CA592D" else "176782")
-					elseif p.X < -40 then "405A83"
-					else "15837F"
-			)
+			local coat = if p.Z < -30 then "923F35"
+				elseif p.X > 30 then (if p.Z > 30 then "99452E" else "205673")
+				elseif p.X < -40 then "354C6B"
+				else "236565"
+			item.Color = rgb(coat):Lerp(steel, ((item:GetAttribute("Serial") or 0) % 4) * 0.055)
+		elseif item.Name == "Deck" then
+			item.Color = rgb("283947")
+		elseif item.Name == "Column" then
+			item.Color = rgb("5E4932")
 		end
 	end
+	for _, item in map:GetChildren() do
+		finish(item)
+	end
+	map.ChildAdded:Connect(finish)
 	local updateMap = require(script.Parent.ArenaPresentation)(air, grade)
 	local activeMap = ""
 	local scene = Instance.new("Folder")
@@ -115,7 +119,7 @@ return function()
 		part("Mast", tip / 2 + v(x / 2, 0, z / 2), v(0.24, h, 0.24), steel)
 		part("Conduit", v(x, 1.25, z), v(0.46, 2.5, 0.46), steel)
 		part("Crossarm", tip, v(3.4, 0.16, 0.2), steel)
-		local hue = if x < 0 then rgb("BBDDF9") else warm
+		local hue = if x < 0 then rgb("8ECAF5") else warm
 		for _, s in { -1, 1 } do
 			local center = tip + v(1.5 * s, 0, 0)
 			part("Hood", center, v(1.4, 0.32, 1.18), steel)
@@ -141,9 +145,22 @@ return function()
 				table.insert(sources, lamp)
 				local light = Instance.new("PointLight")
 				light.Color = hue
-				light.Range = math.min(40, h + 17)
+				light.Range = math.min(34, h + 10)
 				light.Brightness = 1.85
-				light.Parent = lamp
+				if x == 47 or x == 68 then
+					-- Put the diffuse portion of the two Quay lamps inside their
+					-- light cones so the lane stays legible under the crane.
+					local fill = Instance.new("Attachment")
+					fill.Name = "QuayFill"
+					fill.Parent = lamp
+					fill.WorldPosition = v(if x == 47 then 51 else 62, 10, if x == 47 then 22 else 43)
+					light.Color = if x == 47 then rgb("FFD29C") else rgb("DAEBFF")
+					light.Range = 24
+					light.Brightness = 1.64
+					light.Parent = fill
+				else
+					light.Parent = lamp
+				end
 				table.insert(lights, light)
 			end
 		end
@@ -229,6 +246,7 @@ return function()
 	local roofs: { BasePart } = {}
 	local function syncLights()
 		activeMap = updateMap()
+		weather(activeMap == "DeadHarbor")
 		table.clear(roofs)
 		local root = if activeMap == "SectorZero"
 			then workspace:FindFirstChild("VF_Arena")
@@ -246,7 +264,7 @@ return function()
 			light.Enabled = lit
 		end
 	end
-	local function applyPreset(first: boolean)
+	local function applyPreset()
 		local low = quality.low()
 		syncLights()
 		for gui, enabled in savedGui do
@@ -260,8 +278,9 @@ return function()
 			end
 		end
 		sea.Material = if low then Enum.Material.SmoothPlastic else Enum.Material.Glass
-		if not first then
-			bloom.Intensity = if low then math.min(bloomTarget, 0.34) else bloomTarget
+		local deck = map:FindFirstChild("Deck")
+		if deck and deck:IsA("BasePart") then
+			deck.Reflectance = if low then 0 else 0.09
 		end
 	end
 	local function arenaChanged(child: Instance)
@@ -271,22 +290,28 @@ return function()
 	end
 	workspace.ChildAdded:Connect(arenaChanged)
 	workspace.ChildRemoved:Connect(arenaChanged)
-	applyPreset(true)
+	applyPreset()
 	player:GetAttributeChangedSignal("VFGraphicsPreset"):Connect(function()
-		applyPreset(false)
+		applyPreset()
 	end)
 	player:GetAttributeChangedSignal("VFMenuOpen"):Connect(syncLights)
 	player:GetAttributeChangedSignal("VFDeployReady"):Connect(syncLights)
-	local source = part("Squall", v(55, 22, 70), v(55, 0.1, 55), steel)
+	local source = part("Squall", v(55, 22, 70), v(42, 0.1, 42), steel)
 	source.Transparency = 1
 	local rain = Instance.new("ParticleEmitter")
 	rain.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 	rain.Orientation = Enum.ParticleOrientation.VelocityParallel
 	rain.Squash = NumberSequence.new(-2.26)
-	rain.Size = NumberSequence.new(0.48)
-	rain.Transparency = NumberSequence.new(0.64)
+	rain.Size = NumberSequence.new(0.64)
+	rain.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.18, 0.48),
+		NumberSequenceKeypoint.new(0.87, 0.56),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	rain.LightInfluence = 0.25
 	rain.Color = ColorSequence.new(rgb("ADBFD3"))
-	local base = if game:GetService("UserInputService").TouchEnabled then 95 else 190
+	local base = if game:GetService("UserInputService").TouchEnabled then 130 else 230
 	rain.Rate = quality.rate(base)
 	rain.Lifetime = NumberRange.new(0.46)
 	rain.Speed = NumberRange.new(47, 53)
@@ -317,7 +342,7 @@ return function()
 		end
 		rain.Enabled = rain.Rate > 0.5 and exposed
 		if cam and rain.Enabled then
-			source.Position = cam.CFrame.Position + v(0, 18, 0) + cam.CFrame.LookVector * 10
+			source.Position = cam.CFrame.Position + v(0, 18, 0) + cam.CFrame.LookVector * 14
 		end
 		task.wait(0.12)
 	end

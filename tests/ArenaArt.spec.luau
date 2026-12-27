@@ -52,7 +52,7 @@ local function checkRoutes(id)
 			end
 		end
 	end)
-	assert(covers == 2 * #layout.get(id).blocks)
+	assert(covers == 2 * #layout.get(id).blocks, id .. " cover count")
 	local queue, visited = {}, {}
 	local function visit(x, z)
 		if math.abs(x) > half - 3 or math.abs(z) > depth - 3 then
@@ -79,7 +79,7 @@ local function checkRoutes(id)
 		if id == "BlackoutPier" then
 			local count = 0
 			layout.dockRooms(function(x, z)
-				assert(not visited[key(x, z)])
+				assert(not visited[key(x, z)], id .. " route crosses a solid")
 			end, function(x, z, along)
 				count += 1
 				for offset = -4, 4 do
@@ -128,20 +128,24 @@ for _, m in maps.List() do
 			BlackoutPier = "Bathyscaphe",
 		})[id]
 		assert(folder:FindFirstChild(hero), id .. " missing landmark at tier " .. tier)
+		if id == "DeadHarbor" and tier > 0 then
+			assert(folder:FindFirstChild("LiftCab") and folder:FindFirstChild("SafetyBand"), "low needs route cues")
+			assert((folder:FindFirstChild("ScuffRail") ~= nil) == (tier >= 2), "skip small trim on Low")
+		end
 		if id == "BlackoutPier" then
 			assert(
 				folder:FindFirstChild("Bathyscaphe") and folder:FindFirstChild("Impeller"),
 				"missing dock silhouette"
 			)
 			if tier > 0 then
-				assert(folder:FindFirstChild("Intake") and not folder:FindFirstChild("Corrugation"))
+				assert(folder:FindFirstChild("Intake") and not folder:FindFirstChild("Corrugation"), id .. " pier level of detail")
 			end
 		end
 		local lights, count = 0, 0
 		for _, p in folder:GetDescendants() do
 			if p:IsA("BasePart") then
 				assert(p.Anchored and not p.CanQuery and not p.CanTouch and not p.CanCollide, p.Name)
-				assert(p.Size.X > 0 and p.Size.Y > 0 and p.Size.Z > 0)
+				assert(p.Size.X > 0 and p.Size.Y > 0 and p.Size.Z > 0, p.Name .. " degenerate geometry")
 				count += 1
 			elseif p:IsA("PointLight") then
 				lights += 1
@@ -149,10 +153,10 @@ for _, m in maps.List() do
 		end
 		print(id, tier, count, lights)
 		assert(count <= ({ 90, 650, 1500, 2200 })[tier + 1], "Exceeded local part budget: " .. id)
-		assert(lights < 25 and (tier >= 2 or lights == 0))
+		assert(lights < 25 and (tier >= 2 or lights == 0), id .. " light budget")
 		table.insert(counts, count)
 	end
-	assert(counts[2] < counts[3] and counts[3] <= counts[4])
+	assert(counts[2] < counts[3] and counts[3] <= counts[4], id .. " detail tier ordering")
 	if export then
 		local parts = {}
 		pack(folder, parts)

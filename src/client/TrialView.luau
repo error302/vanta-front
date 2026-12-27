@@ -1,6 +1,7 @@
 --!strict
 -- DEV_ONLY visual variants reuse the local shell. None of these parts participate in queries.
 local catalog = require(game.ReplicatedStorage.shared.TrialArsenal)
+local finish = require(script.Parent.ArcFinish)
 local v = Vector3.new
 local cf = CFrame.new
 local function metal(size: Vector3, color: string)
@@ -21,6 +22,7 @@ return function(model: Model, core: BasePart)
 	local original = if shell then shell.Size else Vector3.one
 	local previous = ""
 	local spark: Model? = nil
+	local trim: Folder? = nil
 	local pieces: { BasePart } = {}
 	local smoke = Instance.new("ParticleEmitter")
 	smoke.Texture = "rbxasset://textures/particles/smoke_main.dds"
@@ -62,6 +64,13 @@ return function(model: Model, core: BasePart)
 			p.CFrame = model:GetPivot() * offset
 			p.Parent = model
 			table.insert(pieces, p)
+		end
+		if trim then
+			trim:Destroy()
+			trim = nil
+		end
+		if id == "ar_01" then
+			trim = finish(model, model:GetPivot(), 1)
 		end
 		local handgun = w.kind == "HANDGUN"
 		shell.Transparency = if handgun then 1 else 0

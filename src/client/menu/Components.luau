@@ -64,6 +64,7 @@ export type ButtonOptions = {
 	textSize: number?,
 	disabled: boolean?,
 	transparent: boolean?,
+	strokeOnlyHover: boolean?,
 	name: string?,
 	onActivate: (() -> ())?,
 	onHover: (() -> ())?,
@@ -136,7 +137,13 @@ function Components.Label(parent: Instance, opts: LabelOptions): TextLabel
 	label.Size = opts.size
 	label.Position = opts.position or UDim2.fromOffset(0, 0)
 	label.AnchorPoint = opts.anchor or Vector2.zero
-	label.Font = (Enum.Font :: any)[opts.font or MenuTheme.Font.Body]
+	if opts.font == MenuTheme.Font.Heading or opts.font == MenuTheme.Font.Display then
+		label.FontFace = Components.Face(Enum.FontWeight.Bold)
+	elseif opts.font == MenuTheme.Font.Mono then
+		label.FontFace = Components.Face(Enum.FontWeight.Medium)
+	else
+		label.Font = (Enum.Font :: any)[opts.font or MenuTheme.Font.Body]
+	end
 	label.TextSize = opts.textSize or MenuTheme.FontSize.Body
 	label.TextColor3 = Color3.fromHex(opts.color or MenuTheme.Color.Text)
 	label.TextXAlignment = opts.align or Enum.TextXAlignment.Left
@@ -185,7 +192,7 @@ function Components.Button(parent: Instance, opts: ButtonOptions): TextButton
 	button.BorderSizePixel = 0
 	button.AutoButtonColor = false
 	button.Text = opts.text
-	button.Font = (Enum.Font :: any)[MenuTheme.Font.Heading]
+	button.FontFace = Components.Face(Enum.FontWeight.Bold)
 	button.TextSize = opts.textSize or MenuTheme.FontSize.Button
 	button.TextColor3 = Color3.fromHex(if opts.primary then MenuTheme.Color.Amber else MenuTheme.Color.Text)
 	button.TextXAlignment = if opts.left then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
@@ -202,8 +209,8 @@ function Components.Button(parent: Instance, opts: ButtonOptions): TextButton
 	if opts.left then
 		Components.Padding(button, 14, 0, 8, 0)
 	end
-	Components.Corner(button, MenuTheme.Radius.Button)
-	local stroke = Components.Stroke(button, accent, if opts.primary then 0.15 else 0.55, 1)
+	Components.Corner(button, 1)
+	local stroke = Components.Stroke(button, accent, if opts.primary then 0.18 else 0.88, 1)
 	button.BackgroundColor3 = if opts.primary then Color3.fromHex(MenuTheme.Color.Amber) else button.BackgroundColor3
 	button.TextColor3 = Color3.fromHex(if opts.primary then MenuTheme.Color.Ink else MenuTheme.Color.Text)
 
@@ -278,7 +285,7 @@ function Components.Button(parent: Instance, opts: ButtonOptions): TextButton
 	end
 
 	local function paintHover()
-		paint(if opts.primary then nil else Color3.fromHex(MenuTheme.Color.Line), Color3.fromHex(accent), 0, 1.5)
+		paint(if opts.primary or opts.strokeOnlyHover then nil else Color3.fromHex(MenuTheme.Color.Line), Color3.fromHex(accent), 0, 1.5)
 	end
 
 	local function paintFocus()
@@ -394,7 +401,7 @@ function Components.PageHeader(parent: Instance, opts: PageHeaderOptions): Frame
 		textSize = opts.subtitleSize,
 	})
 	local rule = Components.Frame(frame, {
-		size = UDim2.fromOffset(opts.ruleWidth or 74, 2),
+		size = UDim2.fromOffset(math.min(46,opts.ruleWidth or 46), 2),
 		position = UDim2.fromOffset(0, height - 2),
 		color = opts.accent or MenuTheme.Color.Amber,
 		name = "Rule",

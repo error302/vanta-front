@@ -357,6 +357,10 @@ function WeaponPreview.primary(parent: Instance, id: string, code: number): Mode
 		end
 	end
 	if id == "ar_01" then
+		if mesh and mesh:IsA("MeshPart") then
+			-- buildArc scales the imported mesh around its center.
+			require(script.Parent.Parent.ArcFinish)(body, cf(v(0, 0.02, 0.1627) * 1.32), 1.32)
+		end
 		local optic = arc.choice(code, 1)
 		if optic ~= 0 then
 			local width = if optic == 1 then 0.34 else 0.51

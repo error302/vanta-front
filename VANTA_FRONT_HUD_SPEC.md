@@ -1,3 +1,7 @@
+## POLISH-12 playfield and safe areas
+
+Keep the damage fade against physical viewport edges. Use the core safe area for input. On short landscape screens share only free native header space. Fit the inspection pose between navigation and the bottom safe edge. Show the selected preview separately from server-confirmed equipment. Display the smoke prompt only while smoke is stocked. Returning to the match keeps the existing arena shell. Keep the score and feed on feathered backgrounds, with brief awards outside the reticle and separate touch placement. Project contests and capture progress onto the active deck ring. Inside a point show the contested state or the synchronized capture percentage. Keep the loading indicator moving only when motion is enabled.
+
 ## HUD-11 contextual combat display
 
 These rules supersede permanent MOB-10 and HUD-09 readouts. At full ammo in default touch FPS, show two triggers, aim, stance and menu alongside the native stick, jump and available kit. Keep the control positions fixed. Reveal reload when needed, movement shortcuts during movement and shoulder swap in third person. Keep configured shortcuts and all editor targets reachable. Open camera and control settings through the match menu.

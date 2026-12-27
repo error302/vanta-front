@@ -71,7 +71,7 @@ local function clear(parent: Instance)
 	end
 end
 
-local function scroll(parent: Instance, ctx: Context?): ScrollingFrame
+local function scroll(parent: Instance, ctx: Context?, besideActor: boolean?): ScrollingFrame
 	local form = if ctx then MenuTheme.Form(ctx.layout.width, ctx.layout.height) else nil
 	local compact = form ~= nil and form.compact
 	local frame = Instance.new("ScrollingFrame")
@@ -80,7 +80,8 @@ local function scroll(parent: Instance, ctx: Context?): ScrollingFrame
 	frame.BorderSizePixel = 0
 	-- Match the 2.5% inset the PLAY deployment panel uses so every page has
 	-- the same left/right rhythm.
-	frame.Size = UDim2.fromScale(0.94, 1)
+	local flank = besideActor and ctx and ctx.layout.width > 730 and ctx.layout.height >= 385
+	frame.Size = UDim2.fromScale(if flank then 0.42 else 0.94, 1)
 	frame.Position = UDim2.fromScale(0.03, 0)
 	frame.CanvasSize = UDim2.new(0, 0, 0, 0)
 	frame.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -142,31 +143,15 @@ local function card(ctx: Context, list: Instance, height: number, color: string?
 	local frame = Components.Frame(list, {
 		size = UDim2.new(1, -10, 0, math.max(px(ctx, height), floor)),
 		color = color or MenuTheme.Color.Panel,
-		transparency = MenuTheme.Chrome.CardTransparency,
+		transparency = 0.49,
 		radius = MenuTheme.Chrome.Radius,
 		name = "Card",
 	})
+	local wash = Instance.new("UIGradient")
+	wash.Transparency = NumberSequence.new(0, 0.54)
+	wash.Parent = frame
 	frame.LayoutOrder = nextOrder(list)
 	return frame
-end
-
-local function pill(object: Instance, color: string)
-	Components.Corner(object, MenuTheme.Radius.Pill)
-	Components.Stroke(object, color, 0.65, 1)
-end
-
-local function chip(ctx: Context, parent: Instance, text: string, accent: string, x: number, y: number): TextLabel
-	local label = Components.Label(parent, {
-		text = text,
-		size = UDim2.fromOffset(math.max(px(ctx, 84), #text * fs(ctx, 9)), px(ctx, 20) + 2),
-		position = UDim2.fromOffset(x, y),
-		color = accent,
-		font = MenuTheme.Font.Heading,
-		textSize = fs(ctx, 10),
-		align = Enum.TextXAlignment.Center,
-	})
-	pill(label, accent)
-	return label
 end
 
 local function statTile(
@@ -652,9 +637,9 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local portrait = w < h and stacked
 	local tight = h < 150
 	local briefingW = math.floor(w * (if portrait then 0.58 else 0.35))
-	local panelTop = math.clamp(math.round(h * 0.06), 3, 36)
+	local panelTop = math.clamp(math.round(h * 0.10), 4, 70)
 	local replay = player:GetAttribute("VFMenuReplay") and ctx.lastResult ~= nil
-	local twoLines = h >= 154 and not replay and title:find(" ") ~= nil and #title <= 16
+	local twoLines = h >= 200 and not replay and title:find(" ") ~= nil and #title <= 16
 	local words = if twoLines then string.upper(title):gsub(" ", "\n", 1) else string.upper(title)
 	local longest = 1
 	for line in words:gmatch("[^\n]+") do
@@ -740,7 +725,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local marginR = if portrait then 2 elseif stacked then 6 else math.round(w * 0.032)
 	-- Footer band stays inside the safe area so the launch caption and
 	-- session strip never touch the screen edge.
-	local marginB = if portrait then 38 elseif compact then -8 else math.max(16, math.round(h * 0.04))
+	local marginB = if portrait then 38 elseif compact then 2 else math.max(16, math.round(h * 0.04))
 	-- Social is independent of the map card, aligned with its top edge.
 	-- A compact closed state protects the hero and avoids eager presence calls.
 	local socialW = math.min(rightW, math.max(88, w - briefingW - marginR - 12))
@@ -818,7 +803,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	gold.Parent = deploy
 	for j = 0, 1 do
 		for _, side in { -1, 1 } do
-			mark(deploy, rightW - 27 + j * 6, deployH / 2 - 1 + side * 3, 10, 2, side * 47, theme.Ink)
+			mark(deploy, rightW - 27 + j * 6, deployH / 2 - 1 + side * 3, 10, 2, -side * 47, theme.Ink)
 		end
 	end
 	local kit = Components.Frame(parent, {
@@ -896,7 +881,7 @@ local function careerScreen(ctx: Context, parent: Instance)
 		ctx,
 		list,
 		"Career",
-		"Session record. The server profile saves progress when API access is available.",
+		"Rank and combat record.",
 		MenuTheme.Color.Cyan,
 		ctx.actions.back
 	)
@@ -937,7 +922,7 @@ local function careerScreen(ctx: Context, parent: Instance)
 	})
 	if not compact then
 		Components.Label(rank, {
-			text = "Session values. Level and XP save when server storage is available.",
+			text = "Combat statistics cover this session.",
 			size = UDim2.new(1, -32, 0, 14),
 			position = UDim2.fromOffset(16, 102),
 			color = MenuTheme.Color.Dim,
@@ -1028,211 +1013,82 @@ local function careerScreen(ctx: Context, parent: Instance)
 	statTile(ctx, stats, cols[4], 0.19, "Matches", tostring(profile.matches))
 	statTile(ctx, stats, cols[5], 0.19, "Credits", tostring(profile.credits))
 
-	if compact then
-		return
-	end
-	local medals = card(ctx, list, 92)
-	Components.Label(medals, {
-		text = "MEDALS AND MASTERY",
-		size = UDim2.new(1, -32, 0, 20),
-		position = UDim2.fromOffset(16, 10),
-		color = MenuTheme.Color.Text,
-		font = MenuTheme.Font.Heading,
-		textSize = fs(ctx, 13),
-	})
-	Components.Label(medals, {
-		text = if compact
-			then "No medals earned. Mastery is not tracked yet."
-			else "No medals earned. Weapon mastery and medal persistence are not tracked yet. Confirmed hits and shots in this session are recorded by the server.",
-		size = UDim2.new(1, -32, 0, if compact then 18 else 44),
-		position = UDim2.fromOffset(16, if compact then 24 else 34),
-		color = MenuTheme.Color.Muted,
-		font = MenuTheme.Font.Body,
-		textSize = fs(ctx, 11),
-		wrap = true,
-	})
 end
 
 -- CHALLENGES ---------------------------------------------------------------
 local function challengesScreen(ctx: Context, parent: Instance)
-	local list = scroll(parent, ctx)
+	local list = scroll(parent, ctx, true)
 	local profile = ctx.profile()
-	header(
-		ctx,
-		list,
-		"Challenges",
-		"Session objectives. Rewards are not active yet.",
-		MenuTheme.Color.Amber,
-		ctx.actions.back
-	)
 	local form = MenuTheme.Form(ctx.layout.width, ctx.layout.height)
-	local columns = if form.wide and not form.portrait then 2 else 1
-	local host: Instance = list
-	if columns == 2 then
-		local gridHost = Instance.new("Frame")
-		gridHost.Name = "ChallengeGrid"
-		gridHost.BackgroundTransparency = 1
-		gridHost.BorderSizePixel = 0
-		gridHost.Size = UDim2.new(1, -10, 0, 0)
-		gridHost.AutomaticSize = Enum.AutomaticSize.Y
-		gridHost.LayoutOrder = 2
-		gridHost.Parent = list
-		local grid = Instance.new("UIGridLayout")
-		grid.CellPadding = UDim2.fromOffset(12, 10)
-		grid.CellSize = UDim2.new(0.5, -6, 0, 88)
-		grid.FillDirectionMaxCells = 2
-		grid.SortOrder = Enum.SortOrder.LayoutOrder
-		grid.Parent = gridHost
-		host = gridHost
-	end
+	local thin = form.compact
+	local accent = MenuTheme.Color.Amber
+	header(ctx, list, "Challenges", "Training objectives for this session", accent, ctx.actions.back)
 	for index, challenge in MenuData.Challenges do
 		local value = MenuData.ChallengeProgress(challenge, profile)
-		local box = if columns == 2
-			then Components.Frame(host, {
-				size = UDim2.fromScale(1, 1),
-				color = MenuTheme.Color.Panel,
-				transparency = MenuTheme.Chrome.CardTransparency,
-				radius = MenuTheme.Chrome.Radius,
-				name = "Card",
-			})
-			else card(ctx, host, 96)
-		box.LayoutOrder = index
+		local complete = value >= challenge.target
+		local ink = if complete then MenuTheme.StatusColor("Positive", ctx.colorblind()) else accent
+		local box = card(ctx, list, if thin then 56 else 98)
+		box.Size = UDim2.new(1, -6, 0, if thin then 56 else 98)
+		local key = Components.Label(box, {
+			text = string.format("%02d", index), textSize = if thin then 18 else 30,
+			font = MenuTheme.Font.Display, color = ink,
+			size = UDim2.fromOffset(if thin then 38 else 60, if thin then 40 else 74),
+			align = Enum.TextXAlignment.Center,
+		})
+		local x = key.Size.X.Offset + 2
 		Components.Label(box, {
-			text = challenge.name,
-			size = UDim2.new(1, -32, 0, 22),
-			position = UDim2.fromOffset(16, 10),
+			text = string.upper(challenge.name),
+			size = UDim2.new(1, -x-84, 0, if thin then 20 else 26),
+			position = UDim2.fromOffset(x, if thin then 3 else 13),
 			color = MenuTheme.Color.Text,
-			font = MenuTheme.Font.Heading,
-			textSize = fs(ctx, 14),
+			font = MenuTheme.Font.Heading, textSize = fs(ctx, if thin then 15 else 19),
+			truncate = Enum.TextTruncate.AtEnd,
 		})
 		Components.Label(box, {
-			text = challenge.description,
-			size = UDim2.new(1, if columns == 2 then -32 else -140, 0, 20),
-			position = UDim2.fromOffset(16, 34),
-			color = MenuTheme.Color.Muted,
-			font = MenuTheme.Font.Body,
-			textSize = fs(ctx, 11),
+			text = if challenge.stat == "hits" then string.format("Land %d hits.", challenge.target)
+				elseif challenge.stat == "shots" then string.format("Fire %d rounds.", challenge.target) else challenge.description,
+			size = UDim2.new(1,-x-6,0,20),
+			position = UDim2.fromOffset(x, if thin then 22 else 40),
+			color = MenuTheme.Color.Muted, textSize = fs(ctx,12),
 		})
 		Components.Label(box, {
-			text = string.format("%d / %d", value, challenge.target),
-			size = UDim2.fromOffset(100, 22),
-			position = UDim2.new(1, -116, 0, 10),
-			color = if value >= challenge.target
-				then MenuTheme.StatusColor("Positive", ctx.colorblind())
-				else MenuTheme.Color.Amber,
-			font = MenuTheme.Font.Mono,
-			textSize = fs(ctx, 13),
-			align = Enum.TextXAlignment.Right,
+			text = if complete then "COMPLETE" else string.format("%d / %d", value, challenge.target),
+			position = UDim2.new(1,-92,0,if thin then 3 else 14),
+			size = UDim2.fromOffset(80,22), color = ink, font = MenuTheme.Font.Heading,
+			textSize = fs(ctx,14),align = Enum.TextXAlignment.Right,
 		})
-		local rail, fill = Components.Bar(
-			box,
-			200,
-			math.max(5, px(ctx, 6)),
-			if value >= challenge.target
-				then MenuTheme.StatusColor("Positive", ctx.colorblind())
-				else MenuTheme.Color.Amber
-		)
-		rail.Position = UDim2.fromOffset(16, 66)
-		rail.Size = UDim2.new(1, -32, 0, math.max(5, px(ctx, 6)))
-		fill.Size = UDim2.fromScale(value / challenge.target, 1)
+		local rail,fill = Components.Bar(box,200,3,ink)
+		rail.Position = UDim2.new(0,x,1,if thin then -10 else -20)
+		rail.Size = UDim2.new(1,-x-12,0,3)
+		fill.Size = UDim2.fromScale(math.clamp(value/challenge.target,0,1),1)
 	end
-	local note = card(ctx, list, if form.compact then 40 else 64)
-	note.LayoutOrder = 10
-	Components.Label(note, {
-		text = "Reward grants arrive with the progression service (M7-02). Progress shown is from this server session.",
-		size = UDim2.new(1, -32, 1, 0),
-		position = UDim2.fromOffset(16, 0),
-		color = MenuTheme.Color.Muted,
-		font = MenuTheme.Font.Body,
-		textSize = fs(ctx, 11),
-		wrap = true,
-	})
 end
 
--- STORE --------------------------------------------------------------------
 local function storeScreen(ctx: Context, parent: Instance)
-	local list = scroll(parent, ctx)
-	header(
-		ctx,
-		list,
-		"Store",
-		"Cosmetics only. No pay-to-win and no randomized paid rewards.",
-		MenuTheme.Color.Cyan,
-		ctx.actions.back
-	)
+	local list = scroll(parent, ctx, true)
 	local profile = ctx.profile()
-	local form = MenuTheme.Form(ctx.layout.width, ctx.layout.height)
-	local wallet = card(ctx, list, if form.compact then 64 else 84)
-	Components.Label(wallet, {
-		text = "CREDITS",
-		size = UDim2.new(0.5, -32, 0, 18),
-		position = UDim2.fromOffset(16, 12),
-		color = MenuTheme.Color.Cyan,
-		font = MenuTheme.Font.Mono,
-		textSize = fs(ctx, 10),
+	local form = MenuTheme.Form(ctx.layout.width,ctx.layout.height)
+	header(ctx,list,"Store","Operator cosmetics",MenuTheme.Color.Cyan,ctx.actions.back)
+	local available = #MenuData.Products > 0
+	local wallet = card(ctx,list, if form.compact then 78 else 160)
+	wallet.Size = UDim2.new(1,-10,0,if form.compact then 78 else 160)
+	Components.Label(wallet,{
+		text = "BALANCE     " .. tostring(profile.credits) .. " CR",
+		position = UDim2.fromOffset(14, if form.compact then 4 else 20),
+		size = UDim2.new(1,-28,0,20), font = MenuTheme.Font.Heading,
+		textSize = fs(ctx,14),color = MenuTheme.Color.Cyan,
 	})
-	Components.Label(wallet, {
-		text = tostring(profile.credits) .. " CR",
-		size = UDim2.new(0.5, -32, 0, 34),
-		position = UDim2.fromOffset(16, 31),
-		color = MenuTheme.Color.Text,
-		font = MenuTheme.Font.Display,
-		textSize = fs(ctx, 26),
+	Components.Label(wallet,{
+		text = if available then "COLLECTION" else "STORE CLOSED",
+		position = UDim2.fromOffset(14, if form.compact then 23 else 49),
+		size = UDim2.new(1,-28,0,if form.compact then 26 else 46),font = MenuTheme.Font.Display,
+		textSize = fs(ctx, if form.compact then 21 else 34),color = MenuTheme.Color.Text,
 	})
-	if not form.compact then
-		Components.Label(wallet, {
-			text = "Session balance from the server. No top-up, purchase or trade exists.",
-			size = UDim2.new(1, -32, 0, 18),
-			position = UDim2.fromOffset(16, 60),
-			color = MenuTheme.Color.Muted,
-			font = MenuTheme.Font.Body,
-			textSize = fs(ctx, 11),
-		})
-	end
-	local box = card(ctx, list, if form.compact then 124 else 142)
-	Components.Label(box, {
-		text = "CATALOG  /  COSMETICS",
-		size = UDim2.new(1, -32, 0, 18),
-		position = UDim2.fromOffset(16, 12),
-		color = MenuTheme.Color.Cyan,
-		font = MenuTheme.Font.Mono,
-		textSize = fs(ctx, 10),
+	Components.Label(wallet,{
+		text = if available then "Preview only. Purchases are disabled." else "No cosmetics are on sale right now.",
+		position = UDim2.fromOffset(14,if form.compact then 48 else 102),
+		size = UDim2.new(1,-28,0,22),textSize = fs(ctx,13),color = MenuTheme.Color.Muted,
 	})
-	Components.Label(box, {
-		text = "STORE CLOSED",
-		size = UDim2.new(1, -32, 0, 30),
-		position = UDim2.fromOffset(16, 32),
-		color = MenuTheme.Color.Text,
-		font = MenuTheme.Font.Display,
-		textSize = fs(ctx, 22),
-	})
-	Components.Frame(box, {
-		size = UDim2.fromOffset(px(ctx, 64), 3),
-		position = UDim2.fromOffset(16, if form.compact then 58 else 70),
-		color = MenuTheme.Color.Amber,
-		name = "Rule",
-	})
-	Components.Label(box, {
-		text = if form.compact
-			then "No approved cosmetics. Purchases stay disabled."
-			else "No cosmetic products are approved or available. Purchases stay disabled until approved items, prices and server receipt handling exist (M7-05).",
-		size = UDim2.new(1, -32, 0, if form.compact then 18 else 40),
-		position = UDim2.fromOffset(16, if form.compact then 64 else 82),
-		color = MenuTheme.Color.Muted,
-		font = MenuTheme.Font.Body,
-		textSize = fs(ctx, 12),
-		wrap = true,
-	})
-	local chipY = if form.compact then 92 else 112
-	local approved = chip(ctx, box, "0 APPROVED ITEMS", MenuTheme.Color.Cyan, 16, chipY)
-	chip(
-		ctx,
-		box,
-		"NO RANDOMIZED REWARDS",
-		MenuTheme.StatusColor("Positive", ctx.colorblind()),
-		16 + approved.Size.X.Offset + 8,
-		chipY
-	)
 	for _, product in MenuData.Products do
 		local row = card(ctx, list, 78)
 		Components.Label(row, {
@@ -1251,45 +1107,6 @@ local function storeScreen(ctx: Context, parent: Instance)
 			anchor = Vector2.new(1, 0.5),
 			disabled = true,
 			onActivate = function() end,
-		})
-	end
-	if form.compact then
-		return
-	end
-	local catalogCard = card(ctx, list, 150)
-	Components.Label(catalogCard, {
-		text = "CATALOG   //   PLANNED CATEGORIES",
-		size = UDim2.new(1, -32, 0, 18),
-		position = UDim2.fromOffset(16, 10),
-		color = MenuTheme.Color.Text,
-		font = MenuTheme.Font.Heading,
-		textSize = fs(ctx, 12),
-	})
-	for i, name in { "OPERATOR SKINS", "WEAPON CAMOS", "EMOTES", "CHARMS" } do
-		local tile = Components.Frame(catalogCard, {
-			size = UDim2.new(0.23, 0, 0, if form.compact then 48 else 86),
-			position = UDim2.new((i - 1) * 0.25 + 0.02, 0, 0, if form.compact then 32 else 40),
-			color = MenuTheme.Color.Raised,
-			transparency = 0.05,
-			radius = MenuTheme.Radius.Tile,
-			name = "Category" .. i,
-		})
-		Components.Label(tile, {
-			text = name,
-			size = UDim2.new(1, -16, 0, if form.compact then 20 else 34),
-			position = UDim2.fromOffset(8, if form.compact then 4 else 8),
-			color = MenuTheme.Color.Muted,
-			font = MenuTheme.Font.Heading,
-			textSize = fs(ctx, 10),
-			wrap = true,
-		})
-		Components.Label(tile, {
-			text = "PLANNED",
-			size = UDim2.new(1, -16, 0, 18),
-			position = UDim2.fromOffset(8, if form.compact then 26 else 58),
-			color = MenuTheme.Color.Dim,
-			font = MenuTheme.Font.Mono,
-			textSize = fs(ctx, 9),
 		})
 	end
 end
@@ -1466,19 +1283,14 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		ctx,
 		list,
 		"Settings",
-		"Settings apply immediately and last for this session.",
+		"Changes take effect immediately for this session.",
 		MenuTheme.Color.Amber,
 		ctx.actions.back
 	)
 	local form = MenuTheme.Form(ctx.layout.width, ctx.layout.height)
-	local columns = if form.wide
-			and form.compact
-			and not form.portrait
-		then 4
-		elseif form.wide and not form.portrait then 2
-		else 1
+	local columns = if ctx.layout.width >= 1100 and not form.portrait then 2 else 1
 	local host: Instance = list
-	local gridRow = if columns == 4 then 46 elseif form.laptop then 68 elseif form.compact then 60 else 72
+	local gridRow = if form.compact then 50 else fs(ctx, 15) + 2 * math.ceil(fs(ctx, 12) * 1.3) + 40
 	if columns > 1 then
 		local gridHost = Instance.new("Frame")
 		gridHost.Name = "SettingsGrid"
@@ -1489,7 +1301,7 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		gridHost.LayoutOrder = 2
 		gridHost.Parent = list
 		local grid = Instance.new("UIGridLayout")
-		grid.CellPadding = UDim2.fromOffset(if columns == 4 then 8 else 12, 8)
+		grid.CellPadding = UDim2.fromOffset(12, 8)
 		grid.CellSize = UDim2.new(1 / columns, -8, 0, gridRow)
 		grid.FillDirectionMaxCells = columns
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
@@ -1498,16 +1310,16 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	end
 	for index, row in SETTING_ROWS do
 		local value = ctx.setting(row.id)
-		local narrow = ctx.layout.width < 500
+		local narrow = ctx.layout.width < 412
 		-- Hint text wraps and the row grows with the text scale, so hints do
 		-- not clip at 115% or 130%.
 		local labelSize = fs(ctx, 15)
 		local hintSize = fs(ctx, 12)
 		local labelHeight = labelSize + 8
-		local hintHeight = math.ceil(hintSize * 1.3) * (if columns > 1 then 1 else 2)
-		local controlHeight = if columns == 4 then 28 else math.max(40, fs(ctx, 16) + 18)
+		local hintHeight = math.ceil(hintSize * 1.3) * 2
+		local controlHeight = math.max(40, fs(ctx, 16) + 18)
 		local hintY = 14 + labelHeight + 4
-		local rowHeight = if columns > 1
+		local rowHeight = if form.compact and not narrow then 50 elseif columns > 1
 			then gridRow
 			elseif narrow then hintY + hintHeight + 10 + controlHeight + 12
 			else math.max(76, hintY + hintHeight + 14, controlHeight + 22)
@@ -1515,39 +1327,35 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			then Components.Frame(host, {
 				size = UDim2.fromScale(1, 1),
 				color = MenuTheme.Color.Panel,
-				transparency = MenuTheme.Chrome.CardTransparency,
+				transparency = 0.49,
 				radius = MenuTheme.Chrome.Radius,
 				name = "Card",
 			})
 			else card(ctx, host, rowHeight)
 		box.LayoutOrder = index
-		local actualHeight = if columns > 1 then gridRow else math.max(px(ctx, rowHeight), 54)
+		if columns == 1 then
+			box.Size = UDim2.new(1,-8,0,rowHeight)
+		end
 		-- One control cluster measured from the right edge: [−] gap [value]
 		-- gap [+]. The label column stops 12 px before the minus button.
-		local stackedControls = columns == 4
-		local buttonWidth = if stackedControls then 32 else px(ctx, 44) + 16
-		local controlGap = if stackedControls then 6 else 8
-		local valueWidth = if stackedControls then 64 else px(ctx, if narrow then 80 else 110) + 20
+		local buttonWidth = if form.compact then 41 else px(ctx, 44) + 16
+		local controlGap = 8
+		local valueWidth = if form.compact then 82 else px(ctx, if narrow then 80 else 110) + 20
 		local valueX = buttonWidth + 14 + controlGap + valueWidth
 		local minusX = valueX + controlGap + buttonWidth
-		local labelWidth = if stackedControls
-			then UDim2.new(1, -16, 0, 18)
-			else UDim2.new(1, if narrow then -32 else -(minusX + 28), 0, labelHeight)
+		local labelWidth = UDim2.new(1, if narrow then -32 else -(minusX + 28), 0, labelHeight)
 		local hintWidth = UDim2.new(1, if narrow then -32 else -(minusX + 28), 0, hintHeight)
-		local controlY = if stackedControls
-			then 34
-			elseif narrow then hintY + hintHeight + 8 + controlHeight / 2
-			else actualHeight / 2
+		local controlY = if narrow then hintY + hintHeight + 8 + controlHeight / 2 else rowHeight / 2
 		Components.Label(box, {
 			text = row.label,
 			size = labelWidth,
-			position = UDim2.fromOffset(if stackedControls then 8 else 18, if stackedControls then 4 else 14),
+			position = UDim2.fromOffset(18, math.floor(if form.compact and not narrow then (rowHeight - labelHeight) / 2 else 14)),
 			color = MenuTheme.Color.Text,
 			font = MenuTheme.Font.Heading,
-			textSize = if stackedControls then fs(ctx, 12) else labelSize,
+			textSize = labelSize,
 			truncate = Enum.TextTruncate.AtEnd,
 		})
-		if not stackedControls then
+		if not form.compact or narrow then
 			Components.Label(box, {
 				text = row.hint,
 				size = hintWidth,
@@ -1616,7 +1424,7 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	keys.LayoutOrder = 40
 	if form.compact then
 		Components.Label(keys, {
-			text = "Bindings stay on F4. Controller: sticks move and look, A jumps, Start returns to the lobby.",
+			text = "Jump near low cover to climb. Open controls with F4.",
 			size = UDim2.new(1, -32, 1, 0),
 			position = UDim2.fromOffset(16, 0),
 			color = MenuTheme.Color.Muted,
@@ -1643,7 +1451,7 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			wrap = true,
 		})
 		Components.Label(keys, {
-			text = "Remap keys and edit the touch layout in the range Controls panel (F4). Changes last for the session.",
+			text = "Jump near low cover to climb. Press F4 to edit controls in practice.",
 			size = UDim2.new(1, -32, 0, keyBodyH),
 			position = UDim2.fromOffset(16, 10 + keyTitleH + 2 + keyBodyH + 4),
 			color = MenuTheme.Color.Dim,

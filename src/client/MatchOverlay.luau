@@ -2,6 +2,7 @@
 local rs = game.ReplicatedStorage
 local player = game.Players.LocalPlayer
 local A = require(script.Parent.HudArt)
+local ring = require(script.Parent.ObjectiveRing)
 local C, G, W = A.cyan, A.amber, A.white
 local function attr(k: string): any
 	return rs:GetAttribute("VF" .. k)
@@ -16,23 +17,33 @@ local function tone(s: string)
 end
 return function(gui: ScreenGui, events: any)
 	local pane, zoom = A.anchor(gui, "Match", 0.5, 0, 620, 120)
-	local center = A.box(pane, 215, 0, 190, 50, A.ink, 0.08)
-	local clock = A.label(center, 35, 0, 120, 50, 34, "")
-	local v = A.panel(pane, 0, 0, 250, 50, 26, C, "wing", Color3.fromHex("062330"))
-	local l = A.panel(pane, 370, 0, 250, 50, 26, G, "reverse", Color3.fromHex("291F16"))
-	A.line(v, 225, 1, 250, 49, 6, C)
-	A.line(l, 25, 1, 0, 49, 6, G)
-	A.label(v, 28, 0, 132, 50, 29, "VANTA", C)
-	local vs = A.label(v, 148, -1, 85, 50, 43, "", C)
-	local ls = A.label(l, 17, -1, 85, 50, 43, "", G)
-	A.label(l, 102, 0, 122, 50, 29, "LUMEN", G)
+	local scores = A.wash(pane, 51, -5, 518, 56)
+	local clock = A.label(scores, 201, 1, 116, 50, 31, "")
+	A.label(scores, 14, 6, 92, 38, 21, "VANTA", C, "r")
+	local vs = A.label(scores, 108, 3, 88, 41, 37, "", W)
+	local ls = A.label(scores, 322, 3, 88, 41, 37, "", W)
+	A.label(scores, 412, 6, 92, 38, 21, "LUMEN", G, "l")
+	local left = A.box(scores, 39, 45, 145, 3, A.edge, 0.5)
+	local right = A.box(scores, 334, 45, 145, 3, A.edge, 0.5)
+	local vBar = A.box(left, 145, 0, 0, 3, C)
+	vBar.AnchorPoint = Vector2.new(1, 0)
+	local lBar = A.box(right, 0, 0, 0, 3, G)
+	local capture = A.box(gui, 0, 0, 296, 42)
+	capture.Name = "ControlPoint"
+	capture.AnchorPoint = Vector2.new(0.5, 0.5)
+	local captureScale = Instance.new("UIScale")
+	captureScale.Parent = capture
+	local action = A.label(capture, 0, 0, 296, 32, 23, "")
+	local track = A.box(capture, 58, 35, 180, 4, A.ink, 0.13)
+	local progress = A.box(track, 0, 0, 0, 4, C)
+	capture.Visible = false
 	local status = A.label(pane, 0, 56, 620, 33, 22, "")
 	local result = A.panel(pane, 81, 95, 458, 328, 16, A.edge, "all")
 	local verdict = A.label(result, 0, 12, 458, 46, 38, "")
 	local board = A.label(result, 12, 60, 434, 256, 19, "")
 	local flags = {}
 	for i = 1, 3 do
-		local icon, paint = A.diamond(pane, string.char(64 + i), 310 + (i - 2) * 69, 87, 54)
+		local icon, paint = A.diamond(pane, string.char(64 + i), 310 + (i - 2) * 62, 78, 42)
 		flags[i] = { icon = icon, paint = paint, last = "" }
 	end
 	local markers = {}
@@ -41,8 +52,8 @@ return function(gui: ScreenGui, events: any)
 	local lastSize = Vector2.zero
 	local function tag(part: BasePart)
 		local root, s = A.anchor(gui, "WorldObjective", 0.5, 0.5, 0, 0)
-		local ribbon, line = A.panel(root, 16, -14, 135, 28, 5)
-		local text = A.label(ribbon, 13, 0, 121, 28, 18, "")
+		local ribbon = A.box(root, 18, -14, 135, 28)
+		local text = A.label(ribbon, 13, 0, 127, 28, 20, "", W, "l")
 		local icon, paint = A.diamond(root, "", 0, 0, 52)
 		A.box(root, -1, 32, 2, 23, W)
 		return {
@@ -52,13 +63,14 @@ return function(gui: ScreenGui, events: any)
 			icon = icon,
 			scale = s,
 			paint = paint,
-			line = line,
+			near = false,
 			part = part,
 		}
 	end
 	local function update(active: boolean, cam: Camera, now: number)
 		pane.Visible = active
 		if not active then
+			capture.Visible = false
 			if next(markers) then
 				for part, m in markers do
 					m.root:Destroy()
@@ -70,7 +82,9 @@ return function(gui: ScreenGui, events: any)
 		local size = gui.AbsoluteSize
 		if size ~= lastSize then
 			lastSize = size
-			zoom.Scale = math.min(size.X / 1640, size.Y / 780, 1.55)
+			zoom.Scale = math.clamp(math.min(size.X / 1400, size.Y / 685), 0.46, 1.4)
+			captureScale.Scale = math.max(0.56, zoom.Scale)
+			capture.Position = UDim2.fromScale(0.5, 0.342)
 			pane.Position = UDim2.new(0.5, 0, 0, math.max(4, 6 * zoom.Scale))
 		end
 		local phase, mode = attr("MatchPhase"), attr("MatchMode") or ""
@@ -88,6 +102,9 @@ return function(gui: ScreenGui, events: any)
 			prevV, prevL = a, b
 			vs.Text = tostring(a)
 			ls.Text = tostring(b)
+			local limit = math.max(1, attr("ScoreLimit") or math.max(a, b))
+			vBar.Size = UDim2.fromScale(math.min(1, a / limit), 1)
+			lBar.Size = UDim2.fromScale(math.min(1, b / limit), 1)
 			local t = math.max(0, attr("MatchClock") or 0)
 			clock.Text = string.format("%02d:%02d", t // 60, t % 60)
 			for i, f in flags do
@@ -169,10 +186,43 @@ return function(gui: ScreenGui, events: any)
 					end
 				end
 			end
+			-- Keep the nearby point readable after its world marker passes
+			-- above the camera. All progress and ownership come from the server.
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			local show = false
+			for part, m in markers do
+				local index = tonumber(part.Name:match("^Zone(%d)$"))
+				if not index then
+					continue
+				end
+				local state = if mode == "RELAY" then attr("Holder") or "" else attr("Flag" .. index) or ""
+				local fraction = tonumber(state:match("(%d+)%%")) or 0
+				local contested = state == "Contested"
+				local enabled = phase == "Active"
+					and (mode ~= "RELAY" or index == zone)
+					and (mode ~= "SEARCH & DESTROY" or site == 0 or index == site)
+				ring(part, enabled, if contested then G else tone(state), fraction, contested)
+				m.near = false
+				if enabled and mode == "DOMINATION" and root and root:IsA("BasePart") then
+					local d = root.Position - part.Position
+					if math.abs(d.Y - 3) < 4 and d.X * d.X + d.Z * d.Z <= 64 and (contested or state:find("%%")) then
+						show, m.near = true, true
+						local key = string.char(64 + index)
+						action.Text = if contested
+							then key .. "   CONTESTED"
+							else "CAPTURING  " .. key .. "    " .. fraction .. "%"
+						action.TextColor3 = if contested then G else W
+						track.Visible = not contested
+						progress.BackgroundColor3 = tone(state)
+						progress.Size = UDim2.fromScale(fraction / 100, 1)
+					end
+				end
+			end
+			capture.Visible = show
 		end
 		local reduced = player:GetAttribute("VFReducedMotion") or game.GuiService.ReducedMotionEnabled
-		vs.TextSize = 43 + (if reduced then 0 else math.max(0, flashV - now) * 23)
-		ls.TextSize = 43 + (if reduced then 0 else math.max(0, flashL - now) * 23)
+		vs.TextSize = 37 + (if reduced then 0 else math.max(0, flashV - now) * 23)
+		ls.TextSize = 37 + (if reduced then 0 else math.max(0, flashL - now) * 23)
 		for part, m in markers do
 			local i = tonumber(part.Name:match("^Zone(%d)$"))
 			local enabled = phase == "Active"
@@ -185,8 +235,14 @@ return function(gui: ScreenGui, events: any)
 			if math.abs(x - size.X * 0.5) < 72 * s and math.abs(y - size.Y * 0.5) < 70 * s then
 				y = size.Y * 0.5 - 81 * s
 			end
-			m.root.Visible = enabled and visible and y > 119 * zoom.Scale and y < size.Y - 131 * zoom.Scale
-			part.LocalTransparencyModifier = if enabled then 0 else 1
+			m.root.Visible = enabled
+				and not m.near
+				and visible
+				and y > 119 * zoom.Scale
+				and y < size.Y - 131 * zoom.Scale
+			if not i then
+				part.LocalTransparencyModifier = if enabled then 0 else 1
+			end
 			if not m.root.Visible then
 				continue
 			end
@@ -201,13 +257,13 @@ return function(gui: ScreenGui, events: any)
 				part.Color = col
 			end
 			m.paint(if contested then W else col, key)
-			m.line(col)
-			local progress = state:match("%d+%%")
-			m.ribbon.Visible = (not i or contested or progress ~= nil or mode ~= "DOMINATION") and x + 154 * s < size.X
+			m.text.TextColor3 = if contested then G else W
+			local percent = state:match("%d+%%")
+			m.ribbon.Visible = (not i or contested or percent ~= nil or mode ~= "DOMINATION") and x + 154 * s < size.X
 			m.text.Text = if not i
 				then (if deny then "DENY" else "CONFIRM")
 				elseif contested then "CONTESTED"
-				elseif progress then "LINK  " .. progress
+				elseif percent then "CAPTURE  " .. percent
 				else math.round((cam.CFrame.Position - part.Position).Magnitude) .. " ST"
 		end
 	end

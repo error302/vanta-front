@@ -1,3 +1,7 @@
+POLISH-12 READY FOR REVIEW | Retuned Dead Harbor lighting, crane silhouette, surface glints and rain. Preserved the arena across pause and moved damage edges to the viewport. Corrected deployment retry, relay streaming and touch yaw. Improved the deployment briefing and compact inventory clearance. Added original inspection outfits for four locked characters, refreshed NOVA and ECHO, and kept all unlock checks.
+
+TRAVERSAL-13 / FRONTEND-14 READY FOR REVIEW | Jump onto eligible cover, including from a standstill. Added ARC-7 metalwork and sight details, wrist motion, objective dials and quieter awards. Replaced the two startup screens with one skippable title and direct lobby handoff. Updated loadout, operator, challenges, career and settings screens. Hid the closed store until products exist. Monetization remains off.
+
 HUD-11 | Simplified mobile combat controls, reduced health and ammo framing, timed map and perk labels, hidden depleted equipment and collapsed idle streaks. Shared match menu now uses the map title and a distinct Resume action. No gameplay balance changes.
 
 MOB-10 | Restaged the lobby, opened the map title, added two independent trigger holds and a view switch, corrected touch and pad facing, separated the compact jump and fire hit areas, and added capacity-relative low ammo feedback.

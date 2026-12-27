@@ -265,12 +265,20 @@ local function build(
 						amber
 					)
 					lamp(side * cf(0, 12.3, -1), w * 0.42, white, if s == 1 then 27 else nil)
-					if detail then
-						for _, e in sides do
-							for j = 1, 3 do
-								box("SafetyBand", side * cf((w * 0.5 - 1) * e, 1 + j * 0.6, -1), 1.04, 0.27, 1.04, dark)
-							end
+					for _, e in sides do
+						local column = side * cf((w * 0.5 - 1) * e, 0, -1)
+						box("KickPlate", column * cf(0, 1.7, 0), 1.1, 3.4, 1.1, dark)
+						for j = 1, 2 do
+							box("SafetyBand", column * cf(0, 1.16 + j * 0.71, 0), 1.12, 0.38, 1.12, "DC902F")
 						end
+						if detail then
+							box("Plinth", column * cf(0, 0.42, 0), 1.4, 0.84, 1.4, "424954", "Concrete")
+							box("Channel", column * cf(0, 8.54, 0), 0.54, 10.2, 1.025, steel)
+							box("RivetPlate", column * cf(0, 10, 0), 1.15, 1.24, 1.15, dark)
+							box("Strip", column * cf(0, 9.94, 0), 1.16, 0.18, 1.16, amber, "Neon")
+						end
+					end
+					if detail then
 						for j = -2, 2 do
 							box("Purlin", side * cf(j * w * 0.19, 13.45, -d * 0.25), 0.28, 0.5, d * 0.5, steel)
 						end
@@ -283,23 +291,36 @@ local function build(
 				local base = cf(c[1], 0, c[2]) * rot(0, if d > w then math.pi / 2 else 0, 0)
 				for _, s in sides do
 					local f = base * rot(0, if s == 1 then 0 else math.pi, 0) * cf(0, 0, math.min(w, d) * 0.5 + 0.28)
-					sign(
-						f * cf(-math.max(w, d) * 0.19, 7.7, 0),
-						8.5,
-						1.45,
-						if c[2] < -30
-							then "NORTH    /    03"
-							elseif c[1] > 30 then "QUAY    /    01"
-							elseif c[1] < -40 then "WEST    /    CUT"
-							else "EXCHANGE    /    02",
-						white
-					)
+					-- One painted lane identifier per approach, not a wall of repeated plates.
+					if math.max(w, d) > 20 and (c[5] == 1 or s == 1) then
+						sign(
+							f * cf(-math.max(w, d) * 0.19, 7.7, 0),
+							8.5,
+							1.45,
+							if c[2] < -30
+								then "NORTH    /    03"
+								elseif c[1] > 30 then "QUAY    /    01"
+								elseif c[1] < -40 then "WEST    /    CUT"
+								else "EXCHANGE    /    02",
+							white
+						)
+					end
 					if detail and math.max(w, d) > 20 then
 						for j = 1, 3 do
 							box("Seal", f * cf(7 + j * 0.78, 1.65, 0) * rot(0, 0, -0.42), 0.38, 1.05, 0.08, "ECB352")
 						end
+						local length = math.max(w, d)
+						box("ScuffRail", f * cf(0, 0.46, -0.18), length - 0.35, 0.42, 0.18, "44362D", "CorrodedMetal")
 						if c[5] == 2 then
-							sign(f * cf(0, 12.8, 0), 10, 2.2, "HARBOR    07", "E3DCC1")
+							box(
+								"ScuffRail",
+								f * cf(0, 11.23, -0.18),
+								length - 0.35,
+								0.25,
+								0.18,
+								"503D36",
+								"CorrodedMetal"
+							)
 						end
 					end
 				end
@@ -309,7 +330,8 @@ local function build(
 					for _, t in sides do
 						box("Band", cf(p[1] + t * 1.6, 1.77, p[2]), 0.22, 3.57, 4.57, "222C33")
 					end
-					sign(cf(p[1], 2.35, p[2] + 2.34), 2.2, 0.83, "UP   /   07", amber)
+					box("CrateLid", cf(p[1], 3.39, p[2]), 5.14, 0.24, 4.68, "655540", "WoodPlanks")
+					box("CrateFoot", cf(p[1], 0.15, p[2]), 5.1, 0.3, 4.63, dark)
 				end
 			end
 			-- Lighthouse across the channel and a breakwater.

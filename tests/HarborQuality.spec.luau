@@ -83,6 +83,12 @@ check(quality.lights(), "Reduced motion keeps lights")
 player.attributes.VFReducedMotion = false
 
 -- Minimap lens footprint.
+local live = quality.sceneKey("DeadHarbor", "DeadHarbor", 2)
+check(live ~= "", "deployment needs scenery")
+check(quality.sceneKey("TrainingFacility", "DeadHarbor", 2) == "", "practice has separate scenery")
+check(quality.sceneKey(nil, "DeadHarbor", 2) == "", "leaving destroys scenery")
+check(quality.sceneKey("DeadHarbor", "SectorZero", 2) ~= live, "rotation replaces scenery")
+check(quality.sceneKey("DeadHarbor", "DeadHarbor", 1) ~= live, "preset replaces scenery")
 local radius = quality.mapViewRadius(550, 12)
 check(radius > 80 and radius < 83, "550 studs up at 12 degrees sees just over 80 studs")
 check(quality.mapViewRadius(0, 12) == 0, "Zero height sees nothing")

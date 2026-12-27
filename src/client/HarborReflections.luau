@@ -39,6 +39,7 @@ return function(scene: Folder, lights: { BasePart }, origin: Vector3?, half: num
 	local selected: { BasePart } = {}
 	local elapsed, scanned = 0, 0
 	local hidden = false
+	local harbor = scene.Name == "VF_Port"
 	local connection: RBXScriptConnection
 	connection = run.Heartbeat:Connect(function(dt)
 		if not scene.Parent then
@@ -50,7 +51,12 @@ return function(scene: Folder, lights: { BasePart }, origin: Vector3?, half: num
 			return
 		end
 		-- Hide once rather than writing every strip every frame while covered.
-		if quality.menuOpen() or quality.low() or quality.reduced() then
+		if
+			quality.menuOpen()
+			or quality.low()
+			or quality.reduced()
+			or (harbor and math.abs(cam.CFrame.Position.X) > boundX + 20)
+		then
 			if not hidden then
 				hidden = true
 				table.clear(selected)
@@ -71,11 +77,14 @@ return function(scene: Folder, lights: { BasePart }, origin: Vector3?, half: num
 			table.clear(selected)
 			for _, lamp in lights do
 				local delta = lamp.Position - eye
-				if
-					delta.Magnitude < 82
-					and delta:Dot(cam.CFrame.LookVector) > 0
-					and not workspace:Raycast(eye, delta, check)
-				then
+				-- A nearby overhead light can reflect below the bottom of the
+				-- screen. Reserve strips for highlights actually in the frame.
+				if delta.Magnitude > 96 or delta:Dot(cam.CFrame.LookVector) <= 0 then
+					continue
+				end
+				local hit = mirror(eye, lamp.Position)
+				local _, onScreen = cam:WorldToViewportPoint(hit)
+				if onScreen and not workspace:Raycast(eye, delta, check) then
 					table.insert(selected, lamp)
 					if #selected == limit then
 						break
@@ -119,8 +128,8 @@ return function(scene: Folder, lights: { BasePart }, origin: Vector3?, half: num
 					local point = pos + v(0, 0.013 + j * 0.001, 0)
 					p.CFrame = CFrame.lookAt(point, point + axis) * flatDisc
 					local transparency = if wash
-						then 0.91 + math.abs(spread) * 0.18
-						else 0.58 + math.abs(spread) * 0.62 + 0.09 * math.sin(phase * 5.3 + i * 3.4)
+						then 0.81 + math.abs(spread) * 0.24
+						else 0.39 + math.abs(spread) * 0.77 + 0.09 * math.sin(phase * 5.3 + i * 3.4)
 					if p.Transparency ~= transparency then
 						p.Transparency = transparency
 					end

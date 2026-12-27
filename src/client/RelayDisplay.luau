@@ -13,14 +13,15 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local amber = Color3.fromHex("FFC875")
 local white = Color3.fromHex("F0F4F7")
 local Art = require(script.Parent.HudArt)
-local card = Art.panel(gui, 0, 0, 412, 48, 13, Art.edge, "all")
+local ring = require(script.Parent.ObjectiveRing)
+local card = Art.wash(gui, 0, 0, 412, 48)
 card.Name = "ObjectiveCard"
 card.AnchorPoint = Vector2.new(0.5, 0)
 card.Position = UDim2.new(0.5, 0, 0, 5)
 local scale = Instance.new("UIScale")
 scale.Parent = card
-Art.line(card, 151, 5, 140, 43, 2, Art.cyan)
-Art.line(card, 263, 5, 252, 43, 2, Art.amber)
+Art.line(card, 144, 16, 141, 32, 2, Art.cyan)
+Art.line(card, 267, 16, 264, 32, 2, Art.amber)
 local function line(y: number, size: number, color: Color3, parent: Instance?)
 	local t = Instance.new("TextLabel")
 	t.Size = UDim2.fromOffset(185, size + 4)
@@ -34,13 +35,13 @@ local function line(y: number, size: number, color: Color3, parent: Instance?)
 	t.Parent = parent or gui
 	return t
 end
-local heading = Art.label(card, 10, 0, 132, 48, 19, "", white)
+local heading = Art.label(card, 0, 0, 137, 48, 21, "", white)
 local clock = Art.label(card, 151, -1, 101, 48, 30, "", white)
-local hint = Art.label(card, 263, 0, 139, 48, 17, "", amber)
+local hint = Art.label(card, 274, 0, 145, 48, 19, "", amber)
 hint.TextScaled = true
 hint.TextWrapped = false
 local limit = Instance.new("UITextSizeConstraint")
-limit.MaxTextSize = 17
+limit.MaxTextSize = 20
 limit.Parent = hint
 local progress = Instance.new("Frame")
 progress.AnchorPoint = Vector2.new(0.5, 1)
@@ -48,9 +49,11 @@ progress.Position = UDim2.new(0.5, 0, 1, -2)
 progress.BackgroundColor3 = amber
 progress.BorderSizePixel = 0
 progress.Parent = card
-local pads: { BasePart } = {}
-for i = 1, #config.relays do
-	pads[i] = map:WaitForChild("Relay" .. i) :: BasePart
+-- Distant relay parts can stream out while the player is in the lobby.
+-- Keep directions available from the same coordinates used by HarborLayout.
+local pads: { Vector3 } = {}
+for i, relay in config.relays do
+	pads[i] = Vector3.new(relay.x, 0.012, relay.z)
 end
 local linked = line(73, 13, Color3.fromHex("80F1C6"))
 local function layout()
@@ -59,10 +62,35 @@ local function layout()
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 layout()
+-- A single local paint surface, matched to the authoritative relay diameter.
+local circle = Instance.new("Part")
+circle.Shape = Enum.PartType.Cylinder
+circle.Name = "VF_LinkRadius"
+circle.Size = Vector3.new(0.025, config.radius * 2, config.radius * 2)
+circle.Anchored = true
+circle.CanCollide = false
+circle.CanQuery = false
+circle.CanTouch = false
+circle.CastShadow = false
+circle.Transparency = 0.78
+circle.Material = Enum.Material.Neon
+gui.Destroying:Once(function()
+	circle:Destroy()
+end)
 local linkedUntil = 0
 local best = math.huge
 local record = false
 local last = -1
+-- Keep the old square pads out of both modes, including streamed replacements.
+local function hidePlate(item: Instance)
+	if item:IsA("BasePart") and string.match(item.Name, "^Relay%d+$") then
+		item.LocalTransparencyModifier = 1
+	end
+end
+for _, item in map:GetChildren() do
+	hidePlate(item)
+end
+map.ChildAdded:Connect(hidePlate)
 local stageAt = 0
 local elapsed = 0
 game:GetService("RunService").Heartbeat:Connect(function(dt)
@@ -75,6 +103,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		and player:GetAttribute("VFDeployReady") == "DeadHarbor"
 		and storage:GetAttribute("VFPvP") ~= true
 	if not gui.Enabled then
+		circle.Parent = nil
 		last = -1
 		linkedUntil = 0
 		return
@@ -109,15 +138,18 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		end
 		last = stage
 		stageAt = now
-		for i, pad in pads do
-			pad.Color = if i == stage
-				then Color3.fromHex("A56B24")
-				elseif i < stage or (stage == 0 and complete) then Color3.fromHex("256C65")
-				else Color3.fromHex("334853")
+		circle.Parent = nil
+		if running then
+			local active = pads[stage]
+			circle.CFrame = CFrame.new(active + Vector3.yAxis * 0.065) * CFrame.Angles(0, 0, math.pi / 2)
+			circle.Color = amber
+			ring(circle, true, amber, 0, false)
+			circle.Parent = workspace
 		end
 	end
 	linked.Visible = running and now < linkedUntil
 	linked.TextTransparency = math.clamp(1 - (linkedUntil - now) * 3, 0, 1)
+	linked.TextStrokeTransparency = 0.18 + 0.82 * linked.TextTransparency
 	heading.TextColor3 = if running then white elseif complete then linked.TextColor3 else amber
 	heading.Text = if relay
 		then relay.name
@@ -131,6 +163,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		hint.TextColor3 = amber
 		linked.Visible = complete
 		linked.TextTransparency = 0
+		linked.TextStrokeTransparency = 0.18
 		linked.Text = if record then "NEW BEST  /  3 OF 3" else string.format("BEST  /  %.1f s", best)
 		hint.Text = string.format("NEXT RUN   /   %ds", left)
 		return
@@ -141,7 +174,8 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		hint.Text = "REDEPLOYING"
 		return
 	end
-	local delta = pads[stage].Position - root.Position
+	local body = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local delta = pads[stage] - root.Position
 	local localDir = cam.CFrame:VectorToObjectSpace(delta)
 	local dir = if math.abs(localDir.X) > math.abs(localDir.Z) * 0.35
 		then (if localDir.X > 0 then "RIGHT" else "LEFT")
@@ -153,7 +187,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 			linked.Visible = true
 
 			linked.TextTransparency = 0
-
+			linked.TextStrokeTransparency = 0.18
 			linked.Text = "FINAL LINK LOCKED"
 		end
 		hint.TextColor3 = amber
@@ -164,18 +198,23 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 	if needsKill and now >= linkedUntil and percent == 0 and left >= config.seconds - 4 then
 		linked.Visible = true
 		linked.TextTransparency = 0
-
-		linked.Text = "GET 1 FIREARM ELIMINATION"
+		linked.TextStrokeTransparency = 0.18
+		linked.Text = "ELIMINATE ONE GUARD"
 	end
 	local state = storage:GetAttribute("RelayLinkState")
 	local exposed = percent > 0 and state == "EXPOSED"
 	local secured = percent > 0 and state == "SECURED"
 	hint.TextColor3 = if exposed then Color3.fromHex("FF9375") elseif secured then linked.TextColor3 else amber
 	progress.BackgroundColor3 = hint.TextColor3
+	circle.Color = hint.TextColor3
+	ring(circle, true, circle.Color, percent, exposed)
 	if exposed then
 		linked.Visible = true
 		linked.TextTransparency = 0
-		linked.Text = "USE SMOKE OR DOWN GUARD"
+		linked.TextStrokeTransparency = 0.18
+		linked.Text = if body and (body:GetAttribute("VFSmoke") or 0) > 0
+			then "SMOKE OR ELIMINATE GUARD"
+			else "ELIMINATE GUARD"
 	end
 	hint.Text = if exposed
 		then string.format("EXPOSED   /   %d%%", percent)

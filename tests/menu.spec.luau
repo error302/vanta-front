@@ -239,6 +239,8 @@ local s = state.New()
 check(s.destination == "play" and s.operator == "op_zero", "state starts on PLAY with ZERO")
 check(s.playlistExpanded == false, "playlist starts collapsed on PLAY")
 check(s.squadExpanded == false, "squad starts collapsed on PLAY")
+check(table.concat(state.VisibleTabs(0), " ") == "play loadout operators challenges settings", "empty store stays out of navigation")
+check(table.concat(state.VisibleTabs(1), " ") == table.concat(data.PrimaryTabs, " "), "approved catalog restores its tab")
 check(state.IsDestination("play") and not state.IsDestination("nope"), "destination validation")
 local s2 = state.New("op_nova")
 s2.owned.op_nova = false
@@ -263,6 +265,12 @@ check(
 	state.CanDeploy("TrainingFacility") and not state.CanDeploy("SectorZero"),
 	"deploy allowed only for playable maps"
 )
+check(state.DeployStep("DeadHarbor", nil, nil, false) == "wait", "profile still loading")
+check(state.DeployStep("DeadHarbor", nil, "idle", false) == "request", "send after profile")
+check(state.DeployStep("DeadHarbor", nil, "idle", true) == "wait", "never repeat remote")
+check(state.DeployStep("DeadHarbor", nil, "queued", false) == "wait", "ballot owns admission")
+check(state.DeployStep("DeadHarbor", "DeadHarbor", "queued", false) == "enter", "admission wins")
+check(state.DeployStep("DeadHarbor", "TrainingFacility", "idle", false) == "wait", "never switch silently")
 check(state.BeginDeploy(s, "TrainingFacility") and s.deployMap == "TrainingFacility", "deploy begin")
 state.EndDeploy(s)
 check(s.deployMap == nil, "deploy end")
@@ -352,6 +360,12 @@ check(theme.ContentHeight(compactLayout) == 259, "compact landscape content heig
 check(theme.FontSize.Body >= 14 and theme.FontSize.Caption >= 13, "LOBBY-06 type scale stays readable")
 check(theme.Space.md >= 16 and theme.ChromeLayout(873, 484).margin >= 16, "LOBBY-06 chrome keeps open margins")
 check(theme.ChromeLayout(873, 484).bottomSafe >= 44, "desktop footer keeps a clear credit band")
+for _, dims in { { 479, 191, 52 }, { 677, 280, 52 }, { 890, 315, 0 }, { 1280, 600, 0 } } do
+	local w, h, lift = table.unpack(dims)
+	local top, bottom = theme.PageBand(w, h, lift)
+	check(top >= theme.ChromeLayout(w, h).contentY - lift and bottom < h, "roster clears navigation")
+	check(theme.PageBodyHeight(bottom - top, 128, 100) == bottom - top, "equip row fits without scroll")
+end
 check(theme.ChromeLayout(573, 314).contentY <= 96, "short landscape keeps a usable content start")
 check(theme.HeaderHeight(22, 11, nil, true) == 49, "compact page header uses tighter padding")
 check(theme.Form(1344, 756).laptop and theme.Form(573, 372).phone, "form flags cover laptop and phone landscape")

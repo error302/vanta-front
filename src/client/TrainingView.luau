@@ -178,22 +178,20 @@ Inputs.changed:Connect(function(name: string, pressed: boolean)
 	end
 end)
 -- Native controls supply a normalized direction, with brief momentum only while sliding.
+local ledge = require(storage.shared:WaitForChild("MantleProbe"))
 local paramsMantle = RaycastParams.new()
-paramsMantle.FilterType = Enum.RaycastFilterType.Include
-local primaryMap = workspace:WaitForChild("VF_Training")
-paramsMantle.FilterDescendantsInstances = { primaryMap }
-if harbor then
-	task.spawn(function()
-		local arena = workspace:WaitForChild("VF_Practice", 30)
-		local range = arena and arena:WaitForChild("VF_Training", 30)
-		if range then
-			paramsMantle.FilterDescendantsInstances = { primaryMap, range }
-		end
-	end)
-end
+paramsMantle.RespectCanCollide = true
 local runTime = 0
 local tactical = false
-local probe = 0
+local probe, jumpUntil, blockJumpUntil = 0, 0, 0
+local jumpHeld = false
+-- Native jump stays mapped by Roblox on keyboard, controller and touch.
+-- Only consume it when a nearby, climbable face is actually under the probe.
+userInput.JumpRequest:Connect(function()
+	if Inputs.enabled() and not desk.active() and not jumpHeld then
+		jumpUntil = os.clock() + 0.12
+	end
+end)
 local function setTac(on: boolean)
 	if on ~= tactical then
 		tactical = on
@@ -245,7 +243,12 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		h.Jump = false
 	end
 	if activeBody ~= h or not h or desk.active() or not Inputs.enabled() or h.Health <= 0 then
+		if activeBody ~= h then
+			paramsMantle.FilterDescendantsInstances = if h and h.Parent then { h.Parent } else {}
+		end
 		activeBody = h
+		probe, jumpUntil, blockJumpUntil = 0, 0, 0
+		jumpHeld = false
 		clearStick()
 		grace = 0
 		latched = false
@@ -296,25 +299,37 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 	runTime = if strong and wantsRun then runTime + dt elseif keep then runTime else 0
 	setTac(runTime >= cfg.TacticalDelay)
 
+	local now = os.clock()
+	local jumpDown = h.Jump
+	local wantsClimb = (jumpDown and not jumpHeld) or now < jumpUntil
+	jumpHeld = jumpDown
+	local auto = strong and forwardInput > 0.76
+	local state = h:GetAttribute("VFMode")
+	local base = h.RootPart
 	if
-		strong
+		(wantsClimb or (auto and now >= probe))
+		and now >= blockJumpUntil
+		and base
+		and not base.Anchored
+		and upright
+		and state ~= "Dive" and state ~= "Roll" and state ~= "Slide"
+		and not Inputs.isHeld("Crouch") and not Inputs.isHeld("Aim")
+		and not h:GetAttribute("VFRefill") and not h:GetAttribute("VFMantle")
+		and h.FloorMaterial ~= Enum.Material.Air
 		and look.Magnitude > 0.01
-		and desired:Dot(look.Unit) > 0.76
-		and h.RootPart
-		and os.clock() > probe
-		and not h:GetAttribute("VFMantle")
 	then
-		probe = os.clock() + 0.1
-		local hit = workspace:Raycast(
-			h.RootPart.Position + Vector3.yAxis * (1.6 - h.HipHeight - h.RootPart.Size.Y / 2),
-			desired * 3.2,
-			paramsMantle
-		)
-		if hit and (hit.Instance.Name == "Launch" or hit.Instance.Name == "Landing") then
-			request:FireServer("Mantle", desired.Unit)
+		probe = now + 0.075
+		local dir = if auto then desired.Unit else look.Unit
+		local feet = base.Position - Vector3.yAxis * (h.HipHeight + base.Size.Y / 2)
+		if ledge.find(workspace, feet, dir, paramsMantle) then
+			jumpUntil = 0
+			blockJumpUntil = now + 0.24
+			request:FireServer("Mantle", dir)
 		end
 	end
-	local state = h:GetAttribute("VFMode")
+	if now < blockJumpUntil or h:GetAttribute("VFMantle") then
+		h.Jump = false
+	end
 	if state == "Dive" or state == "Roll" then
 		if not latched and evadeHeading.Magnitude > 0.1 then
 			direction = evadeHeading

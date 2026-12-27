@@ -27,6 +27,11 @@ function quality.menuOpen(): boolean
 	return player ~= nil and player:GetAttribute("VFMenuOpen") == true
 end
 
+-- The pause overlay can hide effects, but should never tear down a live arena.
+function quality.sceneKey(deployed: string?, id: string, tier: number): string
+	return if deployed == "DeadHarbor" then id .. tier else ""
+end
+
 -- Emission rate for a decorative emitter: zero while hidden or reduced, lower on Low.
 function quality.rate(base: number): number
 	if quality.reduced() or quality.menuOpen() then

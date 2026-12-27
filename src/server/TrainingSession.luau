@@ -268,7 +268,13 @@ local function start()
 				and not s.state.crouch
 				and not s.state.prone
 			then
-				if mantle(s.body, value) then
+				local function active()
+					return sessions[p] == s and p.Character == s.body.Parent
+						and p:GetAttribute("VFDeployReady") == (if s.inHarbor then "DeadHarbor" else "TrainingFacility")
+						and not p:GetAttribute("VFOut")
+						and (not s.inHarbor or not MatchService.IsPvP() or MatchService.State().Phase == "Active")
+				end
+				if mantle(s.body, value, active) then
 					s.state.ready = now + (if s.body:GetAttribute("VFPerk1") == "FLOW" then 0.9 else 1)
 				end
 				return

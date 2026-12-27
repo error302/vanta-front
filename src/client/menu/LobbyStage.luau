@@ -621,8 +621,7 @@ function LobbyStage.Build(): Stage
 		folder:SetAttribute("ZeroPreview", if fieldDraw then "field" else "fallback")
 	end
 	folder:SetAttribute("DeckY", deckY)
-	local drawNova: typeof(drawZero) = nil
-	local drawEcho: typeof(drawZero) = nil
+	local previews: { [string]: typeof(drawZero) } = { op_zero = drawZero }
 	local activePreview = drawZero
 	local usingFieldRig = false
 	local cam = workspace.CurrentCamera
@@ -808,7 +807,9 @@ function LobbyStage.Build(): Stage
 			local viewport = camera.ViewportSize
 			local aspect = viewport.X / math.max(1, viewport.Y)
 			local narrow = aspect < 1
-			local key = if anchors[destination] then destination else "play"
+			local key = if (destination == "store" or destination == "challenges") and viewport.X > 730 and viewport.Y - GuiService:GetGuiInset().Y >= 385
+				then "operators"
+				elseif anchors[destination] then destination else "play"
 			local gear = key == "loadout"
 			showBench = gear
 			if not usingFieldRig then
@@ -905,16 +906,36 @@ function LobbyStage.Build(): Stage
 						local visible = math.max(76, viewport.Y - headRoom)
 						local focal = viewport.Y / 2
 							- camera:WorldToViewportPoint(camera.CFrame * Vector3.new(0, 1, -1)).Y
-						local span = if viewport.Y < 380 then 2.96 elseif viewport.Y < 530 then 3.18 else 3.92
+						local span = if viewport.Y < 380 then 3.14 elseif viewport.Y < 530 then 3.48 else 4.08
 						camZ = focal * span / visible
 						lookY = 5.76 - (viewport.Y / 2 - headRoom) * span / visible
 					end
 					local camX = if key == "play" and groupCount == 1 and not narrow then 3.05 elseif stackedPlay then 3.35 elseif narrow then 3.15 else 4.15
-					local lookX = if narrow then 5 elseif key == "play" and groupCount == 1 then 4.72 elseif stackedPlay then 5.22 else 4.65
+					local lookX = if narrow then 5 elseif key == "play" and groupCount == 1 then 4.46 elseif stackedPlay then 5.22 else 4.65
 					anchors.operators.Value = CFrame.lookAt(
 						deck + Vector3.new(camX, lookY + 0.06, -1.2 + camZ + 0.35),
 						deck + Vector3.new(lookX - 0.18, lookY, -1.2)
 					)
+					if key == "operators" and not narrow then
+						-- Project helmet and boots into the actual content band, including
+						-- the cutout, and move the figure clear of the portrait rail.
+						local top, bottom = MenuTheme.PageBand(viewport.X, viewport.Y - topInset, lift)
+						if bottom - top >= 240 then
+							top += 56
+						end
+						top += topInset + 5
+						bottom += topInset - 4
+						camera.FieldOfView = 36
+						local focal = viewport.Y * 0.5
+							- camera:WorldToViewportPoint(camera.CFrame * Vector3.new(0, 1, -1)).Y
+						local units = 6.16 / math.max(94, bottom - top)
+						local portraitCenter = base.Position + Vector3.new(
+							-viewport.X * 0.092 * units,
+							2.98 + (top + bottom - viewport.Y) * 0.5 * units,
+							0
+						)
+						anchors.operators.Value = CFrame.new(portraitCenter + Vector3.zAxis * focal * units)
+					end
 					anchors.play.Value = CFrame.lookAt(
 						deck + Vector3.new(camX, lookY, -1.2 + camZ * groupScale),
 						deck + Vector3.new(lookX - (if groupCount == 4 then 0.52 else 0), lookY - 0.04, -1.2)
@@ -941,7 +962,7 @@ function LobbyStage.Build(): Stage
 				local portrait = galleryOn and not gear
 				blur.FocusDistance = if portrait then (anchors[key].Value.Position - base.Position).Magnitude else depth
 				blur.InFocusRadius = if portrait then 3.0 else 1.5
-				blur.FarIntensity = if portrait then 0.46 else 0.32
+				blur.FarIntensity = if portrait then 0.68 else 0.44
 				bench.Parent = if gear then folder else nil
 				gearScenery.Parent = if gear then folder else nil
 				camera.FieldOfView = if galleryOn
@@ -981,18 +1002,15 @@ function LobbyStage.Build(): Stage
 			if activePreview then
 				activePreview(false, 0, false)
 			end
-			if operatorId == "op_nova" and not drawNova then
-				drawNova = preview(folder, base, operatorId, false, true)
-			end
-			if operatorId == "op_echo" and not drawEcho then
-				drawEcho = require(script.Parent.EchoPreview)(folder, base)
+			if not previews[operatorId] then
+				-- The untextured import stays available to the Studio inspector.
+				local inspectImport = operatorId == "op_echo" and game:GetService("RunService"):IsStudio()
+					and workspace:GetAttribute("VFInspectEcho") == true
+				previews[operatorId] = if inspectImport then require(script.Parent.EchoPreview)(folder, base)
+					else preview(folder, base, operatorId, false, true)
 			end
 			folder:SetAttribute("EchoWalk", false)
-			activePreview = if operatorId == "op_zero"
-				then drawZero
-				elseif operatorId == "op_nova" then drawNova
-				elseif operatorId == "op_echo" then drawEcho
-				else nil
+			activePreview = previews[operatorId]
 			usingFieldRig = activePreview ~= nil
 			rig.Parent = if usingFieldRig then nil else folder
 			accentColor = hex(accent)

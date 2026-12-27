@@ -30,7 +30,7 @@ local function box(
 	b.Position = scale(x, y)
 	b.Size = scale(w, h)
 	b.BackgroundColor3 = if solid then rgb(gold) elseif active then Color3.fromRGB(58, 43, 24) else slateGlass
-	b.BackgroundTransparency = if solid then 0 else 0.32
+	b.BackgroundTransparency = if solid then 0 elseif active then 0.12 elseif action then 0.34 else 0.56
 	b.BorderSizePixel = 0
 	b.Parent = parent
 	if action then
@@ -47,8 +47,16 @@ local function box(
 			action()
 		end)
 	end
-	ui.Corner(b, 4)
-	local border = ui.Stroke(b, if active or solid then gold else "596974", if active or solid then 0 else 0.36, 1)
+	local rest = if solid then 1 elseif active then 0.75 else 0.92
+	local border = ui.Stroke(b, if active or solid then gold else "829AA9", rest, 1)
+	if active and not solid then
+		local line = Instance.new("Frame")
+		line.Name = "Selected"
+		line.Size = UDim2.new(0, 3, 1, 0)
+		line.BorderSizePixel = 0
+		line.BackgroundColor3 = rgb(gold)
+		line.Parent = b
+	end
 	if action then
 		local hoverInfo = TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		b.MouseEnter:Connect(function()
@@ -57,14 +65,16 @@ local function box(
 		end)
 		b.MouseLeave:Connect(function()
 			local restColor = if active or solid then rgb(gold) else rgb("596974")
-			local restTrans = if active or solid then 0 else 0.36
+			local restTrans = if gui.SelectedObject == b then 0 else rest
 			TweenService:Create(border, hoverInfo, { Color = restColor, Transparency = restTrans }):Play()
 		end)
 		b.SelectionGained:Connect(function()
+			border.Transparency = 0
 			border.Color = rgb(white)
 		end)
 		b.SelectionLost:Connect(function()
-			border.Color = rgb(if active or solid then gold else "596974")
+			border.Transparency = rest
+			border.Color = rgb(if active or solid then gold else "829AA9")
 		end)
 	end
 	return b
@@ -129,7 +139,8 @@ local function page(ctx: any, parent: Instance, frameName: string, bodyName: str
 		hostH = (parent :: GuiObject).AbsoluteSize.Y
 	end
 	local compactPage = hostH < 240
-	local railLayout = bodyName == "LoadoutBody" and hostH < 365 and ctx.layout.width >= ctx.layout.height
+	local railLayout = ctx.layout.width >= ctx.layout.height
+		and ((bodyName == "LoadoutBody" and hostH < 365) or (bodyName == "OperatorsBody" and hostH < 240))
 	local titleSize = fs(ctx, if compactPage then 22 else 30)
 	local subtitleSize = fs(ctx, if compactPage then 12 else 13)
 	local headerHeight = MenuTheme.HeaderHeight(titleSize, subtitleSize, nil, compactPage)
@@ -156,7 +167,7 @@ local function page(ctx: any, parent: Instance, frameName: string, bodyName: str
 	-- At 100% text the original scale layout must stay fully on screen, including
 	-- the LOADOUT tray and OPERATORS equip row. Larger text still grows the canvas.
 	local canvas = if railLayout
-		then MenuTheme.PageBodyHeight(available, 148, ctx.textScale())
+		then MenuTheme.PageBodyHeight(available, if bodyName == "OperatorsBody" then 128 else 148, ctx.textScale())
 		elseif ctx.textScale() > 100 then MenuTheme.PageBodyHeight(available, 360, ctx.textScale())
 		else available
 	local view = Instance.new("ScrollingFrame")
@@ -264,7 +275,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 		"LoadoutFrame",
 		"LoadoutBody",
 		"Loadout",
-		"Session loadouts. Slot 01 keeps your saved server build."
+		"Slot 01 holds your saved build. Other slots last this session."
 	)
 	local node = 0
 	local previous = classes[current]
@@ -291,7 +302,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 		label(
 			ctx,
 			left,
-			if node == 0 then "LOADOUTS   //   SESSION" else "MODS   //   " .. arc.nodes[node],
+			if node == 0 then "LOADOUTS" else "MODS   //   " .. arc.nodes[node],
 			0.06,
 			0.025,
 			0.88,
@@ -419,7 +430,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 		local function picker()
 			local sheet, content = modal(ctx, root, "Trials", 0.015, 360)
 			sheet.SelectionGroup = true
-			label(ctx, content, "SELECT STARTING WEAPON    /    STUDIO SESSION", 0.035, 0.015, 0.91, 0.085, gold, 18)
+			label(ctx, content, "SELECT WEAPON    /    SESSION ONLY", 0.035, 0.015, 0.91, 0.085, gold, 18)
 			for i, id in catalog.order do
 				local w = catalog.get(id)
 				local b = box(
@@ -821,7 +832,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 				caption(
 					ctx,
 					badge,
-					if game:GetService("RunService"):IsStudio() then string.sub(perkNames[i], 1, 1) else "â—‡",
+					if game:GetService("RunService"):IsStudio() then string.sub(perkNames[i], 1, 1) else "-",
 					tint
 				)
 			end
@@ -897,7 +908,7 @@ function Armory.operators(ctx: any, parent: Instance)
 		for i, title in { "STARTERS", "EARNED" } do
 			local isStarter = i == 1
 			local activeTab = starterTab == isStarter
-			local tab = box(panel, "Group" .. i, (i - 1) * 0.51, 0, 0.49, 0.09, function()
+			local tab = box(panel, "Group" .. i, (i - 1) * 0.51, 0, 0.49, if compactRoster then 0.20 else 0.1, function()
 				if starterTab == isStarter then
 					return
 				end
@@ -910,23 +921,25 @@ function Armory.operators(ctx: any, parent: Instance)
 				end
 				render()
 			end, activeTab)
-			caption(ctx, tab, title, if activeTab then gold else white)
+			tab.BackgroundTransparency = if activeTab then 0.18 else 0.46
+			local text = caption(ctx, tab, title, if activeTab then gold else white)
+			text.TextSize = math.max(13, text.TextSize)
 		end
 		local roster = data.OperatorRoster(starterTab)
 		local grid = Instance.new("ScrollingFrame")
 		grid.Name = "OperatorGrid"
 		grid.BackgroundTransparency = 1
 		grid.BorderSizePixel = 0
-		grid.Position = UDim2.fromScale(0, if short then 0.11 else 0.13)
-		grid.Size = UDim2.fromScale(1, if compactRoster then 0.62 elseif short then 0.50 else 0.56)
+		grid.Position = UDim2.fromScale(0, if compactRoster then 0.24 else 0.13)
+		grid.Size = UDim2.fromScale(1, if compactRoster then 0.458 elseif short then 0.50 else 0.56)
 		grid.ScrollBarThickness = 3
 		grid.ScrollBarImageColor3 = rgb(MenuTheme.Color.Line)
 		grid.ScrollingDirection = Enum.ScrollingDirection.Y
 		grid.ClipsDescendants = true
 		grid.Parent = panel
-		local cols = if starterTab or narrow or compactRoster then 2 else 3
-		local height = if short
-			then math.max(44, math.floor(hostH * 0.23))
+		local cols = if starterTab or narrow then 2 else 3
+		local height = if compactRoster then math.max(44, math.floor(hostH * 0.458) - 2)
+			elseif short then math.max(44, math.floor(hostH * 0.23))
 			else math.clamp(math.floor(hostH * 0.21), 76, 144)
 		local rows = math.ceil(#roster / cols)
 		grid.CanvasSize = UDim2.fromOffset(0, math.max(0, rows * (height + 8) - 8))
@@ -941,59 +954,21 @@ function Armory.operators(ctx: any, parent: Instance)
 				render()
 			end, active)
 			tile.LayoutOrder = i
-			if compactRoster then
-				if owned then
-					portraitCard(ctx, tile, op)
-				else
-					label(ctx, tile, "LOCKED", 0.06, 0.28, 0.88, 0.28, muted, 12, true)
-				end
-				label(
-					ctx,
-					tile,
-					op.name,
-					0.04,
-					0.76,
-					0.92,
-					0.22,
-					if active then gold elseif owned then white else muted,
-					13,
-					true
-				)
-			else
-				if owned then
-					portraitCard(ctx, tile, op)
-				else
-					local lock = flat(tile, "Lock", 0.79, 0.155, 0.13, 0.175, "94A1A9")
-					ui.Corner(lock, 2)
-					local shackle = flat(lock, "Loop", 0.21, -0.44, 0.58, 0.68)
-					ui.Corner(shackle, 6)
-					ui.Stroke(shackle, "94A1A9", 0, 2)
-					label(ctx, tile, string.upper(op.collection), 0.06, 0.45, 0.88, 0.18, muted, 12, true)
-				end
-				label(
-					ctx,
-					tile,
-					op.name,
-					0.06,
-					0.705,
-					0.88,
-					0.265,
-					if active then gold elseif owned then white else muted,
-					16
-				)
-				local role = flat(tile, "Role", 0.03, 0.035, 0.42, 0.19, "1D262E")
-				label(
-					ctx,
-					role,
-					if op.starter then "STARTER" else "EARNED",
-					0.04,
-					0.03,
-					0.92,
-					0.94,
-					if owned then gold else muted,
-					12,
-					true
-				)
+			portraitCard(ctx, tile, op)
+			if not owned then
+				local lock = flat(tile, "Lock", 0.79, 0.138, 0.13, 0.12, "B0BCC3")
+				ui.Corner(lock, 2)
+				local shackle = flat(lock, "Loop", 0.2, -0.5, 0.6, 0.71)
+				ui.Corner(shackle, 6)
+				ui.Stroke(shackle, "B0BCC3", 0, 1)
+			end
+			local name = label(
+				ctx, tile, op.name, 0.015, 0.744, 0.97, 0.245,
+				if active then gold elseif owned then white else muted,
+				if compactRoster then 13 else 16, true
+			)
+			if compactRoster and #op.name > 8 then
+				name.Text = string.gsub(op.name, "PROTOCOL%-09", "P-09")
 			end
 		end
 		grid.CanvasPosition = Vector2.new(0, scrollY)
@@ -1004,19 +979,20 @@ function Armory.operators(ctx: any, parent: Instance)
 			local inspectEcho = not owned
 				and chosen == "op_echo"
 				and RunService:IsStudio()
+				and workspace:GetAttribute("VFInspectEcho") == true
 				and script.Parent:FindFirstChild("EchoLocal") ~= nil
 			local stage = if inspectEcho then workspace:FindFirstChild("VF_LobbyStage") else nil
-			ctx.actions.preview(if owned or inspectEcho then chosen else ctx.profile().operator)
+			ctx.actions.preview(chosen)
 			local bio = box(
 				panel,
 				"Bio",
 				0,
-				if compactRoster then 0.75 elseif short then 0.61 else 0.73,
+				if compactRoster then 0.74 elseif short then 0.61 else 0.73,
 				1,
-				if compactRoster then 0.25 elseif short then 0.39 else 0.27
+				if compactRoster then 0.26 elseif short then 0.39 else 0.27
 			)
 			if compactRoster then
-				label(ctx, bio, op.name, 0.04, 0.08, 0.36, 0.84, white, 15, true)
+				label(ctx, bio, if op.id == "op_protocol09" then "P-09" else op.name, 0.02, 0.08, 0.39, 0.84, white, 15, true)
 			else
 				label(
 					ctx,
@@ -1032,10 +1008,7 @@ function Armory.operators(ctx: any, parent: Instance)
 				label(
 					ctx,
 					bio,
-					if owned
-						then "COSMETIC ONLY    /    NO PASSIVE"
-						elseif inspectEcho then "LOCKED   /   MATERIALS PENDING"
-						else "LOCKED   /   " .. string.upper(op.availability) .. "   /   PREVIEW UNAVAILABLE",
+					if inspectEcho then "STUDIO   /   MATERIALS PENDING" else string.upper(op.availability),
 					0.04,
 					0.295,
 					0.92,
@@ -1068,8 +1041,8 @@ function Armory.operators(ctx: any, parent: Instance)
 				owned
 			)
 			if compactRoster then
-				equip.Size = UDim2.fromScale(0.54, 0.72)
-				equip.Position = UDim2.fromScale(0.43, 0.14)
+				equip.Size = UDim2.fromScale(0.57, 0.96)
+				equip.Position = UDim2.fromScale(0.426, 0.02)
 			elseif short then
 				equip.Size = UDim2.new(0.94, 0, 0, 28)
 				equip.Position = UDim2.new(0.03, 0, 1, -30)
@@ -1077,7 +1050,7 @@ function Armory.operators(ctx: any, parent: Instance)
 			local actionLabel = caption(
 				ctx,
 				equip,
-				if equipped then "EQUIPPED" elseif owned then "EQUIP OPERATOR" else "LOCKED",
+				if equipped then "EQUIPPED" elseif owned then (if compactRoster then "EQUIP" else "EQUIP OPERATOR") else "LOCKED",
 				if owned then "14181D" elseif stage then gold else muted
 			)
 			if stage then
@@ -1106,6 +1079,9 @@ function Armory.operators(ctx: any, parent: Instance)
 	render()
 	local area =
 		flat(body, "Turntable", if narrow then 0 else 0.45, 0, if narrow then 1 else 0.55, if narrow then 0.46 else 1)
+	if compactRoster then
+		caption(ctx, box(area, "Back", 0.64, 0, 0.32, 0.2, ctx.actions.back), "BACK")
+	end
 	area.Active = true
 	local input = game:GetService("UserInputService")
 	local pointer: InputObject? = nil
@@ -1145,10 +1121,10 @@ function Armory.operators(ctx: any, parent: Instance)
 	end)
 	caption(
 		ctx,
-		box(area, "Rotate", 0.28, 0.92, 0.44, 0.075, function()
+		box(area, "Rotate", if compactRoster then 0.64 else 0.28, if compactRoster then 0.78 else 0.91, if compactRoster then 0.32 else 0.44, if compactRoster then 0.22 else 0.085, function()
 			ctx.actions.turn(math.pi / 4)
 		end),
-		"DRAG  /  ROTATE",
+		if compactRoster then "ROTATE" else "DRAG  /  ROTATE",
 		muted
 	)
 end

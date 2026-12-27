@@ -14,6 +14,8 @@ local ProfileStore = require(script.Parent.ProfileStore)
 type Session = {
 	profile: Schema.Profile,
 	activeSlot: string,
+	cameraMode: Enum.DevTouchCameraMovementMode?,
+	cameraWatch: RBXScriptConnection?,
 }
 
 local MenuService = {}
@@ -50,15 +52,50 @@ end
 -- Same-server pairing is independent of the cross-server feature gate.
 local localQueue = game:GetService("RunService"):IsStudio()
 	or (game.PlaceId == 85291622942077 and game.GameId == 10787650062)
+local loading: { [Player]: boolean } = {}
 local function join(player: Player)
+	if loading[player] or sessions[player] or player.Parent ~= Players then
+		return
+	end
+	loading[player] = true
+	local token = generation
 	local session: Session = { profile = ProfileStore.Load(player), activeSlot = "Primary" }
+	loading[player] = nil
+	if player.Parent ~= Players or generation ~= token then
+		ProfileStore.Release(player)
+		return
+	end
 	sessions[player] = session
-	player:SetAttribute("VFQueue", if localQueue then "idle" else "unavailable")
 	player:SetAttribute("VFDeployReady", nil)
+	-- Native touch Follow steers into the shoulder offset. This feeds back
+	-- into the operator yaw, even with both thumbs off the screen. Keep
+	-- native drag and collision, and restore the lobby setting on either exit.
+	session.cameraWatch = player:GetAttributeChangedSignal("VFDeployReady"):Connect(function()
+		if player:GetAttribute("VFDeployReady") then
+			session.cameraMode = session.cameraMode or player.DevTouchCameraMode
+			player.DevTouchCameraMode = Enum.DevTouchCameraMovementMode.Classic
+		elseif session.cameraMode then
+			player.DevTouchCameraMode = session.cameraMode
+			session.cameraMode = nil
+		end
+	end)
 	publish(player, session)
+	-- The client treats this last attribute as confirmation it can send input.
+	player:SetAttribute("VFQueue", if localQueue then "idle" else "unavailable")
+end
+
+local function releaseCamera(player: Player)
+	local session = sessions[player]
+	if session and session.cameraWatch then
+		session.cameraWatch:Disconnect()
+		if session.cameraMode and player.Parent == Players then
+			player.DevTouchCameraMode = session.cameraMode
+		end
+	end
 end
 
 local function leave(player: Player)
+	releaseCamera(player)
 	-- Save before dropping the session copy. A failed load stays unsaved.
 	ProfileStore.Save(player)
 	ProfileStore.Release(player)
@@ -187,9 +224,6 @@ function MenuService.Start()
 	r.Name = "VF_Menu"
 	r.Parent = ReplicatedStorage
 	remote = r
-	for _, player in Players:GetPlayers() do
-		join(player)
-	end
 	table.insert(connections, Players.PlayerAdded:Connect(join))
 	table.insert(connections, Players.PlayerRemoving:Connect(function(p)
 		unqueue(p)
@@ -341,6 +375,11 @@ function MenuService.Start()
 			end
 		end)
 	)
+	-- Install listeners before yielding to storage. A slow first profile must
+	-- not block the kernel or cause a second player to miss PlayerAdded.
+	for _, player in Players:GetPlayers() do
+		task.defer(join, player)
+	end
 end
 
 function MenuService.Stop()
@@ -356,6 +395,7 @@ function MenuService.Stop()
 		remote = nil
 	end
 	for player in sessions do
+		releaseCamera(player)
 		ProfileStore.Save(player)
 		ProfileStore.Release(player)
 	end

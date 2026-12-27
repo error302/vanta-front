@@ -39,6 +39,18 @@ function MenuState.New(operatorId: string?, owned: { [string]: boolean }?): Stat
 	}
 end
 
+-- Keep the destination registered for previews, but give the header only
+-- actions with real content. Never mutate the shared, frozen tab order.
+function MenuState.VisibleTabs(productCount: number): { string }
+	local tabs = {}
+	for _, id in MenuData.PrimaryTabs do
+		if id ~= "store" or productCount > 0 then
+			table.insert(tabs, id)
+		end
+	end
+	return tabs
+end
+
 function MenuState.IsDestination(id: string): boolean
 	return VALID[id] == true
 end
@@ -88,6 +100,17 @@ function MenuState.BeginDeploy(state: State, mapId: string): boolean
 	end
 	state.deployMap = mapId
 	return true
+end
+
+-- A queue admission can reach the client before it opens the briefing.
+-- Direct deployments send once, after the server has installed the session.
+function MenuState.DeployStep(target: string, admitted: string?, queue: string?, sent: boolean): string
+	if admitted == target then
+		return "enter"
+	elseif admitted ~= nil or sent or queue == nil or queue == "queued" then
+		return "wait"
+	end
+	return "request"
 end
 
 function MenuState.EndDeploy(state: State): ()

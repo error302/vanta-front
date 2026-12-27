@@ -13,16 +13,15 @@ local function sound(id: string)
 		end)
 	end
 end
-return function(gui: ScreenGui)
+return function(gui: ScreenGui, aimLayer: ScreenGui)
 	local feed, fs = A.anchor(gui, "EliminationFeed", 1, 0, 302, 92)
 	local rows = {}
 	for i = 1, 2 do
-		local box = A.panel(feed, 0, (i - 1) * 45, 302, 39, 9)
-		A.icon(box, "Target", 28, 19, W, 0.71)
-		local who = A.label(box, 52, 0, 96, 39, 22, "", W, "l")
+		local box = A.box(feed, 0, (i - 1) * 32, 302, 31)
+		local who = A.label(box, 0, 0, 126, 31, 21, "", W, "r")
 		who.TextTruncate = Enum.TextTruncate.AtEnd
-		A.label(box, 143, 0, 14, 39, 21, "•", G)
-		local what = A.label(box, 168, 0, 131, 39, 22, "", G, "l")
+		A.icon(box, "Target", 150, 15, W, 0.54)
+		local what = A.label(box, 174, 0, 128, 31, 20, "", G, "l")
 		rows[i] = { box = box, who = who, what = what, expires = 0 }
 		box.Visible = false
 	end
@@ -65,12 +64,12 @@ return function(gui: ScreenGui)
 	for _, pl in game.Players:GetPlayers() do
 		observe(pl)
 	end
-	local score, scale = A.anchor(gui, "PersonalScore", 0.5, 0, 330, 83)
-	local amount = A.label(score, 0, 0, 330, 49, 47, "", W, nil, true)
-	local reason = A.label(score, 0, 48, 330, 31, 27, "", G)
+	local score, scale = A.anchor(gui, "PersonalScore", 0, 0.5, 293, 38)
+	local amount = A.label(score, 0, 0, 79, 38, 33, "", Color3.fromHex("FFCF73"), "r")
+	local reason = A.label(score, 92, 1, 200, 36, 22, "", W, "l")
 	local banner, bs = A.anchor(gui, "StreakNotice", 0.5, 0, 452, 68)
-	local bannerPanel, tint = A.panel(banner, 0, 0, 452, 68, 17, A.edge, "all")
-	A.box(bannerPanel, 108, 10, 2, 48, A.muted)
+	local bannerPanel = A.wash(banner, 0, 0, 452, 68)
+	local signal = A.box(bannerPanel, 108, 12, 3, 44, G)
 	local name = A.label(bannerPanel, 125, 3, 315, 37, 29, "", W, "l")
 	local detail = A.label(bannerPanel, 126, 37, 300, 25, 22, "", G, "l")
 	local shapes = {}
@@ -80,7 +79,7 @@ return function(gui: ScreenGui)
 	end
 	local queue = {}
 	local area, az = A.anchor(gui, "HarborArrival", 0, 1, 335, 66)
-	local panel = A.panel(area, 0, 0, 335, 66, 12)
+	local panel = A.wash(area, 0, 0, 335, 66)
 	A.box(panel, 13, 11, 4, 43, G)
 	local entry = A.label(panel, 26, 4, 300, 28, 23, "", W, "l")
 	local route = A.label(panel, 26, 32, 300, 27, 18, "", C, "l")
@@ -96,26 +95,24 @@ return function(gui: ScreenGui)
 	end
 	local edges = {}
 	for i = 0, 3 do
-		local edge = A.box(gui, 0, 0, 1, 1, Color3.fromHex("F34B36"), 1)
+		-- Feedback follows the camera viewport. Interactions stay in the device safe area.
+		local edge = A.box(aimLayer, 0, 0, 1, 1, Color3.fromHex("E03C30"), 1)
+		edge.Name = "ImpactEdge" .. i
+		edge.ZIndex = 0
 		edge.Size = if i % 2 == 0 then UDim2.fromScale(0.16, 1) else UDim2.fromScale(1, 0.16)
 		edge.Position = UDim2.fromScale(if i == 2 then 0.84 else 0, if i == 3 then 0.84 else 0)
 		local gradient = Instance.new("UIGradient")
 		gradient.Rotation = i * 90
-		gradient.Transparency = NumberSequence.new(0, 1)
+		gradient.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.35, 0.68),
+			NumberSequenceKeypoint.new(1, 1),
+		})
 		gradient.Parent = edge
 		table.insert(edges, edge)
 	end
-	-- A split pennant brackets earned plays below the crosshair. No extra points.
-	local pennant = A.box(score, 0, 0, 330, 49)
-	local strokes = {}
-	for _, side in { -1, 1 } do
-		local function slash(x: number, y: number, u: number, v: number, color: Color3)
-			table.insert(strokes, A.line(pennant, 165 + side * x, y, 165 + side * u, v, 4, color))
-		end
-		slash(78, 13, 65, 34, G)
-		slash(90, 13, 77, 34, C)
-		slash(91, 13, 119, 13, C)
-	end
+	-- Highlights earn a short amber underline, with the same points as before.
+	local pennant = A.box(score, 92, 33, 53, 2, G)
 	local lastDown = -10
 	local tally = 0
 	local lastStamp = nil
@@ -175,7 +172,7 @@ return function(gui: ScreenGui)
 		end
 		oldHealth = h.Health
 		local fade = math.max(
-			if h.Health < 32 then 0.19 else 0,
+			if h.Health < 32 then 0.16 else 0,
 			(if reduced then 0.23 else 0.52) * math.max(0, 1 - (now - damage) / 0.42)
 		)
 		for _, edge in edges do
@@ -223,17 +220,19 @@ return function(gui: ScreenGui)
 		score.Visible = age < 1.18
 		if score.Visible then
 			local t = math.clamp((age - 0.83) / 0.35, 0, 1)
-			scale.Scale = math.max(0.53, base) * (if reduced then 1 else 1 + 0.24 * math.max(0, 1 - age / 0.16))
-			score.Position =
-				UDim2.new(0.5, 0, 0.5, math.max(37, base * 76) - (if reduced then 0 else 12 * math.min(1, age / 0.68)))
+			local rise = if reduced then 0 else math.min(1, age / 0.42)
+			scale.Scale = math.max(0.5, base) * (if reduced then 1 else 1 + 0.10 * math.max(0, 1 - age / 0.14))
+			-- Touch keeps a shorter, lower line clear of the aim and fire buttons.
+			score.AnchorPoint = if touch then Vector2.new(0.5, 0) else Vector2.new(0, 0.5)
+			score.Position = if touch
+				then UDim2.new(0.5, 0, 0.5, math.max(32, base * 68) - 5 * rise)
+				else UDim2.new(0.5, math.max(34, base * 58), 0.5, -base * (10 + 11 * rise))
 			if pennant.Visible then
-				for _, stroke in strokes do
-					stroke.BackgroundTransparency = t
-				end
+				pennant.BackgroundTransparency = t
 			end
 			for _, tgt in { amount, reason } do
 				tgt.TextTransparency = t
-				tgt.TextStrokeTransparency = 0.05 + 0.95 * t
+				tgt.TextStrokeTransparency = 0.21 + 0.79 * t
 			end
 		end
 		for i, r in rows do
@@ -241,7 +240,7 @@ return function(gui: ScreenGui)
 			if r.box.Visible then
 				r.box.Position = UDim2.fromOffset(
 					if reduced then 0 else 28 * math.max(0, 1 - (now + 2.8 - r.expires) / 0.14) ^ 2,
-					(i - 1) * 45
+					(i - 1) * 32
 				)
 			end
 		end
@@ -255,7 +254,7 @@ return function(gui: ScreenGui)
 			name.Text = kit.names[i] .. " " .. item.status
 			detail.Text = kit.tiers[i] .. " POINTS"
 			detail.TextColor3 = if active then C else G
-			tint(if active then C else A.edge)
+			signal.BackgroundColor3 = detail.TextColor3
 			for j, f in shapes do
 				f.Visible = j == i
 			end

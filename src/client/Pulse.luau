@@ -24,6 +24,7 @@ local aimLayer = Instance.new("ScreenGui")
 aimLayer.Name = "VF_AimLayer"
 aimLayer.ResetOnSpawn = false
 aimLayer.ScreenInsets = Enum.ScreenInsets.None
+aimLayer.ClipToDeviceSafeArea = false
 aimLayer.DisplayOrder = gui.DisplayOrder
 aimLayer.Parent = gui.Parent
 gui:GetPropertyChangedSignal("Enabled"):Connect(function()
@@ -48,7 +49,7 @@ local function label(size: UDim2, pos: UDim2, fontSize: number): TextLabel
 	t.Parent = aimLayer
 	return t
 end
-local updateHUD = require(script.Parent.CombatHUD)(gui)
+local updateHUD = require(script.Parent.CombatHUD)(gui, aimLayer)
 local controls = require(script.Parent.ControlMath)
 local reticle = label(UDim2.fromOffset(32, 32), UDim2.fromScale(0.5, 0.5), 24)
 reticle.Name = "TrainingReticle"
@@ -308,6 +309,9 @@ if cyber.arc then
 		for _, side in { -1, 1 } do
 			local x = side * width
 			rail(v(x, -0.043, 0), v(0.035, 0.198, 0.104), alloy)
+			rail(v(x + side * 0.018, -0.073, 0), v(0.015, 0.104, 0.093), dark)
+			rail(v(x, -0.085, 0.055), v(0.021, 0.042, 0.011), dark)
+			rail(v(x, 0.034, 0.052), v(0.028, 0.011, 0.009), silver)
 			rail(v(x, 0, 0.053), v(0.022, 0.009, 0.004), tint).Material = Enum.Material.Neon
 			if style ~= 0 then
 				rail(v(side * (width - 0.026), 0.077, 0), v(0.034, 0.099, 0.104), alloy, side * math.pi / 4)
@@ -315,6 +319,7 @@ if cyber.arc then
 		end
 		if style ~= 0 then
 			rail(v(0, 0.107, 0), v(2 * width - 0.092, 0.032, 0.104), dark)
+			rail(v(0, 0.119, 0.052), v(2 * width - 0.108, 0.009, 0.01), alloy)
 			local lens = rail(v(0, -0.015, 0), v(2 * width - 0.035, 0.185, 0.012), tint)
 			lens.Name = "SightLens"
 			lens.Material = Enum.Material.Glass
@@ -636,6 +641,11 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		bobX = math.sin(t) * 0.011 * amp
 		bobY = math.abs(math.cos(t)) * 0.008 * amp
 		bobRoll = math.sin(t) * 0.012 * amp
+		-- Let the raised wrist lag the torso by part of the stride. The
+		-- camera stays level and full aiming still lands on the sight axis.
+		bobX += carryWeight * 0.034 * math.sin(t - 0.7)
+		bobY += carryWeight * 0.028 * math.cos(2 * t - 0.92)
+		bobRoll += carryWeight * 0.041 * math.sin(t - 1.13)
 	end
 	local decay = math.exp(-dt * 20)
 	local delta = velocity + 20 * kick
@@ -721,7 +731,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 			local aimLock = if aligned then 0 else 1
 			mount = cam.CFrame
 				* CFrame.new(
-					aim.x + equip.x + look.x + (bobX + 0.16 * carryWeight) * aimLock + swayX,
+					aim.x + equip.x + look.x + (bobX + 0.255 * carryWeight) * aimLock + swayX,
 					aim.y + equip.y + look.y - 0.22 * reload.lift - (if dodge then 0.34 else 0) + swayY + bobY * aimLock,
 					aim.z + equip.z + look.z + 0.23 * reload.lift + 0.16 * recoil
 				)

@@ -27,6 +27,22 @@ function A.anchor(p: Instance, name: string, x: number, y: number, w: number, h:
 	s.Parent = f
 	return f, s
 end
+-- Soft contrast only under the glyphs. The surrounding sky and scene stay
+-- visible instead of outlining each piece of transient information.
+function A.wash(p: Instance, x: number, y: number, w: number, h: number)
+	local f = frame(p, x, y, w, h)
+	local shade = frame(f, -w * 0.12, 0, w * 1.24, h, A.ink, 0.45)
+	local ramp = Instance.new("UIGradient")
+	ramp.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.25, 0.36),
+		NumberSequenceKeypoint.new(0.5, 0.12),
+		NumberSequenceKeypoint.new(0.75, 0.36),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	ramp.Parent = shade
+	return f
+end
 local fonts = {}
 local function label(
 	p: Instance,
@@ -47,18 +63,16 @@ local function label(
 	local key = if italic then 3 elseif size >= 29 then 2 else 1
 	if not fonts[key] then
 		fonts[key] = Font.new(
-			if key == 1
-				then "rbxasset://fonts/families/RobotoCondensed.json"
-				else "rbxasset://fonts/families/TitilliumWeb.json",
-			Enum.FontWeight.Bold,
+			"rbxasset://fonts/families/RobotoCondensed.json",
+			if key == 1 then Enum.FontWeight.Medium else Enum.FontWeight.Bold,
 			if italic then Enum.FontStyle.Italic else Enum.FontStyle.Normal
 		)
 	end
 	o.FontFace = fonts[key]
-	o.TextSize = if key == 2 then math.round(size * 1.14) elseif key == 3 then math.round(size * 1.17) else size
+	o.TextSize = if key == 1 then math.round(size * 1.07) else size
 	o.Text = t
 	o.TextColor3 = c or A.white
-	o.TextStrokeTransparency = 0.51
+	o.TextStrokeTransparency = 0.34
 	o.TextXAlignment = if align == "l"
 		then Enum.TextXAlignment.Left
 		elseif align == "r" then Enum.TextXAlignment.Right
@@ -249,11 +263,11 @@ function A.diamond(p: Instance, key: string, x: number, y: number, k: number)
 	local f = frame(p, x, y, k, k)
 	f.AnchorPoint = Vector2.new(0.5, 0.5)
 	local side = math.round(k * 0.68)
-	local body = frame(f, k / 2, k / 2, side, side, A.ink, 0.1)
+	local body = frame(f, k / 2, k / 2, side, side, A.ink, 0.47)
 	body.AnchorPoint = Vector2.new(0.5, 0.5)
 	body.Rotation = 45
 	local rim = Instance.new("UIStroke")
-	rim.Thickness = math.max(1.6, k * 0.065)
+	rim.Thickness = math.max(1.35, k * 0.044)
 	rim.Parent = body
 	local t = label(f, 0, 0, k, k, math.round(k * 0.56), key)
 	return f, function(c: Color3, caption: string)

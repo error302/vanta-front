@@ -189,6 +189,16 @@ function MenuTheme.ChromeLayout(width: number, height: number): Chrome
 	}
 end
 
+-- The core safe area already excludes gestures. On short displays use the
+-- whole remaining band for the roster, leaving room for focus outlines.
+function MenuTheme.PageBand(width: number, height: number, lift: number): (number, number)
+	local chrome = MenuTheme.ChromeLayout(width, height)
+	local small = chrome.short and width >= height
+	local top = chrome.contentY - lift + (if small then 5 else 0)
+	local bottom = height - (if small then 9 else chrome.bottomSafe)
+	return top, math.max(top, bottom)
+end
+
 -- Pixel height of the main menu content frame for a layout. Mirrors the
 -- applyLayout math in MenuApp so screens can size scroll canvases.
 function MenuTheme.ContentHeight(layout: Layout): number
@@ -223,8 +233,8 @@ MenuTheme.Radius = table.freeze({
 
 -- Motion durations in seconds. Reduced motion shortens or removes each one.
 MenuTheme.Motion = table.freeze({
-	Intro = 2.4,
-	IntroReduced = 0.45,
+	Intro = 1.55,
+	IntroReduced = 0.22,
 	IntroFade = 0.4,
 	LoadingFade = 0.5,
 	ScreenSwitch = 0.18,

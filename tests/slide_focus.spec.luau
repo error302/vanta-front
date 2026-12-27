@@ -76,14 +76,22 @@ end
 local cancel = quickStart()
 Motion.input(cancel, "Crouch", false, 0.31, true, false)
 assert(Motion.sample(cancel, 0.38, true, true, floor) == "Focus", "cancel buffered slide")
+-- Verify both sides of the configured threshold. Below it there was never
+-- an accepted slide, so a tap cannot grant coasting or a speed boost.
+local below = Motion.new()
+Motion.input(below, "Sprint", true, 0, true, true)
+Motion.input(below, "Crouch", true, 1, true, true, { speed = cfg.SlideMin - 0.01, grade = 0, drag = 0 })
+Motion.tap(below, 1.07)
+assert(not below.coast and below.untilTime == 0, "reject entry below the slide threshold")
 for _, hz in { 20, 30, 60, 120 } do
-	for _, speed in { 9, 15, 22, 31, 60 } do
+	for _, speed in { cfg.SlideMin, 15, 22, 31, 60 } do
 		for _, drag in { 0, 0.17, -0.16 } do
 			local s = Motion.new()
 			Motion.input(s, "Sprint", true, 0, true, true)
 			Motion.input(s, "Tactical", true, 0.1, true, true)
 			Motion.input(s, "Crouch", true, 1, true, true, { speed = speed, grade = 0, drag = drag })
 			local finish, ready, entry = s.untilTime, s.ready, s.slideSpeed
+			assert(finish > 1, "accept a slide at and above the configured threshold")
 			Motion.tap(s, 1.07)
 			local last = entry
 			for i = 1, math.ceil((finish - 1) * hz) - 1 do

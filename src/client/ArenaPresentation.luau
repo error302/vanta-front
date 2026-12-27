@@ -3,6 +3,7 @@
 local shared = game:GetService("ReplicatedStorage").shared
 local player = game:GetService("Players").LocalPlayer
 local lighting = game:GetService("Lighting")
+local defaultSoftness = lighting.ShadowSoftness
 local quality = require(script.Parent.HarborQuality)
 local build = require(shared.ArenaScenery)
 local layout = require(shared.ArenaLayout)
@@ -30,7 +31,8 @@ local function indexPaint(root: Instance, entries: { Paint })
 	end
 end
 local presets: any = {
-	DeadHarbor = { 17.58, "607289", "849EB4", "D0E2EC", 0.085 },
+	DeadHarbor = { 17.73, "758796", "96ACC1", "A5B8CE", 0.08 },
+	Default = { 17.58, "607289", "849EB4", "D0E2EC", 0.085 },
 	Gridshift = { 1.3, "566D88", "5D7891", "ACDCFA", 0.20 },
 	SectorZero = { 17.68, "7A8B9B", "99B4CA", "BFDAE1", 0.22 },
 	TheGrid = { 18.68, "8395B0", "94ABC2", "B3C3E3", 0.36 },
@@ -45,7 +47,7 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 	local elapsed = 0
 	run.Heartbeat:Connect(function(dt)
 		local cam = workspace.CurrentCamera
-		if not cam or #paint == 0 then
+		if not cam or #paint == 0 or quality.menuOpen() then
 			return
 		end
 		elapsed += dt
@@ -69,7 +71,7 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 		local origin = if arena then arena:GetAttribute("ArenaOrigin") or Vector3.zero else Vector3.zero
 		local deployed = player:GetAttribute("VFDeployReady")
 		local tier = if quality.low() then 1 elseif quality.preset() == "High" then 3 else 2
-		local key = if deployed == "DeadHarbor" and not quality.menuOpen() then id .. tier else ""
+		local key = quality.sceneKey(deployed, id, tier)
 		if key ~= current then
 			for _, item in paint do
 				if item.gui.Parent then
@@ -112,14 +114,25 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 			end
 		end
 		if not quality.menuOpen() then
-			local p = presets[if key == "" then "DeadHarbor" else id]
+			local p = presets[if key == "" then "Default" else id]
 			local practice = deployed == "TrainingFacility"
 			lighting.ClockTime = if practice then 15.4 else p[1]
-			if key ~= "" and id == "DeadHarbor" then
-				air.Density = if tier == 1 then 0.29 else 0.37
-				air.Haze = 2.45
-				air.Decay = Color3.fromHex("93A8C2")
-				grade.Saturation = -0.28
+			local quay = key ~= "" and id == "DeadHarbor"
+			lighting.ShadowSoftness = if quay then 0.32 else defaultSoftness
+			local unlit = quay and tier == 1
+			if unlit then
+				-- Low omits the floodlights, so keep the sun above the rail.
+				lighting.ClockTime = 17.68
+			end
+			lighting.Brightness = if unlit then 1.75 elseif quay then 1.69 else 1.85
+			lighting.EnvironmentDiffuseScale = if unlit then 0.58 elseif quay then 0.48 else 0.5
+			lighting.EnvironmentSpecularScale = if quay then 0.72 else 1
+			grade.Contrast = if unlit then 0.03 elseif quay then 0.035 else 0.045
+			if quay then
+				air.Density = if tier == 1 then 0.35 else 0.39
+				air.Haze = 2.78
+				air.Decay = Color3.fromHex("566D86")
+				grade.Saturation = if tier == 1 then -0.22 else -0.23
 			else
 				air.Density = if tier == 1 then 0.34 else 0.46
 				air.Haze = if tier == 1 then 2.4 else 3.25
@@ -131,12 +144,21 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 			lighting.Ambient = if tier == 1 and key ~= ""
 				then Color3.fromHex(p[2]):Lerp(Color3.fromHex("B7CCE0"), 0.44)
 				else Color3.fromHex(p[2])
-			if dockFill then
+			if unlit then
+				lighting.Ambient = Color3.fromHex("91A6B9")
+				lighting.OutdoorAmbient = Color3.fromHex("A3BACD")
+				lighting.ExposureCompensation = 0.32
+			elseif dockFill then
 				lighting.Ambient = Color3.fromHex("C0D9E0")
+				lighting.OutdoorAmbient = Color3.fromHex("BED7DB")
+			else
+				lighting.OutdoorAmbient = Color3.fromHex(p[3])
 			end
-			lighting.OutdoorAmbient = if dockFill then Color3.fromHex("BED7DB") else Color3.fromHex(p[3])
 			air.Color = Color3.fromHex(p[4])
-			grade.TintColor = if key ~= "" and id == "Gridshift" then Color3.fromHex("DAF4FF") else Color3.new(1, 1, 1)
+			grade.TintColor = if quay
+				then Color3.fromHex("EFF8FF")
+				elseif key ~= "" and id == "Gridshift" then Color3.fromHex("DAF4FF")
+				else Color3.new(1, 1, 1)
 		end
 		return if key == "" then "" else id
 	end

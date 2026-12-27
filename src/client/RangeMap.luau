@@ -14,10 +14,10 @@ return function(gui: ScreenGui)
 	map.LightColor = Color3.new()
 	map.Parent = gui
 	local A = require(script.Parent.HudArt)
-	local footer = A.panel(gui, 0, 0, 224, 56, 12)
+	local footer = A.box(gui, 0, 0, 224, 56)
 	local scale = Instance.new("UIScale")
 	scale.Parent = footer
-	local playlist = A.label(footer, 11, 28, 207, 23, 20, "", A.amber, "l")
+	local playlist = A.label(footer, 0, 28, 207, 23, 20, "", A.amber, "l")
 	local rim = Instance.new("UIStroke")
 	rim.Parent = map
 	rim.Color = Color3.fromHex("BDCBD9")
@@ -164,9 +164,9 @@ return function(gui: ScreenGui)
 		local x = math.floor(math.max(8, d * 0.104))
 		map.Position = UDim2.fromOffset(x, top)
 		footer.Position = UDim2.fromOffset(x, top + d)
-		scale.Scale = d / 224
+		scale.Scale = math.max(0.44, d / 224)
 		title.AnchorPoint = Vector2.zero
-		title.Position = UDim2.fromOffset(11, 4)
+		title.Position = UDim2.fromOffset(0, 4)
 	end
 	guiService:GetPropertyChangedSignal("TopbarInset"):Connect(layout)
 	game:GetService("UserInputService"):GetPropertyChangedSignal("PreferredInput"):Connect(layout)
@@ -186,8 +186,8 @@ return function(gui: ScreenGui)
 	local nextTime = 0
 	local lastPosition: Vector3? = nil
 	local lastAngle = 0
-	local relayPad: BasePart? = nil
-	local nextRelay = 0
+	local relayPoint: Vector3? = nil
+	local relays = require(game.ReplicatedStorage.shared.DeadHarbor).relays
 	local lastTitle = ""
 	local lastMode = ""
 	local briefingUntil = 0
@@ -195,11 +195,11 @@ return function(gui: ScreenGui)
 	local hidden = false
 	local function refreshRelay()
 		local stage = game.ReplicatedStorage:GetAttribute("RelayIndex") or 0
-		local folder = workspace:FindFirstChild("VF_Training")
-		local pad = folder and folder:FindFirstChild("Relay" .. stage)
-		relayPad = if pad and pad:IsA("BasePart") then pad else nil
+		local pad = relays[stage]
+		relayPoint = if pad then Vector3.new(pad.x, 0, pad.z) else nil
 	end
 	if harbor then
+		refreshRelay()
 		game.ReplicatedStorage:GetAttributeChangedSignal("RelayIndex"):Connect(refreshRelay)
 	end
 	return function(cam: Camera)
@@ -239,17 +239,13 @@ return function(gui: ScreenGui)
 		if not onDock or duel then
 			objective.Visible = false
 		else
-			-- Relay parts appear late and move with the map: re-resolve sparingly.
-			if now >= nextRelay then
-				nextRelay = now + 0.5
-				refreshRelay()
-			end
-			local pad = relayPad
+			-- Preserve the next bearing when the destination is outside streaming range.
+			local pad = relayPoint
 			if objective.Visible ~= (pad ~= nil) then
 				objective.Visible = pad ~= nil
 			end
 			if pad then
-				local delta = pad.Position - pos
+				local delta = pad - pos
 				local x, y = controls.relayPoint(delta:Dot(lens.CFrame.RightVector), delta:Dot(up))
 				objective.Position = UDim2.fromScale(x, y)
 				-- Keep the bearing true when the destination is due north.
