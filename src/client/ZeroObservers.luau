@@ -36,6 +36,7 @@ local function create(p: Player, h: Humanoid)
 	name.BackgroundTransparency = 1
 	name.Parent = tag
 	local nextTag = 0
+	local spark: Model? = nil
 	local shell = if view.arc then view.arc:Clone() else nil
 	if shell then
 		cyber.tone(shell)
@@ -90,7 +91,21 @@ local function create(p: Player, h: Humanoid)
 			then (workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)) / cfg.DiveTime
 			else nil
 		gait.advance(mode, dt, root.AssemblyLinearVelocity.Y, t, h:GetAttribute("VFStayLow") == true)
-		local carry = view.draw(h, false, h:GetAttribute("VFStowed") == true, dt)
+		local stowed = h:GetAttribute("VFStowed") == true
+		local carry = view.draw(h, false, stowed, dt)
+		local id = h:GetAttribute("VFWeapon")
+		local secondary = not stowed and (id == "side_01" or id == "side_02")
+		if secondary and carry then
+			local prop = spark or require(script.Parent.SparkShell)(view.suit)
+			spark = prop
+			prop:PivotTo(carry * CFrame.new(0, 0.16, -0.05))
+			prop.Parent = view.suit
+		elseif spark then
+			spark.Parent = nil
+		end
+		if shell then
+			shell.LocalTransparencyModifier = if stowed or secondary then 1 else 0
+		end
 		if carry and shell then
 			shell.CFrame = carry * CFrame.new(0, -0.02, -0.1627) * view.flip
 		end
@@ -102,6 +117,7 @@ local function create(p: Player, h: Humanoid)
 			if h.Parent then
 				h.DisplayDistanceType = original
 			end
+			if spark then spark:Destroy() end
 			view.destroy()
 		end,
 	}

@@ -17,7 +17,7 @@ local function tone(s: string)
 end
 return function(gui: ScreenGui, events: any)
 	local pane, zoom = A.anchor(gui, "Match", 0.5, 0, 620, 120)
-	local scores = A.wash(pane, 51, -5, 518, 56)
+	local scores = A.box(pane, 51, -5, 518, 56)
 	local clock = A.label(scores, 201, 1, 116, 50, 31, "")
 	A.label(scores, 14, 6, 92, 38, 21, "VANTA", C, "r")
 	local vs = A.label(scores, 108, 3, 88, 41, 37, "", W)
@@ -38,9 +38,32 @@ return function(gui: ScreenGui, events: any)
 	local progress = A.box(track, 0, 0, 0, 4, C)
 	capture.Visible = false
 	local status = A.label(pane, 0, 56, 620, 33, 22, "")
-	local result = A.panel(pane, 81, 95, 458, 328, 16, A.edge, "all")
-	local verdict = A.label(result, 0, 12, 458, 46, 38, "")
-	local board = A.label(result, 12, 60, 434, 256, 19, "")
+	-- Results only. Each player has a clipped name and an aligned K/D
+	-- column. Pool the six rows per team instead of rebuilding labels.
+	local result, resultScale = A.anchor(gui, "RoundResults", 0.5, 0.5, 750, 366)
+	result.Position = UDim2.fromScale(0.5, 0.49)
+	result.Visible = false
+	local backdrop = A.wash(result, 0, 0, 750, 366)
+	local verdict = A.label(result, 0, 10, 750, 56, 46, "")
+	local teams = {}
+	for i, side in { "Vanta", "Lumen" } do
+		local tint = if i == 1 then C else G
+		local group = A.box(result, 0, 0, 352, 276)
+		local banner = A.label(group, 12, 0, 230, 40, 29, string.upper(side), tint, "l")
+		banner.Name = side
+		local total = A.label(group, 243, 0, 96, 40, 33, "", tint, "r")
+		A.box(group, 12, 44, 327, 2, tint)
+		A.label(group, 254, 46, 85, 23, 17, "K / D", A.muted, "r")
+		local rows = {}
+		for n = 1, 6 do
+			local row = A.box(group, 0, 69 + (n - 1) * 33, 352, 32)
+			local name = A.label(row, 12, 0, 221, 32, 21, "", W, "l")
+			name.TextTruncate = Enum.TextTruncate.AtEnd
+			local ratio = A.label(row, 235, 0, 104, 32, 21, "", W, "r")
+			rows[n] = { frame = row, name = name, ratio = ratio }
+		end
+		teams[i] = { frame = group, score = total, rows = rows, tint = tint, side = side }
+	end
 	local flags = {}
 	for i = 1, 3 do
 		local icon, paint = A.diamond(pane, string.char(64 + i), 310 + (i - 2) * 62, 78, 42)
@@ -70,6 +93,7 @@ return function(gui: ScreenGui, events: any)
 	local function update(active: boolean, cam: Camera, now: number)
 		pane.Visible = active
 		if not active then
+			result.Visible = false
 			capture.Visible = false
 			if next(markers) then
 				for part, m in markers do
@@ -82,10 +106,24 @@ return function(gui: ScreenGui, events: any)
 		local size = gui.AbsoluteSize
 		if size ~= lastSize then
 			lastSize = size
-			zoom.Scale = math.clamp(math.min(size.X / 1400, size.Y / 685), 0.46, 1.4)
+			local stack = size.Y > size.X * 1.15
+			local w, h = if stack then 376 else 750, if stack then 650 else 366
+			result.Size = UDim2.fromOffset(w, h)
+			resultScale.Scale = math.min((size.X - 24) / w, (size.Y - 54) / h, 1.28)
+			backdrop.Size = result.Size
+			local wash = backdrop:FindFirstChildOfClass("Frame")
+			if wash then
+				wash.Position = UDim2.fromScale(-0.12, 0)
+				wash.Size = UDim2.fromScale(1.24, 1)
+				wash.BackgroundTransparency = 0.14
+			end
+			verdict.Size = UDim2.fromOffset(w, 56)
+			teams[1].frame.Position = UDim2.fromOffset(12, 77)
+			teams[2].frame.Position = if stack then UDim2.fromOffset(12, 358) else UDim2.fromOffset(386, 77)
+			zoom.Scale = math.clamp(math.min(size.X / 1610, size.Y / 870), 0.48, 1.04)
 			captureScale.Scale = math.max(0.56, zoom.Scale)
 			capture.Position = UDim2.fromScale(0.5, 0.342)
-			pane.Position = UDim2.new(0.5, 0, 0, math.max(4, 6 * zoom.Scale))
+			pane.Position = UDim2.new(0.5, 0, 0, if size.X < size.Y then 80 elseif size.X < 342 then 4 elseif size.Y < 510 or size.X < 580 then 27 else 41)
 		end
 		local phase, mode = attr("MatchPhase"), attr("MatchMode") or ""
 		local zone, site = attr("Zone"), attr("ChargeSite")
@@ -146,27 +184,31 @@ return function(gui: ScreenGui, events: any)
 				elseif phase == "RoundTransition" then attr("MatchStatus") or ""
 				else info
 			result.Visible = phase == "Results"
+			scores.Visible = not result.Visible
+			status.Visible = not result.Visible
 			if result.Visible then
 				local winner = attr("MatchWinner")
 				verdict.Text = if winner == "Draw" then "DRAW" elseif winner == team then "VICTORY" else "DEFEAT"
-				local lines = { "TEAM       OPERATOR       K / D" }
-				for _, side in { "Vanta", "Lumen" } do
-					for _, p in game.Players:GetPlayers() do
-						if p:GetAttribute("VFTeam") == side then
-							table.insert(
-								lines,
-								string.format(
-									"%s     %s     %d / %d",
-									string.upper(side),
-									p.DisplayName,
-									p:GetAttribute("VFRoundKills") or 0,
-									p:GetAttribute("VFRoundDeaths") or 0
-								)
-							)
+				verdict.TextColor3 = if winner == "Draw" then W else tone(winner or "")
+				local roster = game.Players:GetPlayers()
+				for i, group in teams do
+					group.score.Text = tostring(if i == 1 then a else b)
+					local n = 0
+					for _, p in roster do
+						if p:GetAttribute("VFTeam") == group.side and n < #group.rows then
+							n += 1
+							local row = group.rows[n]
+							row.frame.Visible = true
+							row.name.Text = p.DisplayName
+							row.ratio.Text = string.format("%d / %d", p:GetAttribute("VFRoundKills") or 0, p:GetAttribute("VFRoundDeaths") or 0)
+							row.name.TextColor3 = if p == player then group.tint else W
+							row.ratio.TextColor3 = row.name.TextColor3
 						end
 					end
+					for j = n + 1, #group.rows do
+						group.rows[j].frame.Visible = false
+					end
 				end
-				board.Text = table.concat(lines, "\n")
 			end
 			local arena = workspace:FindFirstChild("VF_Arena")
 			for part, m in markers do

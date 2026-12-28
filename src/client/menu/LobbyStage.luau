@@ -228,7 +228,7 @@ function LobbyStage.Build(): Stage
 			folder,
 			"Contact",
 			Vector3.new(0.05, 1.4 + i * 0.37, 1.1 + i * 0.24),
-			CFrame.new(5, 0.025 + i * 0.003, -1.2) * CFrame.Angles(0, 0, math.pi / 2),
+			CFrame.new(5, if galleryOn then 0.057 + (5 - i) * 0.0015 else 0.025 + i * 0.003, -1.2) * CFrame.Angles(0, 0, math.pi / 2),
 			hex("050B12")
 		)
 		shadow.Shape = Enum.PartType.Cylinder
@@ -532,6 +532,7 @@ function LobbyStage.Build(): Stage
 	)
 
 	local galleryLights: { Light } = {}
+	local floorDetails: { [BasePart]: number } = {}
 	local weatherReady: RBXScriptConnection? = nil
 	if galleryOn then
 		local curated = folder:FindFirstChild("CuratedHarbor")
@@ -541,10 +542,11 @@ function LobbyStage.Build(): Stage
 			if curated and curated:IsA("Model") then curated else nil
 		)
 		galleryLights = gallery.lights
+		floorDetails = gallery.floorDetails
 		-- Recessed berth lights on the two loading frames. Lit geometry
 		-- carries the color split even when local lighting is disabled.
 		for _, side in { -1, 1 } do
-			local upright = CFrame.new(origin + Vector3.new(5 + side * 3.05, 4.25, -5.5))
+			local upright = CFrame.new(5 + side * 3.8, 4.25, -6.3)
 			local tint = hex(if side == 1 then "76DFFF" else "FFAA47")
 			block(gallery.folder, "DockPost", Vector3.new(0.35, 8.5, 0.38), upright, hex("1A2633"), Enum.Material.Metal)
 			block(gallery.folder, "Channel", Vector3.new(0.18, 4.9, 0.06), upright * CFrame.new(0, -0.04, 0.21), hex("070D13"))
@@ -562,17 +564,19 @@ function LobbyStage.Build(): Stage
 		-- hold ambient down so the terminal stays deep and the key/rim sculpt
 		-- the operator instead of washing the olive atlas into flat grey.
 		local function lightGallery()
-			Lighting.Ambient = hex("707982")
-			Lighting.OutdoorAmbient = hex("9DADB9")
+			local flatLighting = folder:GetAttribute("LowGraphics") == true
+			Lighting.Ambient = hex(if flatLighting then "C7D0D6" else "92979A")
+			Lighting.OutdoorAmbient = hex(if flatLighting then "B7C7D4" else "9DADB9")
 			Lighting.Brightness = 2.1
-			Lighting.ClockTime = 16
+			Lighting.ClockTime = 17.12
 			Lighting.FogColor = hex("16232F")
 			Lighting.FogStart = 30
 			Lighting.FogEnd = 92
 			Lighting.EnvironmentDiffuseScale = 0.44
-			Lighting.EnvironmentSpecularScale = 0.66
-			Lighting.ExposureCompensation = 0.24
+			Lighting.EnvironmentSpecularScale = 0.84
+			Lighting.ExposureCompensation = if flatLighting then 0.61 else 0.47
 		end
+		folder:GetAttributeChangedSignal("LowGraphics"):Connect(lightGallery)
 		lightGallery()
 		-- HarborStorm may finish initializing after the lobby. Save its match
 		-- values once, then restore the gallery until this stage is destroyed.
@@ -601,9 +605,9 @@ function LobbyStage.Build(): Stage
 		end
 		local grade = Instance.new("ColorCorrectionEffect")
 		grade.Name = "VF_LobbyGrade"
-		grade.TintColor = Color3.fromRGB(224, 234, 244)
+		grade.TintColor = Color3.fromRGB(240, 244, 249)
 		grade.Saturation = -0.03
-		grade.Contrast = 0.065
+		grade.Contrast = 0.035
 		grade.Brightness = 0.025
 		grade.Parent = Lighting
 	end
@@ -764,7 +768,7 @@ function LobbyStage.Build(): Stage
 	blur.InFocusRadius = 1.5
 	blur.Enabled = false
 	local anchors = {}
-	for id, name in { play = "LobbyCam", operators = "OperatorCam", loadout = "GunsmithCam" } do
+	for id, name in { play = "LobbyCam", operators = "OperatorCam", loadout = "GunsmithCam", kit = "KitCam" } do
 		local v = Instance.new("CFrameValue")
 		v.Name = name
 		v.Parent = folder
@@ -817,10 +821,10 @@ function LobbyStage.Build(): Stage
 			end
 			partyPreview.update(key == "play", elapsed)
 			if key ~= "operators" then
-				rotation = 0
+				rotation = if key == "kit" and aspect > 1.35 then math.rad(24) else 0
 			end
 			poseRig(elapsed, not low and not reduced, dt)
-			blur.Enabled = (galleryOn or gear) and not low
+			blur.Enabled = (galleryOn or gear) and not low and not reduced
 			rain.Enabled = not galleryOn and not low and not reduced and key == "play"
 			lamp.Enabled = not low
 			if rim then
@@ -920,9 +924,7 @@ function LobbyStage.Build(): Stage
 						-- Project helmet and boots into the actual content band, including
 						-- the cutout, and move the figure clear of the portrait rail.
 						local top, bottom = MenuTheme.PageBand(viewport.X, viewport.Y - topInset, lift)
-						if bottom - top >= 240 then
-							top += 56
-						end
+						top += 7
 						top += topInset + 5
 						bottom += topInset - 4
 						camera.FieldOfView = 36
@@ -953,6 +955,22 @@ function LobbyStage.Build(): Stage
 						deck + Vector3.new(5.02, lookY, -1.2)
 					)
 				end
+				-- Fit the live operator between the safe insets, independently of
+				-- the inspection bench. Keep existing group framing for parties.
+				if key == "kit" or (key == "operators" and narrow) or (galleryOn and key == "play" and partyPreview.count() == 1) then
+				    local top, bottom = MenuTheme.PageBand(viewport.X, viewport.Y-topInset, lift)
+					if key == "operators" then
+						bottom = top + 0.57 * (bottom-top)
+					end
+					top += topInset + (if key == "kit" and narrow then 48 else 6)
+				    bottom += topInset - (if key == "play" and narrow then 118 else 5)
+				    camera.FieldOfView = if key == "play" then 34 else 36
+				    local focal = viewport.Y * 0.5 - camera:WorldToViewportPoint(camera.CFrame * Vector3.new(0, 1, -1)).Y
+				    local units = math.max(6.1/math.max(95,bottom-top), 3.28/(viewport.X*(if narrow then 0.53 else 0.46)))
+				    local lateral = if key == "play" and narrow then -0.105 * viewport.X * units else 0
+					local target = base.Position + Vector3.new(lateral, 2.98 + (top+bottom-viewport.Y)*0.5*units,0)
+				    anchors[key].Value = CFrame.lookAt(target+Vector3.new(-0.16,0,1).Unit*focal*units,target)
+				end
 				local depth = math.max(9, 4.55 / (2 * slope * aspect * (if narrow then 0.88 else 0.49)))
 				local y = if narrow then 0.36 else (inset + 0.8) / 2
 				anchors.loadout.Value = (center + origin)
@@ -962,7 +980,7 @@ function LobbyStage.Build(): Stage
 				local portrait = galleryOn and not gear
 				blur.FocusDistance = if portrait then (anchors[key].Value.Position - base.Position).Magnitude else depth
 				blur.InFocusRadius = if portrait then 3.0 else 1.5
-				blur.FarIntensity = if portrait then 0.68 else 0.44
+				blur.FarIntensity = if portrait then 0.31 else 0.40
 				bench.Parent = if gear then folder else nil
 				gearScenery.Parent = if gear then folder else nil
 				camera.FieldOfView = if galleryOn
@@ -998,6 +1016,9 @@ function LobbyStage.Build(): Stage
 			end
 		end,
 		setOperator = function(operatorId: string, accent: string)
+			if stage.operator ~= operatorId then
+				rotation = 0
+			end
 			stage.operator = operatorId
 			if activePreview then
 				activePreview(false, 0, false)
@@ -1032,6 +1053,9 @@ function LobbyStage.Build(): Stage
 			folder:SetAttribute("LowGraphics", state)
 			for _, light in lights do
 				light.Enabled = not state
+			end
+			for part, alpha in floorDetails do
+				part.Transparency = if state then 1 else alpha
 			end
 			for _, light in galleryLights do
 				light.Enabled = not state
@@ -1070,6 +1094,7 @@ function LobbyStage.Build(): Stage
 			OperatorPreview = true,
 			HumanZeroPreview = true,
 			PartyPreview = true,
+			Contact = true,
 			FootShadowL = true,
 			FootShadowR = true,
 			HeroKey = true,

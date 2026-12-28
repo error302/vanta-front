@@ -9,6 +9,7 @@ local LobbyGallery = {}
 export type Result = {
 	folder: Folder,
 	lights: { Light },
+	floorDetails: { [BasePart]: number },
 	deckY: number,
 	craneReused: boolean,
 	warehouseReused: boolean,
@@ -81,7 +82,7 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 			-- Imported crane is a large untextured mass. Pull it outside the
 			-- dock window, darken it, and keep it as a silhouette only.
 			crane.Size = Vector3.new(10.2, 8, 6)
-			crane.CFrame = CFrame.new(origin + Vector3.new(0.35, 4.2, -22.4)) * CFrame.Angles(0, math.rad(8), 0)
+			crane.CFrame = CFrame.new(origin + Vector3.new(1.4, 3.9, -22.4)) * CFrame.Angles(0, math.rad(8), 0)
 			crane.Color = hex("07090C")
 			crane.Material = Enum.Material.Metal
 			crane.Reflectance = 0.02
@@ -92,7 +93,7 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 		local warehouse = curated:FindFirstChild("Cube.001_Industrial_0", true)
 		if warehouse and warehouse:IsA("BasePart") then
 			warehouse.Size = Vector3.new(6.6, 4.6, 8.4)
-			warehouse.CFrame = CFrame.new(origin + Vector3.new(-1.2, 2.2, -21.4)) * CFrame.Angles(0, math.rad(-18), 0)
+			warehouse.CFrame = CFrame.new(origin + Vector3.new(10.4, 2.2, -22.1)) * CFrame.Angles(0, math.rad(-18), 0)
 			warehouse.Color = hex("0C1014")
 			warehouse.CastShadow = false
 			warehouse.Transparency = 0
@@ -111,7 +112,7 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 				prop.CastShadow = true
 			end
 		end
-		freight("WoodenPalet_Wood_02", 10.3, -3.5, 1.65, 0.4)
+		freight("WoodenPalet_Wood_02", 13.2, -10.2, 1.4, 0.4)
 	end
 	local containers = Instance.new("Model")
 	containers.Name = "DockFreight"
@@ -121,12 +122,12 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 			containers,
 			"Cargo",
 			Vector3.new(10, 11, 19),
-			CFrame.new(side * 19, 5.5, -2.4) * CFrame.Angles(0, side * 0.4, 0),
-			hex(if i == 1 then "7A4030" else "345464"),
+			CFrame.new(side * 19.4, 5.5, -1.4) * CFrame.Angles(0, side * 0.28, 0),
+			hex(if i == 1 then "355563" else "924E30"),
 			Enum.Material.Metal,
 			Vector3.zero
 		)
-		cargo:SetAttribute("Serial", i + 4)
+		cargo:SetAttribute("Serial", i)
 	end
 	require(script.Parent.Parent.HarborFreight)(containers, containers)
 	-- Corrugation reads at this distance, tiny stencils fight the overlay.
@@ -139,7 +140,8 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 	containers:PivotTo(CFrame.new(origin + Vector3.new(5, 0, -9.3)))
 	containers.Parent = folder
 
-	local concrete = hex("303C47")
+	local floorDetails: { [BasePart]: number } = {}
+	local concrete = hex("2A3741")
 	local concreteDark = hex("0F1419")
 	local graphite = hex("10151B")
 	local steel = hex("4A5560")
@@ -150,13 +152,31 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 	local floor = slab(
 		folder,
 		"GalleryFloor",
-		Vector3.new(36, 0.46, 28),
-		CFrame.new(4.2, -0.23, -2.4),
+		Vector3.new(36, 0.46, 50),
+		CFrame.new(4.2, -0.23, 8.6),
 		concrete,
-		Enum.Material.Concrete,
+		Enum.Material.Asphalt,
 		origin
 	)
-	floor.Reflectance = 0.16
+	floor.Reflectance = 0.03
+	-- Discontinuous loading marks follow the two parallel freight lanes.
+	-- The floor stays non-interactive and the character bases stay clear.
+	for _, side in { -1, 1 } do
+		for j = 1, 5 do
+			local x = 5 + side * 3.84
+			local z = 8.5 - j * 3.7
+			local stripe = slab(folder, "ApronStripe", Vector3.new(0.094, 0.018, 2.82 + 0.21 * (j % 3)),
+				CFrame.new(x, 0.006, z), hex("997345"), Enum.Material.Concrete, origin)
+			stripe.CastShadow = false
+			floorDetails[stripe] = stripe.Transparency
+			local pool = slab(folder, "DampAsphalt", Vector3.new(0.018, 1.48 + j * 0.32, 0.46 + (j % 3) * 0.36),
+				CFrame.new(x - side * (0.9 + math.sin(j)), 0.004 + j * 0.0003, z - 0.71)
+				* CFrame.Angles(0, side * 0.21, math.pi / 2), hex("394859"), Enum.Material.Metal, origin)
+			pool.Shape = Enum.PartType.Cylinder
+			pool.Transparency, pool.Reflectance, pool.CastShadow = 0.59, 0.17, false
+			floorDetails[pool] = pool.Transparency
+		end
+	end
 	for i = -3, 3 do
 		local seam = slab(
 			folder,
@@ -168,7 +188,7 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 			origin
 		)
 		seam.CastShadow = false
-		seam.Transparency = 0.12
+		floorDetails[seam] = seam.Transparency
 	end
 	local inlay = slab(
 		folder,
@@ -341,39 +361,21 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 	glass.Reflectance = 0.12
 	glass.CastShadow = false
 
-	-- Exterior dock: cool sky, dark water, crane and warehouse silhouettes.
-	-- Keep the sky card close so the default Roblox sky cannot wash the window.
-	local sky = slab(
-		folder,
-		"DockSky",
-		Vector3.new(42, 20, 0.4),
-		CFrame.new(6, 8.2, -26.2),
-		hex("34546A"),
-		Enum.Material.SmoothPlastic,
-		origin
-	)
-	sky.CastShadow = false
-	local horizon = Instance.new("SurfaceGui")
-	horizon.Face = Enum.NormalId.Back
-	horizon.LightInfluence = 0
-	horizon.Parent = sky
-	local dusk = Instance.new("Frame")
-	dusk.Size = UDim2.fromScale(1, 1)
-	dusk.BackgroundColor3 = Color3.new(1, 1, 1)
-	dusk.BorderSizePixel = 0
-	dusk.Parent = horizon
-	local haze = Instance.new("UIGradient")
-	haze.Rotation = 90
-	haze.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, hex("0B1624")),
-		ColorSequenceKeypoint.new(0.48, hex("294350")),
-		ColorSequenceKeypoint.new(0.79, hex("A7B5B1")),
-		ColorSequenceKeypoint.new(1, hex("FFBC7A")),
-	})
-	haze.Parent = dusk
+	-- Through the open gantry use the experience sky, atmospheric depth,
+	-- and real dock meshes. Keep the horizon clear behind the head.
+	for i, x in { 0.6, 9.8, 12.1 } do
+		local y = 6 + i * 0.73
+		local mast = slab(folder, "DockMast", Vector3.new(0.14, y, 0.14),
+			CFrame.new(x, y / 2, -30 - 3 * i), hex("354754"), Enum.Material.Metal, origin)
+		mast.CastShadow = false
+		slab(folder, "MastLight", Vector3.new(0.16, 0.14, 0.16),
+			CFrame.new(x, y, -30 - 3 * i), hex("FF885A"), Enum.Material.Neon, origin).CastShadow = false
+		slab(folder, "MastCrossbar", Vector3.new(1.6, 0.085, 0.1),
+			CFrame.new(x, y - 1.2, -30 - 3 * i), hex("374659"), Enum.Material.Metal, origin).CastShadow = false
+	end
 	for i = 1, 9 do
 		local x = -3 + i * 2.1
-		local height = 2.2 + (i * 13 % 7) * 0.46
+		local height = 2.5 + (i * 13 % 7) * 0.61
 		slab(
 			folder,
 			"Breakwater",
@@ -703,7 +705,7 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 	key.Face = Enum.NormalId.Front
 	key.Angle = 54
 	key.Range = 15
-	key.Brightness = 5.4
+	key.Brightness = 6.1
 	key.Color = hex("FFD09A")
 	key.Shadows = false
 	key.Parent = keyPart
@@ -726,7 +728,7 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 	rim.Face = Enum.NormalId.Front
 	rim.Angle = 48
 	rim.Range = 18
-	rim.Brightness = 6.4
+	rim.Brightness = 5.7
 	rim.Color = hex("7AC8F2")
 	rim.Shadows = true
 	rim.Parent = rimPart
@@ -747,7 +749,7 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 	local fill = Instance.new("PointLight")
 	fill.Name = "GalleryFillLight"
 	fill.Color = hex("C6D7E6")
-	fill.Brightness = 0.42
+	fill.Brightness = 0.62
 	fill.Range = 14
 	fill.Parent = fillPart
 	table.insert(lights, fill)
@@ -758,6 +760,7 @@ function LobbyGallery.Apply(parent: Folder, origin: Vector3, curated: Model?): R
 	return {
 		folder = folder,
 		lights = lights,
+		floorDetails = floorDetails,
 		deckY = origin.Y + 0.08, -- top of HeroPlinth, above the steel inlay
 		craneReused = craneReused,
 		warehouseReused = warehouseReused,

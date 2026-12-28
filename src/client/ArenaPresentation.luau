@@ -126,11 +126,11 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 			end
 			lighting.Brightness = if unlit then 1.75 elseif quay then 1.69 else 1.85
 			lighting.EnvironmentDiffuseScale = if unlit then 0.58 elseif quay then 0.48 else 0.5
-			lighting.EnvironmentSpecularScale = if quay then 0.72 else 1
-			grade.Contrast = if unlit then 0.03 elseif quay then 0.035 else 0.045
+			lighting.EnvironmentSpecularScale = if quay then 0.86 else 1
+			grade.Contrast = if unlit then 0.042 elseif quay then 0.061 else 0.045
 			if quay then
-				air.Density = if tier == 1 then 0.35 else 0.39
-				air.Haze = 2.78
+				air.Density = if tier == 1 then 0.32 else 0.345
+				air.Haze = 2.3
 				air.Decay = Color3.fromHex("566D86")
 				grade.Saturation = if tier == 1 then -0.22 else -0.23
 			else
@@ -156,7 +156,7 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 			end
 			air.Color = Color3.fromHex(p[4])
 			grade.TintColor = if quay
-				then Color3.fromHex("EFF8FF")
+				then Color3.fromHex("F6F9FF")
 				elseif key ~= "" and id == "Gridshift" then Color3.fromHex("DAF4FF")
 				else Color3.new(1, 1, 1)
 		end

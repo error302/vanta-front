@@ -303,12 +303,12 @@ local function start()
 							)
 						)
 				end
-				equipment.use(p, s, value, token, valid, function(ray, damage)
+				equipment.use(p, s, value, token, valid, function(ray, damage, melee)
 					local applied = false
 					if duel then
 						local victim: Player?
 						applied, victim =
-							duelDamage(players, MatchService, sessions, p, ray.Instance, os.clock(), damage)
+							duelDamage(players, MatchService, sessions, p, ray.Instance, os.clock(), damage, melee)
 						if victim then
 							deathReview:FireClient(victim, ray.Instance.Parent, p.DisplayName, ray.Distance)
 						end
@@ -325,6 +325,15 @@ local function start()
 						s.hits += 1
 						result:FireClient(p, p.Character, ray.Position, true, s.hits, false, true)
 					end
+				end, function(part: Instance): boolean
+					if duel then
+						local model = part.Parent
+						return model ~= nil and model:IsA("Model") and players:GetPlayerFromCharacter(model) ~= nil
+					end
+					if s.inHarbor then
+						return HarborOpponents.IsTarget(part)
+					end
+					return PracticeBot.IsTarget(part)
 				end)
 				return
 			end

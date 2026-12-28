@@ -1,3 +1,5 @@
+2026-12-28 RECOVERY-16 / VISUAL-UX-04 | Rehearsed a complete lobby, Solo Relay and return flow. Added restrained bearing and results displays, operator-led equipment views, phone layouts, reduced flashes, lighting presets, corrected prop presentation, server contact handling and regression coverage. The reviewed revision includes existing shared edits. RIVET and three cosmetic finishes are offline review assets only.
+
 2026-12-27 ART-15 | Curved the operator equipment and gloves, restored ARC-7 bevels, shared the six loadout sockets, separated Spark sights, weathered freight and added two PBR material sets. Offline review only.
 
 POLISH-12 READY FOR REVIEW | Retuned Dead Harbor lighting, crane silhouette, surface glints and rain. Preserved the arena across pause and moved damage edges to the viewport. Corrected deployment retry, relay streaming and touch yaw. Improved the deployment briefing and compact inventory clearance. Added original inspection outfits for four locked characters, refreshed NOVA and ECHO, and kept all unlock checks.

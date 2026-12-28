@@ -7,6 +7,7 @@ local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):
 local rig = require(script.Parent.CyberRig)
 local controls = require(script.Parent.ControlMath)
 local shell = require(script.Parent.ZeroShell)
+local melee = require(script.Parent.MeleeProp)
 local harborKit = require(script.Parent.HarborKit)
 local players = game:GetService("Players")
 local folder: Instance? = game.ReplicatedStorage:WaitForChild("VF_Cyber", 3)
@@ -41,6 +42,7 @@ local function shoulder(frames: { [string]: CFrame }, load: number, focus: numbe
 		* back:Inverse()
 		* frames.Head
 end
+type HandProp = typeof(melee.create())
 local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	local frames: { [string]: CFrame } = {}
 	local drivers: { [string]: BasePart } = {}
@@ -50,6 +52,7 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	local bones: { string } = {}
 	local poses: { CFrame } = {}
 	local last: Model? = nil
+	local handProp: HandProp? = nil
 	local suit = Instance.new("Model")
 	suit.Name = "VF_CyberZero"
 	local sourceFolder = resolve()
@@ -461,7 +464,8 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 			not observer,
 			mount,
 			controls.exchange(phase),
-			lift
+			lift,
+			weapons.get(h:GetAttribute("VFWeapon") or "ar_01").kind == "HANDGUN"
 		)
 		for index, name in bones do
 			poses[index] = frames[name] * centers[index]
@@ -470,11 +474,23 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 			suit.Parent = workspace
 		end
 		workspace:BulkMoveTo(parts, poses, Enum.BulkMoveMode.FireCFrameChanged)
+		local selected = melee.selected(h:GetAttribute("VFSlot"), stowed, mode or "Idle")
+		if selected and not handProp then
+			handProp = melee.create()
+		end
+		if handProp then
+			-- The rendered glove follows IK, reload and stride. Undo only
+			-- the imported mesh orientation, retaining the solved palm center.
+			handProp.show(selected, skins.RightHand.CFrame * flip, false, suit)
+		end
 		return prop
 	end
 	return {
 		destroy = function()
 			restore()
+			if handProp then
+				handProp.model:Destroy()
+			end
 			suit:Destroy()
 		end,
 		draw = draw,

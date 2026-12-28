@@ -58,9 +58,9 @@ A.items = table.freeze({
 	sg_02 = profile("SHATTER", "SHOTGUN", 9, 0.43, 81, 39, 1.5, 1.45, 0.78),
 	side_01 = profile("SPARK", "HANDGUN", 12, 0.19, 29, 103, 1.08, 0.9, 1.24),
 	side_02 = profile("NIMBUS", "HANDGUN", 16, 0.145, 23, 86, 1, 0.98, 1.31, true),
-	Knife = profile("EDGE", "MELEE", 0, 0.46, 55, 6, 0, 0, 1),
-	Baton = profile("RELAY ROD", "MELEE", 0, 0.63, 72, 7, 0, 0, 1),
-	Fists = profile("FISTS", "MELEE", 0, 0.33, 30, 5, 0, 0, 1),
+	Knife = profile("EDGE", "MELEE", 0, 0.46, 100, 6, 0, 0, 1),
+	Baton = profile("RELAY ROD", "MELEE", 0, 0.63, 100, 7, 0, 0, 1),
+	Fists = profile("FISTS", "MELEE", 0, 0.33, 100, 5, 0, 0, 1),
 })
 export type Weapon = typeof(A.items.ar_01)
 local items: { [string]: Weapon } = A.items

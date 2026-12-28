@@ -5,6 +5,7 @@ local kit = require(storage.shared.FieldKit)
 local feel = require(storage.shared.WeaponFeel)
 local debris = game:GetService("Debris")
 local run = game:GetService("RunService")
+local fieldImpact = require(script.Parent.FieldImpact)
 local gear = {}
 gear.enabled = require(storage.shared.TrialArsenal).available(run:IsStudio(), game.PlaceId, game.GameId)
 function gear.spawn(c: Model, h: Humanoid)
@@ -14,6 +15,7 @@ function gear.spawn(c: Model, h: Humanoid)
 		h:SetAttribute("VFPerk" .. i, if gear.enabled then name else nil)
 		h:SetAttribute("VFTier" .. i, nil)
 	end
+	h:SetAttribute("VFStrike", nil)
 	h:SetAttribute("VFDrone", nil)
 	h:SetAttribute("VFDronePosition", nil)
 end
@@ -120,7 +122,8 @@ function gear.use(
 	action: unknown,
 	look: unknown,
 	valid: () -> boolean,
-	hit: (RaycastResult, number) -> ()
+	hit: (RaycastResult, number, boolean?) -> (),
+	eligible: (Instance) -> boolean
 )
 	local now = os.clock()
 	local character = player.Character
@@ -142,7 +145,20 @@ function gear.use(
 	end
 	local pos = head.Position
 	local params = RaycastParams.new()
-	params.FilterDescendantsInstances = { character }
+	-- Match the normal health path. Decorative accessory handles must not
+	-- absorb a confirmed contact or block the line to a valid character.
+	local skip: { Instance } = { character }
+	for _, peer in game:GetService("Players"):GetPlayers() do
+		local other = peer.Character
+		if other and other ~= character then
+			for _, item in other:GetChildren() do
+				if item:IsA("Accessory") then
+					table.insert(skip, item)
+				end
+			end
+		end
+	end
+	params.FilterDescendantsInstances = skip
 	local slot = s.body:GetAttribute("VFSlot")
 	if action == "Strike" and (slot == "Knife" or slot == "Fists" or slot == "Baton") then
 		s.nextPulse = now + (if s.weapon.kind == "MELEE" then s.weapon.interval else 0.46)
@@ -152,7 +168,7 @@ function gear.use(
 		if ray then
 			local damage = if s.weapon.kind == "MELEE" then s.weapon.damage else kit.damage(slot, ray.Distance)
 			if damage > 0 then
-				hit(ray, damage)
+				hit(ray, damage, true)
 			end
 		end
 		return
@@ -212,26 +228,7 @@ function gear.use(
 			:Create(burst, TweenInfo.new(0.3), { Size = Vector3.one * 22, Transparency = 1 })
 			:Play()
 		debris:AddItem(burst, 0.35)
-		local seen: { [Instance]: boolean } = {}
-		for _, part in workspace:GetPartBoundsInRadius(pos, 14) do
-			local target = part.Parent
-			if not target or not target:IsA("Model") or seen[target] or part:IsDescendantOf(character) then
-				continue
-			end
-			local delta = part.Position - pos
-			local damage = kit.damage("Frag", delta.Magnitude)
-			local victimPlayer = game:GetService("Players"):GetPlayerFromCharacter(target)
-			if victimPlayer and victimPlayer:GetAttribute("VFPerkFlakJacket") == true and damage > 0 then
-				damage = math.max(1, math.floor(damage * 0.55))
-			end
-			if damage > 0 and part.CanQuery then
-				local ray = workspace:Raycast(pos, delta * 1.05, params)
-				if ray and ray.Instance.Parent == target then
-					seen[target] = true
-					hit(ray, damage)
-				end
-			end
-		end
+		fieldImpact(workspace, pos, collision, params, character, eligible, hit)
 	end)
 end
 return gear

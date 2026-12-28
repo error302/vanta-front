@@ -72,7 +72,8 @@ local function carry(
 	pack: boolean?,
 	mount: CFrame?,
 	reach: number?,
-	freeArm: number?
+	freeArm: number?,
+	sidearm: boolean?
 ): CFrame
 	local back = frames.UpperTorso
 	local shoulder = v(0, 4.31, 0)
@@ -89,7 +90,9 @@ local function carry(
 			local exchange = reach or 0
 			local target = equipped
 				* (
-					if s == 1
+					if sidearm and s == 1 then v(0.065, -0.113, 0.195)
+						elseif sidearm then v(-0.143 - 0.06 * exchange, -0.146 - 0.28 * exchange, 0.022 + 0.10 * exchange)
+						elseif s == 1
 						then v(0.065, -0.266, 0.17)
 						else v(-0.085 - 0.11 * exchange, -0.136 - 0.26 * exchange, -0.55 + 0.56 * exchange)
 				)

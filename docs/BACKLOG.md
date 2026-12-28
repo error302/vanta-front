@@ -1,3 +1,7 @@
+VISUAL-UX-04 / LOBBY-RENDER-20 READY FOR REVIEW | Live operator-led loadout, HUD, quay and Low/High lobby. Review local-work/RECOVERY-16/review.html. Hardware performance, art integration and peer results remain open.
+
+RECOVERY-16 READY FOR REVIEW | Tested combined revision 9d4f54a382cd62b0. Server equipment, held items and two camera modes exercised privately. Next verify two real clients, physical inputs and voice. See docs/evidence/RECOVERY-16/README.md.
+
 ART-15 READY FOR REVIEW | ARC-7, Spark, ZERO, NOVA, first-person hand and freight pass. PBR maps prepared. Verify as described in docs/evidence/ART-15/README.md when the owner's Play session ends.
 
 FRONTEND-14 / TRAVERSAL-13 / POLISH-12 READY FOR REVIEW | Arrival, lobby navigation, combat readability, ARC-7, mantle, safe areas, operators and Dead Harbor. Evidence in docs/evidence/POLISH-12/README.md. Next use the production kit on physical inputs for a two-human Domination match with saves and eligible peer voice. A47 remains open.

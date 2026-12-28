@@ -71,10 +71,10 @@ function Kit.damage(kind: string, distance: number): number
 		return 0
 	end
 	if kind == "Knife" then
-		return if distance <= 6 then 55 else 0
+		return if distance <= 6 then 100 else 0
 	end
 	if kind == "Fists" then
-		return if distance <= 5 then 30 else 0
+		return if distance <= 5 then 100 else 0
 	end
 	if kind == "Frag" and distance < 14 then
 		return math.ceil(105 * (1 - distance / 14))

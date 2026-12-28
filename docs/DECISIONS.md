@@ -1,3 +1,5 @@
+RECOVERY-16 / VISUAL-UX-04 | Use the live operator and existing curated environment for kit browsing. Reserve the isolated weapon view for inspection and customization. Keep the existing ECHO roster fallback until the missing maps render correctly. Retain the server and Studio trial gates. Check effective stage flags alongside any graphics preset timing.
+
 ART-15 | Preserve existing texture IDs as the shipping fallback. Only explicitly approved SurfaceAppearance templates may supply the new atlases. Field and inspection props share the same sockets and pivot. Offline Cycles images demonstrate geometry and maps only.
 
 POLISH-12 | Use Classic touch camera only while deployed. Follow turned the operator during a shoulder transition with no swipe. Restore the previous value on either lobby exit path. The server VFQueue field confirms session readiness. Render distant relay directions from shared map coordinates and hide obsolete square pads as geometry streams in. Keep inspection local to the menu and server ownership unchanged. Render the capture dial on the deck using server percentages.

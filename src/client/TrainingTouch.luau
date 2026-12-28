@@ -174,7 +174,7 @@ local function motion(
 	local dive = mode == "Dive"
 	local canDodge = moving and not prone and not aiming
 	-- Retain configured shortcuts. Show every target in the layout editor.
-	view.Visible = editing or custom.View ~= nil
+	view.Visible = true
 	shoulder.Visible = editing or not firstPerson
 	roll.Visible = editing or canDodge or prone or mode == "Roll" or custom.Roll ~= nil
 	evade.Visible = editing or canDodge or dive or custom.Evade ~= nil
@@ -193,6 +193,22 @@ local function layout()
 	local function place(b: TextButton, x: number, y: number, d: number, wide: boolean?)
 		local zoom = b:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
 		local spec = custom[b.Name]
+		if size.X < size.Y then
+			-- Keep the compass and native jump circle clear on tall phones.
+			if b == view then
+				x, y = -38 / scale, 82 / scale
+			elseif b == shoulder then
+				x, y = -38 / scale, 128 / scale
+			elseif b == aim then
+				x, y = -40 / scale, 185 / scale
+			elseif b == reload then
+				x, y = -42 / scale, -215 / scale
+			elseif b == leftFire then
+				x = 42 / scale
+			elseif b == crouch then
+				y = -92 / scale
+			end
+		end
 		zoom.Scale = scale * (if spec then spec.size else 1)
 		zoom.Parent = b
 		b.Size = UDim2.fromOffset(d, if wide then 42 else d)

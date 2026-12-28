@@ -5,6 +5,11 @@ assert(not a.available(false, 85291622942077, 10787650062), "No published trials
 assert(not a.available(false, 0, 0), "Studio required")
 assert(not a.available(true, 85291622942077, 1), "Universe mismatch")
 assert(not a.available(true, 1, 10787650062), "Place mismatch")
+for _, id in { "Knife", "Baton", "Fists" } do
+	local item = a.get(id)
+	assert(item.kind == "MELEE" and item.damage == 100, id .. " should eliminate an eligible full-health guard")
+	assert(a.damage(item, item.range + 0.01, false) == 0, id .. " still checks range")
+end
 local seen, counts = {}, {}
 for _, id in a.order do
 	assert(a.valid(id) and not seen[id], "Unique preset")

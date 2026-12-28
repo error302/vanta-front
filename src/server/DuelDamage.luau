@@ -7,7 +7,8 @@ return function(
 	shooter: Player,
 	part: Instance,
 	now: number,
-	damage: number?
+	damage: number?,
+	melee: boolean?
 ): (boolean, Player?)
 	local character = part.Parent
 	if not character or not character:IsA("Model") then
@@ -27,7 +28,10 @@ return function(
 	end
 	local before = h.Health
 	local shield = character:GetAttribute("VFShield")
-	h:TakeDamage((damage or 20) * (if shield and shield > workspace:GetServerTimeNow() then 0.75 else 1))
+	-- Strike is classified by the server after validating the active slot and ray.
+	-- Spawn protection, team checks and native ForceFields still apply.
+	local scaled = (damage or 20) * (if shield and shield > workspace:GetServerTimeNow() then 0.75 else 1)
+	h:TakeDamage(if melee then before else scaled)
 	if h.Health >= before then
 		return false
 	end
