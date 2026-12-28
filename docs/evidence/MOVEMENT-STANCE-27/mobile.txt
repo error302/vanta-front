@@ -1,0 +1,18 @@
+c4710479-5dd1-458e-9ef2-8e8972fffdb6 canonical Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.Portrait"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 9.29
+[["deployed","Idle","FPS",5.090271472930908,2.590271472930908,100],["held","Crouch","FPS",4.089954376220703,1.5902714729309083,100],["swipe","Idle","FPS",5.0196075439453129,2.590271472930908,100],["switch","Idle","TPS",4.99027156829834,2.590271472930908,100],["up","Idle","TPS",4.990265846252441,2.590271472930908,100],["held2","Crouch","TPS",3.990272045135498,1.5902714729309083,100],["up2","Idle","TPS",4.990267753601074,2.590271472930908,100]]
+11-landscape.jpg 283860
+{"1":"iphone_16_pro_max","4":"429, 835","3":"Enum.ScreenOrientation.Portrait","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+{"1":"429, 835","4":0.35027146339416506,"3":"Prone","2":"Crouch"}
+12-portrait.jpg 189802
+{"1":true,"3":"0, 0, 0","2":2.590271472930908,"5":true,"4":"-"}
+{"1":false,"3":2.590271472930908,"2":"Idle","5":"Enum.CameraType.Custom","4":"1.71999990940094, -0.09999990463256836, -9.39540356625912e-09"}
+
+Game Stopped
+restored
+Edit

@@ -1,0 +1,12 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+restored
+Game Started
+{"1":"1251, 484","3":false,"2":true}
+READY_PROBE_SEC 9.32
+Success
+[["change",0.03,"Idle",4.85,2.59,71,3.6,100,"Custom"],["change",0.12,"Crouch",4.2,2.42,71,3.5,100,"Custom"],["FP-low",0.66,"Crouch",4.09,1.59,71,2.6,100,"Custom"],["TP-low",1.56,"Crouch",3.99,1.59,71,2.6,100,"Custom"],["change",1.7,"Prone",3.67,1.25,71,2.4,100,"Custom"],["TP-prone",2.47,"Prone",1.77,0.35,71,1.4,100,"Custom"],["FP-prone",3.3,"Prone",1.87,0.35,71,1.4,100,"Custom"],["change",3.44,"Idle",2.56,0.53,71,1.4,100,"Custom"],["standing",4.41,"Idle",5.09,2.59,71,3.6,100,"Custom"],["change",4.84,"Airborne",10.82,2.59,71,9.3,100,"Custom"],["change",5.25,"Idle",5.08,2.59,71,3.6,100,"Custom"],["landed",5.52,"Idle",5.04,2.59,71,3.6,100,"Custom"],["change",6.4,"Walk",4.99,2.59,64,3.6,86,"Custom"],["change",6.57,"Dive",4.99,2.59,61,3.6,87,"Custom"],["change",7.23,"Walk",4.92,2.59,47,3.6,87,"Custom"],["change",7.42,"Idle",4.99,2.59,47,3.6,87,"Custom"],["after-X",7.84,"Idle",4.99,2.59,47,3.6,88,"Custom"],["change",7.97,"Prone",4.62,2.39,47,3.5,88,"Custom"],["change",8.35,"Airborne",1.81,1,47,1.8,88,"Custom"],["change",8.42,"Idle",2.05,1.38,47,2.2,88,"Custom"],["pre-roll",9.17,"Idle",4.99,2.59,47,3.6,89,"Custom"],["after-Z",10.45,"Idle",4.99,2.59,47,3.6,76,"Custom"]]
+[["VF_Training","Landing","68, 1.75, 45","5, 3.5, 4.5"],["VF_Training","Landing","48, 1.75, 31","5, 3.5, 4.5"],["VF_Training","Landing","60, 1.75, -9","5, 3.5, 4.5"],["VF_Training","Landing","20, 1.75, 11","5, 3.5, 4.5"],["VF_Training","Landing","17, 1.75, -44","5, 3.5, 4.5"],["VF_Training","Landing","26, 1.75, 63","5, 3.5, 4.5"],["VF_Training","Landing","-6, 1.75, 18","5, 3.5, 4.5"],["VF_Training","Landing","-52, 1.75, 7","5, 3.5, 4.5"]]
+
+Game Stopped
+restored
+Edit

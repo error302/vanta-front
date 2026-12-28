@@ -1,0 +1,11 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+restored
+Game Started
+{"1":"1251, 484","3":false,"2":true}
+READY_PROBE_SEC 8.65
+{"seconds":7.718931298702955,"preset":"High","frames":343,"fps":44.43620324197415,"before":"Medium","camera":"Enum.CameraType.Custom","health":78.05762481689453,"states":{"Prone":74,"Crouch":92,"Idle":89,"Walk":88},"viewport":"1251, 484","ms50":22.60730043053627,"distance":72.01525205431972,"ms95":25.777999311685563}
+76-high-tps.jpg 424640
+
+Game Stopped
+restored
+Edit

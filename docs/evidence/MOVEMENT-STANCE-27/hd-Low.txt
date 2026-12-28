@@ -1,0 +1,12 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 11.21
+{"seconds":8.048452991992236,"preset":"Low","frames":118,"fps":14.661202608427168,"before":"Medium","camera":"Enum.CameraType.Custom","health":78.23241424560547,"states":{"Prone":26,"Crouch":32,"Idle":34,"Walk":26},"viewport":"1919, 1079","ms50":65.98729640245438,"distance":69.37306195497513,"ms95":88.0483016371727}
+77-HD-low.jpg 463608
+
+Game Stopped
+restored
+Edit

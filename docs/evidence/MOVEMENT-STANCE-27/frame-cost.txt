@@ -1,0 +1,11 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 9.18
+{"normal":{"gpu":0.04512364882975817,"cpu":0.056296892257200348,"n":36,"hp":100,"fps":16.310893694185887},"shadows":true,"noShadows":{"gpu":0.040531615260988477,"cpu":0.051086054928600788,"n":40,"hp":79.23747253417969,"fps":18.45422599639516},"effects":[["SunRaysEffect",true],["DepthOfFieldEffect",false],["BloomEffect",true],["ColorCorrectionEffect",true],["DepthOfFieldEffect",false]],"restored":{"gpu":0.04271559417247772,"cpu":0.052775240629105959,"n":37,"hp":82.32767486572266,"fps":17.19192885558688},"camera":"Enum.CameraType.Custom","noBloom":{"gpu":0.05006279580054745,"cpu":0.0638773096424918,"n":31,"hp":88.06871032714844,"fps":14.390226427655394},"viewport":"1919, 1079","noBoth":{"gpu":0.05038069619331509,"cpu":0.06198961869813502,"n":32,"hp":90.17121887207031,"fps":14.76132906994263}}
+
+Game Stopped
+restored
+Edit

@@ -1,0 +1,12 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 10.02
+{"seconds":7.972068399190903,"preset":"High","frames":138,"fps":17.310438532364555,"before":"Medium","camera":"Enum.CameraType.Custom","health":78.15127563476563,"states":{"Prone":30,"Crouch":34,"Idle":40,"Walk":34},"viewport":"1919, 1079","ms50":55.71579933166504,"distance":73.90887501835823,"ms95":76.07489824295044}
+78-HD-high.jpg 812775
+
+Game Stopped
+restored
+Edit

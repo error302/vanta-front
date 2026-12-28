@@ -1,0 +1,12 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+restored
+Game Started
+{"1":"1251, 484","3":false,"2":true}
+READY_PROBE_SEC 8.81
+{"1":"Enum.CameraType.Custom","2":100}
+{"1":100,"2":"68, 3.5, 45.529998779296875"}
+[["before","Idle",68,3.6,51.7,false,false],["mode","Idle",68,3.6,51.7,false,false],["mode","Walk",68,3.6,47.9,false,false],["mode","Mantle",68,4.6,49.7,true,true],["mode","Idle",68,7.1,45.5,false,false],["finish","Idle",68,7.1,45.5,false,false]]
+80-ledge.jpg 410810
+Game Stopped
+restored
+Edit

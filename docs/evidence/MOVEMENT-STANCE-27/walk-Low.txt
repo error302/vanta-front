@@ -1,0 +1,11 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+restored
+Game Started
+{"1":"1251, 484","3":false,"2":true}
+READY_PROBE_SEC 9.56
+{"seconds":7.724528699181974,"preset":"Low","frames":366,"fps":47.38153151515371,"before":"Medium","camera":"Enum.CameraType.Custom","health":78.06466674804688,"states":{"Prone":80,"Crouch":94,"Idle":100,"Walk":92},"viewport":"1251, 484","ms50":21.20479941368103,"distance":72.08377283811569,"ms95":24.317700415849687}
+75-low-tps.jpg 326860
+
+Game Stopped
+restored
+Edit

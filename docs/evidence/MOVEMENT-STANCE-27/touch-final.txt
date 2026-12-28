@@ -1,0 +1,16 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 8.6
+{"1":"807, 429","3":"DeadHarbor","2":false}
+[["658, 277","Idle",429,5.1,100],["hold","Crouch",429,5.1,100],["delta","658, 312, 0","0, 35, 0"],["after","Prone",429,5.1,100],["rise","Idle",429,5.1,100],["view","Idle",429,5,100],["hold","Crouch",429,4,100],["delta","658, 312, 0","0, 35, 0"],["after","Prone",429,1.8,100],["rise","Idle",429,5,100],["thumb","Walk",429,5,86],["8.74755859375","Idle",429,5,87.0129623413086]]
+81-thumb.jpg 299727
+{"1":"iphone_16_pro_max","4":"429, 835","3":"Enum.ScreenOrientation.Portrait","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+[["308, 678","Idle",835,5,89.03413391113281],["hold","Crouch",835,5,76.05323791503906],["delta","308, 713, 0","0, 35, 0"],["after","Prone",835,5,77.05738830566406],["rise","Idle",835,5,78.06827545166016],["view","Idle",835,5.1,78.06827545166016],["hold","Crouch",835,4.1,65.07359313964844],["delta","308, 713, 0","0, 35, 0"],["after","Prone",835,1.9,66.08285522460938],["rise","Idle",835,5.1,66.08285522460938],["thumb","Walk",835,5.1,60.09449768066406],["6.747356414794922","Idle",835,5.1,61.099056243896487]]
+82-thumb.jpg 201629
+Game Stopped
+restored
+Edit

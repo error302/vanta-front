@@ -1,0 +1,14 @@
+c4710479-5dd1-458e-9ef2-8e8972fffdb6 canonical Edit
+minimized 0
+restored
+Game Started
+{"1":"1251, 484","3":false,"2":true}
+READY_PROBE_SEC 9.37
+{"1":"1251, 484","3":"DeadHarbor","2":false}
+{"1":100,"8":"Enum.CameraType.Scriptable","3":"Idle","2":"1251, 484","5":"54.99412155151367, 3.59027099609375, 71.00093078613281","4":2.590271472930908,"6":true}
+{"1":"54.994140625, 3.59033203125, 71.0009765625","3":0.000060558319091796878,"2":"-0, -0, -1"}
+[["start","Idle","Asphalt",71,3.59,2.59,4.99,18,false],["crouch","Crouch","Plastic",71,2.59,1.59,3.99,11,false],["under","Crouch","Asphalt",62.41,2.59,1.59,3.99,11,false],["stand?","Crouch","Asphalt",62.41,2.59,1.59,3.99,11,true],["low","Prone","Asphalt",62.41,1.35,0.35,1.77,6,false],["under2","Prone","Asphalt",50.16,1.35,0.35,1.77,6,false],["stand2?","Prone","Asphalt",50.16,1.35,0.35,1.77,6,true],["clear","Idle","Asphalt",32.51,3.59,2.59,4.99,18,false]]
+
+Game Stopped
+restored
+Edit

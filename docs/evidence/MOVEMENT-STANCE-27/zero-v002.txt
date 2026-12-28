@@ -1,0 +1,1 @@
+A-02 PROPOSED checks passed {'triangles': {'body': 10188, 'fpsArms': 3340, 'arc7GripProxy': 508}, 'uniqueMaterials': 1, 'textureBytes': 192248}

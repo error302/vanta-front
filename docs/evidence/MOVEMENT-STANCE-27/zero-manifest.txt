@@ -1,0 +1,1 @@
+ZERO manifest verified {'triangles': 14266, 'uniqueMaterials': 1, 'textureBytes': 424275}

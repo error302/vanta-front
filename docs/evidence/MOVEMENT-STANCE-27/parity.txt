@@ -1,0 +1,4 @@
+{"canonical": true, "studioId": "9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7", "placeId": 85291622942077, "universeId": 10787650062, "mode": "Edit"}
+VANTA_FRONT Rojo 7.7.1, canonical place 85291622942077, localhost:34872.
+Studio 9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 - DRY RUN - 144 mapped scripts
+  same=144
