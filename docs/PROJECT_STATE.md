@@ -1,4 +1,5 @@
 RECOVERY-16 / VISUAL-UX-04 / LOBBY-RENDER-20 READY FOR REVIEW | 2026-12-28. Combined local revision 9d4f54a382cd62b0, canonical place 85291622942077, private Solo Relay and phone emulation. 46 suites passed. Harbor Low/High measured 28.9/20.6 FPS here. Two-client, physical input, persistence and asset checks remain open. Review docs/evidence/RECOVERY-16/README.md and local-work/RECOVERY-16/review.html. No release.
+Local checkpoint c9e7a44 contains the isolated gallery, presentation, props and server corrections. The exact Play build includes additional shared source and tests. Keep the current workspace. The combined source delta is local-work/RECOVERY-16/combined-c9e7a44-9d4f54a382cd62b0.diff. It includes other authors. Its reverse check passed without changing files. Do not apply it to this working tree.
 
 ART-15 READY FOR REVIEW | 2026-12-27. Source and offline model review passed 45 combined and 44 isolated Lune suites. Artwork is awaiting Studio material approval, fit and performance verification. Release gates remain open.
 
