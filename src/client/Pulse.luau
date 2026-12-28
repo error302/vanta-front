@@ -7,7 +7,7 @@ local Arc = require(shared:WaitForChild("ArcBuild"))
 local WeaponFeel = require(shared:WaitForChild("WeaponFeel"))
 local AudioMixer = require(shared:WaitForChild("AudioMixer"))
 local motionFX = require(script.Parent.MovementFX)
-local sprintCarry = 0
+local sprintCarry, tacticalCarry = 0, 0
 local GameAudio = require(script.Parent.GameAudio)
 local Inputs = require(script.Parent.Inputs)
 local players = game:GetService("Players")
@@ -177,21 +177,21 @@ local function effect(name: string, size: Vector3, color: Color3)
 	p.Parent = effects
 	return p
 end
-local trail = effect("PulseTrail", v(0.04, 0.04, 1), hot)
-local halo = effect("PulseHalo", v(0.12, 0.12, 1), orange)
-local flare = effect("ArcFlare", v(0.26, 0.26, 0.26), hot)
+local trail = effect("PulseTrail", v(0.018, 0.018, 1), hot)
+local halo = effect("PulseHalo", v(0.052, 0.052, 1), orange)
+local flare = effect("ArcFlare", v(0.11, 0.11, 0.11), hot)
 flare.Shape = Enum.PartType.Ball
 local sparks: { Part } = {}
 for i = 1, 5 do
-	sparks[i] = effect("PulseSpark", v(0.04, 0.04, 0.24), if i % 2 == 0 then hot else orange)
+	sparks[i] = effect("PulseSpark", v(0.025, 0.025, 0.16), if i % 2 == 0 then hot else orange)
 end
-local muzzleFlash = effect("PulseMuzzleFlash", v(0.3, 0.3, 0.3), hot)
+local muzzleFlash = effect("PulseMuzzleFlash", v(0.16, 0.16, 0.16), hot)
 muzzleFlash.Shape = Enum.PartType.Ball
 local muzzleLight = Instance.new("PointLight")
 muzzleLight.Name = "VF_MuzzleLight"
 muzzleLight.Color = hot
-muzzleLight.Brightness = 3.2
-muzzleLight.Range = 11
+muzzleLight.Brightness = 2.4
+muzzleLight.Range = 9
 muzzleLight.Shadows = false
 muzzleLight.Enabled = false
 muzzleLight.Parent = muzzleFlash
@@ -203,10 +203,10 @@ local function fadeTrace(now: number)
 	if traceAt < 0 then
 		return
 	end
-	local t = math.clamp((now - traceAt) / 0.12, 0, 1)
-	trail.Transparency = math.min(1, t * 1.35)
-	halo.Transparency = 0.72 + 0.28 * t
-	flare.Transparency = math.min(1, t * 2.1)
+	local t = math.clamp((now - traceAt) / 0.075, 0, 1)
+	trail.Transparency = math.min(1, 0.28 + t * 0.72)
+	halo.Transparency = math.min(1, 0.8 + 0.2 * t)
+	flare.Transparency = math.min(1, 0.35 + t * 0.65)
 	local frame = impact
 	if frame then
 		for i, spark in sparks do
@@ -320,7 +320,8 @@ local inspectPlaying = false
 local reloadBeats = 0
 local lastReloadPhase = 0
 local reloadSeen = false
-local reloadPhase = 0
+local strideWeight = 0
+local slideWeight = 0
 local reloadPose: WeaponFeel.ReloadPose = WeaponFeel.ReloadPose(0)
 local reloadWeight = 0
 local hintUntil = os.clock() + 7
@@ -338,7 +339,7 @@ local function resetPresentation()
 	reloadBeats = 0
 	lastReloadPhase = 0
 	reloadSeen = false
-	reloadPhase = 0
+	strideWeight, slideWeight, sprintCarry, tacticalCarry = 0, 0, 0, 0
 	reloadPose = WeaponFeel.ReloadPose(0)
 	reloadWeight = 0
 	lastCamLook = nil
@@ -348,8 +349,8 @@ end
 user.InputBegan:Connect(function(input: InputObject, processed: boolean)
 	if
 		processed
-		or (input.KeyCode ~= Enum.KeyCode.F and (input.KeyCode ~= Enum.KeyCode.ButtonR3 or game:GetService("RunService")
-			:IsStudio()))
+		-- R3 belongs to equipment on both Studio and live servers.
+		or input.KeyCode ~= Enum.KeyCode.F
 		or not Inputs.enabled()
 	then
 		return
@@ -395,57 +396,76 @@ for _, s in { -1, 1 } do
 	local hand = gloves.make(s)
 	hands[s] = hand
 end
--- DEV_ONLY sleeve follows the cuff toward a camera-relative elbow. The
--- silhouette continues off screen even while the prop rolls during refill.
+-- DEV_ONLY sculpted tactical forearm entering cleanly from the lower-left shoulder.
+-- Keeps a grounded silhouette across hipfire, ADS, sprint cant and 3-beat reloads.
 local sleeve = Instance.new("Model")
 sleeve.Name = "VF_SupportSleeve"
+local reloadMag: Part? = nil
 if cyber.arc then
-	local function band(z: number, length: number, diameter: number, color: Color3)
+	local slate = Color3.fromHex("232A31")
+	local cloth = Color3.fromHex("2D363E")
+	local armor = Color3.fromHex("39444F")
+	local trim = Color3.fromHex("7E6E52")
+	local function band(z: number, length: number, diameter: number, color: Color3, material: Enum.Material?)
 		local p = part("Cuff", v(length, diameter, diameter), color, false)
 		p.Shape = Enum.PartType.Cylinder
 		p.CFrame = CFrame.new(0, 0, z) * CFrame.Angles(0, math.pi / 2, 0)
-		p.Material = Enum.Material.SmoothPlastic
+		p.Material = material or Enum.Material.Fabric
 		p.Parent = sleeve
+		return p
 	end
-	band(0.0, 0.15, 0.375, dark)
-	band(0.09, 0.33, 0.415, dark)
-	band(0.24, 0.055, 0.43, Color3.fromHex("827355"))
-	band(0.33, 0.14, 0.455, alloy)
-	band(1.12, 1.5, 0.49, Color3.fromHex("333B39"))
-	for i = 0, 4 do
-		band(0.49 + i * 0.115, 0.06, 0.51 + 0.007 * i, Color3.fromHex("262D2E"))
-	end
-	band(1.62, 0.5, 0.535, Color3.fromHex("2E3534"))
-	band(2.2, 1.4, 0.535, Color3.fromHex("2E3534"))
+	band(0.0, 0.16, 0.42, dark, Enum.Material.Metal)
+	band(0.14, 0.28, 0.47, slate, Enum.Material.Fabric)
+	band(0.28, 0.06, 0.49, trim, Enum.Material.Fabric)
+	band(0.39, 0.18, 0.515, armor, Enum.Material.Metal)
+	band(1.02, 1.15, 0.58, cloth, Enum.Material.Fabric)
+	band(1.68, 0.9, 0.64, slate, Enum.Material.Fabric)
+	band(2.35, 1.3, 0.67, slate, Enum.Material.Fabric)
+	local guard = part("ForearmPlate", v(0.24, 0.12, 0.86), armor, false)
+	guard.CFrame = CFrame.new(0, 0.28, 0.84) * CFrame.Angles(-0.06, 0, 0)
+	guard.Material = Enum.Material.Metal
+	guard.Parent = sleeve
+	local strap = part("ForearmStrap", v(0.49, 0.08, 0.08), dark, false)
+	strap.CFrame = CFrame.new(0, 0.25, 0.58)
+	strap.Material = Enum.Material.Fabric
+	strap.Parent = sleeve
+	local mag = part("ReloadMag", v(0.12, 0.42, 0.24), Color3.fromHex("27313A"), false)
+	mag.Material = Enum.Material.Metal
+	mag.Parent = model
+	reloadMag = mag
 	gloves.finishSleeve(sleeve)
 	sleeve.WorldPivot = CFrame.identity
 end
-local blade = Instance.new("Model")
-blade.Name = "VF_Knife"
-local function bladePart(size: Vector3, offset: CFrame, color: string, tip: boolean?)
-	local p = if tip then Instance.new("WedgePart") else Instance.new("Part")
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.Size = size
-	p.CFrame = offset
-	p.Color = Color3.fromHex(color)
-	p.Material = Enum.Material.Metal
-	p.Parent = blade
-	return p
+-- Both gauntlets need a continuous silhouette to the screen edge.
+local triggerSleeve = sleeve:Clone()
+triggerSleeve.Name = "VF_TriggerSleeve"
+local function matchSleeve()
+	local id = player:GetAttribute("VFOperator") or "op_zero"
+	sleeve:SetAttribute("VFOperator", id)
+	local nova = id == "op_nova"
+	for _, arm in { sleeve, triggerSleeve } do
+	for _, panel in arm:GetChildren() do
+		if panel:IsA("BasePart") then
+			if panel.Name == "ForearmPlate" then
+				panel.Color = Color3.fromHex(if nova then "7259B5" else "4B5961")
+			elseif panel.Name == "ForearmStrap" or (panel.Name == "Cuff" and panel.Size.X < 0.1) then
+				panel.Color = Color3.fromHex(if nova then "33DCCB" else "D7A954")
+			end
+		end
+	end
+	end
 end
-bladePart(Vector3.new(0.1, 0.56, 0.12), CFrame.identity, "202A34")
-bladePart(Vector3.new(0.14, 0.06, 0.29), CFrame.new(0, 0.27, 0), "B35739")
-local edge = bladePart(Vector3.new(0.046, 0.48, 0.145), CFrame.new(0, 0.54, 0), "9DAFBA")
-local tip = bladePart(Vector3.new(0.04, 0.22, 0.145), CFrame.new(0, 0.89, 0), "9DAFBA", true)
-blade.WorldPivot = CFrame.identity
+matchSleeve()
+player:GetAttributeChangedSignal("VFOperator"):Connect(matchSleeve)
+local meleeProp = require(script.Parent.MeleeProp)
+local heldProp = meleeProp.create()
 local function hideHands()
-	blade.Parent = nil
+	heldProp.model.Parent = nil
 	if not gui.Enabled then
 		fadeTrace(math.huge)
 	end
 	sleeve.Parent = nil
+	triggerSleeve.Parent = nil
 	for _, hand in hands do
 		hand.Parent = nil
 	end
@@ -454,35 +474,20 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local refill = h:GetAttribute("VFRefill")
 	local charge = h:GetAttribute("VFCharge") or 24
 	local id = h:GetAttribute("VFWeapon") or "ar_01"
-	local reloadScale = if player:GetAttribute("VFPerkQuickHands") == true then 0.75 else 1
 	local phase = if refill
-		then math.clamp(
-			(workspace:GetServerTimeNow() - refill) / math.max(0.01, catalog.get(id).reload * reloadScale),
-			0,
-			1
-		)
+		then WeaponFeel.ReloadPhase(refill, workspace:GetServerTimeNow(), catalog.get(id).reload)
 		else 0
 	local dodge = mode == "Mantle" or mode == "Roll" or mode == "Dive"
 	local stowed = h:GetAttribute("VFStowed") == true
 	local strike =
 		math.sin(math.pi * math.clamp((workspace:GetServerTimeNow() - (h:GetAttribute("VFStrike") or 0)) / 0.34, 0, 1))
-	local baton = id == "Baton"
-	if (tip.Transparency == 1) ~= baton then
-		tip.Transparency = if baton then 1 else 0
-		edge.Size = if baton then v(0.135, 0.87, 0.135) else v(0.046, 0.48, 0.145)
-		edge.Color = Color3.fromHex(if baton then "364B59" else "9DAFBA")
-	end
-	local knife = (h:GetAttribute("VFSlot") == "Knife" or id == "Baton") and not dodge
-	if not knife then
-		blade.Parent = nil
-	end
+	local selected = meleeProp.selected(h:GetAttribute("VFSlot"), stowed, mode)
 	local reduced = player:GetAttribute("VFReducedMotion") == true
 	local reloading = refill ~= nil
 	local now = os.clock()
 	-- Freeze the last reload pose when the server clears VFRefill, then fade it
 	-- out. A cancel (stow, evade, death) must not snap the prop back to neutral.
 	if reloading then
-		reloadPhase = phase
 		reloadPose = WeaponFeel.ReloadPose(phase)
 		reloadWeight = math.min(1, reloadWeight + dt * 10)
 	else
@@ -493,6 +498,8 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		lift = reloadPose.lift * reloadWeight,
 		magOut = reloadPose.magOut * reloadWeight,
 		magIn = reloadPose.magIn * reloadWeight,
+		grasp = reloadPose.grasp * reloadWeight,
+		travel = reloadPose.travel * reloadWeight,
 		seat = reloadPose.seat * reloadWeight,
 	}
 	if stowed and not wasStowed then
@@ -549,27 +556,50 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	end
 	bloomCharge = WeaponFeel.Bloom(bloomCharge, false, dt)
 	local fast = mode == "Sprint" or mode == "Tactical"
-	bloomScale.Scale = 1 + bloomCharge * 0.36 + (if fast or mode == "Airborne" then 0.16 else 0)
+	bloomScale.Scale = 1
+		+ bloomCharge * 0.36
+		+ (if fast or mode == "Airborne" then 0.28 elseif mode == "Slide" or mode == "Dive" then 0.14 else 0)
+	local crossAlpha = if fast and not focus then 0.55 elseif focus or reloading then 1 else 0
+	for _, line in crosshair:GetChildren() do
+		if line:IsA("Frame") then
+			line.BackgroundTransparency = crossAlpha
+		end
+	end
 	local bobX, bobY, bobRoll = 0, 0, 0
 	local movingRoot = h.RootPart
 	local pace = if movingRoot
 		then math.min(1, (movingRoot.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / 14)
 		else 0
 	local lifted = fast and not reduced and not dodge and not reloading and not Inputs.isHeld("Pulse") and not focus
-	sprintCarry += ((if lifted then pace else 0) - sprintCarry) * (1 - math.exp(-dt * (if lifted then 14 else 30)))
+	local shift, catch = motionFX.weightShift()
+	-- Reversing through zero velocity is a single weight transfer. Avoid
+	-- dropping the sprint pose for one draw then raising it all over again.
+	local carryPace = if lifted then math.max(pace, sprintCarry * catch) else 0
+	sprintCarry += (carryPace - sprintCarry) * (1 - math.exp(-dt * (if lifted then 14 else 30)))
 	local turn = trialView.step(cam, id, dt, reduced) * (1 - view.aim)
 	local carryWeight = sprintCarry * (1 - view.aim) * (1 - view.inspect)
-	if (fast or mode == "Walk" or mode == "Crouch") and not reduced and not dodge and view.aim < 0.999 then
-		local amp = (if fast then 1.35 elseif mode == "Crouch" then 0.5 else 0.85) * (1 - view.aim) * pace
+	local high = mode == "Tactical" and lifted
+	tacticalCarry += ((if high then 1 else 0) - tacticalCarry) * (1 - math.exp(-dt * (if high then 12 else 24)))
+	local raiseWeight = tacticalCarry * tacticalCarry * (3 - 2 * tacticalCarry) * carryWeight
+	local grounded = movingRoot and h.FloorMaterial ~= Enum.Material.Air
+	local step = if grounded and (fast or mode == "Walk" or mode == "Crouch")
+		then pace * (if fast then 1.32 elseif mode == "Crouch" then 0.52 else 0.94)
+		else 0
+	strideWeight += (step - strideWeight) * (1 - math.exp(-16 * dt))
+	slideWeight += ((if mode == "Slide" then 1 else 0) - slideWeight) * (1 - math.exp(-18 * dt))
+	local skid = if reduced then 0 else slideWeight * (1 - view.aim) * (1 - reloadWeight)
+	if not reduced and not dodge then
+		local amp = strideWeight * (1 - view.aim) * (1 - reloadWeight)
 		local t = motionFX.phase()
-		bobX = math.sin(t) * 0.011 * amp
-		bobY = math.abs(math.cos(t)) * 0.008 * amp
-		bobRoll = math.sin(t) * 0.012 * amp
+		local weight = (1 - view.aim) * (1 - reloadWeight) * (1 - view.inspect)
+		bobX = math.sin(t) * 0.034 * amp - 0.078 * shift * weight
+		bobY = -math.cos(2 * t - 0.35) * 0.019 * amp - 0.038 * catch * weight
+		bobRoll = math.sin(t - 0.32) * 0.023 * amp - 0.068 * shift * weight
 		-- Let the raised wrist lag the torso by part of the stride. The
 		-- camera stays level and full aiming still lands on the sight axis.
-		bobX += carryWeight * 0.034 * math.sin(t - 0.7)
-		bobY += carryWeight * 0.028 * math.cos(2 * t - 0.92)
-		bobRoll += carryWeight * 0.041 * math.sin(t - 1.13)
+		bobX += raiseWeight * 0.034 * math.sin(t - 0.7)
+		bobY += raiseWeight * 0.028 * math.cos(2 * t - 0.92)
+		bobRoll += raiseWeight * 0.041 * math.sin(t - 1.13)
 	end
 	local decay = math.exp(-dt * 20)
 	local delta = velocity + 20 * kick
@@ -591,7 +621,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	end
 	fadeTrace(now)
 	-- Muzzle flash is local feedback; the tracer still follows the server reply.
-	local flashOn = now < flashUntil and not reduced
+	local flashOn = now < flashUntil and not reduced and not player:GetAttribute("VFReducedFlash")
 	muzzleFlash.Transparency = if flashOn then 0.05 else 1
 	muzzleFlash.CFrame = CFrame.new(core.Position) * CFrame.Angles(0, now * 31, 0)
 	muzzleLight.Enabled = flashOn
@@ -619,13 +649,15 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	reticle.Visible = not stowed and not dodge
 	local recoil = if reduced then 0 else kick * (1 - view.aim * 0.72)
 	local carry = cyber.draw(h, first, stowed, dt, recoil)
-	if not (first and stowed) and not model.Parent then
+	local sidearm = not stowed and catalog.get(id).kind == "HANDGUN"
+	if stowed then
+		model.Parent = nil
+	elseif not model.Parent then
 		model.Parent = workspace
 	end
 	local root = h.RootPart
 	local character = h.Parent
 	local right = character and character:FindFirstChild("RightHand")
-	local back = character and character:FindFirstChild("UpperTorso")
 
 	if first then
 		local equip = WeaponFeel.EquipPose(view.equip)
@@ -651,28 +683,42 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		local swayPitch = math.sin(view.breath) * 0.006 * breathFade + turnSwayY * 0.8
 		local swayRoll = math.sin(view.breath * 0.5) * 0.005 * breathFade - turnSwayX * 1.2
 		if cyber.arc then
-			local aim = WeaponFeel.AimMount(view.aim, eye.Y)
+			local aim = WeaponFeel.AimMount(view.aim, if sidearm then 0.492 else eye.Y)
 			local aimLock = if aligned then 0 else 1
 			mount = cam.CFrame
 				* CFrame.new(
-					aim.x + equip.x + look.x + (bobX + 0.255 * carryWeight) * aimLock + swayX,
-					aim.y + equip.y + look.y - 0.22 * reload.lift - (if dodge then 0.34 else 0) + swayY + bobY * aimLock,
-					aim.z + equip.z + look.z + 0.23 * reload.lift + 0.16 * recoil
+					aim.x
+						+ equip.x
+						+ look.x
+						+ (bobX + 0.13 * carryWeight + 0.335 * raiseWeight) * aimLock
+						+ swayX
+						- 0.17 * reload.lift
+						- 0.06 * skid,
+					aim.y
+						+ equip.y
+						+ look.y
+						+ 0.18 * reload.lift
+						- (if dodge then 0.34 else 0)
+						- 0.07 * skid
+						+ swayY
+						+ (bobY - 0.07 * raiseWeight) * aimLock,
+					aim.z + equip.z + look.z - 0.08 * reload.lift + 0.16 * recoil
 				)
 				* CFrame.Angles(
 					aim.pitch
 						+ equip.pitch
 						+ look.pitch
-						+ (1.02 * carryWeight) * aimLock
+						+ (0.36 * carryWeight + 0.91 * raiseWeight) * aimLock
 						+ swayPitch
 						+ 0.066 * recoil
-						+ 0.17 * reload.lift,
-					aim.yaw + equip.yaw + look.yaw - 0.33 * reload.lift,
+						+ 0.075 * reload.lift,
+					aim.yaw + equip.yaw + look.yaw - 0.22 * reload.lift,
 					aim.roll
 						+ equip.roll
 						+ look.roll
-						+ 0.92 * reload.roll
-						+ (bobRoll - 0.17 * carryWeight) * aimLock
+						+ 0.42 * reload.roll
+						+ 0.14 * skid
+						+ (bobRoll - 0.28 * carryWeight) * aimLock
 						+ swayRoll
 				)
 		else
@@ -690,6 +736,16 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 			model.Parent = nil
 		else
 			model:PivotTo(mount)
+			if reloadMag then
+				local socket = if sidearm then CFrame.new(0, -0.42, 0.18) else CFrame.new(0, -0.36, -0.46)
+				local depth = if reduced then 0.26 else 0.48
+				local travel = reload.travel
+				reloadMag.CFrame = mount
+					* socket
+					* CFrame.new(-0.36 * travel, -depth * travel + 0.055 * reload.seat, -0.10 * travel)
+					* CFrame.Angles(0.12 + 0.32 * travel, 0, -0.23 * travel)
+				reloadMag.Transparency = if reloadWeight > 0 then 1 - reload.grasp else 1
+			end
 		end
 		for s, hand in hands do
 			if mode == "Mantle" then
@@ -701,31 +757,37 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 				)
 				hand:PivotTo(cam.CFrame * CFrame.new(s * 0.58, -0.8 + 0.61 * math.sin(t * math.pi), -1.58 + 0.6 * t))
 			elseif s == -1 and cyber.arc and not stowed then
-				-- DEV_ONLY ARC-7 grip locked to LeftGripAttachment, including recoil and ADS.
+				-- DEV_ONLY ARC-7 grip locked to LeftGripAttachment, keeping the support hand visible
+				-- through the 3-beat magazine exchange (pull down-left -> insert -> slap home).
 				hand.Parent = workspace
-				local reach = controls.exchange(reloadPhase) * reloadWeight
 				local inspect = math.sin(math.pi * math.clamp(view.inspect, 0, 1))
-				local isHandgun = catalog.get(id).kind == "HANDGUN"
-				local gripBase = if leftGrip then leftGrip.WorldCFrame else mount
-				local handgunShift = if isHandgun then CFrame.new(0, -0.11, 0.7) else CFrame.identity
-				hand:PivotTo(
-					gripBase
-						* handgunShift
-						* CFrame.new(
-							-0.08 * reload.magOut - 0.09 * inspect,
-							-0.14 * carryWeight
-								- 0.15 * reach
-								- 0.12 * reload.magOut
-								+ 0.05 * reload.magIn
-								- 0.1 * inspect,
-							0.12 * carryWeight + 0.54 * reach + 0.12 * reload.magOut
-						)
-						* CFrame.Angles(-0.46 * reach - 0.35 * inspect, 0.4 * inspect, 0.28 * reach + 0.3 * inspect)
-				)
-				local wrist = hand:GetPivot() * v(0, -0.11, 0.39)
+				-- Spark has its own palm sockets. Using the hidden ARC sockets
+				-- put both palms below the grip, especially in the close view.
+				local gripBase = if sidearm
+					then mount * CFrame.new(-0.143, -0.146, 0.022) * CFrame.Angles(0.14, -0.19, -0.66)
+					elseif leftGrip then leftGrip.WorldCFrame else mount
+				local hold = gripBase
+					* CFrame.new(-0.09 * inspect, -0.1 * inspect, 0)
+					* CFrame.Angles(-0.35 * inspect, 0.4 * inspect, 0.3 * inspect)
+				if reloadMag and reload.grasp > 0 then
+					local grasp = reloadMag.CFrame
+						* CFrame.new(-0.145, -0.045, 0.04)
+						* CFrame.Angles(-0.18, -0.44, -0.9)
+					hold = hold:Lerp(grasp, reload.grasp)
+				end
+				-- Release the support hand into the run, then recover the exact grip.
+				if raiseWeight > 0.001 then
+					local drive = math.sin(motionFX.phase() - 0.35)
+					local pump = cam.CFrame
+						* CFrame.new(-0.68, -0.83 + 0.18 * drive, -1.16 - 0.26 * drive)
+						* CFrame.Angles(0.48 + 0.2 * drive, 0.23, -0.26)
+					hold = hold:Lerp(pump, raiseWeight)
+				end
+				hand:PivotTo(hold)
+				local wrist = hand:GetPivot() * v(0, -0.09, 0.38)
 				local fovTan = math.tan(math.rad(math.clamp(cam.FieldOfView, 40, 120) * 0.5))
-				local elbowY = -1.34 - math.max(0, fovTan - 0.84) * 1.1
-				local elbow = cam.CFrame * v(-0.87 - 0.08 * inspect, elbowY, -0.52 - 0.18 * fovTan)
+				local elbowY = -1.16 - math.max(0, fovTan - 0.92) * 0.85
+				local elbow = cam.CFrame * v(-1.12 - 0.08 * inspect, elbowY, -0.36 - 0.14 * fovTan)
 				local away = wrist - elbow
 				if away.Magnitude < 0.05 then
 					away = cam.CFrame.LookVector
@@ -743,10 +805,14 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 				local swing = if mode == "Sprint" and not reduced then math.sin(os.clock() * 13) * 0.13 * s else 0
 				hand:PivotTo(
 					if stowed
-						then cam.CFrame * CFrame.new(0.62 * s, -0.57 + swing, -1.21) * (if s == 1
+						then cam.CFrame * CFrame.new(0.62 * s, -0.57 + swing, -1.21)
+							* (if selected and s == 1 then CFrame.Angles(0, 0.2, 0.42)
+								elseif selected then CFrame.new(-0.05, -0.145, -0.26) * CFrame.Angles(0, 0, -0.24)
+								else CFrame.identity) * (if s == 1
 							then CFrame.new(-0.45 * strike, 0.28 * strike, -0.66 * strike)
 							else CFrame.identity) * CFrame.Angles(0.2, -0.26 * s, 0)
 						elseif s == -1 then mount * CFrame.new(-0.29, -0.75 + 0.57 * reload.lift, -0.26)
+						elseif sidearm then mount * CFrame.new(0.065, -0.113, 0.195) * CFrame.Angles(-0.12, 0.08, 0.09)
 						elseif rightGrip then rightGrip.WorldCFrame
 						else mount * CFrame.new(0.01, -0.31, 0.11) * CFrame.Angles(0.06, 0.1, 0)
 				)
@@ -754,10 +820,15 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 				hand.Parent = nil
 			end
 		end
-		if knife then
-			blade:PivotTo(hands[1]:GetPivot() * CFrame.Angles(-0.85, 0.65, 0))
-			blade.Parent = workspace
+		if mode ~= "Mantle" and cyber.arc and (sidearm or selected or strike > 0) then
+			local wrist = hands[1]:GetPivot() * v(0,-0.085,0.34)
+			local elbow = cam.CFrame * v(1.11,-1.27,-0.39)
+			triggerSleeve:PivotTo(CFrame.lookAt(wrist,wrist+(wrist-elbow),cam.CFrame.UpVector))
+			triggerSleeve.Parent = workspace
+		else
+			triggerSleeve.Parent = nil
 		end
+		heldProp.show(selected, hands[1]:GetPivot(), true, workspace)
 		if stowed or mode == "Mantle" then
 			sleeve.Parent = nil
 		end
@@ -765,14 +836,16 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		lastCamLook = nil
 		swayVelY = 0
 		hideHands()
-		if knife and right and right:IsA("BasePart") then
-			blade:PivotTo(right.CFrame * CFrame.Angles(-1.3, 0, 0))
-			blade.Parent = workspace
+		-- CyberView attaches to its own solved hand. Only an unskinned
+		-- fallback uses the native limb, never both on the same frame.
+		if not carry and selected and right and right:IsA("BasePart") then
+			heldProp.show(selected, right.CFrame, false, workspace)
+		end
+		if stowed then
+			return
 		end
 		if carry and cyber.arc then
 			model:PivotTo(carry)
-		elseif stowed and back and back:IsA("BasePart") then
-			model:PivotTo(back.CFrame * CFrame.new(0.22, 0, back.Size.Z / 2 + 0.32) * CFrame.Angles(0.97, 0, -0.6))
 		elseif root and right and right:IsA("BasePart") then
 			local pos = right.Position + root.CFrame.UpVector * 0.28
 			model:PivotTo(CFrame.lookAt(pos, pos + root.CFrame.LookVector))
@@ -887,8 +960,8 @@ local function response(character: Model, pos: Vector3, hit: boolean, total: num
 	if length < 0.01 then
 		return
 	end
-	trail.Size = v(0.04, 0.04, length)
-	halo.Size = v(0.12, 0.12, length)
+	trail.Size = v(0.018, 0.018, length)
+	halo.Size = v(0.052, 0.052, length)
 	trail.CFrame = CFrame.lookAt((start + pos) * 0.5, pos)
 	halo.CFrame = trail.CFrame
 	flare.Position = start
@@ -900,7 +973,7 @@ player.CharacterAdded:Connect(function()
 	hits = 0
 	hitUntil = 0
 	nextPulse = -100
-	sprintCarry = 0
+	sprintCarry, tacticalCarry = 0, 0
 	shotCount = 0
 	lastShotAt = -100
 	absorbPitch, absorbYaw = 0, 0
@@ -911,6 +984,10 @@ player.CharacterAdded:Connect(function()
 end)
 return {
 	suit = cyber.suit,
+	aimBlend = function(focus: boolean, dt: number): number
+		local a = WeaponFeel.NextAim(view.aim, focus, dt)
+		return a * a * (3 - 2 * a)
+	end,
 	hideHands = hideHands,
 	render = render,
 	pulse = pulse,

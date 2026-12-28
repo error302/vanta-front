@@ -28,6 +28,7 @@ local CameraPolicy = require(script.Parent.Parent:WaitForChild("CameraPolicy"))
 local Inputs = require(script.Parent.Parent:WaitForChild("Inputs"))
 local GameAudio = require(script.Parent.Parent:WaitForChild("GameAudio"))
 local MouseLook = require(script.Parent.Parent:WaitForChild("MouseLook"))
+local TrialSelection = require(shared:WaitForChild("TrialSelection"))
 
 local player = Players.LocalPlayer
 local partyRoster = PartyRoster.new(player)
@@ -166,6 +167,14 @@ local function state_(): MenuState.State
 end
 
 local state: MenuState.State = state_()
+-- Server-confirmed Studio trial preset. Only an accepted selection is shown
+-- as equipped; pending and rejected requests never overwrite it.
+local trialSelection = TrialSelection.New(
+	player:GetAttribute("VFTrialPrimary"),
+	player:GetAttribute("VFSide"),
+	player:GetAttribute("VFMelee"),
+	player:GetAttribute("VFStartSlot")
+)
 -- Assigned after the UI helpers exist; the rank badge closes over it now.
 local navigate: (string) -> ()
 -- Snapshot of the last finished match. The server resets the live attributes
@@ -213,6 +222,37 @@ local shade = Instance.new("UIGradient")
 shade.Rotation = 0
 shade.Color = ColorSequence.new(hex(MenuTheme.Color.Void), hex(MenuTheme.Color.Backdrop))
 shade.Parent = backdrop
+-- Rewards place the operator on the right instead of beneath the center opening.
+local rewardShade = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.04),
+	NumberSequenceKeypoint.new(0.45, 0.14),
+	NumberSequenceKeypoint.new(0.59, 0.36),
+	NumberSequenceKeypoint.new(0.69, 1),
+	NumberSequenceKeypoint.new(0.90, 1),
+	NumberSequenceKeypoint.new(1, 0.54),
+})
+local portraitShade = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.31),
+	NumberSequenceKeypoint.new(0.27, 0.94),
+	NumberSequenceKeypoint.new(0.5, 1),
+	NumberSequenceKeypoint.new(0.73, 0.94),
+	NumberSequenceKeypoint.new(1, 0.31),
+})
+-- A vertical wash follows the portrait stage opening, leaving the live
+-- character clear and the floor dark enough to read the tier labels.
+local rewardWash = Instance.new("Frame")
+rewardWash.Name = "RewardWash"
+rewardWash.BackgroundColor3 = hex("040C16")
+rewardWash.BorderSizePixel = 0
+rewardWash.Size = UDim2.new(1, 240, 1, 110)
+rewardWash.Position = UDim2.fromOffset(-120, 0)
+rewardWash.Visible = false
+rewardWash.Parent = root
+local rewardFade = Instance.new("UIGradient")
+rewardFade.Rotation = 90
+rewardFade.Parent = rewardWash
+local ordinaryShade = shade.Transparency
+local rewardShadeOn = false
 local headerShade = Components.Frame(root, {
 	name = "HeaderWash",
 	size = UDim2.new(1, 240, 0, 240),
@@ -287,6 +327,8 @@ local nav = Components.Frame(root, {
 local navButtons: { [string]: TextButton } = {}
 local TAB_GAP = 8
 local navOrder = MenuState.VisibleTabs(#MenuData.Products)
+local navList = Components.List(nav, TAB_GAP, Enum.FillDirection.Horizontal)
+local sideNav = false
 local tabUnderline = Instance.new("Frame")
 tabUnderline.Name = "ActiveTabUnderline"
 tabUnderline.BackgroundColor3 = Color3.fromRGB(255, 165, 45)
@@ -403,10 +445,22 @@ local function applyLayout()
 		nav.Position = UDim2.fromOffset(margin, h + chrome.stackGap - lift)
 	end
 	headerShade.Size = UDim2.new(1, 240, 0, chrome.contentY - lift + 114)
+	-- Play is an entry point into the harbor. Deeper pages use the same
+	-- buttons in a short top row to free up both equipment lanes.
+	sideNav = lobby and safeW >= 1080 and safeH >= 605 and not state.playlistExpanded and readProfile().queue ~= "queued"
+	navList.FillDirection = if sideNav then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
+	local rowH = math.clamp(math.round(safeH * 0.057), 43, 64)
+	if sideNav then
+		local total = (rowH + TAB_GAP) * #navOrder - TAB_GAP
+		nav.Position = UDim2.fromOffset(margin + math.floor(safeW * 0.029), math.round(safeH * 0.45 - total * 0.5))
+		nav.Size = UDim2.fromOffset(math.floor(safeW * 0.255), total)
+	end
 	for _, id in navOrder do
 		local button = navButtons[id]
-		button.Size = UDim2.new(1 / #navOrder, -TAB_GAP * (#navOrder - 1) / #navOrder, 1, 0)
-		button.TextSize = math.clamp(math.round(18 * s), if safeW < 580 then 12 else 13, 20)
+		button.Size = if sideNav then UDim2.new(1, 0, 0, rowH)
+			else UDim2.new(1 / #navOrder, -TAB_GAP * (#navOrder - 1) / #navOrder, 1, 0)
+		button.TextSize = if sideNav then math.floor(rowH * 0.66)
+			else math.clamp(math.round(18 * s), if safeW < 580 then 12 else 13, 20)
 	end
 	local y = chrome.contentY - lift
 	local bottomSafe = chrome.bottomSafe
@@ -435,7 +489,7 @@ local function focusDestination(id: string)
 			target = badgeButton
 		end
 	end
-	if target and target.Visible and target.Selectable then
+	if target and target.Visible and target.Selectable and menuOpen and gui.Enabled and root.Interactable then
 		GuiService.SelectedObject = target
 	end
 end
@@ -500,9 +554,6 @@ local function setSetting(id: string, direction: number)
 		local index = table.find(list, if typeof(current) == "string" then current else "Medium") or 2
 		local nextIndex = math.clamp(index + direction, 1, #list)
 		player:SetAttribute(id, list[nextIndex])
-		if stage then
-			stage.setLow(list[nextIndex] == "Low")
-		end
 		sound("confirm")
 		persistSetting(id)
 		return
@@ -517,7 +568,7 @@ local function setSetting(id: string, direction: number)
 		persistSetting(id)
 		return
 	end
-	if id == "VFReducedMotion" or id == "VFColorblind" then
+	if id == "VFReducedMotion" or id == "VFReducedFlash" or id == "VFColorblind" then
 		-- Minus sets OFF and plus sets ON, so the stepper never flips backwards.
 		player:SetAttribute(id, direction > 0)
 		sound("confirm")
@@ -705,10 +756,10 @@ rebuild = function()
 		local active = id == state.destination
 		button.FontFace = Components.Face(Enum.FontWeight.Bold)
 		-- Pair the selected tab with the moving amber baseline.
-		button.BackgroundTransparency = if active then 0.03 else 1
-		button.TextStrokeTransparency = if active then 1 else 0.64
+		button.BackgroundTransparency = 1
+		button.TextStrokeTransparency = 0.54
 		button.BackgroundColor3 = hex(if active then "EAF2F7" else "10141A")
-		button.TextColor3 = hex(if active then "081420" else "D1DDE6")
+		button.TextColor3 = hex(if active then MenuTheme.Color.Amber else "D1DDE6")
 		local stroke = button:FindFirstChildOfClass("UIStroke")
 		if stroke then
 			stroke.Color = hex(MenuTheme.Color.Amber)
@@ -722,7 +773,7 @@ rebuild = function()
 		end
 		local label = MenuData.NavLabel(id)
 		button.Text = if layout.width < 650 then MenuData.ShortNavLabel(id) else label
-		button.TextXAlignment = Enum.TextXAlignment.Center
+		button.TextXAlignment = if sideNav then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 	end
 	shade.Transparency = if (
 			state.destination == "operators"
@@ -734,11 +785,19 @@ rebuild = function()
 			NumberSequenceKeypoint.new(0.23, 0.16),
 			NumberSequenceKeypoint.new(0.40, 0.93),
 			NumberSequenceKeypoint.new(0.5, 1),
-			NumberSequenceKeypoint.new(0.67, 0.86),
-			NumberSequenceKeypoint.new(0.84, 0.28),
+			NumberSequenceKeypoint.new(0.65, 0.73),
+			NumberSequenceKeypoint.new(0.79, 0.23),
 			NumberSequenceKeypoint.new(1, 0.06),
 		})
-		elseif state.destination == "store" or state.destination == "challenges"
+		elseif state.destination == "challenges" then (if layout.width < layout.height then portraitShade
+			else NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.20),
+				NumberSequenceKeypoint.new(0.30, 0.90),
+				NumberSequenceKeypoint.new(if layout.width < 740 then 0.41 else 0.45, 1),
+				NumberSequenceKeypoint.new(if layout.width < 740 then 0.51 else 0.64, 0.10),
+				NumberSequenceKeypoint.new(1, 0.04),
+			}))
+		elseif state.destination == "store"
 		then NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0.005),
 			NumberSequenceKeypoint.new(0.41, 0.10),
@@ -746,6 +805,9 @@ rebuild = function()
 			NumberSequenceKeypoint.new(1, 0.24),
 		})
 		else NumberSequence.new(0.025, 0.18)
+	ordinaryShade = shade.Transparency
+	rewardShadeOn = false
+	rewardWash.Visible = false
 	if state.destination ~= "operators" then
 		ctx.actions.preview(readProfile().operator)
 	end
@@ -756,13 +818,14 @@ rebuild = function()
 	if activeBtn and #navOrder > 0 then
 		local idx = table.find(navOrder, state.destination) or 1
 		local width = (nav.Size.X.Offset - TAB_GAP * (#navOrder - 1)) / #navOrder
-		local targetPos = nav.Position + UDim2.fromOffset((idx - 1) * (width + TAB_GAP), nav.Size.Y.Offset - 2)
-		local targetSize = UDim2.fromOffset(width, 2)
+		local targetPos = if sideNav then nav.Position + UDim2.fromOffset(-16, 9)
+			else nav.Position + UDim2.fromOffset((idx - 1) * (width + TAB_GAP), nav.Size.Y.Offset - 2)
+		local targetSize = if sideNav then UDim2.fromOffset(4, activeBtn.Size.Y.Offset - 18) else UDim2.fromOffset(width, 2)
 		if tabUnderlineTween then
 			tabUnderlineTween:Cancel()
 			tabUnderlineTween = nil
 		end
-		if player:GetAttribute("VFReducedMotion") == true then
+		if sideNav or tabUnderline.Size.Y.Offset > 2 or player:GetAttribute("VFReducedMotion") == true then
 			tabUnderline.Position = targetPos
 			tabUnderline.Size = targetSize
 		else
@@ -779,10 +842,10 @@ rebuild = function()
 		local button = navButtons[id]
 		local previous = navButtons[navOrder[i - 1]]
 		local nextButton = navButtons[navOrder[i + 1]]
-		button.NextSelectionLeft = previous
-		button.NextSelectionRight = nextButton
-		button.NextSelectionUp = nil
-		button.NextSelectionDown = nil
+		button.NextSelectionLeft = if sideNav then nil else previous
+		button.NextSelectionRight = if sideNav then nil else nextButton
+		button.NextSelectionUp = if sideNav then previous else nil
+		button.NextSelectionDown = if sideNav then nextButton else nil
 	end
 	local selected = GuiService.SelectedObject
 	local hasValidSelection = selected ~= nil
@@ -794,7 +857,8 @@ rebuild = function()
 		and menuOpen
 		and gui.Enabled
 		and root.Interactable
-		and UserInputService.GamepadEnabled
+		and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+		and destinationButton.Visible
 		and destinationButton.Selectable
 		and not hasValidSelection
 	then
@@ -804,7 +868,6 @@ end
 
 -- Build navigation buttons once.
 do
-	Components.List(nav, TAB_GAP, Enum.FillDirection.Horizontal)
 	for index, id in navOrder do
 		local label = MenuData.NavLabel(id)
 		local button = Components.Button(nav, {
@@ -846,6 +909,9 @@ ctx = setmetatable({
 		return value
 	end,
 	queueEnabled = queueEnabled,
+	trialSelection = function()
+		return trialSelection
+	end,
 	placeMap = placeMap,
 	lastResult = function()
 		return lastResult
@@ -880,8 +946,36 @@ ctx = setmetatable({
 		playlist = function(id: string)
 			send("Playlist", id)
 		end,
-		trial = function(id: string)
-			send("TrialWeapon", id)
+		trial = function(value: any, label: string?)
+			local request: any = nil
+			if type(value) == "table" then
+				request = {
+					preset = {
+						primary = value.Gun,
+						secondary = value.Secondary,
+						melee = value.Melee,
+						start = value.start,
+					},
+				}
+			elseif type(value) == "string" then
+				request = { id = value }
+			end
+			if not request then
+				return
+			end
+			local token = TrialSelection.Begin(trialSelection, label)
+			local event = resolveRemote()
+			if event then
+				event:FireServer("TrialWeapon", { id = request.id, preset = request.preset, token = token })
+			else
+				TrialSelection.Acknowledge(trialSelection, {
+					ok = false,
+					reason = "Offline",
+					token = token,
+					selection = trialSelection.confirmed,
+				})
+				say("Preset not equipped: " .. TrialSelection.ReasonText("Offline"))
+			end
 		end,
 		build = function(code: number)
 			if stage then
@@ -1032,7 +1126,38 @@ local function startRender()
 			camera.CameraType = Enum.CameraType.Scriptable
 		end
 		if stage then
-			stage.update(dt, state.destination)
+			local armory = content:FindFirstChild("LoadoutFrame")
+			local view = state.destination
+			if view == "loadout" and armory and not armory:GetAttribute("Gunsmith") then
+				view = if armory:GetAttribute("VFRewardView") == true then "rewards" else "kit"
+			end
+			local rewards = view == "rewards"
+			local slot = if rewards and armory then armory:FindFirstChild("RewardStage", true) else nil
+			local opening = if slot and slot:IsA("Frame") then slot else nil
+			if rewards ~= rewardShadeOn then
+				rewardShadeOn = rewards
+				local tall = layout.width < layout.height
+				shade.Transparency = if rewards then (if tall then portraitShade else rewardShade) else ordinaryShade
+				rewardWash.Visible = rewards and tall
+				if rewardWash.Visible and opening then
+					local height = math.max(1, rewardWash.AbsoluteSize.Y)
+					local top = math.clamp(opening.AbsolutePosition.Y / height, 0.08, 0.76)
+					local bottom = math.clamp(top + opening.AbsoluteSize.Y / height, top + 0.06, 0.93)
+					rewardFade.Transparency = NumberSequence.new({
+						NumberSequenceKeypoint.new(0, 0.39),
+						NumberSequenceKeypoint.new(top - 0.06, 0.38),
+						NumberSequenceKeypoint.new(top, 1),
+						NumberSequenceKeypoint.new(bottom - 0.03, 1),
+						NumberSequenceKeypoint.new(bottom + 0.025, 0.24),
+						NumberSequenceKeypoint.new(1, 0.06),
+					})
+				end
+			end
+			if view == "challenges" then
+				local subject = content:FindFirstChild("ChallengeStage")
+				opening = if subject and subject:IsA("Frame") then subject else nil
+			end
+			stage.update(dt, view, opening)
 		end
 		local userInput = UserInputService
 		if userInput.MouseIconEnabled ~= true then
@@ -1281,11 +1406,23 @@ player.CharacterAdded:Connect(function()
 	end
 end)
 
+local scheduleRefresh: () -> ()
 -- React to server profile and queue changes.
 task.spawn(function()
 	local remote = ReplicatedStorage:WaitForChild("VF_Menu", 15)
 	if remote and remote:IsA("RemoteEvent") then
-		local listener = remote.OnClientEvent:Connect(function(reason)
+		local listener = remote.OnClientEvent:Connect(function(reason, detail)
+			if reason == "TrialWeapon" and type(detail) == "table" then
+				if TrialSelection.Acknowledge(trialSelection, detail) then
+					if detail.ok == true then
+						scheduleRefresh()
+					else
+						say("Preset not equipped: " .. TrialSelection.ReasonText(detail.reason))
+						scheduleRefresh()
+					end
+				end
+				return
+			end
 			local message = if reason == "Unavailable" then "Match full or ending. Try again shortly."
 				elseif reason == "VoteBusy" then "Arena in use. Join the open vote or try Foundry."
 				elseif reason == "VoteTimeout" then "No second player joined. Choose a mode to try again."
@@ -1303,7 +1440,7 @@ task.spawn(function()
 	end
 end)
 local queuedRefresh = false
-local function scheduleRefresh()
+scheduleRefresh = function()
 	if queuedRefresh or not menuOpen then
 		return
 	end
@@ -1327,6 +1464,26 @@ local function scheduleRefresh()
 		rebuild()
 	end)
 end
+local trialSyncQueued = false
+local function syncTrialFromAttrs()
+	if trialSyncQueued then
+		return
+	end
+	trialSyncQueued = true
+	task.defer(function()
+		trialSyncQueued = false
+		local changed = TrialSelection.Sync(
+			trialSelection,
+			player:GetAttribute("VFTrialPrimary"),
+			player:GetAttribute("VFSide"),
+			player:GetAttribute("VFMelee"),
+			player:GetAttribute("VFStartSlot")
+		)
+		if changed and state.destination ~= "loadout" then
+			scheduleRefresh()
+		end
+	end)
+end
 for _, attribute in
 	{
 		"VFLevel",
@@ -1341,21 +1498,55 @@ for _, attribute in
 		"VFSecondary",
 		"VFTrialPrimary",
 		"VFSide",
+		"VFMelee",
+		"VFStartSlot",
 		"VFArcBuild",
 	}
 do
 	player:GetAttributeChangedSignal(attribute):Connect(function()
+		if
+			attribute == "VFTrialPrimary"
+			or attribute == "VFSide"
+			or attribute == "VFMelee"
+			or attribute == "VFStartSlot"
+		then
+			syncTrialFromAttrs()
+		end
 		-- Armory already redrew these choices. A server echo must not close the active socket.
-		if state.destination == "loadout" and (attribute == "VFArcBuild" or attribute == "VFSide" or attribute == "VFTrialPrimary") then
+		if
+			state.destination == "loadout"
+			and (
+				attribute == "VFArcBuild"
+				or attribute == "VFSide"
+				or attribute == "VFTrialPrimary"
+				or attribute == "VFMelee"
+				or attribute == "VFStartSlot"
+			)
+		then
 			return
 		end
 		scheduleRefresh()
 	end)
 end
 
+-- Keep the same stage when a saved profile arrives after the menu is built.
+player:GetAttributeChangedSignal("VFGraphicsPreset"):Connect(function()
+	if stage and not destroyed then
+		stage.setLow(player:GetAttribute("VFGraphicsPreset") == "Low")
+	end
+end)
 player:GetAttributeChangedSignal("VFPlaylist"):Connect(scheduleRefresh)
 player:GetAttributeChangedSignal("VFVoteId"):Connect(scheduleRefresh)
-for _, key in { "VFMap", "VFPracticeAvailable", "VFVoteMode", "VFRotationMap", "VFMatchMode", "VFPvP" } do
+local function refreshLobbyAccess()
+	if state.destination == "play" and not content:FindFirstChild("FriendsPanel", true) then
+		scheduleRefresh()
+	end
+end
+Players.PlayerAdded:Connect(refreshLobbyAccess)
+Players.PlayerRemoving:Connect(refreshLobbyAccess)
+ReplicatedStorage:GetAttributeChangedSignal("VFHarborPlayers"):Connect(refreshLobbyAccess)
+ReplicatedStorage:GetAttributeChangedSignal("VFMatchPhase"):Connect(refreshLobbyAccess)
+for _, key in { "VFMap", "VFPracticeAvailable", "VFVoteMode", "VFRotationMap", "VFMatchMode", "VFPvP", "VFLocalQueue" } do
 	ReplicatedStorage:GetAttributeChangedSignal(key):Connect(scheduleRefresh)
 end
 GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(scheduleRefresh)

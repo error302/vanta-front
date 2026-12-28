@@ -1,6 +1,9 @@
 --!strict
 -- Remove only our own last local transform before native camera input runs.
 local clips = require(game.ReplicatedStorage.shared.ZeroMotion)
+local audio = require(script.Parent.GameAudio)
+local mixer = require(game.ReplicatedStorage.shared.AudioMixer)
+local feet = require(script.Parent.Footwork).localFeet
 local input = game:GetService("UserInputService")
 local player = game.Players.LocalPlayer
 local gui = Instance.new("ScreenGui")
@@ -27,56 +30,124 @@ input.InputBegan:Connect(function(i, used)
 end)
 local phase, bank, bob, bankV, bobV = 0, 0, 0, 0, 0
 local offset = CFrame.identity
-local last: CFrame? = nil
+local applied = false
+local presented: CFrame? = nil
+-- Undo only our own last local transform. Small native changes (mouse look,
+-- camera bob, shoulder drift) still sit inside the undo tolerance, so the
+-- offset cannot accumulate into permanent roll or a lower eye line. A large
+-- jump (spawn, view change, respawn placement) skips the undo for that frame
+-- and starts clean on the next one.
 local function before(cam: Camera)
-	if last and cam.CFrame:FuzzyEq(last, 0.0001) then
-		cam.CFrame = cam.CFrame * offset:Inverse()
+	if applied and presented then
+		local current = cam.CFrame
+		local moved = (current.Position - presented.Position).Magnitude
+		local turned = math.max(
+			(current.LookVector - presented.LookVector).Magnitude,
+			(current.UpVector - presented.UpVector).Magnitude
+		)
+		if moved < 0.6 and turned < 0.45 then
+			cam.CFrame = current * offset:Inverse()
+		end
 	end
-	last = nil
+	applied = false
+	presented = nil
 end
--- Exact critical damping with a constant goal over a render step.
-local function spring(x: number, v: number, target: number, dt: number, k: number)
-	local a = x - target
-	local b = v + k * a
-	local d = math.exp(-k * dt)
-	return target + (a + b * dt) * d, (v - b * k * dt) * d
-end
+local spring = clips.spring
 local elapsed = 0
 local old = Vector3.zero
 local floorY: number? = nil
 local stepOffset = 0
 local dip, dipV, airTime, fallSpeed = 0, 0, 0, 0
-local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet: boolean)
+local previousBody: Humanoid? = nil
+local nextContact = 0
+local shift, shiftRate = 0, 0
+local previousMode, nextGear = "", 0
+local lastTravel = Vector3.zero
+local function reset()
+	applied = false
+	presented = nil
+	offset = CFrame.identity
+	phase, bank, bob, bankV, bobV = 0, 0, 0, 0, 0
+	dip, dipV, airTime, fallSpeed = 0, 0, 0, 0
+	shift, shiftRate = 0, 0
+	floorY = nil
+	stepOffset = 0
+	previousMode, nextGear = "", 0
+	lastTravel = Vector3.zero
+end
+local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet: boolean, mode: string, aim: number)
+	if previousBody ~= h then
+		previousBody = h
+		lastTravel = Vector3.zero
+		phase, nextContact, stepOffset = 0, 0, 0
+		shift, shiftRate = 0, 0
+		dip, dipV, airTime, fallSpeed = 0, 0, 0, 0
+		bank, bankV, bob, bobV = 0, 0, 0, 0
+		floorY = nil
+		applied = false
+		presented = nil
+		offset = CFrame.identity
+	end
 	local root = h.RootPart
 	if not root then
 		return
 	end
+	if mode ~= previousMode then
+		previousMode = mode
+		if mode == "Slide" then
+			audio.Play("SlideStart")
+		elseif mode == "Tactical" and os.clock() >= nextGear then
+			nextGear = os.clock() + 0.65
+			audio.Play("GearLift")
+		end
+	end
 	local vel = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
 	local speed = vel.Magnitude
-	local mode = h:GetAttribute("VFMode") or "Idle"
-	local walking = mode == "Walk" or mode == "Tactical" or mode == "Sprint" or mode == "Crouch"
+	local walking = mode == "Walk" or mode == "Tactical" or mode == "Sprint" or mode == "Crouch" or mode == "Focus"
 	local ground = h.FloorMaterial ~= Enum.Material.Air
 	-- Landing weight: only a real fall counts, so stair steps and floor flicker stay quiet.
 	if ground then
 		if airTime > 0.08 and fallSpeed < -10 then
-			dipV += math.clamp(-fallSpeed * 0.006, 0, 0.18)
+			-- Spring velocity is in studs per second. Limit a landing to
+			-- about a tenth of a stud of displacement at the default setting.
+			dipV += math.clamp((-fallSpeed - 10) * 0.22, 0, 5.5)
 		end
 		airTime, fallSpeed = 0, 0
 	else
 		airTime += dt
 		fallSpeed = math.min(fallSpeed, root.AssemblyLinearVelocity.Y)
 	end
-	local step = if walking and ground then math.min(speed / 22, 1) else 0
-	phase = (phase + dt * math.min(speed, 26) * math.pi * 2 / clips.stride(speed)) % (math.pi * 2)
+	local step = if walking and ground then math.min(speed / 26, 1) else 0
+	-- Crawling still drives the alternating knees and shoulders. It must
+	-- never generate upright footstep sounds, camera bob or a running bank.
+	local stride = (walking or mode == "Prone") and ground
+	local nextPhase, contact = clips.advance(phase, if stride then speed else 0, dt)
+	phase = nextPhase
+	feet.sync(phase, mode)
+	if walking and contact and os.clock() >= nextContact then
+		-- Subtract half a frame of quantization from the next deadline so
+		-- near-180 ms alternating contacts don't routinely lose one foot.
+		nextContact = os.clock() + mixer.StepInterval(speed) - math.min(dt / 2, 0.025)
+		audio.Footstep(mixer.Surface(h.FloorMaterial.Name), speed, mode == "Crouch")
+	end
 	local running = clips.sprint(speed)
 	local crouched = mode == "Crouch"
-	local pelvis = clips.body(phase / (2 * math.pi), running, if crouched then 1 else 0)
-	local bobTarget = pelvis + (if crouched then 0.268 else 0.066 + 0.053 * running)
-	local lateral = math.clamp(vel:Dot(cam.CFrame.RightVector) / 24, -1, 1)
-	local lean = if mode == "Dive" then 0.045 elseif mode == "Slide" then 0.03 elseif walking then 0.017 else 0
+	local pelvis = clips.body(phase, running, if crouched then 1 else 0)
+	local bobTarget = pelvis + (if crouched then 0.268 else 0.072 + 0.068 * running)
+	local lateral = math.clamp(vel:Dot(cam.CFrame.RightVector) / 28, -1, 1)
+	local travel = if ground and speed > 5 and (walking or mode == "Slide") then vel.Unit else Vector3.zero
+	local turn = clips.corner(lastTravel:Cross(travel).Y, lastTravel:Dot(travel), speed, dt)
+	lastTravel = travel
+	local lean = if mode == "Dive"
+		then 0.14
+		elseif mode == "Slide" then 0.115
+		elseif mode == "Tactical" then 0.048
+		elseif walking then 0.032
+		else 0
 	local amount = (player:GetAttribute("VFCameraMotion") or 100) / 100
-	local rise = if floorY then root.Position.Y - floorY else 0
-	floorY = if ground and walking then root.Position.Y else nil
+	local groundY = root.Position.Y - h.HipHeight
+	local rise = if floorY then groundY - floorY else 0
+	floorY = if ground and walking then groundY else nil
 	if floorY and math.abs(rise) < 1.1 then
 		stepOffset = math.clamp(stepOffset - rise, -0.65, 0.65) * math.exp(-dt * 13)
 	else
@@ -84,17 +155,26 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 	end
 	if quiet or amount == 0 then
 		bank, bob, bankV, bobV = 0, 0, 0, 0
+		shift, shiftRate = 0, 0
 		dip, dipV = 0, 0
 	else
-		bank, bankV = spring(bank, bankV, -lean * lateral * amount, dt, 28)
-		bob, bobV = spring(bob, bobV, if first then 1.2 * amount * bobTarget * step else 0, dt, 24)
-		dip, dipV = spring(dip, dipV, 0, dt, 20)
-		offset = CFrame.new(0, bob - dip, 0) * CFrame.Angles(0, 0, bank)
+		-- Follow actual side travel. Keep the spring on the visible arms,
+		-- never on keyboard input, the camera heading or the character root.
+		local goal = if ground and walking then lateral * amount else 0
+		shift, shiftRate = spring(shift, shiftRate, goal, dt, 23)
+		bank, bankV = spring(bank, bankV, (0.024 * turn - lean * lateral) * amount, dt, 24)
+		bob, bobV = spring(bob, bobV, if first then 1.35 * amount * bobTarget * step else 0, dt, 26)
+		dip, dipV = spring(dip, dipV, 0, dt, 22)
+		-- Keep the spring running beneath ADS so releasing aim doesn't
+		-- restart the stride or snap a sideways bank back to level.
+		local free = 1 - aim
+		offset = CFrame.new(0, (bob - dip * amount) * free, 0) * CFrame.Angles(0, 0, bank * free)
 		if first then
-			offset += cam.CFrame:VectorToObjectSpace(Vector3.yAxis * stepOffset * amount)
+			offset += cam.CFrame:VectorToObjectSpace(Vector3.yAxis * stepOffset * amount * free)
 		end
 		cam.CFrame = cam.CFrame * offset
-		last = cam.CFrame
+		applied = true
+		presented = cam.CFrame
 	end
 	elapsed += dt
 	if elapsed >= 0.1 then
@@ -114,9 +194,13 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 	end
 end
 return {
+	weightShift = function()
+		return shift, math.min(math.abs(shiftRate) / 16, 1)
+	end,
 	phase = function()
-		return phase
+		return phase * 2 * math.pi
 	end,
 	before = before,
 	after = after,
+	reset = reset,
 }

@@ -102,6 +102,17 @@ function MenuState.BeginDeploy(state: State, mapId: string): boolean
 	return true
 end
 
+-- One shared arena. A direct deploy cannot interrupt another player's
+-- solo run. With peers present, offer the existing mode picker first.
+function MenuState.HarborAction(count: number, versus: boolean, phase: string?, peers: boolean): string
+	if phase == "Results" or count >= 12 or (count > 0 and not versus) then
+		return "busy"
+	elseif versus then
+		return "join"
+	end
+	return if peers then "choose" else "solo"
+end
+
 -- A queue admission can reach the client before it opens the briefing.
 -- Direct deployments send once, after the server has installed the session.
 function MenuState.DeployStep(target: string, admitted: string?, queue: string?, sent: boolean): string

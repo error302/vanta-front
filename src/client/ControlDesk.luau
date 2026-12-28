@@ -34,13 +34,17 @@ local function box(parent: Instance, name: string, x: number, y: number, w: numb
 	r.Parent = b
 	return b
 end
-local launcher = box(gui, "Settings", 12, 72, 44, 40, ink)
-launcher.BackgroundTransparency = 1
+local launcher = box(gui, "Settings", 12, 72, 40, 36, ink)
+launcher.BackgroundTransparency = 0.36
 launcher.TextSize = 10
 launcher.TextStrokeTransparency = 0.25
 launcher.TextColor3 = white
 launcher.Text = ""
 launcher.AnchorPoint = Vector2.new(1, 0.5)
+local launcherStroke = Instance.new("UIStroke")
+launcherStroke.Color = Color3.fromHex("88DEEC")
+launcherStroke.Transparency = 0.68
+launcherStroke.Parent = launcher
 for i = -1, 1 do
 	local rule = Instance.new("Frame")
 	rule.BorderSizePixel = 0
@@ -672,6 +676,10 @@ local function open()
 	redraw()
 end
 launcher.Activated:Connect(open)
+local padControls = inputs.openControls:Connect(open)
+launcher.Destroying:Once(function()
+	padControls:Disconnect()
+end)
 switch.Activated:Connect(changeTab)
 apply.Activated:Connect(function()
 	close(true)
@@ -731,7 +739,7 @@ input.InputBegan:Connect(function(i, processed)
 	local k = i.KeyCode
 	local key = Enum.KeyCode
 	if not layer.Visible then
-		if not processed and (k == key.F4 or (k == key.DPadRight and not inputs.isHeld("Aim"))) then
+		if not processed and k == key.F4 then
 			open()
 		end
 		return
@@ -873,9 +881,15 @@ local function finish(cam: Camera, focus: boolean)
 	if not cf or layer.Visible or not inputs.enabled() or cam.CameraType ~= Enum.CameraType.Custom then
 		return
 	end
+	-- Gamepad and touch right-stick look belongs to the native camera. Never
+	-- scale or re-anchor their frames here, or ADS gain changes snap the view.
+	if input.PreferredInput ~= Enum.PreferredInput.KeyboardAndMouse then
+		pitchLead, yawLead = 0, 0
+		return
+	end
 	local menuSensitivity = (player:GetAttribute("VFSensitivity") or 100) / 100
 	local adsSensitivity = (player:GetAttribute("VFAdsSensitivity") or 100) / 100
-	local factor = (if focus then live[3] / 100 * adsSensitivity else 1) * menuSensitivity
+	local factor = cameraPolicy.LookGain(true, focus, menuSensitivity, adsSensitivity, live[3] / 100)
 	local x, y = live[1] * factor / 100, live[2] * factor / 100
 	local p0, y0 = cf:ToOrientation()
 	local p1, y1, r = cam.CFrame:ToOrientation()

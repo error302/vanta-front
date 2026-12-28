@@ -39,9 +39,29 @@ local function sky()
 	grade.Parent = lighting
 	-- Deployment and the lobby switch independently. Do not leave a tween
 	-- running that can overwrite the new map's exposure after a fast deploy.
+	local tier = quality.preset()
+	local pressure, frames, elapsed = 0, 0, 0
+	game:GetService("RunService").PreRender:Connect(function(dt)
+		if pressure >= 2 or not clouds.Enabled or dt > 0.2 then
+			return
+		end
+		elapsed += dt
+		frames += 1
+		if elapsed >= 1.25 then
+			pressure = quality.weatherPressure(pressure, elapsed, frames)
+			frames, elapsed = 0, 0
+			if pressure == 2 then
+				clouds.Enabled = false
+			end
+		end
+	end)
 	local function weather(harbor: boolean)
+		if quality.preset() ~= tier then
+			tier = quality.preset()
+			pressure, frames, elapsed = 0, 0, 0
+		end
 		local simple = quality.low()
-		clouds.Enabled = not simple
+		clouds.Enabled = not simple and pressure < 2
 		clouds.Cover = if harbor then 0.68 else 0.42
 		clouds.Color = if harbor then rgb("889DB2") else rgb("9DB2C9")
 		bloom.Intensity = if simple then 0.055 elseif harbor then 0.24 else 0.105
@@ -64,10 +84,10 @@ return function()
 		end
 		if item.Name == "Cargo" then
 			local p = item.Position
-			local coat = if p.Z < -30 then "923F35"
-				elseif p.X > 30 then (if p.Z > 30 then "99452E" else "205673")
-				elseif p.X < -40 then "354C6B"
-				else "236565"
+			local coat = if p.Z < -30 then "784134"
+				elseif p.X > 30 then (if p.Z > 30 then "864D37" else "345767")
+				elseif p.X < -40 then "455868"
+				else "3C6267"
 			item.Color = rgb(coat):Lerp(steel, ((item:GetAttribute("Serial") or 0) % 4) * 0.055)
 		elseif item.Name == "Deck" then
 			item.Color = rgb("283947")
@@ -99,9 +119,22 @@ return function()
 		p.Parent = scene
 		return p
 	end
-	local sea = part("Channel", v(0, -2.6, 0), v(1400, 1, 1400), rgb("214753"))
-	sea.Material = Enum.Material.Glass
-	sea.Reflectance = 0.24
+	-- Four strips keep the channel at the horizon without shading a second
+	-- full-size deck under the opaque quay or the off-site practice map.
+	local harbor = require(game.ReplicatedStorage.shared.DeadHarbor)
+	local halfX, halfZ = harbor.width * 0.5 - 1, harbor.depth * 0.5 - 1
+	local extent = 540
+	local sea: { BasePart } = {}
+	for _, side in { -1, 1 } do
+		table.insert(sea, part("Channel", v(0, -2.6, side * (extent + halfZ) / 2),
+			v(2 * extent, 1, extent - halfZ), rgb("214753")))
+		table.insert(sea, part("Channel", v(side * (extent + halfX) / 2, -2.6, 0),
+			v(extent - halfX, 1, 2 * halfZ), rgb("214753")))
+	end
+	for _, water in sea do
+		water.Material = Enum.Material.Glass
+		water.Reflectance = 0.24
+	end
 	local lights: { PointLight } = {}
 	if not workspace:FindFirstChild("DH_Static") then
 		local horizon = Instance.new("Model")
@@ -113,7 +146,7 @@ return function()
 		require(script.Parent.HarborApron)(scene)
 	end
 	local sources: { BasePart } = {}
-	for _, spec in require(game.ReplicatedStorage.shared.DeadHarbor).floodlights do
+	for _, spec in harbor.floodlights do
 		local x, z, h = table.unpack(spec)
 		local tip = v(x, h, z)
 		part("Mast", tip / 2 + v(x / 2, 0, z / 2), v(0.24, h, 0.24), steel)
@@ -122,13 +155,14 @@ return function()
 		local hue = if x < 0 then rgb("8ECAF5") else warm
 		for _, s in { -1, 1 } do
 			local center = tip + v(1.5 * s, 0, 0)
-			part("Hood", center, v(1.4, 0.32, 1.18), steel)
-			local lamp = part("Flood", center - v(0, 0.195, 0), v(1.28, 0.12, 1.08), hue)
+			local hood = part("Hood", center, v(1.4, 0.32, 1.18), steel)
+			hood.Orientation = v(-18, 0, 14 * s)
+			local lamp = part("Flood", center, v(1.12, 0.06, 0.90), hue)
 			lamp.Material = Enum.Material.Neon
-			lamp.Orientation = v(-18, 0, 14 * s)
+			lamp.CFrame = hood.CFrame * CFrame.new(0, -0.17, 0)
 			if not quality.low() then
 				local glow = Instance.new("BillboardGui")
-				glow.Size = UDim2.fromScale(14, 14)
+				glow.Size = UDim2.fromScale(8, 8)
 				glow.StudsOffsetWorldSpace = v(0, -0.18, 0)
 				glow.LightInfluence = 0
 				glow.MaxDistance = 145
@@ -138,7 +172,7 @@ return function()
 				halo.Size = UDim2.fromScale(1, 1)
 				halo.BackgroundTransparency = 1
 				halo.ImageColor3 = hue
-				halo.ImageTransparency = 0.23
+				halo.ImageTransparency = 0.39
 				halo.Parent = glow
 			end
 			if s == 1 then
@@ -178,8 +212,8 @@ return function()
 			face.LightInfluence = 0.4
 			face.Parent = plate
 			local title = Instance.new("TextLabel")
-			title.Size = UDim2.fromScale(0.92, if detail then 0.42 else 0.72)
-			title.Position = UDim2.fromScale(0.04, 0.12)
+			title.Size = UDim2.fromScale(0.84, if detail then 0.4 else 0.68)
+			title.Position = UDim2.fromScale(0.08, 0.14)
 			title.BackgroundTransparency = 1
 			title.Font = Enum.Font.Oswald
 			title.TextScaled = true
@@ -225,6 +259,8 @@ return function()
 	local tracked: { [Instance]: boolean } = {}
 	local savedGui: { [Overlay]: boolean } = {}
 	local savedReflect: { [BasePart]: number } = {}
+	local trim: { [BasePart]: Enum.Material } = {}
+	local filmOpacity: { [BasePart]: number } = {}
 	local function collect(root: Instance)
 		for _, item in root:GetDescendants() do
 			if tracked[item] then
@@ -236,6 +272,12 @@ return function()
 			elseif item:IsA("BasePart") then
 				tracked[item] = true
 				savedReflect[item] = item.Reflectance
+				if not item.CanCollide and not item.CanQuery and item.Material == Enum.Material.Metal then
+					trim[item] = item.Material
+				end
+				if item.Name == "Runoff" or item.Name == "Sheen" then
+					filmOpacity[item] = item.Transparency
+				end
 			end
 		end
 	end
@@ -264,6 +306,9 @@ return function()
 			light.Enabled = lit
 		end
 	end
+	-- The collision floor stays Asphalt for footstep audio and movement.
+	-- Only the visible surface switches to the inexpensive shader on Low.
+	local pavement: BasePart? = nil
 	local function applyPreset()
 		local low = quality.low()
 		syncLights()
@@ -277,9 +322,32 @@ return function()
 				p.Reflectance = if low then 0 else reflect
 			end
 		end
-		sea.Material = if low then Enum.Material.SmoothPlastic else Enum.Material.Glass
+		-- Avoid drawing 96 overlapping translucent details on the low preset.
+		for film, transparency in filmOpacity do
+			if film.Parent then
+				film.Transparency = if low then 1 else transparency
+			end
+		end
+		for _, water in sea do
+			water.Material = if low then Enum.Material.SmoothPlastic else Enum.Material.Glass
+		end
+		for item, material in trim do
+			if item.Parent then
+				item.Material = if low then Enum.Material.SmoothPlastic else material
+			end
+		end
 		local deck = map:FindFirstChild("Deck")
 		if deck and deck:IsA("BasePart") then
+			if low and not pavement then
+				local surface = part("Apron", deck.Position, deck.Size, rgb("465F70"))
+				surface.CFrame = deck.CFrame
+				surface.Material = Enum.Material.SmoothPlastic
+				pavement = surface
+			end
+			if pavement then
+				pavement.Transparency = if low then 0 else 1
+			end
+			deck.LocalTransparencyModifier = if low then 1 else 0
 			deck.Reflectance = if low then 0 else 0.09
 		end
 	end

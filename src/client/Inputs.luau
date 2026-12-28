@@ -43,6 +43,15 @@ Inputs.changed = changed.Event
 -- Fires only for user remaps, never for applying a saved map on join.
 local remapped = Instance.new("BindableEvent")
 Inputs.remapped = remapped.Event
+local equipment = Instance.new("BindableEvent")
+Inputs.equipment = equipment.Event
+local openControls = Instance.new("BindableEvent")
+Inputs.openControls = openControls.Event
+local aimDown = false
+function Inputs.aimModifier(): boolean
+	-- The pad chord uses a physical trigger even with toggle ADS enabled.
+	return aimDown
+end
 local context = Instance.new("InputContext")
 context.Name = "VF_Training"
 context.Sink = false
@@ -99,11 +108,14 @@ local function setCrouch()
 		release("Crouch")
 	end
 end
--- Keyboard and pad share the touch gesture. Tap to coast, tap again to
--- stand, or hold past the tap window and lift to cancel deliberately.
+-- Keyboard and pad share the touch gesture. Tap to coast; a second tap
+-- cancels on release, while keeping the key down holds the crouch instead of
+-- swallowing the press. Holding past the tap window and lifting cancels.
 local function crouchEdge(pressed: boolean)
 	if pressed and actionTap then
 		actionTap = false
+		actionCrouch = true
+		actionStart = -1
 		setCrouch()
 		return
 	end
@@ -141,6 +153,7 @@ local function crouchEdge(pressed: boolean)
 	setCrouch()
 end
 local function cancel()
+	aimDown = false
 	pendingTrigger = nil
 	for name in bindings do
 		release(name)
@@ -165,6 +178,72 @@ function Inputs.setContext(nextMode: string)
 	mode = nextMode
 	refresh()
 end
+-- Use the same input context, lifecycle and prompts as the rest of the kit.
+-- Keep saved movement remaps. In a conflicting legacy profile the item moves
+-- to the first free backup key and its label changes with the binding.
+local kitKeys = {
+	{ name = "Frag", key = Enum.KeyCode.G, text = "G", backup = Enum.KeyCode.Seven, alt = "7" },
+	{ name = "Smoke", key = Enum.KeyCode.B, text = "B", backup = Enum.KeyCode.Eight, alt = "8" },
+	{ name = "Sweep", key = Enum.KeyCode.Four, text = "4", tier = 1 },
+	{ name = "Drone", key = Enum.KeyCode.Five, text = "5", tier = 2 },
+	{ name = "Shield", key = Enum.KeyCode.Six, text = "6", tier = 3 },
+}
+local keyboard: { InputBinding } = {}
+local labels: { string } = {}
+local function bindKit(name: string, key: Enum.KeyCode, callback: () -> ()): InputBinding
+	local action = Instance.new("InputAction")
+	action.Name = name
+	action.Type = Enum.InputActionType.Bool
+	local binding = Instance.new("InputBinding")
+	binding.KeyCode = key
+	binding.Parent = action
+	action.Pressed:Connect(function()
+		if context.Enabled then
+			callback()
+		end
+	end)
+	action.Parent = context
+	return binding
+end
+for i, item in kitKeys do
+	keyboard[i] = bindKit(item.name, item.key, function()
+		equipment:Fire(if item.tier then "Streak" else item.name, item.tier)
+	end)
+	labels[i] = "[ " .. item.text .. " ]"
+end
+bindKit("UseEquipment", Enum.KeyCode.ButtonR3, function()
+	equipment:Fire(if aimDown then "Smoke" else "Frag")
+end)
+bindKit("UseStreak", Enum.KeyCode.DPadRight, function()
+	-- The same action chooses exactly one destination. A second raw
+	-- D-pad listener could open settings mid-chord and disable the kit.
+	if aimDown then
+		equipment:Fire("NextStreak")
+	else
+		openControls:Fire()
+	end
+end)
+function Inputs.kitHint(index: number, pad: boolean): string
+	if pad then
+		return if index == 1 then "R3" elseif index == 2 then "LT + R3" else "LT + RIGHT"
+	end
+	return labels[index]
+end
+local function refreshKitKeys()
+	for i, item in kitKeys do
+		local conflict = false
+		if item.backup then
+			for _, binding in bindings do
+				if binding.KeyCode == item.key then
+					conflict = true
+					break
+				end
+			end
+		end
+		keyboard[i].KeyCode = if conflict and item.backup then item.backup else item.key
+		labels[i] = "[ " .. (if conflict and item.alt then item.alt else item.text) .. " ]"
+	end
+end
 function Inputs.remap(name: string, key: Enum.KeyCode): boolean
 	local binding = bindings[name]
 	if not binding then
@@ -187,6 +266,7 @@ function Inputs.remap(name: string, key: Enum.KeyCode): boolean
 	end
 	release(name)
 	binding.KeyCode = key
+	refreshKitKeys()
 	remapped:Fire()
 	return true
 end
@@ -218,6 +298,7 @@ function Inputs.apply(map: { [string]: Enum.KeyCode })
 			binding.KeyCode = key
 		end
 	end
+	refreshKitKeys()
 end
 function Inputs.restore(map: { [string]: Enum.KeyCode }, silent: boolean?)
 	Inputs.apply(map)
@@ -265,6 +346,9 @@ for name, key in defaults do
 				physicalFire = pressed
 			end
 			pressed = physicalFire or next(fireTouches) ~= nil
+		end
+		if name == "Aim" then
+			aimDown = pressed
 		end
 		if name == "Crouch" then
 			crouchEdge(pressed)

@@ -104,6 +104,7 @@ local function sync(leaving: Player?)
 	end
 	local previous = roster[1]
 	roster = nextRoster
+	send("VFHarborPlayers", #roster)
 	for _, p in roster do
 		if not s.Players[p.UserId] and pvp and s.mode.livesPerRound and s.Phase == "Active" then
 			s.out[p.UserId] = true
@@ -328,6 +329,7 @@ function MatchService.Stop(_kernel)
 	table.clear(connections)
 	table.clear(watchers)
 	table.clear(roster)
+	send("VFHarborPlayers", 0)
 	active = false
 	pvp = false
 	arena.clear()

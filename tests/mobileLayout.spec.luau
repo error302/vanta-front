@@ -80,3 +80,58 @@ for _, size in screens do
 	end
 end
 print("Mobile landscape checks", count)
+-- DeviceSafeInsets rectangles, all controls visible (layout editor).
+-- Native jump footprint is conservative and must still be measured in Studio.
+local portraitChecks = 0
+for _, size in { {320,568}, {360,740}, {390,760}, {429,835}, {600,960} } do
+	local w, h = size[1], size[2]
+	local fit = layout.fit(w,h)
+	local s = fit.scale
+	local rects = {}
+	local function add(name, x, y, width, height)
+		local l,t,r,b = x-width/2,y-height/2,x+width/2,y+height/2
+		assert(l >= 0 and r <= w and t >= 0 and b <= h, name .. " offscreen " .. w)
+		portraitChecks += 1
+		for other, box in rects do
+			assert(r <= box[1] or l >= box[3] or b <= box[2] or t >= box[4], name .. " overlaps " .. other .. " on " .. w)
+			portraitChecks += 1
+		end
+		rects[name]={l,t,r,b}
+	end
+	add("jump",w-60,h-55,70,70)
+	for name, control in fit.controls do
+		local x,y,d,wide = table.unpack(control)
+		add(name,(if x<0 then w else 0)+x*s,(if y<0 then h else 0)+y*s,d*s,(if wide then 42 else d)*s)
+	end
+end
+print("Mobile portrait checks", portraitChecks)
+-- Native mobile movement tutorial observed at 74 px in Studio. The
+-- touch region itself stays with PlayerModule, including its overscan.
+for _, size in { {542,374}, {568,320}, {677,338}, {807,429}, {844,390}, {320,568}, {390,760}, {429,835}, {600,960}, {1024,768} } do
+	local w, h = size[1], size[2]
+	local fit = layout.fit(w, h)
+	local r = 37
+	local x, y = layout.stickHint(w, h, r)
+	local function check(ok, what)
+		assert(ok, "stick " .. w .. "x" .. h .. " " .. what)
+	end
+	local portrait = w < h
+	local top = 58 + (h - 58) * (if portrait then 0.6 else 1/3)
+	check(x-r >= 0 and x+r <= w * 0.40 and y-r >= top and y+r <= h, "outside native left zone")
+	check(h-y-r >= 40, "health clearance")
+	if not portrait then
+		local run = fit.controls.RUN
+		local left = (run[1] - run[3]/2) * fit.scale
+		-- Reproduce the Studio swipe (5 right, 74 up, 45 px moving disc).
+		check(x + 5 + 22.5 + 8 < left, "forward swipe crosses RUN")
+	end
+	check(y-r >= 61 + fit.radar * 1.25 + 76 * fit.bar * 0.93, "perk clearance")
+	for name, control in fit.controls do
+		local dx, dy, d, wide = table.unpack(control)
+		local cx = (if dx < 0 then w else 0) + dx * fit.scale
+		local cy = (if dy < 0 then h else 0) + dy * fit.scale
+		check(math.abs(cx-x) >= r + d * fit.scale / 2
+			or math.abs(cy-y) >= r + (if wide then 42 else d) * fit.scale / 2, name)
+	end
+end
+print("Idle thumb hint checked on 10 layouts")

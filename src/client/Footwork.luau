@@ -58,7 +58,11 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		if mode ~= "Prone" or depth == 1 then
 			slideSink = slide
 		end
-		crouch += ((if mode == "Crouch" then 1 else 0) - crouch) * (1 - math.exp(-16 * dt))
+		-- Retain the bent knees through the descent. Unfolding them first
+		-- would pull the pelvis back up at the start of a crawl.
+		if mode ~= "Prone" or depth == 1 then
+			crouch += ((if mode == "Crouch" then 1 else 0) - crouch) * (1 - math.exp(-16 * dt))
+		end
 		if mode == "Airborne" then
 			fall = math.max(fall, -(vertical or 0))
 			elapsed = 0
@@ -176,7 +180,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			* facing
 			* CFrame.Angles(
 				-1.39 * low + (0.07 * localDir.Z - 0.12 * run) * (1 - low) * (1 - skid) + 0.29 * skid,
-				0.065 * sway - bias * 0.46,
+				(0.065 + 0.055 * ground) * sway - bias * 0.46,
 				-(0.13 + 0.29 * flight) * localDir.X + 0.19 * bias + 0.16 * corner
 			)
 			* CFrame.new(-hip)
@@ -233,7 +237,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			local u = math.clamp((t - stance) / (1 - stance), 0, 1)
 			local shoeLift, shoePitch = clips.foot(u, run, bendWeight)
 			local lift = shoeLift * amount * 3.2
-			local reach = stride * stance * 0.5 * amount * (1 - 0.26 * lateral)
+			local reach = stride * stance * 0.5 * amount
 			local home = floor + facing.RightVector * (0.43 * s)
 			home += (facing.RightVector * 0.105 - facing.LookVector * 0.32) * s * hold * (1 - amount)
 			local lane = home + (facing.RightVector * 0.24 + facing.LookVector * 0.34) * s * lateral
@@ -246,14 +250,19 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			local lock = plants[side]
 			if t >= stance or speed < 0.7 or skid > 0 or low > 0.02 then
 				plants[side] = nil
-			elseif not lock or ((lock - goal) * flat).Magnitude > 0.5 then
+			elseif not lock or ((lock - goal) * flat).Magnitude > 0.5
+				or (lock - floor):Dot(facing.RightVector) * s < 0.14 then
 				plants[side] = goal
 			else
 				goal = lock
 			end
+			-- Pull one knee up along the direction of travel while the
+			-- opposite leg extends. Remain inside the two-link reach.
+			local pull = 0.5 * (amount + sway * s)
 			local crawl = home
-				+ facing.RightVector * s * (0.33 + 0.16 * sway * s)
-				- facing.LookVector * (2.24 - 0.22 * sway * s)
+				+ facing.RightVector * s * (0.28 + 0.12 * pull)
+				- facing.LookVector * (2.18 - 0.32 * amount)
+				+ travel * (0.32 * sway * s)
 			local forward = if travel.Magnitude > 0 then travel else facing.LookVector
 			local acrossSlide = forward:Cross(up)
 			local shoe = home + forward * (if s == lead then 1.72 else 0.60)

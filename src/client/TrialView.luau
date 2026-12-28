@@ -38,7 +38,7 @@ return function(model: Model, core: BasePart)
 	smoke.Parent = core
 	local cases = {}
 	for i = 1, 6 do
-		local part = metal(v(0.095, 0.033, 0.033), "CB9955")
+		local part = metal(v(0.055, 0.018, 0.018), "CB9955")
 		part.Shape = Enum.PartType.Cylinder
 		part.Name = "VF_Brass"
 		cases[i] = { part = part, start = -1, origin = CFrame.identity }
@@ -134,13 +134,13 @@ return function(model: Model, core: BasePart)
 				continue
 			end
 			local t = now - item.start
-			if reduced or t > 0.39 then
+			if reduced or t > 0.24 then
 				item.part.Parent = nil
 				item.start = -1
 			else
 				item.part.CFrame = item.origin
-					* cf(t * 3.6, t * 2.8 - 14 * t * t, t * 0.8)
-					* CFrame.Angles(t * 18, t * 26, t * 9)
+					* cf(t * 5.2, t * 3.1 - 19 * t * t, t * 1.1)
+					* CFrame.Angles(t * 22, t * 30, t * 12)
 			end
 		end
 		local delta = if last then last:ToObjectSpace(cam.CFrame).LookVector.X else 0

@@ -47,6 +47,24 @@ function CameraPolicy.CanLockDesktop(inputsEnabled: boolean, deskActive: boolean
 	return inputsEnabled and not deskActive and keyboardAndMouse
 end
 
+-- Extra look gain after the native camera update. Only keyboard and mouse use
+-- the game's sensitivity and ADS multipliers. Gamepad and touch keep the native
+-- camera's own dead zone, response curve and right-stick input, untouched by a
+-- second camera writer when ADS changes or a shot fires.
+function CameraPolicy.LookGain(
+	keyboardAndMouse: boolean,
+	focus: boolean,
+	menu: number,
+	ads: number,
+	focusMultiplier: number?
+): number
+	if not keyboardAndMouse then
+		return 1
+	end
+	local focusScale = if focus then (focusMultiplier or 1) * ads else 1
+	return focusScale * menu
+end
+
 -- A slow frame must not consume most of the shoulder move at once.
 -- Only this visual transition slows down below 30 Hz, never input or physics.
 function CameraPolicy.ViewStep(t: number, closing: boolean, dt: number): number

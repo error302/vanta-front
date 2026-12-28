@@ -6,8 +6,44 @@ local encoding = game:GetService("EncodingService")
 local source = script.Parent:FindFirstChild("EchoLocal")
 local meshes = { "118420973529708", "126258798682052", "97251911199976" }
 local names = { "Body", "Head", "Hair" }
--- The existing body image returned a white square in Play. Keep these
--- temporary swatches confined to the Studio inspector until atlas review.
+-- Image assets, in mesh order. Never use the rejected white body image or
+-- a Decal container id here. Leave empty until all three are approved.
+local maps: { string } = {}
+local function bindMaps(parts: { MeshPart }): boolean
+	local unique: { [string]: boolean } = {}
+	local uris: { string } = {}
+	for i = 1, #names do
+		local id = maps[i]
+		if not id or not id:match("^[1-9]%d*$") or id == "128982249020689" or unique[id] then
+			return false
+		end
+		unique[id] = true
+		uris[i] = "rbxassetid://" .. id
+	end
+	-- Do not switch a single mesh until every image, including the hair
+	-- opacity atlas, is available on this client.
+	local loaded: { [string]: boolean } = {}
+	local ok = pcall(function()
+		game:GetService("ContentProvider"):PreloadAsync(uris, function(uri, status)
+			loaded[uri] = status == Enum.AssetFetchStatus.Success
+		end)
+	end)
+	for _, uri in uris do
+		if not ok or not loaded[uri] then
+			return false
+		end
+	end
+	for i, part in parts do
+		if not part.Parent then
+			return false
+		end
+		part.TextureID = uris[i]
+		part.Color = Color3.new(1, 1, 1)
+	end
+	return true
+end
+
+-- Keep diagnostic colors confined to the Studio inspector.
 local swatches = { Color3.fromRGB(113, 107, 91), Color3.fromRGB(157, 110, 85), Color3.fromRGB(38, 30, 27) }
 type Clip = { duration: number, count: number, tracks: { number } }
 type Draw = (boolean, number, boolean, number?) -> ()
@@ -78,11 +114,14 @@ return function(folder: Folder, base: CFrame): Draw?
 			end
 			bones[idx] = skeleton
 		end
+		local textured = bindMaps(parts)
 		if alive then
+			folder:SetAttribute("EchoTexturesReady", textured)
 			ready = true
 			folder:SetAttribute("EchoStatus", "geometry")
 		end
 	end
+	folder:SetAttribute("EchoTexturesReady", false)
 	folder:SetAttribute("EchoStatus", "loading")
 	task.spawn(function()
 		local ok, problem = pcall(load)

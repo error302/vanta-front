@@ -1,5 +1,5 @@
 --!strict
--- DEV_ONLY Studio-only equipment. Server supplies origin, path, charge and targets.
+-- Server-owned standard kit. The experimental catalog has a separate gate.
 local storage = game:GetService("ReplicatedStorage")
 local kit = require(storage.shared.FieldKit)
 local feel = require(storage.shared.WeaponFeel)
@@ -7,7 +7,7 @@ local debris = game:GetService("Debris")
 local run = game:GetService("RunService")
 local fieldImpact = require(script.Parent.FieldImpact)
 local gear = {}
-gear.enabled = require(storage.shared.TrialArsenal).available(run:IsStudio(), game.PlaceId, game.GameId)
+gear.enabled = kit.available(run:IsStudio(), game.PlaceId, game.GameId)
 function gear.spawn(c: Model, h: Humanoid)
 	c:SetAttribute("VFFlagCaptures", 0)
 	c:SetAttribute("VFShield", nil)
@@ -26,6 +26,7 @@ function gear.streak(player: Player, s: any, sessions: any, match: any, requeste
 	if
 		not gear.enabled
 		or not s.inHarbor
+		or player:GetAttribute("VFDeployReady") ~= "DeadHarbor"
 		or s.paused
 		or not team
 		or not c
@@ -63,6 +64,7 @@ function gear.streak(player: Player, s: any, sessions: any, match: any, requeste
 			target.inHarbor
 			and not target.paused
 			and target.round == s.round
+			and peer:GetAttribute("VFDeployReady") == "DeadHarbor"
 			and body.Health > 0
 			and body.RootPart
 			and body.Parent == peer.Character

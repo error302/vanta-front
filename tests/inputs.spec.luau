@@ -353,6 +353,39 @@ check(not inputs.enabled() and not inputs.isHeld("Pulse"), "respawn under pause 
 paused = false
 menuChanged:Fire()
 check(inputs.enabled() and not inputs.isHeld("Pulse"), "resume does not replay paused clicks")
+local commands, desk = {}, 0
+inputs.openControls:Connect(function() desk += 1 end)
+inputs.equipment:Connect(function(id, tier)
+	table.insert(commands, id .. (if tier then tostring(tier) else ""))
+end)
+local kitKeys = { Frag = "G", Smoke = "B", Sweep = "Four", Drone = "Five", Shield = "Six",
+	UseEquipment = "ButtonR3", UseStreak = "DPadRight" }
+for _, binding in bindings do
+	local key = kitKeys[binding.Parent.Name]
+	if key then
+		check(binding.KeyCode == key, binding.Parent.Name .. " key")
+		kitKeys[binding.Parent.Name] = nil
+	end
+end
+check(next(kitKeys) == nil, "all equipment and streak controls present")
+for _, name in { "Frag", "Smoke", "Sweep", "Drone", "Shield" } do
+	action(name).Pressed:Fire()
+end
+check(table.concat(commands, ",") == "Frag,Smoke,Streak1,Streak2,Streak3", "all five keyboard requests")
+table.clear(commands)
+action("UseEquipment").Pressed:Fire()
+action("Aim").Pressed:Fire()
+action("UseEquipment").Pressed:Fire()
+action("UseStreak").Pressed:Fire()
+check(table.concat(commands, ",") == "Frag,Smoke,NextStreak" and desk == 0, "modifier keeps options closed")
+action("Aim").Released:Fire()
+action("UseStreak").Pressed:Fire()
+check(desk == 1 and #commands == 3, "unmodified D-pad opens controls only")
+inputs.setContext("Menu")
+action("UseEquipment").Pressed:Fire()
+action("UseStreak").Pressed:Fire()
+check(desk == 1 and #commands == 3, "no equipment or options from a disabled context")
+inputs.setContext("Training")
 local expected = {
 	ButtonR1 = "Evade",
 	DPadDown = "Prone",

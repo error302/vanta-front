@@ -14,8 +14,8 @@ patrol.lanes = {
 		speed = 0.64,
 		encounter = true,
 		center = { x = 55, z = 17 },
-		patrolSpeed = 3.6,
-		repositionSpeed = 5.2,
+		patrolSpeed = 8.0,
+		repositionSpeed = 13.0,
 		noticeRange = 52,
 		-- Use Encounter.Tuning burstShots/damage so the first Quay burst is readable.
 		advanceCover = true,
@@ -39,8 +39,8 @@ patrol.lanes = {
 		speed = 0.76,
 		encounter = true,
 		center = { x = 0, z = 0 },
-		patrolSpeed = 3.9,
-		repositionSpeed = 5.6,
+		patrolSpeed = 8.8,
+		repositionSpeed = 14.0,
 		noticeRange = 50,
 		-- Break aim for a short lateral move on entry, then contest the link.
 		commitTime = 1.05,
@@ -63,8 +63,8 @@ patrol.lanes = {
 		speed = 0.53,
 		encounter = true,
 		center = { x = 0, z = -55 },
-		patrolSpeed = 3.4,
-		repositionSpeed = 5.0,
+		patrolSpeed = 7.4,
+		repositionSpeed = 12.2,
 		noticeRange = 50,
 		-- North Shed recovery window: after a reposition the bot holds an
 		-- extra pause before its next telegraph.

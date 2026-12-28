@@ -87,4 +87,13 @@ function quality.mapViewRadius(height: number, fieldOfView: number): number
 	return height * math.tan(math.rad(fieldOfView) / 2) * math.sqrt(2)
 end
 
+-- Ignore individual loading stalls. Drop the volumetric layer only when
+-- two windows are over budget. A preset change gives the GPU a fresh trial.
+function quality.weatherPressure(previous: number, elapsed: number, frames: number): number
+	if frames > 0 and elapsed > frames / 30 then
+		return math.min(previous + 1, 2)
+	end
+	return 0
+end
+
 return quality

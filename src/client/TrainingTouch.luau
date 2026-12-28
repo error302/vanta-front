@@ -5,7 +5,8 @@ screen.Name = "VF_TrainingControls"
 screen.ResetOnSpawn = false
 screen.Enabled = false
 screen.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
-screen.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+local playerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+screen.Parent = playerGui
 local mobile = require(game.ReplicatedStorage.shared.MobileLayout)
 local userInput = game:GetService("UserInputService")
 local ink = Color3.fromHex("0D1420")
@@ -47,7 +48,7 @@ local function button(name: string, d: number, x: number, y: number, wide: boole
 		round(b, 0)
 	end
 	local stroke = rim(b, snow, 1)
-	stroke.Transparency = if wide then 1 else 0.94
+	stroke.Transparency = if wide then 0.72 else 0.58
 	b.Parent = screen
 	local finger: InputObject? = nil
 	local function reset()
@@ -78,7 +79,7 @@ local function shape(p: GuiObject, x: number, y: number, w: number, h: number, a
 	a.Size = UDim2.fromOffset(w, h)
 	a.Rotation = angle
 	a.BackgroundColor3 = color or snow
-	a.BackgroundTransparency = if color then 0.1 else 0.16
+	a.BackgroundTransparency = 0.05
 	a.BorderSizePixel = 0
 	round(a, 0)
 	a.Parent = p
@@ -89,12 +90,13 @@ end
 local function dial(b: TextButton, diameter: number, tint: Color3)
 	local edge = shape(b, 0, 0, diameter, diameter, 0)
 	edge.BackgroundTransparency = 1
-	rim(edge, tint, 1.25).Transparency = 0.48
+	rim(edge, tint, 1.5).Transparency = 0.22
 end
 local view = button("View", 52, -97, 84, true)
 view.TextColor3 = Color3.fromHex("76E7FD")
-view.TextSize = 13
+view.TextSize = 16
 local shoulder = button("Shoulder", 64, -105, 34, true)
+shoulder.TextSize = 15
 -- Pause/menu parity with F2 and the gamepad Start button. MenuApp wires the
 -- activation so the menu's own open guards stay in one place.
 local menu = button("MENU", 54, 39, 84, true)
@@ -185,39 +187,90 @@ local function motion(
 	evade.BackgroundColor3 = if dive then Color3.fromHex("805317") else ink
 	roll.BackgroundColor3 = if mode == "Roll" then Color3.fromHex("805317") else ink
 end
-local function layout()
+-- Roblox owns the dynamic touch region, drag trail and all gestures. Its
+-- initial two concentric images use the native frame's padded coordinates.
+local function placeHint()
+	local native = playerGui:FindFirstChild("TouchGui")
+	local frame = native and native:FindFirstChild("DynamicThumbstickFrame", true)
+	if not screen.Enabled or not frame or not frame:IsA("GuiObject") then
+		return
+	end
+	local ring = frame:FindFirstChild("ThumbstickStart", true)
+	local dot = frame:FindFirstChild("ThumbstickEnd", true)
+	if not ring or not ring:IsA("ImageLabel") or not dot or not dot:IsA("ImageLabel") then
+		return
+	end
+	-- Never recenter an active or fading drag, or touch a fixed joystick.
+	local parent = ring.Parent
+	if not parent or not parent:IsA("GuiObject") or dot.Parent ~= parent
+		or ring.Position ~= dot.Position or ring.ImageTransparency > 0 or dot.ImageTransparency > 0
+		or ring.AbsoluteSize.X <= dot.AbsoluteSize.X then
+		return
+	end
 	local size = screen.AbsoluteSize
-	local fit = mobile.fit(size.X, size.Y)
+	local r = ring.AbsoluteSize.X / 2
+	local lo = frame.AbsolutePosition:Max(screen.AbsolutePosition) + Vector2.one * r
+	local hi = (frame.AbsolutePosition + frame.AbsoluteSize):Min(screen.AbsolutePosition + size) - Vector2.one * r
+	if hi.X < lo.X or hi.Y < lo.Y then
+		return
+	end
+	local x, y = mobile.stickHint(size.X, size.Y, r)
+	local center = (screen.AbsolutePosition + Vector2.new(x, y)):Max(lo):Min(hi)
+	local point = center - parent.AbsolutePosition
+	ring.Position = UDim2.fromOffset(point.X, point.Y)
+	dot.Position = ring.Position
+end
+screen:GetPropertyChangedSignal("Enabled"):Connect(function()
+	task.defer(placeHint)
+end)
+local guiService = game:GetService("GuiService")
+local layout: () -> ()
+local function watchJump(child: Instance?)
+	if child and child:IsA("GuiObject") then
+		child:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			task.defer(layout)
+		end)
+		task.defer(layout)
+	end
+end
+local function watchNative(gui: Instance)
+	if gui.Name ~= "TouchGui" then
+		return
+	end
+	gui.DescendantAdded:Connect(function(child)
+		if child.Name == "ThumbstickEnd" or child.Name == "ThumbstickStart" then
+			task.defer(placeHint)
+		elseif child.Name == "JumpButton" then
+			watchJump(child)
+		end
+	end)
+	watchJump(gui:FindFirstChild("JumpButton", true))
+	task.defer(placeHint)
+end
+layout = function()
+	local size = screen.AbsoluteSize
+	local native = playerGui:FindFirstChild("TouchGui")
+	local jump = native and native:FindFirstChild("JumpButton", true)
+	local large = jump and jump:IsA("GuiObject") and jump.AbsoluteSize.X >= 100
+	local top = math.max(58, -screen.AbsolutePosition.Y, guiService:GetGuiInset().Y)
+	local fit = mobile.fit(size.X, size.Y, large, top)
+	task.defer(placeHint)
 	local scale = fit.scale
 	screen:SetAttribute("TouchScale", scale)
 	local function place(b: TextButton, x: number, y: number, d: number, wide: boolean?)
 		local zoom = b:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
 		local spec = custom[b.Name]
-		if size.X < size.Y then
-			-- Keep the compass and native jump circle clear on tall phones.
-			if b == view then
-				x, y = -38 / scale, 82 / scale
-			elseif b == shoulder then
-				x, y = -38 / scale, 128 / scale
-			elseif b == aim then
-				x, y = -40 / scale, 185 / scale
-			elseif b == reload then
-				x, y = -42 / scale, -215 / scale
-			elseif b == leftFire then
-				x = 42 / scale
-			elseif b == crouch then
-				y = -92 / scale
-			end
-		end
+
 		zoom.Scale = scale * (if spec then spec.size else 1)
 		zoom.Parent = b
 		b.Size = UDim2.fromOffset(d, if wide then 42 else d)
 		b.Position = UDim2.new(if x < 0 then 1 else 0, x * scale, if y < 0 then 1 else 0, y * scale)
 		local opacity = if spec
 			then spec.opacity
-			elseif b == pulse or b == leftFire then 0.23
-			elseif wide then 0.17
-			else 0.18
+			elseif b == pulse or b == leftFire then 0.36
+			elseif b == view or b == shoulder then 0.54
+			elseif wide then 0.34
+			else 0.33
 		b:SetAttribute("RestAlpha", 1 - opacity)
 		b.BackgroundTransparency = 1 - opacity
 		if spec and spec.x then
@@ -236,6 +289,13 @@ local function layout()
 		place(b, p[1], p[2], p[3], p[4])
 	end
 end
+playerGui.ChildAdded:Connect(watchNative)
+local current = playerGui:FindFirstChild("TouchGui")
+if current then
+	watchNative(current)
+end
+screen:GetPropertyChangedSignal("AbsolutePosition"):Connect(layout)
+guiService:GetPropertyChangedSignal("TopbarInset"):Connect(layout)
 game.ReplicatedStorage:GetAttributeChangedSignal("VFPvP"):Connect(layout)
 screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 layout()

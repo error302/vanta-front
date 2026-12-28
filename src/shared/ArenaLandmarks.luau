@@ -41,17 +41,17 @@ return function(id: string, level: number, box: any, beam: any, drum: any, lamp:
 				lamp(cf(x, 42.6, 6), 1, "FF563F")
 			end
 		end
-		box("SuspendedCargo", cf(57, 21, 6), 14, 5.8, 6, "8B3627")
+		box("SuspendedCargo", cf(57, 25.5, 6), 14, 5.8, 6, "8B3627")
 		for _, s in sides do
 			for _, t in sides do
-				beam(v(57 + s * 6, 30, 6 + t * 2.6), v(57 + s * 6, 24, 6 + t * 2.6), 0.19, iron)
+				beam(v(57 + s * 6, 30, 6 + t * 2.6), v(57 + s * 6, 28.4, 6 + t * 2.6), 0.19, iron)
 			end
 		end
 		if thumb then
 			return
 		end
 		for _, s in sides do
-			local face = cf(57, 21, 6) * rot(0, if s > 0 then 0 else math.pi, 0)
+			local face = cf(57, 25.5, 6) * rot(0, if s > 0 then 0 else math.pi, 0)
 			for i = -6, 6 do
 				box("Flute", face * cf(i, 0, 3.08), 0.24, 5.36, 0.19, "652A21")
 			end
@@ -60,7 +60,7 @@ return function(id: string, level: number, box: any, beam: any, drum: any, lamp:
 				box("Spreader", face * cf(0, 2.65 * d, 3.14), 14.4, 0.31, 0.25, iron)
 				box("Vane", face * cf(1.04 * d, 0, 3.23) * rot(0, 0, -d * 0.57), 0.82, 3.53, 0.12, white)
 			end
-			sign(face * cf(0, 12, 4.15), 13, 2.46, "QUAY   07", gold)
+			sign(face * cf(0, 7.5, 4.15), 13, 2.46, "QUAY   07", gold)
 			lamp(face * cf(0, -3, 2.8), 7, "FFB357", 28)
 			if detail then
 				for j = -6, 6 do

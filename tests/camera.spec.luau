@@ -66,6 +66,37 @@ local notScriptable = CameraPolicy.OnMenuOpen({
 })
 check(notScriptable.dismissPanel and not notScriptable.restoreCamera, "already restored camera is not written twice")
 
+-- Look gain ownership: only keyboard/mouse gets scripted sensitivity. Pad and
+-- touch keep the native right-stick camera through ADS and firing states.
+check(CameraPolicy.LookGain(true, false, 1.5, 0.7, 1) == 1.5, "desktop hip gain unchanged")
+check(math.abs(CameraPolicy.LookGain(true, true, 1.5, 0.7, 1) - 1.05) < 1e-9, "desktop ADS gain unchanged")
+check(math.abs(CameraPolicy.LookGain(true, true, 1.2, 0.8, 1.25) - 1.2) < 1e-9, "desktop focus multiplier unchanged")
+for _, focus in { false, true } do
+	for _, menu in { 0.25, 1, 2 } do
+		for _, ads in { 0.25, 1, 2 } do
+			check(CameraPolicy.LookGain(false, focus, menu, ads, 1.25) == 1, "pad and touch gain is native")
+		end
+	end
+end
+-- Simulate the ControlDesk gain path with a continuous right-stick turn while
+-- ADS toggles and shots fire. Pad never receives extra lead or an ADS snap.
+for _, hz in { 30, 60, 120 } do
+	local nativeYaw, lead = 0, 0
+	for frame = 1, hz * 2 do
+		local focus = frame > hz * 0.5 and frame < hz * 1.5
+		local rate = 2.4
+		local before = nativeYaw
+		nativeYaw += rate / hz
+		local gain = CameraPolicy.LookGain(false, focus, 1.75, 0.6, 1.2)
+		local x = gain
+		if x ~= 1 then
+			-- Production skips this branch for pad; keep the math guarded here.
+			local delta = (nativeYaw - before + math.pi) % (math.pi * 2) - math.pi
+			lead += (gain - 1) * delta
+		end
+		check(lead == 0 and math.abs(nativeYaw + lead - nativeYaw) < 1e-12, "pad frame stays native at " .. hz)
+	end
+end
 -- Cursor lock eligibility.
 check(CameraPolicy.CanLockDesktop(true, false, true), "desktop gameplay lock is allowed")
 check(not CameraPolicy.CanLockDesktop(false, false, true), "menu/input-disabled frame cannot lock")

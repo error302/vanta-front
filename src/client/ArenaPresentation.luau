@@ -4,6 +4,7 @@ local shared = game:GetService("ReplicatedStorage").shared
 local player = game:GetService("Players").LocalPlayer
 local lighting = game:GetService("Lighting")
 local defaultSoftness = lighting.ShadowSoftness
+local defaultSun = lighting.ColorShift_Top
 local quality = require(script.Parent.HarborQuality)
 local build = require(shared.ArenaScenery)
 local layout = require(shared.ArenaLayout)
@@ -12,7 +13,7 @@ local run = game:GetService("RunService")
 type Paint = { gui: SurfaceGui, normal: Vector3, center: Vector3, radius: number, limit: number }
 
 -- Only static, authored surfaces. Skip dynamic objectives and avatar UI.
-local function indexPaint(root: Instance, entries: { Paint })
+local function indexPaint(root: Instance, entries: { Paint }, cargoLimit: number?)
 	for _, gui in root:GetDescendants() do
 		if not gui:IsA("SurfaceGui") or not gui.Enabled or gui.Adornee then
 			continue
@@ -25,13 +26,13 @@ local function indexPaint(root: Instance, entries: { Paint })
 				normal = part.CFrame:VectorToWorldSpace(axis),
 				center = part.CFrame * (axis * part.Size * 0.5),
 				radius = part.Size.Magnitude * 0.5,
-				limit = gui.MaxDistance,
+				limit = if cargoLimit and part.Name == "Cargo" then math.min(gui.MaxDistance, cargoLimit) else gui.MaxDistance,
 			})
 		end
 	end
 end
 local presets: any = {
-	DeadHarbor = { 17.73, "758796", "96ACC1", "A5B8CE", 0.08 },
+	DeadHarbor = { 17.14, "7E838B", "A8AAB2", "FFDBAF", 0.19 },
 	Default = { 17.58, "607289", "849EB4", "D0E2EC", 0.085 },
 	Gridshift = { 1.3, "566D88", "5D7891", "ACDCFA", 0.20 },
 	SectorZero = { 17.68, "7A8B9B", "99B4CA", "BFDAE1", 0.22 },
@@ -93,7 +94,9 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 				indexPaint(folder, paint)
 				local map = workspace:FindFirstChild("VF_Training")
 				if id == "DeadHarbor" and map then
-					indexPaint(map, paint)
+					-- Keep nearby ribbing and door markings. These layered surfaces can
+					-- otherwise cost more draw calls than the entire pier.
+					indexPaint(map, paint, if tier == 1 then 18 elseif tier == 2 then 38 else 62)
 				end
 				if tier > 1 and id ~= "Gridshift" and id ~= "DeadHarbor" then
 					local lights = {}
@@ -118,21 +121,24 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 			local practice = deployed == "TrainingFacility"
 			lighting.ClockTime = if practice then 15.4 else p[1]
 			local quay = key ~= "" and id == "DeadHarbor"
-			lighting.ShadowSoftness = if quay then 0.32 else defaultSoftness
+			-- A low warm sun and cool open shade. Only the existing map
+			-- grade changes, with no extra lights or render passes.
+			lighting.ShadowSoftness = if quay then 0.23 else defaultSoftness
+			lighting.ColorShift_Top = if quay then Color3.fromHex("462208") else defaultSun
 			local unlit = quay and tier == 1
 			if unlit then
 				-- Low omits the floodlights, so keep the sun above the rail.
-				lighting.ClockTime = 17.68
+				lighting.ClockTime = 16.92
 			end
-			lighting.Brightness = if unlit then 1.75 elseif quay then 1.69 else 1.85
+			lighting.Brightness = if unlit then 1.94 elseif quay then 2.14 else 1.85
 			lighting.EnvironmentDiffuseScale = if unlit then 0.58 elseif quay then 0.48 else 0.5
 			lighting.EnvironmentSpecularScale = if quay then 0.86 else 1
 			grade.Contrast = if unlit then 0.042 elseif quay then 0.061 else 0.045
 			if quay then
 				air.Density = if tier == 1 then 0.32 else 0.345
-				air.Haze = 2.3
-				air.Decay = Color3.fromHex("566D86")
-				grade.Saturation = if tier == 1 then -0.22 else -0.23
+				air.Haze = 1.65
+				air.Decay = Color3.fromHex("715D59")
+				grade.Saturation = if tier == 1 then -0.095 else -0.12
 			else
 				air.Density = if tier == 1 then 0.34 else 0.46
 				air.Haze = if tier == 1 then 2.4 else 3.25
@@ -156,7 +162,7 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 			end
 			air.Color = Color3.fromHex(p[4])
 			grade.TintColor = if quay
-				then Color3.fromHex("F6F9FF")
+				then Color3.fromHex("FFF6EA")
 				elseif key ~= "" and id == "Gridshift" then Color3.fromHex("DAF4FF")
 				else Color3.new(1, 1, 1)
 		end

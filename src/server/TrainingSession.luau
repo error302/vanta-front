@@ -39,6 +39,11 @@ type Session = {
 	facing: number?,
 	lastPos: Vector3?,
 	stanceAck: number?,
+	standHip: number?,
+	lowMode: string?,
+	settleUntil: number?,
+	supportY: number?,
+	clearance: RaycastParams?,
 	hits: number,
 	untilReset: number,
 	count: number,
@@ -51,6 +56,97 @@ type Session = {
 local sessions: { [Player]: Session } = {}
 local channels: { RemoteEvent } = {}
 local connections: { RBXScriptConnection } = {}
+local function restoreHeight(s: Session)
+	if s.standHip and s.body.Parent then
+		s.body.HipHeight = s.standHip
+		s.body:SetAttribute("VFStandHip", nil)
+		s.body:SetAttribute("VFBlockedRise", nil)
+	end
+	s.standHip, s.lowMode = nil, nil
+	s.settleUntil, s.supportY = nil, nil
+end
+
+local function stanceFilter(s: Session, root: BasePart): RaycastParams
+	if s.clearance then
+		return s.clearance
+	end
+	local filter = RaycastParams.new()
+	filter.FilterDescendantsInstances = { s.body.Parent :: Instance }
+	filter.RespectCanCollide = true
+	filter.CollisionGroup = root.CollisionGroup
+	s.clearance = filter
+	return filter
+end
+
+-- Preserve only an already accepted prone descent. Native contact is still
+-- required to start new actions. Check the actual solid floor on the server.
+local function supportedDescent(s: Session, now: number): boolean
+	local h = s.body
+	local root = h.RootPart
+	if not s.state.prone or not s.settleUntil or now > s.settleUntil or not s.supportY
+		or not s.standHip or not root or h.Jump or h:GetState() ~= Enum.HumanoidStateType.Running
+	then
+		return false
+	end
+	local depth = s.standHip + root.Size.Y / 2 + 0.26
+	local floor = workspace:Raycast(root.Position, -Vector3.yAxis * depth, stanceFilter(s, root))
+	return floor ~= nil and motion.onSameFloor(root.AssemblyLinearVelocity.Y, floor.Normal.Y, floor.Position.Y - s.supportY)
+end
+
+-- Resolve the requested stance against the space above the actual collider.
+-- Preserve input intent across a blocked release and retry as the player exits.
+local function fitStance(s: Session, mode: string, speed: number, dt: number): (string, number)
+	local h = s.body
+	local root = h.RootPart
+	if not root or not h.Parent then
+		return mode, speed
+	end
+	if not s.standHip then
+		if mode ~= "Prone" and mode ~= "Crouch" and mode ~= "Slide" then
+			return mode, speed
+		end
+		s.standHip = h.HipHeight
+		h:SetAttribute("VFStandHip", h.HipHeight)
+	end
+	local base = s.standHip :: number
+	local target = motion.stanceHeight(base, mode)
+	local blocked = false
+	if target > h.HipHeight + 0.001 and s.lowMode then
+		local filter = stanceFilter(s, root)
+		local up = Vector3.yAxis
+		local size = Vector3.new(root.Size.X - 0.04, 0.1, root.Size.Z - 0.04)
+		local from = root.CFrame + up * (root.Size.Y / 2 - 0.12)
+		local rise = target - h.HipHeight + 1.15
+		if workspace:Blockcast(from, size, up * rise, filter) then
+			blocked = true
+			mode = s.lowMode
+			speed = if mode == "Prone" then movementConfig.Prone else movementConfig.Crouch
+			target = motion.stanceHeight(base, mode)
+		end
+	end
+	if (h:GetAttribute("VFBlockedRise") == true) ~= blocked then
+		h:SetAttribute("VFBlockedRise", if blocked then true else nil)
+	end
+	if mode == "Prone" and s.lowMode ~= "Prone" then
+		local depth = base + root.Size.Y / 2 + 0.26
+		local floor = workspace:Raycast(root.Position, -Vector3.yAxis * depth, stanceFilter(s, root))
+		s.supportY = if floor then floor.Position.Y else nil
+		s.settleUntil = os.clock() + 0.62
+	elseif mode ~= "Prone" then
+		s.supportY, s.settleUntil = nil, nil
+	end
+	if mode == "Crouch" or mode == "Slide" or mode == "Prone" then
+		s.lowMode = if mode == "Prone" then "Prone" else "Crouch"
+	end
+	local height = motion.stepHeight(h.HipHeight, target, dt)
+	if math.abs(height - base) < 0.001 and target == base then
+		restoreHeight(s)
+	elseif math.abs(height - h.HipHeight) > 0.0001 then
+		h.HipHeight = height
+	end
+	return mode, speed
+end
+
 local function session(p: Player): Session?
 	local character = p.Character
 	local body = character and character:FindFirstChildOfClass("Humanoid")
@@ -66,6 +162,8 @@ local function session(p: Player): Session?
 		end
 		local paused = sessions[p]
 		if paused and not paused.paused then
+			restoreHeight(paused)
+			paused.body:SetAttribute("VFMode", nil)
 			paused.state = motion.new()
 			paused.paused = true
 		end
@@ -94,6 +192,11 @@ local function session(p: Player): Session?
 		local spawnAt = if inHarbor
 			then MatchService.Spawn(p) or CFrame.new(harborMap.spawn[1], 4, harborMap.spawn[2])
 			else CFrame.new((practiceOrigin :: Vector3) + Vector3.new(0, 4, 0))
+		if s and s.body == body then
+			restoreHeight(s)
+		end
+		body:SetAttribute("VFStanceAck", nil)
+		body:SetAttribute("VFMode", "Idle")
 		root.CFrame = spawnAt
 		root.AssemblyLinearVelocity = Vector3.zero
 		root.AssemblyAngularVelocity = Vector3.zero
@@ -267,6 +370,7 @@ local function start()
 				and not s.state.aim
 				and not s.state.crouch
 				and not s.state.prone
+				and not s.standHip
 			then
 				local function active()
 					return sessions[p] == s and p.Character == s.body.Parent
@@ -293,6 +397,7 @@ local function start()
 						and not s.paused
 						and s.body.Health > 0
 						and s.body.Parent == p.Character
+						and not p:GetAttribute("VFOut")
 						and p:GetAttribute("VFDeployReady") == (if s.inHarbor then "DeadHarbor" else "TrainingFacility")
 						and (
 							not s.inHarbor
@@ -360,7 +465,7 @@ local function start()
 				key == "Reload"
 				and value == true
 				and not s.body:GetAttribute("VFStowed")
-				and s.ammo < (if inventory.enabled then s.weapon.capacity else 24)
+				and s.ammo < (s.body:GetAttribute("VFCapacity") or WeaponFeel.Capacity)
 				and s.reserve > 0
 				and s.refill == 0
 				and now >= s.state.dodgeEnd
@@ -602,7 +707,7 @@ local function start()
 							end
 						end
 					end
-					local grounded = h.FloorMaterial ~= Enum.Material.Air
+					local grounded = h.FloorMaterial ~= Enum.Material.Air or supportedDescent(s, now)
 					local pending = s.state.buffered > 0
 						and now <= s.state.buffered
 						and now >= s.state.ready
@@ -611,6 +716,7 @@ local function start()
 						then contact(h, pending)
 						else nil
 					local mode, speed = motion.sample(s.state, now, grounded, moving(h), sample)
+					mode, speed = fitStance(s, mode, speed, interval)
 					if h:GetAttribute("VFMantle") then
 						mode = "Mantle"
 						speed = 0
@@ -655,6 +761,9 @@ return {
 		end
 		table.clear(connections)
 		table.clear(channels)
+		for _, activeSession in sessions do
+			restoreHeight(activeSession)
+		end
 		table.clear(sessions)
 	end,
 }

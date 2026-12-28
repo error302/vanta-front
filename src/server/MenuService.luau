@@ -8,6 +8,7 @@ local shared = ReplicatedStorage:WaitForChild("shared")
 local FeatureFlags = require(shared:WaitForChild("Config"):WaitForChild("FeatureFlags"))
 local Arc = require(shared.ArcBuild)
 local MenuData = require(shared:WaitForChild("MenuData"))
+local TrialArsenal = require(shared:WaitForChild("TrialArsenal"))
 local Schema = require(shared.ProfileSchema)
 local ProfileStore = require(script.Parent.ProfileStore)
 
@@ -252,8 +253,53 @@ function MenuService.Start()
 	table.insert(
 		connections,
 		r.OnServerEvent:Connect(function(player: Player, action: unknown, value: unknown)
+			if type(action) ~= "string" then
+				return
+			end
+			-- Trial preset selection is one atomic request with an explicit
+			-- acknowledgement. A dropped request can no longer leave the UI
+			-- claiming a weapon the server never equipped.
+			if action == "TrialWeapon" then
+				local current = TrialArsenal.resolve(
+					player:GetAttribute("VFTrialPrimary"),
+					player:GetAttribute("VFSide"),
+					player:GetAttribute("VFMelee"),
+					player:GetAttribute("VFStartSlot")
+				)
+				local result = TrialArsenal.request(value, current, {
+					available = TrialArsenal.available(
+						game:GetService("RunService"):IsStudio(),
+						game.PlaceId,
+						game.GameId,
+						workspace:GetAttribute("VFStandardKitOnly") == true
+					),
+					ready = sessions[player] ~= nil,
+					deployReady = player:GetAttribute("VFDeployReady") ~= nil,
+				})
+				if result.ok then
+					player:SetAttribute("VFTrialPrimary", result.selection.primary)
+					player:SetAttribute("VFSide", result.selection.secondary)
+					player:SetAttribute("VFMelee", result.selection.melee)
+					player:SetAttribute("VFStartSlot", result.selection.start)
+				end
+				local ackToken: number? = nil
+				if type(value) == "table" then
+					local raw = (value :: any).token
+					if type(raw) == "number" then
+						ackToken = raw
+					end
+				end
+				r:FireClient(player, "TrialWeapon", {
+					ok = result.ok,
+					reason = result.reason,
+					requested = result.requested,
+					token = ackToken,
+					selection = result.selection,
+				})
+				return
+			end
 			local session = sessions[player]
-			if not session or type(action) ~= "string" then
+			if not session then
 				return
 			end
 			if
@@ -274,24 +320,6 @@ function MenuService.Start()
 					session.profile.operator = value
 					player:SetAttribute("VFOperator", value)
 					ProfileStore.MarkDirty(player)
-				end
-			elseif action == "TrialWeapon" then
-				local catalog = require(ReplicatedStorage.shared.TrialArsenal)
-				if
-					catalog.available(game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId)
-					and not player:GetAttribute("VFDeployReady")
-					and catalog.valid(value)
-				then
-					local a, b, m, start = catalog.select(
-						value :: string,
-						player:GetAttribute("VFTrialPrimary") or "ar_01",
-						player:GetAttribute("VFSide") or "side_01",
-						player:GetAttribute("VFMelee") or "Knife"
-					)
-					player:SetAttribute("VFTrialPrimary", a)
-					player:SetAttribute("VFSide", b)
-					player:SetAttribute("VFMelee", m)
-					player:SetAttribute("VFStartSlot", start)
 				end
 			elseif action == "SetArcBuild" then
 				if not player:GetAttribute("VFDeployReady") and Arc.valid(value) then

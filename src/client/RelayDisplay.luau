@@ -13,18 +13,18 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local amber = Color3.fromHex("FFC875")
 local white = Color3.fromHex("F0F4F7")
 local Art = require(script.Parent.HudArt)
+local mobile = require(storage.shared.MobileLayout)
+local guiService = game:GetService("GuiService")
 local ring = require(script.Parent.ObjectiveRing)
-local card = Art.wash(gui, 0, 0, 412, 48)
+local card = Art.box(gui, 0, 0, 412, 48)
 card.Name = "ObjectiveCard"
 card.AnchorPoint = Vector2.new(0.5, 0)
 card.Position = UDim2.new(0.5, 0, 0, 5)
 local scale = Instance.new("UIScale")
 scale.Parent = card
-Art.line(card, 144, 16, 141, 32, 2, Art.cyan)
-Art.line(card, 267, 16, 264, 32, 2, Art.amber)
 local function line(y: number, size: number, color: Color3, parent: Instance?)
 	local t = Instance.new("TextLabel")
-	t.Size = UDim2.fromOffset(185, size + 4)
+	t.Size = UDim2.fromOffset(186, size + 4)
 	t.AnchorPoint = Vector2.new(0.5, 0)
 	t.Position = UDim2.new(0.5, 0, 0, y)
 	t.TextSize = size
@@ -35,9 +35,13 @@ local function line(y: number, size: number, color: Color3, parent: Instance?)
 	t.Parent = parent or gui
 	return t
 end
+local contrast = Art.wash(card, 42, 4, 328, 40)
 local heading = Art.label(card, 0, 0, 137, 48, 21, "", white)
+heading.TextStrokeTransparency = 0.08
 local clock = Art.label(card, 151, -1, 101, 48, 30, "", white)
 local hint = Art.label(card, 274, 0, 145, 48, 19, "", amber)
+hint.TextStrokeTransparency = 0.06
+clock.TextStrokeTransparency = 0.06
 hint.TextScaled = true
 hint.TextWrapped = false
 local limit = Instance.new("UITextSizeConstraint")
@@ -55,27 +59,102 @@ local pads: { Vector3 } = {}
 for i, relay in config.relays do
 	pads[i] = Vector3.new(relay.x, 0.012, relay.z)
 end
-local linked = line(73, 13, Color3.fromHex("80F1C6"))
+local linkedPill = Instance.new("Frame")
+linkedPill.Name = "RelayNotice"
+linkedPill.Size = UDim2.fromOffset(204, 22)
+linkedPill.AnchorPoint = Vector2.new(0.5, 0)
+local pillScale = Instance.new("UIScale")
+pillScale.Parent = linkedPill
 local function layout()
-	scale.Scale = math.clamp(math.min(gui.AbsoluteSize.X / 1260, gui.AbsoluteSize.Y / 680), 0.5, 1.24)
-	linked.Position = UDim2.new(0.5, 0, 0, 9 + 48 * scale.Scale)
+	local size = gui.AbsoluteSize
+	local portrait = size.X < size.Y
+	contrast.Visible = portrait
+	limit.MaxTextSize = if portrait then 23 else 20
+	clock.TextSize = if portrait then 34 else 30
+	if portrait then
+		local bands = mobile.portraitBands(size.X, size.Y, gui.AbsolutePosition.Y, guiService:GetGuiInset().Y)
+		card.Position = UDim2.fromOffset(bands.headerX, bands.headerY)
+		scale.Scale = bands.soloScale
+		pillScale.Scale = bands.soloPillScale
+		linkedPill.Position = UDim2.fromOffset(bands.headerX, bands.headerY + 48 * scale.Scale)
+		return
+	end
+	local lift = if size.X < 342 then 0 elseif size.Y < 510 or size.X < 580 then 23 else 37
+	card.Position = UDim2.new(0.5, 0, 0, lift)
+	scale.Scale = math.clamp(math.min(size.X / 1340, size.Y / 770), 0.58, 1.04)
+	pillScale.Scale = math.max(0.72, scale.Scale)
+	linkedPill.Position = UDim2.new(0.5, 0, 0, lift + math.ceil(48 * scale.Scale) + 1)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(layout)
+guiService:GetPropertyChangedSignal("TopbarInset"):Connect(layout)
 layout()
--- A single local paint surface, matched to the authoritative relay diameter.
+linkedPill.BackgroundColor3 = Color3.fromHex("0A111A")
+linkedPill.BackgroundTransparency = 1
+linkedPill.BorderSizePixel = 0
+linkedPill.Visible = false
+linkedPill.Parent = gui
+local linked = line(2, 14, white, linkedPill)
+linked.TextStrokeTransparency = 0.18
+-- One reusable deck marker. Its actual diameter matches the server radius.
 local circle = Instance.new("Part")
-circle.Shape = Enum.PartType.Cylinder
 circle.Name = "VF_LinkRadius"
-circle.Size = Vector3.new(0.025, config.radius * 2, config.radius * 2)
+circle.Shape = Enum.PartType.Cylinder
+circle.Size = Vector3.new(0.025, 2 * config.radius, 2 * config.radius)
 circle.Anchored = true
-circle.CanCollide = false
-circle.CanQuery = false
-circle.CanTouch = false
-circle.CastShadow = false
-circle.Transparency = 0.78
+circle.CanCollide, circle.CanQuery, circle.CanTouch, circle.CastShadow = false, false, false, false
 circle.Material = Enum.Material.Neon
+circle.Transparency = 0.78
+local marker = Instance.new("Frame")
+marker.Name = "CurrentRelay"
+marker.Size = UDim2.fromOffset(36, 36)
+marker.AnchorPoint = Vector2.new(0.5, 0.5)
+marker.BackgroundTransparency = 1
+marker.Visible = false
+marker.Parent = gui
+local target: Vector3? = nil
+local function project()
+	local cam = workspace.CurrentCamera
+	if not target or not cam or not gui.Enabled then
+		marker.Visible = false
+		return
+	end
+	local point, visible = cam:WorldToScreenPoint(target + Vector3.yAxis * 11)
+	local x, y = point.X - gui.AbsolutePosition.X, point.Y - gui.AbsolutePosition.Y
+	local outsideAim = math.abs(x - gui.AbsoluteSize.X / 2) > 46 or math.abs(y - gui.AbsoluteSize.Y / 2) > 38
+	marker.Visible = visible and outsideAim and y > 20 and (y > 118 or math.abs(x - gui.AbsoluteSize.X / 2) > 118)
+	if marker.Visible then
+		marker.Position = UDim2.fromOffset(x, y)
+	end
+end
+local update = game:GetService("RunService").RenderStepped:Connect(project)
+local badge = Instance.new("Frame")
+badge.Size = UDim2.fromOffset(22, 22)
+badge.Position = UDim2.fromScale(0.5, 0.5)
+badge.AnchorPoint = Vector2.new(0.5, 0.5)
+badge.Rotation = 45
+badge.BorderSizePixel = 0
+badge.BackgroundColor3 = card.BackgroundColor3
+badge.Parent = marker
+local outline = Instance.new("UIStroke")
+outline.Thickness = 2
+outline.Color = amber
+outline.Parent = badge
+local ordinal = line(8, 14, white, marker)
+ordinal.ZIndex = 2
+ordinal.Size = UDim2.fromOffset(24, 20)
+local down = line(0, 18, white, gui)
+down.Name = "Reconnecting"
+down.Position = UDim2.fromScale(0.5, 0.68)
+down.Size = UDim2.fromOffset(226, 36)
+down.BackgroundColor3 = card.BackgroundColor3
+down.BackgroundTransparency = 0.16
+down.Text = "SIGNAL LOST    /    REDEPLOYING"
+down.TextSize = 14
+down.Visible = false
 gui.Destroying:Once(function()
 	circle:Destroy()
+	update:Disconnect()
 end)
 local linkedUntil = 0
 local best = math.huge
@@ -104,6 +183,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		and storage:GetAttribute("VFPvP") ~= true
 	if not gui.Enabled then
 		circle.Parent = nil
+		target, down.Visible = nil, false
 		last = -1
 		linkedUntil = 0
 		return
@@ -117,6 +197,8 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 	local result = storage:GetAttribute("RelayResult")
 	local complete = result == "ALL RELAYS ONLINE"
 	local now = os.clock()
+	local body = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	down.Visible = running and (not body or body.Health <= 0 or not body:GetAttribute("VFSpawnAt"))
 	if stage == 0 and not result then
 		return
 	end
@@ -139,15 +221,18 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		last = stage
 		stageAt = now
 		circle.Parent = nil
+		target = nil
 		if running then
 			local active = pads[stage]
 			circle.CFrame = CFrame.new(active + Vector3.yAxis * 0.065) * CFrame.Angles(0, 0, math.pi / 2)
 			circle.Color = amber
 			ring(circle, true, amber, 0, false)
 			circle.Parent = workspace
+			ordinal.Text = tostring(stage)
 		end
 	end
 	linked.Visible = running and now < linkedUntil
+	linkedPill.Visible = linked.Visible
 	linked.TextTransparency = math.clamp(1 - (linkedUntil - now) * 3, 0, 1)
 	linked.TextStrokeTransparency = 0.18 + 0.82 * linked.TextTransparency
 	heading.TextColor3 = if running then white elseif complete then linked.TextColor3 else amber
@@ -162,6 +247,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 	if not relay then
 		hint.TextColor3 = amber
 		linked.Visible = complete
+		linkedPill.Visible = complete
 		linked.TextTransparency = 0
 		linked.TextStrokeTransparency = 0.18
 		linked.Text = if record then "NEW BEST  /  3 OF 3" else string.format("BEST  /  %.1f s", best)
@@ -174,8 +260,8 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		hint.Text = "REDEPLOYING"
 		return
 	end
-	local body = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	local delta = pads[stage] - root.Position
+	target = if not down.Visible and delta.Magnitude > 13 then pads[stage] else nil
 	local localDir = cam.CFrame:VectorToObjectSpace(delta)
 	local dir = if math.abs(localDir.X) > math.abs(localDir.Z) * 0.35
 		then (if localDir.X > 0 then "RIGHT" else "LEFT")
@@ -185,7 +271,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 	if needsKill and stage == 3 then
 		if now >= linkedUntil and now - stageAt < 4.8 then
 			linked.Visible = true
-
+			linkedPill.Visible = true
 			linked.TextTransparency = 0
 			linked.TextStrokeTransparency = 0.18
 			linked.Text = "FINAL LINK LOCKED"
@@ -197,6 +283,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 	end
 	if needsKill and now >= linkedUntil and percent == 0 and left >= config.seconds - 4 then
 		linked.Visible = true
+		linkedPill.Visible = true
 		linked.TextTransparency = 0
 		linked.TextStrokeTransparency = 0.18
 		linked.Text = "ELIMINATE ONE GUARD"
@@ -210,6 +297,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 	ring(circle, true, circle.Color, percent, exposed)
 	if exposed then
 		linked.Visible = true
+		linkedPill.Visible = true
 		linked.TextTransparency = 0
 		linked.TextStrokeTransparency = 0.18
 		linked.Text = if body and (body:GetAttribute("VFSmoke") or 0) > 0

@@ -1,6 +1,7 @@
 --!strict
 -- Lune-runnable checks for HUD clamping, overlap and camera/landing math.
 local m = require("../src/client/ControlMath")
+local cfg = require("../src/shared/MovementConfig")
 local count = 0
 local function check(condition: boolean, name: string)
 	assert(condition, name)
@@ -138,6 +139,63 @@ check(m.wantsRun(false, false) == false, "keyboard walk does not auto-run")
 check(m.wantsRun(true, false) == true, "held sprint starts a run")
 check(m.wantsRun(false, true) == true, "full touch stick may auto-run")
 check(m.wantsRun(true, true) == true, "touch sprint still runs")
+check(m.wantsRun(false, false, true) == true, "forward pad stick may auto-run")
+check(m.wantsRun(false, false, false) == false, "centered pad stick walks")
+local stick = {
+	enter = cfg.StickSprintEnter,
+	release = cfg.StickSprintRelease,
+	forwardEnter = cfg.StickForwardEnter,
+	forwardRelease = cfg.StickForwardRelease,
+}
+-- Center, drift and partial tilt never start sprint.
+check(not m.stickSprint(false, 0, 0, stick), "pad center stays walk")
+check(not m.stickSprint(false, 0.15, 1, stick), "pad drift stays walk")
+check(not m.stickSprint(true, 0.15, 1, stick), "latched sprint releases into drift")
+check(not m.stickSprint(false, 0.79, 1, stick), "below enter threshold stays walk")
+check(not m.stickSprint(false, 1, 0.5, stick), "side dominant stick does not enter")
+check(not m.stickSprint(false, 1, -1, stick), "reverse stick does not enter")
+check(
+	not m.stickSprint(false, 0 / 0, 1, stick) and not m.stickSprint(false, 1, 0 / 0, stick),
+	"invalid stick data walks"
+)
+-- Edge forward push enters; hysteresis holds until easing back or leaving forward.
+check(m.stickSprint(false, 1, 1, stick), "edge forward pad stick enters sprint")
+check(m.stickSprint(false, 0.8, 0.55, stick), "enter boundary")
+check(m.stickSprint(true, 0.79, 0.55, stick), "hysteresis holds after enter")
+check(m.stickSprint(true, 0.5, 0.3, stick), "release boundary")
+check(not m.stickSprint(true, 0.49, 1, stick), "easing below release ends sprint")
+check(not m.stickSprint(true, 1, 0.29, stick), "turning away from forward ends sprint")
+check(
+	m.stickSprint(true, 0.9, 0.9, stick) and not m.stickSprint(false, 0.79, 0.9, stick),
+	"re-entry needs a fresh forward push"
+)
+-- The same stick ramp at 30, 60 and 120 Hz produces the same sprint edges.
+local function ramp(hz: number): (number?, number?, boolean)
+	local latched, onAt, offAt = false, nil, nil
+	for frame = 0, math.ceil(0.8 * hz) do
+		local t = frame / hz
+		local magnitude = if t <= 0.4 then t / 0.4 else math.clamp((0.8 - t) / 0.4, 0, 1)
+		local nextLatched = m.stickSprint(latched, magnitude, 1, stick)
+		if nextLatched and not latched then
+			onAt = t
+		elseif latched and not nextLatched then
+			offAt = t
+		end
+		latched = nextLatched
+	end
+	return onAt, offAt, latched
+end
+local refOn, refOff, refEnd = ramp(60)
+check(refOn ~= nil and refOff ~= nil and not refEnd, "stick ramp enters and releases")
+for _, hz in { 30, 60, 120 } do
+	local onAt, offAt, ended = ramp(hz)
+	check(onAt ~= nil and refOn ~= nil and math.abs(onAt - refOn) <= 1 / 30 + 1e-9, "sprint entry consistent at " .. hz)
+	check(
+		offAt ~= nil and refOff ~= nil and math.abs(offAt - refOff) <= 1 / 30 + 1e-9,
+		"sprint release consistent at " .. hz
+	)
+	check(not ended, "stick ramp finishes walking at " .. hz)
+end
 check(m.exchange(0.4) == 1 and m.exchange(0.6) == 1, "support at exchange")
 for _, hz in { 30, 60, 120 } do
 	local previous = 0
@@ -150,5 +208,29 @@ for _, hz in { 30, 60, 120 } do
 		previous = current
 	end
 	check(previous == 0, "bounded return at " .. hz)
+end
+-- Fast locomotion preview overrides idle/walk/sprint cleanly and clears on ack or expiry.
+check(m.previewAction("Sprint", "Slide", 10, 9.8) == "Slide", "slide preview")
+check(m.previewAction("Idle", "Dive", 10, 9.8) == "Dive", "dive preview")
+check(m.previewAction("Slide", "Slide", 10, 9.8) == "Slide", "slide preview matches server")
+check(m.previewAction("Sprint", "Slide", 10, 10.0) == "Sprint", "expired preview clears")
+check(m.previewAction("Airborne", "Slide", 10, 9.8) == "Airborne", "airborne not overridden")
+check(m.previewAction("Walk", "Tactical", 10, 9.8) == "Tactical", "tactical preview")
+check(m.previewAction("Crouch", "Sprint", 10, 9.8) == "Crouch", "sprint preview respects crouch")
+check(m.previewAction("Focus", "Crouch", 10, 9.8) == "Crouch", "ADS does not delay a crouch")
+check(m.previewAction("Slide", "Crouch", 10, 9.8) == "Slide", "do not override slide")
+check(m.previewAction("Walk", "Crouch", 10, 10) == "Walk", "authoritative correction")
+for _, hz in { 20, 30, 60, 120 } do
+	local x, z = m.keyboardTurn(0, 0, 0, -1, 1 / hz)
+	check(x == 0 and z == -1, "first step")
+	for _ = 1, hz / 10 do
+		x, z = m.keyboardTurn(x, z, 1, 0, 1 / hz)
+		check(math.abs(x * x + z * z - 1) < 1e-6, "no diagonal boost")
+	end
+	check(math.abs(z + math.sin(math.pi / 2 * math.exp(-3.2))) < 1e-5, "same heading after 100 ms")
+	x, z = m.keyboardTurn(x, z, -1, 0, 1 / hz)
+	check(x == -1 and z == 0, "instant reversal")
+	x, z = m.keyboardTurn(x, z, 0, 0, 1 / hz)
+	check(x == 0 and z == 0, "no drift")
 end
 print(`controls.spec.luau: {count} checks passed`)

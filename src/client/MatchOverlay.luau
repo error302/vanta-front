@@ -2,6 +2,8 @@
 local rs = game.ReplicatedStorage
 local player = game.Players.LocalPlayer
 local A = require(script.Parent.HudArt)
+local mobile = require(rs.shared.MobileLayout)
+local guiService = game:GetService("GuiService")
 local ring = require(script.Parent.ObjectiveRing)
 local C, G, W = A.cyan, A.amber, A.white
 local function attr(k: string): any
@@ -73,6 +75,14 @@ return function(gui: ScreenGui, events: any)
 	local prevV, prevL, flashV, flashL = 0, 0, 0, 0
 	local nextUpdate = 0
 	local lastSize = Vector2.zero
+	local function invalidate()
+		lastSize = Vector2.zero
+	end
+	gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(invalidate)
+	local topbar = guiService:GetPropertyChangedSignal("TopbarInset"):Connect(invalidate)
+	gui.Destroying:Once(function()
+		topbar:Disconnect()
+	end)
 	local function tag(part: BasePart)
 		local root, s = A.anchor(gui, "WorldObjective", 0.5, 0.5, 0, 0)
 		local ribbon = A.box(root, 18, -14, 135, 28)
@@ -123,7 +133,15 @@ return function(gui: ScreenGui, events: any)
 			zoom.Scale = math.clamp(math.min(size.X / 1610, size.Y / 870), 0.48, 1.04)
 			captureScale.Scale = math.max(0.56, zoom.Scale)
 			capture.Position = UDim2.fromScale(0.5, 0.342)
-			pane.Position = UDim2.new(0.5, 0, 0, if size.X < size.Y then 80 elseif size.X < 342 then 4 elseif size.Y < 510 or size.X < 580 then 27 else 41)
+			if size.X < size.Y then
+				local bands = mobile.portraitBands(size.X, size.Y, gui.AbsolutePosition.Y, guiService:GetGuiInset().Y, true)
+				capture.Position = UDim2.new(0.5, 0, 0, bands.captureY)
+				zoom.Scale = bands.matchScale
+				pane.Position = UDim2.fromOffset(bands.headerX, bands.headerY)
+			else
+				local lift = if size.X < 342 then 4 elseif size.Y < 510 or size.X < 580 then 27 else 41
+				pane.Position = UDim2.new(0.5, 0, 0, lift)
+			end
 		end
 		local phase, mode = attr("MatchPhase"), attr("MatchMode") or ""
 		local zone, site = attr("Zone"), attr("ChargeSite")

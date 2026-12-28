@@ -1,8 +1,10 @@
 --!strict
--- DEV_ONLY. Studio session presets only. Values are fictional game tuning.
+-- Trial selection is Studio only. Live sessions use the fixed factory slots below.
 local A = {}
-function A.available(isStudio: boolean, placeId: number, universeId: number): boolean
-	return isStudio and (placeId == 0 or (placeId == 85291622942077 and universeId == 10787650062))
+-- DEV_ONLY release rehearsal can only narrow access. It never grants trials.
+function A.available(isStudio: boolean, placeId: number, universeId: number, standardOnly: boolean?): boolean
+	return isStudio and not standardOnly
+		and (placeId == 0 or (placeId == 85291622942077 and universeId == 10787650062))
 end
 
 local function profile(
@@ -83,6 +85,136 @@ function A.select(id: string, primary: string, secondary: string, melee: string)
 		return primary, secondary, id, "Melee"
 	end
 	return id, secondary, melee, "Gun"
+end
+
+export type Selection = {
+	primary: string,
+	secondary: string,
+	melee: string,
+	start: string,
+}
+export type RequestFlags = {
+	available: boolean,
+	ready: boolean?,
+	deployReady: boolean?,
+}
+export type Acknowledgement = {
+	ok: boolean,
+	reason: string?,
+	requested: string?,
+	token: number?,
+	selection: Selection,
+}
+
+local function gunSlot(id: any): boolean
+	return type(id) == "string" and items[id] ~= nil and items[id].kind ~= "HANDGUN" and items[id].kind ~= "MELEE"
+end
+local function sideSlot(id: any): boolean
+	return type(id) == "string" and items[id] ~= nil and items[id].kind == "HANDGUN"
+end
+local function meleeSlot(id: any): boolean
+	return type(id) == "string" and items[id] ~= nil and items[id].kind == "MELEE"
+end
+
+-- Sanitize a replicated or saved selection. Unknown or wrong-slot ids fall
+-- back to the factory preset instead of trusting stale session state.
+function A.resolve(primary: any, secondary: any, melee: any, start: any): Selection
+	return {
+		primary = if gunSlot(primary) then primary else "ar_01",
+		secondary = if sideSlot(secondary) then secondary else "side_01",
+		melee = if meleeSlot(melee) then melee else "Knife",
+		start = if start == "Secondary" or start == "Melee" then start else "Gun",
+	}
+end
+
+local function selectionOf(current: any): Selection
+	if type(current) == "table" then
+		return A.resolve(current.primary, current.secondary, current.melee, current.start)
+	end
+	return A.resolve(nil, nil, nil, nil)
+end
+
+local function finiteToken(value: any): number?
+	if type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge then
+		return value
+	end
+	return nil
+end
+
+-- What TrialInventory equips on match entry and on every respawn. Outside
+-- Studio the trial catalog stays closed and the factory ARC-7 kit is returned.
+function A.spawn(studio: boolean, primary: any, secondary: any, melee: any, start: any): Selection
+	if not studio then
+		return {
+			primary = "ar_01",
+			secondary = "side_01",
+			melee = "Knife",
+			start = "Gun",
+		}
+	end
+	return A.resolve(primary, secondary, melee, start)
+end
+
+-- One atomic, acknowledged selection request. Accepts a single weapon id or a
+-- full slot preset. A denied request returns the reason and the unchanged
+-- effective selection so the caller can stay truthful.
+function A.request(value: any, current: any, flags: any): Acknowledgement
+	local base = selectionOf(current)
+	local token: number? = nil
+	local requested: string? = nil
+	local kind = "invalid"
+	local id: string? = nil
+	local preset: Selection? = nil
+	if type(value) == "string" then
+		requested = value
+		if A.valid(value) then
+			kind = "id"
+			id = value
+		end
+	elseif type(value) == "table" then
+		token = finiteToken(value.token)
+		if type(value.id) == "string" then
+			requested = value.id
+			if A.valid(value.id) then
+				kind = "id"
+				id = value.id
+			end
+		elseif type(value.preset) == "table" then
+			local pre = value.preset
+			if gunSlot(pre.primary) and sideSlot(pre.secondary) and meleeSlot(pre.melee) then
+				local startId = if pre.start == "Gun"
+					then pre.primary
+					elseif pre.start == "Secondary" then pre.secondary
+					elseif pre.start == "Melee" then pre.melee
+					else nil
+				if type(startId) == "string" then
+					requested = startId
+					kind = "preset"
+					preset = { primary = pre.primary, secondary = pre.secondary, melee = pre.melee, start = pre.start }
+				end
+			end
+		end
+	end
+	local function deny(reason: string): Acknowledgement
+		return { ok = false, reason = reason, requested = requested, token = token, selection = base }
+	end
+	if type(flags) ~= "table" or flags.available ~= true then
+		return deny("Unavailable")
+	end
+	if flags.ready == false then
+		return deny("NotReady")
+	end
+	if flags.deployReady == true then
+		return deny("InMatch")
+	end
+	if kind == "invalid" then
+		return deny("Invalid")
+	end
+	if kind == "id" then
+		local a, b, m, start = A.select(id :: string, base.primary, base.secondary, base.melee)
+		return { ok = true, requested = requested, token = token, selection = A.resolve(a, b, m, start) }
+	end
+	return { ok = true, requested = requested, token = token, selection = preset :: Selection }
 end
 function A.damage(w: Weapon, distance: number, head: boolean): number
 	if distance > w.range then

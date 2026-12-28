@@ -18,7 +18,7 @@ for id, value in schema.DefaultSettings do
 	check(profile.settings[id] == value, "default setting " .. id)
 	settingCount += 1
 end
-check(settingCount == 16, "sixteen persisted settings")
+check(settingCount == 17, "seventeen persisted settings")
 local other = schema.New()
 other.settings.VFTextScale = 130
 other.owned.op_phantom = true
@@ -28,6 +28,9 @@ check(not schema.New().owned.op_phantom, "owned tables are independent")
 -- One validated value.
 check(schema.Setting("VFGraphicsPreset", "High") == "High", "known option accepted")
 check(schema.Setting("VFGraphicsPreset", "Ultra") == nil, "unknown option rejected")
+check(schema.Setting("VFReducedFlash", true) == true, "flashes can be reduced independently")
+check(schema.Setting("VFReducedFlash", 0) == false, "flash reduction can be restored")
+check(schema.Setting("VFReducedFlash", "on") == nil, "invalid flash state rejected")
 check(schema.Setting("VFReducedMotion", true) == true, "boolean toggle accepted")
 check(schema.Setting("VFReducedMotion", 1) == true, "numeric toggle accepted")
 check(schema.Setting("VFReducedMotion", "yes") == nil, "bad toggle rejected")

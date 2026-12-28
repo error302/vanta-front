@@ -217,13 +217,18 @@ return function(scene: Instance, map: Instance)
 			if detailed then
 				bar("Seal", face * cf(0, 0, 0.04), v(0.188, 10.73, 0.105), seam)
 				-- Shadow lines along the two exposed flanks at the lane entrance.
+				-- Leave a flat bay clear of flutes behind the painted code/serial stencils.
 				for j = -5, 5 do
-					bar(
-						"Flute",
-						face * cf(if index == 1 or index == 2 then w / 2 else -w / 2, 0, -d / 2 + j * d / 12),
-						v(0.192, 10.64, 0.63),
-						rib
-					)
+					local zLocal = -d / 2 + j * d / 12
+					local norm = (zLocal + d / 2) / math.max(1, d)
+					if norm < 0.05 or (norm > 0.30 and norm < 0.54) or norm > 0.90 then
+						bar(
+							"Flute",
+							face * cf(if index == 1 or index == 2 then w / 2 else -w / 2, 0, zLocal),
+							v(0.192, 10.64, 0.63),
+							rib
+						)
+					end
 				end
 			end
 		end

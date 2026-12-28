@@ -84,7 +84,8 @@ do
 	local first = fires[1].t
 	assert(near(first, T.warmup + T.telegraph, 0.12), "First shot timing " .. first)
 	assert(near(fires[2].t - fires[1].t, T.burstInterval, 0.05), "Burst interval " .. (fires[2].t - fires[1].t))
-	local burstLimit = (lane.burstShots or T.burstShots) * 2
+	-- Agile bots complete reposition faster; three bursts is the ceiling in 9.5s.
+	local burstLimit = (lane.burstShots or T.burstShots) * 3
 	assert(#fires <= burstLimit, "Pause and reposition must bound shots in 9.5s: " .. #fires)
 	assert(b.lastSeen and near(b.lastSeen.x, px, 0.01), "Last seen position tracked")
 	local seenStates = {}
@@ -285,9 +286,10 @@ do
 		assert(#events == 0 and b.state ~= "telegraph" and b.state ~= "burst", "Engaged beyond notice range")
 	end
 	local fired = false
+	local targetX, targetZ = b.x, b.z + 40
 	while t < T.warmup + 4 and not fired do
 		t += DT
-		fired = #b:step(DT, t, sense(55, 25.5 + 40, true, true, true)) > 0
+		fired = #b:step(DT, t, sense(targetX, targetZ, true, true, true)) > 0
 	end
 	assert(fired, "Did not engage inside notice range")
 end

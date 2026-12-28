@@ -1,8 +1,25 @@
 --!strict
 local catalog = require(game.ReplicatedStorage.shared.TrialArsenal)
 local inventory = {}
-local studio = catalog.available(game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId)
-inventory.enabled = studio
+local studio = catalog.available(
+	game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId, workspace:GetAttribute("VFStandardKitOnly") == true
+)
+local field = require(game.ReplicatedStorage.shared.FieldKit)
+local feel = require(game.ReplicatedStorage.shared.WeaponFeel)
+inventory.enabled = field.available(game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId)
+
+-- Preserve the live ARC magazine and automatic reserves. Sidearms and melee
+-- have their own capacities. A zero-capacity slot never starts an auto reload.
+local function capacity(id: string): number
+	return if not studio and id == "ar_01" then feel.Capacity else catalog.get(id).capacity
+end
+
+local function restock(s: any)
+	for _, id in s.slots do
+		local count = capacity(id)
+		s.stock[id] = { count, count * 4 }
+	end
+end
 local function equip(s: any, slot: string)
 	local id = s.slots[slot]
 	local w = catalog.get(id)
@@ -19,24 +36,28 @@ local function equip(s: any, slot: string)
 	h:SetAttribute("VFRefill", nil)
 	h:SetAttribute("VFCharge", s.ammo)
 	h:SetAttribute("VFReserve", if studio then s.reserve else nil)
-	h:SetAttribute("VFCapacity", if studio then w.capacity else 24)
+	h:SetAttribute("VFCapacity", capacity(id))
 end
 function inventory.spawn(p: Player, s: any)
+	local selection = catalog.spawn(
+		studio,
+		p:GetAttribute("VFTrialPrimary"),
+		p:GetAttribute("VFSide"),
+		p:GetAttribute("VFMelee"),
+		p:GetAttribute("VFStartSlot")
+	)
 	s.slots = {
-		Gun = if studio then p:GetAttribute("VFTrialPrimary") or "ar_01" else "ar_01",
-		Secondary = p:GetAttribute("VFSide") or "side_01",
-		Melee = p:GetAttribute("VFMelee") or "Knife",
+		Gun = selection.primary,
+		Secondary = selection.secondary,
+		Melee = selection.melee,
 		Fists = "Fists",
 	}
 	s.stock = {}
-	for _, id in s.slots do
-		local w = catalog.get(id)
-		s.stock[id] = if studio then { w.capacity, w.capacity * 4 } else { 24, 96 }
-	end
-	equip(s, if studio then p:GetAttribute("VFStartSlot") or "Gun" else "Gun")
+	restock(s)
+	equip(s, selection.start)
 end
 function inventory.cycle(s: any, now: number, slot: string?)
-	if not studio or now < (s.switchAt or 0) or now < s.state.dodgeEnd then
+	if not inventory.enabled or now < (s.switchAt or 0) or now < s.state.dodgeEnd then
 		return
 	end
 	s.switchAt = now + 0.16
@@ -50,17 +71,14 @@ function inventory.cycle(s: any, now: number, slot: string?)
 end
 function inventory.refill(s: any, resupply: boolean)
 	if resupply then
-		for id in s.stock do
-			local w = catalog.get(id)
-			s.stock[id] = if studio then { w.capacity, w.capacity * 4 } else { 24, 96 }
-		end
-		s.ammo = if studio then s.weapon.capacity else 24
-		s.reserve = s.ammo * 4
+		restock(s)
+		local stock = s.stock[s.slots[s.slot]]
+		s.ammo, s.reserve = stock[1], stock[2]
 	else
 		if studio then
 			s.ammo, s.reserve = catalog.refill(s.weapon, s.ammo, s.reserve)
 		else
-			s.ammo = 24
+			s.ammo = capacity(s.slots[s.slot])
 		end
 	end
 	s.refill = 0

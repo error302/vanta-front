@@ -264,7 +264,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 		banner.Visible = ageB < 1.43 and lastTier > 0
 		if banner.Visible then
 			bs.Scale = math.max(0.45, base)
-			local top = if rs:GetAttribute("VFPvP") then math.max(52, 132 * base) else math.max(56, 110 * base)
+			local top = if size.X < size.Y then 120 elseif rs:GetAttribute("VFPvP") then math.max(52, 132 * base) else math.max(56, 110 * base)
 			banner.Position = UDim2.new(
 				0.5,
 				0,

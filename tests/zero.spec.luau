@@ -7,7 +7,7 @@ local function check(ok: boolean)
 end
 check(clips.sprint(14) == 0)
 -- The camera, local contact sound and suit consume one stride clock.
-for _, speed in { 11, 18, 26, 31 } do
+for _, speed in { 6, 11, 18, 26, 31 } do
 	for _, fps in { 20, 30, 60, 120, 144 } do
 		local phase, contacts = 0, 0
 		for _ = 1, fps * 2 do

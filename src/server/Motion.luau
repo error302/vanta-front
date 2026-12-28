@@ -307,6 +307,24 @@ function Motion.sample(s: State, t: number, grounded: boolean, moving: boolean, 
 	end
 	return if moving then "Walk" else "Idle", cfg.Walk
 end
+-- Use the actual Humanoid scale. Keep the root above the floor even on
+-- the smallest rigs, and bound each update on slow servers.
+function Motion.stanceHeight(base: number, mode: string): number
+	local drop = if mode == "Prone" then 2.24 elseif mode == "Crouch" or mode == "Slide" then 1 else 0
+	return math.min(base, math.max(0.25, base - drop))
+end
+
+-- A changing HipHeight can briefly lose FloorMaterial while the character's
+-- owner is still applying the descent. Never bridge a drop, jump or steep face.
+function Motion.onSameFloor(vertical: number, normalY: number, heightDelta: number): boolean
+	return vertical <= 1.5 and vertical >= -16 and normalY >= 0.7 and math.abs(heightDelta) <= 0.26
+end
+
+function Motion.stepHeight(current: number, target: number, dt: number): number
+	local step = 6 * math.clamp(dt, 0, 0.06)
+	return current + math.clamp(target - current, -step, step)
+end
+
 -- Keep scheduling credit separate from the real elapsed time used by
 -- movement and reconciliation. A slow frame gets one solve, never a burst.
 function Motion.due(credit: number, dt: number): (boolean, number)

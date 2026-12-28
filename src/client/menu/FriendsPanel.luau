@@ -29,7 +29,7 @@ function FriendsPanel.Open(
 	local color = Theme.Color
 	local availableH = math.max(1, math.min(340, maxHeight))
 	local partyRows = math.min(#squad, 4)
-	local baseHeight = 126 + partyRows * 24
+	local baseHeight = 147 + partyRows * 24
 	local panel = Components.Frame(parent, {
 		name = "FriendsPanel",
 		size = UDim2.fromOffset(width, math.min(availableH, baseHeight)),
@@ -76,6 +76,28 @@ function FriendsPanel.Open(
 	list.Parent = panel
 	Components.List(list, 3)
 	Components.Padding(list, 0, 0, 0, 0)
+
+	-- Local account status only. The platform owns joining, muting and
+	-- proximity. Do not expose a microphone or someone else's eligibility.
+	local voice = Components.Label(list, {
+		name = "AccountVoice",
+		text = "Checking voice...",
+		size = UDim2.new(1, -2, 0, 18),
+		color = color.Muted,
+		textSize = 12,
+		truncate = Enum.TextTruncate.AtEnd,
+	})
+	voice.LayoutOrder = -11
+	task.spawn(function()
+		local ok, enabled = pcall(function()
+			return game:GetService("VoiceChatService"):IsVoiceEnabledForUserIdAsync(player.UserId)
+		end)
+		if voice.Parent then
+			voice.Text = if not ok then "Voice status unavailable"
+				elseif enabled then "Account voice enabled"
+				else "Account voice unavailable"
+		end
+	end)
 
 	local partyHeader = Components.Label(list, {
 		name = "PartyHeading",

@@ -230,6 +230,13 @@ check(data.ChallengeProgress(data.Challenges[1], profile) == 5, "challenge caps 
 profile.hits = 3
 check(data.ChallengeProgress(data.Challenges[1], profile) == 3, "challenge tracks session hits")
 
+check(state.HarborAction(0, false, "Waiting", false) == "solo", "solo direct deploy")
+check(state.HarborAction(0, false, "Waiting", true) == "choose", "two players see the mode choice")
+check(state.HarborAction(1, false, "Active", true) == "busy", "protect an occupied solo session")
+check(state.HarborAction(2, true, "Active", true) == "join", "late join existing match")
+check(state.HarborAction(12, true, "Active", true) == "busy", "respect the arena limit")
+check(state.HarborAction(3, true, "Results", true) == "busy", "wait through results")
+
 -- Queue status is truthful.
 check(data.QueueStatus("unavailable", false):find("not active") ~= nil, "disabled queue tells the truth")
 check(data.QueueStatus("queued", true):find("Searching") ~= nil, "enabled queue reports searching")

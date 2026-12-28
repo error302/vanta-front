@@ -1,7 +1,12 @@
 --!strict
 -- HUD-09 uses a separate server token for each streak.
--- DEV_ONLY local test gear. No inventory or progression writes.
+-- The standard field kit is independent of the private weapon trials.
 local Kit = {}
+function Kit.available(isStudio: boolean, placeId: number, universeId: number): boolean
+	return (placeId == 85291622942077 and universeId == 10787650062)
+		or (isStudio and placeId == 0 and universeId == 0)
+end
+
 Kit.tiers = table.freeze({ 300, 550, 850 })
 Kit.names = table.freeze({ "SIGNAL SWEEP", "RELAY DRONE", "SHIELD RELAY" })
 Kit.perks = table.freeze({ "FLOW", "RELAY", "CAPACITOR" })

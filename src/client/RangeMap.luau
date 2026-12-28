@@ -8,8 +8,12 @@ local guiService = game:GetService("GuiService")
 return function(gui: ScreenGui)
 	local map = Instance.new("ViewportFrame")
 	map.Name = "RangeMap"
-	map.BackgroundColor3 = Color3.fromHex("101924")
-	map.BackgroundTransparency = 0.32
+	map.BackgroundColor3 = Color3.fromHex("0D1620")
+	map.BackgroundTransparency = 0.37
+	map.BorderSizePixel = 0
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0.5, 0)
+	round.Parent = map
 	map.Ambient = Color3.new(1, 1, 1)
 	map.LightColor = Color3.new()
 	map.Parent = gui
@@ -20,8 +24,8 @@ return function(gui: ScreenGui)
 	local playlist = A.label(footer, 0, 28, 207, 23, 20, "", A.amber, "l")
 	local rim = Instance.new("UIStroke")
 	rim.Parent = map
-	rim.Color = Color3.fromHex("BDCBD9")
-	rim.Transparency = 0.45
+	rim.Color = Color3.fromHex("D2E0EC")
+	rim.Transparency = 0.56
 	local lens = Instance.new("Camera")
 	lens.Parent = map
 	lens.FieldOfView = 12
@@ -35,7 +39,7 @@ return function(gui: ScreenGui)
 		return not cullOrigin or (position - cullOrigin).Magnitude <= cullRadius
 	end
 	local function add(v: Instance)
-		if not v:IsA("BasePart") or not v.CanCollide or blocks[v] or v.Size.Y < 0.25 or v.Size.X * v.Size.Z > 4000 then
+		if not v:IsA("BasePart") or not v.CanCollide or blocks[v] or v.Size.Y < 0.25 or (v.Size.X * v.Size.Z > 4000 and not (harbor and v.Name == "Deck")) then
 			return
 		end
 		if
@@ -53,10 +57,19 @@ return function(gui: ScreenGui)
 		local b = Instance.new("Part")
 		b.Anchored = true
 		b.Material = Enum.Material.SmoothPlastic
-		b.Color = if v.Size.Y > 4 then Color3.fromHex("93A4B2") else Color3.fromHex("465B70")
+		b.Color = if v.Size.Y > 4 then Color3.fromHex("AFC2D1") else Color3.fromHex("5E778E")
 		b.Size = Vector3.new(math.max(1, v.Size.X), v.Size.Y, math.max(1, v.Size.Z))
 		b.CFrame = v.CFrame
-		b.Parent = if within(v.Position) then map else nil
+		if harbor and v.Name == "Deck" then
+			-- The one contiguous walkable apron spans the whole map. Its
+			-- centre is often outside the lens even when a corner is visible.
+			b.Name = "Apron"
+			b.Color = Color3.fromHex("485F73")
+			b.Transparency = 0.29
+			b.Parent = map
+		else
+			b.Parent = if within(v.Position) then map else nil
+		end
 		blocks[v] = b
 	end
 	local function cull(position: Vector3)
@@ -65,6 +78,7 @@ return function(gui: ScreenGui)
 		end
 		cullOrigin = position
 		for _, b in blocks do
+			if b.Name == "Apron" then continue end
 			local distance = (b.Position - position).Magnitude
 			if b.Parent then
 				-- Hysteresis: only leave once clearly outside the lens footprint.
@@ -118,7 +132,7 @@ return function(gui: ScreenGui)
 	end
 	local arrow = marker("▲", A.cyan, 19)
 	local north = marker("N", Color3.new(1, 1, 1), 10)
-	local objective = marker("◇", Color3.fromHex("FFC875"), 18)
+	local objective = marker("◇", Color3.fromHex("FFC875"), 19)
 	objective.Name = "ActiveRelay"
 	objective.Visible = false
 	arrow.ZIndex = 2
@@ -158,7 +172,7 @@ return function(gui: ScreenGui)
 	local mapDiameter = 0
 	local function layout()
 		local top = controls.mapTop(gui.AbsolutePosition.Y, guiService:GetGuiInset().Y)
-		local d = math.floor(math.clamp(math.min(gui.AbsoluteSize.Y * 0.217, gui.AbsoluteSize.X * 0.134), 70, 278))
+		local d = math.floor(math.clamp(math.min(gui.AbsoluteSize.Y * 0.201, gui.AbsoluteSize.X * 0.213), 76, 218))
 		mapDiameter = d
 		map.Size = UDim2.fromOffset(d, d)
 		local x = math.floor(math.max(8, d * 0.104))
@@ -339,7 +353,7 @@ return function(gui: ScreenGui)
 				end
 			end
 		end
-		map.ImageTransparency = if jam then 0.88 else 0
+		map.ImageTransparency = if jam then 0.88 else 0.19
 		title.Text = if jam
 			then "BLACKOUT"
 			elseif scan then "SIGNAL SWEEP"

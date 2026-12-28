@@ -2,7 +2,7 @@
 -- DEV_ONLY. Paint, drainage and rain films on the Dead Harbor quay.
 local v, rgb = Vector3.new, Color3.fromHex
 local tar, iron, chalk, gold = rgb("151F26"), rgb("43515A"), rgb("BAB9AA"), rgb("BF903D")
-local wet, frost = rgb("455765"), rgb("90ACBA")
+local wet, frost = rgb("273D49"), rgb("90ACBA")
 local flatDisc = CFrame.Angles(0, 0, math.pi / 2)
 
 return function(scene: Instance)
@@ -40,22 +40,24 @@ return function(scene: Instance)
 	for z = -78, 78, 13 do
 		patch("Seal", 0, z, 200, 0.081, 0.009, 0, tar, 0.24)
 	end
+	local crates = require(game.ReplicatedStorage.shared.DeadHarbor).crates
+	local function hitsCrate(cx: number, cz: number, halfD: number): boolean
+		for _, c in crates do
+			if math.abs(cx - c[1]) < 3.0 and math.abs(cz - c[2]) < halfD + 2.6 then
+				return true
+			end
+		end
+		return false
+	end
 	for _, x in { -66, 46, 64, 94 } do
 		patch("Gutter", x, 0, 0.46, 168, 0.012, 0, tar, 0.06)
 		patch("Rail", x + 0.05, 0, 0.21, 168, 0.014, 0, iron, 0).Material = Enum.Material.Metal
 		for i = 0, 8 do
 			local z = 75 - 18 * i
-			patch(
-				"Lane",
-				x + 0.74,
-				z,
-				0.23,
-				12 + i % 4,
-				0.015,
-				0,
-				if x == 64 then chalk else gold,
-				0.14 + (i % 3) * 0.11
-			)
+			local len = 12 + i % 4
+			if not hitsCrate(x + 0.74, z, len * 0.5) then
+				patch("Lane", x + 0.74, z, 0.23, len, 0.015, 0, if x == 64 then chalk else gold, 0.14 + (i % 3) * 0.11)
+			end
 		end
 	end
 	for _, x in { 48, 62 } do
@@ -97,7 +99,8 @@ return function(scene: Instance)
 		p.Shape = Enum.PartType.Cylinder
 		p.Size = v(0.05, w, d)
 		p.CFrame = p.CFrame * flatDisc
-		p.Reflectance = 0.18
+		p.Material = Enum.Material.Metal
+		p.Reflectance = 0.17
 	end
 	for _, lane in { { 54, 69 }, { 59, 59 }, { 52, 47 }, { 58, 36 }, { 48, 23 }, { 8, 18 }, { 0, -42 }, { -10, 7 } } do
 		for i = 1, 6 do
@@ -105,7 +108,7 @@ return function(scene: Instance)
 			local x, z = lane[1] + math.sin(seed) * 1.1, lane[2] - i * 0.87
 			local width = 3.7 + math.cos(seed * 1.7) * 1.75
 			local tilt = math.sin(seed * 0.77) * 0.32
-			film("Runoff", x, z, width, 1.52 + 0.64 * math.cos(seed), 0.014 + i * 0.002, tilt, wet, 0.64)
+			film("Runoff", x, z, width, 1.52 + 0.64 * math.cos(seed), 0.014 + i * 0.002, tilt, wet, 0.47)
 			film(
 				"Sheen",
 				x + width * 0.19 * math.cos(seed),
@@ -115,7 +118,7 @@ return function(scene: Instance)
 				0.029 + i * 0.001,
 				tilt * 0.6,
 				frost,
-				0.82
+				0.89
 			)
 		end
 	end

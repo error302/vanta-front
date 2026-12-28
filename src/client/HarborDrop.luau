@@ -9,8 +9,15 @@ local native: CFrame? = nil
 local presented: CFrame? = nil
 
 function drop.restore(cam: Camera?)
-	if cam and native and presented and cam.CFrame:FuzzyEq(presented, 0.0001) then
-		cam.CFrame = native
+	if cam and native and presented then
+		local moved = (cam.CFrame.Position - presented.Position).Magnitude
+		local turned = math.max(
+			(cam.CFrame.LookVector - presented.LookVector).Magnitude,
+			(cam.CFrame.UpVector - presented.UpVector).Magnitude
+		)
+		if moved < 1.5 and turned < 0.35 then
+			cam.CFrame = native
+		end
 	end
 	native, presented = nil, nil
 end

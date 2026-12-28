@@ -1,5 +1,5 @@
 --!strict
--- 1672 x 941 design units. All shapes are local GUI primitives.
+-- 1672 x 941 design units. Shared item imagery for the field kit, rewards and the match HUD.
 local A = {}
 A.white = Color3.fromHex("F7FAFF")
 A.ink = Color3.fromHex("090F17")
@@ -29,9 +29,9 @@ function A.anchor(p: Instance, name: string, x: number, y: number, w: number, h:
 end
 -- Soft contrast only under the glyphs. The surrounding sky and scene stay
 -- visible instead of outlining each piece of transient information.
-function A.wash(p: Instance, x: number, y: number, w: number, h: number)
+function A.wash(p: Instance, x: number, y: number, w: number, h: number, transparency: number?)
 	local f = frame(p, x, y, w, h)
-	local shade = frame(f, -w * 0.12, 0, w * 1.24, h, A.ink, 0.45)
+	local shade = frame(f, -w * 0.12, 0, w * 1.24, h, A.ink, transparency or 0.45)
 	local ramp = Instance.new("UIGradient")
 	ramp.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 1),
@@ -175,6 +175,16 @@ local function circle(p: Instance, x: number, y: number, r: number, c: Color3, s
 	end
 	return f
 end
+-- One transparent render per item across all surfaces. Fit preserves the
+-- silhouette, and the original material colors are independent of tier state.
+local itemImages: { [string]: string } = table.freeze({
+	["SIGNAL SWEEP"] = "rbxassetid://124738684174200",
+	["RELAY DRONE"] = "rbxassetid://84903070955224",
+	["SHIELD RELAY"] = "rbxassetid://72076837913176",
+	Frag = "rbxassetid://76003423880060",
+	Smoke = "rbxassetid://123621904708042",
+})
+
 function A.icon(p: Instance, id: string, x: number, y: number, c: Color3, factor: number?)
 	local f = frame(p, x - 21, y - 21, 42, 42)
 	f.Name = id
@@ -182,6 +192,20 @@ function A.icon(p: Instance, id: string, x: number, y: number, c: Color3, factor
 		f.AnchorPoint = Vector2.new(0.5, 0.5)
 		f.Position = UDim2.fromOffset(x, y)
 		Instance.new("UIScale", f).Scale = factor
+	end
+	local source = itemImages[id]
+	if source then
+		local art = Instance.new("ImageLabel")
+		art.Name = "ItemArt"
+		art.BackgroundTransparency = 1
+		art.Size = UDim2.fromScale(1, 1)
+		art.ScaleType = Enum.ScaleType.Fit
+		art.Image = source
+		art.Parent = f
+		-- Keep the state tint on the adjacent count and status text.
+		return function(col: Color3)
+			art.ImageTransparency = if col == A.edge then 0.47 elseif col == A.muted then 0.18 else 0
+		end
 	end
 	local function path(points: { number }, width: number)
 		for i = 1, #points - 2, 2 do
@@ -192,7 +216,7 @@ function A.icon(p: Instance, id: string, x: number, y: number, c: Color3, factor
 		for _, t in { 0, 11 } do
 			path({ 8, 21 + t, 21, 10 + t, 34, 21 + t }, 6)
 		end
-	elseif id == "RELAY" or id == "RELAY DRONE" then
+	elseif id == "RELAY" then
 		for _, a in { -1, 1 } do
 			for _, b in { -1, 1 } do
 				circle(f, 21 + a * 13, 21 + b * 13, 6, c, 2.5)
@@ -202,40 +226,9 @@ function A.icon(p: Instance, id: string, x: number, y: number, c: Color3, factor
 		circle(f, 21, 21, 5, c)
 	elseif id == "CAPACITOR" then
 		path({ 30, 4, 13, 23, 26, 21, 13, 38 }, 5)
-	elseif id == "SIGNAL SWEEP" then
-		circle(f, 21, 21, 5, c)
-		for _, a in { -1, 1 } do
-			for _, r in { 10, 18 } do
-				local t = 21 + a * r
-				path({
-					21 + a * r * 0.68,
-					21 - r * 0.9,
-					t,
-					21 - r * 0.45,
-					t + a * 1.4,
-					21,
-					t,
-					21 + r * 0.45,
-					21 + a * r * 0.68,
-					21 + r * 0.9,
-				}, 2.7)
-			end
-		end
-	elseif id == "SHIELD RELAY" then
-		path({ 21, 4, 36, 10, 34, 26, 29, 33, 21, 39, 13, 33, 8, 26, 6, 10, 21, 4 }, 3)
 	elseif id == "HP" then
 		frame(f, 2, 15, 38, 12, c)
 		frame(f, 15, 2, 12, 38, c)
-	elseif id == "Frag" or id == "Smoke" then
-		if id == "Frag" then
-			circle(f, 19, 26, 14, c)
-		else
-			frame(f, 9, 10, 21, 29, c)
-			frame(f, 13, 14, 13, 21, A.ink)
-			frame(f, 16, 17, 7, 14, c)
-		end
-		frame(f, 14, 4, 11, 8, c)
-		path({ 11, 3, 29, 3, 35, 13 }, 3)
 	else
 		circle(f, 21, 21, 14, c, 3)
 		for _, s in { -1, 1 } do

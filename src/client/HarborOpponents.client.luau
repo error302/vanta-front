@@ -128,34 +128,51 @@ local function attach(proxy: Instance)
 	end
 	local head = require(script.Parent.HarborKit)(data.id, model, parts, offsets, bones)
 	local plate = Instance.new("BillboardGui")
-	plate.Size = UDim2.fromOffset(106, 20)
-	plate.StudsOffsetWorldSpace = Vector3.new(0, 1.32, 0)
-	plate.MaxDistance = 82
+	plate.Size = UDim2.fromOffset(88, 17)
+	plate.StudsOffsetWorldSpace = Vector3.new(0, 1.28, 0)
+	plate.MaxDistance = 76
 	plate.Parent = head
 	local name = Instance.new("TextLabel")
 	name.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
-	name.TextColor3 = Color3.fromHex("FF7669")
-	name.TextStrokeTransparency = 0.3
-	name.BackgroundTransparency = 0.8
-	name.BackgroundColor3 = Color3.fromHex("142029")
-	name.Size = UDim2.fromScale(1, 1)
-	name.TextSize = 11
-	name.Text = "▼  " .. data.name
+	name.TextColor3 = Color3.fromHex("FF7E70")
+	name.TextStrokeTransparency = 0.35
+	name.BackgroundTransparency = 0.36
+	name.BackgroundColor3 = Color3.fromHex("0D151E")
+	name.Size = UDim2.new(1, 0, 1, -3)
+	name.TextSize = 10
+	name.Text = data.name
 	name.Parent = plate
+	local plateCorner = Instance.new("UICorner")
+	plateCorner.CornerRadius = UDim.new(0, 3)
+	plateCorner.Parent = name
+	local plateStroke = Instance.new("UIStroke")
+	plateStroke.Color = Color3.fromHex("FF7E70")
+	plateStroke.Transparency = 0.55
+	plateStroke.Thickness = 1
+	plateStroke.Parent = name
 	local function showIntent()
 		local incoming = proxy:GetAttribute("VFThreat") == true
-		name.Text = if incoming then "!   " .. data.name .. "   !" else "▼  " .. data.name
-		name.TextColor3 = if incoming then Color3.fromHex("171410") else Color3.fromHex("FF7669")
-		name.BackgroundColor3 = if incoming then Color3.fromHex("FFC15C") else Color3.fromHex("142029")
-		name.BackgroundTransparency = if incoming then 0.08 else 0.8
+		name.Text = if incoming then "▲ " .. data.name else data.name
+		name.TextColor3 = if incoming then Color3.fromHex("FFD07A") else Color3.fromHex("FF8A7D")
+		name.BackgroundColor3 = Color3.fromHex("0D151E")
+		name.BackgroundTransparency = if incoming then 0.2 else 0.42
+		plateStroke.Color = if incoming then Color3.fromHex("FFC15C") else Color3.fromHex("FF6357")
+		plateStroke.Transparency = if incoming then 0.12 else 0.65
 	end
 	local intentChanged = proxy:GetAttributeChangedSignal("VFThreat"):Connect(showIntent)
 	showIntent()
+	local track = Instance.new("Frame")
+	track.Position = UDim2.new(0, 0, 1, -2)
+	track.Size = UDim2.new(1, 0, 0, 2)
+	track.BackgroundColor3 = Color3.fromHex("1F2A33")
+	track.BackgroundTransparency = 0.25
+	track.BorderSizePixel = 0
+	track.Parent = plate
 	local fill = Instance.new("Frame")
-	fill.Position = UDim2.fromScale(0, 1)
+	fill.Size = UDim2.fromScale(1, 1)
 	fill.BackgroundColor3 = accent
 	fill.BorderSizePixel = 0
-	fill.Parent = name
+	fill.Parent = track
 	-- Health and fire time only change on the server's word: cache them.
 	local hp = proxy:GetAttribute("VFBotHealth") or 0
 	local fired = proxy:GetAttribute("VFFired") or 0

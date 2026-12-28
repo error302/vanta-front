@@ -1,6 +1,70 @@
 --!strict
 local p = game.Players.LocalPlayer
 local rs = game.ReplicatedStorage
+-- Signed headings wrap through north. Keep the bearing clear of moving ticks.
+local function compass(gui: ScreenGui)
+	local art = require(script.Parent.HudArt)
+	local tape, scale = art.anchor(gui, "Bearing", 0.5, 0, 336, 29)
+	local directions = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
+	local needle = art.label(tape, 134, 0, 68, 19, 18, "", art.white)
+	needle.TextStrokeTransparency = 0.04
+	needle.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json",Enum.FontWeight.Bold)
+	art.line(tape, 164, 20, 168, 24, 2, art.amber)
+	art.line(tape, 168, 24, 172, 20, 2, art.amber)
+	local marks = {}
+	for i = 1, 19 do
+		local tick = art.box(tape, 0, 18, 1, 4, art.white)
+		local name = art.label(tick, -20, -18, 41, 17, 15, "")
+		name.FontFace = needle.FontFace
+		marks[i] = { tick = tick, name = name }
+	end
+	local guiService = game:GetService("GuiService")
+	local last = -1
+	local function resize()
+		last = -1
+		local size = gui.AbsoluteSize
+		scale.Scale = math.clamp(math.min((size.X - 120) / 336, size.Y / 448), 0.67, 1.22)
+		local y = if size.X < size.Y
+			then math.max(58, -gui.AbsolutePosition.Y, guiService:GetGuiInset().Y) + 2
+			elseif size.X < 580 then 3 else 7
+		tape.Position = UDim2.new(0.5, 0, 0, y)
+		tape.Visible = size.X >= 342
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+	gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(resize)
+	local topbar = guiService:GetPropertyChangedSignal("TopbarInset"):Connect(resize)
+	gui.Destroying:Once(function()
+		topbar:Disconnect()
+	end)
+	resize()
+	return function(cam: Camera)
+		local d = cam.CFrame.LookVector
+		local yaw = math.round(math.deg(math.atan2(d.X, -d.Z))) % 360
+		if not tape.Visible or yaw == last then return end
+		last = yaw
+		needle.Text = ("%s  %03d"):format(directions[math.round(yaw / 45) % 8 + 1], yaw)
+		for i, mark in marks do
+			local bearing = (math.round(yaw / 5) + i - 10) * 5
+			local dx = (bearing - yaw) * 3.8
+			local major = bearing % 15 == 0
+			local fade = math.clamp((math.abs(dx) - 104) / 57, 0, 1)
+			local tick, name = mark.tick, mark.name
+			tick.Visible = math.abs(dx) > 29 and math.abs(dx) < (if gui.AbsoluteSize.X < gui.AbsoluteSize.Y then 88 else 162)
+			if tick.Visible then
+				tick.Position = UDim2.fromOffset(168 + dx, 18)
+				tick.Size = UDim2.fromOffset(1, if major then 7 else 3)
+				tick.BackgroundTransparency = 0.18 + 0.82 * fade
+				name.Visible = major and math.abs(dx) >= 44
+				if name.Visible then
+					name.Text = if bearing % 45 == 0 then directions[(bearing / 45) % 8 + 1] else tostring(bearing % 360)
+					name.TextTransparency = fade
+					name.TextStrokeTransparency = 0.05 + 0.95 * fade
+				end
+			end
+		end
+	end
+end
+
 return function(gui: ScreenGui, aimLayer: ScreenGui)
 	task.spawn(function()
 		for _ = 1, 8 do
@@ -14,6 +78,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 	end)
 	local events = require(script.Parent.HudEvents)(gui, aimLayer)
 	local map = require(script.Parent.RangeMap)(gui)
+	local bearing = compass(gui)
 	local overlay = require(script.Parent.MatchOverlay)(gui, events)
 	local kit = require(script.Parent.KitDisplay)(gui, events)
 	return function(
@@ -32,6 +97,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 		end
 		local now = os.clock()
 		map(cam)
+		bearing(cam)
 		events.update(h, c, now)
 		kit(h, c, mode, charge, stowed, loading, phase, now)
 		overlay(p:GetAttribute("VFDeployReady") == "DeadHarbor" and rs:GetAttribute("VFPvP") == true, cam, now)

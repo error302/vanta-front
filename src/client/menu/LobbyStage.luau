@@ -17,7 +17,7 @@ export type Stage = {
 	operator: string,
 	turn: (number) -> (),
 	mount: (number) -> (),
-	update: (dt: number, destination: string) -> (),
+	update: (dt: number, destination: string, slot: Frame?) -> (),
 	setOperator: (operatorId: string, accent: string) -> (),
 	setParty: (members: { Player }) -> (),
 	setLow: (low: boolean) -> (),
@@ -567,8 +567,8 @@ function LobbyStage.Build(): Stage
 			local flatLighting = folder:GetAttribute("LowGraphics") == true
 			Lighting.Ambient = hex(if flatLighting then "C7D0D6" else "92979A")
 			Lighting.OutdoorAmbient = hex(if flatLighting then "B7C7D4" else "9DADB9")
-			Lighting.Brightness = 2.1
-			Lighting.ClockTime = 17.12
+			Lighting.Brightness = 2.25
+			Lighting.ClockTime = 17.2
 			Lighting.FogColor = hex("16232F")
 			Lighting.FogStart = 30
 			Lighting.FogEnd = 92
@@ -605,10 +605,10 @@ function LobbyStage.Build(): Stage
 		end
 		local grade = Instance.new("ColorCorrectionEffect")
 		grade.Name = "VF_LobbyGrade"
-		grade.TintColor = Color3.fromRGB(240, 244, 249)
+		grade.TintColor = Color3.fromRGB(255, 245, 230)
 		grade.Saturation = -0.03
 		grade.Contrast = 0.035
-		grade.Brightness = 0.025
+		grade.Brightness = 0.036
 		grade.Parent = Lighting
 	end
 	local deckY = if typeof(folder:GetAttribute("DeckY")) == "number"
@@ -768,7 +768,7 @@ function LobbyStage.Build(): Stage
 	blur.InFocusRadius = 1.5
 	blur.Enabled = false
 	local anchors = {}
-	for id, name in { play = "LobbyCam", operators = "OperatorCam", loadout = "GunsmithCam", kit = "KitCam" } do
+	for id, name in { play = "LobbyCam", operators = "OperatorCam", loadout = "GunsmithCam", kit = "KitCam", challenges = "ChallengeCam", rewards = "RewardsCam" } do
 		local v = Instance.new("CFrameValue")
 		v.Name = name
 		v.Parent = folder
@@ -778,6 +778,7 @@ function LobbyStage.Build(): Stage
 	local size = Vector2.zero
 	local lastInset = -1
 	local lastLift = -1
+	local lastSlot: Frame? = nil
 	local tween: Tween? = nil
 	local pose = Instance.new("CFrameValue")
 	pose.Name = "CameraPose"
@@ -801,7 +802,7 @@ function LobbyStage.Build(): Stage
 				previous = ""
 			end
 		end,
-		update = function(dt: number, destination: string)
+		update = function(dt: number, destination: string, slot: Frame?)
 			elapsed += dt
 			local camera = workspace.CurrentCamera or cam
 			if not camera then
@@ -811,7 +812,8 @@ function LobbyStage.Build(): Stage
 			local viewport = camera.ViewportSize
 			local aspect = viewport.X / math.max(1, viewport.Y)
 			local narrow = aspect < 1
-			local key = if (destination == "store" or destination == "challenges") and viewport.X > 730 and viewport.Y - GuiService:GetGuiInset().Y >= 385
+			local key = if destination == "challenges" and not slot then "play"
+				elseif destination == "store" and viewport.X > 730 and viewport.Y - GuiService:GetGuiInset().Y >= 385
 				then "operators"
 				elseif anchors[destination] then destination else "play"
 			local gear = key == "loadout"
@@ -821,7 +823,7 @@ function LobbyStage.Build(): Stage
 			end
 			partyPreview.update(key == "play", elapsed)
 			if key ~= "operators" then
-				rotation = if key == "kit" and aspect > 1.35 then math.rad(24) else 0
+				rotation = if (key == "kit" or key == "rewards") and aspect > 1.35 then math.rad(24) else 0
 			end
 			poseRig(elapsed, not low and not reduced, dt)
 			blur.Enabled = (galleryOn or gear) and not low and not reduced
@@ -837,11 +839,13 @@ function LobbyStage.Build(): Stage
 			if
 				previous ~= key
 				or size ~= viewport
+				or slot ~= lastSlot
 				or lastInset ~= topInset
 				or lastLift ~= lift
 				or blur.Parent ~= camera
 				or (reduced and tween)
 			then
+				lastSlot = slot
 				lastInset = topInset
 				lastLift = lift
 				cancel()
@@ -970,6 +974,32 @@ function LobbyStage.Build(): Stage
 				    local lateral = if key == "play" and narrow then -0.105 * viewport.X * units else 0
 					local target = base.Position + Vector3.new(lateral, 2.98 + (top+bottom-viewport.Y)*0.5*units,0)
 				    anchors[key].Value = CFrame.lookAt(target+Vector3.new(-0.16,0,1).Unit*focal*units,target)
+				end
+				if key == "challenges" and slot then
+					-- Center the rig in the space left by the current challenge list.
+					camera.FieldOfView = if galleryOn then 36 else 32
+					local frame = slot.AbsoluteSize
+					local centerPx = slot.AbsolutePosition + frame * 0.5 + Vector2.new(0, topInset)
+					local focal = viewport.Y * 0.5 - camera:WorldToViewportPoint(camera.CFrame * Vector3.new(0, 1, -1)).Y
+					local units = math.max(6.3 / math.max(1, frame.Y), 3.9 / math.max(1, frame.X))
+					local target = base.Position + Vector3.new(
+						(viewport.X * 0.5 - centerPx.X) * units,
+						2.98 + (centerPx.Y - viewport.Y * 0.5) * units, 0
+					)
+					anchors.challenges.Value = CFrame.new(target + Vector3.zAxis * focal * units)
+				end
+				if key == "rewards" and slot then
+					-- Project the live rig into the exact opening left by the menu.
+					-- AbsolutePosition excludes the CoreUI top inset.
+					local span = slot.AbsoluteSize
+					local centerPx = slot.AbsolutePosition + span * 0.5 + Vector2.new(0, topInset)
+					local focal = viewport.Y / (2 * math.tan(math.rad(if galleryOn then 18 else 16)))
+					local units = math.max(6.35 / math.max(1, span.Y), 4.2 / math.max(1, span.X))
+					local target = base.Position + Vector3.new(
+						(viewport.X * 0.5 - centerPx.X) * units,
+						2.98 + (centerPx.Y - viewport.Y * 0.5) * units, 0
+					)
+					anchors.rewards.Value = CFrame.new(target + Vector3.zAxis * focal * units)
 				end
 				local depth = math.max(9, 4.55 / (2 * slope * aspect * (if narrow then 0.88 else 0.49)))
 				local y = if narrow then 0.36 else (inset + 0.8) / 2

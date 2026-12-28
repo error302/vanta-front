@@ -35,6 +35,8 @@ local function overlay(parent: Instance, width: number, height: number)
 	box.BackgroundTransparency = 1
 	return box
 end
+local audio = require(script.Parent.GameAudio)
+local modes = require(ReplicatedStorage.shared.GameModeConfig)
 local function build(gui: ScreenGui)
 	local player = game.Players.LocalPlayer
 	-- FieldStatus already shows health. Leave the other Roblox controls untouched.
@@ -92,12 +94,15 @@ local function build(gui: ScreenGui)
 	plate.BackgroundTransparency = 1
 	local health = overlay(plate, 178, 54)
 	health.Name = "Vitals"
-	local state = label(health, 10, 5, 83, 16, 12, white)
-	local count = label(health, 98, 5, 69, 16, 11, cyan)
+	local state = label(health, 10, 5, 102, 16, 12, white)
+	local stateTag = label(health, 10, -14, 96, 15, 10, gold)
+	stateTag.TextXAlignment = Enum.TextXAlignment.Left
+	stateTag.Visible = false
+	local count = label(health, 110, 5, 58, 16, 11, cyan)
 	state.TextXAlignment = Enum.TextXAlignment.Left
 	count.TextXAlignment = Enum.TextXAlignment.Right
 	local cross = frame(health, 10, 33, 13, 4, white)
-	frame(cross, 5, -5, 4, 14, white)
+	local crossV = frame(cross, 5, -5, 4, 14, white)
 	local value = label(health, 26, 23, 38, 23, 15, white)
 	local track = frame(health, 68, 33, 100, 4, Color3.fromHex("42505C"))
 	local hp = frame(track, 0, 0, 100, 8, white)
@@ -116,9 +121,21 @@ local function build(gui: ScreenGui)
 	local bar = frame(rail, 0, 0, 122, 4, cyan)
 	local warning = label(ammo, 0, -20, 142, 16, 12, gold)
 	warning.TextXAlignment = Enum.TextXAlignment.Right
-	local feedback = label(gui, 0, 0, 266, 22, 13, gold)
-	feedback.AnchorPoint = Vector2.new(0.5, 0.5)
-	feedback.Position = UDim2.fromScale(0.5, 0.64)
+	local feedback = label(gui, 0, 0, 190, 44, 12, gold)
+	feedback.Name = "CombatFeed"
+	feedback.AnchorPoint = Vector2.new(0.5, 0)
+	feedback.Position = UDim2.fromScale(0.5, 0.70)
+	feedback.BackgroundColor3 = ink
+	feedback.BackgroundTransparency = 0.42
+	feedback.TextYAlignment = Enum.TextYAlignment.Center
+	feedback.Visible = false
+	local feedCorner = Instance.new("UICorner")
+	feedCorner.CornerRadius = UDim.new(0, 6)
+	feedCorner.Parent = feedback
+	local feedStroke = Instance.new("UIStroke")
+	feedStroke.Color = gold
+	feedStroke.Transparency = 0.65
+	feedStroke.Parent = feedback
 	local updateMatch = require(script.Parent.MatchOverlay)(gui)
 	local streak = overlay(gui, 114, 23)
 	streak.Name = "ScorestreakProgress"
@@ -151,7 +168,22 @@ local function build(gui: ScreenGui)
 		local tierTrack = frame(streak, offset, 18, 36, 3, Color3.fromHex("354551"))
 		tierFill[index] = frame(tierTrack, 0, 0, 0, 3, gold)
 	end
-	local endAt = 0
+	local endAt, downUntil = 0, 0
+	-- A brief port manifest tied to an actual server placement, never a timer
+	-- started by pressing Deploy. It yields the view immediately on damage.
+	local arrival = frame(gui, 0, 0, 252, 60, ink)
+	arrival.Name = "HarborArrival"
+	arrival.Visible = false
+	arrival.AnchorPoint = Vector2.new(0, 1)
+	local railMark = frame(arrival, 0, 0, 4, 60, gold)
+	local sector = label(arrival, 14, 4, 232, 15, 12, gold)
+	local briefing = label(arrival, 14, 19, 232, 23, 20, white)
+	local route = label(arrival, 14, 41, 232, 16, 12, cyan)
+	for _, line in { sector, briefing, route } do
+		line.TextXAlignment = Enum.TextXAlignment.Left
+		line.TextTruncate = Enum.TextTruncate.AtEnd
+	end
+	local stamp, arrived = -1, -10
 	local lastHealth = -1
 	local bonuses, bonusUntil = 0, 0
 	local captures, captureUntil = 0, 0
@@ -181,6 +213,7 @@ local function build(gui: ScreenGui)
 	edge("DamageLeft", UDim2.fromScale(0, 0.5), UDim2.new(0, 84, 1, 0), Vector2.new(0, 0.5), 0)
 	edge("DamageRight", UDim2.fromScale(1, 0.5), UDim2.new(0, 84, 1, 0), Vector2.new(1, 0.5), 180)
 	local damageAt = 0
+	local healAt = 0
 	local scale = Instance.new("UIScale")
 	scale.Parent = plate
 	local compact = false
@@ -204,7 +237,7 @@ local function build(gui: ScreenGui)
 		streak.Position = if narrow
 			then UDim2.new(0.5, if width < 555 then -62 elseif width < 620 then -35 else -14, 1, -57)
 			else UDim2.new(1, -25, 1, -19 - 74 * scale.Scale)
-		feedback.Position = UDim2.fromScale(0.5, if narrow then 0.60 else 0.579)
+		feedback.Position = UDim2.fromScale(0.5, if narrow then 0.66 else 0.70)
 		local damageSize = math.clamp(height * 0.16, 32, 96)
 		vignette[1].Size = UDim2.new(1, 0, 0, damageSize)
 		vignette[2].Size = vignette[1].Size
@@ -276,67 +309,119 @@ local function build(gui: ScreenGui)
 			downs = 0
 			bonuses, bonusUntil = 0, 0
 			captures, captureUntil = 0, 0
-			endAt = 0
+			endAt, downUntil = 0, 0
 			damageAt = 0
+			healAt = 0
 		end
 		if h and character then
+			local placement = h:GetAttribute("VFSpawnAt")
+			if placement and placement ~= stamp then
+				stamp = placement
+				arrived = -10
+				if player:GetAttribute("VFDeployReady") == "DeadHarbor" and player:GetAttribute("VFEntry") then
+					arrived = now
+					local pvp = ReplicatedStorage:GetAttribute("VFPvP")
+					local spec = modes.Get(ReplicatedStorage:GetAttribute("VFMatchMode"))
+					sector.Text = "DH   /   07     +     " .. player:GetAttribute("VFEntry")
+					briefing.Text = if pvp then spec.label else "SOLO RELAY"
+					route.Text = if pvp then spec.objective else "QUAY   /   EXCHANGE   /   NORTH SHED"
+					audio.Play("HarborDrop")
+				end
+			end
 			if h.Health ~= lastHealth or h.MaxHealth ~= lastMax then
 				lastMax = h.MaxHealth
 				local fraction = math.clamp(h.Health / math.max(1, lastMax), 0, 1)
-				if h.Health < lastHealth then
-					damageAt = now + 0.38
+				if lastHealth >= 0 and h.Health < lastHealth then
+					damageAt = now + 0.34
+					arrived = -10
+				elseif lastHealth >= 0 and h.Health > lastHealth + 0.5 then
+					healAt = now + 0.5
 				end
 				lastHealth = h.Health
 				hp.Size = UDim2.fromScale(fraction, 1)
-				hp.BackgroundColor3 = if fraction < 0.3 then flash.BackgroundColor3 else white
+				hp.BackgroundColor3 = if fraction < 0.3
+					then flash.BackgroundColor3
+					elseif now < healAt then Color3.fromHex("68F0B4")
+					else white
+				cross.BackgroundColor3 = hp.BackgroundColor3
+				crossV.BackgroundColor3 = hp.BackgroundColor3
 				value.Text = tostring(math.ceil(h.Health))
+			elseif now >= healAt and hp.BackgroundColor3 == Color3.fromHex("68F0B4") then
+				hp.BackgroundColor3 = if math.clamp(h.Health / math.max(1, lastMax), 0, 1) < 0.3
+					then flash.BackgroundColor3
+					else white
+				cross.BackgroundColor3 = hp.BackgroundColor3
+				crossV.BackgroundColor3 = hp.BackgroundColor3
 			end
 			local b = character:GetAttribute("VFHeadBonuses") or 0
 			if b > bonuses then
-				bonusUntil = now + 1.2
+				bonusUntil = now + 0.9
 			end
 			bonuses = b
 			local nextCaptures = character:GetAttribute("VFRelayCaptures") or 0
 			if nextCaptures > captures then
-				captureUntil = now + 1.2
+				captureUntil = now + 0.9
 				endAt = math.max(endAt, captureUntil)
 			end
 			captures = nextCaptures
 			local nextDowns = character:GetAttribute("VFPracticeDowns") or 0
 			if nextDowns > downs then
-				if bonusUntil < now + 1.08 then
+				if bonusUntil < now + 0.78 then
 					bonusUntil = 0
 				end
-				endAt = now + 1.2
+				downUntil = now + 1.05
+				endAt = downUntil
+				arrived = -10
+				audio.Play("Elimination")
 			end
 			downs = nextDowns
 		end
 		local reduced = player:GetAttribute("VFReducedMotion") == true
-		flash.BackgroundTransparency = if reduced then 1 else 1 - math.clamp((damageAt - now) * 2, 0, 0.75)
-		local hurt = math.clamp((damageAt - now) / 0.38, 0, 1)
+		local age = now - arrived
+		arrival.Visible = age < 2.65
+			and h ~= nil
+			and h.Health > 0
+			and not compact
+			and gui.AbsoluteSize.X >= 680
+			and gui.AbsoluteSize.Y >= 390
+		if arrival.Visible then
+			local fade = math.clamp((age - 2.25) / 0.4, 0, 1)
+			local slide = if reduced then 0 else (1 - math.min(1, age / 0.32)) ^ 3
+			arrival.Position = UDim2.new(0, 20 - 28 * slide, 1, -98)
+			arrival.BackgroundTransparency = 0.17 + fade * 0.83
+			railMark.BackgroundTransparency = fade
+			sector.TextTransparency, briefing.TextTransparency, route.TextTransparency = fade, fade, fade
+			sector.TextStrokeTransparency, briefing.TextStrokeTransparency, route.TextStrokeTransparency = 1, 1, 1
+		end
+		local quiet = reduced or player:GetAttribute("VFReducedFlash") == true
+		flash.BackgroundTransparency = if quiet then 1 else 1 - math.clamp((damageAt - now) * 2.4, 0, 0.8)
+		local hurt = math.clamp((damageAt - now) / 0.34, 0, 1) * (if quiet then 0.35 else 1)
 		local life = if h then math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1) else 1
-		local pulse = if reduced then 0 else 0.06 * math.sin(now * 6)
-		local low = if life < 0.32 then (0.18 + pulse) * (1 - life / 0.32) else 0
-		local veil = math.max(if reduced then hurt * 0.23 else hurt * 0.42, low)
+		local pulse = if quiet then 0 else 0.08 * math.sin(now * 7)
+		local low = if life < 0.32 then (0.24 + pulse) * (1 - life / 0.32) else 0
+		local veil = math.max(if reduced then hurt * 0.25 else hurt * 0.48, low)
 		for _, edgeFrame in vignette do
 			edgeFrame.BackgroundTransparency = 1 - veil
 		end
 		feedback.Visible = now < endAt
 		if feedback.Visible then
 			local parts = {}
-			if now < captureUntil and downs == 0 then
-				table.insert(parts, "+50 RELAY CAPTURE")
-			else
+			if now < downUntil then
 				table.insert(parts, "+100 ELIMINATION")
 				if now < bonusUntil then
 					table.insert(parts, "+50 HEADSHOT")
 				end
-				if now < captureUntil then
-					table.insert(parts, "+50 RELAY CAPTURE")
-				end
 			end
-			feedback.Text = table.concat(parts, "   ")
-			feedback.TextTransparency = math.clamp(1 - (endAt - now) / 1.2, 0, 1)
+			if now < captureUntil then
+				table.insert(parts, "+50 RELAY CAPTURE")
+			end
+			feedback.Text = table.concat(parts, "\n")
+			feedback.Size = UDim2.fromOffset(172, 16 + #parts * 14)
+			local fade = math.clamp(1 - (endAt - now) / 0.32, 0, 1)
+			feedback.TextStrokeTransparency = 0.28 + fade * 0.72
+			feedback.TextTransparency = fade
+			feedback.BackgroundTransparency = 0.42 + 0.58 * fade
+			feedStroke.Transparency = 0.62 + 0.38 * fade
 		end
 		local reserve = if h then h:GetAttribute("VFReserve") else nil
 		if reserve ~= lastReserve or charge ~= lastCharge or stowed ~= wasStowed or refilling ~= wasRefilling then
@@ -390,8 +475,22 @@ local function build(gui: ScreenGui)
 		if mode ~= lastMode or operator ~= lastOperator then
 			lastOperator = operator
 			lastMode = mode
-			state.Text = if mode == "Idle" then operator else string.upper(mode)
+			-- Keep player DisplayName stable instead of flickering to "WALK" on movement.
+			state.Text = operator
 			state.TextTruncate = Enum.TextTruncate.AtEnd
+			local activeTag = if mode == "Tactical"
+				then "TAC SPRINT"
+				elseif mode == "Sprint" then "SPRINT"
+				elseif mode == "Slide" then "SLIDE"
+				elseif mode == "Dive" then "DIVE"
+				elseif mode == "Roll" then "ROLL"
+				elseif mode == "Prone" then "PRONE"
+				elseif mode == "Crouch" then "CROUCH"
+				elseif mode == "Mantle" then "MANTLE"
+				else ""
+			stateTag.Text = activeTag
+			stateTag.Visible = activeTag ~= ""
+			stateTag.TextColor3 = if mode == "Tactical" or mode == "Slide" or mode == "Dive" then gold else cyan
 		end
 		if hits ~= lastHits then
 			lastHits = hits

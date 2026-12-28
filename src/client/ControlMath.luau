@@ -14,10 +14,43 @@ function M.resumeAim(wasBlocked: boolean, blocked: boolean, held: boolean): bool
 	return wasBlocked and not blocked and held
 end
 
--- Keyboard and gamepad walk until Sprint is held. A full touch stick may still
--- auto-run so phones do not need a second finger just to leave walk speed.
-function M.wantsRun(sprintHeld: boolean, touchStick: boolean): boolean
-	return sprintHeld or touchStick
+-- Keyboard walk until Sprint is held. A full touch stick and a deliberate
+-- forward gamepad stick may auto-run so phones and pads do not need an extra
+-- button just to leave walk speed.
+function M.wantsRun(sprintHeld: boolean, touchStick: boolean, gamepadStick: boolean?): boolean
+	return sprintHeld or touchStick or gamepadStick == true
+end
+
+export type StickSprintLimits = {
+	enter: number,
+	release: number,
+	forwardEnter: number,
+	forwardRelease: number,
+}
+
+-- Gamepad left-stick sprint with hysteresis. Drift and partial tilts stay walk.
+-- A deliberate forward push latches sprint until the stick eases back below the
+-- release threshold or leaves the forward arc, so edge noise cannot flicker.
+function M.stickSprint(latched: boolean, magnitude: number, forward: number, limits: StickSprintLimits): boolean
+	if magnitude ~= magnitude or forward ~= forward then
+		return false
+	end
+	if latched then
+		return magnitude >= limits.release and forward >= limits.forwardRelease
+	end
+	return magnitude >= limits.enter and forward >= limits.forwardEnter
+end
+
+-- Round only a moving keyboard corner. Keep the first step, stop and
+-- reversal native. A unit-length turn never changes the server speed cap.
+function M.keyboardTurn(x: number, z: number, dx: number, dz: number, dt: number): (number, number)
+	local dot = x * dx + z * dz
+	if dot < -0.35 or dot > 0.9999 or x * x + z * z < 0.98 or dx * dx + dz * dz < 0.98 then
+		return dx, dz
+	end
+	local remaining = math.atan2(dx * z - dz * x, dot) * math.exp(-32 * dt)
+	local c, s = math.cos(remaining), math.sin(remaining)
+	return dx * c - dz * s, dz * c + dx * s
 end
 
 -- A deliberate reversal can shed part of the old velocity. Never accelerate
@@ -136,6 +169,26 @@ function M.preview(mode: string, low: boolean?, deadline: number, now: number, a
 		if mode == "Prone" then
 			return "Idle"
 		end
+	end
+	return mode
+end
+-- Local responsiveness preview for fast locomotion transitions (slide/dive/roll/sprint)
+-- while waiting for authoritative server VFMode replication.
+function M.previewAction(mode: string, action: string?, deadline: number, now: number): string
+	if not action or action == "" or now >= deadline then
+		return mode
+	end
+	if mode == action or mode == "Mantle" or mode == "Airborne" then
+		return mode
+	end
+	if action == "Crouch" and (mode == "Idle" or mode == "Walk" or mode == "Focus" or mode == "Prone") then
+		return "Crouch"
+	end
+	if action == "Slide" or action == "Dive" or action == "Roll" then
+		return action
+	end
+	if (action == "Sprint" or action == "Tactical") and (mode == "Idle" or mode == "Walk" or mode == "Sprint") then
+		return action
 	end
 	return mode
 end

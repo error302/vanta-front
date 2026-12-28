@@ -101,7 +101,7 @@ local function create(parent: Folder, index: number, lane: any)
 	-- One tracer per bot, reused each shot: no per-shot Instance or Debris task.
 	local beam = Instance.new("Part")
 	beam.Name = "HarborTrace"
-	beam.Size = v(0.05, 0.05, 0.05)
+	beam.Size = v(0.022, 0.022, 0.05)
 	beam.Color = Color3.fromHex("FFAA4C")
 	beam.Material = Enum.Material.Neon
 	beam.Anchored = true
@@ -238,10 +238,10 @@ local function fireShot(
 		damaged = true
 	end
 	local dest = if hit then hit.Position else aim
-	bot.beam.Size = v(0.05, 0.05, math.max(0.05, (dest - origin).Magnitude))
+	bot.beam.Size = v(0.022, 0.022, math.max(0.05, (dest - origin).Magnitude))
 	bot.beam.CFrame = CFrame.lookAt((origin + dest) / 2, dest)
-	bot.beam.Transparency = 0
-	bot.trace = now + 0.09
+	bot.beam.Transparency = 0.36
+	bot.trace = now + 0.055
 	local stamp = workspace:GetServerTimeNow()
 	bot.model:SetAttribute("VFPingPosition", origin)
 	bot.model:SetAttribute("VFPingUntil", stamp + 1.25)
