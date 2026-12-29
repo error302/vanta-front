@@ -1,5 +1,7 @@
 STREAK-40 slots READY FOR REVIEW | Base 35451b1. Move the three working rewards between activation slots in Loadout. Profile v2 keeps the same key and cost order. All 63 suites passed, Studio 154/154. See docs/evidence/STREAK-40/SLOTS.md. Next run python scripts/studio/sync_studio_mcp.py --identity-only and .\Start-VantaRojo.ps1 -Check before a permitted rejoin and two-player Domination test. Live storage and additional roles remain open.
 
+Tested e3dc15f on codex/harbor-gameplay. No new assets or reward effects. See docs/evidence/STREAK-40/slots.json for gallery and active spawn parity.
+
 2026-12-29 UI-39 READY FOR REVIEW | FPS-38 implemented in 374a1a9. Play, kit shortcut, loadout, operators, mode objectives and live combat readouts checked in canonical solo Studio. 60 suites, 8 workspace tests and 151/151 mapped scripts passed. See docs/evidence/UI-39/README.md. Next run python scripts/studio/sync_studio_mcp.py --identity-only and .\Start-VantaRojo.ps1 -Check, then test sustained tablet combat, physical inputs and multiplayer. Rollback 374a1a9. No publication.
 
 Tested implementation 1230a77, based on 374a1a9 with inherited work listed in docs/evidence/FPS-38/README.md. Phone, desktop and tablet 10-second Medium Studio samples averaged 59.8, 56.9 and 30.0 FPS. The first unfinished UI-39 gate is sustained tablet combat and human input testing. For a rollback check use git apply --reverse --check -C1 local-work/pending-patches/UI-39/owned.patch after undoing the documentation marker in isolation.
