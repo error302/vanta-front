@@ -1,0 +1,22 @@
+MENU-AUDIO-48 at 12971a3 plus pending changes
+audio.spec.luau: 285 checks passed
+Results:
+0 errors
+0 warnings
+0 parse errors
+Breakwater 512 steps, 32 bars, 12 voices, events 862 peak simultaneous starts 7
+Menu bus passed mute, two cycles, fixed pool, six reopens, cue debounce, missing ambience, late frames, preload failure and overrides
+Breakwater-runtime-preview.wav 1 channels, peak 0.7629 seam 0.0387 ordinary p99.9 delta 0.0397
+Breakwater-studio-mix.wav 2 channels, peak 0.4641 seam 0.0014 ordinary p99.9 delta 0.2545
+  Integrated loudness:
+    I:         -15.9 LUFS
+    Threshold: -25.9 LUFS
+
+  Loudness range:
+    LRA:         4.6 LU
+    Threshold: -35.8 LUFS
+    LRA low:   -19.0 LUFS
+    LRA high:  -14.5 LUFS
+
+  True peak:
+    Peak:       -6.5 dBFS

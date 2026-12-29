@@ -1,0 +1,11 @@
+116	66	src/client/menu/AudioBus.luau
+79	0	src/client/menu/Breakwater.luau
+52	0	tests/menuScore.spec.luau
+159	0	tests/menuBus.spec.luau
+1592eb20fe019eaec042c8a6ab51039c6902ae6234b9afa8d14c0502879166aa  local-work/pending-patches/MENU-AUDIO-48/candidate.patch
+a998f623d265c612d7113246185357831378ae1a20cb82ca53e19a73d2255fa0  local-work/pending-patches/MENU-AUDIO-48/master.py
+aeb90a0a8d4a22ad45e331b43e326d6b7c9ddc0257990d45e9f2c9542a0b514d  local-work/pending-patches/MENU-AUDIO-48/render.luau
+f4a8db70b328b33bc647183b63fbbdc3ed8430ba5d90eaa1e001dd042fb89465  docs/evidence/MENU-AUDIO-48/Breakwater-runtime-preview.wav
+e677f7bc0938adb7b0e115cb0d98364220d14c6dba849b5ef5abe15031da5b90  docs/evidence/MENU-AUDIO-48/Breakwater-studio-mix.wav
+588e3b9b8b348db9f20358ad942298db2237e6522c730767629a64048fc05f16  docs/evidence/MENU-AUDIO-48/Breakwater-runtime-preview.mp3
+882caa2f7f87d13c3cb945e89fb67f8e9b09783548464e909417e9ae676d4525  docs/evidence/MENU-AUDIO-48/Breakwater.mp3

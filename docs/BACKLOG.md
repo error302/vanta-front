@@ -1,3 +1,5 @@
+MENU-AUDIO-48 READY FOR REVIEW | 12971a3. Original Breakwater 64 s master and isolated four-file patch. Studio integration pending while Play is occupied. No upload or credits. See docs/evidence/MENU-AUDIO-48/README.md. Next when Edit is free run python scripts/studio/sync_studio_mcp.py --identity-only and .\Start-VantaRojo.ps1 -Check, then compare AudioBus to the patch base.
+
 MOTION-47 READY FOR REVIEW | ZERO locomotion, landing, TPS framing and PLAY destination preview. 66 suites passed. Desktop Studio recording 30.92 FPS, p95 38.84 ms. See docs/evidence/MOTION-47/README.md. Next verify canonical Edit identity and Rojo, profile frame pacing, check contacts with a second client and run controller, S22 and tablet acceptance. Preserve occupied Play and unrelated work.
 
 STREAK-42 READY FOR REVIEW | 22 selectable VANTA rewards with server effects, original miniatures, and three persistent slot IDs. Base 0de9508. See docs/evidence/STREAK-42/README.md. Next run python scripts/studio/sync_studio_mcp.py --identity-only and .\Start-VantaRojo.ps1 -Check before a two-client Domination test. Live persistence and physical-device checks remain open.
