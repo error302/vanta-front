@@ -54,6 +54,17 @@ class CanonicalWorkspaceTests(unittest.TestCase):
     def test_explicit_verified_canonical_session(self):
         self.assertEqual(pick_studio(FakeMcp([entry()]), studio_id="canonical"), "canonical")
 
+    def test_mobile_landscape_on_entry(self):
+        root = Path(__file__).resolve().parents[1]
+        project = json.loads((root / "default.project.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            project["tree"]["StarterGui"]["$properties"]["ScreenOrientation"],
+            "LandscapeSensor",
+        )
+        startup = (root / "src/replicatedFirst/Startup.client.luau").read_text(encoding="utf-8")
+        self.assertIn("pg.ScreenOrientation = Enum.ScreenOrientation.LandscapeSensor", startup)
+        self.assertLess(startup.index("pg.ScreenOrientation ="), startup.index('Instance.new("ScreenGui")'))
+
     def test_rojo_requires_exact_single_place(self):
         valid = {"projectName": "VANTA_FRONT", "expectedPlaceIds": [CANONICAL_PLACE_ID], "serverVersion": "7.7.1"}
         self.assertEqual(validate_handshake(valid), "7.7.1")

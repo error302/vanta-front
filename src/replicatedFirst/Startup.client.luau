@@ -3,7 +3,11 @@
 local first = game:GetService("ReplicatedFirst")
 local storage = game:GetService("ReplicatedStorage")
 local player = game:GetService("Players").LocalPlayer
-local pg = player:WaitForChild("PlayerGui")
+local pg = player:WaitForChild("PlayerGui") :: PlayerGui
+-- Mobile gameplay is landscape-only; request it before constructing the
+-- startup screen. StarterGui carries the same preference for initial entry.
+-- Desktop layout/input are unaffected by this mobile orientation preference.
+pg.ScreenOrientation = Enum.ScreenOrientation.LandscapeSensor
 local service = game:GetService("GuiService")
 local input = game:GetService("UserInputService")
 local run = game:GetService("RunService")
