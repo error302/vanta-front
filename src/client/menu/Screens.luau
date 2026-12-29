@@ -1521,13 +1521,13 @@ local SETTING_ROWS: { Row } = {
 	{
 		id = "VFReduceFlash",
 		label = "Reduce flash",
-		hint = "Off keeps full muzzle, hit and damage flashes. Low softens them. Full removes them.",
+		hint = "Off keeps full muzzle flash, impact sparks and the red damage edge. Low softens them. Full removes them.",
 		values = { "Off", "Low", "Full" },
 	},
 	{
 		id = "VFReduceShake",
 		label = "Reduce camera shake",
-		hint = "Off keeps full camera punch, bob and landing weight. Low softens them. Full removes camera shake.",
+		hint = "Off keeps full fire punch, reload tap, landing dip, and hit-marker and score pops. Low softens them. Full removes them.",
 		values = { "Off", "Low", "Full" },
 	},
 	{

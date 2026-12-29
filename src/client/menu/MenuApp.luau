@@ -578,7 +578,7 @@ local function setSetting(id: string, direction: number)
 		persistSetting(id)
 		return
 	end
-	if id == "VFReducedMotion" or id == "VFReducedFlash" or id == "VFColorblind" then
+	if id == "VFReducedMotion" or id == "VFColorblind" then
 		-- Minus sets OFF and plus sets ON, so the stepper never flips backwards.
 		player:SetAttribute(id, direction > 0)
 		sound("confirm")

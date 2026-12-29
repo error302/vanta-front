@@ -294,6 +294,11 @@ function Schema.Migrate(raw: any): Profile
 		if raw.arcBuild == nil and raw.VFArcBuild ~= nil then
 			merged.arcBuild = raw.VFArcBuild
 		end
+		-- FEEL-PASS-33: an old "Reduce flashes" toggle with no new level starts
+		-- at Full, so the Reduce flash row shows the reduction the player had.
+		if settings.VFReducedFlash == true and raw.VFReduceFlash == nil then
+			settings.VFReduceFlash = "Full"
+		end
 	end
 	return Schema.Sanitize(merged)
 end

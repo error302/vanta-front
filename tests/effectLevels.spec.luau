@@ -41,10 +41,10 @@ check(levels.Flash("Full") == 0, "flash full removes the effect")
 check(levels.Shake(nil) == 0.5 and levels.Flash(nil) == 0.5, "missing attributes default to Low")
 check(levels.Kick("Off") == 1 and levels.Kick("Low") == 0.8 and levels.Kick("Full") == 0.55, "weapon kick scales")
 check(levels.Kick("Full") > 0, "full shake keeps weapon kick readable")
-check(levels.Flash("Low", true) == 0, "legacy reduce-flashes toggle means Full")
-check(levels.Shake("Off", true) == 0, "legacy toggle also reduces shake")
+check(levels.Flash("Low", true) == 0.5, "a valid flash level wins over the legacy toggle")
+check(levels.Flash(nil, true) == 0, "legacy toggle means Full when the flash level is missing")
 check(levels.Flash("Full", false) == 0, "legacy false keeps the new level")
-check(levels.Shake("Off", false) == 1, "legacy false keeps the chosen shake level")
+check(levels.Shake("Off") == 1 and levels.Shake(nil) == 0.5, "shake level ignores the legacy flash toggle")
 
 -- Profile schema stores and validates both settings, with the same level list.
 for _, id in { "VFReduceShake", "VFReduceFlash" } do
@@ -79,15 +79,19 @@ check(clean.settings.VFReduceShake == "Full", "saved shake level kept")
 check(clean.settings.VFReduceFlash == "Low", "saved bad flash level falls back to Low")
 local migrated = schema.Migrate({ VFReducedFlash = true, VFTextScale = 115 })
 check(migrated.settings.VFReducedFlash == true, "legacy v0 toggle migrates")
-check(migrated.settings.VFReduceFlash == "Low", "v0 profile gains default flash level")
+check(migrated.settings.VFReduceFlash == "Full", "v0 legacy toggle becomes Reduce flash Full")
+check(
+	schema.Migrate({ VFReducedFlash = true, VFReduceFlash = "Off" }).settings.VFReduceFlash == "Off",
+	"a saved flash level beats the legacy toggle"
+)
 
 -- GAMEFEEL-33 fix (29 Dec 2026): the HUD damage flash (top line and red edges) must vanish at Full.
 check(levels.HitFlash("Off") == 1, "hit flash off keeps the full damage flash")
 check(math.abs(levels.HitFlash("Low") - 0.675) < 1e-9, "hit flash low keeps its partial tint")
 check(levels.HitFlash("Full") == 0, "hit flash full removes the damage flash")
 check(
-	levels.HitFlash("Full", true) == 0 and levels.HitFlash("Off", true) == 0,
-	"legacy toggle removes the damage flash"
+	levels.HitFlash("Off", true) == 1 and levels.HitFlash(nil, true) == 0,
+	"hit flash level wins; legacy toggle means Full when the level is missing"
 )
 check(math.abs(levels.HitFlash(nil) - 0.675) < 1e-9, "missing level keeps the default partial tint")
 check(levels.HitFlash("Low") > 0 and levels.HitFlash("Low") < levels.HitFlash("Off"), "low softens without hiding")

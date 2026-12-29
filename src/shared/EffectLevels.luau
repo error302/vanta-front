@@ -35,19 +35,25 @@ function EffectLevels.Step(value: any, direction: number): string
 	return EffectLevels.Values[math.clamp(index + step, 1, #EffectLevels.Values)]
 end
 
--- The legacy boolean "Reduce flashes" toggle (VFReducedFlash = true) still
--- means Full. A missing new attribute uses the fallback level.
+-- A valid new level always wins, so the SETTINGS row shows what plays. The
+-- legacy boolean "Reduce flashes" toggle (VFReducedFlash = true) still means
+-- Full, but only when the new attribute is missing. A missing level then uses
+-- the fallback level.
 function EffectLevels.Resolve(level: any, legacy: any, fallback: string?): string
+	if type(level) == "string" and ShakeScale[level] ~= nil then
+		return level
+	end
 	if legacy == true then
 		return "Full"
 	end
 	return EffectLevels.Sanitize(level, fallback)
 end
 
--- 1 = full effect, 0 = removed. Multiplies camera punch, landing weight and
--- HUD pop/punch motion.
-function EffectLevels.Shake(level: any, legacy: any?, fallback: string?): number
-	return ShakeScale[EffectLevels.Resolve(level, legacy, fallback)]
+-- 1 = full effect, 0 = removed. Multiplies camera punch, reload tap, landing
+-- weight and HUD pop/punch motion. The legacy flash toggle does not change it;
+-- head bob and sway stay under Camera motion.
+function EffectLevels.Shake(level: any, fallback: string?): number
+	return ShakeScale[EffectLevels.Sanitize(level, fallback)]
 end
 
 -- 1 = full effect, 0 = removed. Multiplies muzzle flash, tracer sparks, hit

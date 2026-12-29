@@ -57,8 +57,10 @@ source is not in that running Play session.
 | Full | 0 (no camera shake) | 0 (no muzzle/impact/damage flash) | 0.55 |
 
 - `ProfileSchema` stores and validates both settings as `option` rules. Old profiles
-  gain `Low`; the legacy boolean attributes `VFReducedFlash` and `VFReducedMotion` stay
-  accepted. `VFReducedFlash = true` still means Full.
+  gain `Low`. The legacy boolean `VFReducedFlash = true` is used only when
+  `VFReduceFlash` is missing (it means Full); a v0 profile with that toggle migrates to
+  `VFReduceFlash = Full`, so the row shows the reduction that plays. `VFReducedMotion`
+  stays accepted.
 - The SETTINGS stepper moves one level per press and clamps at both ends
   (`EffectLevels.Step`), then saves through the existing `SaveSetting` path.
 - Weapon kick never reaches zero, so a shot still reads as a shot and recoil still never
@@ -178,6 +180,32 @@ hint "Full removes them" or decision FEEL-PASS-33.
   wired by `CombatHUD`), which already reached 0 at Full (`0.52 * flash`).
 - Data: [full-flash-check.json](full-flash-check.json). Rollback: `git apply --reverse --check --ignore-space-change docs/evidence/GAMEFEEL-33/full-flash-fix.diff` (passes). Full suite 57 pass.
 
+### Review pass — 29 December 2026
+
+Fresh review of the EffectLevels wiring in `Pulse`, `MovementFX`, `FieldHUD`,
+`HudEvents`, `MenuApp` and `Screens`. What was wrong and what changed:
+
+- **SETTINGS hints did not match the code.** The flash hint named "hit" flashes, but
+  the hit-marker pop follows Reduce camera shake. The shake hint named "bob", but head
+  bob and sway stay under Camera motion. Both hints now name only what their level
+  scales: flash = muzzle flash, impact sparks, red damage edge; shake = fire punch,
+  reload tap, landing dip, hit-marker and score pops.
+- **The legacy toggle overrode the new row.** `VFReducedFlash = true` beat a valid
+  `VFReduceFlash` level, so an old profile stayed at Full for good while the row showed
+  LOW. Now a valid level wins and the legacy toggle only fills in when the level is
+  missing. `ProfileSchema.Migrate` turns a v0 toggle into `VFReduceFlash = Full`.
+- **Removed dead code.** `EffectLevels.Shake` had a legacy parameter that no caller
+  passed; the `VFReducedFlash` branch in the menu stepper, the `quiet` flag in FieldHUD
+  and the legacy check in its low-health pulse are gone.
+- **Tests:** `effectLevels.spec` 61 checks (legacy precedence, migration, HitFlash);
+  57 suites pass; selene 0 errors; stylua clean on the six changed files; Rojo dry run
+  `same=150` after syncing EffectLevels, ProfileSchema, FieldHUD, MenuApp and Screens.
+- **Studio solo Play:** both SETTINGS rows step `LOW → FULL → LOW → OFF → LOW` with real
+  virtual clicks and the attribute follows; 0 console script errors. At 1251×484 the
+  layout is compact and does not draw hint labels, so the new hint text is checked by
+  source only, not on screen. Snapshot: [settings-hints-review.jpg](settings-hints-review.jpg).
+  Rollback: `git apply --reverse --check --ignore-space-change docs/evidence/GAMEFEEL-33/effect-levels-review.diff`.
+
 ## Checks that ran
 
 | Check | Result | File |
@@ -211,6 +239,6 @@ against the tree. No file was reset.
 1. `python scripts/studio/sync_studio_mcp.py --identity-only` and `.\Start-VantaRojo.ps1 -Check` must pass first.
 2. `python scripts/studio/sync_studio_mcp.py --json` should list `EffectLevels.luau` as missing and the nine edited mapped scripts as different. Then `python scripts/studio/sync_studio_mcp.py --apply` (only if the Edit tree is not being edited by another task).
 3. Start one solo Play. SETTINGS should show "Reduce flash LOW" and "Reduce camera shake LOW". Press − once on each: OFF. Press + twice: FULL. Plus at FULL stays FULL; − at OFF stays OFF. Re-check after rejoin once DataStore access is available.
-4. Deploy Dead Harbor. In first person fire one ARC-7 burst with each level (set the attribute in a private test only). Expected: FULL hides the muzzle flash ball and light, removes sparks and the camera punch, halves the hit-marker pop, and removes the red damage edge; LOW halves them; OFF matches the old full feedback. The aim must not drift after the burst. (Full now removes the red damage edge and top line in `FieldHUD.luau` too; see the correction above.)
+4. Deploy Dead Harbor. In first person fire one ARC-7 burst with each level (set the attribute in a private test only). Expected: FULL hides the muzzle flash ball and light, removes sparks and the camera punch, halves the hit-marker pop, and removes the red damage edge; LOW softens them; OFF matches the old full feedback. The aim must not drift after the burst. (Full now removes the red damage edge and top line in `FieldHUD.luau` too; see the correction above. The hit-marker pop, camera punch and score pops follow Reduce camera shake, not Reduce flash.)
 5. Capture one identical sequence (deploy → wait → 5-shot burst on a guard → take a hit → reload) as a clip with the old build and with the new build (default Low), compare, then repeat at Off. Record mean/p95 frame time with the same viewport and graphics preset.
 6. Two-client and physical input checks remain open.

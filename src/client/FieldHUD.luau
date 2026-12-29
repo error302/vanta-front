@@ -397,7 +397,6 @@ local function build(gui: ScreenGui)
 		-- FEEL-PASS-33: Reduce flash and Reduce motion scale the red damage
 		-- edge and top line. Low is the default. Full has HitFlash 0 and removes
 		-- the damage flash completely, so only the low-health veil below stays.
-		local quiet = reduced or player:GetAttribute("VFReducedFlash") == true
 		local damageFlash =
 			EffectLevels.HitFlash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
 		if reduced then
@@ -408,7 +407,7 @@ local function build(gui: ScreenGui)
 			else 1 - math.clamp((damageAt - now) * 2.4, 0, 0.8) * damageFlash
 		local hurt = math.clamp((damageAt - now) / 0.34, 0, 1) * damageFlash
 		local life = if h then math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1) else 1
-		local pulse = if quiet then 0 else 0.08 * math.sin(now * 7)
+		local pulse = if reduced then 0 else 0.08 * math.sin(now * 7)
 		local low = if life < 0.32 then (0.24 + pulse) * (1 - life / 0.32) else 0
 		local veil = math.max(if reduced then hurt * 0.25 else hurt * 0.48, low)
 		for _, edgeFrame in vignette do
