@@ -1,0 +1,53 @@
+{
+  "ticket": "HARBOR-RELAY-35",
+  "date": "2026-12-29",
+  "studio": "c3101e6c-5fb6-496c-8c36-e0d476fe11ca (canonical place 85291622942077, Edit idle before and after)",
+  "input": "VirtualInput keyboard (W/A/S/D, LeftShift, H, R, Space, Q, V) + MouseButton1 at viewport centre. Camera heading fixed north (mouse-look is not reachable through VirtualInput in this Studio build). Steering = A/D strafing feedback from guard Torso X vs camera X.",
+  "run": {
+    "clip": "relay-run.mp4 (30.0 s, 2224x864, 60 fps, 28.7 MB)",
+    "log": "deployedAfter=1.06 | atRelay1=2.8 hp=100 link=CLEAR | linked1=7.0 left=83.3 idx=2 | killNova=1.39s shots=10 maxHp=100 fired=1798519856 hp=0 dist=0.5/-25.1 charge=20 | gunKill=true | atCorridor=11.4 pos=0.54, 3.59, 21.86 hp=100 | atRelay2=12.0 pos=-0.65, 3.59, 1.89 hp=86 link=CLEAR | linked2=16.2 left=74.0 idx=3 hp=90.09 | atRelay3=18.1 pos=-0.65, 3.59, -53.83 hp=71.12 link=CLEAR gunKill=true",
+    "result": "ALL RELAYS ONLINE",
+    "finishTime": 21.73247504234314,
+    "elapsedAtResult": "22.0 s",
+    "healthAtResult": 61.15,
+    "rootAtResult": "-0.65, 3.59, -54.40",
+    "afterReturn": {
+      "VFDeployReady": "nil",
+      "VFMenuOpen": true,
+      "RelayIndex": 1,
+      "RelayDeadline": 0,
+      "RelayResult": "nil"
+    }
+  },
+  "kit": {
+    "arc7": "ar_01/Gun charge=30 cap=30 stowed=false frag=1 smoke=1",
+    "afterH_spark": "side_01/Gun charge=12 cap=12 stowed=false",
+    "after2sh_spark": "side_01/Gun charge=10 cap=12",
+    "afterH_knife": "Knife/Knife charge=0 cap=0 stowed=true",
+    "afterH_arc7": "ar_01/Gun charge=30 cap=30 stowed=false",
+    "after2sh_arc7": "ar_01/Gun charge=28 cap=30"
+  },
+  "motion": {
+    "fps": {
+      "camDist": "1.58",
+      "walk": "max=18.0 avg=17.1 modes=[Idle:3,Walk:17]",
+      "sprint": "max=31.0 avg=29.3 modes=[Tactical:23,Walk:3]",
+      "jump": "rise=7.3 air=0.50",
+      "fire3": "30->27",
+      "reload": "1.51s->30"
+    },
+    "tps": {
+      "perspective": "TPS",
+      "camDist": "5.15",
+      "walk": "max=18.0 avg=17.1 modes=[Idle:10,Walk:10]",
+      "sprint": "max=31.0 avg=24.8 modes=[Sprint:2,Tactical:26,Walk:2]",
+      "jump": "rise=10.2 air=0.28",
+      "fire2": "30->28",
+      "afterShoulderQ": "persp=TPS camDist=5.15"
+    },
+    "backToFps": "persp=FPS camDist=1.58 mode=Idle root=55.15, 14.59, -42.75",
+    "clip": "fps-tps-motion.mp4 (25.07 s, 21.4 MB)"
+  },
+  "console": "22 lines, 0 game script errors; only DataStore Studio-API-off rejection (VF_Profiles_v2) and pre-existing asset 203785492 type warning",
+  "offline": "57 Lune suites pass, selene 0 errors, Rojo dry run same=150; no source files changed by this slice"
+}
