@@ -1,0 +1,11 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 9.84
+{"lookDelta":0,"distance":18.42355728149414,"screen":{"y":-58,"h":429,"w":807,"x":0},"runAbove":true,"moving":1,"viewport":"807, 429","leftAbove":true,"run":{"y":25.11199951171875,"h":61.7760009765625,"w":61.7760009765625,"x":125.11199951171875},"release":0,"native":{"y":123.66667175292969,"h":347.3333435058594,"w":422.8000183105469,"x":-100},"mode":"Tactical","left":{"y":25.11199951171875,"h":61.7760009765625,"w":61.7760009765625,"x":193.11199951171876}}
+19-native-rail.jpg 285011
+Game Stopped
+restored
+Edit

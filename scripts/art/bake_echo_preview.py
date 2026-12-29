@@ -1,4 +1,5 @@
 "Bake a local-only preview from the owner's compact ECHO export (Python 3.14)."
+import argparse
 import base64
 import hashlib
 from compression import zstd
@@ -9,8 +10,15 @@ import json
 from scipy.spatial.transform import Rotation as R
 
 root = Path('local-work/art-sources/OPERATOR-04_ECHO_VARIANT/candidate')
-d = (root / 'ECHO_lobby_roblox_compact.glb').read_bytes()
-if hashlib.sha256(d).hexdigest() != '05d4850e225b1ed042a7541dc49a50783e76eece43fdaf3aa3fd51975ee90f0c':
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--cc0-review', action='store_true', help='Bake only the two CC0 tracks to the ignored review area')
+review = parser.parse_args().cc0_review
+candidate = Path('local-work/DEEPSEEK-OPERATOR-31/candidate')
+source = candidate / 'ECHO_CC0.glb' if review else root / 'ECHO_lobby_roblox_compact.glb'
+expected = ('b483454c4dc2b9d9157f66c50f673810a9ba62a44cd0f50e625f7ab29a098575' if review
+            else '05d4850e225b1ed042a7541dc49a50783e76eece43fdaf3aa3fd51975ee90f0c')
+d = source.read_bytes()
+if hashlib.sha256(d).hexdigest() != expected:
     raise ValueError('Unexpected ECHO source. Recheck the mesh order, units and skeleton before baking.')
 n = struct.unpack_from('<I', d, 12)[0]
 j = json.loads(d[20:20 + n])
@@ -38,7 +46,7 @@ def trs(i):
 def world(i):
     return world(parents[i]) @ trs(i) if i in parents else trs(i)
 
-out = Path('src/client/menu/EchoLocal')
+out = candidate / 'EchoLocal-review' if review else Path('src/client/menu/EchoLocal')
 out.mkdir(exist_ok=True)
 
 # Studio imported centimetres and converted X and Z. Stage units are studs.
@@ -66,7 +74,8 @@ def local(frame, i):
 
 def write(name, data):
     file = out / (name + '.luau')
-    data = '-- Generated private ECHO preview. Regenerate with scripts/art/bake_echo_preview.py\n' + data + '\n'
+    command = 'scripts/art/bake_echo_preview.py' + (' --cc0-review' if review else '')
+    data = '-- Generated private ECHO preview. Regenerate with ' + command + '\n' + data + '\n'
     assert len(data) < 198000, (name, len(data))
     if file.exists() and file.read_text() == data:
         return
@@ -99,17 +108,28 @@ verts = np.c_[v[feet], np.ones(feet.sum())]
 joints = read(attrs['JOINTS_0'])[feet].astype(int)
 weights = read(attrs['WEIGHTS_0'])[feet]
 
-for clip in j['animations']:
-    name = clip['name'].split('_')[-1]
+# The review GLB also contains the legacy actions. Never select by suffix.
+prefix = 'ECHO_CC0_' if review else 'ECHO_'
+clips = {}
+for key in ('Idle', 'Walk'):
+    matches = [a for a in j['animations'] if a['name'] == prefix + key]
+    if len(matches) != 1:
+        raise ValueError('Expected exactly one ' + prefix + key)
+    clips[key] = matches[0]
+for name, clip in clips.items():
     t = {}
     for channel in clip['channels']:
         k = channel['target']
         sampler = clip['samplers'][channel['sampler']]
         t[k['node'], k['path']] = (read(sampler['input']).ravel(), read(sampler['output']))
-    duration = max((x[-1] for x, y in t.values()))
+    # Blender exports these tracks starting on frame one. Sample relative to the
+    # common start so the first pose is not held for an extra frame per cycle.
+    origin = min(x[0] for x, _ in t.values())
+    duration = max(x[-1] for x, _ in t.values()) - origin
+    print(clip['name'], 'origin', round(origin, 6), 'seconds', round(duration, 4))
     count = round(duration * 20)
     frames = []
-    for time in np.linspace(0, duration, count + 1):
+    for time in np.linspace(origin, origin + duration, count + 1):
         raw = {}
         for i in [81] + order:
             m = trs(i)
@@ -138,6 +158,12 @@ for clip in j['animations']:
     active = np.where(np.abs(frames[:, :, :6]).max((0, 2)) > 0.0001)[0]
     values = frames[:, active].astype('<f4')
     # Fade the small end-pose mismatch over the last 150 ms of the loop.
+    if review:
+        # Quaternions of opposite signs encode the same orientation.
+        # Correct the sign before the seam blend to avoid a one-frame spin.
+        dots = np.sum(values[0, :, 3:] * values[-1, :, 3:], axis=1)
+        print('raw seam peak degrees', round(np.degrees(2 * np.arccos(np.clip(np.abs(dots), 0, 1))).max(), 3))
+        values[-1, dots < 0, 3:] *= -1
     end_delta = values[0] - values[-1]
     for offset in range(3):
         values[-1 - offset] += end_delta * (1 - offset / 3)

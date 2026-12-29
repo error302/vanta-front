@@ -1,0 +1,11 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 8.37
+{"first":0.9999999403953552,"lookStart":"484.200012, 188.759995","lookEnd":"529.200012, 188.759995","distance":23.97101593017578,"rightLookDelta":0.7652299404144287,"straightLookDelta":0,"viewport":"807, 429","afterBothRelease":0,"afterRightRelease":1,"moveAndLook":1}
+27-two-thumb-after.jpg 285715
+Game Stopped
+restored
+Edit

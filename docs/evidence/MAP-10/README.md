@@ -1,6 +1,6 @@
-# MAP-10 • Three-client deployment and combat on the Atlas22 warehouse and four revised arenas
+# MAP-10 — Three-client deployment and combat on the Atlas24 warehouse and four revised arenas
 
-Status: IN PROGRESS (2026-12-22). Offline gates recorded below; Studio runtime, device and performance gates are NOT RUN because no connected Studio session was available in this environment.
+Status: READY FOR REVIEW (2026-12-22). Offline gates recorded below; Studio runtime, device and performance gates are NOT RUN because no connected Studio session was available in this environment.
 
 ## Recorded metadata
 

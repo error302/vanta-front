@@ -1,0 +1,11 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 9.41
+{"plus":"18.1720486, 958.923828","segments":5,"viewport":"1919, 1079","healthValue":false,"centerDelta":0.000042438507080078128,"bar":"52.4096603, 968.214478"}
+29-health-plus-desktop-hud.jpg 608646
+Game Stopped
+restored
+Edit

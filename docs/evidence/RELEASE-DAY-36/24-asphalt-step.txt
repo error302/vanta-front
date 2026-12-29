@@ -1,0 +1,15 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 10.57
+{"baseline":"0.156863, 0.223529, 0.278431","assets":{"87551549335768":"Enum.AssetFetchStatus.Success","104655600639738":"Enum.AssetFetchStatus.Success","102323940109177":"Enum.AssetFetchStatus.Success"}}
+24-asphalt-step-before.jpg 298794
+{"visible":0,"cam":"55, 5.090000152587891, 71.5","variant":"VF_TrialAsphalt"}
+24-asphalt-step-color.jpg 283283
+{"normal":"rbxassetid://87551549335768","cam":"55, 5.090000152587891, 71.5","color":"rbxassetid://102323940109177","gpu":6.264809984713793,"rough":"rbxassetid://104655600639738"}
+24-asphalt-step-pbr.jpg 273353
+Game Stopped
+restored
+Edit

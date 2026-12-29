@@ -30,3 +30,13 @@ Update docs before committing, then record resulting implementation commit in st
 - Do not expand arsenal until Arc-7/Spark and M4 gates pass; implement eight operator tickets before M5 closes.
 - Logo remains provisional; proceed with replaceable placeholder, do not block engineering.
 - New agent must verify A47 resume drill before release.
+
+## Single-workspace rule
+- The owner requires one desktop Vanta Front folder. See docs/LOCAL_WORK_INDEX.md; art sources, pending patches and historical reviews live under ignored local-work/. Do not create additional sibling Desktop folders. Preserve local review files, source attribution and all uncommitted changes; use a branch/targeted patches within the canonical project.
+
+## Canonical workspace preflight (supersedes old review-copy instructions)
+- Read docs/CANONICAL_WORKSPACE.md. Use one active experience only: 10787650062 / place 85291622942077. The S22 copy is archived and recoverable; do not revive it.
+- Verify `python scripts/studio/sync_studio_mcp.py --identity-only` and `.\Start-VantaRojo.ps1 -Check` before Studio editing. No new experience, place, local review RBXL or sibling directory. Do not publish without explicit owner authorization.
+- Any historical evidence instruction to open a local review file is obsolete. Actual Studio captures and targeted tests on the single canonical environment are the acceptance evidence. Work serially, one narrow slice.
+
+- The one-folder rule also forbids sibling Git worktrees, clones and full-source review copies. Use the existing project with scoped ownership; save only changed-file patches under local-work/pending-patches. If a tool insists on creating another checkout, stop and select the existing canonical folder instead.
