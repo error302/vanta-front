@@ -1,3 +1,5 @@
+MOTION-47 | Sample local CC0 action channels in place. Keep authoritative movement and native collision. Read the deployment destination from rotation state and use a vote or training label when no preview applies.
+
 STREAK-42 | Map the 22 reference roles to original arena rewards. Reuse three stable defaults, server-owned life tokens and existing controls. Keep area effects bounded, protect teammates, and exclude direct streak points from ability eliminations.
 
 STREAK-40 | Reward IDs retain their original costs, availability, durations and effects. Activation positions follow the server-owned order captured for the life. Store the ID triplet only and reject unavailable or duplicate entries.

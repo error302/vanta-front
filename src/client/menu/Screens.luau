@@ -219,10 +219,7 @@ local function statTile(
 end
 
 -- PLAY ---------------------------------------------------------------------
--- Reference composition: a minimal briefing card on the left (map, mode,
--- squad, one objective), the operator in the centre, and the kit + single
--- dominant DEPLOY action bottom-right. Playlist, map choice, queue and mode
--- rotation live in a dedicated overlay, not in the briefing card.
+-- The map card and launch button share one column when space permits.
 local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local theme = MenuTheme.Color
 	-- Fonts follow the full canvas. PLAY chrome is laid out in the content
@@ -284,7 +281,6 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local operator = MenuData.Operator(profile.operator)
 	local operatorName = if operator then operator.name else "ZERO"
 	local sideNav = ctx.layout.width >= 1080 and ctx.layout.height >= 605
-	local heading = math.clamp(fs(ctx, 34), if sideNav then 30 else 24, 58)
 	-- Compact landscape keeps the 11 px readable minimum from MenuTheme.TextSize.
 	local body = if compact then 13 elseif sideNav then math.max(16, fs(ctx, 15)) else fs(ctx, 15)
 	local small = if compact then 12 elseif sideNav then math.max(15, fs(ctx, 13)) else fs(ctx, 13)
@@ -779,7 +775,6 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		return
 	end
 
-	-- One transparent target keeps map and mode together over the live harbor.
 	local roster = ctx.party()
 	local squad = roster.members
 	local partyKnown = roster.status == "solo" or roster.status == "party"
@@ -787,42 +782,8 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local stacked = w < 620
 	local portrait = w < h and stacked
 	local tight = h < 150
-	local briefingW = if sideNav
-		then math.clamp(math.round(w * 0.238), 180, 332)
-		elseif portrait then math.max(148, math.floor(w * 0.38))
-		else math.floor(w * 0.35)
 	local panelTop = math.clamp(math.round(h * 0.10), 4, 70)
 	local replay = player:GetAttribute("VFMenuReplay") and ctx.lastResult ~= nil
-	local twoLines = h >= 200 and not replay and title:find(" ") ~= nil and #title <= 16
-	local words = if twoLines then string.upper(title):gsub(" ", "\n", 1) else string.upper(title)
-	local longest = 1
-	for line in words:gmatch("[^\n]+") do
-		longest = math.max(longest, #line)
-	end
-	local titleSize = math.floor(
-		math.min(
-			heading * (if twoLines then 2.2 else 1.45),
-			briefingW / (0.58 * longest),
-			h * (if twoLines then 0.256 else 0.30)
-		)
-	)
-	if sideNav then
-		titleSize = math.min(titleSize, math.floor(h * 0.095))
-	elseif portrait then
-		titleSize = math.min(titleSize, math.floor(w * 0.076))
-	end
-	local lineH = math.ceil(titleSize * (if twoLines then 1.85 else 1.1))
-	local briefingH = math.max(44, lineH + 34)
-	local briefing = Components.Button(parent, {
-		name = "OpenPlaylist",
-		text = "",
-		size = UDim2.fromOffset(briefingW, briefingH),
-		position = UDim2.fromOffset(math.floor(w * 0.02), panelTop),
-		onActivate = function()
-			ctx.state.playlistExpanded = true
-			rebuild()
-		end,
-	})
 	local function unbox(button: TextButton)
 		button.BackgroundTransparency = 1
 		local stroke = button:FindFirstChildOfClass("UIStroke")
@@ -830,7 +791,6 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			stroke.Transparency = 1
 		end
 	end
-	unbox(briefing)
 	local function mark(
 		host: GuiObject,
 		x: number,
@@ -847,44 +807,6 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		})
 		strip.Rotation = angle
 	end
-	local location = text(briefing, words, 0, 0, 1, lineH, titleSize, "F6FAFF")
-	location.Name = "Location"
-	location.TextTruncate = Enum.TextTruncate.None
-	location.LineHeight = 0.89
-	location.FontFace = Components.Face(Enum.FontWeight.Heavy)
-	location.TextStrokeTransparency = 0.68
-	local modeH = math.clamp(small + 2, 13, 20)
-	local modeStrip = Components.Frame(briefing, {
-		name = "ModeStrip",
-		size = UDim2.fromOffset(math.min(briefingW, math.ceil(#briefingMode * modeH * 0.64) + 67), modeH + 12),
-		position = UDim2.fromOffset(0, lineH),
-	})
-	Components.Fade(modeStrip, "111F2C")
-	for i = 0, 1 do
-		mark(briefing, 7 + i * 6, lineH + 6, 3, modeH, 18, theme.Amber)
-	end
-	local modeLabel = text(briefing, briefingMode, 0, lineH, 1, modeH + 12, modeH, theme.Amber)
-	modeLabel.Position = UDim2.fromOffset(24, lineH)
-	modeLabel.Size = UDim2.fromOffset(math.min(briefingW - 44, math.ceil(#briefingMode * modeH * 0.62)), modeH + 12)
-	local drop = Components.Frame(modeLabel, {
-		name = "ModeChevron",
-		size = UDim2.fromOffset(14, 12),
-		transparency = 1,
-	})
-	local function placeArrow()
-		drop.Position = UDim2.fromOffset(math.min(modeLabel.TextBounds.X, modeLabel.AbsoluteSize.X) + 6, modeH / 2)
-	end
-	modeLabel:GetPropertyChangedSignal("TextBounds"):Connect(placeArrow)
-	placeArrow()
-	mark(drop, 0, 5, 7, 2, 40, theme.Amber)
-	mark(drop, 5, 5, 7, 2, -40, theme.Amber)
-	modeLabel.FontFace = Components.Face(Enum.FontWeight.Bold)
-	modeLabel.TextStrokeTransparency = 0.36
-	-- Bottom-right: kit summary and the single dominant action ------------------
-	-- Tight landscape keeps DEPLOY on the right so the operator stays visible
-	-- in the centre band instead of sitting behind a full-width action bar.
-	-- Narrow PLAY keeps DEPLOY on the right, but the previous 240 px bar
-	-- covered the operator. Cap the action column so the hero stays readable.
 	local rightW = if portrait
 		then math.floor(w * 0.48)
 		elseif tight then math.clamp(math.round(w * 0.34), 148, 176)
@@ -904,12 +826,22 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	-- Footer band stays inside the safe area so the launch caption and
 	-- session strip never touch the screen edge.
 	local marginB = if portrait then 38 elseif compact then 2 else math.max(16, math.round(h * 0.04))
-	-- Social is independent of the map card, aligned with its top edge.
-	-- A compact closed state protects the hero and avoids eager presence calls.
-	if sideNav then
-		briefing.AnchorPoint = Vector2.new(1, 1)
-		briefing.Position = UDim2.new(1, -marginR, 1, -marginB - deployH - 16)
-	end
+	local fit = require(shared.DestinationLayout)
+	local dock = fit(w, h, marginB, deployH, replay == true, small)
+	local briefingW, briefingH = dock.width, dock.height
+	local briefing = Components.Button(parent, {
+		name = "OpenPlaylist", text = "", strokeOnlyHover = true, accent = "76DEEC",
+		size = UDim2.fromOffset(briefingW, briefingH),
+		position = UDim2.fromOffset(dock.x, dock.y),
+		onActivate = function()
+			ctx.state.playlistExpanded = true
+			rebuild()
+		end,
+	})
+	local destination = if harbor then rotationMap else selected
+	require(script.Parent.DestinationCard)(briefing, dock.photo, dock.line, mapImages[destination],
+		title, briefingMode, player:GetAttribute("VFMenuPerspective") or "TPS", pendingMode ~= nil)
+	local launchW = if dock.stack then briefingW else rightW
 	local socialW = math.min(rightW, math.max(88, w - briefingW - marginR - 12))
 	local socialH = if tight then 30 else 40
 	local social = Components.Frame(parent, {
@@ -965,9 +897,9 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			elseif player:GetAttribute("VFMenuReplay") then "PLAY AGAIN"
 			else "DEPLOY",
 		primary = true,
-		size = UDim2.fromOffset(rightW, deployH),
-		position = UDim2.new(1, -marginR, 1, -marginB),
-		anchor = Vector2.new(1, 1),
+		size = UDim2.fromOffset(launchW, deployH),
+		position = if dock.stack then UDim2.fromOffset(dock.x, dock.y + briefingH + 6) else UDim2.new(1, -marginR, 1, -marginB),
+		anchor = if dock.stack then Vector2.zero else Vector2.one,
 		textSize = math.clamp(fs(ctx, 25), if sideNav then 24 else 18, 34),
 		onActivate = function()
 			if pendingMode then
@@ -980,6 +912,11 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			end
 		end,
 	})
+	if dock.stack then
+		deploy.NextSelectionUp, briefing.NextSelectionDown = briefing, deploy
+	else
+		deploy.NextSelectionLeft, briefing.NextSelectionRight = briefing, deploy
+	end
 	deploy.FontFace = Components.Face(Enum.FontWeight.Heavy)
 	local deployCorner = deploy:FindFirstChildOfClass("UICorner")
 	if deployCorner then
@@ -997,13 +934,13 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	gold.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(255, 188, 105))
 	gold.Rotation = 12
 	gold.Parent = deploy
-	mark(deploy, 1, 0, rightW - 2, 1, 0, "FFE095")
+	mark(deploy, 1, 0, launchW - 2, 1, 0, "FFE095")
 	for i = 0, 2 do
 		mark(deploy, 9 + i * 6, deployH * 0.26, 3, deployH * 0.48, 18, "CA8028")
 	end
 	for j = 0, 1 do
 		for _, side in { -1, 1 } do
-			mark(deploy, rightW - 27 + j * 6, deployH / 2 - 1 + side * 3, 10, 2, -side * 47, theme.Ink)
+			mark(deploy, launchW - 27 + j * 6, deployH / 2 - 1 + side * 3, 10, 2, -side * 47, theme.Ink)
 		end
 	end
 	local kit = Components.Button(parent, {
@@ -1065,9 +1002,10 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	else
 		local signal = text(parent, string.format("%d ms", ping), 0.02, h - 24, 0.26, 24, small, "B6CADB")
 		signal.Name = "SessionStrip"
-		signal.Position = UDim2.new(0.02, 22, 1, -24)
+		signal.Position = UDim2.new(1, -marginR - 54, 1, -marginB - 26)
+		signal.Size = UDim2.fromOffset(54, 24)
 		signal.TextStrokeTransparency = 0.45
-		signal.Visible = h >= briefingH + panelTop + 28
+		signal.Visible = dock.stack and not portrait and h >= panelTop + socialH + kitH + 118
 		if signal.Visible then
 			for i = 1, 3 do
 				mark(signal, -23 + i * 4, 17 - i * 3, 2, i * 3, 0, "71E3F2")

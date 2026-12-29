@@ -1,0 +1,177 @@
+Local working tree at 45718c8
+tests/ArcBuild.spec.luau exit 0
+729 ARC builds, 13122 swaps, invalid codes and stock verified
+tests/ArenaArt.spec.luau exit 0
+DeadHarbor 0 50 0
+DeadHarbor 1 278 0
+DeadHarbor 2 756 8
+DeadHarbor 3 782 8
+Gridshift 0 75 0
+Gridshift 1 588 0
+Gridshift 2 1394 24
+Gridshift 3 1794 24
+SectorZero 0 70 0
+SectorZero 1 625 0
+SectorZero 2 1359 18
+SectorZero 3 1763 18
+TheGrid 0 73 0
+TheGrid 1 639 0
+TheGrid 2 1489 14
+TheGrid 3 1813 18
+BlackoutPier 0 77 0
+BlackoutPier 1 577 0
+BlackoutPier 2 1337 24
+BlackoutPier 3 1855 24
+tests/audio.spec.luau exit 0
+audio.spec.luau: 285 checks passed
+tests/bootstrap.spec.luau exit 0
+bootstrap.spec.luau: 22 checks passed
+tests/Breakwater.spec.luau exit 0
+ARC-7 sockets, Spark, glove pivots, ZERO layers, tint and approval gates passed 129
+tests/camera.spec.luau exit 0
+camera.spec.luau: 1466 checks passed
+tests/config.spec.luau exit 0
+config.spec.luau: 32 checks passed
+tests/controls.spec.luau exit 0
+controls.spec.luau: 382 checks passed
+tests/cursors.spec.luau exit 0
+cursors.spec.luau: 29 checks passed
+tests/duel.spec.luau exit 0
+Duel passed isolated practice, solo-to-team transition, countdown, opponents, spawn protection, elimination, respawn, rematch and leave
+tests/effectLevels.spec.luau exit 0
+effectLevels.spec.luau: 61 checks passed
+tests/equipmentVisual.spec.luau exit 0
+Equipment visual policy 12 checks passed
+tests/exploreArena.spec.luau exit 0
+Actual MatchArena exploration staging and spawn: 233 checks passed
+tests/fieldFinish.spec.luau exit 0
+ARC-7 fit, camera clearance, collision flags and capture states passed 39
+tests/fieldImpact.spec.luau exit 0
+FieldImpact direct, occlusion, radius, eligibility, deduplication and perk checks passed
+tests/fieldKit.spec.luau exit 0
+FieldKit cycle, ranges, tiers and touch radar passed
+Score, highlights, thresholds and token lifecycle passed
+tests/fieldPrimaryVisual.spec.luau exit 0
+Field primary visual: 8 alternate primaries, correct art identity and cosmetic-only flags passed
+tests/finalShot.spec.luau exit 0
+Historical replay: fallback, motion, terminal ray, no scripts, no live following, cleanup, reduced motion and exit passed
+tests/friends.spec.luau exit 0
+friends36: 137 checks, 0 failed (source src/client/menu/FriendsPanel.luau)
+tests/HarborArrivals.spec.luau exit 0
+12 entries, 9-stud exits, radius, side capacity and safety priorities passed
+tests/HarborEncounter.spec.luau exit 0
+Harbor encounter passed warmup/telegraph/burst/pause, turn rate, lost sight search/disengage, cap, range, relocation, determinism and authored-path checks (turn 3.8 rad/s, telegraph 0.55s, burst 2 x 0.20s, pause 1.6s, search 2.4s)
+tests/harborKit.spec.luau exit 0
+op_nova 69 cosmetic pieces
+op_echo 39 cosmetic pieces
+op_kifaru 42 cosmetic pieces
+op_ronin 40 cosmetic pieces
+op_protocol09 36 cosmetic pieces
+op_phantom 29 cosmetic pieces
+op_wraith 38 cosmetic pieces
+tests/HarborMap.spec.luau exit 0
+source QUAY studs from spawn 54 leg 54
+source EXCHANGE studs from spawn 126 leg 82
+source NORTH SHED studs from spawn 181 leg 55
+tests/HarborMath.spec.luau exit 0
+Harbor math: 369 checks across swing, two-bone leg, 320 stride samples and mirror
+tests/HarborOpponents.spec.luau exit 0
+Harbor roster, 3 authored routes clear of cargo, crates and columns
+tests/HarborOpponentsAdapter.spec.luau exit 0
+Quay rush: enters radius 2.02s, capture 6.02s, first shot 4.70s, damage events before capture 2, total by 10s 4
+Quay AFK at spawn: first shot 8.50s, burst gap 0.25s, 12 hits by 36s (health 16), last shot 34.60s
+Quay pad hold: 10 hits by 16s (health 30), 4 punishable pauses, first pause 3.10s
+Quay evade: 1 hits before cover, 0 hits in 8s behind cargo
+HarborOpponents adapter passed grace/warmup/burst/pause/1.25s ping, cover+smoke, safe revive (12 studs), PvP quiesce, clean 2->1 solo resume, Quay rush/AFK/hold/evade timings and DEV gating (grace 4.0s)
+tests/HarborQuality.spec.luau exit 0
+Harbor quality: 172 checks across solve cadence, presets, lights and lens radius
+tests/HarborRelay.spec.luau exit 0
+Harbor relay passed deployment, spectator isolation, lobby reset, order, interrupted hold, death, completion, timeout and both resets
+tests/hurtDirection.spec.luau exit 0
+hurtDirection.spec.luau: 232 checks passed
+tests/inputs.spec.luau exit 0
+inputs.spec.luau: 128 checks passed
+tests/loadout.spec.luau exit 0
+loadout checks 107 passed
+tests/LobbyPerformance.spec.luau exit 0
+PASS: loop continuity, bounded motion, reduced motion, both operator timings
+tests/MainMap.spec.luau exit 0
+[WARN]
+[DEV_ONLY] Dead Harbor is not staged [string "luau.load(...)"]:8: Missing VF_Cyber rig or ARC-7
+[WARN]
+[DEV_ONLY] Dead Harbor is not staged [string "luau.load(...)"]:34: Harbor assets must be inert
+[WARN]
+[DEV_ONLY] Using practice after harbor preflight failed [string "luau.load(...)"]:51: Unknown training model
+MainMap passed 12 selection, isolation and fallback cases plus 3 live identity checks
+MainMapReady waited for both attributes in either replication order
+tests/mantleProbe.spec.luau exit 0
+Mantle probe OK 44 arena ledges 98 rejected surfaces
+tests/MapBallot.spec.luau exit 0
+Map ballot membership, votes, tie, disconnects, deadlines and rotation passed
+tests/maps.spec.luau exit 0
+maps.spec.luau: 52 checks passed
+tests/match.spec.luau exit 0
+match.spec.luau: 43 checks passed
+tests/matchAudio.spec.luau exit 0
+Match audio checks passed 28
+tests/menu.spec.luau exit 0
+menu.spec.luau: 337 checks passed
+tests/mobileLayout.spec.luau exit 0
+Mobile landscape checks 1843
+Mobile portrait checks 455
+Idle thumb hint checked on 10 layouts
+Measured native thumb exclusion checked
+tests/modeHudText.spec.luau exit 0
+Mode HUD text: authoritative ownership, contested, capture and team-specific score passed
+tests/Modes.spec.luau exit 0
+Six mode lifecycles and map footprints passed
+tests/momentum.spec.luau exit 0
+momentum checks passed
+tests/motion.spec.luau exit 0
+motion checks 109
+tests/movement_reconcile.spec.luau exit 0
+movement_reconcile.spec.luau: 44 checks passed
+tests/nameplateStyle.spec.luau exit 0
+Nameplate relation and accessibility checks passed
+tests/operatorMotion.spec.luau exit 0
+Operator motion + destination checks 11377
+tests/portraitCombined.spec.luau exit 0
+Mobile combined checks: 11561; conflicts: 0
+tests/practice.spec.luau exit 0
+practice.spec.luau: 10 checks passed
+tests/practiceArena.spec.luau exit 0
+Practice arena passed parked and generated range, inert models, movement lane, three targets and five trial gates
+tests/ProfileSchema.spec.luau exit 0
+93 profile schema checks passed
+tests/profileStore.spec.luau exit 0
+ProfileStore race and retry checks 57
+tests/QuayFinish.spec.luau exit 0
+QuayFinish: tiers, fallback, reuse, cancellation and cleanup passed
+tests/QuickSwap.spec.luau exit 0
+QuickSwap: slots, ADS, cooldown, dodge, ammo and reload passed
+tests/rank.spec.luau exit 0
+rank.spec.luau: 228 checks passed
+tests/recoveryPicker.spec.luau exit 0
+Map picker layout, gallery IDs and icon passed
+tests/RelayTraversal.spec.luau exit 0
+Offline 12 stud/s relay walk 191 studs 21.92 s 0 solids checked
+tests/releaseKit.spec.luau exit 0
+22 production dispatches in each of PvP and solo, effect outcomes, one-use, no chain and 9 cancellation/protection checks passed
+Release kit (non-Studio simulation): standard slots, melee, both items, health, squad, three rewards, respawn and restrictions passed
+tests/releaseMatch.spec.luau exit 0
+Non-Studio server simulation passed: ballot, disconnect, replacement, active Domination, late join, solo guard, return
+tests/resultProgress.spec.luau exit 0
+Result receipt checks 330
+tests/rewardSelection.spec.luau exit 0
+RewardSelection: 87 checks passed
+All 9240 ordered loadouts, 22 thresholds and 66 slot assignments passed
+tests/slide_focus.spec.luau exit 0
+Slide, ADS, tap and hold recovery passed at 20, 30, 60 and 120 Hz
+tests/TrialArsenal.spec.luau exit 0
+tests/UtilityCatalog.spec.luau exit 0
+UtilityCatalog: 57 checks passed
+tests/weapon.spec.luau exit 0
+weapon.spec.luau: 1141 checks passed
+tests/zero.spec.luau exit 0
+ZERO checks 523
+66 suites. 0 failed.

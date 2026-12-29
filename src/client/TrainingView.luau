@@ -1,6 +1,7 @@
 --!strict
 local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
 local spring = require(game.ReplicatedStorage.shared.ZeroMotion).spring
+local EffectLevels = require(game.ReplicatedStorage.shared.EffectLevels)
 local CameraPolicy = require(script.Parent.CameraPolicy)
 local effects = require(script.Parent.MovementFX)
 local drop = require(script.Parent.HarborDrop)
@@ -35,7 +36,7 @@ task.spawn(function()
 end)
 local side = 1
 local body: Humanoid? = nil
-local TPS_HIP_SHOULDER = 4.25
+local TPS_HIP_SHOULDER = 5.5
 local TPS_ADS_SHOULDER = 3.15
 local shoulder = TPS_HIP_SHOULDER
 local viewTravel = 1
@@ -414,6 +415,10 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		elseif padRun then cfg.StickSprintRelease
 		elseif touchStick then 0.82
 		else 0.72
+	-- Manual sprint also works with a partially extended mobile stick.
+	if Inputs.isHeld("Sprint") then
+		strength = math.min(strength, 0.32)
+	end
 	local strong = upright
 		and desired.Magnitude >= strength
 		and not Inputs.isHeld("Aim")
@@ -439,7 +444,8 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 	local jumpDown = h.Jump
 	local wantsClimb = (jumpDown and not jumpHeld) or now < jumpUntil
 	jumpHeld = jumpDown
-	local auto = strong and forwardInput > 0.76
+	-- A normal walk into a ledge can climb too. Do not require full stick deflection.
+	local auto = upright and desired.Magnitude >= 0.45 and forwardInput > 0.64
 	local state = h:GetAttribute("VFMode")
 	local base = h.RootPart
 	if
@@ -454,8 +460,8 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		and h.FloorMaterial ~= Enum.Material.Air
 		and look.Magnitude > 0.01
 	then
-		probe = now + 0.075
-		local dir = if auto then desired.Unit else look.Unit
+		probe = now + (if tactical then 0.04 else 0.075)
+		local dir = if wantsClimb then look.Unit else desired.Unit
 		local feet = base.Position - Vector3.yAxis * (h.HipHeight + base.Size.Y / 2)
 		if ledge.find(workspace, feet, dir, paramsMantle) then
 			jumpUntil = 0
@@ -672,21 +678,25 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	local focus = focusActive(h, mode)
 	local reduced = player:GetAttribute("VFReducedMotion") == true
 	if not reduced then
-		low += impact * 0.56 * ((player:GetAttribute("VFCameraMotion") or 100) / 100)
+		local gain = math.clamp((player:GetAttribute("VFCameraMotion") or 100) / 100, 0, 1)
+		low += impact * (if first then 0.46 else 0.34) * gain
+			* EffectLevels.Shake(player:GetAttribute("VFReduceShake")) * (1 - 0.8 * sightBlend)
 	end
-	local blend = 1 - math.exp(-dt * 18)
+	local restingFov = player:GetAttribute("VFFieldView") or cfg.FirstFov
+	local framing = CameraPolicy.HipDistance(restingFov - 4, cam.ViewportSize.X, cam.ViewportSize.Y)
+	local blend = 1 - math.exp(-math.min(dt, 1 / 24) * 15)
 	if not first then
-		shoulder += ((if focus then TPS_ADS_SHOULDER else TPS_HIP_SHOULDER) - shoulder) * blend
+		shoulder += ((if focus then TPS_ADS_SHOULDER else framing) - shoulder) * blend
 		if math.abs(shoulder - player.CameraMaxZoomDistance) > 0.001 then
 			player.CameraMaxZoomDistance = shoulder
 			player.CameraMinZoomDistance = shoulder
 		end
 	else
-		shoulder = TPS_HIP_SHOULDER
+		shoulder = framing
 	end
 	local aim = Pulse.aimBlend(focus, dt)
 	sightBlend = aim
-	local base = (player:GetAttribute("VFFieldView") or cfg.FirstFov) - 4 * shoulderBlend
+	local base = restingFov - 4 * shoulderBlend
 	local boost = if reduced then 0
 		elseif mode == "Tactical" then cfg.TacticalFov
 		elseif mode == "Slide" or mode == "Dive" then cfg.SprintFov + 3
@@ -706,7 +716,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		adsDof.FarIntensity += (targetFar - adsDof.FarIntensity) * fovBlend
 		adsDof.Enabled = adsDof.FarIntensity >= 0.005
 	end
-	local offset = Vector3.new(side * (1.72 - 0.47 * aim) * shoulderBlend, -0.1 * shoulderBlend - low, 0)
+	local offset = Vector3.new(side * (1.72 - 0.47 * aim) * shoulderBlend, -(0.1 + 0.22 * (1 - aim) * (1 - depth)) * shoulderBlend - low, 0)
 	-- Third-person offset stays on the chosen screen side even when running in reverse.
 	local root = h.RootPart
 	-- Project the camera's right vector instead of its look vector. The look

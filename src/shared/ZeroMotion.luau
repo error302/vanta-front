@@ -1,6 +1,7 @@
 --!strict
 -- Normalized authored channels for ZERO. Time comes from the server action clock.
 local curves = if script then require(script.Parent.ZeroCurves) else require("./ZeroCurves")
+local motion = if script then require(script.Parent.OperatorMotion) else require("./OperatorMotion")
 type Clip = { { number } }
 local function sample(clip: Clip, t: number, k: number): number
 	local x = math.clamp(t, 0, 1) * (#clip - 1)
@@ -24,10 +25,16 @@ local function channel(k: number, phase: number, swing: number, run: number, cro
 	return v
 end
 local function body(phase: number, run: number, crouch: number): (number, number)
-	return channel(2, phase, 0, run, crouch), channel(3, phase, 0, run, crouch)
+	local rise = (motion.gait(phase, run, crouch, false) - 0.5) * (0.014 + run * 0.014)
+	return channel(2, phase, 0, run, crouch) + rise, channel(3, phase, 0, run, crouch)
 end
 local function foot(swing: number, run: number, crouch: number): (number, number)
-	return channel(1, 0, swing, run, crouch), channel(4, 0, swing, run, crouch)
+	local lift = channel(1, 0, swing, run, crouch)
+	if swing > 0 and swing < 1 then
+		local free = motion.gait(swing, run, crouch, true)
+		lift *= 0.83 + 0.19 * free
+	end
+	return lift, channel(4, 0, swing, run, crouch)
 end
 local function stride(speed: number): number
 	-- Lengthen the stride above sprint speed so tactical travel doesn't

@@ -107,4 +107,10 @@ function CameraPolicy.DragScale(width: number, height: number, fov: number): num
 	local edge = math.clamp(math.min(width, height), 320, 720)
 	return math.rad(180) / edge * math.clamp(fov / 80, 0.35, 1.15)
 end
+-- Reserve enough height below the reticle for the standing operator.
+-- Use the resting lens, so sprint FOV and ADS do not pump the camera arm.
+function CameraPolicy.HipDistance(vertical: number, width: number, height: number): number
+	local lens = CameraPolicy.Lens(vertical, width, height)
+	return math.clamp(4.94 / math.tan(math.rad(lens) * 0.5), 5.45, 7.65)
+end
 return CameraPolicy

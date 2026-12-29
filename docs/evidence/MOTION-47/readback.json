@@ -1,0 +1,73 @@
+{
+  "applied": false,
+  "counts": {
+    "same": 13
+  },
+  "scripts": [
+    {
+      "path": "game.ReplicatedStorage.shared.DestinationLayout",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.ReplicatedStorage.shared.MotionSamples",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.ReplicatedStorage.shared.OperatorMotion",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.ReplicatedStorage.shared.ZeroMotion",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.CameraPolicy",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.Footwork",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.MovementFX",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.TrainingPose",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.TrainingView",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.TrialView",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.menu.DestinationCard",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.menu.Screens",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.menu.WeaponPreview",
+      "status": "same",
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "lobby": {
+    "view": "FIRST PERSON",
+    "image": true,
+    "textFits": true,
+    "focus": "Btn_DEPLOY",
+    "mode": "RELAY",
+    "session": "SOLO",
+    "gamepads": 0
+  },
+  "import": {
+    "MotionSamples": [
+      "4882-2424279329"
+    ],
+    "WeaponPreview": [
+      "20216-3106072927"
+    ],
+    "DestinationLayout": [
+      "1144-1308015753"
+    ],
+    "OperatorMotion": [
+      "2399-3200916402"
+    ],
+    "TrialView": [
+      "4757-2462471934"
+    ],
+    "DestinationCard": [
+      "3006-4140759550"
+    ]
+  },
+  "extraUnrecorded": [
+    {
+      "p50": 24.238500744104385,
+      "seconds": 10.00859269999637,
+      "count": 378,
+      "p99": 72.6248025894165,
+      "modes": [
+        [
+          0.02,
+          "Idle TPS"
+        ],
+        [
+          7.17,
+          "Idle FPS"
+        ]
+      ],
+      "p95": 39.87929970026016,
+      "fps": 37.76754747949101
+    },
+    {
+      "p50": 27.394400909543037,
+      "seconds": 10.053419500000018,
+      "count": 310,
+      "p99": 119.51679736375809,
+      "modes": [
+        [
+          0.02,
+          "Idle FPS"
+        ],
+        [
+          0.54,
+          "Walk FPS"
+        ],
+        [
+          0.99,
+          "Airborne FPS"
+        ],
+        [
+          1.41,
+          "Walk FPS"
+        ],
+        [
+          1.88,
+          "Idle FPS"
+        ],
+        [
+          1.98,
+          "Prone FPS"
+        ],
+        [
+          3.26,
+          "Walk FPS"
+        ],
+        [
+          3.45,
+          "Idle FPS"
+        ],
+        [
+          3.73,
+          "Idle TPS"
+        ],
+        [
+          4.87,
+          "Tactical TPS"
+        ],
+        [
+          5.09,
+          "Crouch TPS"
+        ],
+        [
+          5.67,
+          "Idle TPS"
+        ],
+        [
+          5.86,
+          "Tactical TPS"
+        ],
+        [
+          5.94,
+          "Walk TPS"
+        ],
+        [
+          6.4,
+          "Idle TPS"
+        ],
+        [
+          6.78,
+          "Airborne TPS"
+        ],
+        [
+          7.26,
+          "Idle TPS"
+        ],
+        [
+          7.58,
+          "Prone TPS"
+        ],
+        [
+          9.12,
+          "Walk TPS"
+        ],
+        [
+          9.31,
+          "Idle TPS"
+        ]
+      ],
+      "p95": 59.171099215745926,
+      "fps": 30.83527947878823
+    }
+  ],
+  "footProbe": {
+    "status": "Confounded by other input and unequal reference heights. Not a planted-foot measurement.",
+    "p95Horizontal": 15.747324444754357,
+    "p95": 30.831599608063698,
+    "p50Horizontal": 0.00014410256049422675,
+    "floorHeights": {
+      "LeftFoot": 0.6522196531295776,
+      "RightFoot": 0.2839507758617401
+    },
+    "modes": [
+      [
+        0.024793600001430605,
+        "Walk"
+      ],
+      [
+        0.1778344999984256,
+        "Idle"
+      ],
+      [
+        0.35000510000099894,
+        "Walk"
+      ],
+      [
+        3.0792868999997154,
+        "Idle"
+      ],
+      [
+        3.2467181000029086,
+        "Walk"
+      ],
+      [
+        3.6729381999975885,
+        "Sprint"
+      ],
+      [
+        3.7169095999997808,
+        "Tactical"
+      ],
+      [
+        4.032806600000185,
+        "Sprint"
+      ],
+      [
+        4.076551099999051,
+        "Idle"
+      ],
+      [
+        4.62771359999897,
+        "Tactical"
+      ],
+      [
+        4.7598632000008365,
+        "Idle"
+      ],
+      [
+        5.14616560000286,
+        "Airborne"
+      ],
+      [
+        5.599206599996251,
+        "Idle"
+      ],
+      [
+        5.83295189999626,
+        "Airborne"
+      ]
+    ],
+    "nearFloor": 36,
+    "fps": 40.097999510805835
+  }
+}

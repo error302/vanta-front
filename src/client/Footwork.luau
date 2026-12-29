@@ -6,7 +6,7 @@ local flat = v(1, 0, 1)
 local clips = require(game.ReplicatedStorage.shared.ZeroMotion)
 local AudioMixer = require(game.ReplicatedStorage.shared.AudioMixer)
 local GameAudio = require(script.Parent.GameAudio)
-local mathControl = require(script.Parent.ControlMath)
+local motion = require(game.ReplicatedStorage.shared.OperatorMotion)
 local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 	local params = RaycastParams.new()
 	params.RespectCanCollide = true
@@ -24,6 +24,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 	local runBlend = 0
 	local ready = 0
 	local breath = 0
+	local airTime, lastAir = 0, 0
 	local crouch, fall, elapsed, landing = 0, 0, 1, 0
 	local contacts: { [string]: boolean } = {}
 	local lastStep = -100
@@ -64,15 +65,22 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			crouch += ((if mode == "Crouch" then 1 else 0) - crouch) * (1 - math.exp(-16 * dt))
 		end
 		if mode == "Airborne" then
+			if airTime == 0 then
+				fall = 0
+			end
+			airTime += dt
 			fall = math.max(fall, -(vertical or 0))
 			elapsed = 0
 		else
+			if airTime > 0 then
+				lastAir, airTime = airTime, 0
+			end
 			elapsed += dt
 			if elapsed >= 0.34 then
 				fall = 0
 			end
 		end
-		landing = mathControl.impact(fall, elapsed)
+		landing = motion.landing(fall, elapsed, lastAir)
 		return depth, landing
 	end
 	local velocity = Vector3.zero
@@ -97,6 +105,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		phase, weight = 0, 0
 		corner, cornerRate = 0, 0
 		runBlend = 0
+		airTime, lastAir, landing, fall, elapsed = 0, 0, 0, 0, 1
 		ready = 0
 	end
 	local function pose(
@@ -116,6 +125,24 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			params.FilterDescendantsInstances = { h.Parent :: Instance }
 		end
 		if mode == "Roll" or mode == "Mantle" or mode == "Airborne" or view.Magnitude < 0.01 then
+			if mode == "Airborne" then
+				-- Add the tuck around ZERO's actual hips/knees and carry each
+				-- child through the same arc, retaining native jump animation.
+				local tuck = motion.jump(airTime, root.AssemblyLinearVelocity.Y)
+				for _, side in { "Left", "Right" } do
+					local s = if side == "Left" then -1 else 1
+					local leg = side .. "UpperLeg"
+					local shin = side .. "LowerLeg"
+					local hip = f[leg] * v(s * 0.293, 2.764, 0)
+					local knee = f[shin] * v(s * 0.392, 1.56, -0.01)
+					local axis = f.LowerTorso.RightVector
+					local angle = tuck * (if s == lead then 0.49 else 0.19)
+					local fold = CFrame.new(hip) * CFrame.fromAxisAngle(axis, angle) * CFrame.new(-hip)
+					local bend = fold * CFrame.new(knee) * CFrame.fromAxisAngle(axis, -angle * 1.32) * CFrame.new(-knee)
+					f[leg], f[shin] = fold * f[leg], bend * f[shin]
+					f[side .. "Foot"] = bend * f[side .. "Foot"]
+				end
+			end
 			-- Release contact without restarting the stride on every airborne frame.
 			table.clear(plants)
 			weight = 0
@@ -128,7 +155,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local now = os.clock()
 
 		local low = smooth(extension)
-		local skid = smooth(slide)
+		local skid = motion.slide(slide)
 		local ground = smooth(depth)
 		local facing = CFrame.lookAt(Vector3.zero, view)
 		local floor = root.Position - up * (h.HipHeight + root.Size.Y / 2)
@@ -148,6 +175,8 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		phase = sharedPhase or (phase + dt * speed / stride) % 1
 		local beat = phase * 2 * math.pi
 		local sway = math.sin(beat) * amount * (1 - skid) * (1 - flight)
+		local pullCycle, hipRise = motion.crawl(phase)
+		local crawlDrive = (0.72 * pullCycle * amount + 0.28 * sway) * (1 - flight)
 		local localDir = facing:VectorToObjectSpace(velocity) / math.max(26, speed)
 		local sink = 0.1 + landing
 		local lateral = math.abs(travel:Dot(facing.RightVector)) * amount
@@ -169,18 +198,18 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			then 0
 			else math.sin(breath) * (1 - amount)
 		height -= 0.105 * hold * (1 - crouch)
-		height += (1.10 - height) * smooth(slideSink) + 0.24 * flight
+		height += (1.10 - height) * motion.slide(slideSink) + 0.24 * flight
 		local hip = v(0, 2.93, 0)
 		-- Carry weight on one hip. Keep the lead leg clear of the pack
 		-- in the rear camera while the chest stays oriented toward the view.
 		local bias = lead * skid * (1 - low)
-		local pivot = floor + up * (height + (0.62 - height) * ground)
+		local pivot = floor + up * (height + (0.62 + 0.105 * hipRise * amount - height) * ground)
 			+ facing.RightVector * (0.058 * sway - 0.16 * bias - 0.10 * corner)
 		local spine = CFrame.new(pivot)
 			* facing
 			* CFrame.Angles(
 				-1.39 * low + (0.07 * localDir.Z - 0.12 * run) * (1 - low) * (1 - skid) + 0.29 * skid,
-				(0.065 + 0.055 * ground) * sway - bias * 0.46,
+				(0.065 * sway + 0.092 * ground * crawlDrive) - bias * 0.46,
 				-(0.13 + 0.29 * flight) * localDir.X + 0.19 * bias + 0.16 * corner
 			)
 			* CFrame.new(-hip)
@@ -194,7 +223,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local drive = base
 			* CFrame.new(waist)
 			* CFrame.Angles(
-				-tilt + 0.1 * run - 0.14 * skid - 0.14 * hold + 0.012 * rise * hold,
+				-tilt - 0.46 * landing + 0.1 * run - 0.14 * skid - 0.14 * hold + 0.012 * rise * hold,
 				-0.21 * run * sway - 0.34 * hold - 0.11 * hold * sway + 0.27 * bias,
 				-0.045 * run * sway - 0.052 * hold - 0.04 * corner
 			)
@@ -227,8 +256,8 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 					)
 					f[key] = CFrame.new(parent * joint) * rotation * CFrame.new(-joint)
 				end
-				arm(upper, chest, shoulder, (2.04 + 0.17 * sway * s) * low + (1 - low) * (0.28 - 0.84 * s * sway))
-				arm(lower, f[upper], elbow, 1.37 - 0.4 * skid)
+				arm(upper, chest, shoulder, (2.04 + 0.25 * crawlDrive * s) * low + (1 - low) * (0.28 - 0.84 * s * sway))
+				arm(lower, f[upper], elbow, 1.37 - 0.4 * skid - 0.22 * low * crawlDrive * s)
 				arm(hand, f[lower], wrist, -0.15)
 			end
 			local origin = base * a
@@ -248,7 +277,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 				goal += facing.RightVector * s * (0.16 - across)
 			end
 			local lock = plants[side]
-			if t >= stance or speed < 0.7 or skid > 0 or low > 0.02 then
+			if t >= stance or speed < 0.7 or skid > 0 or low > 0.02 or weight < 1 then
 				plants[side] = nil
 			elseif not lock or ((lock - goal) * flat).Magnitude > 0.5
 				or (lock - floor):Dot(facing.RightVector) * s < 0.14 then
@@ -258,11 +287,11 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			end
 			-- Pull one knee up along the direction of travel while the
 			-- opposite leg extends. Remain inside the two-link reach.
-			local pull = 0.5 * (amount + sway * s)
+			local pull = 0.5 * (amount + crawlDrive * s)
 			local crawl = home
 				+ facing.RightVector * s * (0.28 + 0.12 * pull)
 				- facing.LookVector * (2.18 - 0.32 * amount)
-				+ travel * (0.32 * sway * s)
+				+ travel * (0.44 * crawlDrive * s)
 			local forward = if travel.Magnitude > 0 then travel else facing.LookVector
 			local acrossSlide = forward:Cross(up)
 			local shoe = home + forward * (if s == lead then 1.72 else 0.60)

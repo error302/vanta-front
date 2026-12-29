@@ -1,3 +1,5 @@
+MOTION-47 | Added licensed gait and traversal channels, one landing response, wider TPS framing and an interactive map photo above Deploy.
+
 STREAK-42 | Added 19 rewards, 3D icons, a scrollable selection grid and an equipped-slot preview. Combat cards reflect the chosen abilities and next equipped threshold.
 
 STREAK-40 | Added numbered Move To buttons, server-confirmed slot swaps and profile migration for the three existing scorestreaks. The gallery stays sorted by points and the HUD shows the equipped order.

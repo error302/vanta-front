@@ -58,7 +58,7 @@ local elapsed = 0
 local old = Vector3.zero
 local floorY: number? = nil
 local stepOffset = 0
-local dip, dipV, airTime, fallSpeed = 0, 0, 0, 0
+local airTime, fallSpeed = 0, 0
 local punch, punchV = 0, 0
 local previousBody: Humanoid? = nil
 local nextContact = 0
@@ -70,7 +70,7 @@ local function reset()
 	presented = nil
 	offset = CFrame.identity
 	phase, bank, bob, bankV, bobV = 0, 0, 0, 0, 0
-	dip, dipV, airTime, fallSpeed = 0, 0, 0, 0
+	airTime, fallSpeed = 0, 0
 	punch, punchV = 0, 0
 	shift, shiftRate = 0, 0
 	floorY = nil
@@ -84,7 +84,7 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 		lastTravel = Vector3.zero
 		phase, nextContact, stepOffset = 0, 0, 0
 		shift, shiftRate = 0, 0
-		dip, dipV, airTime, fallSpeed = 0, 0, 0, 0
+		airTime, fallSpeed = 0, 0
 		punch, punchV = 0, 0
 		bank, bankV, bob, bobV = 0, 0, 0, 0
 		floorY = nil
@@ -115,9 +115,7 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 	-- Landing weight: only a real fall counts, so stair steps and floor flicker stay quiet.
 	if ground then
 		if airTime > 0.08 and fallSpeed < -10 then
-			-- Spring velocity is in studs per second. Limit a landing to
-			-- about a tenth of a stud of displacement at the default setting.
-			dipV += math.clamp((-fallSpeed - 10) * 0.22, 0, 5.5)
+			-- Footwork drives the camera and body from a single contact.
 			-- FEEL-PASS-34: landing cue, louder for a faster fall.
 			audio.Play("LandThud", { volume = math.clamp((-fallSpeed - 6) / 22, 0.35, 1) })
 		end
@@ -172,7 +170,6 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 	if quiet or amount == 0 then
 		bank, bob, bankV, bobV = 0, 0, 0, 0
 		shift, shiftRate = 0, 0
-		dip, dipV = 0, 0
 		punch, punchV = 0, 0
 	else
 		-- Follow actual side travel. Keep the spring on the visible arms,
@@ -181,7 +178,6 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 		shift, shiftRate = spring(shift, shiftRate, goal, dt, 23)
 		bank, bankV = spring(bank, bankV, (0.024 * turn - lean * lateral) * amount, dt, 24)
 		bob, bobV = spring(bob, bobV, if first then 1.35 * amount * bobTarget * step else 0, dt, 26)
-		dip, dipV = spring(dip, dipV, 0, dt, 22)
 		-- The fire punch is a tiny pitch and roll that returns to zero in about
 		-- a tenth of a second. before() undoes it each frame, so aim never drifts.
 		punch, punchV = spring(punch, punchV, 0, dt, 30)
@@ -189,7 +185,7 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 		-- restart the stride or snap a sideways bank back to level.
 		local free = 1 - aim
 		local punchScale = punch * shake * (1 - aim * 0.65)
-		offset = CFrame.new(0, (bob - dip * amount * shake) * free, 0)
+		offset = CFrame.new(0, bob * free, 0)
 			* CFrame.Angles(punchScale, 0, bank * free + punchScale * 0.35)
 		if first then
 			offset += cam.CFrame:VectorToObjectSpace(Vector3.yAxis * stepOffset * amount * free)

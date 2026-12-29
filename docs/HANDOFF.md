@@ -1,3 +1,5 @@
+MOTION-47 READY FOR REVIEW | ZERO locomotion, landing, TPS framing and PLAY destination preview. 66 suites passed. Desktop Studio recording 30.92 FPS, p95 38.84 ms. See docs/evidence/MOTION-47/README.md. Next verify canonical Edit identity and Rojo, profile frame pacing, check contacts with a second client and run controller, S22 and tablet acceptance. Preserve occupied Play and unrelated work. Tested on 45718c8 plus the local changes in manifest.txt. Roll back only the scoped movement diff, retaining other changes.
+
 STREAK-42 READY FOR REVIEW | 22 selectable VANTA rewards with server effects, original miniatures, and three persistent slot IDs. Tested 241e823. Rollback 0de9508. See docs/evidence/STREAK-42/README.md. Next run python scripts/studio/sync_studio_mcp.py --identity-only and .\Start-VantaRojo.ps1 -Check before a two-client Domination test. Live persistence and physical-device checks remain open.
 
 Owner-provided models are indexed in local-work/ASSET-INTAKE-41/owner-moved-models/MODEL_INDEX.csv. Keep pending items on hold. Check README.md and POLYHAVEN_RECEIPTS.json in the intake folder before art work.

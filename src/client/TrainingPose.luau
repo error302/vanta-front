@@ -1,6 +1,7 @@
 --!strict
 -- DEV_ONLY additive pose layer over the standard R15 locomotion animator.
 local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
+local motion = require(game.ReplicatedStorage.shared.OperatorMotion)
 local run = game:GetService("RunService")
 local player = game:GetService("Players").LocalPlayer
 local joints: { [string]: AnimationConstraint } = {}
@@ -66,13 +67,14 @@ run.PreSimulation:Connect(function(dt)
 	if start then
 		local t = math.clamp((workspace:GetServerTimeNow() - start) / cfg.MantleTime, 0, 1)
 		local w = math.sin(t * math.pi)
-		pose("Waist", -0.57 * w, 0, 0)
-		pose("LeftHip", 1.66 * w, 0, 0)
-		pose("LeftKnee", -1.52 * w, 0, 0)
+		local pull, knee = motion.climb(t)
+		pose("Waist", -0.61 * pull, 0, 0)
+		pose("LeftHip", 1.56 * knee, 0, 0)
+		pose("LeftKnee", -1.45 * knee, 0, 0)
 		pose("RightHip", 0.42 * w, 0, 0)
 		for _, side in { "Left", "Right" } do
 			pose(side .. "Shoulder", (2.64 - 1.85 * t) * w, 0, 0)
-			pose(side .. "Elbow", 0.61 * w, 0, 0)
+			pose(side .. "Elbow", 0.61 * pull, 0, 0)
 		end
 		return
 	end
