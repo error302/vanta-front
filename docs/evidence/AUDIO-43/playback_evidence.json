@@ -1,0 +1,50 @@
+{
+  "preload": true,
+  "results": {
+    "HudClick": {
+      "advanced": true,
+      "peakLoudness": 2.396942116320133,
+      "id": "rbxassetid://81370736504691",
+      "length": 0.11464852607709751,
+      "loaded": true,
+      "playing": true
+    },
+    "Arc7FireLocal": {
+      "advanced": true,
+      "peakLoudness": 284.432590007782,
+      "id": "rbxassetid://110802701963125",
+      "length": 1.8808163265306121,
+      "loaded": true,
+      "playing": true
+    },
+    "rbxassetid://106141019750028": "Enum.AssetFetchStatus.Success",
+    "rbxassetid://96138907052121": "Enum.AssetFetchStatus.Success",
+    "rbxassetid://98427749629930": "Enum.AssetFetchStatus.Success",
+    "rbxassetid://81370736504691": "Enum.AssetFetchStatus.Success",
+    "EquipmentBurst": {
+      "advanced": true,
+      "peakLoudness": 305.6417554616928,
+      "id": "rbxassetid://106141019750028",
+      "length": 1.2550566893424036,
+      "loaded": true,
+      "playing": true
+    },
+    "rbxassetid://110802701963125": "Enum.AssetFetchStatus.Success",
+    "HudReady": {
+      "advanced": true,
+      "peakLoudness": 50.48927292227745,
+      "id": "rbxassetid://98427749629930",
+      "length": 1.7160090702947846,
+      "loaded": true,
+      "playing": true
+    },
+    "ConfirmHit": {
+      "advanced": true,
+      "peakLoudness": 149.62578564882278,
+      "id": "rbxassetid://96138907052121",
+      "length": 1.1087755102040817,
+      "loaded": true,
+      "playing": true
+    }
+  }
+}

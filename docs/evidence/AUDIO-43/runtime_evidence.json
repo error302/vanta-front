@@ -1,0 +1,129 @@
+{
+  "menuBlocked": true,
+  "trialSoundsAfterMenu": 0,
+  "uiMute": true,
+  "mute": true,
+  "cases": [
+    {
+      "loudness": 2.4949463550001383,
+      "found": true,
+      "actual": "rbxassetid://81370736504691",
+      "cue": "HudClick",
+      "loaded": true,
+      "expected": "81370736504691",
+      "play": true,
+      "advanced": true
+    },
+    {
+      "loudness": 276.5931189060211,
+      "found": true,
+      "actual": "rbxassetid://106141019750028",
+      "cue": "EquipmentBurst",
+      "loaded": true,
+      "expected": "106141019750028",
+      "play": true,
+      "advanced": true
+    },
+    {
+      "loudness": 239.44713920354843,
+      "found": true,
+      "actual": "rbxassetid://110802701963125",
+      "cue": "Arc7FireLocal",
+      "loaded": true,
+      "expected": "110802701963125",
+      "play": true,
+      "advanced": true
+    },
+    {
+      "loudness": 246.87793105840683,
+      "found": true,
+      "actual": "rbxassetid://110802701963125",
+      "cue": "Arc7FireLocal",
+      "loaded": true,
+      "expected": "110802701963125",
+      "play": true,
+      "advanced": true
+    },
+    {
+      "loudness": 253.35657596588135,
+      "found": true,
+      "actual": "rbxassetid://110802701963125",
+      "cue": "Arc7FireLocal",
+      "loaded": true,
+      "expected": "110802701963125",
+      "play": true,
+      "advanced": true
+    },
+    {
+      "loudness": 284.5330387353897,
+      "found": true,
+      "actual": "rbxassetid://110802701963125",
+      "cue": "Arc7FireWorld",
+      "loaded": true,
+      "expected": "110802701963125",
+      "play": true,
+      "advanced": true
+    },
+    {
+      "loudness": 246.87793105840683,
+      "found": true,
+      "actual": "rbxassetid://110802701963125",
+      "cue": "Arc7FireWorld",
+      "loaded": true,
+      "expected": "110802701963125",
+      "play": true,
+      "advanced": true
+    },
+    {
+      "loudness": 0,
+      "found": true,
+      "actual": "rbxassetid://96138907052121",
+      "cue": "ConfirmHit",
+      "loaded": false,
+      "expected": "96138907052121",
+      "play": true,
+      "advanced": false
+    },
+    {
+      "loudness": 0,
+      "found": true,
+      "actual": "rbxassetid://98427749629930",
+      "cue": "HudReady",
+      "loaded": false,
+      "expected": "98427749629930",
+      "play": true,
+      "advanced": false
+    }
+  ],
+  "missing": [
+    "Arc7AimIn",
+    "Arc7AimOut",
+    "Arc7Equip",
+    "Arc7Inspect",
+    "Arc7ReloadMagIn",
+    "Arc7ReloadMagOut",
+    "Arc7ReloadSeat",
+    "Arc7ReloadStart",
+    "ConfirmHeadshot",
+    "DeathDown",
+    "Elimination",
+    "FootstepConcrete",
+    "FootstepDefault",
+    "FootstepGrass",
+    "FootstepMetal",
+    "FootstepWater",
+    "FootstepWood",
+    "GearLift",
+    "HarborDrop",
+    "HudActivate",
+    "HudPickup",
+    "HudScore",
+    "HudThrow",
+    "JumpTakeoff",
+    "LandThud",
+    "RelayLink",
+    "SlideStart",
+    "SpawnReady",
+    "SprintStart"
+  ]
+}

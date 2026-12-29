@@ -169,6 +169,9 @@ local function remove(sound: Sound)
 	end
 end
 
+-- Custom clips can be fetched lazily on a client's first use. For the
+-- restricted trial, keep the existing audible fallback until preload succeeds.
+local trialPreload: { [number]: boolean } = {}
 local GameAudio = {}
 
 -- The same voice budget covers positional and non-positional playback.
@@ -180,7 +183,7 @@ function GameAudio.Play(name: string, options: Options?): boolean
 	local variant = (rotation[name] or 0) % #spec.ids + 1
 	rotation[name] = variant
 	local id = spec.ids[variant]
-	local uploaded = typeof(id) == "number" and id > 0
+	local uploaded = typeof(id) == "number" and id > 0 and trialPreload[id] ~= false
 	local clip = if uploaded then nil else AudioMixer.LocalClips[name]
 	if not uploaded and not clip then
 		silent[name] = true
@@ -335,6 +338,48 @@ function GameAudio.Register(name: string, variant: number, id: number): boolean
 	silent[name] = nil
 	return true
 end
+
+-- Approved restricted Vanta Front audio trial, verified in canonical Studio.
+-- One candidate per cue; repeat the same verified asset across pre-existing
+-- variant slots rather than alternate with the unrelated built-in fallback.
+-- Only these five assets are registered; all other cues retain their fallback.
+local trialAudio: { [string]: number } = {
+	HudClick = 81370736504691, -- Kenney CC0
+	EquipmentBurst = 106141019750028, -- Mixkit SFX
+	Arc7FireLocal = 110802701963125, -- Mixkit SFX
+	Arc7FireWorld = 110802701963125, -- same cue, positional playback
+	ConfirmHit = 96138907052121, -- Mixkit SFX
+	HudReady = 98427749629930, -- Mixkit SFX
+}
+for name, id in trialAudio do
+	trialPreload[id] = false
+	for variant = 1, #Sources[name].ids do
+		GameAudio.Register(name, variant, id)
+	end
+end
+task.spawn(function()
+	local content = game:GetService("ContentProvider")
+	local pending: { Sound } = {}
+	local byAsset: { [string]: number } = {}
+	for id in trialPreload do
+		local sound = Instance.new("Sound")
+		sound.SoundId = "rbxassetid://" .. tostring(id)
+		byAsset[sound.SoundId] = id
+		table.insert(pending, sound)
+	end
+	-- Fetch the five unique assets once; never block lobby startup.
+	pcall(function()
+		content:PreloadAsync(pending, function(assetId, status)
+			local id = byAsset[assetId]
+			if id and status == Enum.AssetFetchStatus.Success then
+				trialPreload[id] = true
+			end
+		end)
+	end)
+	for _, sound in pending do
+		sound:Destroy()
+	end
+end)
 
 -- Why a cue stayed silent, for the HUD note and Studio checks.
 function GameAudio.IsSilent(name: string): boolean

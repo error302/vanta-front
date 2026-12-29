@@ -1,0 +1,120 @@
+{
+  "menuBlocked": true,
+  "trialSoundsAfterMenu": 0,
+  "uiMute": true,
+  "mute": true,
+  "cases": [
+    {
+      "ok": true,
+      "loudness": 0,
+      "cue": "HudClick",
+      "id": "rbxassetid://81370736504691",
+      "expected": "81370736504691",
+      "loaded": false,
+      "advanced": false
+    },
+    {
+      "ok": true,
+      "loudness": 304.0963411331177,
+      "cue": "EquipmentBurst",
+      "id": "rbxassetid://106141019750028",
+      "expected": "106141019750028",
+      "loaded": true,
+      "advanced": true
+    },
+    {
+      "ok": true,
+      "loudness": 284.5330387353897,
+      "cue": "Arc7FireLocal",
+      "id": "rbxassetid://110802701963125",
+      "expected": "110802701963125",
+      "loaded": true,
+      "advanced": true
+    },
+    {
+      "ok": true,
+      "loudness": 271.218404173851,
+      "cue": "Arc7FireLocal",
+      "id": "rbxassetid://110802701963125",
+      "expected": "110802701963125",
+      "loaded": true,
+      "advanced": true
+    },
+    {
+      "ok": true,
+      "loudness": 253.35657596588135,
+      "cue": "Arc7FireLocal",
+      "id": "rbxassetid://110802701963125",
+      "expected": "110802701963125",
+      "loaded": true,
+      "advanced": true
+    },
+    {
+      "ok": true,
+      "loudness": 239.44713920354843,
+      "cue": "Arc7FireWorld",
+      "id": "rbxassetid://110802701963125",
+      "expected": "110802701963125",
+      "loaded": true,
+      "advanced": true
+    },
+    {
+      "ok": true,
+      "loudness": 271.218404173851,
+      "cue": "Arc7FireWorld",
+      "id": "rbxassetid://110802701963125",
+      "expected": "110802701963125",
+      "loaded": true,
+      "advanced": true
+    },
+    {
+      "ok": true,
+      "loudness": 424.75779354572296,
+      "cue": "ConfirmHit",
+      "id": "rbxassetid://96138907052121",
+      "expected": "96138907052121",
+      "loaded": true,
+      "advanced": true
+    },
+    {
+      "ok": true,
+      "loudness": 50.80578103661537,
+      "cue": "HudReady",
+      "id": "rbxassetid://98427749629930",
+      "expected": "98427749629930",
+      "loaded": true,
+      "advanced": true
+    }
+  ],
+  "missing": [
+    "Arc7AimIn",
+    "Arc7AimOut",
+    "Arc7Equip",
+    "Arc7Inspect",
+    "Arc7ReloadMagIn",
+    "Arc7ReloadMagOut",
+    "Arc7ReloadSeat",
+    "Arc7ReloadStart",
+    "ConfirmHeadshot",
+    "DeathDown",
+    "Elimination",
+    "FootstepConcrete",
+    "FootstepDefault",
+    "FootstepGrass",
+    "FootstepMetal",
+    "FootstepWater",
+    "FootstepWood",
+    "GearLift",
+    "HarborDrop",
+    "HudActivate",
+    "HudPickup",
+    "HudScore",
+    "HudThrow",
+    "JumpTakeoff",
+    "LandThud",
+    "RelayLink",
+    "SlideStart",
+    "SpawnReady",
+    "SprintStart"
+  ]
+}
