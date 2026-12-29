@@ -24,6 +24,9 @@ local function instance(class)
 	function node:GetChildren()
 		return {}
 	end
+	function node:FindFirstChildOfClass(k)
+		return self[k]
+	end
 	function node:FindFirstChild(k)
 		return self[k]
 	end
@@ -44,7 +47,12 @@ function world:GetPartBoundsInRadius()
 	return { contact.Instance, contact.Instance }
 end
 local store = instance("ReplicatedStorage")
-store.shared = { FieldKit = kit, TrialArsenal = catalog, WeaponFeel = feel, UtilityCatalog = require("../src/shared/UtilityCatalog") }
+store.shared = {
+	FieldKit = kit,
+	TrialArsenal = catalog,
+	WeaponFeel = feel,
+	UtilityCatalog = require("../src/shared/UtilityCatalog"),
+}
 local game = {
 	PlaceId = 85291622942077,
 	GameId = 10787650062,
@@ -92,16 +100,49 @@ local game = {
 function game:GetService(service)
 	return assert(self[service], service)
 end
+local timers = {}
+local clock = {
+	delay = function(seconds, fn)
+		table.insert(timers, { at = t + seconds, fn = fn })
+	end,
+}
+local function advance(seconds)
+	local stop = t + seconds
+	while #timers > 0 do
+		table.sort(timers, function(x, y)
+			return x.at > y.at
+		end)
+		if timers[#timers].at > stop then
+			break
+		end
+		local item = table.remove(timers)
+		t = item.at
+		item.fn()
+	end
+	t = stop
+end
 local function loadServer(name)
 	local src = fs.readFile("src/server/" .. name .. ".luau")
 	local fn = luau.load(
-		"return function(game, require, script, workspace, Vector3, Instance, Enum, Color3, RaycastParams, TweenInfo)\n"
+		"return function(game, require, script, workspace, Vector3, Instance, Enum, Color3, RaycastParams, TweenInfo, task)\n"
 			.. src
 			.. "\nend"
 	)()
-	parent[name] = fn(game, function(m)
-		return assert(m)
-	end, { Parent = parent }, world, V, { new = instance }, rb.Enum, rb.Color3, { new = instance }, { new = instance })
+	parent[name] = fn(
+		game,
+		function(m)
+			return assert(m)
+		end,
+		{ Parent = parent },
+		world,
+		V,
+		{ new = instance },
+		rb.Enum,
+		rb.Color3,
+		{ new = instance },
+		{ new = instance },
+		clock
+	)
 	return parent[name]
 end
 local inv = loadServer("TrialInventory")
@@ -205,8 +246,10 @@ tick(0.1)
 assert(h.attrs.VFFrag == 0 and victim.body.Health == 0 and eliminations == 2 and kit.points(c) == 200)
 assert(effects.VF_Burst == 2.4, "replicated cosmetic marker remains available after the short fallback glow")
 local marker = effectObjects.VF_Burst
-assert(marker.attrs.VFImpactAt == t and marker.Parent == world and marker.CanQuery == false and marker.CanCollide == false,
-	"the accepted burst creates a timestamped inert presentation marker")
+assert(
+	marker.attrs.VFImpactAt == t and marker.Parent == world and marker.CanQuery == false and marker.CanCollide == false,
+	"the accepted burst creates a timestamped inert presentation marker"
+)
 local function streak(i)
 	gear.streak(a, s, sessions, match, i)
 end
@@ -260,8 +303,13 @@ local repair = spawn(a, "Vanta")
 assert(repair.body.attrs.VFUtility == "RepairPatch" and repair.body.attrs.VFSmoke == 1)
 local function useRepair(valid)
 	repair.nextPulse = 0
-	gear.use(a, repair, "Smoke", a.Character.Head.CFrame.LookVector, function() return valid end,
-		function() error("repair must not affect a target") end, function() return false end)
+	gear.use(a, repair, "Smoke", a.Character.Head.CFrame.LookVector, function()
+		return valid
+	end, function()
+		error("repair must not affect a target")
+	end, function()
+		return false
+	end)
 end
 useRepair(true)
 assert(repair.body.attrs.VFSmoke == 1 and repair.body.Health == 100 and not tick)
@@ -329,8 +377,132 @@ for _, mode in require("../src/shared/GameModeConfig").Order do
 	streak(3)
 	assert(h.attrs.VFUsed == 3, "one token per life")
 	local reset = spawn(a, "Vanta")
-	assert(reset.body.attrs.VFRewardSlots == "signal_sweep,relay_drone,shield_relay" and kit.points(a.Character) == 0, "reset slots")
+	assert(
+		reset.body.attrs.VFRewardSlots == "signal_sweep,relay_drone,shield_relay" and kit.points(a.Character) == 0,
+		"reset slots"
+	)
 end
+-- Exercise the exact production dispatch through the same three numeric bindings.
+local rewards = store.shared.RewardSelection
+local guard = instance("Model")
+local guardHealth = 100
+parent.HarborOpponents = {
+	Contacts = function(visit)
+		if guardHealth > 0 then
+			visit(guard, victim.body.RootPart.Position)
+		end
+	end,
+	Pulse = function(model, amount)
+		assert(model == guard, "solo guard selected")
+		guardHealth = math.max(0, guardHealth - amount)
+	end,
+}
+store.shared.FieldKit =
+	luau.load("return function(workspace)\n" .. fs.readFile("src/shared/FieldKit.luau") .. "\nend")()(world)
+loadServer("StreakEffects")
+local range = { [4] = 46, [7] = 36, [8] = 32, [9] = 27, [13] = 42, [17] = 24, [19] = 54 }
+local function prepare(i)
+	t += 30
+	contact = nil
+	guardHealth = 100
+	guard.attrs = {}
+	local ids = rewards.Move(nil, i, 1)
+	a:SetAttribute("VFRewardSlots", table.concat(ids, ","))
+	s = spawn(a, "Vanta")
+	c, h = a.Character, s.body
+	ally = spawn(b, "Vanta")
+	victim = spawn(enemy, "Lumen")
+	victim.body.RootPart.Position = V.new(0, 0, -(range[i] or 12))
+	b:SetAttribute("VFStartSlot", "Gun")
+	inv.spawn(b, ally)
+	ally.body.Health = 50
+	ally.ammo = 0
+	h.Health = 70
+	c:SetAttribute("VFTagPoints", rewards.cost[i] - 1)
+	streak(1)
+	assert(not h.attrs.VFTier1, "below price")
+	c:SetAttribute("VFTagPoints", rewards.cost[i])
+end
+store:SetAttribute("RelayIndex", 1)
+for _, duel in { true, false } do
+	pvp = duel
+	for i, id in rewards.Order do
+		prepare(i)
+		if i == 18 then
+			enemy.Character:SetAttribute("VFShield", t + 10)
+			victim.body.attrs.VFSweep = t + 10
+		end
+		streak(1)
+		assert(h.attrs.VFTier1 == t + rewards.duration[i] + (if i == 2 then 2 else 0), id)
+		if i == 1 then
+			assert(ally.body.attrs.VFSweep > t, "squad sweep")
+		elseif i == 2 then
+			assert(ally.ammo > 0 and ally.body.attrs.VFDrone > t, "relay resupply")
+		elseif i == 3 then
+			assert(b.Character.attrs.VFShield > t, "shield active")
+		elseif i == 6 or i == 18 then
+			assert(
+				(if duel then victim.body else guard).attrs.VFBlackout > t and not h.attrs.VFBlackout,
+				"rival disruption"
+			)
+			if duel and i == 18 then
+				assert(not enemy.Character.attrs.VFShield and not victim.body.attrs.VFSweep, "dispel shields and scans")
+			end
+		elseif i == 15 then
+			assert(ally.body.attrs.VFTrueSight > t, "squad true sight")
+		elseif i == 16 then
+			assert(ally.body.Health == 62 and b.Character.attrs.VFShield > t, "healing and shielding")
+		elseif i == 20 then
+			assert(ally.body.Health == 62 and ally.ammo > 0, "station repair and supply")
+		elseif i == 14 then
+			assert(h.attrs.VFCloak > t, "cloak active")
+		elseif i == 12 then
+			assert(h.attrs.VFSweep > t, "wisp scanning")
+		end
+		advance(20)
+		if i >= 4 and i ~= 6 and i ~= 15 and i ~= 16 and i ~= 18 then
+			assert((if duel then victim.body.Health else guardHealth) < 100, id .. " missing impact")
+		end
+		assert(
+			ally.body.Health >= 50 and h.Health >= 70 and kit.points(c) == rewards.cost[i],
+			id .. " friendly or chain"
+		)
+		streak(1)
+		assert(h.attrs.VFUsed == 1 and #timers == 0, id .. " token or timer leak")
+	end
+end
+pvp = true
+for _, reason in { "protected", "paused", "cover", "round", "respawn", "out", "forcefield", "death", "phase" } do
+	prepare(5)
+	streak(1)
+	if reason == "protected" then
+		victim.shieldUntil = math.huge
+	elseif reason == "paused" then
+		s.paused = true
+	elseif reason == "cover" then
+		contact = { Instance = ally.body.RootPart }
+	elseif reason == "round" then
+		s.round += 1
+	elseif reason == "out" then
+		enemy.attrs.VFOut = true
+	elseif reason == "forcefield" then
+		enemy.Character.ForceField = true
+	elseif reason == "death" then
+		h.Health = 0
+	elseif reason == "phase" then
+		match.State = function()
+			return { Phase = "Results" }
+		end
+	else
+		spawn(a, "Vanta")
+	end
+	advance(4)
+	enemy.attrs.VFOut = nil
+	assert(victim.body.Health == 100, reason)
+end
+print(
+	"22 production dispatches in each of PvP and solo, effect outcomes, one-use, no chain and 9 cancellation/protection checks passed"
+)
 game.GameId = 1
 assert(not loadServer("TrialInventory").enabled and not loadServer("FieldEquipment").enabled)
 print(

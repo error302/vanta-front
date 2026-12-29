@@ -1,0 +1,178 @@
+{
+  "lifeI42": {
+    "order": "volt_bug,watch_spire,glint_cloud",
+    "life": "volt_bug,watch_spire,glint_cloud",
+    "slots": [],
+    "cards": {
+      "1": {
+        "status": "LOCKED",
+        "x": 0,
+        "name": "VOLT BUG"
+      },
+      "2": {
+        "status": "LOCKED",
+        "x": 196,
+        "name": "WATCH SPIRE"
+      },
+      "3": {
+        "status": "LOCKED",
+        "x": 392,
+        "name": "GLINT CLOUD"
+      }
+    }
+  },
+  "live42": {
+    "order": "volt_bug,watch_spire,glint_cloud",
+    "life": "volt_bug,watch_spire,glint_cloud",
+    "slots": [],
+    "cards": {
+      "1": {
+        "status": "USED",
+        "x": 0,
+        "name": "VOLT BUG"
+      },
+      "2": {
+        "status": "ACTIVE",
+        "x": 196,
+        "name": "WATCH SPIRE"
+      },
+      "3": {
+        "status": "ACTIVE",
+        "x": 392,
+        "name": "GLINT CLOUD"
+      }
+    }
+  },
+  "phoneReady42": {
+    "order": "sky_lens,aegis_wing,glint_cloud",
+    "life": "sky_lens,aegis_wing,glint_cloud",
+    "slots": [],
+    "cards": {
+      "1": {
+        "status": "READY",
+        "x": 0,
+        "name": "SKY LENS"
+      },
+      "2": {
+        "status": "READY",
+        "x": 196,
+        "name": "AEGIS WING"
+      },
+      "3": {
+        "status": "READY",
+        "x": 392,
+        "name": "GLINT CLOUD"
+      }
+    }
+  },
+  "phoneActive42": {
+    "order": "sky_lens,aegis_wing,glint_cloud",
+    "life": "sky_lens,aegis_wing,glint_cloud",
+    "slots": [],
+    "cards": {
+      "1": {
+        "status": "ACTIVE",
+        "x": 0,
+        "name": "SKY LENS"
+      },
+      "2": {
+        "status": "ACTIVE",
+        "x": 196,
+        "name": "AEGIS WING"
+      },
+      "3": {
+        "status": "ACTIVE",
+        "x": 392,
+        "name": "GLINT CLOUD"
+      }
+    }
+  },
+  "tabletIconsFinal42": {
+    "models": 19,
+    "images": 3,
+    "missing": [],
+    "loaded": 3,
+    "parts": 791
+  },
+  "tabletCycle42": {
+    "failures": [],
+    "stable": true,
+    "count": 22
+  },
+  "phoneCycle42": {
+    "failures": [],
+    "stable": true,
+    "count": 22
+  },
+  "phoneAll42": {
+    "1": "SIGNAL SWEEP ACTIVE",
+    "2": "RELAY DRONE ACTIVE",
+    "3": "SHIELD RELAY ACTIVE",
+    "4": "VOLT BUG READY"
+  },
+  "keyAll42": {
+    "4": "VOLT BUG ACTIVE",
+    "5": "DART RAY ACTIVE",
+    "6": "STATIC FIN ACTIVE",
+    "7": "RIFT SEED ACTIVE",
+    "8": "ARC TRIO ACTIVE",
+    "9": "FLUX DRIVE ACTIVE",
+    "10": "WATCH SPIRE ACTIVE",
+    "11": "QUAKE CORE ACTIVE",
+    "12": "HALO WISP ACTIVE",
+    "13": "FORGE TREAD ACTIVE",
+    "14": "VEIL KITE ACTIVE",
+    "15": "SKY LENS ACTIVE",
+    "16": "AEGIS WING ACTIVE",
+    "17": "SURGE RAIL ACTIVE",
+    "18": "NULL STAR ACTIVE",
+    "19": "NOVA PRISM ACTIVE",
+    "20": "TIDE BASTION ACTIVE",
+    "21": "ECHO PACK ACTIVE",
+    "22": "GLINT CLOUD ACTIVE"
+  },
+  "normalReady42": {
+    "order": "volt_bug,dart_ray,static_fin",
+    "life": "volt_bug,dart_ray,static_fin",
+    "slots": [],
+    "cards": {
+      "1": {
+        "status": "READY",
+        "x": 0,
+        "name": "VOLT BUG"
+      },
+      "2": {
+        "status": "READY",
+        "x": 196,
+        "name": "DART RAY"
+      },
+      "3": {
+        "status": "READY",
+        "x": 392,
+        "name": "STATIC FIN"
+      }
+    }
+  },
+  "normalResult42": {
+    "order": "volt_bug,dart_ray,static_fin",
+    "life": "volt_bug,dart_ray,static_fin",
+    "slots": [],
+    "cards": {
+      "1": {
+        "status": "USED",
+        "x": 0,
+        "name": "VOLT BUG"
+      },
+      "2": {
+        "status": "USED",
+        "x": 196,
+        "name": "DART RAY"
+      },
+      "3": {
+        "status": "ACTIVE",
+        "x": 392,
+        "name": "STATIC FIN"
+      }
+    }
+  }
+}

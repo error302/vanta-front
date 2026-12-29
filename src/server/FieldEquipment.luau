@@ -16,6 +16,11 @@ function gear.spawn(c: Model, h: Humanoid, utility: unknown?, order: string?)
 	h:SetAttribute("VFRepairAt", nil)
 	c:SetAttribute("VFFlagCaptures", 0)
 	c:SetAttribute("VFShield", nil)
+	c:SetAttribute("VFPulseLock", nil)
+	h:SetAttribute("VFSweep", nil)
+	h:SetAttribute("VFCloak", nil)
+	h:SetAttribute("VFTrueSight", nil)
+	h:SetAttribute("VFBlackout", nil)
 	for i, name in kit.perks do
 		h:SetAttribute("VFPerk" .. i, if gear.enabled then name else nil)
 		h:SetAttribute("VFTier" .. i, nil)
@@ -53,7 +58,7 @@ function gear.streak(player: Player, s: any, sessions: any, match: any, requeste
 	local key = "VFTier" .. requested
 	local slots = Rewards.Indices(s.body:GetAttribute("VFRewardSlots"))
 	local reward = slots[requested]
-	if not kit.canSpend(kit.points(c), reward, s.body:GetAttribute(key), now) then
+	if Rewards.State(kit.points(c), reward, s.body:GetAttribute(key), now) ~= "READY" then
 		return
 	end
 	local root = s.body.RootPart
@@ -62,8 +67,16 @@ function gear.streak(player: Player, s: any, sessions: any, match: any, requeste
 	end
 	local origin = root.Position
 	local expires = now
-		+ kit.duration[reward]
+		+ Rewards.duration[reward]
 		+ (if reward == 2 and s.body:GetAttribute("VFPerk2") == "RELAY" then 2 else 0)
+	if reward > 3 then
+		local effects = require(script.Parent.StreakEffects)
+		s.nextStreak = now + 0.7
+		s.body:SetAttribute(key, expires)
+		s.body:SetAttribute("VFUsed", (s.body:GetAttribute("VFUsed") or 0) + 1)
+		effects.start(Rewards.Order[reward], player, s, sessions, match, key, expires)
+		return
+	end
 	local targets = {}
 	for peer, target in sessions do
 		local body = target.body

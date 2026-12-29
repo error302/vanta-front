@@ -84,3 +84,50 @@ for a = 1, 3 do
 	end
 end
 print("RewardSelection: " .. n .. " checks passed")
+
+local displayed = {}
+for _, index in Selection.DisplayOrder do
+	assert(Selection.Order[index] and not displayed[index], "unique gallery entry")
+	displayed[index] = true
+end
+assert(#Selection.Order == 22 and #Selection.DisplayOrder == 22, "catalog size")
+local combinations = 0
+for i, id in Selection.Order do
+	local points = Selection.cost[i]
+	assert(Selection.State(points - 1, i, nil, 100) == "LOCKED", "one point short")
+	assert(Selection.State(points, i, nil, 100) == "READY", "exact price")
+	assert(Selection.State(points, i, 101, 100) == "ACTIVE", "activation window")
+	assert(Selection.State(points, i, 101, 101) == "USED", "token expiry")
+	for slot = 1, 3 do
+		local moved = Selection.Move(nil, i, slot)
+		assert(moved[slot] == id and Selection.Validate(moved), "equipped binding")
+	end
+	for j, second in Selection.Order do
+		for k, third in Selection.Order do
+			if i == j or i == k or j == k then
+				continue
+			end
+			local slots, reverse = Selection.Indices(table.concat({ id, second, third }, ","))
+			assert(
+				slots[1] == i
+					and slots[2] == j
+					and slots[3] == k
+					and reverse[i] == 1
+					and reverse[j] == 2
+					and reverse[k] == 3,
+				"catalog and slot mapping"
+			)
+			local sorted = { points, Selection.cost[j], Selection.cost[k] }
+			table.sort(sorted)
+			assert(
+				Selection.NextCost(0, slots) == sorted[1]
+					and Selection.NextCost(sorted[1], slots) == sorted[2]
+					and not Selection.NextCost(sorted[3], slots),
+				"lowest outstanding price"
+			)
+			combinations += 1
+		end
+	end
+end
+assert(combinations == 9240, "all ordered loadouts")
+print("All 9240 ordered loadouts, 22 thresholds and 66 slot assignments passed")

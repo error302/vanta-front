@@ -177,6 +177,7 @@ local function circle(p: Instance, x: number, y: number, r: number, c: Color3, s
 end
 -- One transparent render per item across all surfaces. Fit preserves the
 -- silhouette, and the original material colors are independent of tier state.
+local RewardArt = require(script.Parent.RewardArt)
 local itemImages: { [string]: string } = table.freeze({
 	["SIGNAL SWEEP"] = "rbxassetid://124738684174200",
 	["RELAY DRONE"] = "rbxassetid://84903070955224",
@@ -205,6 +206,12 @@ function A.icon(p: Instance, id: string, x: number, y: number, c: Color3, factor
 		-- Keep the state tint on the adjacent count and status text.
 		return function(col: Color3)
 			art.ImageTransparency = if col == A.edge then 0.47 elseif col == A.muted then 0.18 else 0
+		end
+	end
+	local view = RewardArt.draw(f, id)
+	if view then
+		return function(col: Color3)
+			view.ImageTransparency = if col == A.edge then 0.47 elseif col == A.muted then 0.18 else 0
 		end
 	end
 	local function path(points: { number }, width: number)

@@ -112,7 +112,8 @@ local function consider(marker: Instance)
 	-- including reduced-flash mode. No duplicate bright flashes.
 	marker.LocalTransparencyModifier = 1
 	local reduced = player:GetAttribute("VFReducedFlash") == true
-		or player:GetAttribute("VFReducedMotion") == true or guiService.ReducedMotionEnabled
+		or player:GetAttribute("VFReducedMotion") == true
+		or guiService.ReducedMotionEnabled
 	local plan = policy.plan(
 		workspace:GetServerTimeNow() - stamp,
 		(cam.CFrame.Position - marker.Position).Magnitude,
@@ -127,7 +128,93 @@ local function consider(marker: Instance)
 	end
 end
 
+local art = require(script.Parent.RewardArt)
+local rewards = require(storage.shared.RewardSelection)
+local models = 0
+local lastWarning = 0
+local function pulse(anchor: BasePart)
+	local entry = rewards.Catalog[anchor:GetAttribute("Reward")]
+	local cam = workspace.CurrentCamera
+	local to = anchor:GetAttribute("Destination")
+	local remaining = (anchor:GetAttribute("Ends") or 0) - workspace:GetServerTimeNow()
+	if
+		not entry
+		or not entry.legacyIndex
+		or not cam
+		or not to
+		or remaining <= 0
+		or player:GetAttribute("VFDeployReady") ~= "DeadHarbor"
+	then
+		return
+	end
+	local distance = (to - cam.CFrame.Position).Magnitude
+	if distance > 150 then
+		return
+	end
+	local hostile = anchor:GetAttribute("Side") ~= player:GetAttribute("VFTeam")
+	local color = if hostile then Color3.fromHex("FF6D47") else Color3.fromHex("62DBEC")
+	local radius = anchor:GetAttribute("Radius")
+	if radius then
+		-- A persistent footprint communicates the impact even with flashes disabled.
+		local disk = Instance.new("Part")
+		disk.Name = "PulseArea"
+		disk.CanQuery, disk.CanTouch, disk.CanCollide, disk.CastShadow = false, false, false, false
+		disk.Anchored = true
+		disk.Shape = Enum.PartType.Cylinder
+		disk.Size = Vector3.new(0.08, radius * 2, radius * 2)
+		disk.Color = color
+		disk.Transparency = 0.76
+		local floor = workspace:Raycast(to, -Vector3.yAxis * 16)
+		disk.CFrame = CFrame.new(if floor then floor.Position + Vector3.yAxis * 0.1 else to - Vector3.yAxis * 2.5)
+			* CFrame.Angles(0, 0, math.pi / 2)
+		disk.Parent = anchor
+		tween:Create(disk, TweenInfo.new(remaining), { Transparency = 0.57 }):Play()
+		task.delay(remaining, function()
+			if disk.Parent then
+				tween:Create(disk, TweenInfo.new(0.28), { Transparency = 1 }):Play()
+			end
+		end)
+		if hostile and distance < radius + 10 and os.clock() - lastWarning > 0.8 then
+			lastWarning = os.clock()
+			audio.Play("HudReady")
+		end
+	end
+	local budget = if quality.low() or quality.constrained() then 2 else 6
+	if models >= budget then
+		return
+	end
+	local model = art.build(entry.legacyIndex)
+	model:ScaleTo(if radius then 0.25 else 0.44)
+	local from = anchor.Position
+	local dir = to - from
+	local rotation = if dir.Magnitude > 0.1 and math.abs(dir.Unit.Y) < 0.95
+		then CFrame.lookAt(from, to).Rotation * CFrame.Angles(0, math.pi / 2, 0)
+		else CFrame.identity
+	model:PivotTo(rotation + from)
+	model.Parent = anchor
+	models += 1
+	model.Destroying:Once(function()
+		models -= 1
+	end)
+	if dir.Magnitude > 0.1 then
+		local cursor = Instance.new("Vector3Value")
+		cursor.Value = from
+		cursor.Parent = anchor
+		cursor.Changed:Connect(function(pos)
+			if model.Parent then
+				model:PivotTo(rotation + pos)
+			end
+		end)
+		tween:Create(cursor, TweenInfo.new(remaining, Enum.EasingStyle.Linear), { Value = to }):Play()
+	end
+	debris:AddItem(model, remaining)
+end
+
 local function observe(child: Instance)
+	if child.Name == "VF_FieldPulse" and child:IsA("BasePart") then
+		task.defer(pulse, child)
+		return
+	end
 	if child.Name ~= "VF_Burst" or not child:IsA("BasePart") then
 		return
 	end

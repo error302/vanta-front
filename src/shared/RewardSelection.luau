@@ -1,19 +1,66 @@
 --!strict
 -- Stable IDs for the player's three ordered activation slots.
--- Existing FieldKit is still authoritative for score, expiry and availability.
 local Selection = {}
 export type SlotIds = { string }
 export type Entry = { id: string, name: string, legacyIndex: number?, selectable: boolean }
 local defaults = table.freeze({ "signal_sweep", "relay_drone", "shield_relay" })
-local catalog: { [string]: Entry } = table.freeze({
-	signal_sweep = table.freeze({ id = "signal_sweep", name = "SIGNAL SWEEP", legacyIndex = 1, selectable = true }),
-	relay_drone = table.freeze({ id = "relay_drone", name = "RELAY DRONE", legacyIndex = 2, selectable = true }),
-	shield_relay = table.freeze({ id = "shield_relay", name = "SHIELD RELAY", legacyIndex = 3, selectable = true }),
-	-- Gallery concept only. No threshold, availability, unlock, or effect yet.
-	haven_beacon = table.freeze({ id = "haven_beacon", name = "HAVEN BEACON", selectable = false }),
-})
-Selection.Order = table.freeze({ "signal_sweep", "relay_drone", "shield_relay", "haven_beacon" })
-Selection.Catalog = catalog
+local catalog: { [string]: Entry } = {}
+local order, names, cost, duration, description = {}, {}, {}, {}, {}
+local function add(id: string, points: number, seconds: number, hint: string)
+	local i = #order + 1
+	local name = string.upper((string.gsub(id, "_", " ")))
+	order[i], names[i], cost[i], duration[i], description[i] = id, name, points, seconds, hint
+	catalog[id] = table.freeze({ id = id, name = name, legacyIndex = i, selectable = true })
+end
+-- Preserve the first three indices for existing clients and profiles.
+add("signal_sweep", 300, 9, "Reveal contacts on squad radar.")
+add("relay_drone", 550, 12, "Resupply the squad and mark the drop.")
+add("shield_relay", 850, 8, "Reduce incoming damage by 25% for nearby allies.")
+add("volt_bug", 250, 3, "Roll a charged rover forward. It bursts at cover or at range.")
+add("dart_ray", 400, 3, "Send a dart after the nearest visible rival. Break sight to evade.")
+add("static_fin", 600, 7, "Scramble rival radar and interrupt guard attacks.")
+add("rift_seed", 650, 4, "Plant a delayed pulse ahead. A second wave hits a wider area.")
+add("arc_trio", 700, 4, "Cast three staggered bursts in a fan ahead of you.")
+add("flux_drive", 750, 7, "Emit rapid forward pulses as you move and turn.")
+add("watch_spire", 800, 12, "Leave a sentry that pulses at one visible rival at a time.")
+add("quake_core", 900, 6, "Release three close-range shockwaves as you move.")
+add("halo_wisp", 950, 10, "Orbit with a wisp that reveals and tags nearby threats.")
+add("forge_tread", 1000, 10, "Send an armored rover forward to hold a lane with pulses.")
+add("veil_kite", 1050, 12, "Hide your squad from scans while a kite guards your position.")
+add("sky_lens", 1100, 18, "Clear interference and keep squad radar scanning through jams.")
+add("aegis_wing", 1150, 12, "Shield and repair allies traveling beside you.")
+add("surge_rail", 1200, 5, "Sweep a line of six bursts forward until it meets cover.")
+add("null_star", 1250, 10, "Disrupt rival radar, shields and scans. Silence arena guards.")
+add("nova_prism", 1300, 9, "Guide three delayed bursts by turning to face a new lane.")
+add("tide_bastion", 1350, 14, "Deploy a squad repair and resupply zone with defensive pulses.")
+add("echo_pack", 1400, 12, "Release a pair of trackers that chase visible rivals.")
+add("glint_cloud", 1500, 14, "Launch waves of sparks at up to four visible rivals per wave.")
+catalog.haven_beacon = table.freeze({ id = "haven_beacon", name = "HAVEN BEACON", selectable = false })
+Selection.Order = table.freeze(order)
+Selection.names = table.freeze(names)
+Selection.cost = table.freeze(cost)
+Selection.duration = table.freeze(duration)
+Selection.description = table.freeze(description)
+Selection.Catalog = table.freeze(catalog)
+Selection.DisplayOrder = table.freeze({ 4, 1, 5, 2, 6, 3, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22 })
+
+function Selection.State(score: number, index: number, expiry: number?, now: number): string
+	if expiry then
+		return if expiry > now then "ACTIVE" else "USED"
+	end
+	return if score >= cost[index] then "READY" else "LOCKED"
+end
+
+function Selection.NextCost(score: number, slots: { number }): number?
+	local target = nil
+	for _, index in slots do
+		local points = cost[index]
+		if points > score and (not target or points < target) then
+			target = points
+		end
+	end
+	return target
+end
 
 function Selection.Default(): SlotIds
 	return table.clone(defaults)
@@ -82,7 +129,7 @@ function Selection.Decode(encoded: any): SlotIds
 	return Selection.MigrateStored(if type(encoded) == "string" then string.split(encoded, ",") else nil)
 end
 
--- FieldKit keeps its fixed cost order. Only the activation bindings move.
+-- The inverse is sparse. Unselected rewards have no activation token.
 function Selection.Indices(encoded: any): ({ number }, { number })
 	local bySlot, byReward = {}, {}
 	for slot, id in Selection.Decode(encoded) do
@@ -95,8 +142,15 @@ end
 
 function Selection.Move(encoded: any, reward: number, slot: number): SlotIds
 	local result = Selection.Decode(encoded)
-	local old = table.find(result, defaults[reward]) :: number
-	result[slot], result[old] = result[old], result[slot]
+	local id = order[reward]
+	if not id or not result[slot] then
+		return result
+	end
+	local old = table.find(result, id)
+	if old then
+		result[old] = result[slot]
+	end
+	result[slot] = id
 	return result
 end
 return table.freeze(Selection)

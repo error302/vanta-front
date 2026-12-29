@@ -1,3 +1,5 @@
+STREAK-42 | Added 19 rewards, 3D icons, a scrollable selection grid and an equipped-slot preview. Combat cards reflect the chosen abilities and next equipped threshold.
+
 STREAK-40 | Added numbered Move To buttons, server-confirmed slot swaps and profile migration for the three existing scorestreaks. The gallery stays sorted by points and the HUD shows the equipped order.
 
 2026-12-29 UI-39 READY FOR REVIEW | FPS-38 implemented in 374a1a9. Play, kit shortcut, loadout, operators, mode objectives and live combat readouts checked in canonical solo Studio. 60 suites, 8 workspace tests and 151/151 mapped scripts passed. See docs/evidence/UI-39/README.md. Next run python scripts/studio/sync_studio_mcp.py --identity-only and .\Start-VantaRojo.ps1 -Check, then test sustained tablet combat, physical inputs and multiplayer. Rollback 374a1a9. No publication.

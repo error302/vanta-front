@@ -386,6 +386,8 @@ function opponents.Start()
 					bot.lastEntry = v(rx, 0, rz)
 					bot.brain:reset(now, rx, rz)
 					placeBot(bot)
+					bot.model:SetAttribute("VFPulseLock", nil)
+					bot.model:SetAttribute("VFBlackout", nil)
 					health(bot, T.health)
 					bot.lastState = "warmup"
 					logDecision(bot, "revive")
@@ -394,7 +396,9 @@ function opponents.Start()
 				end
 			end
 			if bot.health > 0 then
-				local observed = observe(bot, candidates)
+				local observed = if (bot.model:GetAttribute("VFBlackout") or 0) > workspace:GetServerTimeNow()
+					then nil
+					else observe(bot, candidates)
 				local canAttack = attacker == nil or attacker == bot
 				local sense = if observed
 					then {
@@ -468,16 +472,12 @@ function opponents.IsTarget(instance: Instance)
 	return bot ~= nil and bot.health > 0
 end
 
-function opponents.Hit(damage: number, player: Player, _position: Vector3, instance: Instance): (boolean, boolean)
-	local bot = targets[instance]
-	if not bot or bot.health <= 0 or player:GetAttribute("VFDeployReady") ~= "DeadHarbor" then
-		return false, false
-	end
+local function applyHit(bot: Bot, damage: number, player: Player?)
 	health(bot, math.max(0, bot.health - damage))
 	local killed = bot.health == 0
 	if killed then
 		bot.revive = os.clock() + T.revive
-		local c = player.Character
+		local c = player and player.Character
 		if c then
 			c:SetAttribute("VFPracticeDowns", (c:GetAttribute("VFPracticeDowns") or 0) + 1)
 		end
@@ -486,6 +486,31 @@ function opponents.Hit(damage: number, player: Player, _position: Vector3, insta
 		logDecision(bot, "damaged", { remaining = bot.health })
 	end
 	return true, killed
+end
+
+function opponents.Hit(damage: number, player: Player, _position: Vector3, instance: Instance): (boolean, boolean)
+	local bot = targets[instance]
+	if not bot or bot.health <= 0 or player:GetAttribute("VFDeployReady") ~= "DeadHarbor" then
+		return false, false
+	end
+	return applyHit(bot, damage, player)
+end
+
+function opponents.Contacts(visit: (Model, Vector3) -> ())
+	for _, bot in bots do
+		if bot.health > 0 then
+			visit(bot.model, v(bot.brain.x, 4, bot.brain.z))
+		end
+	end
+end
+
+function opponents.Pulse(model: Model, amount: number)
+	for _, bot in bots do
+		if bot.model == model and bot.health > 0 then
+			applyHit(bot, amount, nil) -- No practice points for a streak elimination.
+			return
+		end
+	end
 end
 
 return opponents

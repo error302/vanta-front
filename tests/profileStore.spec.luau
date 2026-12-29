@@ -109,6 +109,8 @@ do
 	check(store.Save(player), "ordered slots saved")
 	local _, loaded = fixture(s.writes[2])
 	check(loaded.rewardSlots[1] == "shield_relay" and loaded.equipped.Utility == "RepairPatch", "round trip")
+	loaded.rewardSlots = { "glint_cloud", "echo_pack", "volt_bug" }
+	check(table.concat(schema.Migrate(loaded).rewardSlots, ",") == "glint_cloud,echo_pack,volt_bug", "new rewards round trip")
 	loaded.rewardSlots[2] = "invalid"
 	check(schema.Migrate(loaded).rewardSlots[1] == "signal_sweep", "atomic fallback")
 end

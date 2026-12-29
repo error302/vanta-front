@@ -2,6 +2,7 @@
 local p = game.Players.LocalPlayer
 local rs = game.ReplicatedStorage
 local A = require(script.Parent.HudArt)
+local Rewards = require(rs.shared.RewardSelection)
 local kit = require(rs.shared.FieldKit)
 local mobile = require(rs.shared.MobileLayout)
 local EffectLevels = require(rs.shared.EffectLevels)
@@ -76,11 +77,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 	local signal = A.box(bannerPanel, 108, 12, 3, 44, G)
 	local name = A.label(bannerPanel, 125, 3, 315, 37, 29, "", W, "l")
 	local detail = A.label(bannerPanel, 126, 37, 300, 25, 22, "", G, "l")
-	local shapes = {}
-	for i, id in kit.names do
-		A.icon(bannerPanel, id, 57, 34, G, 1.12)
-		shapes[i] = bannerPanel:FindFirstChild(id)
-	end
+	local shape: Instance? = nil
 	local queue = {}
 	local area, az = A.anchor(gui, "HarborArrival", 0, 1, 335, 66)
 	local panel = A.wash(area, 0, 0, 335, 66)
@@ -409,13 +406,15 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 			lastTier = i
 			notice = now
 			local active = item.status == "ACTIVE"
-			name.Text = kit.names[i] .. " " .. item.status
-			detail.Text = kit.tiers[i] .. " POINTS"
+			name.Text = Rewards.names[i] .. " " .. item.status
+			detail.Text = Rewards.cost[i] .. " POINTS"
 			detail.TextColor3 = if active then C else G
 			signal.BackgroundColor3 = detail.TextColor3
-			for j, f in shapes do
-				f.Visible = j == i
+			if shape then
+				shape:Destroy()
 			end
+			A.icon(bannerPanel, Rewards.names[i], 57, 34, G, 1.12)
+			shape = bannerPanel:FindFirstChild(Rewards.names[i])
 			sound(if active then "Activate" else "Ready")
 		end
 		local ageB = now - notice

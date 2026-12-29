@@ -1,3 +1,5 @@
+STREAK-42 READY FOR REVIEW | 22 selectable VANTA rewards with server effects, original miniatures, and three persistent slot IDs. Base 0de9508. See docs/evidence/STREAK-42/README.md. Next run python scripts/studio/sync_studio_mcp.py --identity-only and .\Start-VantaRojo.ps1 -Check before a two-client Domination test. Live persistence and physical-device checks remain open.
+
 STREAK-40 slots READY FOR REVIEW | Base 35451b1. Move the three working rewards between activation slots in Loadout. Profile v2 keeps the same key and cost order. All 63 suites passed, Studio 154/154. See docs/evidence/STREAK-40/SLOTS.md. Next run python scripts/studio/sync_studio_mcp.py --identity-only and .\Start-VantaRojo.ps1 -Check before a permitted rejoin and two-player Domination test. Live storage and additional roles remain open.
 
 Tested e3dc15f on codex/harbor-gameplay. No new assets or reward effects. See docs/evidence/STREAK-40/slots.json for gallery and active spawn parity.

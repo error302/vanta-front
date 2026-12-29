@@ -351,7 +351,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 		local deployed = owner:GetAttribute("VFDeployReady") ~= nil
 		local actor = owner.Character and owner.Character:FindFirstChildOfClass("Humanoid")
 		local order = if deployed and actor then actor:GetAttribute("VFRewardSlots") else owner:GetAttribute("VFRewardSlots")
-		local bySlot, byReward = Rewards.Indices(order)
+		local bySlot = Rewards.Indices(order)
 		body:ClearAllChildren()
 		local code = classes[current]
 		local trialState = ctx.trialSelection()
@@ -897,7 +897,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 			if fieldKitAvailable then
 				group("EQUIPMENT", { "Frag", utilityId }, 0)
 				group("PERKS", FieldKit.perks, 0.315)
-				group("REWARDS", { FieldKit.names[bySlot[1]], FieldKit.names[bySlot[2]], FieldKit.names[bySlot[3]] }, 0.665)
+				group("REWARDS", { Rewards.names[bySlot[1]], Rewards.names[bySlot[2]], Rewards.names[bySlot[3]] }, 0.665)
 				target(right, "Tab_Rewards", 0, 0.665, 1, 0.31, function()
 					browse("Rewards")
 				end)
@@ -963,10 +963,6 @@ function Armory.loadout(ctx: any, parent: Instance)
 					strokeOn(holder, path[1], path[2], path[3], path[4], path[5], color)
 				end
 				return holder
-			end
-			local function rewardGlyph(parentFrame: Instance, id: string, color: Color3, cxPx: number, cyPx: number, px: number)
-				local factor = math.max(0.3, px / 42)
-				Art.icon(parentFrame, id, cxPx, cyPx, color, factor)
 			end
 			local function lockMark(parentFrame: Instance, xPos: UDim2, yPos: UDim2, color: Color3, alpha: number)
 				local lockBody = Instance.new("Frame")
@@ -1138,8 +1134,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 				slotW = if portrait then 0.65 else math.min(0.30, 245 / bodyPxW)
 				slotH = 44 / pageHeight
 			end
-			local headerSlots = rewardView and (not wideRewards or ctx.textScale() > 115)
-			for i = 1, if headerSlots then 0 else 5 do
+			for i = 1, 5 do
 				local function chooseSlot()
 					previous = classes[current]
 					current = i
@@ -1264,8 +1259,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 
 			if loadoutRewards then
 				-- Score rewards: real FieldKit slots, real per-life thresholds.
-				local selectedReward = math.clamp(loadoutReward, 1, 3)
-				local names = FieldKit.names
+				local chosen = loadoutReward
 				local localPlayer = game:GetService("Players").LocalPlayer
 				local character = localPlayer.Character
 				local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -1278,309 +1272,13 @@ function Armory.loadout(ctx: any, parent: Instance)
 					and not localPlayer:GetAttribute("VFOut")
 				local score = if character then FieldKit.points(character) else 0
 				local now = workspace:GetServerTimeNow()
-				local slotState: { [number]: string } = {}
-				for i = 1, 3 do
-					local expiry = if humanoid then humanoid:GetAttribute("VFTier" .. byReward[i]) else nil
-					if not fieldKitAvailable then
-						slotState[i] = "LOCKED"
-					elseif live then
-						local s = FieldKit.state(score, i, expiry, now)
-						slotState[i] = if s == "LOCKED" then "NEEDS " .. FieldKit.tiers[i] else s
-					else
-						slotState[i] = "SLOT " .. byReward[i]
-					end
-				end
-				local descriptions = {
-					"Briefly reveals contacts on the radar.",
-					"Resupplies your squad and marks the drop.",
-					"Reduces damage for nearby squadmates.",
-				}
-				local chosen = selectedReward
-				local stateTone = if fieldKitAvailable then "80E3ED" else muted
-				local pageH = body.Size.Y.Offset
-				local roomy = wideRewards
-				local availableH = pageH - headerH
-				local typeScale = ctx.textScale() / 100
-				-- Reference-led image gallery for landscape. The existing compact list
-				-- is retained when screen height or accessibility text requires it.
-				local gallery = not portrait and bodyPxW >= 680 and availableH >= 172 and typeScale <= 1.15
 				local canEdit = fieldKitAvailable and order ~= nil and not deployed and owner:GetAttribute("VFQueue") ~= "queued"
-				local function bindings(strip: Frame, width: number, height: number, compactStrip: boolean)
-					local prompt = if canEdit then "MOVE TO" else "SLOTS"
-					local lead = if compactStrip then 0.27 else 0.31
-					label(ctx, strip, prompt, 0, 0, lead, 1, "C2D6E2", if compactStrip then 12 else 16, true)
-					local previousButton: TextButton? = nil
-					for slot, reward in bySlot do
-						local selectedSlot = reward == chosen
-						local cell = (1 - lead) / 3
-						local x = lead + (slot - 1) * cell
-						local sw = cell * width - 4
-						local button = hitButton(strip, "EquippedRewardSlot_" .. slot, x, 0, cell, 1, function()
-							if canEdit and not selectedSlot and order == owner:GetAttribute("VFRewardSlots") then
-								ctx.actions.selectRewards(Rewards.Move(order, chosen, slot))
-							end
-						end)
-						button.Size = UDim2.new(cell, -4, 1, 0)
-						button.Active, button.Selectable = canEdit, canEdit
-						button.BackgroundColor3 = rgb(if selectedSlot then "48351F" else "142432")
-						button.BackgroundTransparency = 0.09
-						local tint = if selectedSlot then gold else white
-						rewardGlyph(button, names[reward], rgb(tint), sw * 0.32, height * 0.5, math.min(sw * 0.55, height * 0.84))
-						label(ctx, button, tostring(slot), 0.61, 0, 0.35, 1, tint, if compactStrip then 15 else 20, true)
-						if selectedSlot then
-							flat(button, "Bound", 0, 0.94, 1, 0.06, gold)
-						end
-						if previousButton then
-							button.NextSelectionLeft = previousButton
-							previousButton.NextSelectionRight = button
-						end
-						previousButton = button
-					end
-				end
-				if headerSlots then
-					local strip = flat(body, "EquippedRewardSlots", marginX, slotY, slotW, slotH)
-					bindings(strip, bodyPxW * slotW, 44, true)
-				end
-				local function link(button: TextButton, index: number)
-					local slot = body:FindFirstChild("EquippedRewardSlot_" .. index, true) :: TextButton?
-					if slot and canEdit then
-						if headerSlots then
-							button.NextSelectionUp = slot
-							slot.NextSelectionDown = button
-						else
-							button.NextSelectionDown = slot
-							slot.NextSelectionUp = button
-						end
-					end
-				end
-				if gallery then
-					local gx, gw = 0.035, 0.58
-					local width = bodyPxW * gw
-					local ggap = if roomy then 10 else 5
-					local titleH = if roomy then 34 else 23
-					local detailPx = if roomy then 92 else 54
-					local slotPx = if roomy then 58 else 0
-					local rowPx = math.floor(math.min(if roomy then 186 else 112,
-						availableH - titleH - detailPx - slotPx - ggap * 3))
-					local gridY = headerH + titleH
-					local cols = math.min(3, #names)
-					local tilePx = math.floor((width - ggap * (cols - 1)) / cols)
-					local totalRows = math.ceil(#names / cols)
-					local stage = flat(body, "RewardStage", 0.64, 0, 0.36, 1)
-					stage.Position = UDim2.new(0.64, 0, 0, if roomy then 2 else headerH + 2)
-					stage.Size = UDim2.new(0.36, 0, 0, if roomy then pageH - 4 else pageH - headerH - 6)
-					label(ctx, body, "SCORESTREAKS", gx, headerH / pageH, gw, titleH / pageH, white, if roomy then 25 else 17)
-					local list = Instance.new("ScrollingFrame")
-					list.Name = "RewardList"
-					list.BackgroundTransparency = 1
-					list.BorderSizePixel = 0
-					list.Position = UDim2.new(gx, 0, 0, gridY)
-					list.Size = UDim2.new(gw, 0, 0, rowPx)
-					list.CanvasSize = UDim2.fromOffset(0, totalRows * (rowPx + ggap) - ggap)
-					list.ScrollingEnabled = totalRows > 1
-					list.ScrollingDirection = Enum.ScrollingDirection.Y
-					list.ScrollBarThickness = if totalRows > 1 then 4 else 0
-					list.ClipsDescendants = true
-					list.Selectable = false
-					list.Parent = body
-					local buttons: {TextButton} = {}
-					local rewardTab = body:FindFirstChild("Tab_Rewards") :: GuiObject
-					for i, item in names do
-						local tier = FieldKit.tiers[i]
-						local active = i == chosen
-						local tone = if active then gold else white
-						local card = hitButton(list, "RewardTile_" .. i, 0, 0, 1, 1, function()
-							loadoutReward = i
-							draw()
-							if restore or gui.SelectedObject then
-								focus(root, "RewardTile_" .. i)
-							end
-						end, true)
-						card.Position = UDim2.fromOffset(((i - 1) % cols) * (tilePx + ggap), math.floor((i - 1) / cols) * (rowPx + ggap))
-						card.Size = UDim2.fromOffset(tilePx, rowPx)
-						card.BackgroundColor3 = rgb(if active then "342A1B" else "0B1520")
-						card.BackgroundTransparency = if active then 0.12 else 0.28
-						if active then
-							flat(card, "Selected", 0, 0.965, 1, 0.035, gold)
-						end
-						local px = math.min(tilePx * 0.66, rowPx * 0.51)
-						rewardGlyph(card, item, rgb(tone), tilePx * 0.5, rowPx * 0.32, px)
-						local name = label(ctx, card, item, 0.035, 0.58, 0.93, 0.22, tone, if roomy then 20 else 15, true)
-						name.TextTruncate = Enum.TextTruncate.AtEnd
-						label(ctx, card, tostring(tier) .. " PTS", 0.035, 0.81, 0.46, 0.16, gold, if roomy then 14 else 12, true)
-						local equipped = label(ctx, card, slotState[i], 0.50, 0.81, 0.47, 0.16, stateTone, if roomy then 13 else 11, true)
-						equipped.TextTruncate = Enum.TextTruncate.AtEnd
-						buttons[i] = card
-					end
-					for i, card in buttons do
-						if (i - 1) % cols > 0 then
-							card.NextSelectionLeft = buttons[i - 1]
-						end
-						if i % cols ~= 0 and buttons[i + 1] then
-							card.NextSelectionRight = buttons[i + 1]
-						end
-						card.NextSelectionUp = if i > cols then buttons[i - cols] else rewardTab
-						if buttons[i + cols] then
-							card.NextSelectionDown = buttons[i + cols]
-						end
-					end
-					rewardTab.NextSelectionDown = buttons[chosen]
-					list.CanvasPosition = Vector2.new(0, math.clamp(lastRewardScroll, math.floor((chosen - 1) / cols) * (rowPx + ggap), (totalRows - 1) * (rowPx + ggap)))
-					local detailY = gridY + rowPx + ggap
-					local detail = flat(body, "RewardPreview", gx, detailY / pageH, gw, detailPx / pageH)
-					local title = label(ctx, detail, names[chosen], 0, 0, 0.72, 0.48, white, if roomy then 30 else 20)
-					title.TextTruncate = Enum.TextTruncate.AtEnd
-					local points = label(ctx, detail, if live then string.format("%d / %d PTS", score, FieldKit.tiers[chosen]) else tostring(FieldKit.tiers[chosen]) .. " PTS / LIFE", 0.62, 0, 0.38, 0.48, gold, if roomy then 16 else 13)
-					points.TextXAlignment = Enum.TextXAlignment.Right
-					local desc = label(ctx, detail, descriptions[chosen], 0, 0.49, 0.99, 0.49, "D4E3EB", if roomy then 18 else 15)
-					desc.TextWrapped = true
-					if roomy then
-						local slotsY = detailY + detailPx + ggap
-						local strip = flat(body, "EquippedRewardSlots", gx, slotsY / pageH, gw, slotPx / pageH)
-						bindings(strip, width, slotPx, false)
-					end
-					for index, button in buttons do
-						link(button, index)
-					end
-					if restore then
-						focus(root, key)
-					end
-					return
-				end
-				local gap = if roomy then 10 elseif portrait then 4 else 3
-				local detailH = if roomy then math.round(166 * typeScale * math.max(0.8, ctx.layout.scale))
-					else math.ceil(32 + 24 * typeScale)
-				local listX = if portrait then 0.03 elseif roomy then 0.035 else 0.018
-				local listW = if portrait then 0.94 elseif roomy then 0.32 elseif bodyPxW < 620 then 0.53 else 0.47
-				local idealRow = if roomy then math.clamp(math.round(availableH * 0.15), 66, 108)
-					elseif portrait then 52 else 58
-				local rowMin = 44
-				local listSpace = if roomy then availableH * 0.61
-					else math.max(rowMin, availableH - detailH - 9 - (if portrait then 127 else 0))
-				local rowHpx = math.clamp(math.floor((listSpace - gap * 2) / 3), rowMin, idealRow)
-				local rowsH = rowHpx * 3 + gap * 2
-				-- Show whole targets at rest, including short portrait devices.
-				local visibleRows = math.clamp(math.floor((listSpace + gap) / (rowHpx + gap)), 1, 3)
-				local listH = visibleRows * (rowHpx + gap) - gap
-				local listY = if portrait then pageH - listH - 3
-					elseif roomy then headerH + math.round((availableH - listH) * 0.42)
-					else headerH + math.max(2, math.floor((availableH - listH - detailH - 5) / 2))
-				local detailY = if portrait then listY - detailH - 4
-					elseif roomy then math.floor(listY + (listH - detailH) * 0.5)
-					else listY + listH + 4
-				local detailX = if roomy then 0.388 else listX
-				local detailW = if roomy then 0.233 else listW
-				-- This transparent region also drives the lobby camera. It never
-				-- moves with the list, so scrolling cannot hide the operator's boots.
-				local stageX = if portrait then 0.5 elseif roomy then 0.757 else (1 + listX + listW) * 0.5
-				local stageW = if portrait then 0.9 elseif roomy then 0.36 else 1 - listX - listW
-				local stageTop = if roomy then 2 elseif portrait then headerH + 15 else headerH + 2
-				local stageBottom = if portrait then detailY - 8 else pageH - 4
-				local stage = flat(body, "RewardStage", stageX - stageW/2, 0, stageW, 1)
-				stage.Position = UDim2.new(stageX - stageW/2, 0, 0, stageTop)
-				stage.Size = UDim2.new(stageW, 0, 0, math.max(1, stageBottom - stageTop))
-
-				if roomy then
-					label(ctx, body, "SCORE REWARDS", listX, (listY - 57) / pageH, listW, 42 / pageH, white, 25)
-				end
-				local list = Instance.new("ScrollingFrame")
-				list.Name = "RewardList"
-				list.BackgroundTransparency = 1
-				list.BorderSizePixel = 0
-				list.Position = UDim2.new(listX, 0, 0, listY)
-				list.Size = UDim2.new(listW, 0, 0, listH)
-				list.CanvasSize = UDim2.fromOffset(0, rowsH)
-				list.ScrollingEnabled = rowsH > listH
-				list.ScrollingDirection = Enum.ScrollingDirection.Y
-				list.ScrollBarThickness = if list.ScrollingEnabled then 4 else 0
-				list.ScrollBarImageColor3 = rgb(gold)
-				list.ClipsDescendants = true
-				list.Selectable = false
-				list.Parent = body
-				-- Leave room for the separate threshold and a native scroll bar.
-				local tileW = 0.79
-				local tilePixels = bodyPxW * listW * tileW
-				local previousRow: TextButton? = nil
-				for i, tier in FieldKit.tiers do
-					local active = i == chosen
-					local tone = if active then gold else white
-					local y = (i - 1) * (rowHpx + gap)
-					local group = flat(list, "RewardTier_" .. i, 0, 0, 0.185, 1)
-					group.Position = UDim2.fromOffset(0, y)
-					group.Size = UDim2.new(0.185, 0, 0, rowHpx)
-					label(ctx, group, tostring(tier), 0, 0.06, 1, 0.52, tone, if roomy then 26 else 19, true)
-					label(ctx, group, "PTS", 0, 0.56, 1, 0.36, "B1C4D0", if roomy then 14 else 12, true)
-					local row = hitButton(list, "RewardTile_" .. i, 0, 0, 1, 1, function()
+				local gallery = require(script.Parent.RewardGallery)
+				gallery(ctx, body, bodyPxW, pageHeight, headerH, portrait, lastRewardScroll, chosen, order, canEdit,
+					if live then humanoid else nil, score, now, flat, label, hitButton,
+					function(i: number)
 						loadoutReward = i
-						draw()
-						if restore or gui.SelectedObject then
-							focus(root, "RewardTile_" .. i)
-						end
 					end)
-					row.Position = UDim2.new(0.19, 0, 0, y)
-					row.Size = UDim2.new(tileW, 0, 0, rowHpx)
-					if previousRow then
-						previousRow.NextSelectionDown = row
-						row.NextSelectionUp = previousRow
-					else
-						row.NextSelectionUp = body:FindFirstChild("Tab_Rewards") :: GuiObject
-						link(row, 1)
-					end
-					previousRow = row
-					row.BackgroundColor3 = rgb(if active then "503D20" else "09121D")
-					row.BackgroundTransparency = if active then 0.18 else 0.40
-					local fade = Instance.new("UIGradient")
-					fade.Transparency = NumberSequence.new(0, if active then 0.43 else 0.80)
-					fade.Parent = row
-					if active then
-						local mark = flat(row, "Selected", 0, 0.07, 0, 0.86, gold)
-						mark.Size = UDim2.new(0, 3, 0.86, 0)
-					end
-					local px = math.min(tilePixels * 0.214, rowHpx * 0.87, 92)
-					rewardGlyph(row, names[i], rgb(tone), tilePixels * 0.139, rowHpx/2, px)
-					label(ctx, row, names[i], 0.27, 0.035, 0.72, 0.51, tone, if roomy then 21 else 17)
-					label(ctx, row, slotState[i], 0.27, 0.53, 0.72, 0.42, stateTone, 14)
-				end
-				local rewardTab = body:FindFirstChild("Tab_Rewards") :: GuiObject
-				rewardTab.NextSelectionDown = list:FindFirstChild("RewardTile_" .. chosen) :: GuiObject
-				list.CanvasPosition = Vector2.new(0, math.clamp(
-					lastRewardScroll, math.max(0, (chosen - 1) * (rowHpx + gap) + rowHpx - listH),
-					math.min(rowsH - listH, (chosen - 1) * (rowHpx + gap))
-				))
-
-				local detail = flat(body, "RewardPreview", detailX, detailY / pageH, detailW, detailH / pageH)
-				-- Keep the inspect render above the existing detail text. Small
-				-- screens keep the large thumbnails and the full operator lane.
-				if roomy then
-					local size = math.min(212, detailY - headerH - 32, bodyPxW * detailW * 0.72)
-					if size >= 76 then
-						rewardGlyph(detail, names[chosen], rgb(white), size / 2, -size / 2 - 14, size)
-					end
-				end
-				local points = string.format("%d PTS", FieldKit.tiers[chosen])
-				local progress = if live then string.format("%d / %d PTS", score, FieldKit.tiers[chosen]) else points .. "  /  LIFE"
-				if roomy then
-					label(ctx, detail, slotState[chosen], 0, 0, 1, 0.15, stateTone, 15)
-					label(ctx, detail, names[chosen], 0, 0.16, 1, 0.29, white, 32)
-					label(ctx, detail, if live then progress else points .. "  /  PER LIFE", 0, 0.46, 1, 0.16, gold, 16)
-				else
-					label(ctx, detail, names[chosen], 0.02, 0, 0.56, 0.43, white, 18)
-					local price = label(ctx, detail, progress, 0.57, 0, 0.41, 0.43, gold, 13)
-					price.TextXAlignment = Enum.TextXAlignment.Right
-				end
-				local desc = label(ctx, detail, descriptions[chosen], if roomy then 0 else 0.02,
-					if roomy then 0.67 else 0.45, 0.96, if roomy then 0.33 else 0.55, "D4E3EB", if roomy then 18 else 16)
-				desc.TextWrapped = true
-				desc.TextStrokeTransparency = 0.28
-				desc.TextYAlignment = Enum.TextYAlignment.Top
-				if live and fieldKitAvailable and roomy then
-					local rail = flat(body, "ScoreRail", listX, (listY + listH + 14)/pageH, listW, 3/pageH, "62737C")
-					local maximum = FieldKit.tiers[#FieldKit.tiers]
-					flat(rail, "Fill", 0, 0, math.clamp(score / maximum, 0, 1), 1, "76E1F0")
-					for i, tier in FieldKit.tiers do
-						flat(rail, "Mark" .. i, tier/maximum - 0.005, -1, 0.01, 3, if i == chosen then gold else white)
-					end
-				end
 				if restore then
 					focus(root, key)
 				end

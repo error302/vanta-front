@@ -234,7 +234,7 @@ return function(gui: ScreenGui, events: any)
 		local state = A.label(card, 55, 34, 130, 25, 19, "", M)
 		local key = A.label(card, 0, -25, 188, 24, 17, "", G)
 		local tap = button(card, "Activate" .. i, function()
-			send("Streak", byReward[i])
+			send("Streak", i)
 		end)
 		cards[i] = { frame = card, tap = tap, line = line, icon = icon, title = title, state = state, key = key }
 	end
@@ -333,9 +333,9 @@ return function(gui: ScreenGui, events: any)
 			end
 		end
 		meter.TextSize = if compact then 31 else 28
-		for i, card in cards do
+		for _, card in cards do
 			card.title.Visible = not touch
-			local glyph = card.frame:FindFirstChild(kit.names[i])
+			local glyph = card.frame:FindFirstChild(card.frame.Name)
 			glyph.Position = UDim2.fromOffset(if touch then 37 else 30, 33)
 			glyph.UIScale.Scale = if touch then 1.36 else 0.93
 			card.state.Position = if touch then UDim2.fromOffset(70, 0) else UDim2.fromOffset(55, 34)
@@ -542,13 +542,20 @@ return function(gui: ScreenGui, events: any)
 			order = encoded
 			bySlot, byReward = Rewards.Indices(order)
 			for binding, reward in bySlot do
-				local card = cards[reward]
-				card.frame.Position = UDim2.fromOffset((binding - 1) * 196, 67)
-				card.tap.Name = "Activate" .. binding
+				local card = cards[binding]
+				local name = Rewards.names[reward]
+				if name ~= card.frame.Name then
+					card.frame:FindFirstChild(card.frame.Name):Destroy()
+					card.frame.Name = name
+					card.title.Text = name
+					card.icon = A.icon(card.frame, name, if touch then 37 else 30, 33, M, if touch then 1.36 else 0.93)
+				end
+				spentUntil[binding] = 0
 			end
+			oldScore = -1
 			table.clear(previous)
 		end
-		local droneExpiry = h:GetAttribute("VFTier" .. byReward[2])
+		local droneExpiry = byReward[2] and h:GetAttribute("VFTier" .. byReward[2])
 		if droneExpiry and droneExpiry > stamp and previous[2] ~= "ACTIVE" then
 			perkUntil[2] = now + 1.15
 		end
@@ -562,7 +569,7 @@ return function(gui: ScreenGui, events: any)
 			and p:GetAttribute("VFDeployReady") == "DeadHarbor"
 			and rs:GetAttribute("VFMatchPhase") == "Active"
 			and (rs:GetAttribute("VFPvP") == true or (rs:GetAttribute("RelayIndex") or 0) > 0)
-		if streak.Visible and (h:GetAttribute("VFTier" .. byReward[3]) or 0) > stamp then
+		if streak.Visible and byReward[3] and (h:GetAttribute("VFTier" .. byReward[3]) or 0) > stamp then
 			modeText.Text = ""
 		end
 		if not streak.Visible then
@@ -573,7 +580,7 @@ return function(gui: ScreenGui, events: any)
 		if score > oldScore then
 			summaryUntil = now + 1.65
 		end
-		local target = mobile.nextTarget(score, kit.tiers)
+		local target = Rewards.NextCost(score, bySlot)
 		local summary = target ~= nil and now < summaryUntil
 		meter.Visible = summary
 		track.Visible = summary
@@ -585,15 +592,16 @@ return function(gui: ScreenGui, events: any)
 		oldScore = score
 		firstReady = nil
 		for binding, i in bySlot do
-			local card = cards[i]
+			local card = cards[binding]
 			local expiry = h:GetAttribute("VFTier" .. binding)
-			local status = kit.state(score, i, expiry, stamp)
+			local status = Rewards.State(score, i, expiry, stamp)
 			local ready = status == "READY"
 			local active = status == "ACTIVE"
 			if previous[i] == "ACTIVE" and status == "USED" then
-				spentUntil[i] = now + 1.4
+				spentUntil[binding] = now + 1.4
 			end
-			card.frame.Visible = mobile.showTier(status, summary and kit.tiers[i] == target, now < spentUntil[i])
+			card.frame.Visible =
+				mobile.showTier(status, summary and Rewards.cost[i] == target, now < spentUntil[binding])
 			card.tap.Visible = ready
 			if ready and not firstReady then
 				firstReady = binding
@@ -614,12 +622,14 @@ return function(gui: ScreenGui, events: any)
 			card.state.Text = if touch
 				then (if active
 					then math.ceil(expiry - stamp) .. "s"
-					elseif status == "LOCKED" then score .. "/" .. kit.tiers[i]
+					elseif status == "LOCKED" then score .. "/" .. Rewards.cost[i]
 					else status)
 				elseif active then "ACTIVE  " .. math.ceil(expiry - stamp) .. "s"
-				elseif status == "LOCKED" then score .. " / " .. kit.tiers[i]
-				else kit.tiers[i] .. "  " .. status
-			card.key.Text = if ready and (not pad or binding == firstReady) then inputs.kitHint(binding + 2, pad) else ""
+				elseif status == "LOCKED" then score .. " / " .. Rewards.cost[i]
+				else Rewards.cost[i] .. "  " .. status
+			card.key.Text = if ready and (not pad or binding == firstReady)
+				then inputs.kitHint(binding + 2, pad)
+				else ""
 		end
 	end
 end

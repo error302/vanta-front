@@ -294,8 +294,9 @@ return function(gui: ScreenGui)
 		end
 		local body = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		local stamp = workspace:GetServerTimeNow()
-		local jam = body and (body:GetAttribute("VFBlackout") or 0) > stamp
-		local scan = body and (body:GetAttribute("VFSweep") or 0) > stamp
+		local lensActive = body and (body:GetAttribute("VFTrueSight") or 0) > stamp
+		local jam = not lensActive and body and (body:GetAttribute("VFBlackout") or 0) > stamp
+		local scan = lensActive or body and (body:GetAttribute("VFSweep") or 0) > stamp
 		local rs = game.ReplicatedStorage
 		local mode = rs:GetAttribute("VFMatchMode")
 		local currentMode = if onDock then (if explored then "SOLO EXPLORE" elseif duel then mode or "" else "SOLO RELAY") else "TRAINING"
@@ -367,6 +368,7 @@ return function(gui: ScreenGui)
 		map.ImageTransparency = if jam then 0.88 else 0.19
 		title.Text = if jam
 			then "BLACKOUT"
+			elseif lensActive then "SKY LENS"
 			elseif scan then "SIGNAL SWEEP"
 			elseif text == "DEADHARBOR" then "DEAD HARBOR"
 			else text
@@ -395,7 +397,7 @@ return function(gui: ScreenGui)
 				and p:GetAttribute("VFPerkGhost") == true
 				and peer ~= nil
 				and (peer.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude > 1.5
-			local detectedByScan = scan and not ghostHidden
+			local detectedByScan = scan and not ghostHidden and h and (h:GetAttribute("VFCloak") or 0) <= stamp
 			dot.Text = if enemy and not detectedByScan then "●" elseif enemy then "▲" else "◆"
 			if
 				peer
