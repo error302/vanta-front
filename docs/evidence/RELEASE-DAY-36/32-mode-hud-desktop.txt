@@ -1,0 +1,20 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 10.79
+1919, 1079
+{"caption1":"VANTA!","caption2":"V 45%","viewport":"1919, 1079","mode":"DOMINATION","caption3":"LUMEN","synthetic":true}
+32-mode-hud-desktop-domination.jpg 617739
+{"caption1":"VANTA!","caption2":"V 45%","viewport":"1919, 1079","mode":"TDM","caption3":"LUMEN","synthetic":true}
+32-mode-hud-desktop-tdm.jpg 630521
+{"caption1":"VANTA!","caption2":"V 45%","viewport":"1919, 1079","mode":"RELAY","caption3":"LUMEN","synthetic":true}
+32-mode-hud-desktop-relay.jpg 633427
+{"caption1":"VANTA!","caption2":"V 45%","viewport":"1919, 1079","mode":"KILL CONFIRMED","caption3":"LUMEN","synthetic":true}
+{"caption1":"VANTA!","caption2":"V 45%","viewport":"1919, 1079","mode":"SEARCH & DESTROY","caption3":"LUMEN","synthetic":true}
+{"caption1":"VANTA!","caption2":"V 45%","viewport":"1919, 1079","mode":"FREE FOR ALL","caption3":"LUMEN","synthetic":true}
+local fixture cleared; stop play
+Game Stopped
+restored
+Edit

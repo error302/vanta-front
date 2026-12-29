@@ -39,6 +39,8 @@ local function publish()
 	send("VFChargeSite", if pvp then s.site else 0)
 	for i = 1, 3 do
 		local f = if pvp then s.flags[i] else nil
+		-- Presentation-only readback: contest/capture never erases authoritative ownership.
+		send("VFFlagOwner" .. i, if f then f.owner else "")
 		send(
 			"VFFlag" .. i,
 			if not f

@@ -599,9 +599,10 @@ return function(gui: ScreenGui, events: any)
 			card.state.Text = if touch
 				then (if active
 					then math.ceil(expiry - stamp) .. "s"
-					elseif status == "LOCKED" then tostring(kit.tiers[i])
+					elseif status == "LOCKED" then score .. "/" .. kit.tiers[i]
 					else status)
 				elseif active then "ACTIVE  " .. math.ceil(expiry - stamp) .. "s"
+				elseif status == "LOCKED" then score .. " / " .. kit.tiers[i]
 				else kit.tiers[i] .. "  " .. status
 			card.key.Text = if ready and (not pad or i == firstReady) then inputs.kitHint(i + 2, pad) else ""
 		end

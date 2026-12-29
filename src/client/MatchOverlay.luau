@@ -3,6 +3,7 @@ local rs = game.ReplicatedStorage
 local player = game.Players.LocalPlayer
 local A = require(script.Parent.HudArt)
 local mobile = require(rs.shared.MobileLayout)
+local ModeHudText = require(rs.shared.ModeHudText)
 local audio = require(script.Parent.GameAudio)
 local EffectLevels = require(rs.shared.EffectLevels)
 local guiService = game:GetService("GuiService")
@@ -68,10 +69,15 @@ return function(gui: ScreenGui, events: any)
 		end
 		teams[i] = { frame = group, score = total, rows = rows, tint = tint, side = side }
 	end
+	local flagWash = A.wash(pane, 174, 58, 272, 61, 0.12)
+	flagWash.Visible = false
 	local flags = {}
 	for i = 1, 3 do
-		local icon, paint = A.diamond(pane, string.char(64 + i), 310 + (i - 2) * 62, 78, 42)
-		flags[i] = { icon = icon, paint = paint, last = "" }
+		local icon, paint = A.diamond(pane, string.char(64 + i), 310 + (i - 2) * 78, 78, 42)
+		local owner = A.label(pane, 310 + (i - 2) * 78 - 37, 97, 74, 22, 18, "", W)
+		owner.Name = "FlagOwner" .. i
+		owner.Visible = false
+		flags[i] = { icon = icon, paint = paint, owner = owner, last = "" }
 	end
 	local markers = {}
 	local prevV, prevL, flashV, flashL = 0, 0, 0, 0
@@ -172,15 +178,21 @@ return function(gui: ScreenGui, events: any)
 			lBar.Size = UDim2.fromScale(math.min(1, b / limit), 1)
 			local t = math.max(0, attr("MatchClock") or 0)
 			clock.Text = string.format("%02d:%02d", t // 60, t % 60)
+			flagWash.Visible = mode == "DOMINATION" and phase == "Active"
 			for i, f in flags do
 				local key = string.char(64 + i)
 				local state = attr("Flag" .. i) or ""
 				f.icon.Visible = mode == "DOMINATION" and phase == "Active"
+				f.owner.Visible = f.icon.Visible
 				if f.icon.Visible then
 					if state == "Contested" and f.last ~= state then
 						events.push(key, "CONTESTED")
 					end
-					f.paint(if state == "Contested" then G else tone(state), key)
+					local owner, caption, contested = ModeHudText.flag(state, attr("FlagOwner" .. i))
+					f.paint(tone(owner), key)
+					f.owner.Text = caption
+					f.owner.TextColor3 = if contested then G else W
+					f.owner.TextStrokeTransparency = 0.15
 					f.last = state
 				else
 					f.last = ""
@@ -201,9 +213,14 @@ return function(gui: ScreenGui, events: any)
 			elseif mode == "KILL CONFIRMED" then
 				info = "AMBER   CONFIRM    /    CYAN   DENY"
 			elseif mode == "RELAY" then
-				info ..= "   " .. string.upper(attr("Holder") or "")
-			elseif mode == "TDM" or mode == "DOMINATION" then
+				info = ModeHudText.relay(info, attr("Holder") or "")
+			elseif mode == "TDM" then
+				info = ModeHudText.tdm(team, limit, a, b)
+			elseif mode == "DOMINATION" then
+				-- Keep the owner captions and flag icons clear of a competing status line.
 				info = ""
+			elseif mode == "FREE FOR ALL" then
+				info = "LAST OPERATOR STANDING"
 			end
 			status.Text = if phase == "LobbyCountdown"
 				then string.upper(team or "") .. "   /   GET READY"
@@ -225,7 +242,7 @@ return function(gui: ScreenGui, events: any)
 				heardResult = false
 			end
 			scores.Visible = not result.Visible
-			status.Visible = not result.Visible
+			status.Visible = not result.Visible and not (mode == "DOMINATION" and phase == "Active")
 			if result.Visible then
 				local winner = attr("MatchWinner")
 				-- Phase, winner and team can reach the client on different frames.

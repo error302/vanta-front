@@ -66,7 +66,7 @@ local audio = {
 }
 local levels = require("../src/shared/EffectLevels")
 local rs = {
-	shared = { EffectLevels = levels },
+	shared = { EffectLevels = levels, ModeHudText = require("../src/shared/ModeHudText") },
 	GetAttribute = function(self, k)
 		return self[k]
 	end,
