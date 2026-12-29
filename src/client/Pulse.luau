@@ -75,7 +75,7 @@ end
 outline(dot)
 local aimDot = dot:Clone()
 aimDot.Name = "AimDot"
-aimDot.Size = UDim2.fromOffset(3, 3)
+aimDot.Size = UDim2.fromOffset(2, 2)
 aimDot.BackgroundColor3 = Color3.fromHex("F8FAFF")
 aimDot.Parent = reticle
 local function ticks(name: string, angle: number, radius: number, length: number, width: number, color: Color3)
@@ -100,7 +100,7 @@ local function ticks(name: string, angle: number, radius: number, length: number
 	end
 	return group
 end
-local crosshair = ticks("Crosshair", 0, 12, 8, 1, Color3.fromHex("F1F4F8"))
+local crosshair = ticks("Crosshair", 0, 10, 6, 1, Color3.fromHex("F1F4F8"))
 local confirm = ticks("ConfirmedHit", 45, 10, 9, 2, Color3.fromHex("FF634E"))
 local confirmScale = Instance.new("UIScale")
 confirmScale.Scale = 1
@@ -640,6 +640,10 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	for _, line in crosshair:GetChildren() do
 		if line:IsA("Frame") then
 			line.BackgroundTransparency = crossAlpha
+			local stroke = line:FindFirstChildOfClass("UIStroke")
+			if stroke then
+				stroke.Transparency = 0.35 + 0.65 * crossAlpha
+			end
 		end
 	end
 	local bobX, bobY, bobRoll = 0, 0, 0
@@ -709,7 +713,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	muzzleLight.Enabled = flashOn
 	dot.Visible = aligned and now >= hitUntil
 	aimDot.Visible = not aligned and not reloading and now >= hitUntil
-	crosshair.Visible = not aligned and not reloading and now >= hitUntil
+	crosshair.Visible = not aligned and not reloading and crossAlpha < 0.99 and now >= hitUntil
 	if reloading and not stowed and not dodge then
 		reloadTrack.Visible = true
 		reloadFill.Size = UDim2.fromScale(math.clamp(phase, 0, 1), 1)

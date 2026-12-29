@@ -12,6 +12,7 @@ local cyber = require(script.Parent.CyberView)
 local geometry = require(script.Parent.HarborMath)
 local quality = require(script.Parent.HarborQuality)
 local fieldKit = require(storage.shared.FieldKit)
+local nameplateStyle = require(storage.shared.NameplateStyle)
 local roster = require(storage.shared.MenuData)
 local body = storage:WaitForChild("VF_Cyber"):WaitForChild("CyberZero")
 local pelvis = assert(body:FindFirstChild("LowerTorso", true), "CyberZero is missing LowerTorso") :: BasePart
@@ -128,34 +129,27 @@ local function attach(proxy: Instance)
 	end
 	local head = require(script.Parent.HarborKit)(data.id, model, parts, offsets, bones)
 	local plate = Instance.new("BillboardGui")
-	plate.Size = UDim2.fromOffset(82, 19)
-	plate.StudsOffsetWorldSpace = Vector3.new(0, 1.28, 0)
+	plate.Name = "OpponentNameplate"
+	plate.Size = UDim2.fromOffset(126, 24)
+	plate.AlwaysOnTop = false
+	plate.StudsOffsetWorldSpace = Vector3.new(0, 1.05, 0)
 	plate.MaxDistance = 76
 	plate.Parent = head
 	local name = Instance.new("TextLabel")
 	name.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
-	name.TextStrokeTransparency = 0.06
+	name.TextStrokeTransparency = 0.12
+	name.TextStrokeColor3 = Color3.fromHex("0C1016")
 	name.BackgroundTransparency = 1
-	name.Size = UDim2.new(1, 0, 1, -2)
-	name.TextSize = 13
+	name.Size = UDim2.fromScale(1, 1)
+	name.TextSize = 16
+	name.TextTruncate = Enum.TextTruncate.AtEnd
 	name.Parent = plate
-	local track = Instance.new("Frame")
-	track.Position = UDim2.new(0.5, -21, 1, -2)
-	track.Size = UDim2.fromOffset(42, 2)
-	track.BackgroundColor3 = Color3.fromHex("1F2A33")
-	track.BackgroundTransparency = 0.25
-	track.BorderSizePixel = 0
-	track.Parent = plate
-	local fill = Instance.new("Frame")
-	fill.Size = UDim2.fromScale(1, 1)
-	fill.BorderSizePixel = 0
-	fill.Parent = track
-	local function showIntent()
+	-- Text-only opponent identity: health is handled by confirmed feedback, not overhead bars.
+		local function showIntent()
 		local incoming = proxy:GetAttribute("VFThreat") == true
-		local tone = if viewer:GetAttribute("VFColorblind") then "FFC15C" else "FF7669"
-		name.Text = if incoming then utf8.char(0x25B2) .. " " .. data.name else data.name
+		local text, tone = nameplateStyle.describe(data.name, "enemy", viewer:GetAttribute("VFColorblind") == true, incoming)
+		name.Text = text
 		name.TextColor3 = Color3.fromHex(tone)
-		fill.BackgroundColor3 = name.TextColor3
 	end
 	local intentChanged = proxy:GetAttributeChangedSignal("VFThreat"):Connect(showIntent)
 	local paletteChanged = viewer:GetAttributeChangedSignal("VFColorblind"):Connect(showIntent)
@@ -196,7 +190,6 @@ local function attach(proxy: Instance)
 				floor = target
 				speed = 0
 				if hp ~= priorHP then
-					fill.Size = UDim2.fromScale(hp / 100, 1)
 					priorHP = hp
 				end
 				solver.elapsed = 0
@@ -228,9 +221,6 @@ local function attach(proxy: Instance)
 			end
 			dt = math.min(solver.elapsed, 0.1)
 			solver.elapsed = 0
-			if hp ~= priorHP then
-				fill.Size = UDim2.new(hp / 100, 0, 0, 2)
-			end
 			local previous = floor.Position
 			floor = floor:Lerp(target, 1 - math.exp(-26 * dt))
 			local step = floor.Position - previous

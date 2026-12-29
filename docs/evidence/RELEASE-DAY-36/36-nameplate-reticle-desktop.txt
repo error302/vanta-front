@@ -1,0 +1,14 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 12.97
+{"viewport":"1919, 1079","reticleLines":{"1":{"alpha":0,"size":"{0, 6}, {0, 1}"},"4":{"alpha":0,"size":"{0, 6}, {0, 1}"},"3":{"alpha":0,"size":"{0, 6}, {0, 1}"},"2":{"alpha":0,"size":"{0, 6}, {0, 1}"}},"center":"2, 2","actualOpponents":{"1":{"color":"ff525d","text":"NOVA","enabled":true,"size":16},"3":{"color":"ff525d","text":"ECHO","enabled":false,"size":16},"2":{"color":"ff525d","text":"KIFARU","enabled":false,"size":16}}}
+36-nameplate-reticle-desktop-hip.jpg 606524
+{"hipCrossVisible":false,"aimDot":false,"focusDot":true,"focus":true}
+36-nameplate-reticle-desktop-aim.jpg 626939
+{"focusReleased":true,"reticleRestored":true}
+Game Stopped
+restored
+Edit

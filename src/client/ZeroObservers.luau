@@ -10,6 +10,8 @@ local cyber = require(script.Parent.CyberView)
 local feet = require(script.Parent.Footwork)
 local quality = require(script.Parent.HarborQuality)
 local primaryVisual = require(script.Parent.FieldPrimaryVisual)
+local nameplateStyle = require(storage.shared.NameplateStyle)
+local fieldKit = require(storage.shared.FieldKit)
 local function create(p: Player, h: Humanoid)
 	local currentRoot: BasePart? = nil
 	-- Peer steps share the positional footstep bus so movement is audible in PvP.
@@ -22,7 +24,7 @@ local function create(p: Player, h: Humanoid)
 	h.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	local tag = Instance.new("BillboardGui")
 	tag.Name = "SquadTag"
-	tag.Size = UDim2.fromOffset(138, 18)
+	tag.Size = UDim2.fromOffset(160, 24)
 	tag.StudsOffsetWorldSpace = Vector3.new(0, 3.8, 0)
 	tag.MaxDistance = 105
 	tag.AlwaysOnTop = false
@@ -30,10 +32,11 @@ local function create(p: Player, h: Humanoid)
 	tag.Parent = view.suit
 	local name = Instance.new("TextLabel")
 	name.Size = UDim2.fromScale(1, 1)
-	name.TextSize = 13
+	name.TextSize = 16
 	name.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	name.TextTruncate = Enum.TextTruncate.AtEnd
-	name.TextStrokeTransparency = 0.06
+	name.TextStrokeTransparency = 0.12
+	name.TextStrokeColor3 = Color3.fromHex("0C1016")
 	name.BackgroundTransparency = 1
 	name.Parent = tag
 	local nextTag = 0
@@ -60,18 +63,22 @@ local function create(p: Player, h: Humanoid)
 		if os.clock() >= nextTag then
 			nextTag = os.clock() + 0.1
 			local me = players.LocalPlayer
-			local enemy = storage:GetAttribute("VFPvP") == true
-				and p:GetAttribute("VFTeam") ~= nil
-				and me:GetAttribute("VFTeam") ~= p:GetAttribute("VFTeam")
+			local relation = nameplateStyle.relation(storage:GetAttribute("VFPvP") == true, me:GetAttribute("VFTeam"), p:GetAttribute("VFTeam"), storage:GetAttribute("VFMatchMode"))
+			local enemy = relation == "enemy"
+			local head = view.head()
+			if head and head.Parent then
+				tag.Adornee = head
+				tag.StudsOffsetWorldSpace = Vector3.new(0, 1.05, 0)
+			else
+				tag.Adornee = root
+				tag.StudsOffsetWorldSpace = Vector3.new(0, 3.8, 0)
+			end
 			tag.Enabled = not outside
 				and distance <= (if enemy then 68 else 105)
-				and not require(storage.shared.FieldKit).blocked(cam.CFrame.Position, root.Position)
-			local accessible = me:GetAttribute("VFColorblind")
-			local marker = if accessible then utf8.char(if enemy then 0x25BC else 0x25C6) .. " " else ""
-			name.Text = marker .. p.DisplayName
-			name.TextColor3 = Color3.fromHex(
-				if not enemy then "75DDFF" elseif accessible then "FFC15C" else "FF7669"
-			)
+				and not fieldKit.blocked(cam.CFrame.Position, root.Position)
+			local text, tone = nameplateStyle.describe(p.DisplayName, relation, me:GetAttribute("VFColorblind") == true)
+			name.Text = text
+			name.TextColor3 = Color3.fromHex(tone)
 		end
 		local period = quality.solveInterval(distance, outside)
 		-- Spread deferred solves across frames. A faster tier always draws immediately.

@@ -506,6 +506,9 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		end,
 		draw = draw,
 		suit = suit,
+		head = function(): BasePart?
+			return skins.Head
+		end,
 		ready = body ~= nil,
 		arc = if arc and arc:IsA("MeshPart") then arc else nil,
 		flip = flip,
