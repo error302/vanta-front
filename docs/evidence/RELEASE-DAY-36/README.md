@@ -2,6 +2,20 @@
 
 **Hold public release.** No purchase, upload, publish, visibility change or server restart. The live multiplayer candidate does not exist yet.
 
+## Tested candidate and continuation
+
+Candidate **f335e2dd31da0d3ca00248632563f65ecbd38cf2** has no pending changes under src or tests. Local ignored EchoLocal dependencies are listed below. The documentation follow-up leaves this runtime unchanged. Git diff --binary ef1229e f335e2d -- src tests was saved to local-work/pending-patches/RELEASE-DAY-36.patch and git apply --reverse --check passed. This is a local rollback only. No rollback was performed. Other pre-existing work remains in the checkout.
+
+**First unfinished check**. Restore the existing Studio window. Verify the preflight below, then from this workspace use the retained local runner in Edit, one command at a time. The runner starts and stops solo Play. Use fresh evidence prefixes if any files already exist.
+
+```powershell
+python local-work/RELEASE-DAY-36/verify.py 16-desktop reset combined
+python local-work/RELEASE-DAY-36/verify.py 17-wide wide combined
+python local-work/RELEASE-DAY-36/verify.py 18-small narrow both
+```
+
+Compare 08 and 09 with the matching camera views. Confirm actual world rendering, no boxed labels, readable threat cue, 100/130% scale and no overlap with Deploy. In 11–14 the engine returned control geometry but the world was blank. These rejected captures and 15-high are held under ignored local-work/RELEASE-DAY-36/unused-*. The final Screens change reserving the launch area passed offline and sync only. FieldKit.available includes the canonical universe/place independently of Studio. Real-device utility and 300/550/850 rewards are still untested. The phone was left untouched. Read docs/NEIGHBOURHOOD_MAP_AND_NEXT_ACCOUNT.md for the separate Sunward review. No sixth map or announcer changes in this candidate.
+
 ## Identity and rollback
 
 - Canonical universe 10787650062, start place 85291622942077. Studio 7f5ef4de-d79b-43d7-8052-e6f310abd878. Branch codex/harbor-gameplay. The original 8d07c75 checkout had 45 pending runtime/test files. Their LF-normalized hashes match initial.json at local checkpoint ef1229ec0db699e2af2d931f57a1fd921820cd3b. Keep unrelated dirty assets, documents and tools.
@@ -11,7 +25,7 @@
 
 ## Reproduction and evidence
 
-Use the canonical Edit session only. Run python scripts/studio/sync_studio_mcp.py --identity-only, .\\Start-VantaRojo.ps1 -Check and python scripts/studio/sync_studio_mcp.py. See parity.txt. Run lune run on each tests/*.spec.luau serially, python tests/test_canonical_workspace.py -v, selene --display-style quiet src tests, git diff --check. 58/58, 7/7, 0 lint errors, 125 existing warnings, 0 parse errors. The social mocks include 137 assertions. The match mock replays a real expired integer vote ID during a later ballot and exercises a departure, score reset and reassignment. These are offline regressions only.
+Use the canonical Edit session only. Run python scripts/studio/sync_studio_mcp.py --identity-only, .\Start-VantaRojo.ps1 -Check and python scripts/studio/sync_studio_mcp.py. See parity.txt. Run lune run on each tests/*.spec.luau serially, python tests/test_canonical_workspace.py -v, selene --display-style quiet src tests, git diff --check. 58/58, 7/7, 0 lint errors, 125 existing warnings, 0 parse errors. The social mocks include 137 assertions. The match mock replays a real expired integer vote ID during a later ballot and exercises a departure, score reset and reassignment. These are offline regressions only.
 
 - 01–04 baseline in Studio. Open playlist, queue DOMINATION, vote Gridshift, cancel, explore Gridshift, switch view/shoulder and confirm Leave twice. 03-grid shows one ballot member, vote counted and a solo map instance followed by idle lobby. Native matchmaking and store flags were false. No simulated checkout or invitations.
 - 01/02 and 06 use a rendered 1919×1079 desktop simulator. Deploy Dead Harbor, wait 5 s, sample 5 s still and 8 s moving via W, C, P, V, P, reverse and crouch. Low 19.2/17.8 FPS (motion p95 70.8 ms), High 20.0/18.5 (60.3 ms). After clock and compass contrast correction Low 18.1/17.1 (75.5 ms). Compare 01-low.jpg with 06-low.jpg at crane glare. Other characters move between captures. No speedup claim. 04-cost held the camera still for eight 3 s samples in reverse order, normal mean 18.1 vs 18.4 without shadows and post FX. Kept lighting. In 06 the camera remained aimed skyward on the return leg, so exclude that comparison.
