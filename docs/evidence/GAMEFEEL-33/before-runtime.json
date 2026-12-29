@@ -1,0 +1,37 @@
+{
+  "studio": {
+    "id": "c3101e6c-5fb6-496c-8c36-e0d476fe11ca",
+    "name": "vanta front (placeId: 85291622942077)",
+    "mode": "Play",
+    "placeId": 85291622942077,
+    "universeId": 10787650062
+  },
+  "client": {
+    "lastWarn": "ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type",
+    "errors": 0,
+    "deploy": "nil",
+    "worstMs": 48.68819998227991,
+    "lastErr": "",
+    "reduceShake": "nil",
+    "reduceFlash": "nil",
+    "p95Ms": 34.295599994948134,
+    "player": "ronin_716",
+    "menu": true,
+    "warnings": 2,
+    "viewport": "1251, 484",
+    "mode": "nil",
+    "legacyReduceFlash": "false",
+    "meanMs": 25.691924444658476
+  },
+  "server": {
+    "map": "DeadHarbor",
+    "errors": 1,
+    "players": 1,
+    "who": "ronin_716:nil",
+    "phase": "Waiting",
+    "lastErr": "DataStoreService: StudioAccessToApisNotAllowed: Studio access to APIs is not allowed. API: GetAsync, Data Store: VF_Profiles_v2",
+    "matchMode": "SOLO",
+    "pvp": false
+  },
+  "capture": "before-studio.jpg"
+}

@@ -1,0 +1,55 @@
+PASS ArcBuild 729 ARC builds, 13122 swaps, invalid codes and stock verified
+PASS ArenaArt BlackoutPier 3 1855 24
+PASS Breakwater ARC-7 sockets, Spark, glove pivots, ZERO layers, tint and approval gates passed 129
+PASS HarborArrivals 12 entries, 9-stud exits, radius, side capacity and safety priorities passed
+PASS HarborEncounter Harbor encounter passed warmup/telegraph/burst/pause, turn rate, lost sight search/disengage, cap, range, relocation, determinism and authored-path checks (turn 3.8 rad/s, telegraph 0.55s, burst 2 x 0.20s, pause 1.6s, search 2.4s)
+PASS HarborMap source NORTH SHED studs from spawn 181 leg 55
+PASS HarborMath Harbor math: 369 checks across swing, two-bone leg, 320 stride samples and mirror
+PASS HarborOpponents Harbor roster, 3 authored routes clear of cargo, crates and columns
+PASS HarborOpponentsAdapter HarborOpponents adapter passed grace/warmup/burst/pause/1.25s ping, cover+smoke, safe revive (12 studs), PvP quiesce, clean 2->1 solo resume, Quay rush/AFK/hold/evade timings and DEV gating (grace 4.0s)
+PASS HarborQuality Harbor quality: 157 checks across solve cadence, presets, lights and lens radius
+PASS HarborRelay Harbor relay passed deployment, spectator isolation, lobby reset, order, interrupted hold, death, completion, timeout and both resets
+PASS LobbyPerformance PASS: loop continuity, bounded motion, reduced motion, both operator timings
+PASS MainMap MainMapReady waited for both attributes in either replication order
+PASS MapBallot Map ballot membership, votes, tie, disconnects, deadlines and rotation passed
+PASS Modes Six mode lifecycles and map footprints passed
+PASS ProfileSchema 62 profile schema checks passed
+PASS RelayTraversal Offline 12 stud/s relay walk 191 studs 21.92 s 0 solids checked
+PASS TrialArsenal 
+PASS UtilityCatalog UtilityCatalog: 57 checks passed
+PASS audio audio.spec.luau: 279 checks passed
+PASS bootstrap bootstrap.spec.luau: 22 checks passed
+PASS camera Camera framing passed
+PASS config config.spec.luau: 32 checks passed
+PASS controls controls.spec.luau: 382 checks passed
+PASS cursors cursors.spec.luau: 29 checks passed
+PASS duel Duel passed isolated practice, solo-to-team transition, countdown, opponents, spawn protection, elimination, respawn, rematch and leave
+PASS equipmentVisual Equipment visual policy 12 checks passed
+PASS exploreArena Actual MatchArena exploration staging and spawn: 165 checks passed
+PASS fieldFinish ARC-7 fit, camera clearance, collision flags and capture states passed 39
+PASS fieldImpact FieldImpact direct, occlusion, radius, eligibility, deduplication and perk checks passed
+PASS fieldKit Score, highlights, thresholds and token lifecycle passed
+PASS fieldPrimaryVisual Field primary visual: 8 alternate primaries, correct art identity and cosmetic-only flags passed
+PASS harborKit op_wraith 38 cosmetic pieces
+PASS inputs inputs.spec.luau: 103 checks passed
+PASS loadout loadout checks 107 passed
+PASS mantleProbe Mantle probe OK 22 arena ledges 86 rejected surfaces
+PASS maps maps.spec.luau: 52 checks passed
+PASS match match.spec.luau: 43 checks passed
+PASS matchAudio Match audio checks passed 17
+PASS menu menu.spec.luau: 319 checks passed
+PASS mobileLayout Idle thumb hint checked on 10 layouts
+PASS momentum momentum checks passed
+PASS motion motion checks 109
+PASS movement_reconcile movement_reconcile.spec.luau: 44 checks passed
+PASS portraitCombined Mobile combined checks: 10683; conflicts: 0
+PASS practice practice.spec.luau: 10 checks passed
+PASS practiceArena Practice arena passed parked and generated range, inert models, movement lane, three targets and five trial gates
+PASS profileStore ProfileStore race and retry checks 36
+PASS rank rank.spec.luau: 228 checks passed
+PASS recoveryPicker Map picker layout, gallery IDs and icon passed
+PASS releaseKit Release kit (non-Studio simulation): standard slots, melee, both items, health, squad, three rewards, respawn and restrictions passed
+PASS releaseMatch Non-Studio server simulation passed: ballot, disconnect, replacement, active Domination, late join, solo guard, return
+PASS slide_focus Slide, ADS, tap and hold recovery passed at 20, 30, 60 and 120 Hz
+PASS weapon weapon.spec.luau: 1141 checks passed
+PASS zero ZERO checks 523

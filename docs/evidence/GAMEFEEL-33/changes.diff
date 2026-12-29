@@ -1,0 +1,528 @@
+diff --git a/src/shared/ProfileSchema.luau b/src/shared/ProfileSchema.luau
+--- a/src/shared/ProfileSchema.luau
++++ b/src/shared/ProfileSchema.luau
+@@ -25,6 +25,10 @@
+ 
+ local Schema: any = {}
+ 
++-- FEEL-PASS-33: Reduce camera shake and Reduce flash levels. Kept literal
++-- here so this file stays loadable without require; effectLevels.spec checks
++-- that they match src/shared/EffectLevels.luau.
++
+ Schema.Version = 1
+ -- DataStore name. Versioned so a future schema can migrate without mixing.
+ Schema.Key = "VF_Profiles_v2"
+@@ -65,6 +69,8 @@
+ 	VFVolumeInterface = 80,
+ 	VFReducedMotion = false,
+ 	VFReducedFlash = false,
++	VFReduceShake = "Low",
++	VFReduceFlash = "Low",
+ 	VFCameraMotion = 100,
+ 	VFTextScale = 100,
+ 	VFColorblind = false,
+@@ -80,6 +86,8 @@
+ 	VFMenuPerspective = { kind = "option", values = { "TPS", "FPS", "Fists" } },
+ 	VFReducedMotion = { kind = "toggle" },
+ 	VFReducedFlash = { kind = "toggle" },
++	VFReduceShake = { kind = "option", values = { "Off", "Low", "Full" } },
++	VFReduceFlash = { kind = "option", values = { "Off", "Low", "Full" } },
+ 	VFColorblind = { kind = "toggle" },
+ 	VFVolumeMaster = { kind = "number", min = 0, max = 100 },
+ 	VFVolumeWeapons = { kind = "number", min = 0, max = 100 },
+diff --git a/src/client/menu/Screens.luau b/src/client/menu/Screens.luau
+--- a/src/client/menu/Screens.luau
++++ b/src/client/menu/Screens.luau
+@@ -1519,12 +1519,16 @@
+ 		suffix = "%",
+ 	},
+ 	{
+-		id = "VFReducedFlash",
+-		label = "Reduce flashes",
+-		hint = "Hides local muzzle flashes and softens damage cues.",
+-		min = 0,
+-		max = 1,
+-		step = 1,
++		id = "VFReduceFlash",
++		label = "Reduce flash",
++		hint = "Off keeps full muzzle, hit and damage flashes. Low softens them. Full removes them.",
++		values = { "Off", "Low", "Full" },
++	},
++	{
++		id = "VFReduceShake",
++		label = "Reduce camera shake",
++		hint = "Off keeps full camera punch, bob and landing weight. Low softens them. Full removes camera shake.",
++		values = { "Off", "Low", "Full" },
+ 	},
+ 	{
+ 		id = "VFReducedMotion",
+diff --git a/src/client/menu/MenuApp.luau b/src/client/menu/MenuApp.luau
+--- a/src/client/menu/MenuApp.luau
++++ b/src/client/menu/MenuApp.luau
+@@ -17,6 +17,7 @@
+ local MenuState = require(shared:WaitForChild("MenuState"))
+ local RankData = require(shared:WaitForChild("RankData"))
+ local ProfileSchema = require(shared:WaitForChild("ProfileSchema"))
++local EffectLevels = require(shared:WaitForChild("EffectLevels"))
+ local Components = require(script.Parent.Components)
+ local RankBadge = require(script.Parent.RankBadge)
+ local Screens = require(script.Parent.Screens)
+@@ -570,6 +571,13 @@
+ 		persistSetting(id)
+ 		return
+ 	end
++	if id == "VFReduceShake" or id == "VFReduceFlash" then
++		-- Off, Low, Full: minus keeps more effect, plus reduces more.
++		player:SetAttribute(id, EffectLevels.Step(current, direction))
++		sound("confirm")
++		persistSetting(id)
++		return
++	end
+ 	if id == "VFReducedMotion" or id == "VFReducedFlash" or id == "VFColorblind" then
+ 		-- Minus sets OFF and plus sets ON, so the stepper never flips backwards.
+ 		player:SetAttribute(id, direction > 0)
+@@ -626,7 +634,8 @@
+ 	local token = deployToken + 1
+ 	deployToken = token
+ 	sound("deploy")
+-	if not (player:GetAttribute("VFReducedMotion") == true) then
++	local deployFlash = EffectLevels.Flash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
++	if not (player:GetAttribute("VFReducedMotion") == true) and deployFlash > 0 then
+ 		fadePush.Visible = true
+ 		fadePush.BackgroundTransparency = 1
+ 		TweenService:Create(
+diff --git a/src/client/FieldHUD.luau b/src/client/FieldHUD.luau
+--- a/src/client/FieldHUD.luau
++++ b/src/client/FieldHUD.luau
+@@ -37,6 +37,7 @@
+ end
+ local audio = require(script.Parent.GameAudio)
+ local modes = require(ReplicatedStorage.shared.GameModeConfig)
++local EffectLevels = require(ReplicatedStorage.shared.EffectLevels)
+ local function build(gui: ScreenGui)
+ 	local player = game.Players.LocalPlayer
+ 	-- FieldStatus already shows health. Leave the other Roblox controls untouched.
+@@ -393,9 +394,19 @@
+ 			sector.TextTransparency, briefing.TextTransparency, route.TextTransparency = fade, fade, fade
+ 			sector.TextStrokeTransparency, briefing.TextStrokeTransparency, route.TextStrokeTransparency = 1, 1, 1
+ 		end
++		-- FEEL-PASS-33: Reduce flash and Reduce motion scale the red damage
++		-- edge and top line. Low is the default. Full keeps only the low-health
++		-- veil, so taking damage still reads without a bright flash.
+ 		local quiet = reduced or player:GetAttribute("VFReducedFlash") == true
+-		flash.BackgroundTransparency = if quiet then 1 else 1 - math.clamp((damageAt - now) * 2.4, 0, 0.8)
+-		local hurt = math.clamp((damageAt - now) / 0.34, 0, 1) * (if quiet then 0.35 else 1)
++		local flashScale =
++			EffectLevels.Flash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
++		if reduced then
++			flashScale *= 0.5
++		end
++		flash.BackgroundTransparency = if quiet
++			then 1
++			else 1 - math.clamp((damageAt - now) * 2.4, 0, 0.8) * (0.35 + 0.65 * flashScale)
++		local hurt = math.clamp((damageAt - now) / 0.34, 0, 1) * (0.35 + 0.65 * flashScale)
+ 		local life = if h then math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1) else 1
+ 		local pulse = if quiet then 0 else 0.08 * math.sin(now * 7)
+ 		local low = if life < 0.32 then (0.24 + pulse) * (1 - life / 0.32) else 0
+diff --git a/src/client/HudEvents.luau b/src/client/HudEvents.luau
+--- a/src/client/HudEvents.luau
++++ b/src/client/HudEvents.luau
+@@ -4,6 +4,7 @@
+ local A = require(script.Parent.HudArt)
+ local kit = require(rs.shared.FieldKit)
+ local mobile = require(rs.shared.MobileLayout)
++local EffectLevels = require(rs.shared.EffectLevels)
+ local guiService = game:GetService("GuiService")
+ local audio = require(script.Parent.GameAudio)
+ local W, C, G = A.white, A.cyan, A.amber
+@@ -142,6 +143,14 @@
+ 	local function update(h: Humanoid, c: Model, now: number)
+ 		local stamp = h:GetAttribute("VFSpawnAt")
+ 		local reduced = p:GetAttribute("VFReducedMotion") == true or game.GuiService.ReducedMotionEnabled
++		-- FEEL-PASS-33: damage edges follow Reduce flash; score pop and banner
++		-- travel follow Reduce camera shake. Both default to Low.
++		local shake = EffectLevels.Shake(p:GetAttribute("VFReduceShake"))
++		local flash = EffectLevels.Flash(p:GetAttribute("VFReduceFlash"), p:GetAttribute("VFReducedFlash"))
++		if reduced then
++			flash *= 0.5
++			shake *= 0.5
++		end
+ 		local touch = game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch
+ 		local match = rs:GetAttribute("VFPvP") == true
+ 		if size ~= gui.AbsoluteSize or touch ~= lastTouch or match ~= lastMatch then
+@@ -209,7 +218,7 @@
+ 		oldHealth = h.Health
+ 		local fade = math.max(
+ 			if h.Health < 32 then 0.16 else 0,
+-			(if reduced then 0.23 else 0.52) * math.max(0, 1 - (now - damage) / 0.42)
++			(if reduced then 0.23 else 0.52) * flash * math.max(0, 1 - (now - damage) / 0.42)
+ 		)
+ 		for _, edge in edges do
+ 			edge.BackgroundTransparency = 1 - fade
+@@ -257,7 +266,7 @@
+ 		if score.Visible then
+ 			local t = math.clamp((age - 0.83) / 0.35, 0, 1)
+ 			local rise = if reduced then 0 else math.min(1, age / 0.42)
+-			scale.Scale = math.max(0.5, base) * (if reduced then 1 else 1 + 0.10 * math.max(0, 1 - age / 0.14))
++			scale.Scale = math.max(0.5, base) * (if reduced then 1 else 1 + 0.10 * shake * math.max(0, 1 - age / 0.14))
+ 			-- Touch keeps a shorter, lower line clear of the aim and fire buttons.
+ 			score.AnchorPoint = if touch then Vector2.new(0.5, 0) else Vector2.new(0, 0.5)
+ 			score.Position = if touch
+@@ -301,7 +310,7 @@
+ 		if banner.Visible then
+ 			bs.Scale = noticeScale
+ 			-- Enter inside the reserved lane, never slide over the objective text.
+-			local offset = if reduced then 0 else 3 * math.max(0, 1 - ageB / 0.14) ^ 2
++			local offset = if reduced then 0 else 3 * shake * math.max(0, 1 - ageB / 0.14) ^ 2
+ 			banner.Position = UDim2.fromOffset(noticeCenter, noticeY - offset)
+ 		end
+ 	end
+diff --git a/src/client/MovementFX.luau b/src/client/MovementFX.luau
+--- a/src/client/MovementFX.luau
++++ b/src/client/MovementFX.luau
+@@ -1,6 +1,7 @@
+ --!strict
+ -- Remove only our own last local transform before native camera input runs.
+ local clips = require(game.ReplicatedStorage.shared.ZeroMotion)
++local EffectLevels = require(game.ReplicatedStorage.shared.EffectLevels)
+ local audio = require(script.Parent.GameAudio)
+ local mixer = require(game.ReplicatedStorage.shared.AudioMixer)
+ local feet = require(script.Parent.Footwork).localFeet
+@@ -58,6 +59,7 @@
+ local floorY: number? = nil
+ local stepOffset = 0
+ local dip, dipV, airTime, fallSpeed = 0, 0, 0, 0
++local punch, punchV = 0, 0
+ local previousBody: Humanoid? = nil
+ local nextContact = 0
+ local shift, shiftRate = 0, 0
+@@ -69,6 +71,7 @@
+ 	offset = CFrame.identity
+ 	phase, bank, bob, bankV, bobV = 0, 0, 0, 0, 0
+ 	dip, dipV, airTime, fallSpeed = 0, 0, 0, 0
++	punch, punchV = 0, 0
+ 	shift, shiftRate = 0, 0
+ 	floorY = nil
+ 	stepOffset = 0
+@@ -82,6 +85,7 @@
+ 		phase, nextContact, stepOffset = 0, 0, 0
+ 		shift, shiftRate = 0, 0
+ 		dip, dipV, airTime, fallSpeed = 0, 0, 0, 0
++		punch, punchV = 0, 0
+ 		bank, bankV, bob, bobV = 0, 0, 0, 0
+ 		floorY = nil
+ 		applied = false
+@@ -145,6 +149,9 @@
+ 		elseif walking then 0.032
+ 		else 0
+ 	local amount = (player:GetAttribute("VFCameraMotion") or 100) / 100
++	-- FEEL-PASS-33: Reduce camera shake scales only the landing weight and the
++	-- short fire punch. Head bob and lean stay under Camera motion.
++	local shake = EffectLevels.Shake(player:GetAttribute("VFReduceShake"))
+ 	local groundY = root.Position.Y - h.HipHeight
+ 	local rise = if floorY then groundY - floorY else 0
+ 	floorY = if ground and walking then groundY else nil
+@@ -157,6 +164,7 @@
+ 		bank, bob, bankV, bobV = 0, 0, 0, 0
+ 		shift, shiftRate = 0, 0
+ 		dip, dipV = 0, 0
++		punch, punchV = 0, 0
+ 	else
+ 		-- Follow actual side travel. Keep the spring on the visible arms,
+ 		-- never on keyboard input, the camera heading or the character root.
+@@ -165,10 +173,15 @@
+ 		bank, bankV = spring(bank, bankV, (0.024 * turn - lean * lateral) * amount, dt, 24)
+ 		bob, bobV = spring(bob, bobV, if first then 1.35 * amount * bobTarget * step else 0, dt, 26)
+ 		dip, dipV = spring(dip, dipV, 0, dt, 22)
++		-- The fire punch is a tiny pitch and roll that returns to zero in about
++		-- a tenth of a second. before() undoes it each frame, so aim never drifts.
++		punch, punchV = spring(punch, punchV, 0, dt, 30)
+ 		-- Keep the spring running beneath ADS so releasing aim doesn't
+ 		-- restart the stride or snap a sideways bank back to level.
+ 		local free = 1 - aim
+-		offset = CFrame.new(0, (bob - dip * amount) * free, 0) * CFrame.Angles(0, 0, bank * free)
++		local punchScale = punch * shake * (1 - aim * 0.65)
++		offset = CFrame.new(0, (bob - dip * amount * shake) * free, 0)
++			* CFrame.Angles(punchScale, 0, bank * free + punchScale * 0.35)
+ 		if first then
+ 			offset += cam.CFrame:VectorToObjectSpace(Vector3.yAxis * stepOffset * amount * free)
+ 		end
+@@ -194,6 +207,10 @@
+ 	end
+ end
+ return {
++	-- Adds recoil velocity in radians per second. MovementFX applies the level.
++	punch = function(strength: number)
++		punchV += 1.25 * strength
++	end,
+ 	weightShift = function()
+ 		return shift, math.min(math.abs(shiftRate) / 16, 1)
+ 	end,
+diff --git a/src/client/Pulse.luau b/src/client/Pulse.luau
+--- a/src/client/Pulse.luau
++++ b/src/client/Pulse.luau
+@@ -6,6 +6,7 @@
+ local Arc = require(shared:WaitForChild("ArcBuild"))
+ local WeaponFeel = require(shared:WaitForChild("WeaponFeel"))
+ local AudioMixer = require(shared:WaitForChild("AudioMixer"))
++local EffectLevels = require(shared:WaitForChild("EffectLevels"))
+ local motionFX = require(script.Parent.MovementFX)
+ local sprintCarry, tacticalCarry = 0, 0
+ local GameAudio = require(script.Parent.GameAudio)
+@@ -209,6 +210,9 @@
+ 	flare.Transparency = math.min(1, 0.35 + t * 0.65)
+ 	local frame = impact
+ 	if frame then
++		-- Reduce flash scales the impact sparks. Full removes them; the main
++		-- trace still marks where the shot landed.
++		local flash = EffectLevels.Flash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
+ 		for i, spark in sparks do
+ 			local angle = i * 2 * math.pi / #sparks + traceAt % 6
+ 			local distance = (0.12 + t * (0.55 + 0.15 * (i % 3)))
+@@ -216,7 +220,7 @@
+ 				* CFrame.Angles(0, 0, angle)
+ 				* CFrame.new(distance, 0, 0.09 + t * 0.38)
+ 				* CFrame.Angles(0, 1.1, 0)
+-			spark.Transparency = t * t
++			spark.Transparency = if flash <= 0 then 1 else math.clamp(1 - (1 - t * t) * (0.5 + 0.5 * flash), 0, 1)
+ 		end
+ 	end
+ 	if t == 1 then
+@@ -499,6 +503,9 @@
+ 	local strike = if phaseStrike > 0 and phaseStrike < 1 then math.sin(math.pi * phaseStrike) else 0
+ 	local selected = meleeProp.selected(h:GetAttribute("VFSlot"), stowed, mode)
+ 	local reduced = player:GetAttribute("VFReducedMotion") == true
++	-- FEEL-PASS-33: Reduce camera shake and Reduce flash (Off, Low, Full).
++	local shake = EffectLevels.Shake(player:GetAttribute("VFReduceShake"))
++	local flash = EffectLevels.Flash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
+ 	local reloading = refill ~= nil
+ 	local now = os.clock()
+ 	-- Freeze the last reload pose when the server clears VFRefill, then fade it
+@@ -637,11 +644,14 @@
+ 	end
+ 	fadeTrace(now)
+ 	-- Muzzle flash is local feedback; the tracer still follows the server reply.
+-	local flashOn = now < flashUntil and not reduced and not player:GetAttribute("VFReducedFlash")
+-	muzzleFlash.Transparency = if flashOn then 0.05 else 1
++	local flashOn = now < flashUntil and not reduced and flash > 0
++	muzzleFlash.Transparency = if flashOn then 0.05 + 0.5 * (1 - flash) else 1
+ 	if flashOn then
++		local size = 0.16 * (0.6 + 0.4 * flash)
++		muzzleFlash.Size = v(size, size, size)
+ 		muzzleFlash.CFrame = CFrame.new(core.Position) * CFrame.Angles(0, now * 31, 0)
+ 	end
++	muzzleLight.Brightness = 2.4 * flash
+ 	muzzleLight.Enabled = flashOn
+ 	dot.Visible = aligned and now >= hitUntil
+ 	aimDot.Visible = not aligned and not reloading and now >= hitUntil
+@@ -655,7 +665,7 @@
+ 	confirm.Visible = now < hitUntil
+ 	if confirm.Visible then
+ 		local age = math.clamp(1 - (hitUntil - now) / 0.16, 0, 1)
+-		confirmScale.Scale = if reduced then 1 else 1.35 - 0.35 * age
++		confirmScale.Scale = if reduced then 1 else 1 + (0.35 - 0.35 * age) * shake
+ 	else
+ 		confirmScale.Scale = 1
+ 	end
+@@ -665,7 +675,9 @@
+ 	local displayedMode = if mode == "Focus" and not focus then "Idle" else mode
+ 	updateHUD(cam, displayedMode, hits, charge, stowed, refill ~= nil, phase)
+ 	reticle.Visible = not stowed and not dodge
+-	local recoil = if reduced then 0 else kick * (1 - view.aim * 0.72)
++	local recoil = if reduced
++		then 0
++		else kick * (1 - view.aim * 0.72) * EffectLevels.Kick(player:GetAttribute("VFReduceShake"))
+ 	local carry = cyber.draw(h, first, stowed, dt, recoil)
+ 	local sidearm = not stowed and catalog.get(id).kind == "HANDGUN"
+ 	if stowed or (first and mode == "Mantle") then
+@@ -923,6 +935,9 @@
+ 		trialView.fire()
+ 	end
+ 	flashUntil = now + 0.04
++	-- Short camera punch scaled by Reduce camera shake. It restores itself
++	-- and never rotates the aim point.
++	motionFX.punch(impulse)
+ 	shotToken += 1
+ 	fireEdge = true
+ 	local p = point(cam)
+diff --git a/tests/ProfileSchema.spec.luau b/tests/ProfileSchema.spec.luau
+--- a/tests/ProfileSchema.spec.luau
++++ b/tests/ProfileSchema.spec.luau
+@@ -18,7 +18,7 @@
+ 	check(profile.settings[id] == value, "default setting " .. id)
+ 	settingCount += 1
+ end
+-check(settingCount == 17, "seventeen persisted settings")
++check(settingCount == 19, "nineteen persisted settings")
+ local other = schema.New()
+ other.settings.VFTextScale = 130
+ other.owned.op_phantom = true
+@@ -34,6 +34,10 @@
+ check(schema.Setting("VFReducedMotion", true) == true, "boolean toggle accepted")
+ check(schema.Setting("VFReducedMotion", 1) == true, "numeric toggle accepted")
+ check(schema.Setting("VFReducedMotion", "yes") == nil, "bad toggle rejected")
++check(schema.Setting("VFReduceShake", "Low") == "Low", "reduce camera shake accepts Low")
++check(schema.Setting("VFReduceShake", "Max") == nil, "reduce camera shake rejects unknown level")
++check(schema.Setting("VFReduceFlash", "Full") == "Full", "reduce flash accepts Full")
++check(schema.Setting("VFReduceFlash", 0) == nil, "reduce flash rejects a number")
+ check(schema.Setting("VFVolumeMaster", 250) == 100, "number clamps to max")
+ check(schema.Setting("VFVolumeMaster", -20) == 0, "number clamps to min")
+ check(schema.Setting("VFVolumeMaster", 0 / 0) == nil, "NaN rejected")
+diff --git a/src/shared/EffectLevels.luau b/src/shared/EffectLevels.luau
+new file mode 100644
+--- /dev/null
++++ b/src/shared/EffectLevels.luau
+@@ -0,0 +1,64 @@
++--!strict
++-- FEEL-PASS-33: shared accessibility levels for camera shake and screen flash.
++-- Pure Luau (no Roblox APIs) so Lune specs can verify every rule.
++-- "Off" keeps the full effect. "Low" is the default mild reduction. "Full" is
++-- the strongest reduction. These settings only scale presentation; they never
++-- change damage, aim, cadence, rewards or input.
++local EffectLevels = {}
++
++EffectLevels.Values = table.freeze({ "Off", "Low", "Full" })
++EffectLevels.Default = "Low"
++
++local ShakeScale = table.freeze({ Off = 1, Low = 0.5, Full = 0 })
++local FlashScale = table.freeze({ Off = 1, Low = 0.5, Full = 0 })
++-- Weapon kick is never removed: the viewmodel still reads as firing, and
++-- recoil never moves the aim point.
++local KickScale = table.freeze({ Off = 1, Low = 0.8, Full = 0.55 })
++
++-- Accepts only the three named levels. Anything else falls back to the
++-- supplied fallback, then to the shipped default.
++function EffectLevels.Sanitize(value: any, fallback: string?): string
++	if type(value) == "string" and ShakeScale[value] ~= nil then
++		return value
++	end
++	if type(fallback) == "string" and ShakeScale[fallback] ~= nil then
++		return fallback
++	end
++	return EffectLevels.Default
++end
++
++-- One stepper move: -1 goes toward Off (more effect), +1 toward Full (more
++-- reduction). It clamps at both ends so the setting never wraps silently.
++function EffectLevels.Step(value: any, direction: number): string
++	local index = table.find(EffectLevels.Values, EffectLevels.Sanitize(value)) or 2
++	local step = if direction > 0 then 1 elseif direction < 0 then -1 else 0
++	return EffectLevels.Values[math.clamp(index + step, 1, #EffectLevels.Values)]
++end
++
++-- The legacy boolean "Reduce flashes" toggle (VFReducedFlash = true) still
++-- means Full. A missing new attribute uses the fallback level.
++function EffectLevels.Resolve(level: any, legacy: any, fallback: string?): string
++	if legacy == true then
++		return "Full"
++	end
++	return EffectLevels.Sanitize(level, fallback)
++end
++
++-- 1 = full effect, 0 = removed. Multiplies camera punch, landing weight and
++-- HUD pop/punch motion.
++function EffectLevels.Shake(level: any, legacy: any?, fallback: string?): number
++	return ShakeScale[EffectLevels.Resolve(level, legacy, fallback)]
++end
++
++-- 1 = full effect, 0 = removed. Multiplies muzzle flash, tracer sparks, hit
++-- marker pop and the red damage edge.
++function EffectLevels.Flash(level: any, legacy: any?, fallback: string?): number
++	return FlashScale[EffectLevels.Resolve(level, legacy, fallback)]
++end
++
++-- Viewmodel recoil multiplier. Always above zero.
++function EffectLevels.Kick(level: any, fallback: string?): number
++	return KickScale[EffectLevels.Sanitize(level, fallback)]
++end
++
++return table.freeze(EffectLevels)
+diff --git a/tests/effectLevels.spec.luau b/tests/effectLevels.spec.luau
+new file mode 100644
+--- /dev/null
++++ b/tests/effectLevels.spec.luau
+@@ -0,0 +1,84 @@
++local levels = require("../src/shared/EffectLevels")
++local schema = require("../src/shared/ProfileSchema")
++
++local count = 0
++local function check(condition: boolean, name: string)
++	assert(condition, name)
++	count += 1
++end
++
++-- FEEL-PASS-33: three named levels, Low by default.
++check(#levels.Values == 3, "three effect levels")
++check(levels.Values[1] == "Off" and levels.Values[2] == "Low" and levels.Values[3] == "Full", "level order")
++check(levels.Default == "Low", "default level is Low")
++
++-- Validation.
++check(levels.Sanitize("Off") == "Off", "off accepted")
++check(levels.Sanitize("Low") == "Low", "low accepted")
++check(levels.Sanitize("Full") == "Full", "full accepted")
++check(levels.Sanitize(nil) == "Low", "missing value uses default")
++check(levels.Sanitize("off") == "Low", "wrong case rejected")
++check(levels.Sanitize(1) == "Low", "number rejected")
++check(levels.Sanitize("Max", "Full") == "Full", "invalid value uses explicit fallback")
++check(levels.Sanitize(nil, "Bogus") == "Low", "invalid fallback uses default")
++
++-- One stepper move clamps at both ends.
++check(levels.Step("Low", 1) == "Full", "plus increases reduction")
++check(levels.Step("Low", -1) == "Off", "minus decreases reduction")
++check(levels.Step("Off", -1) == "Off", "off clamps low")
++check(levels.Step("Full", 1) == "Full", "full clamps high")
++check(levels.Step("Off", 0) == "Off", "zero keeps value")
++check(levels.Step(nil, 1) == "Full", "missing value steps from default")
++check(levels.Step("Low", 1) ~= "Off" and levels.Step("Full", 1) ~= "Off", "stepper never wraps")
++
++-- Scales: Off keeps everything, Low halves, Full removes.
++check(levels.Shake("Off") == 1, "shake off keeps full effect")
++check(levels.Shake("Low") == 0.5, "shake low halves the effect")
++check(levels.Shake("Full") == 0, "shake full removes the effect")
++check(levels.Flash("Off") == 1, "flash off keeps full effect")
++check(levels.Flash("Low") == 0.5, "flash low halves the effect")
++check(levels.Flash("Full") == 0, "flash full removes the effect")
++check(levels.Shake(nil) == 0.5 and levels.Flash(nil) == 0.5, "missing attributes default to Low")
++check(levels.Kick("Off") == 1 and levels.Kick("Low") == 0.8 and levels.Kick("Full") == 0.55, "weapon kick scales")
++check(levels.Kick("Full") > 0, "full shake keeps weapon kick readable")
++check(levels.Flash("Low", true) == 0, "legacy reduce-flashes toggle means Full")
++check(levels.Shake("Off", true) == 0, "legacy toggle also reduces shake")
++check(levels.Flash("Full", false) == 0, "legacy false keeps the new level")
++check(levels.Shake("Off", false) == 1, "legacy false keeps the chosen shake level")
++
++-- Profile schema stores and validates both settings, with the same level list.
++for _, id in { "VFReduceShake", "VFReduceFlash" } do
++	local rule = schema.SettingRules[id]
++	check(rule ~= nil and rule.kind == "option", id .. " is an option")
++	check(#rule.values == #levels.Values, id .. " has the same level count")
++	for index, value in levels.Values do
++		check(rule.values[index] == value, id .. " level " .. value .. " matches")
++	end
++end
++local profile = schema.New()
++check(profile.settings.VFReduceShake == "Low", "new profiles default shake Low")
++check(profile.settings.VFReduceFlash == "Low", "new profiles default flash Low")
++check(
++	schema.SetSetting(profile, "VFReduceShake", "Full") == true and profile.settings.VFReduceShake == "Full",
++	"shake level saved"
++)
++check(
++	schema.SetSetting(profile, "VFReduceFlash", "Off") == true and profile.settings.VFReduceFlash == "Off",
++	"flash level saved"
++)
++check(
++	schema.SetSetting(profile, "VFReduceShake", "Ultra") == false and profile.settings.VFReduceShake == "Full",
++	"bad level rejected"
++)
++check(schema.SetSetting(profile, "VFReduceFlash", "full") == false, "wrong case level rejected")
++check(schema.Setting("VFReduceShake", "Off") == "Off", "schema accepts off")
++check(schema.Setting("VFReduceFlash", "Low") == "Low", "schema accepts low")
++check(schema.Setting("VFReduceFlash", nil) == nil, "missing setting rejected")
++local clean = schema.Sanitize({ settings = { VFReduceShake = "Full", VFReduceFlash = "Max" } })
++check(clean.settings.VFReduceShake == "Full", "saved shake level kept")
++check(clean.settings.VFReduceFlash == "Low", "saved bad flash level falls back to Low")
++local migrated = schema.Migrate({ VFReducedFlash = true, VFTextScale = 115 })
++check(migrated.settings.VFReducedFlash == true, "legacy v0 toggle migrates")
++check(migrated.settings.VFReduceFlash == "Low", "v0 profile gains default flash level")
++
++print(string.format("effectLevels.spec.luau: %d checks passed", count))

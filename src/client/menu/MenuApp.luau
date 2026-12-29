@@ -17,6 +17,7 @@ local MenuData = require(shared:WaitForChild("MenuData"))
 local MenuState = require(shared:WaitForChild("MenuState"))
 local RankData = require(shared:WaitForChild("RankData"))
 local ProfileSchema = require(shared:WaitForChild("ProfileSchema"))
+local EffectLevels = require(shared:WaitForChild("EffectLevels"))
 local Components = require(script.Parent.Components)
 local RankBadge = require(script.Parent.RankBadge)
 local Screens = require(script.Parent.Screens)
@@ -26,7 +27,6 @@ local DeployScreen = require(script.Parent.DeployScreen)
 local AudioBus = require(script.Parent.AudioBus)
 local CameraPolicy = require(script.Parent.Parent:WaitForChild("CameraPolicy"))
 local Inputs = require(script.Parent.Parent:WaitForChild("Inputs"))
-local GameAudio = require(script.Parent.Parent:WaitForChild("GameAudio"))
 local MouseLook = require(script.Parent.Parent:WaitForChild("MouseLook"))
 local TrialSelection = require(shared:WaitForChild("TrialSelection"))
 
@@ -102,10 +102,7 @@ local function readProfile(): MenuData.Profile
 	if typeof(mode) == "string" then
 		p.mode = mode
 	end
-	local operator = player:GetAttribute("VFOperator")
-	if typeof(operator) == "string" and MenuData.Operator(operator) then
-		p.operator = operator
-	end
+	MenuData.ReadOperators(p, player:GetAttribute("VFOperator"), playerGui:GetAttribute("VFOwnedOperators"))
 	local primary = player:GetAttribute("VFPrimary")
 	if typeof(primary) == "string" and MenuData.Weapon(primary) then
 		p.primary = primary
@@ -367,7 +364,9 @@ end
 
 local function refreshProfileLine()
 	local profile = readProfile()
-	profileLabel.Text = if #MenuData.Products > 0 then string.format("%s  /  %d CR", player.DisplayName, profile.credits) else player.DisplayName
+	profileLabel.Text = if #MenuData.Products > 0
+		then string.format("%s  /  %d CR", player.DisplayName, profile.credits)
+		else player.DisplayName
 end
 
 -- Rank changes are announced only when the published VFLevel rises.
@@ -447,7 +446,11 @@ local function applyLayout()
 	headerShade.Size = UDim2.new(1, 240, 0, chrome.contentY - lift + 114)
 	-- Play is an entry point into the harbor. Deeper pages use the same
 	-- buttons in a short top row to free up both equipment lanes.
-	sideNav = lobby and safeW >= 1080 and safeH >= 605 and not state.playlistExpanded and readProfile().queue ~= "queued"
+	sideNav = lobby
+		and safeW >= 1080
+		and safeH >= 605
+		and not state.playlistExpanded
+		and readProfile().queue ~= "queued"
 	navList.FillDirection = if sideNav then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
 	local rowH = math.clamp(math.round(safeH * 0.057), 43, 64)
 	if sideNav then
@@ -457,9 +460,11 @@ local function applyLayout()
 	end
 	for _, id in navOrder do
 		local button = navButtons[id]
-		button.Size = if sideNav then UDim2.new(1, 0, 0, rowH)
+		button.Size = if sideNav
+			then UDim2.new(1, 0, 0, rowH)
 			else UDim2.new(1 / #navOrder, -TAB_GAP * (#navOrder - 1) / #navOrder, 1, 0)
-		button.TextSize = if sideNav then math.floor(rowH * 0.66)
+		button.TextSize = if sideNav
+			then math.floor(rowH * 0.66)
 			else math.clamp(math.round(18 * s), if safeW < 580 then 12 else 13, 20)
 	end
 	local y = chrome.contentY - lift
@@ -473,7 +478,6 @@ local function applyLayout()
 	toast.Position = UDim2.new(0.5, 0, 1, -18)
 	toast.Size = UDim2.new(0.6, 0, 0, 26)
 	toast.TextSize = MenuTheme.TextSize(12, s, textScale())
-
 end
 
 local function clearToasts()
@@ -524,7 +528,6 @@ navigate = function(id: string)
 		return
 	end
 	state.playlistExpanded = false
-	GameAudio.Play("RelayLink", { speed = 1.65, volume = 0.38 })
 	sound(if id == "play" then "back" else "hover")
 	rebuild()
 end
@@ -568,6 +571,13 @@ local function setSetting(id: string, direction: number)
 		persistSetting(id)
 		return
 	end
+	if id == "VFReduceShake" or id == "VFReduceFlash" then
+		-- Off, Low, Full: minus keeps more effect, plus reduces more.
+		player:SetAttribute(id, EffectLevels.Step(current, direction))
+		sound("confirm")
+		persistSetting(id)
+		return
+	end
 	if id == "VFReducedMotion" or id == "VFReducedFlash" or id == "VFColorblind" then
 		-- Minus sets OFF and plus sets ON, so the stepper never flips backwards.
 		player:SetAttribute(id, direction > 0)
@@ -603,7 +613,7 @@ end
 local closeMenu: () -> ()
 
 local rejected: string? = nil
-local function deploy(mapId: string)
+local function deploy(mapId: string, explore: string?)
 	if deployHandle then
 		return
 	end
@@ -624,7 +634,8 @@ local function deploy(mapId: string)
 	local token = deployToken + 1
 	deployToken = token
 	sound("deploy")
-	if not (player:GetAttribute("VFReducedMotion") == true) then
+	local deployFlash = EffectLevels.Flash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
+	if not (player:GetAttribute("VFReducedMotion") == true) and deployFlash > 0 then
 		fadePush.Visible = true
 		fadePush.BackgroundTransparency = 1
 		TweenService:Create(
@@ -643,20 +654,27 @@ local function deploy(mapId: string)
 	end
 	local harbor = mapId == "DeadHarbor"
 	local versus = harbor and ReplicatedStorage:GetAttribute("VFPvP") == true
-	local rotation = if versus
-		then require(shared.MapRotationConfig).Get(ReplicatedStorage:GetAttribute("VFRotationMap"))
+	local rotation = if explore
+		then require(shared.MapRotationConfig).Get(explore)
+		elseif versus then require(shared.MapRotationConfig).Get(ReplicatedStorage:GetAttribute("VFRotationMap"))
 		else nil
 	local spec = require(shared.GameModeConfig).Get(ReplicatedStorage:GetAttribute("VFMatchMode"))
 	local handle = DeployScreen.Show(
 		{
 			id = if rotation then rotation.id else map.id,
 			name = if rotation then rotation.name elseif harbor then map.name else "Foundry",
-			mode = if versus then spec.label elseif harbor then "SOLO RELAY" else "PRACTICE",
-			objective = if versus then spec.objective
+			mode = if explore
+				then "SOLO EXPLORE"
+				elseif versus then spec.label
+				elseif harbor then "SOLO RELAY"
+				else "PRACTICE",
+			objective = if explore
+				then "Explore this existing arena at your own pace. No mission or match scoring."
+				elseif versus then spec.objective
 				elseif harbor then "Link all three relays and eliminate a guard with a firearm."
 				else map.objective,
-			tip = map.tip,
-			status = map.status,
+			tip = if explore then "Return to the lobby from the menu when you finish exploring." else map.tip,
+			status = if explore then "Exploration" else map.status,
 			accent = map.accent,
 		},
 		layout,
@@ -679,7 +697,7 @@ local function deploy(mapId: string)
 				deployHandle = nil
 			end
 			MenuState.EndDeploy(state)
-			deploy(mapId)
+			deploy(mapId, explore)
 		end
 	)
 	deployHandle = handle
@@ -701,14 +719,19 @@ local function deploy(mapId: string)
 				handle.fail(rejected)
 				return
 			end
-			local step = MenuState.DeployStep(mapId, player:GetAttribute("VFDeployReady"), player:GetAttribute("VFQueue"), sent)
-			if step == "enter" then
+			local step =
+				MenuState.DeployStep(mapId, player:GetAttribute("VFDeployReady"), player:GetAttribute("VFQueue"), sent)
+			if step == "enter" and (not explore or player:GetAttribute("VFExploreMap") == explore) then
 				ready = true
 				break
 			elseif step == "request" and resolveRemote() then
 				sent = true
-				handle.setStage("JOINING MATCH")
-				send("Deploy", mapId)
+				handle.setStage(if explore then "OPENING ARENA" else "JOINING MATCH")
+				if explore then
+					send("ExploreMap", explore)
+				else
+					send("Deploy", mapId)
+				end
 			end
 			RunService.Heartbeat:Wait()
 		end
@@ -720,7 +743,7 @@ local function deploy(mapId: string)
 			return
 		end
 		-- Resolve again once the server has admitted a second player and chosen the arena.
-		if harbor and ReplicatedStorage:GetAttribute("VFPvP") then
+		if harbor and not explore and ReplicatedStorage:GetAttribute("VFPvP") then
 			local assigned = require(shared.MapRotationConfig).Get(ReplicatedStorage:GetAttribute("VFRotationMap"))
 			local current = require(shared.GameModeConfig).Get(ReplicatedStorage:GetAttribute("VFMatchMode"))
 			if assigned and (not rotation or rotation.id ~= assigned.id or current.id ~= spec.id) then
@@ -736,7 +759,10 @@ local function deploy(mapId: string)
 				deployHandle = nil
 			end
 			MenuState.EndDeploy(state)
-			if player:GetAttribute("VFDeployReady") == mapId then
+			if
+				player:GetAttribute("VFDeployReady") == mapId
+				and (not explore or player:GetAttribute("VFExploreMap") == explore)
+			then
 				closeMenu()
 			else
 				fadePush.Visible = false
@@ -789,7 +815,8 @@ rebuild = function()
 			NumberSequenceKeypoint.new(0.79, 0.23),
 			NumberSequenceKeypoint.new(1, 0.06),
 		})
-		elseif state.destination == "challenges" then (if layout.width < layout.height then portraitShade
+		elseif state.destination == "challenges" then (if layout.width < layout.height
+			then portraitShade
 			else NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 0.20),
 				NumberSequenceKeypoint.new(0.30, 0.90),
@@ -797,8 +824,7 @@ rebuild = function()
 				NumberSequenceKeypoint.new(if layout.width < 740 then 0.51 else 0.64, 0.10),
 				NumberSequenceKeypoint.new(1, 0.04),
 			}))
-		elseif state.destination == "store"
-		then NumberSequence.new({
+		elseif state.destination == "store" then NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0.005),
 			NumberSequenceKeypoint.new(0.41, 0.10),
 			NumberSequenceKeypoint.new(0.61, 0.78),
@@ -818,9 +844,12 @@ rebuild = function()
 	if activeBtn and #navOrder > 0 then
 		local idx = table.find(navOrder, state.destination) or 1
 		local width = (nav.Size.X.Offset - TAB_GAP * (#navOrder - 1)) / #navOrder
-		local targetPos = if sideNav then nav.Position + UDim2.fromOffset(-16, 9)
+		local targetPos = if sideNav
+			then nav.Position + UDim2.fromOffset(-16, 9)
 			else nav.Position + UDim2.fromOffset((idx - 1) * (width + TAB_GAP), nav.Size.Y.Offset - 2)
-		local targetSize = if sideNav then UDim2.fromOffset(4, activeBtn.Size.Y.Offset - 18) else UDim2.fromOffset(width, 2)
+		local targetSize = if sideNav
+			then UDim2.fromOffset(4, activeBtn.Size.Y.Offset - 18)
+			else UDim2.fromOffset(width, 2)
 		if tabUnderlineTween then
 			tabUnderlineTween:Cancel()
 			tabUnderlineTween = nil
@@ -946,6 +975,9 @@ ctx = setmetatable({
 		playlist = function(id: string)
 			send("Playlist", id)
 		end,
+		selectUtility = function(id: string)
+			send("SetUtility", id)
+		end,
 		trial = function(value: any, label: string?)
 			local request: any = nil
 			if type(value) == "table" then
@@ -995,6 +1027,9 @@ ctx = setmetatable({
 			end
 		end,
 		deploy = deploy,
+		explore = function(id: string)
+			deploy("DeadHarbor", id)
+		end,
 		vote = function(id: number, map: string)
 			send("MapVote", { id = id, map = map })
 		end,
@@ -1423,7 +1458,17 @@ task.spawn(function()
 				end
 				return
 			end
-			local message = if reason == "Unavailable" then "Match full or ending. Try again shortly."
+			if reason == "UtilitySelection" and type(detail) == "table" then
+				say(
+					if detail.ok == true
+						then "Utility equipped."
+						else "Utility unchanged. Leave the queue or match to change it."
+				)
+				scheduleRefresh()
+				return
+			end
+			local message = if reason == "Unavailable"
+				then "Match full or ending. Try again shortly."
 				elseif reason == "VoteBusy" then "Arena in use. Join the open vote or try Foundry."
 				elseif reason == "VoteTimeout" then "No second player joined. Choose a mode to try again."
 				else nil
@@ -1452,9 +1497,8 @@ scheduleRefresh = function()
 		end
 		local profile = readProfile()
 		state.queue = profile.queue
-		if MenuState.Owns(state, profile.operator) then
-			state.operator = profile.operator
-		end
+		state.owned = table.clone(profile.owned)
+		state.operator = profile.operator
 		if stage then
 			local operator = MenuData.Operator(profile.operator)
 			if operator and stage.operator ~= operator.id then
@@ -1464,6 +1508,7 @@ scheduleRefresh = function()
 		rebuild()
 	end)
 end
+playerGui:GetAttributeChangedSignal("VFOwnedOperators"):Connect(scheduleRefresh)
 local trialSyncQueued = false
 local function syncTrialFromAttrs()
 	if trialSyncQueued then
@@ -1496,6 +1541,7 @@ for _, attribute in
 		"VFQueue",
 		"VFPrimary",
 		"VFSecondary",
+		"VFUtility",
 		"VFTrialPrimary",
 		"VFSide",
 		"VFMelee",
@@ -1546,7 +1592,18 @@ Players.PlayerAdded:Connect(refreshLobbyAccess)
 Players.PlayerRemoving:Connect(refreshLobbyAccess)
 ReplicatedStorage:GetAttributeChangedSignal("VFHarborPlayers"):Connect(refreshLobbyAccess)
 ReplicatedStorage:GetAttributeChangedSignal("VFMatchPhase"):Connect(refreshLobbyAccess)
-for _, key in { "VFMap", "VFPracticeAvailable", "VFVoteMode", "VFRotationMap", "VFMatchMode", "VFPvP", "VFLocalQueue" } do
+for _, key in
+	{
+		"VFMap",
+		"VFPracticeAvailable",
+		"VFVoteMode",
+		"VFRotationMap",
+		"VFNextMap",
+		"VFMatchMode",
+		"VFPvP",
+		"VFLocalQueue",
+	}
+do
 	ReplicatedStorage:GetAttributeChangedSignal(key):Connect(scheduleRefresh)
 end
 GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(scheduleRefresh)
@@ -1643,7 +1700,7 @@ local function reconcileMenu()
 	if not player:GetAttribute("VFDeployReady") then
 		dismissPause()
 	elseif menuOpen and not deployHandle and player:GetAttribute("VFDeployReady") == "DeadHarbor" then
-		deploy("DeadHarbor")
+		deploy("DeadHarbor", player:GetAttribute("VFExploreMap"))
 		return
 	end
 	local action =

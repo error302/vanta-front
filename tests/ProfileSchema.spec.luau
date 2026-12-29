@@ -18,7 +18,7 @@ for id, value in schema.DefaultSettings do
 	check(profile.settings[id] == value, "default setting " .. id)
 	settingCount += 1
 end
-check(settingCount == 17, "seventeen persisted settings")
+check(settingCount == 19, "nineteen persisted settings")
 local other = schema.New()
 other.settings.VFTextScale = 130
 other.owned.op_phantom = true
@@ -34,6 +34,10 @@ check(schema.Setting("VFReducedFlash", "on") == nil, "invalid flash state reject
 check(schema.Setting("VFReducedMotion", true) == true, "boolean toggle accepted")
 check(schema.Setting("VFReducedMotion", 1) == true, "numeric toggle accepted")
 check(schema.Setting("VFReducedMotion", "yes") == nil, "bad toggle rejected")
+check(schema.Setting("VFReduceShake", "Low") == "Low", "reduce camera shake accepts Low")
+check(schema.Setting("VFReduceShake", "Max") == nil, "reduce camera shake rejects unknown level")
+check(schema.Setting("VFReduceFlash", "Full") == "Full", "reduce flash accepts Full")
+check(schema.Setting("VFReduceFlash", 0) == nil, "reduce flash rejects a number")
 check(schema.Setting("VFVolumeMaster", 250) == 100, "number clamps to max")
 check(schema.Setting("VFVolumeMaster", -20) == 0, "number clamps to min")
 check(schema.Setting("VFVolumeMaster", 0 / 0) == nil, "NaN rejected")

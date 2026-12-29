@@ -1,6 +1,20 @@
+PRIORITY 0 stability audit 2026-12-29 | Canonical Play probed read-only: client 0 errors, server 0 script errors (DataStore API-off notice only), pre-existing asset 203785492 warning. Lobby frame sample 25.7 ms mean / 34.3 ms p95 at 1251x484 on this host. Two-client, hardware and clip checks remain open. Evidence docs/evidence/GAMEFEEL-33.
+
+GAMEFEEL-33 (priority 1 slice) READY FOR REVIEW | Reduce camera shake and Reduce flash (Off/Low/Full, default Low) with a short self-restoring fire camera punch; muzzle flash, impact sparks, recoil kick, hit-marker pop, damage edge, score pop, banner travel, landing dip and deploy fade follow the levels. 56 suites pass. Studio runtime and before/after clips NOT RUN (canonical Studio was in another Play session). Next: sync in Edit, verify settings and effects, capture clips. Then the rest of priority 1. Evidence docs/evidence/GAMEFEEL-33/README.md.
+
+PRODUCTION-28 IN PROGRESS | Preserve the 39f8173791f0a3e0 baseline. Profile full-size Harbor and menus, test controls, original assets, lifecycle and recovery in src and tests. Baseline 49 suites, Studio same=144.
+
+2026-12-28 MOVEMENT-STANCE-27 READY FOR REVIEW | Keyboard turn, physical stance and five private item images integrated. Open gates include full-size performance, physical inputs, remote players, peer voice and persistence. See docs/evidence/MOVEMENT-STANCE-27/README.md.
+
+MOBILE-HUD-26 READY FOR REVIEW | Native idle thumb hint and inline health verified in solo Studio. Next verify physical multitouch and thumb reach. See local-work/MOBILE-HUD-26/studio-evidence/FOLLOWUP.md.
+
+RELEASE-21 IN PROGRESS | Production factory kit, score rewards, frame cost, same-server play, voice and ECHO. Base 73390b4 plus mixed 9d4f54a382cd62b0. 46 suites previously green. Preserve trial restrictions and owner work.
+
 VISUAL-UX-04 / LOBBY-RENDER-20 READY FOR REVIEW | Live operator-led loadout, HUD, quay and Low/High lobby. Review local-work/RECOVERY-16/review.html. Hardware performance, art integration and peer results remain open.
 
 RECOVERY-16 READY FOR REVIEW | Tested combined revision 9d4f54a382cd62b0. Server equipment, held items and two camera modes exercised privately. Next verify two real clients, physical inputs and voice. See docs/evidence/RECOVERY-16/README.md.
+
+UI-MOTION-18 READY FOR REVIEW | Reference-matched Equipment and Score Rewards pages with real equipment/reward states; FPS/TPS crouch, prone, dive, recovery, view-change and respawn camera fixes. Studio desktop + phone-sim Play verified; focused Lune and Selene pass. Pending physical controller and phone in-game touch playtest. See docs/evidence/UI-MOTION-18/README.md.
 
 ART-15 READY FOR REVIEW | ARC-7, Spark, ZERO, NOVA, first-person hand and freight pass. PBR maps prepared. Verify as described in docs/evidence/ART-15/README.md when the owner's Play session ends.
 
@@ -14,7 +28,60 @@ HUD-09 READY FOR REVIEW | Combat HUD and Dead Harbor camera pass. Next verify tw
 
 DH-PLAY-08 READY FOR REVIEW | Solo Relay win and two-client TDM placement passed. Open gates are human PvP, actual devices, peer voice, saved selection, ECHO and human textures, and final audio. Continue RECOVERY-07 device checks with this build.
 
-MAP-10 IN PROGRESS | Offline rebuild tag Atlas24 (rojo build, Harbor bake, gallery bake, all Lune specs, selene 0/0/0, stylua clean) with preserved owner edits in ControlDesk, HarborHorizon, TrainingView, LobbyStage, MenuApp, Screens, MenuState, tests/menu.spec plus new CameraPolicy, camera.spec and cursors.spec; tests/inputs.spec gained Lobby13 reproduction checks (77 checks). Studio runtime, device and performance gates NOT RUN (no connected Studio session). Evidence docs/evidence/MAP-10. Scenario matrix and logs in docs/evidence/MAP-10/README.md. Rollback 06e2f21.
+RECOVERY-07 READY FOR REVIEW | Continuous five-slide lap and cancellation tests in private Studio. Verify physical controls, long-frame behavior and multiplayer before acceptance. Arsenal still on hold.
+
+RECOVERY-06 READY FOR REVIEW | Private solo route and repeatable input traces captured. Still IN PROGRESS for frame pacing under load, hardware input and multiplayer. Keep arsenal work on hold for owner review.
+
+RECOVERY-05 READY FOR REVIEW | Solo movement chain tested. Next verify sustained direction changes with the owner and on physical inputs, then resolve the canonical equipment gate independently.
+
+RECOVERY-04 READY FOR REVIEW | Solo loadout, ZERO carry, responsive controls and optic switching verified. Next check physical touch and private multiplayer. ECHO-05 still blocked on upload directory visibility.
+
+ECHO-05 BLOCKED | Verify existing body color delivery and allow the candidate directory for the approved head and hair images. Check the materials and animation in solo Play before KINETIC and loadout work. See docs/evidence/ECHO-05/README.md.
+
+ONE EXPERIENCE | Work only in VANTA FRONT `vanta front` PlaceId `85291622942077`. Current repo scripts are in that place. Solo Play at 873x484 showed LOBBY-07 PLAY/STORE/CAREER. 1344×756 / narrow / touch / gamepad / two-client NOT RUN. Not AAA. Not DONE. Local review `.rbxl` files are leftovers.
+
+LOBBY-07 historical local review | `places/LOBBY-07-review.rbxl` hash `4F36C3AC…226C` remains on disk. Do not open it as the working place. Evidence docs/evidence/LOBBY-07.
+
+LOBBY-06 READY FOR REVIEW | Menu type scale, margins, spacing and safe areas on existing pages. Local `places/LOBBY-06-review.rbxl`. Evidence docs/evidence/LOBBY-06. LOBBY-05 / RESCUE-01 / LOBBY-04 / ZERO-ARM-01-work preserved. Not a finished AAA menu. ZERO still olive/flat.
+
+LOBBY-05 READY FOR REVIEW | Mouse BACK no longer restores a gold PLAY focus box. Darker gallery floor. Local `places/LOBBY-05-review.rbxl`. Evidence docs/evidence/LOBBY-05. RESCUE-01 / LOBBY-04 / ZERO-ARM-01-work preserved. ZERO still olive/flat.
+
+RESCUE-01 READY FOR REVIEW | Full-body lobby framing, narrow CTA clearance, darker gallery floor, OPERATORS helmet reserve. Local `places/RESCUE-01-review.rbxl`. Evidence docs/evidence/RESCUE-01. LOBBY-04 / ZERO-ARM-01-work preserved.
+
+LOBBY-04 READY FOR REVIEW | Terminal gallery art reset + portrait camera + quiet PLAY chrome. Local `places/LOBBY-04-review.rbxl`. Evidence docs/evidence/LOBBY-04. LOBBY-03 preserved.
+
+LOBBY-03 READY FOR REVIEW | Lobby presentation/responsive pass on RECOVERY-02 harbor and ZERO. Local `places/LOBBY-03-review.rbxl`. Evidence docs/evidence/LOBBY-03.
+
+OPERATOR-02 REJECTED | NACRE failed director review. Sketchfab download blocked. Sources preserved. Evidence docs/evidence/OPERATOR-02.
+
+OPERATOR-01 IN PROGRESS | KINETIC visual gate failed and prototypes are preserved. Rocketbox Male_Adult_04 native-rig fallback reviewed locally: rest pass, idle/walk deform, jacket-hand clipping remains. Integration BLOCKED. Evidence docs/evidence/OPERATOR-01.
+
+RECOVERY-02 READY FOR REVIEW | Lobby ZERO planted on the harbor deck; boots meet the contact shadow in the 1746x968 Studio capture. Evidence docs/evidence/RECOVERY-02. 1344x756 and 750x381 NOT RUN.
+
+RECOVERY-01 REJECTED | Director review: ZERO floated above the oval in 15_verify_lobby.png. Evidence docs/evidence/RECOVERY-01.
+
+PLAY-FEEL-01 READY FOR REVIEW | Solo spawn-to-death loop played. Keyboard/gamepad walk until Sprint; Nova uses 2×7 encounter damage. Next: ARC-7 hit feedback, two-client Dead Harbor. Evidence docs/evidence/PLAY-FEEL-01.
+
+ART-INTEGRATE-01 READY FOR REVIEW | Inserted approved harbor 112379228547797 and human ZERO 117912996699104 into a local PlaceId 0 review place. Lobby PLAY shows both; ZERO idle is static. Evidence docs/evidence/ART-INTEGRATE-01.
+
+MENU-INTEGRATE-01 READY FOR REVIEW | Merged candidate menu layout, typography, footer, navigation, camera framing and lobby lighting into the canonical checkout. Local PlaceId 0 Studio Play verified tabs, footer, deploy and return at ~873-896x484. 1344x756 and 750x381 NOT RUN. Evidence docs/evidence/MENU-INTEGRATE-01.
+
+CURATED-ART-01-A READY FOR REVIEW | Private import integrated into lobby 85291622942077 behind Config/LobbyEnvironment (asset 112379228547797, isolated group ReplicatedStorage.VF_CuratedHarborAssets_DEV_ONLY, runtime Workspace.VF_LobbyStage.CuratedHarbor). Map/logo/operator/fallback preserved. Desktop 1344x756 and compact 750x381 captured. Native 17.06 ms avg / 19.73 p95 vs 16.67/18.19 before; 16:9 emulated 29.92/40.25 vs 26.00/30.45. Three lobby-practice-lobby loops pass with real keyboard movement (deploy/return via VF_Menu remote, not physical buttons or two clients). Place v154, NOT PUBLISHED. Runtime blocker: EditableImage is disabled in the experience, so the logo shows the procedural shield fallback in Play; no security setting changed. Real touch/gamepad, two clients and phone performance NOT RUN. Evidence docs/evidence/CURATED-ART-01.
+
+CURATED-ART-01 READY FOR REVIEW | Curated harbor lobby candidate rendered in Blender at 1344x756 (43,471 tris) from a few CC BY/CC0 assets; Danly operator and full container pack excluded. Roblox import BLOCKED on owner approval for an upload directory + GLB upload. Native lobby measured 16.67 ms avg / 18.19 p95 (60 FPS cap); 16:9 emulated 26.00 / 30.45. No place or source overwritten, no upload or publish. Evidence docs/evidence/CURATED-ART-01.
+
+FREE FOR ALL mode | Added mode id `FREE FOR ALL` (last standing wins): GameModeConfig entry (teamSize=1, scoreLimit=1, timeLimit=480, killPoints=0, livesPerRound=1), ModeEngine totalAlive/last-standing finish (reason `LAST STANDING`, winner Lumen/Vanta/Draw), Armory playlist entry (FFA), MatchOverlay icon `✚` and status `LAST STANDING`. All 33 Lune suites pass, stylua clean on changed files, selene no new errors; Studio runtime NOT RUN. See docs/evidence/FFA-01. Rollback base 06e2f21.
+QUALITY-01-BRAND READY FOR REVIEW | Real VANTA FRONT logo from the local pixel deck in the lobby/header and loading screen; procedural shield only as fallback; BrandAssets IDs still 0 (no invented ID or upload). Studio 1344x756 and 750x381 captures verified, Deploy visible on compact. Transient intro/loading not captured; two-client/touch/device open. Place v150, not published. Evidence docs/evidence/QUALITY-01/README.md.
+
+QUALITY-01 READY FOR REVIEW | Quality recovery sprint: lobby reference composition, accessible text sizing, narrow stacking, operator framing/idle, harbor dusk/wet atmosphere, six-mode row fix. 35 suites, selene src, stylua, rojo pass. Studio 16:9 lobby, 3x loop and frame times verified; multi-client, touch and device open. Evidence docs/evidence/QUALITY-01. Rollback: place version history.
+
+MERGE-01 READY FOR REVIEW | One VANTA FRONT place: full repo merged into 85291622942077 via Rojo (110 files), saved version 141, not published. Studio Play verified lobby/CAREER/STORE at 873x484 and fixed a playScreen parent bug. DataStore round-trip blocked by Studio API access; input/multiplayer/device/perf and GLB import open. Evidence docs/evidence/MERGE-01. Rollback: place version history.
+
+M7-01-A READY FOR REVIEW | Profile persistence foundation: pure ProfileSchema (58 checks) + server ProfileStore (DataStore, autosave, BindToClose, failed load never saves), wired to settings/remaps/operator/Gunsmith/shots. 34 suites pass, selene src clean, stylua clean, rojo exit 0. Studio round-trip and rejoin NOT RUN. Last-write-wins across servers is a known limitation. Evidence docs/evidence/M7-01-A/README.md. Rollback 06e2f21 plus preserved owner edits.
+
+VF-UI-07 READY FOR REVIEW | Lobby, Armory and marksman pass. PLAY follows the reference layout; CAREER rank ladder; STORE wallet and planned catalog; Gunsmith 6 sockets (729 builds, old codes valid); sniper procedural previews; ZENITH Blender build/GLB/renders. Repaired HEAD ModeEngine syntax and RelayTraversal attrs bugs. 33 suites pass, selene src clean, stylua clean, rojo build exit 0. Studio checks NOT RUN. Evidence docs/evidence/VF-UI-07/README.md. Rollback 06e2f21 plus preserved owner edits.
+
+MAP-10 READY FOR REVIEW | Offline rebuild tag Atlas24 (rojo build, Harbor bake, gallery bake, all Lune specs, selene 0/0/0, stylua clean) with preserved owner edits in ControlDesk, HarborHorizon, TrainingView, LobbyStage, MenuApp, Screens, MenuState, tests/menu.spec plus new CameraPolicy, camera.spec and cursors.spec; tests/inputs.spec gained Lobby13 reproduction checks (77 checks). Studio runtime, device and performance gates NOT RUN (no connected Studio session). Evidence docs/evidence/MAP-10. Scenario matrix and logs in docs/evidence/MAP-10/README.md. Rollback 06e2f21.
 MAP-09 READY FOR REVIEW | Atlas22 on codex/harbor-gameplay. Four revised arenas and a five-map comparison at docs/evidence/MAP-09/index.html. All 31 suites, Selene and StyLua passed. Open docs/ATLAS22_AGENT_HANDOFF.md and begin MAP-10 with Studio Server and three clients in places/DeadHarbor-Atlas22.rbxl. First test same-server pairing, then leave with two still playing. Use places/MapReview-Atlas22.rbxl only for visual inspection. Multiplayer, physical controls and performance remain open. Rollback e90f028.
 
 MAP-08 + LOBBY-10 READY FOR REVIEW | Dock20, codex/harbor-gameplay. Local only. See docs/evidence/MAP-08/README.md for warehouse rooms and docs/evidence/LOBBY-10/README.md for stage checks and the Studio video. Play places/MapReview-Dock20.rbxl and press 5 to inspect the dock. Use places/DeadHarbor-Dock20.rbxl for the game. First unfinished gate is multiplayer and device verification. Run Server & Clients with two players, cancel and rejoin the local queue, add a third and confirm a departure leaves two playing. Test death during pause, results, Play Again and rotation. Rollback 301ea9f.
@@ -124,7 +191,7 @@ All tickets NOT STARTED unless marked otherwise. Use exact IDs in commits and ev
 | M6-03 | M6-01 | Sector Zero original map blockout→art→tests | NOT STARTED |
 | M6-04 | M6-02 | The Grid original map blockout→art→tests | NOT STARTED |
 | M6-05 | M6-03, M6-04 | Map/mode compatibility and rotation, streaming and event cleanup gate | NOT STARTED |
-| M7-01 | M5-06 | Versioned profile, safe test stores, load/save/session and migration tests | NOT STARTED |
+| M7-01 | M5-06 | Versioned profile, safe test stores, load/save/session and migration tests | IN PROGRESS (M7-01-A offline foundation; Studio round-trip and session lock open) |
 | M7-02 | M7-01, M6-05 | Idempotent XP/mastery/medals/challenges and persistence | NOT STARTED |
 | M7-03 | M7-02 | Lobby/Play/Operators/Career/Challenges and training tutorial | NOT STARTED |
 | M7-04 | M7-03 | Full results flow, settings, responsive touch/controller UI, accessibility | NOT STARTED |

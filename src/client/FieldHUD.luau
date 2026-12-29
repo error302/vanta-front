@@ -37,6 +37,7 @@ local function overlay(parent: Instance, width: number, height: number)
 end
 local audio = require(script.Parent.GameAudio)
 local modes = require(ReplicatedStorage.shared.GameModeConfig)
+local EffectLevels = require(ReplicatedStorage.shared.EffectLevels)
 local function build(gui: ScreenGui)
 	local player = game.Players.LocalPlayer
 	-- FieldStatus already shows health. Leave the other Roblox controls untouched.
@@ -393,9 +394,19 @@ local function build(gui: ScreenGui)
 			sector.TextTransparency, briefing.TextTransparency, route.TextTransparency = fade, fade, fade
 			sector.TextStrokeTransparency, briefing.TextStrokeTransparency, route.TextStrokeTransparency = 1, 1, 1
 		end
+		-- FEEL-PASS-33: Reduce flash and Reduce motion scale the red damage
+		-- edge and top line. Low is the default. Full keeps only the low-health
+		-- veil, so taking damage still reads without a bright flash.
 		local quiet = reduced or player:GetAttribute("VFReducedFlash") == true
-		flash.BackgroundTransparency = if quiet then 1 else 1 - math.clamp((damageAt - now) * 2.4, 0, 0.8)
-		local hurt = math.clamp((damageAt - now) / 0.34, 0, 1) * (if quiet then 0.35 else 1)
+		local flashScale =
+			EffectLevels.Flash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
+		if reduced then
+			flashScale *= 0.5
+		end
+		flash.BackgroundTransparency = if quiet
+			then 1
+			else 1 - math.clamp((damageAt - now) * 2.4, 0, 0.8) * (0.35 + 0.65 * flashScale)
+		local hurt = math.clamp((damageAt - now) / 0.34, 0, 1) * (0.35 + 0.65 * flashScale)
 		local life = if h then math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1) else 1
 		local pulse = if quiet then 0 else 0.08 * math.sin(now * 7)
 		local low = if life < 0.32 then (0.24 + pulse) * (1 - life / 0.32) else 0

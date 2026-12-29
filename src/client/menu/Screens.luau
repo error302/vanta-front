@@ -26,7 +26,9 @@ export type Actions = {
 	navigate: (string) -> (),
 	selectOperator: (string) -> (),
 	selectWeapon: (string) -> (),
+	selectUtility: (string) -> (),
 	deploy: (string) -> (),
+	explore: (string) -> (),
 	queue: (string, string?) -> (),
 	vote: (number, string) -> (),
 	setting: (string, number) -> (),
@@ -225,16 +227,26 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local queued = profile.queue == "queued"
 	local pendingMode = ReplicatedStorage:GetAttribute("VFVoteMode")
 	local population = ReplicatedStorage:GetAttribute("VFHarborPlayers") or 0
-	local access = MenuState.HarborAction(population, ReplicatedStorage:GetAttribute("VFPvP") == true,
-		ReplicatedStorage:GetAttribute("VFMatchPhase"), ctx.queueEnabled() and #game:GetService("Players"):GetPlayers() > 1)
+	local access = MenuState.HarborAction(
+		population,
+		ReplicatedStorage:GetAttribute("VFPvP") == true,
+		ReplicatedStorage:GetAttribute("VFMatchPhase"),
+		ctx.queueEnabled() and #game:GetService("Players"):GetPlayers() > 1
+	)
 	local occupied = access == "busy"
 	local choose = harbor and (occupied or access == "choose")
 	local rotationMap = if versus then ReplicatedStorage:GetAttribute("VFRotationMap") or "DeadHarbor" else "DeadHarbor"
 	local rotation = require(shared.MapRotationConfig).Get(rotationMap)
-	local title = if pendingMode then "Map vote" elseif not harbor then "Foundry" elseif rotation then rotation.name else map.name
+	local title = if pendingMode
+		then "Map vote"
+		elseif not harbor then "Foundry"
+		elseif rotation then rotation.name
+		else map.name
 	local mode = if versus then ReplicatedStorage:GetAttribute("VFMatchMode") else Armory.mode()
 	local spec = require(shared.GameModeConfig).Get(mode)
-	local briefingMode = if pendingMode then pendingMode elseif not harbor then "PRACTICE"
+	local briefingMode = if pendingMode
+		then pendingMode
+		elseif not harbor then "PRACTICE"
 		elseif occupied then (if population >= 12 then "FULL" else "IN USE")
 		elseif versus or queued then string.upper(spec.label)
 		elseif choose then "MULTIPLAYER"
@@ -296,6 +308,10 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		Components.Stroke(view, theme.Line, 0.25, 1)
 		local gameModes = require(shared.GameModeConfig)
 		local liveMatch = ReplicatedStorage:GetAttribute("VFPvP") == true
+		local canExplore = MenuData.InBuild("DeadHarbor", active, practice)
+			and not liveMatch
+			and not occupied
+			and not pendingMode
 		local localQueue = ctx.queueEnabled()
 		Components.Button(view, {
 			name = "ClosePlaylist",
@@ -352,8 +368,18 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 				size = UDim2.new(1, 0, 0, fit.selectorHeight),
 				transparency = 1,
 			})
-			local function option(name: string, label: string, detail: string, x: number, y: number,
-				width: number, height: number, disabled: boolean, highlighted: boolean, activate: () -> ())
+			local function option(
+				name: string,
+				label: string,
+				detail: string,
+				x: number,
+				y: number,
+				width: number,
+				height: number,
+				disabled: boolean,
+				highlighted: boolean,
+				activate: () -> ()
+			)
 				local tile = Components.Button(selector, {
 					name = name,
 					text = "",
@@ -387,27 +413,48 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 				})
 			end
 			local available = MenuData.InBuild("DeadHarbor", active, practice)
-			local joining = liveMatch and require(shared.MapRotationConfig).Get(ReplicatedStorage:GetAttribute("VFRotationMap"))
+			local joining = liveMatch
+				and require(shared.MapRotationConfig).Get(ReplicatedStorage:GetAttribute("VFRotationMap"))
 			local soloDisabled = not available or pendingMode ~= nil or occupied
-			option("Map_DeadHarbor", if joining then "JOIN MATCH" else "SOLO RELAY",
+			option(
+				"Map_DeadHarbor",
+				if joining then "JOIN MATCH" else "SOLO RELAY",
 				if soloDisabled then "UNAVAILABLE" elseif joining then string.upper(joining.name) else "DEAD HARBOR",
-				0, 0, fit.locationWidth, fit.locationHeight, soloDisabled, false, function()
+				0,
+				0,
+				fit.locationWidth,
+				fit.locationHeight,
+				soloDisabled,
+				false,
+				function()
 					ctx.state.playlistExpanded = false
 					ctx.actions.deploy("DeadHarbor")
-				end)
+				end
+			)
 			local range = MenuData.InBuild("TrainingFacility", active, practice)
-			option("Map_TrainingFacility", "PRACTICE", if range then "FOUNDRY" else "UNAVAILABLE",
-				fit.locationWidth + fit.locationGap, 0, fit.locationWidth, fit.locationHeight, not range, false, function()
+			option(
+				"Map_TrainingFacility",
+				"PRACTICE",
+				if range then "FOUNDRY" else "UNAVAILABLE",
+				fit.locationWidth + fit.locationGap,
+				0,
+				fit.locationWidth,
+				fit.locationHeight,
+				not range,
+				false,
+				function()
 					ctx.state.playlistExpanded = false
 					ctx.actions.deploy("TrainingFacility")
-				end)
+				end
+			)
 			if not available or liveMatch or occupied then
 				selector.Size = UDim2.new(1, 0, 0, fit.locationHeight)
 				return
 			end
 			Components.Label(selector, {
 				name = "ModeHeading",
-				text = if pendingMode then "JOIN THE OPEN MAP VOTE"
+				text = if pendingMode
+					then "JOIN THE OPEN MAP VOTE"
 					elseif not localQueue then "MULTIPLAYER PREFERENCE"
 					elseif w < 460 then "MULTIPLAYER   /   MAP VOTE NEXT"
 					else "MULTIPLAYER   /   CHOOSE A MODE TO START A MAP VOTE",
@@ -422,22 +469,36 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 				local entry = gameModes.Get(id)
 				local disabled = pendingMode ~= nil and pendingMode ~= id
 				local x = ((i - 1) % fit.modeColumns) * (fit.modeWidth + fit.modeGap)
-				local y = fit.locationHeight + 30 + math.floor((i - 1) / fit.modeColumns) * (fit.modeHeight + fit.modeGap)
-				local detail = if disabled then "UNAVAILABLE" elseif pendingMode then "JOIN VOTE"
+				local y = fit.locationHeight
+					+ 30
+					+ math.floor((i - 1) / fit.modeColumns) * (fit.modeHeight + fit.modeGap)
+				local detail = if disabled
+					then "UNAVAILABLE"
+					elseif pendingMode then "JOIN VOTE"
 					elseif fit.modeWidth >= 290 and fit.modeHeight >= 82 then entry.objective
 					else labels[i]
-				option(id, if fit.modeWidth < 144 then labels[i] else entry.label,
+				option(
+					id,
+					if fit.modeWidth < 144 then labels[i] else entry.label,
 					if not disabled and not pendingMode and fit.modeWidth < 144 then "PVP" else detail,
-					x, y, fit.modeWidth, fit.modeHeight, disabled, pendingMode == id or (not localQueue and Armory.mode() == id),
+					x,
+					y,
+					fit.modeWidth,
+					fit.modeHeight,
+					disabled,
+					pendingMode == id or (not localQueue and Armory.mode() == id),
 					function()
 						if localQueue then
 							ctx.actions.queue("queue", id)
 						else
 							ctx.actions.playlist(id)
 						end
-					end)
+					end
+				)
 			end
-			return
+			if not canExplore then
+				return
+			end
 		end
 
 		local voteId = player:GetAttribute("VFVoteId")
@@ -451,10 +512,19 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		})
 		galleryLabel.LayoutOrder = 2
 		local function refreshClock()
+			if not queued then
+				local nextMap = require(shared.MapRotationConfig).Get(ReplicatedStorage:GetAttribute("VFNextMap"))
+				galleryLabel.Text = "SOLO MAPS  /  "
+					.. (if nextMap then "NEXT: " .. string.upper(nextMap.name) else "CHOOSE MAP")
+				titleLabel.Text = "CHOOSE MODE / MAP"
+				return
+			end
 			local deadline = ReplicatedStorage:GetAttribute("VFVoteEnd")
 			local label = if w < 520 then spec.id else spec.label
 			local remaining = if deadline then math.max(0, math.ceil(deadline - workspace:GetServerTimeNow())) else nil
-			galleryLabel.Text = label .. "   /   " .. (if remaining then tostring(remaining) .. "s" else "WAITING FOR PLAYER")
+			galleryLabel.Text = label
+				.. "   /   "
+				.. (if remaining then tostring(remaining) .. "s" else "WAITING FOR PLAYER")
 			if remaining then
 				titleLabel.Text = "VOTE   /   " .. tostring(remaining) .. "s"
 			else
@@ -588,8 +658,15 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 				size = UDim2.fromOffset(fit.cardWidth, fit.cardHeight),
 				accent = theme.Amber,
 				onActivate = function()
-					if voteId then
+					if queued and voteId then
 						ctx.actions.vote(voteId, entry.id)
+					elseif canExplore then
+						ctx.state.playlistExpanded = false
+						if entry.id == "DeadHarbor" then
+							ctx.actions.deploy(entry.id)
+						else
+							ctx.actions.explore(entry.id)
+						end
 					end
 				end,
 			})
@@ -618,9 +695,18 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			})
 			local key = "VFVotes_" .. entry.id
 			local function refreshVote()
+				if not queued then
+					local nextMap = ReplicatedStorage:GetAttribute("VFNextMap") == entry.id
+					votesLabel.Text = (if entry.id == "DeadHarbor" then "SOLO RELAY" else "SOLO EXPLORE")
+						.. (if nextMap then " / NEXT" else "")
+					nameLabel.TextColor3 = Color3.fromHex(if nextMap then theme.Amber else theme.Text)
+					return
+				end
 				local mine = player:GetAttribute("VFVoteChoice") == entry.id
 				local count = ReplicatedStorage:GetAttribute(key) or 0
-				votesLabel.Text = tostring(count) .. (if count == 1 then " VOTE" else " VOTES") .. (if mine then "  /  YOU" else "")
+				votesLabel.Text = tostring(count)
+					.. (if count == 1 then " VOTE" else " VOTES")
+					.. (if mine then "  /  YOU" else "")
 				nameLabel.TextColor3 = Color3.fromHex(if mine then theme.Amber else theme.Text)
 				votesLabel.TextColor3 = Color3.fromHex(if mine then theme.Amber else theme.Muted)
 			end
@@ -644,8 +730,10 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local portrait = w < h and stacked
 	local tight = h < 150
 	local sideNav = ctx.layout.width >= 1080 and ctx.layout.height >= 605
-	local briefingW = if sideNav then math.clamp(math.round(w * 0.238), 180, 332)
-		elseif portrait then math.max(148, math.floor(w * 0.38)) else math.floor(w * 0.35)
+	local briefingW = if sideNav
+		then math.clamp(math.round(w * 0.238), 180, 332)
+		elseif portrait then math.max(148, math.floor(w * 0.38))
+		else math.floor(w * 0.35)
 	local panelTop = math.clamp(math.round(h * 0.10), 4, 70)
 	local replay = player:GetAttribute("VFMenuReplay") and ctx.lastResult ~= nil
 	local twoLines = h >= 200 and not replay and title:find(" ") ~= nil and #title <= 16
@@ -654,8 +742,13 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	for line in words:gmatch("[^\n]+") do
 		longest = math.max(longest, #line)
 	end
-	local titleSize = math.floor(math.min(heading * (if twoLines then 2.2 else 1.45),
-		briefingW / (0.58 * longest), h * (if twoLines then 0.256 else 0.30)))
+	local titleSize = math.floor(
+		math.min(
+			heading * (if twoLines then 2.2 else 1.45),
+			briefingW / (0.58 * longest),
+			h * (if twoLines then 0.256 else 0.30)
+		)
+	)
 	if sideNav then
 		titleSize = math.min(titleSize, math.floor(h * 0.095))
 	elseif portrait then
@@ -681,7 +774,15 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		end
 	end
 	unbox(briefing)
-	local function mark(host: GuiObject, x: number, y: number, width: number, height: number, angle: number, tint: string)
+	local function mark(
+		host: GuiObject,
+		x: number,
+		y: number,
+		width: number,
+		height: number,
+		angle: number,
+		tint: string
+	)
 		local strip = Components.Frame(host, {
 			position = UDim2.fromOffset(x, y),
 			size = UDim2.fromOffset(width, height),
@@ -766,7 +867,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			else "PARTY --  /  + FRIENDS",
 		size = UDim2.fromScale(1, 1),
 		transparent = true,
-		textSize = if sideNav then math.max(17,small) else small,
+		textSize = if sideNav then math.max(17, small) else small,
 		onActivate = function()
 			local room = h - panelTop - marginB - deployH - kitH - 24
 			-- Very short viewports use a transient right-aligned overlay instead
@@ -791,10 +892,12 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	friendsButton.TextStrokeTransparency = 0.42
 	local deploy = Components.Button(parent, {
 		name = "Btn_DEPLOY",
-		text = if pendingMode then "JOIN VOTE"
+		text = if pendingMode
+			then "JOIN VOTE"
 			elseif choose then "MODES"
 			elseif versus then "JOIN"
-			elseif player:GetAttribute("VFMenuReplay") then "PLAY AGAIN" else "DEPLOY",
+			elseif player:GetAttribute("VFMenuReplay") then "PLAY AGAIN"
+			else "DEPLOY",
 		primary = true,
 		size = UDim2.fromOffset(rightW, deployH),
 		position = UDim2.new(1, -marginR, 1, -marginB),
@@ -842,7 +945,8 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		friendsButton.TextXAlignment = Enum.TextXAlignment.Right
 	end
 	kit.Visible = not portrait and h >= panelTop + socialH + kitH + 12 + deployH + marginB
-	local canSwitch = require(shared.FieldKit).available(game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId)
+	local canSwitch =
+		require(shared.FieldKit).available(game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId)
 	local gunName = if canSwitch then primary.name .. "   /   " .. secondary.name else catalog.get("ar_01").name
 	local info = text(kit, string.upper(operatorName), 0, kitH - 48, 1, 20, small + 1, "71E3F2")
 	local weapons = text(kit, string.upper(gunName), 0, kitH - 28, 1, 27, math.clamp(body + 4, 16, 24), theme.Text)
@@ -867,8 +971,16 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		text(panel, string.upper(tostring(last.mode)) .. "   /   " .. verdict, 0.02, 0, 0.96, 20, small, theme.Text)
 		text(panel, "VANTA  " .. tostring(tonumber(last.vanta) or 0), 0.02, 22, 0.32, 24, body, "72E4F9")
 		text(panel, "LUMEN  " .. tostring(tonumber(last.lumen) or 0), 0.365, 22, 0.33, 24, body, theme.Amber)
-		text(panel, string.format("%d K  %d D", tonumber(last.kills) or 0, tonumber(last.deaths) or 0),
-			0.71, 22, 0.28, 24, small, theme.Text)
+		text(
+			panel,
+			string.format("%d K  %d D", tonumber(last.kills) or 0, tonumber(last.deaths) or 0),
+			0.71,
+			22,
+			0.28,
+			24,
+			small,
+			theme.Text
+		)
 	else
 		local signal = text(parent, string.format("%d ms", ping), 0.02, h - 24, 0.26, 24, small, "B6CADB")
 		signal.Name = "SessionStrip"
@@ -886,14 +998,7 @@ local function careerScreen(ctx: Context, parent: Instance)
 	local list = scroll(parent, ctx)
 	local profile = ctx.profile()
 	local progress = MenuData.Progress(profile.xp)
-	header(
-		ctx,
-		list,
-		"Career",
-		"Rank and combat record.",
-		MenuTheme.Color.Cyan,
-		ctx.actions.back
-	)
+	header(ctx, list, "Career", "Rank and combat record.", MenuTheme.Color.Cyan, ctx.actions.back)
 
 	local rankProgress = RankData.Progress(profile.xp)
 	local form = MenuTheme.Form(ctx.layout.width, ctx.layout.height)
@@ -1021,7 +1126,6 @@ local function careerScreen(ctx: Context, parent: Instance)
 	statTile(ctx, stats, cols[3], 0.19, "Accuracy", accuracy, MenuTheme.Color.Cyan)
 	statTile(ctx, stats, cols[4], 0.19, "Matches", tostring(profile.matches))
 	statTile(ctx, stats, cols[5], 0.19, "Credits", tostring(profile.credits))
-
 end
 
 -- CHALLENGES ---------------------------------------------------------------
@@ -1087,11 +1191,14 @@ local function challengesScreen(ctx: Context, parent: Instance)
 	end
 
 	local back = Components.Button(page, {
-		name = "Back", text = "BACK", transparent = true,
+		name = "Back",
+		text = "BACK",
+		transparent = true,
 		size = UDim2.fromOffset(84, 42),
 		anchor = if portrait then Vector2.xAxis else Vector2.zero,
 		position = UDim2.new(if portrait then 1 else 0, 0, 0, 3),
-		textSize = fs(ctx, 15), onActivate = ctx.actions.back,
+		textSize = fs(ctx, 15),
+		onActivate = ctx.actions.back,
 	})
 	local gui = page:FindFirstAncestorOfClass("ScreenGui")
 	local focus = game:GetService("GuiService")
@@ -1117,22 +1224,32 @@ local function challengesScreen(ctx: Context, parent: Instance)
 
 	local showSession = not portrait and not tight and width >= titleSize * 8.6
 	Components.Label(page, {
-		text = "CHALLENGES", name = "Heading",
+		text = "CHALLENGES",
+		name = "Heading",
 		position = UDim2.fromOffset(left, headY),
-		size = UDim2.fromOffset(width - (if portrait then 94 elseif showSession then width * 0.38 else 0), titleSize + 5),
-		font = MenuTheme.Font.Display, textSize = titleSize,
+		size = UDim2.fromOffset(
+			width - (if portrait then 94 elseif showSession then width * 0.38 else 0),
+			titleSize + 5
+		),
+		font = MenuTheme.Font.Display,
+		textSize = titleSize,
 	})
 	if showSession then
 		Components.Label(page, {
-			text = "THIS SESSION", position = UDim2.fromOffset(left + width * 0.62, headY),
-			size = UDim2.fromOffset(width * 0.38, titleSize + 5), align = Enum.TextXAlignment.Right,
-			font = MenuTheme.Font.Mono, textSize = fs(ctx, 13), color = MenuTheme.Color.Muted,
+			text = "THIS SESSION",
+			position = UDim2.fromOffset(left + width * 0.62, headY),
+			size = UDim2.fromOffset(width * 0.38, titleSize + 5),
+			align = Enum.TextXAlignment.Right,
+			font = MenuTheme.Font.Mono,
+			textSize = fs(ctx, 13),
+			color = MenuTheme.Color.Muted,
 		})
 	end
 	if not tight then
 		Components.Frame(page, {
 			position = UDim2.fromOffset(left, headY + titleSize + 9),
-			size = UDim2.fromOffset(34, 2), color = MenuTheme.Color.Amber,
+			size = UDim2.fromOffset(34, 2),
+			color = MenuTheme.Color.Amber,
 		})
 	end
 	for index, challenge in MenuData.Challenges do
@@ -1140,12 +1257,16 @@ local function challengesScreen(ctx: Context, parent: Instance)
 		local complete = value >= challenge.target
 		local ink = if complete then MenuTheme.StatusColor("Positive", ctx.colorblind()) else MenuTheme.Color.Cyan
 		local row = Components.Frame(page, {
-			name = challenge.id, position = UDim2.fromOffset(left, rowY + (index - 1) * pitch),
-			size = UDim2.fromOffset(width, pitch), transparency = 1,
+			name = challenge.id,
+			position = UDim2.fromOffset(left, rowY + (index - 1) * pitch),
+			size = UDim2.fromOffset(width, pitch),
+			transparency = 1,
 		})
 		local mark = Components.Frame(row, {
-			size = UDim2.fromOffset(9, 9), position = UDim2.fromOffset(3, math.floor(nameSize / 2) - 2),
-			color = ink, transparency = if complete then 0 else 1,
+			size = UDim2.fromOffset(9, 9),
+			position = UDim2.fromOffset(3, math.floor(nameSize / 2) - 2),
+			color = ink,
+			transparency = if complete then 0 else 1,
 		})
 		mark.Rotation = 45
 		local line = Instance.new("UIStroke")
@@ -1154,22 +1275,33 @@ local function challengesScreen(ctx: Context, parent: Instance)
 		local x = if tight then 20 else 24
 		local countW = math.ceil(bodySize * (if complete then 4.8 else 3.7))
 		Components.Label(row, {
-			text = string.upper(challenge.name), name = "Objective",
-			position = UDim2.fromOffset(x, 0), size = UDim2.new(1, -x, 0, nameSize + 4),
-			font = MenuTheme.Font.Heading, textSize = nameSize,
+			text = string.upper(challenge.name),
+			name = "Objective",
+			position = UDim2.fromOffset(x, 0),
+			size = UDim2.new(1, -x, 0, nameSize + 4),
+			font = MenuTheme.Font.Heading,
+			textSize = nameSize,
 		})
 		local detailY = nameSize + (if tight then 4 else 6)
 		Components.Label(row, {
-			text = if challenge.stat == "hits" then string.format("Land %d hits.", challenge.target)
-				elseif challenge.stat == "shots" then string.format("Fire %d rounds.", challenge.target) else challenge.description,
-			position = UDim2.fromOffset(x, detailY), size = UDim2.new(1, -x - countW - 4, 0, bodySize + 3),
-			color = MenuTheme.Color.Muted, textSize = bodySize,
+			text = if challenge.stat == "hits"
+				then string.format("Land %d hits.", challenge.target)
+				elseif challenge.stat == "shots" then string.format("Fire %d rounds.", challenge.target)
+				else challenge.description,
+			position = UDim2.fromOffset(x, detailY),
+			size = UDim2.new(1, -x - countW - 4, 0, bodySize + 3),
+			color = MenuTheme.Color.Muted,
+			textSize = bodySize,
 		})
 		Components.Label(row, {
-			name = "Progress", text = if complete then "COMPLETE" else string.format("%d / %d", value, challenge.target),
+			name = "Progress",
+			text = if complete then "COMPLETE" else string.format("%d / %d", value, challenge.target),
 			position = UDim2.new(1, -countW, 0, detailY),
-			size = UDim2.fromOffset(countW, bodySize + 3), color = ink, font = MenuTheme.Font.Heading,
-			textSize = bodySize, align = Enum.TextXAlignment.Right,
+			size = UDim2.fromOffset(countW, bodySize + 3),
+			color = ink,
+			font = MenuTheme.Font.Heading,
+			textSize = bodySize,
+			align = Enum.TextXAlignment.Right,
 		})
 		local rail, fill = Components.Bar(row, 200, 3, ink, "617285")
 		rail.Position = UDim2.fromOffset(x, detailY + bodySize + (if tight then 6 else 9))
@@ -1198,7 +1330,8 @@ local function storeScreen(ctx: Context, parent: Instance)
 			transparency = 1,
 		})
 		local short = page.AbsoluteSize.Y < 146
-		local title = header(ctx, page, if short then "Store closed" else "Store", "", MenuTheme.Color.Cyan, ctx.actions.back)
+		local title =
+			header(ctx, page, if short then "Store closed" else "Store", "", MenuTheme.Color.Cyan, ctx.actions.back)
 		local back = title:FindFirstChild("Back")
 		if back and back:IsA("TextButton") then
 			if form.portrait then
@@ -1218,7 +1351,8 @@ local function storeScreen(ctx: Context, parent: Instance)
 					outline.Transparency = 1
 				end
 			end
-			if input == Enum.PreferredInput.Gamepad
+			if
+				input == Enum.PreferredInput.Gamepad
 				or (input == Enum.PreferredInput.KeyboardAndMouse and gui and gui:GetAttribute("VFFocusRing"))
 			then
 				focus.SelectedObject = back
@@ -1266,27 +1400,34 @@ local function storeScreen(ctx: Context, parent: Instance)
 	local list = scroll(parent, ctx, true)
 	header(ctx, list, "Store", "", MenuTheme.Color.Cyan, ctx.actions.back)
 	local function row(title: string, detail: string, accent: string)
-		local item = Components.Frame(list,{
+		local item = Components.Frame(list, {
 			size = UDim2.new(1, -8, 0, if form.compact then 58 else 78),
 			transparency = 1,
 		})
 		item.LayoutOrder = nextOrder(list)
-		Components.Label(item,{
-			text = string.upper(title), size = UDim2.new(1, -8, 0, if form.compact then 26 else 36),
-			font = MenuTheme.Font.Heading, textSize = fs(ctx, if form.compact then 18 else 24),
-			color = MenuTheme.Color.Text, truncate = Enum.TextTruncate.AtEnd,
+		Components.Label(item, {
+			text = string.upper(title),
+			size = UDim2.new(1, -8, 0, if form.compact then 26 else 36),
+			font = MenuTheme.Font.Heading,
+			textSize = fs(ctx, if form.compact then 18 else 24),
+			color = MenuTheme.Color.Text,
+			truncate = Enum.TextTruncate.AtEnd,
 		})
-		Components.Label(item,{
-			text = detail, position = UDim2.fromOffset(0, if form.compact then 27 else 37),
-			size = UDim2.new(1, -8, 0, 22), textSize = fs(ctx, 14),
-			color = accent, truncate = Enum.TextTruncate.AtEnd,
+		Components.Label(item, {
+			text = detail,
+			position = UDim2.fromOffset(0, if form.compact then 27 else 37),
+			size = UDim2.new(1, -8, 0, 22),
+			textSize = fs(ctx, 14),
+			color = accent,
+			truncate = Enum.TextTruncate.AtEnd,
 		})
 	end
 	if selected and profile.owned[selected.id] then
 		row(selected.name, "EQUIPPED", MenuTheme.Color.Cyan)
 	end
 	for _, product in MenuData.Products do
-		local state = if profile.owned[product.id] then "OWNED"
+		local state = if profile.owned[product.id]
+			then "OWNED"
 			else string.format("%d %s   /   UNAVAILABLE", product.price, product.currency)
 		if product.id ~= profile.operator then
 			row(product.name, state, MenuTheme.Color.Muted)
@@ -1311,7 +1452,7 @@ local SETTING_ROWS: { Row } = {
 	{
 		id = "VFGraphicsPreset",
 		label = "Graphics preset",
-		hint = "Low uses a static lobby and fewer lights.",
+		hint = "For more FPS, lower Roblox Graphics Quality too.",
 		values = { "Low", "Medium", "High" },
 	},
 	{
@@ -1378,12 +1519,16 @@ local SETTING_ROWS: { Row } = {
 		suffix = "%",
 	},
 	{
-		id = "VFReducedFlash",
-		label = "Reduce flashes",
-		hint = "Hides local muzzle flashes and softens damage cues.",
-		min = 0,
-		max = 1,
-		step = 1,
+		id = "VFReduceFlash",
+		label = "Reduce flash",
+		hint = "Off keeps full muzzle, hit and damage flashes. Low softens them. Full removes them.",
+		values = { "Off", "Low", "Full" },
+	},
+	{
+		id = "VFReduceShake",
+		label = "Reduce camera shake",
+		hint = "Off keeps full camera punch, bob and landing weight. Low softens them. Full removes camera shake.",
+		values = { "Off", "Low", "Full" },
 	},
 	{
 		id = "VFReducedMotion",
@@ -1510,8 +1655,9 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		local hintHeight = math.ceil(hintSize * 1.3) * 2
 		local controlHeight = math.max(40, fs(ctx, 16) + 18)
 		local hintY = 14 + labelHeight + 4
-		local rowHeight = if form.compact and not narrow then 50 elseif columns > 1
-			then gridRow
+		local rowHeight = if form.compact and not narrow
+			then 50
+			elseif columns > 1 then gridRow
 			elseif narrow then hintY + hintHeight + 10 + controlHeight + 12
 			else math.max(76, hintY + hintHeight + 14, controlHeight + 22)
 		local box = if columns > 1
@@ -1530,7 +1676,7 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 			edge.Transparency = 1
 		end
 		if columns == 1 then
-			box.Size = UDim2.new(1,-8,0,rowHeight)
+			box.Size = UDim2.new(1, -8, 0, rowHeight)
 		end
 		-- One control cluster measured from the right edge: [−] gap [value]
 		-- gap [+]. The label column stops 12 px before the minus button.
@@ -1545,7 +1691,10 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		Components.Label(box, {
 			text = row.label,
 			size = labelWidth,
-			position = UDim2.fromOffset(18, math.floor(if form.compact and not narrow then (rowHeight - labelHeight) / 2 else 14)),
+			position = UDim2.fromOffset(
+				18,
+				math.floor(if form.compact and not narrow then (rowHeight - labelHeight) / 2 else 14)
+			),
 			color = MenuTheme.Color.Text,
 			font = MenuTheme.Font.Heading,
 			textSize = labelSize,

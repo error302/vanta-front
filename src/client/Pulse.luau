@@ -6,6 +6,7 @@ local cfg = require(shared:WaitForChild("MovementConfig"))
 local Arc = require(shared:WaitForChild("ArcBuild"))
 local WeaponFeel = require(shared:WaitForChild("WeaponFeel"))
 local AudioMixer = require(shared:WaitForChild("AudioMixer"))
+local EffectLevels = require(shared:WaitForChild("EffectLevels"))
 local motionFX = require(script.Parent.MovementFX)
 local sprintCarry, tacticalCarry = 0, 0
 local GameAudio = require(script.Parent.GameAudio)
@@ -209,6 +210,9 @@ local function fadeTrace(now: number)
 	flare.Transparency = math.min(1, 0.35 + t * 0.65)
 	local frame = impact
 	if frame then
+		-- Reduce flash scales the impact sparks. Full removes them; the main
+		-- trace still marks where the shot landed.
+		local flash = EffectLevels.Flash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
 		for i, spark in sparks do
 			local angle = i * 2 * math.pi / #sparks + traceAt % 6
 			local distance = (0.12 + t * (0.55 + 0.15 * (i % 3)))
@@ -216,7 +220,7 @@ local function fadeTrace(now: number)
 				* CFrame.Angles(0, 0, angle)
 				* CFrame.new(distance, 0, 0.09 + t * 0.38)
 				* CFrame.Angles(0, 1.1, 0)
-			spark.Transparency = t * t
+			spark.Transparency = if flash <= 0 then 1 else math.clamp(1 - (1 - t * t) * (0.5 + 0.5 * flash), 0, 1)
 		end
 	end
 	if t == 1 then
@@ -439,20 +443,34 @@ end
 -- Both gauntlets need a continuous silhouette to the screen edge.
 local triggerSleeve = sleeve:Clone()
 triggerSleeve.Name = "VF_TriggerSleeve"
+-- Use the same plate and accent finishes as the field outfit, on both arms.
+local sleeveColors: { [string]: { string } } = {
+	op_zero = { "4B5961", "D7A954" },
+	op_nova = { "7259B5", "33DCCB" },
+	op_echo = { "9E9582", "D4A657" },
+	op_kifaru = { "343B42", "287578" },
+	op_phantom = { "334868", "65BAE1" },
+	op_ronin = { "41363D", "D5773B" },
+	op_protocol09 = { "ADB6BD", "EB583C" },
+	op_wraith = { "202230", "BE2842" },
+}
 local function matchSleeve()
 	local id = player:GetAttribute("VFOperator") or "op_zero"
-	sleeve:SetAttribute("VFOperator", id)
-	local nova = id == "op_nova"
+	if not sleeveColors[id] then
+		id = "op_zero"
+	end
+	local colors = sleeveColors[id]
 	for _, arm in { sleeve, triggerSleeve } do
-	for _, panel in arm:GetChildren() do
-		if panel:IsA("BasePart") then
-			if panel.Name == "ForearmPlate" then
-				panel.Color = Color3.fromHex(if nova then "7259B5" else "4B5961")
-			elseif panel.Name == "ForearmStrap" or (panel.Name == "Cuff" and panel.Size.X < 0.1) then
-				panel.Color = Color3.fromHex(if nova then "33DCCB" else "D7A954")
+		arm:SetAttribute("VFOperator", id)
+		for _, panel in arm:GetChildren() do
+			if panel:IsA("BasePart") then
+				if panel.Name == "ForearmPlate" then
+					panel.Color = Color3.fromHex(colors[1])
+				elseif panel.Name == "ForearmStrap" or (panel.Name == "Cuff" and panel.Size.X < 0.1) then
+					panel.Color = Color3.fromHex(colors[2])
+				end
 			end
 		end
-	end
 	end
 end
 matchSleeve()
@@ -479,10 +497,15 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		else 0
 	local dodge = mode == "Mantle" or mode == "Roll" or mode == "Dive"
 	local stowed = h:GetAttribute("VFStowed") == true
-	local strike =
-		math.sin(math.pi * math.clamp((workspace:GetServerTimeNow() - (h:GetAttribute("VFStrike") or 0)) / 0.34, 0, 1))
+	-- sin(pi) is slightly positive. End the pose exactly or a second sleeve stays drawn.
+	local strikeAt = h:GetAttribute("VFStrike")
+	local phaseStrike = if strikeAt then (workspace:GetServerTimeNow() - strikeAt) / 0.34 else 0
+	local strike = if phaseStrike > 0 and phaseStrike < 1 then math.sin(math.pi * phaseStrike) else 0
 	local selected = meleeProp.selected(h:GetAttribute("VFSlot"), stowed, mode)
 	local reduced = player:GetAttribute("VFReducedMotion") == true
+	-- FEEL-PASS-33: Reduce camera shake and Reduce flash (Off, Low, Full).
+	local shake = EffectLevels.Shake(player:GetAttribute("VFReduceShake"))
+	local flash = EffectLevels.Flash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
 	local reloading = refill ~= nil
 	local now = os.clock()
 	-- Freeze the last reload pose when the server clears VFRefill, then fade it
@@ -621,9 +644,14 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	end
 	fadeTrace(now)
 	-- Muzzle flash is local feedback; the tracer still follows the server reply.
-	local flashOn = now < flashUntil and not reduced and not player:GetAttribute("VFReducedFlash")
-	muzzleFlash.Transparency = if flashOn then 0.05 else 1
-	muzzleFlash.CFrame = CFrame.new(core.Position) * CFrame.Angles(0, now * 31, 0)
+	local flashOn = now < flashUntil and not reduced and flash > 0
+	muzzleFlash.Transparency = if flashOn then 0.05 + 0.5 * (1 - flash) else 1
+	if flashOn then
+		local size = 0.16 * (0.6 + 0.4 * flash)
+		muzzleFlash.Size = v(size, size, size)
+		muzzleFlash.CFrame = CFrame.new(core.Position) * CFrame.Angles(0, now * 31, 0)
+	end
+	muzzleLight.Brightness = 2.4 * flash
 	muzzleLight.Enabled = flashOn
 	dot.Visible = aligned and now >= hitUntil
 	aimDot.Visible = not aligned and not reloading and now >= hitUntil
@@ -637,7 +665,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	confirm.Visible = now < hitUntil
 	if confirm.Visible then
 		local age = math.clamp(1 - (hitUntil - now) / 0.16, 0, 1)
-		confirmScale.Scale = if reduced then 1 else 1.35 - 0.35 * age
+		confirmScale.Scale = if reduced then 1 else 1 + (0.35 - 0.35 * age) * shake
 	else
 		confirmScale.Scale = 1
 	end
@@ -647,11 +675,15 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local displayedMode = if mode == "Focus" and not focus then "Idle" else mode
 	updateHUD(cam, displayedMode, hits, charge, stowed, refill ~= nil, phase)
 	reticle.Visible = not stowed and not dodge
-	local recoil = if reduced then 0 else kick * (1 - view.aim * 0.72)
+	local recoil = if reduced
+		then 0
+		else kick * (1 - view.aim * 0.72) * EffectLevels.Kick(player:GetAttribute("VFReduceShake"))
 	local carry = cyber.draw(h, first, stowed, dt, recoil)
 	local sidearm = not stowed and catalog.get(id).kind == "HANDGUN"
-	if stowed then
-		model.Parent = nil
+	if stowed or (first and mode == "Mantle") then
+		if model.Parent then
+			model.Parent = nil
+		end
 	elseif not model.Parent then
 		model.Parent = workspace
 	end
@@ -732,9 +764,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 				)
 				* CFrame.Angles(equip.pitch + look.pitch, equip.yaw + look.yaw, equip.roll + look.roll)
 		end
-		if stowed or mode == "Mantle" then
-			model.Parent = nil
-		else
+		if not stowed and mode ~= "Mantle" then
 			model:PivotTo(mount)
 			if reloadMag then
 				local socket = if sidearm then CFrame.new(0, -0.42, 0.18) else CFrame.new(0, -0.36, -0.46)
@@ -765,7 +795,8 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 				-- put both palms below the grip, especially in the close view.
 				local gripBase = if sidearm
 					then mount * CFrame.new(-0.143, -0.146, 0.022) * CFrame.Angles(0.14, -0.19, -0.66)
-					elseif leftGrip then leftGrip.WorldCFrame else mount
+					elseif leftGrip then leftGrip.WorldCFrame
+					else mount
 				local hold = gripBase
 					* CFrame.new(-0.09 * inspect, -0.1 * inspect, 0)
 					* CFrame.Angles(-0.35 * inspect, 0.4 * inspect, 0.3 * inspect)
@@ -805,14 +836,18 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 				local swing = if mode == "Sprint" and not reduced then math.sin(os.clock() * 13) * 0.13 * s else 0
 				hand:PivotTo(
 					if stowed
-						then cam.CFrame * CFrame.new(0.62 * s, -0.57 + swing, -1.21)
-							* (if selected and s == 1 then CFrame.Angles(0, 0.2, 0.42)
-								elseif selected then CFrame.new(-0.05, -0.145, -0.26) * CFrame.Angles(0, 0, -0.24)
-								else CFrame.identity) * (if s == 1
+						then cam.CFrame * CFrame.new(0.62 * s, -0.57 + swing, -1.21) * (if selected and s == 1
+							then CFrame.Angles(0, 0.2, 0.42)
+							elseif selected then CFrame.new(-0.05, -0.145, -0.26) * CFrame.Angles(0, 0, -0.24)
+							else CFrame.identity) * (if s == 1
 							then CFrame.new(-0.45 * strike, 0.28 * strike, -0.66 * strike)
 							else CFrame.identity) * CFrame.Angles(0.2, -0.26 * s, 0)
 						elseif s == -1 then mount * CFrame.new(-0.29, -0.75 + 0.57 * reload.lift, -0.26)
-						elseif sidearm then mount * CFrame.new(0.065, -0.113, 0.195) * CFrame.Angles(-0.12, 0.08, 0.09)
+						elseif sidearm then mount * CFrame.new(0.065, -0.113, 0.195) * CFrame.Angles(
+							-0.12,
+							0.08,
+							0.09
+						)
 						elseif rightGrip then rightGrip.WorldCFrame
 						else mount * CFrame.new(0.01, -0.31, 0.11) * CFrame.Angles(0.06, 0.1, 0)
 				)
@@ -821,9 +856,9 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 			end
 		end
 		if mode ~= "Mantle" and cyber.arc and (sidearm or selected or strike > 0) then
-			local wrist = hands[1]:GetPivot() * v(0,-0.085,0.34)
-			local elbow = cam.CFrame * v(1.11,-1.27,-0.39)
-			triggerSleeve:PivotTo(CFrame.lookAt(wrist,wrist+(wrist-elbow),cam.CFrame.UpVector))
+			local wrist = hands[1]:GetPivot() * v(0, -0.085, 0.34)
+			local elbow = cam.CFrame * v(1.11, -1.27, -0.39)
+			triggerSleeve:PivotTo(CFrame.lookAt(wrist, wrist + (wrist - elbow), cam.CFrame.UpVector))
 			triggerSleeve.Parent = workspace
 		else
 			triggerSleeve.Parent = nil
@@ -900,6 +935,9 @@ local function pulse(remote: RemoteEvent)
 		trialView.fire()
 	end
 	flashUntil = now + 0.04
+	-- Short camera punch scaled by Reduce camera shake. It restores itself
+	-- and never rotates the aim point.
+	motionFX.punch(impulse)
 	shotToken += 1
 	fireEdge = true
 	local p = point(cam)

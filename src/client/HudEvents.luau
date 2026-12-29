@@ -3,6 +3,9 @@ local p = game.Players.LocalPlayer
 local rs = game.ReplicatedStorage
 local A = require(script.Parent.HudArt)
 local kit = require(rs.shared.FieldKit)
+local mobile = require(rs.shared.MobileLayout)
+local EffectLevels = require(rs.shared.EffectLevels)
+local guiService = game:GetService("GuiService")
 local audio = require(script.Parent.GameAudio)
 local W, C, G = A.white, A.cyan, A.amber
 local function sound(id: string)
@@ -90,6 +93,9 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 					table.remove(queue, j)
 				end
 			end
+			-- Confirm the input before queued readiness announcements.
+			table.insert(queue, 1, { i = i, status = status })
+			return
 		end
 		table.insert(queue, { i = i, status = status })
 	end
@@ -122,16 +128,55 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 	local lastTier = 0
 	local size = Vector2.zero
 	local lastTouch = false
+	local lastMatch = false
+	local insetChanged = guiService:GetPropertyChangedSignal("TopbarInset"):Connect(function()
+		size = Vector2.zero
+	end)
+	gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+		size = Vector2.zero
+	end)
+	gui.Destroying:Once(function()
+		insetChanged:Disconnect()
+	end)
+	local noticeCenter, noticeY, noticeScale = 0, 0, 0
 	local base = 1
 	local function update(h: Humanoid, c: Model, now: number)
 		local stamp = h:GetAttribute("VFSpawnAt")
 		local reduced = p:GetAttribute("VFReducedMotion") == true or game.GuiService.ReducedMotionEnabled
+		-- FEEL-PASS-33: damage edges follow Reduce flash; score pop and banner
+		-- travel follow Reduce camera shake. Both default to Low.
+		local shake = EffectLevels.Shake(p:GetAttribute("VFReduceShake"))
+		local flash = EffectLevels.Flash(p:GetAttribute("VFReduceFlash"), p:GetAttribute("VFReducedFlash"))
+		if reduced then
+			flash *= 0.5
+			shake *= 0.5
+		end
 		local touch = game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch
-		if size ~= gui.AbsoluteSize or touch ~= lastTouch then
+		local match = rs:GetAttribute("VFPvP") == true
+		if size ~= gui.AbsoluteSize or touch ~= lastTouch or match ~= lastMatch then
+			lastMatch = match
 			lastTouch = touch
 			size = gui.AbsoluteSize
 			base = math.min(size.X / 1672, size.Y / 790, 1.4)
 			local small = size.X < 900 or size.Y < 440
+			if size.X < size.Y then
+				local bands =
+					mobile.portraitBands(size.X, size.Y, gui.AbsolutePosition.Y, guiService:GetGuiInset().Y, match)
+				noticeCenter, noticeY, noticeScale = bands.noticeCenter, bands.noticeTop, bands.noticeScale
+			else
+				local short = size.Y < 510 or size.X < 580
+				local soloScale = math.clamp(math.min(size.X / 1340, size.Y / 770), 0.58, 1.04)
+				local matchScale = math.clamp(math.min(size.X / 1610, size.Y / 870), 0.48, 1.04)
+				local below = if match
+					then (if short then 27 else 41) + 99 * matchScale
+					else (if short then 23 else 37) + math.ceil(48 * soloScale) + 1 + 24 * math.max(
+						0.72,
+						soloScale
+					)
+				noticeCenter = size.X / 2
+				noticeY = math.ceil(below) + 5
+				noticeScale = math.max(0.45, base)
+			end
 			fs.Scale = math.max(base, if small then 0.415 else 0.63)
 			-- Reserve the launcher, the mobile menu and the full slide-in distance.
 			local offset = if touch
@@ -173,7 +218,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 		oldHealth = h.Health
 		local fade = math.max(
 			if h.Health < 32 then 0.16 else 0,
-			(if reduced then 0.23 else 0.52) * math.max(0, 1 - (now - damage) / 0.42)
+			(if reduced then 0.23 else 0.52) * flash * math.max(0, 1 - (now - damage) / 0.42)
 		)
 		for _, edge in edges do
 			edge.BackgroundTransparency = 1 - fade
@@ -221,7 +266,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 		if score.Visible then
 			local t = math.clamp((age - 0.83) / 0.35, 0, 1)
 			local rise = if reduced then 0 else math.min(1, age / 0.42)
-			scale.Scale = math.max(0.5, base) * (if reduced then 1 else 1 + 0.10 * math.max(0, 1 - age / 0.14))
+			scale.Scale = math.max(0.5, base) * (if reduced then 1 else 1 + 0.10 * shake * math.max(0, 1 - age / 0.14))
 			-- Touch keeps a shorter, lower line clear of the aim and fire buttons.
 			score.AnchorPoint = if touch then Vector2.new(0.5, 0) else Vector2.new(0, 0.5)
 			score.Position = if touch
@@ -261,16 +306,12 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 			sound(if active then "Activate" else "Ready")
 		end
 		local ageB = now - notice
-		banner.Visible = ageB < 1.43 and lastTier > 0
+		banner.Visible = ageB < 1.43 and lastTier > 0 and noticeScale > 0
 		if banner.Visible then
-			bs.Scale = math.max(0.45, base)
-			local top = if size.X < size.Y then 120 elseif rs:GetAttribute("VFPvP") then math.max(52, 132 * base) else math.max(56, 110 * base)
-			banner.Position = UDim2.new(
-				0.5,
-				0,
-				0,
-				math.min(top, size.Y * 0.32) - (if reduced then 0 else 12 * math.max(0, 1 - ageB / 0.14) ^ 2)
-			)
+			bs.Scale = noticeScale
+			-- Enter inside the reserved lane, never slide over the objective text.
+			local offset = if reduced then 0 else 3 * shake * math.max(0, 1 - ageB / 0.14) ^ 2
+			banner.Position = UDim2.fromOffset(noticeCenter, noticeY - offset)
 		end
 	end
 	return { update = update, streak = streak, sound = sound, push = push }

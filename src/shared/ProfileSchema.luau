@@ -25,6 +25,10 @@ export type Profile = {
 
 local Schema: any = {}
 
+-- FEEL-PASS-33: Reduce camera shake and Reduce flash levels. Kept literal
+-- here so this file stays loadable without require; effectLevels.spec checks
+-- that they match src/shared/EffectLevels.luau.
+
 Schema.Version = 1
 -- DataStore name. Versioned so a future schema can migrate without mixing.
 Schema.Key = "VF_Profiles_v2"
@@ -65,6 +69,8 @@ Schema.DefaultSettings = table.freeze({
 	VFVolumeInterface = 80,
 	VFReducedMotion = false,
 	VFReducedFlash = false,
+	VFReduceShake = "Low",
+	VFReduceFlash = "Low",
 	VFCameraMotion = 100,
 	VFTextScale = 100,
 	VFColorblind = false,
@@ -80,6 +86,8 @@ Schema.SettingRules = table.freeze({
 	VFMenuPerspective = { kind = "option", values = { "TPS", "FPS", "Fists" } },
 	VFReducedMotion = { kind = "toggle" },
 	VFReducedFlash = { kind = "toggle" },
+	VFReduceShake = { kind = "option", values = { "Off", "Low", "Full" } },
+	VFReduceFlash = { kind = "option", values = { "Off", "Low", "Full" } },
 	VFColorblind = { kind = "toggle" },
 	VFVolumeMaster = { kind = "number", min = 0, max = 100 },
 	VFVolumeWeapons = { kind = "number", min = 0, max = 100 },

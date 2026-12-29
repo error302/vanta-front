@@ -1,6 +1,7 @@
 --!strict
 -- Remove only our own last local transform before native camera input runs.
 local clips = require(game.ReplicatedStorage.shared.ZeroMotion)
+local EffectLevels = require(game.ReplicatedStorage.shared.EffectLevels)
 local audio = require(script.Parent.GameAudio)
 local mixer = require(game.ReplicatedStorage.shared.AudioMixer)
 local feet = require(script.Parent.Footwork).localFeet
@@ -58,6 +59,7 @@ local old = Vector3.zero
 local floorY: number? = nil
 local stepOffset = 0
 local dip, dipV, airTime, fallSpeed = 0, 0, 0, 0
+local punch, punchV = 0, 0
 local previousBody: Humanoid? = nil
 local nextContact = 0
 local shift, shiftRate = 0, 0
@@ -69,6 +71,7 @@ local function reset()
 	offset = CFrame.identity
 	phase, bank, bob, bankV, bobV = 0, 0, 0, 0, 0
 	dip, dipV, airTime, fallSpeed = 0, 0, 0, 0
+	punch, punchV = 0, 0
 	shift, shiftRate = 0, 0
 	floorY = nil
 	stepOffset = 0
@@ -82,6 +85,7 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 		phase, nextContact, stepOffset = 0, 0, 0
 		shift, shiftRate = 0, 0
 		dip, dipV, airTime, fallSpeed = 0, 0, 0, 0
+		punch, punchV = 0, 0
 		bank, bankV, bob, bobV = 0, 0, 0, 0
 		floorY = nil
 		applied = false
@@ -145,6 +149,9 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 		elseif walking then 0.032
 		else 0
 	local amount = (player:GetAttribute("VFCameraMotion") or 100) / 100
+	-- FEEL-PASS-33: Reduce camera shake scales only the landing weight and the
+	-- short fire punch. Head bob and lean stay under Camera motion.
+	local shake = EffectLevels.Shake(player:GetAttribute("VFReduceShake"))
 	local groundY = root.Position.Y - h.HipHeight
 	local rise = if floorY then groundY - floorY else 0
 	floorY = if ground and walking then groundY else nil
@@ -157,6 +164,7 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 		bank, bob, bankV, bobV = 0, 0, 0, 0
 		shift, shiftRate = 0, 0
 		dip, dipV = 0, 0
+		punch, punchV = 0, 0
 	else
 		-- Follow actual side travel. Keep the spring on the visible arms,
 		-- never on keyboard input, the camera heading or the character root.
@@ -165,10 +173,15 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 		bank, bankV = spring(bank, bankV, (0.024 * turn - lean * lateral) * amount, dt, 24)
 		bob, bobV = spring(bob, bobV, if first then 1.35 * amount * bobTarget * step else 0, dt, 26)
 		dip, dipV = spring(dip, dipV, 0, dt, 22)
+		-- The fire punch is a tiny pitch and roll that returns to zero in about
+		-- a tenth of a second. before() undoes it each frame, so aim never drifts.
+		punch, punchV = spring(punch, punchV, 0, dt, 30)
 		-- Keep the spring running beneath ADS so releasing aim doesn't
 		-- restart the stride or snap a sideways bank back to level.
 		local free = 1 - aim
-		offset = CFrame.new(0, (bob - dip * amount) * free, 0) * CFrame.Angles(0, 0, bank * free)
+		local punchScale = punch * shake * (1 - aim * 0.65)
+		offset = CFrame.new(0, (bob - dip * amount * shake) * free, 0)
+			* CFrame.Angles(punchScale, 0, bank * free + punchScale * 0.35)
 		if first then
 			offset += cam.CFrame:VectorToObjectSpace(Vector3.yAxis * stepOffset * amount * free)
 		end
@@ -194,6 +207,10 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 	end
 end
 return {
+	-- Adds recoil velocity in radians per second. MovementFX applies the level.
+	punch = function(strength: number)
+		punchV += 1.25 * strength
+	end,
 	weightShift = function()
 		return shift, math.min(math.abs(shiftRate) / 16, 1)
 	end,

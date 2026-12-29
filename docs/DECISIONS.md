@@ -1,3 +1,7 @@
+2026-12-29 FEEL-PASS-33 | Effect accessibility: add persisted option settings VFReduceShake and VFReduceFlash with values Off, Low, Full and default Low. Off keeps the previous full feedback, Low halves shake and flash, Full removes camera shake and muzzle, impact and damage flash. Viewmodel weapon kick never drops below 55% so firing still reads; recoil never changes aim. The legacy boolean VFReducedFlash and VFReducedMotion attributes stay accepted and map to Full or extra reduction. The camera punch is presentation only: a pitch and roll offset applied after camera input and undone each frame in MovementFX, with no change to spread, cadence, aim validation or outcomes. The SETTINGS row "Reduce flashes" is replaced by the two three-way rows. See docs/evidence/GAMEFEEL-33/README.md.
+
+2026-12-28 MOVEMENT-STANCE-27 READY FOR REVIEW | Use one server stance state and a bounded same-floor check during a prone descent when the replicated root lags hip height. Reuse a single approved image identity for each menu and HUD item. Keep the high-poly model and audition WAVs out of runtime. See docs/evidence/MOVEMENT-STANCE-27/README.md.
+
 RECOVERY-16 / VISUAL-UX-04 | Use the live operator and existing curated environment for kit browsing. Reserve the isolated weapon view for inspection and customization. Keep the existing ECHO roster fallback until the missing maps render correctly. Retain the server and Studio trial gates. Check effective stage flags alongside any graphics preset timing.
 
 ART-15 | Preserve existing texture IDs as the shipping fallback. Only explicitly approved SurfaceAppearance templates may supply the new atlases. Field and inspection props share the same sockets and pivot. Offline Cycles images demonstrate geometry and maps only.
@@ -13,6 +17,14 @@ MOB-10 | Put the live map name and current playlist on one transparent target. S
 HUD-09 | Keep HUD and game camera separate. Scale each cluster uniformly. Share FieldKit scoring and per-life server tokens. Reward short elimination chains and critical-health wins visually without extra score. Use existing built-in sound clips until original assets are approved. Retain inherited work and do not publish the trial arsenal.
 
 DH-PLAY-08 | Use the server placement stamp for entry feedback. Score cover and enemy distance above variety. Limit the cancelable aerial view to Solo Relay and honor reduced motion. Keep the deployed rig in the lobby while human textures fail delivery. Permit same-server queues in the canonical place and Studio only. Cross-server matching stays gated.
+
+RECOVERY-07 | The existing input path can flag a quick tap. Only the server can validate slide entry and determine speed and duration. Keep tap and hold distinct when replication is late. Schedule 30 Hz movement with fractional credit and real elapsed time.
+
+RECOVERY-06 | Keep native keyboard movement, speed caps and server authority. Remove only opposing momentum on strong grounded reversals. Limit a shoulder animation step during a hitch without slowing input. Judge frame times with and without capture separately.
+
+RECOVERY-05 | Preserve server movement bounds. Preview ordinary locomotion from local input and accept an early slide only with server velocity. Camera and model share a single aim curve. No changes to weapon rules or inventory access.
+
+RECOVERY-04 | Existing trials require Studio plus offline place zero or the exact canonical place and universe. Reuse existing assets. The carry pose follows the primary slot. Preserve server ownership and the optical center.
 
 MAP-09 | Keep structural walls, piers and the West Cut header authoritative. ArenaLandmarks supplies decorative silhouettes to all rendering tiers. The train, turbines, optical rings and spreader are static. Rain shelter is camera-based. Blackout Pier retains the Dock20 warehouse.
 
@@ -130,3 +142,24 @@ PLAY-04 | Use Blender curves for gait and dive timing on the existing visual rig
 
 PLAY-05 | Authored patrol routes, fallback links and bay data are the single source of truth (`HarborPatrol`, `DeadHarbor.bays`), checked against baked solids rather than generated at runtime. Solo opponent decisions live in a pure deterministic brain (`HarborEncounter.luau`) so headless specs exercise the production loop; `HarborOpponents.luau` remains the server authority for targets, LOS, smoke, grace, damage, revive safety and PvP/round-end quiesce. Deliverable A enables the brain for Quay/NOVA only and keeps the legacy sine lane for KIFARU/ECHO until Deliverable B, so the Quay change is reviewable alone. Relay rules (90 s, 3 pads, 2 s holds, 6-stud radius, 6 s reset) and TDM configuration (50 points, 480 s, 3 s countdown, 4 s results) are unchanged.
 PLAY-05 | Local solo only. Relay server checks visibility from the assigned guard to the player using the combat smoke and cover filters. Rates are 0.5 exposed, 1 clear and 2 secured. Keep a viable no-shot route, no new rewards or TDM changes. Test rationale in docs/evidence/PLAY-05/README.md.
+
+## 2026-12-22 | VF-UI-07
+
+- ADR-041 (Gunsmith socket encoding): Attachment builds are positional ternary digits, one socket per digit, with socket 1 the least significant. New sockets are appended at the end and `Arc.valid` derives its bound from `3 ^ #nodes`, so every existing code keeps its exact meaning when a socket is added. Six sockets are implemented now (Optic, Barrel, Muzzle, Underbarrel, Magazine, Stock; 729 builds); the remaining three masterplan categories stay listed as planned until they have real options and UI. Socket effects are abstract handling trade-offs whose rating deltas sum to zero, never paid power. Consequences: server validation and client preview share one source; any future socket must append, never reorder. Affected: ArcBuild, Armory, LobbyStage, MenuService, Pulse, TrainingSession.
+FREE FOR ALL decision | FFA is last standing wins: match ends when total alive occupancy drops to 1; winner is the surviving team side (Lumen or Vanta); result reason `LAST STANDING`; no score awards (killPoints=0, no tagConfirmPoints). Accepted 2026-12-22; implemented and tested offline (Modes.spec FFA block, all 33 Lune suites).
+
+PLAY-FEEL-01 | Keyboard and gamepad walk until Sprint is held. The previous 0.125 s forward auto-tactical sprint is kept only for a full touch stick, so phones can still leave walk speed without a second finger. Shift remains the documented sprint bind. Quay/NOVA uses the shared encounter burst of 2 shots at 7 damage; the 4×20 lane override made the first fight unsurvivable. Accepted 2026-12-24 for the playable-fight slice.
+
+OPERATOR-01 | First roster art candidate under ADR-011: call-sign **KINETIC**, civilian urban-explorer direction (non-military streetwear). Built local-only in Blender; CC0 human base and CC0 neutral locomotion as inputs. 2026-12-24 visual review rejected KINETIC (toy eyes, distorted limbs, clipping). Director then ordered validation of licensed Rocketbox Male_Adult_04 as a local fallback only. Lobby ZERO from RECOVERY-02 remains authoritative until owner approves swap/upload.
+
+OPERATOR-02 | Director pivot: original nonhuman operators are in scope. Preferred simian source is edu's Sketchfab ape (CC BY 4.0). Download requires Sketchfab login and was not performed unattended. Fallback is original android **NACRE**. 2026-12-24 director review rejected NACRE. Do not bypass the Chrome download block or keep hunting. Sources preserved. Lobby ZERO remains until art passes.
+
+LOBBY-03 | Keep the approved harbor and ZERO placeholder. Presentation work may reframe camera, chrome, logos and navigation. No candidate-model edits, weapon/loadout mechanics, combat edits, uploads or publication.
+
+RESCUE-01 | Keep InteriorGallery and the planted `menu-idle-clip`. Do not restore the sliding walk-in. Frame the full figure in the chrome-safe band, including OPERATORS. No weapon, combat, upload or publication work.
+
+LOBBY-05 | Mouse and touch menu use the amber underline only. Restore GuiService selection and the gold focus box for gamepad or keyboard navigation. Keep ZERO. Do not resume rejected operator candidates. No weapon, combat, upload or publication work.
+
+LOBBY-06 | Keep original branding and the current ZERO design. Open type scale, margins, card gaps and safe areas on the existing menu pages. Short landscape may compact chrome and OPERATORS cards so names and EQUIPPED stay readable. Do not add models or folders. No weapon, combat, upload or publication work.
+
+2026-12-24 ONE EXPERIENCE | Owner direction: all VANTA FRONT work stays in the one experience `vanta front`, PlaceId `85291622942077`, universe `10787650062`. Local PlaceId 0 review and work files are leftovers, not destinations. Do not create another experience or place file. Do not publish unless the owner authorizes it.
