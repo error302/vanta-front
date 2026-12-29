@@ -3,6 +3,8 @@ local rs = game.ReplicatedStorage
 local player = game.Players.LocalPlayer
 local A = require(script.Parent.HudArt)
 local mobile = require(rs.shared.MobileLayout)
+local audio = require(script.Parent.GameAudio)
+local EffectLevels = require(rs.shared.EffectLevels)
 local guiService = game:GetService("GuiService")
 local ring = require(script.Parent.ObjectiveRing)
 local C, G, W = A.cyan, A.amber, A.white
@@ -74,6 +76,8 @@ return function(gui: ScreenGui, events: any)
 	local markers = {}
 	local prevV, prevL, flashV, flashL = 0, 0, 0, 0
 	local nextUpdate = 0
+	local countdown, heardResult = false, false
+	local startedAt, resultAt, wasResult, zoomBase, resultBase = -10, -10, false, 1, 1
 	local lastSize = Vector2.zero
 	local function invalidate()
 		lastSize = Vector2.zero
@@ -103,6 +107,7 @@ return function(gui: ScreenGui, events: any)
 	local function update(active: boolean, cam: Camera, now: number)
 		pane.Visible = active
 		if not active then
+			countdown, heardResult = false, false
 			result.Visible = false
 			capture.Visible = false
 			if next(markers) then
@@ -120,6 +125,7 @@ return function(gui: ScreenGui, events: any)
 			local w, h = if stack then 376 else 750, if stack then 650 else 366
 			result.Size = UDim2.fromOffset(w, h)
 			resultScale.Scale = math.min((size.X - 24) / w, (size.Y - 54) / h, 1.28)
+			resultBase = resultScale.Scale
 			backdrop.Size = result.Size
 			local wash = backdrop:FindFirstChildOfClass("Frame")
 			if wash then
@@ -131,12 +137,15 @@ return function(gui: ScreenGui, events: any)
 			teams[1].frame.Position = UDim2.fromOffset(12, 77)
 			teams[2].frame.Position = if stack then UDim2.fromOffset(12, 358) else UDim2.fromOffset(386, 77)
 			zoom.Scale = math.clamp(math.min(size.X / 1610, size.Y / 870), 0.48, 1.04)
+			zoomBase = zoom.Scale
 			captureScale.Scale = math.max(0.56, zoom.Scale)
 			capture.Position = UDim2.fromScale(0.5, 0.342)
 			if size.X < size.Y then
-				local bands = mobile.portraitBands(size.X, size.Y, gui.AbsolutePosition.Y, guiService:GetGuiInset().Y, true)
+				local bands =
+					mobile.portraitBands(size.X, size.Y, gui.AbsolutePosition.Y, guiService:GetGuiInset().Y, true)
 				capture.Position = UDim2.new(0.5, 0, 0, bands.captureY)
 				zoom.Scale = bands.matchScale
+				zoomBase = bands.matchScale
 				pane.Position = UDim2.fromOffset(bands.headerX, bands.headerY)
 			else
 				local lift = if size.X < 342 then 4 elseif size.Y < 510 or size.X < 580 then 27 else 41
@@ -201,13 +210,38 @@ return function(gui: ScreenGui, events: any)
 				elseif phase == "Halftime" then "HALFTIME    /    SWITCH SIDES"
 				elseif phase == "RoundTransition" then attr("MatchStatus") or ""
 				else info
+			-- A late join, respawn or halftime is not the start of a match.
+			if countdown and phase == "Active" then
+				audio.Play("RelayLink", { speed = 1.15 })
+				startedAt = now
+			end
+			countdown = phase == "LobbyCountdown"
 			result.Visible = phase == "Results"
+			if result.Visible and not wasResult then
+				resultAt = now
+			end
+			wasResult = result.Visible
+			if not result.Visible then
+				heardResult = false
+			end
 			scores.Visible = not result.Visible
 			status.Visible = not result.Visible
 			if result.Visible then
 				local winner = attr("MatchWinner")
-				verdict.Text = if winner == "Draw" then "DRAW" elseif winner == team then "VICTORY" else "DEFEAT"
-				verdict.TextColor3 = if winner == "Draw" then W else tone(winner or "")
+				-- Phase, winner and team can reach the client on different frames.
+				local draw = winner == "Draw"
+				local resolved = draw
+					or ((winner == "Vanta" or winner == "Lumen") and (team == "Vanta" or team == "Lumen"))
+				verdict.Text = if not resolved
+					then "RESULTS"
+					elseif draw then "DRAW"
+					elseif winner == team then "VICTORY"
+					else "DEFEAT"
+				verdict.TextColor3 = if not resolved or draw then W else tone(winner)
+				if resolved and not heardResult then
+					heardResult = true
+					audio.Play("RelayLink", { speed = if draw then 1 elseif winner == team then 1.6 else 0.72 })
+				end
 				local roster = game.Players:GetPlayers()
 				for i, group in teams do
 					group.score.Text = tostring(if i == 1 then a else b)
@@ -218,7 +252,11 @@ return function(gui: ScreenGui, events: any)
 							local row = group.rows[n]
 							row.frame.Visible = true
 							row.name.Text = p.DisplayName
-							row.ratio.Text = string.format("%d / %d", p:GetAttribute("VFRoundKills") or 0, p:GetAttribute("VFRoundDeaths") or 0)
+							row.ratio.Text = string.format(
+								"%d / %d",
+								p:GetAttribute("VFRoundKills") or 0,
+								p:GetAttribute("VFRoundDeaths") or 0
+							)
 							row.name.TextColor3 = if p == player then group.tint else W
 							row.ratio.TextColor3 = row.name.TextColor3
 						end
@@ -281,6 +319,16 @@ return function(gui: ScreenGui, events: any)
 			capture.Visible = show
 		end
 		local reduced = player:GetAttribute("VFReducedMotion") or game.GuiService.ReducedMotionEnabled
+		local shake = EffectLevels.Shake(player:GetAttribute("VFReduceShake"))
+		if reduced then
+			shake *= 0.5
+		end
+		-- FEEL-PASS-34: match start and the results card land with a short pop
+		-- scaled by Reduce camera shake. Full removes the pop.
+		local startPop = math.max(0, 1 - (now - startedAt) / 0.22) ^ 2
+		local resultPop = math.max(0, 1 - (now - resultAt) / 0.26) ^ 2
+		zoom.Scale = zoomBase * (1 + 0.035 * shake * startPop)
+		resultScale.Scale = resultBase * (1 + 0.05 * shake * resultPop)
 		vs.TextSize = 37 + (if reduced then 0 else math.max(0, flashV - now) * 23)
 		ls.TextSize = 37 + (if reduced then 0 else math.max(0, flashL - now) * 23)
 		for part, m in markers do

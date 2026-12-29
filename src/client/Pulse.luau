@@ -568,6 +568,11 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 			if reloadBeats < index and AudioMixer.Crossed(lastReloadPhase, phase, mark) then
 				reloadBeats = index
 				GameAudio.Play(cues[index])
+				if index == 3 then
+					-- FEEL-PASS-34: a small downward tap when the magazine seats.
+					-- Reduce camera shake scales it and Full removes it.
+					motionFX.punch(-0.3)
+				end
 			end
 		end
 		lastReloadPhase = phase

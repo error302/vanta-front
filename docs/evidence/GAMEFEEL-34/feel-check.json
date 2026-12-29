@@ -1,0 +1,115 @@
+{
+  "deploy": {
+    "sounds": {
+      "1": "VF_Arc7Equip",
+      "3": "VF_HarborDrop",
+      "2": "VF_Cue_deploy",
+      "5": "VF_MenuAmbience",
+      "4": "VF_HarborWind",
+      "6": "VF_MenuMusic"
+    },
+    "charge": 30,
+    "health": 100,
+    "deploy": "DeadHarbor",
+    "entry": "QUAY ROAD",
+    "mode": "Idle"
+  },
+  "move": {
+    "jumpSounds": {
+      "1": "VF_HarborWind",
+      "3": "VF_LandThud",
+      "2": "VF_JumpTakeoff"
+    },
+    "peakJumpSpeed": "33.5",
+    "modes": {
+      "Idle": 13,
+      "Tactical": 33
+    },
+    "maxRise": "2.8",
+    "sprintSounds": {
+      "1": "VF_FootstepDefault",
+      "4": "VF_SprintStart",
+      "3": "VF_HarborWind",
+      "2": "VF_GearLift"
+    }
+  },
+  "reload": {
+    "1": {
+      "seconds": "1.85",
+      "minPitchDeg": "-0.258",
+      "chargeAfter": 30,
+      "minPitchAt": "0.97",
+      "pitchAfterDeg": "-0.000",
+      "level": "Off",
+      "reloadObserved": true
+    },
+    "3": {
+      "seconds": "1.87",
+      "minPitchDeg": "0.000",
+      "chargeAfter": 30,
+      "minPitchAt": "0.00",
+      "pitchAfterDeg": "0.000",
+      "level": "Full",
+      "reloadObserved": true
+    },
+    "2": {
+      "seconds": "1.85",
+      "minPitchDeg": "-0.129",
+      "chargeAfter": 30,
+      "minPitchAt": "1.00",
+      "pitchAfterDeg": "-0.000",
+      "level": "Low",
+      "reloadObserved": true
+    }
+  },
+  "hurt": {
+    "slot2": {
+      "rotation": "0.0",
+      "tipT": "0.99",
+      "arcT": "0.99",
+      "visible": false,
+      "arcPos": "{0, 0}, {0, -106}"
+    },
+    "slot1": {
+      "rotation": "0.0",
+      "tipT": "0.46",
+      "arcT": "0.17",
+      "visible": true,
+      "arcPos": "{0, 0}, {0, -106}"
+    },
+    "health": 93,
+    "aimSize": "1251, 484",
+    "edges": {
+      "1": "1.00",
+      "3": "1.00",
+      "2": "1.00"
+    },
+    "look": "-1.687968861907585e-11, -1.4551915228366852e-09, -0.9999999403953552",
+    "expectedRotation": "0.0",
+    "from": "55, 4.239999771118164, 4"
+  },
+  "hurt_shot": "hurt-direction.jpg",
+  "hurt_later": {
+    "slot2": {
+      "visible": false,
+      "arcT": "0.99"
+    },
+    "health": 100,
+    "slot1": {
+      "visible": false,
+      "arcT": "0.99"
+    }
+  },
+  "death": {
+    "sounds": {
+      "1": "VF_FootstepDefault",
+      "2": "VF_HarborWind"
+    },
+    "seconds": "40.1",
+    "health": 6.448391914367676,
+    "respawned": false,
+    "died": false
+  },
+  "console_error_lines": 0,
+  "console_errors_tail": []
+}

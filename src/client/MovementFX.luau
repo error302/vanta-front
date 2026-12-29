@@ -100,6 +100,9 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 		previousMode = mode
 		if mode == "Slide" then
 			audio.Play("SlideStart")
+		elseif mode == "Sprint" then
+			-- FEEL-PASS-34: one short push-in cue when a sprint starts.
+			audio.Play("SprintStart")
 		elseif mode == "Tactical" and os.clock() >= nextGear then
 			nextGear = os.clock() + 0.65
 			audio.Play("GearLift")
@@ -115,9 +118,15 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 			-- Spring velocity is in studs per second. Limit a landing to
 			-- about a tenth of a stud of displacement at the default setting.
 			dipV += math.clamp((-fallSpeed - 10) * 0.22, 0, 5.5)
+			-- FEEL-PASS-34: landing cue, louder for a faster fall.
+			audio.Play("LandThud", { volume = math.clamp((-fallSpeed - 6) / 22, 0.35, 1) })
 		end
 		airTime, fallSpeed = 0, 0
 	else
+		if airTime == 0 and root.AssemblyLinearVelocity.Y > 12 then
+			-- FEEL-PASS-34: takeoff cue only for a real jump, not a small ledge drop.
+			audio.Play("JumpTakeoff")
+		end
 		airTime += dt
 		fallSpeed = math.min(fallSpeed, root.AssemblyLinearVelocity.Y)
 	end

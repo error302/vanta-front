@@ -1,0 +1,27 @@
+{
+  "note": "Hit values from the session console log of verify_hurt_death.py (the script stopped on a helper error before saving; the game itself logged no errors). Death/respawn cues are in death-check.json.",
+  "hit": {
+    "held": true,
+    "health": 86,
+    "from": "47.513694763183594, 4.239999771118164, 18.724763870239258",
+    "expectedRotation": "-14.5",
+    "slot1": {
+      "visible": true,
+      "arcT": "0.17",
+      "haloT": "0.49",
+      "rotation": "-12.6"
+    },
+    "slot2": {
+      "visible": true,
+      "arcT": "0.17",
+      "haloT": "0.49",
+      "rotation": "-14.2"
+    }
+  },
+  "synthetic_right": {
+    "visibleSlot": 2,
+    "rotation": "73.3"
+  },
+  "synthetic_expected": "atan2(20, 6) = 73.3 degrees right of the camera heading",
+  "game_console_error_lines": 0
+}

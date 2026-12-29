@@ -5,6 +5,7 @@ local A = require(script.Parent.HudArt)
 local kit = require(rs.shared.FieldKit)
 local mobile = require(rs.shared.MobileLayout)
 local EffectLevels = require(rs.shared.EffectLevels)
+local HurtDirection = require(rs.shared.HurtDirection)
 local guiService = game:GetService("GuiService")
 local audio = require(script.Parent.GameAudio)
 local W, C, G = A.white, A.cyan, A.amber
@@ -117,6 +118,45 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 		gradient.Parent = edge
 		table.insert(edges, edge)
 	end
+	-- FEEL-PASS-34: pooled damage direction markers. The server marks the
+	-- attacker position on the character (VFHitFrom / VFHitAt). A marker sits
+	-- at the hit bearing around the centre and fades on its own. It is
+	-- information, not a flash: Reduce flash only lowers its opacity.
+	local hurt = {}
+	for i = 1, 2 do
+		local pivot = A.box(aimLayer, 0, 0, 0, 0, Color3.fromHex("FF4A3A"), 1)
+		pivot.Name = "HurtDirection" .. i
+		pivot.AnchorPoint = Vector2.new(0.5, 0.5)
+		pivot.Position = UDim2.fromScale(0.5, 0.5)
+		pivot.BackgroundTransparency = 1
+		pivot.Visible = false
+		-- Bright bar with a dark underlay so the marker reads on red and orange
+		-- container walls, not only on sky or concrete.
+		local parts = {}
+		for _, spec in
+			{
+				{ "Halo", 68, 12, "07101A", 0, 0.62 },
+				{ "TipHalo", 32, 7, "07101A", -9, 0.62 },
+				{ "Arc", 58, 6, "FF5148", 0, 1 },
+				{ "Tip", 28, 3, "FFEDE8", -9, 0.8 },
+			}
+		do
+			local bar = Instance.new("Frame")
+			bar.Name = spec[1]
+			bar.AnchorPoint = Vector2.new(0.5, 0.5)
+			bar.Size = UDim2.fromOffset(spec[2], spec[3])
+			bar.BackgroundColor3 = Color3.fromHex(spec[4])
+			bar.BorderSizePixel = 0
+			bar.Parent = pivot
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(1, 0)
+			corner.Parent = bar
+			parts[#parts + 1] = { frame = bar, lift = spec[5], weight = spec[6] }
+		end
+		hurt[i] = { pivot = pivot, parts = parts, at = -10, angle = 0 }
+	end
+	local nextHurt = 0
+	local lastHurtAt: any = nil
 	-- Highlights earn a short amber underline, with the same points as before.
 	local pennant = A.box(score, 92, 33, 53, 2, G)
 	local lastDown = -10
@@ -140,6 +180,39 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 	end)
 	local noticeCenter, noticeY, noticeScale = 0, 0, 0
 	local base = 1
+	-- FEEL-PASS-34: death and pickup cues use their own signals, because the
+	-- live render path stops on the lethal frame (Health > 0 gate). Health
+	-- regeneration is not a pickup; only repair and the guard-kill reward are.
+	local function watchBody(character: Model?)
+		local body = character
+			and (character:FindFirstChildOfClass("Humanoid") or character:WaitForChild("Humanoid", 5))
+		if not body or not body:IsA("Humanoid") then
+			return
+		end
+		local last = body.Health
+		body:GetPropertyChangedSignal("Health"):Connect(function()
+			local health = body.Health
+			if last > 0 and health <= 0 then
+				audio.Play("DeathDown")
+			end
+			last = health
+		end)
+		body:GetAttributeChangedSignal("VFRepairAt"):Connect(function()
+			audio.Play("HudPickup", { speed = 1.12 })
+		end)
+	end
+	task.spawn(function()
+		watchBody(p.Character)
+	end)
+	p.CharacterAdded:Connect(function(character)
+		task.spawn(watchBody, character)
+	end)
+	rs:GetAttributeChangedSignal("VFRelayGunKill"):Connect(function()
+		if rs:GetAttribute("VFRelayGunKill") == true then
+			-- Guard-kill health reward during the relay.
+			audio.Play("HudPickup", { speed = 1.16 })
+		end
+	end)
 	local function update(h: Humanoid, c: Model, now: number)
 		local stamp = h:GetAttribute("VFSpawnAt")
 		local reduced = p:GetAttribute("VFReducedMotion") == true or game.GuiService.ReducedMotionEnabled
@@ -202,6 +275,10 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 			lastDown = -10
 			tally = 0
 			start, notice, damage = -10, -10, -10
+			lastHurtAt = nil
+			for _, m in hurt do
+				m.at = -10
+			end
 			arrival = if p:GetAttribute("VFEntry") and p:GetAttribute("VFDeployReady") == "DeadHarbor" then now else -10
 			if arrival == now then
 				audio.Play("HarborDrop")
@@ -209,6 +286,9 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 				route.Text = if rs:GetAttribute("VFPvP")
 					then require(rs.shared.GameModeConfig).Get(rs:GetAttribute("VFMatchMode")).objective
 					else "QUAY   /   EXCHANGE   /   NORTH SHED"
+			else
+				-- FEEL-PASS-34: every other spawn (arena, training, re-entry) gets a short cue.
+				audio.Play("SpawnReady")
 			end
 		end
 		if h.Health < oldHealth then
@@ -216,9 +296,42 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 			arrival = -10
 		end
 		oldHealth = h.Health
+		-- FEEL-PASS-34: a new server hit stamp places a direction marker. The
+		-- bearing is relative to the camera heading, around the screen centre.
+		local hitAt = c:GetAttribute(HurtDirection.AtAttr)
+		if hitAt ~= lastHurtAt then
+			lastHurtAt = hitAt
+			local from = c:GetAttribute(HurtDirection.FromAttr)
+			local cam = workspace.CurrentCamera
+			if typeof(hitAt) == "number" and typeof(from) == "Vector3" and cam then
+				local root = h.RootPart
+				local origin = if root then root.Position + Vector3.new(0, 1.5, 0) else cam.CFrame.Position
+				nextHurt = nextHurt % #hurt + 1
+				local slot = hurt[nextHurt]
+				slot.at = now
+				slot.angle = HurtDirection.Bearing(cam.CFrame.LookVector, origin, from)
+			end
+		end
+		local directed = false
+		local aimSize = aimLayer.AbsoluteSize
+		local radius = math.clamp(math.min(aimSize.X, aimSize.Y) * 0.22, 64, 160)
+		for _, m in hurt do
+			local alpha = HurtDirection.Visual(now - m.at, flash)
+			m.pivot.Visible = alpha > 0.01
+			if m.pivot.Visible then
+				directed = true
+				m.pivot.Rotation = m.angle
+				for _, part in m.parts do
+					part.frame.Position = UDim2.fromOffset(0, -radius + part.lift)
+					part.frame.BackgroundTransparency = 1 - alpha * part.weight
+				end
+			end
+		end
+		-- A directed hit replaces the uniform edge tint with its bearing marker.
+		-- Low health keeps the steady edge veil at every level.
 		local fade = math.max(
 			if h.Health < 32 then 0.16 else 0,
-			(if reduced then 0.23 else 0.52) * flash * math.max(0, 1 - (now - damage) / 0.42)
+			if directed then 0 else (if reduced then 0.23 else 0.52) * flash * math.max(0, 1 - (now - damage) / 0.42)
 		)
 		for _, edge in edges do
 			edge.BackgroundTransparency = 1 - fade

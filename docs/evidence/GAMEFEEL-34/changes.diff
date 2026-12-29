@@ -1,0 +1,803 @@
+diff --git a/src/client/GameAudio.luau b/src/client/GameAudio.luau
+index f0e8de1..63fe894 100644
+--- a/src/client/GameAudio.luau
++++ b/src/client/GameAudio.luau
+@@ -28,6 +28,7 @@ end
+ -- zero until upload; GameAudio.Register fills one slot after owner approval.
+ local Sources: { [string]: Source } = {
+ 	HudThrow = cue("FOLEY", 0.53, 2, 0.015, { "rbxasset://sounds/action_get_up.mp3" }),
++	EquipmentBurst = cue("WEAPON_WORLD", 0.84, 4, 0.025, { "rbxasset://sounds/impact_explosion_03.mp3" }),
+ 	HudReady = cue("UI", 0.56, 3, 0, { "rbxasset://sounds/volume_slider.ogg" }),
+ 	HudActivate = cue("UI", 0.58, 3, 0, { "rbxasset://sounds/action_get_up.mp3" }),
+ 	HudScore = cue("WEAPON_LOCAL", 0.69, 4, 0.02, { "rbxasset://sounds/action_jump_land.mp3" }),
+@@ -37,6 +38,13 @@ local Sources: { [string]: Source } = {
+ 	SlideStart = cue("FOLEY", 0.54, 2, 0.04, { "rbxasset://sounds/action_get_up.mp3" }),
+ 	GearLift = cue("FOLEY", 0.45, 2, 0.04, { "rbxasset://sounds/action_jump.mp3" }),
+ 	RelayLink = cue("UI", 0.56, 3, 0, { "rbxasset://sounds/volume_slider.ogg" }),
++	-- FEEL-PASS-34: jump, landing, sprint, respawn, death and pickup cues.
++	JumpTakeoff = cue("FOLEY", 0.36, 1, 0.05, { "rbxasset://sounds/action_jump.mp3" }),
++	LandThud = cue("FOLEY", 0.58, 2, 0.04, { "rbxasset://sounds/action_jump_land.mp3" }),
++	SprintStart = cue("FOLEY", 0.3, 1, 0.04, { "rbxasset://sounds/action_get_up.mp3" }),
++	SpawnReady = cue("FOLEY", 0.5, 2, 0.02, { "rbxasset://sounds/action_get_up.mp3" }),
++	DeathDown = cue("FOLEY", 0.62, 3, 0.02, { "rbxasset://sounds/action_jump_land.mp3" }),
++	HudPickup = cue("UI", 0.5, 3, 0, { "rbxasset://sounds/action_get_up.mp3" }),
+ 	ConfirmHit = cue("WEAPON_LOCAL", 0.5, 4, 0, { "rbxasset://sounds/volume_slider.ogg" }),
+ 	ConfirmHeadshot = cue("WEAPON_LOCAL", 0.65, 4, 0, { "rbxasset://sounds/volume_slider.ogg" }),
+ 	Arc7FireLocal = cue("WEAPON_LOCAL", 0.9, 3, 0.02, {
+diff --git a/src/client/HudEvents.luau b/src/client/HudEvents.luau
+index 7f147af..fbc349c 100644
+--- a/src/client/HudEvents.luau
++++ b/src/client/HudEvents.luau
+@@ -5,6 +5,7 @@ local A = require(script.Parent.HudArt)
+ local kit = require(rs.shared.FieldKit)
+ local mobile = require(rs.shared.MobileLayout)
+ local EffectLevels = require(rs.shared.EffectLevels)
++local HurtDirection = require(rs.shared.HurtDirection)
+ local guiService = game:GetService("GuiService")
+ local audio = require(script.Parent.GameAudio)
+ local W, C, G = A.white, A.cyan, A.amber
+@@ -117,6 +118,45 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
+ 		gradient.Parent = edge
+ 		table.insert(edges, edge)
+ 	end
++	-- FEEL-PASS-34: pooled damage direction markers. The server marks the
++	-- attacker position on the character (VFHitFrom / VFHitAt). A marker sits
++	-- at the hit bearing around the centre and fades on its own. It is
++	-- information, not a flash: Reduce flash only lowers its opacity.
++	local hurt = {}
++	for i = 1, 2 do
++		local pivot = A.box(aimLayer, 0, 0, 0, 0, Color3.fromHex("FF4A3A"), 1)
++		pivot.Name = "HurtDirection" .. i
++		pivot.AnchorPoint = Vector2.new(0.5, 0.5)
++		pivot.Position = UDim2.fromScale(0.5, 0.5)
++		pivot.BackgroundTransparency = 1
++		pivot.Visible = false
++		-- Bright bar with a dark underlay so the marker reads on red and orange
++		-- container walls, not only on sky or concrete.
++		local parts = {}
++		for _, spec in
++			{
++				{ "Halo", 68, 12, "07101A", 0, 0.62 },
++				{ "TipHalo", 32, 7, "07101A", -9, 0.62 },
++				{ "Arc", 58, 6, "FF5148", 0, 1 },
++				{ "Tip", 28, 3, "FFEDE8", -9, 0.8 },
++			}
++		do
++			local bar = Instance.new("Frame")
++			bar.Name = spec[1]
++			bar.AnchorPoint = Vector2.new(0.5, 0.5)
++			bar.Size = UDim2.fromOffset(spec[2], spec[3])
++			bar.BackgroundColor3 = Color3.fromHex(spec[4])
++			bar.BorderSizePixel = 0
++			bar.Parent = pivot
++			local corner = Instance.new("UICorner")
++			corner.CornerRadius = UDim.new(1, 0)
++			corner.Parent = bar
++			parts[#parts + 1] = { frame = bar, lift = spec[5], weight = spec[6] }
++		end
++		hurt[i] = { pivot = pivot, parts = parts, at = -10, angle = 0 }
++	end
++	local nextHurt = 0
++	local lastHurtAt: any = nil
+ 	-- Highlights earn a short amber underline, with the same points as before.
+ 	local pennant = A.box(score, 92, 33, 53, 2, G)
+ 	local lastDown = -10
+@@ -140,6 +180,39 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
+ 	end)
+ 	local noticeCenter, noticeY, noticeScale = 0, 0, 0
+ 	local base = 1
++	-- FEEL-PASS-34: death and pickup cues use their own signals, because the
++	-- live render path stops on the lethal frame (Health > 0 gate). Health
++	-- regeneration is not a pickup; only repair and the guard-kill reward are.
++	local function watchBody(character: Model?)
++		local body = character
++			and (character:FindFirstChildOfClass("Humanoid") or character:WaitForChild("Humanoid", 5))
++		if not body or not body:IsA("Humanoid") then
++			return
++		end
++		local last = body.Health
++		body:GetPropertyChangedSignal("Health"):Connect(function()
++			local health = body.Health
++			if last > 0 and health <= 0 then
++				audio.Play("DeathDown")
++			end
++			last = health
++		end)
++		body:GetAttributeChangedSignal("VFRepairAt"):Connect(function()
++			audio.Play("HudPickup", { speed = 1.12 })
++		end)
++	end
++	task.spawn(function()
++		watchBody(p.Character)
++	end)
++	p.CharacterAdded:Connect(function(character)
++		task.spawn(watchBody, character)
++	end)
++	rs:GetAttributeChangedSignal("VFRelayGunKill"):Connect(function()
++		if rs:GetAttribute("VFRelayGunKill") == true then
++			-- Guard-kill health reward during the relay.
++			audio.Play("HudPickup", { speed = 1.16 })
++		end
++	end)
+ 	local function update(h: Humanoid, c: Model, now: number)
+ 		local stamp = h:GetAttribute("VFSpawnAt")
+ 		local reduced = p:GetAttribute("VFReducedMotion") == true or game.GuiService.ReducedMotionEnabled
+@@ -202,6 +275,10 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
+ 			lastDown = -10
+ 			tally = 0
+ 			start, notice, damage = -10, -10, -10
++			lastHurtAt = nil
++			for _, m in hurt do
++				m.at = -10
++			end
+ 			arrival = if p:GetAttribute("VFEntry") and p:GetAttribute("VFDeployReady") == "DeadHarbor" then now else -10
+ 			if arrival == now then
+ 				audio.Play("HarborDrop")
+@@ -209,6 +286,9 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
+ 				route.Text = if rs:GetAttribute("VFPvP")
+ 					then require(rs.shared.GameModeConfig).Get(rs:GetAttribute("VFMatchMode")).objective
+ 					else "QUAY   /   EXCHANGE   /   NORTH SHED"
++			else
++				-- FEEL-PASS-34: every other spawn (arena, training, re-entry) gets a short cue.
++				audio.Play("SpawnReady")
+ 			end
+ 		end
+ 		if h.Health < oldHealth then
+@@ -216,9 +296,42 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
+ 			arrival = -10
+ 		end
+ 		oldHealth = h.Health
++		-- FEEL-PASS-34: a new server hit stamp places a direction marker. The
++		-- bearing is relative to the camera heading, around the screen centre.
++		local hitAt = c:GetAttribute(HurtDirection.AtAttr)
++		if hitAt ~= lastHurtAt then
++			lastHurtAt = hitAt
++			local from = c:GetAttribute(HurtDirection.FromAttr)
++			local cam = workspace.CurrentCamera
++			if typeof(hitAt) == "number" and typeof(from) == "Vector3" and cam then
++				local root = h.RootPart
++				local origin = if root then root.Position + Vector3.new(0, 1.5, 0) else cam.CFrame.Position
++				nextHurt = nextHurt % #hurt + 1
++				local slot = hurt[nextHurt]
++				slot.at = now
++				slot.angle = HurtDirection.Bearing(cam.CFrame.LookVector, origin, from)
++			end
++		end
++		local directed = false
++		local aimSize = aimLayer.AbsoluteSize
++		local radius = math.clamp(math.min(aimSize.X, aimSize.Y) * 0.22, 64, 160)
++		for _, m in hurt do
++			local alpha = HurtDirection.Visual(now - m.at, flash)
++			m.pivot.Visible = alpha > 0.01
++			if m.pivot.Visible then
++				directed = true
++				m.pivot.Rotation = m.angle
++				for _, part in m.parts do
++					part.frame.Position = UDim2.fromOffset(0, -radius + part.lift)
++					part.frame.BackgroundTransparency = 1 - alpha * part.weight
++				end
++			end
++		end
++		-- A directed hit replaces the uniform edge tint with its bearing marker.
++		-- Low health keeps the steady edge veil at every level.
+ 		local fade = math.max(
+ 			if h.Health < 32 then 0.16 else 0,
+-			(if reduced then 0.23 else 0.52) * flash * math.max(0, 1 - (now - damage) / 0.42)
++			if directed then 0 else (if reduced then 0.23 else 0.52) * flash * math.max(0, 1 - (now - damage) / 0.42)
+ 		)
+ 		for _, edge in edges do
+ 			edge.BackgroundTransparency = 1 - fade
+diff --git a/src/client/KitDisplay.luau b/src/client/KitDisplay.luau
+index 80b7bcc..89c2fed 100644
+--- a/src/client/KitDisplay.luau
++++ b/src/client/KitDisplay.luau
+@@ -98,71 +98,86 @@ return function(gui: ScreenGui, events: any)
+ 		end
+ 		symbols[id] = shape
+ 	end
+-	symbol(
+-		"ASSAULT",
++	symbol("ASSAULT", {
++		{ 4, 18, 27, 18, 4 },
++		{ 20, 17, 98, 17, 10 },
++		{ 48, 18, 87, 18, 14 },
++		{ 64, 8, 77, 8, 5 },
++		{ 51, 21, 46, 37, 8 },
++		{ 75, 21, 83, 35, 6 },
++		{ 92, 16, 121, 21, 7 },
++		{ 120, 17, 121, 30, 5 },
++	})
++	symbol("HANDGUN", {
++		{ 45, 13, 109, 13, 11 },
++		{ 57, 20, 98, 20, 5 },
++		{ 91, 20, 99, 40, 12 },
++		{ 72, 22, 75, 30, 3 },
+ 		{
+-			{ 4, 18, 27, 18, 4 },
+-			{ 20, 17, 98, 17, 10 },
+-			{ 48, 18, 87, 18, 14 },
+-			{ 64, 8, 77, 8, 5 },
+-			{ 51, 21, 46, 37, 8 },
+-			{ 75, 21, 83, 35, 6 },
+-			{ 92, 16, 121, 21, 7 },
+-			{ 120, 17, 121, 30, 5 },
+-		}
+-	)
+-	symbol(
+-		"HANDGUN",
+-		{ { 45, 13, 109, 13, 11 }, { 57, 20, 98, 20, 5 }, { 91, 20, 99, 40, 12 }, { 72, 22, 75, 30, 3 }, {
+ 			74,
+ 			30,
+ 			96,
+ 			30,
+ 			3,
+-		}, {
++		},
++		{
+ 			102,
+ 			7,
+ 			108,
+ 			7,
+ 			3,
+-		} }
+-	)
+-	symbol(
+-		"Knife",
+-		{ { 7, 20, 81, 20, 6 }, { 11, 22, 39, 28, 3 }, { 37, 26, 80, 26, 5 }, { 80, 13, 80, 33, 4 }, { 84, 22, 121, 22, 8 } }
+-	)
++		},
++	})
++	symbol("Knife", {
++		{ 7, 20, 81, 20, 6 },
++		{ 11, 22, 39, 28, 3 },
++		{ 37, 26, 80, 26, 5 },
++		{ 80, 13, 80, 33, 4 },
++		{ 84, 22, 121, 22, 8 },
++	})
+ 	symbol("Baton", { { 7, 22, 85, 22, 6 }, { 85, 21, 121, 21, 10 }, { 119, 14, 119, 29, 4 } })
+-	symbol(
+-		"SNIPER",
+-		{ { 1, 18, 50, 18, 3 }, { 36, 18, 105, 18, 8 }, { 57, 7, 83, 7, 5 }, { 60, 7, 60, 17, 4 }, { 74, 7, 74, 17, 4 }, {
++	symbol("SNIPER", {
++		{ 1, 18, 50, 18, 3 },
++		{ 36, 18, 105, 18, 8 },
++		{ 57, 7, 83, 7, 5 },
++		{ 60, 7, 60, 17, 4 },
++		{ 74, 7, 74, 17, 4 },
++		{
+ 			80,
+ 			20,
+ 			84,
+ 			35,
+ 			6,
+-		}, {
++		},
++		{
+ 			94,
+ 			17,
+ 			123,
+ 			24,
+ 			10,
+-		} }
+-	)
+-	symbol(
+-		"SMG",
+-		{ { 20, 14, 103, 14, 6 }, { 38, 19, 97, 19, 11 }, { 49, 22, 46, 39, 6 }, { 85, 22, 88, 36, 6 }, {
++		},
++	})
++	symbol("SMG", {
++		{ 20, 14, 103, 14, 6 },
++		{ 38, 19, 97, 19, 11 },
++		{ 49, 22, 46, 39, 6 },
++		{ 85, 22, 88, 36, 6 },
++		{
+ 			101,
+ 			14,
+ 			119,
+ 			24,
+ 			5,
+-		} }
+-	)
++		},
++	})
+ 	symbol("SHOTGUN", { { 5, 15, 101, 15, 5 }, { 18, 21, 57, 21, 6 }, { 63, 18, 94, 18, 9 }, { 90, 19, 122, 27, 11 } })
+-	symbol(
+-		"LMG",
+-		{ { 4, 15, 95, 15, 6 }, { 27, 20, 91, 20, 8 }, { 54, 28, 73, 28, 17 }, { 84, 22, 88, 37, 7 }, { 95, 16, 122, 23, 9 } }
+-	)
++	symbol("LMG", {
++		{ 4, 15, 95, 15, 6 },
++		{ 27, 20, 91, 20, 8 },
++		{ 54, 28, 73, 28, 17 },
++		{ 84, 22, 88, 37, 7 },
++		{ 95, 16, 122, 23, 9 },
++	})
+ 	local displayed: Frame? = nil
+ 	local rail = A.box(mag, 14, 83, 168, 4, G)
+ 	local swap = A.box(mag, 156, 67, 1, 1, C)
+@@ -346,6 +361,7 @@ return function(gui: ScreenGui, events: any)
+ 	local summaryUntil = 0
+ 	local perkUntil = { 0, 0, 0 }
+ 	local spentUntil = { 0, 0, 0 }
++	local pickupUntil = { 0, 0, 0 }
+ 	local mantling = false
+ 	local spawnStamp: number? = nil
+ 	local score = 0
+@@ -378,6 +394,7 @@ return function(gui: ScreenGui, events: any)
+ 			for i = 1, 3 do
+ 				perkUntil[i] = if birth then now + 1.65 else 0
+ 				spentUntil[i] = 0
++				pickupUntil[i] = 0
+ 			end
+ 			life = h
+ 			lastWeapon, lastCharge, warnedUntil = "", 0, 0
+@@ -494,14 +511,18 @@ return function(gui: ScreenGui, events: any)
+ 			if changed or oldGear[i] ~= n then
+ 				s.tap.Visible = n > 0
+ 				s.count.Text = tostring(n)
+-				s.count.TextColor3 = if n > 0 then W else M
+ 				s.icon(if n > 0 then W else A.edge)
+ 				if oldGear[i] and n < oldGear[i] then
+ 					events.sound(if visualId == "RepairPatch" then "Activate" else "Throw")
+ 					perkUntil[3] = now + 0.95
++				elseif oldGear[i] and n > oldGear[i] then
++					-- FEEL-PASS-34: resupplied gear gets a pickup cue and a bright count.
++					events.sound("Pickup")
++					pickupUntil[i] = now + 0.9
+ 				end
+ 				oldGear[i] = n
+ 			end
++			s.count.TextColor3 = if pickupUntil[i] > now then C elseif n > 0 then W else M
+ 		end
+ 		if not compact then
+ 			ammo.Position = gear.Position - UDim2.fromOffset(if playable then 216 * gs.Scale else 0, 0)
+diff --git a/src/client/MatchOverlay.luau b/src/client/MatchOverlay.luau
+index dfa2210..6f6133d 100644
+--- a/src/client/MatchOverlay.luau
++++ b/src/client/MatchOverlay.luau
+@@ -3,6 +3,8 @@ local rs = game.ReplicatedStorage
+ local player = game.Players.LocalPlayer
+ local A = require(script.Parent.HudArt)
+ local mobile = require(rs.shared.MobileLayout)
++local audio = require(script.Parent.GameAudio)
++local EffectLevels = require(rs.shared.EffectLevels)
+ local guiService = game:GetService("GuiService")
+ local ring = require(script.Parent.ObjectiveRing)
+ local C, G, W = A.cyan, A.amber, A.white
+@@ -74,6 +76,8 @@ return function(gui: ScreenGui, events: any)
+ 	local markers = {}
+ 	local prevV, prevL, flashV, flashL = 0, 0, 0, 0
+ 	local nextUpdate = 0
++	local countdown, heardResult = false, false
++	local startedAt, resultAt, wasResult, zoomBase, resultBase = -10, -10, false, 1, 1
+ 	local lastSize = Vector2.zero
+ 	local function invalidate()
+ 		lastSize = Vector2.zero
+@@ -103,6 +107,7 @@ return function(gui: ScreenGui, events: any)
+ 	local function update(active: boolean, cam: Camera, now: number)
+ 		pane.Visible = active
+ 		if not active then
++			countdown, heardResult = false, false
+ 			result.Visible = false
+ 			capture.Visible = false
+ 			if next(markers) then
+@@ -120,6 +125,7 @@ return function(gui: ScreenGui, events: any)
+ 			local w, h = if stack then 376 else 750, if stack then 650 else 366
+ 			result.Size = UDim2.fromOffset(w, h)
+ 			resultScale.Scale = math.min((size.X - 24) / w, (size.Y - 54) / h, 1.28)
++			resultBase = resultScale.Scale
+ 			backdrop.Size = result.Size
+ 			local wash = backdrop:FindFirstChildOfClass("Frame")
+ 			if wash then
+@@ -131,12 +137,15 @@ return function(gui: ScreenGui, events: any)
+ 			teams[1].frame.Position = UDim2.fromOffset(12, 77)
+ 			teams[2].frame.Position = if stack then UDim2.fromOffset(12, 358) else UDim2.fromOffset(386, 77)
+ 			zoom.Scale = math.clamp(math.min(size.X / 1610, size.Y / 870), 0.48, 1.04)
++			zoomBase = zoom.Scale
+ 			captureScale.Scale = math.max(0.56, zoom.Scale)
+ 			capture.Position = UDim2.fromScale(0.5, 0.342)
+ 			if size.X < size.Y then
+-				local bands = mobile.portraitBands(size.X, size.Y, gui.AbsolutePosition.Y, guiService:GetGuiInset().Y, true)
++				local bands =
++					mobile.portraitBands(size.X, size.Y, gui.AbsolutePosition.Y, guiService:GetGuiInset().Y, true)
+ 				capture.Position = UDim2.new(0.5, 0, 0, bands.captureY)
+ 				zoom.Scale = bands.matchScale
++				zoomBase = bands.matchScale
+ 				pane.Position = UDim2.fromOffset(bands.headerX, bands.headerY)
+ 			else
+ 				local lift = if size.X < 342 then 4 elseif size.Y < 510 or size.X < 580 then 27 else 41
+@@ -201,13 +210,38 @@ return function(gui: ScreenGui, events: any)
+ 				elseif phase == "Halftime" then "HALFTIME    /    SWITCH SIDES"
+ 				elseif phase == "RoundTransition" then attr("MatchStatus") or ""
+ 				else info
++			-- A late join, respawn or halftime is not the start of a match.
++			if countdown and phase == "Active" then
++				audio.Play("RelayLink", { speed = 1.15 })
++				startedAt = now
++			end
++			countdown = phase == "LobbyCountdown"
+ 			result.Visible = phase == "Results"
++			if result.Visible and not wasResult then
++				resultAt = now
++			end
++			wasResult = result.Visible
++			if not result.Visible then
++				heardResult = false
++			end
+ 			scores.Visible = not result.Visible
+ 			status.Visible = not result.Visible
+ 			if result.Visible then
+ 				local winner = attr("MatchWinner")
+-				verdict.Text = if winner == "Draw" then "DRAW" elseif winner == team then "VICTORY" else "DEFEAT"
+-				verdict.TextColor3 = if winner == "Draw" then W else tone(winner or "")
++				-- Phase, winner and team can reach the client on different frames.
++				local draw = winner == "Draw"
++				local resolved = draw
++					or ((winner == "Vanta" or winner == "Lumen") and (team == "Vanta" or team == "Lumen"))
++				verdict.Text = if not resolved
++					then "RESULTS"
++					elseif draw then "DRAW"
++					elseif winner == team then "VICTORY"
++					else "DEFEAT"
++				verdict.TextColor3 = if not resolved or draw then W else tone(winner)
++				if resolved and not heardResult then
++					heardResult = true
++					audio.Play("RelayLink", { speed = if draw then 1 elseif winner == team then 1.6 else 0.72 })
++				end
+ 				local roster = game.Players:GetPlayers()
+ 				for i, group in teams do
+ 					group.score.Text = tostring(if i == 1 then a else b)
+@@ -218,7 +252,11 @@ return function(gui: ScreenGui, events: any)
+ 							local row = group.rows[n]
+ 							row.frame.Visible = true
+ 							row.name.Text = p.DisplayName
+-							row.ratio.Text = string.format("%d / %d", p:GetAttribute("VFRoundKills") or 0, p:GetAttribute("VFRoundDeaths") or 0)
++							row.ratio.Text = string.format(
++								"%d / %d",
++								p:GetAttribute("VFRoundKills") or 0,
++								p:GetAttribute("VFRoundDeaths") or 0
++							)
+ 							row.name.TextColor3 = if p == player then group.tint else W
+ 							row.ratio.TextColor3 = row.name.TextColor3
+ 						end
+@@ -281,6 +319,16 @@ return function(gui: ScreenGui, events: any)
+ 			capture.Visible = show
+ 		end
+ 		local reduced = player:GetAttribute("VFReducedMotion") or game.GuiService.ReducedMotionEnabled
++		local shake = EffectLevels.Shake(player:GetAttribute("VFReduceShake"))
++		if reduced then
++			shake *= 0.5
++		end
++		-- FEEL-PASS-34: match start and the results card land with a short pop
++		-- scaled by Reduce camera shake. Full removes the pop.
++		local startPop = math.max(0, 1 - (now - startedAt) / 0.22) ^ 2
++		local resultPop = math.max(0, 1 - (now - resultAt) / 0.26) ^ 2
++		zoom.Scale = zoomBase * (1 + 0.035 * shake * startPop)
++		resultScale.Scale = resultBase * (1 + 0.05 * shake * resultPop)
+ 		vs.TextSize = 37 + (if reduced then 0 else math.max(0, flashV - now) * 23)
+ 		ls.TextSize = 37 + (if reduced then 0 else math.max(0, flashL - now) * 23)
+ 		for part, m in markers do
+diff --git a/src/client/MovementFX.luau b/src/client/MovementFX.luau
+index c0fbf08..bd6ea52 100644
+--- a/src/client/MovementFX.luau
++++ b/src/client/MovementFX.luau
+@@ -100,6 +100,9 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
+ 		previousMode = mode
+ 		if mode == "Slide" then
+ 			audio.Play("SlideStart")
++		elseif mode == "Sprint" then
++			-- FEEL-PASS-34: one short push-in cue when a sprint starts.
++			audio.Play("SprintStart")
+ 		elseif mode == "Tactical" and os.clock() >= nextGear then
+ 			nextGear = os.clock() + 0.65
+ 			audio.Play("GearLift")
+@@ -115,9 +118,15 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
+ 			-- Spring velocity is in studs per second. Limit a landing to
+ 			-- about a tenth of a stud of displacement at the default setting.
+ 			dipV += math.clamp((-fallSpeed - 10) * 0.22, 0, 5.5)
++			-- FEEL-PASS-34: landing cue, louder for a faster fall.
++			audio.Play("LandThud", { volume = math.clamp((-fallSpeed - 6) / 22, 0.35, 1) })
+ 		end
+ 		airTime, fallSpeed = 0, 0
+ 	else
++		if airTime == 0 and root.AssemblyLinearVelocity.Y > 12 then
++			-- FEEL-PASS-34: takeoff cue only for a real jump, not a small ledge drop.
++			audio.Play("JumpTakeoff")
++		end
+ 		airTime += dt
+ 		fallSpeed = math.min(fallSpeed, root.AssemblyLinearVelocity.Y)
+ 	end
+diff --git a/src/client/Pulse.luau b/src/client/Pulse.luau
+index adcd489..bc24723 100644
+--- a/src/client/Pulse.luau
++++ b/src/client/Pulse.luau
+@@ -568,6 +568,11 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
+ 			if reloadBeats < index and AudioMixer.Crossed(lastReloadPhase, phase, mark) then
+ 				reloadBeats = index
+ 				GameAudio.Play(cues[index])
++				if index == 3 then
++					-- FEEL-PASS-34: a small downward tap when the magazine seats.
++					-- Reduce camera shake scales it and Full removes it.
++					motionFX.punch(-0.3)
++				end
+ 			end
+ 		end
+ 		lastReloadPhase = phase
+diff --git a/src/server/DuelDamage.luau b/src/server/DuelDamage.luau
+index 5414e8a..2d364c6 100644
+--- a/src/server/DuelDamage.luau
++++ b/src/server/DuelDamage.luau
+@@ -35,6 +35,15 @@ return function(
+ 	if h.Health >= before then
+ 		return false
+ 	end
++	-- FEEL-PASS-34: attacker position for the client damage direction marker.
++	local shooterCharacter = shooter.Character
++	local attackerRoot = if typeof(shooterCharacter) == "Instance"
++		then shooterCharacter:FindFirstChild("HumanoidRootPart")
++		else nil
++	if attackerRoot and attackerRoot:IsA("BasePart") then
++		character:SetAttribute("VFHitFrom", attackerRoot.Position)
++		character:SetAttribute("VFHitAt", workspace:GetServerTimeNow())
++	end
+ 	if h.Health <= 0 then
+ 		match.Elimination(shooter, victim, part.Position)
+ 		local attacker = shooter.Character
+diff --git a/src/server/HarborOpponents.luau b/src/server/HarborOpponents.luau
+index d44d464..97b3ff1 100644
+--- a/src/server/HarborOpponents.luau
++++ b/src/server/HarborOpponents.luau
+@@ -235,6 +235,10 @@ local function fireShot(
+ 		victim:TakeDamage(
+ 			(bot.lane.damage or T.damage) * (if shield and shield > workspace:GetServerTimeNow() then 0.75 else 1)
+ 		)
++		-- FEEL-PASS-34: attacker position for the client damage direction marker.
++		-- Position first, then the stamp, so a new stamp never reads an old source.
++		victim.Parent:SetAttribute("VFHitFrom", Vector3.new(origin.X, origin.Y, origin.Z))
++		victim.Parent:SetAttribute("VFHitAt", workspace:GetServerTimeNow())
+ 		damaged = true
+ 	end
+ 	local dest = if hit then hit.Position else aim
+diff --git a/src/server/PracticeBot.luau b/src/server/PracticeBot.luau
+index 8431f36..3ba7aec 100644
+--- a/src/server/PracticeBot.luau
++++ b/src/server/PracticeBot.luau
+@@ -290,6 +290,9 @@ local function fire()
+ 	if ray then
+ 		if hitPlayer then
+ 			targetHumanoid:TakeDamage(SHOT_DAMAGE)
++			-- FEEL-PASS-34: attacker position for the client damage direction marker.
++			targetCharacter:SetAttribute("VFHitFrom", muzzlePos)
++			targetCharacter:SetAttribute("VFHitAt", workspace:GetServerTimeNow())
+ 			p:SetAttribute("VFBotHitsTaken", (p:GetAttribute("VFBotHitsTaken") or 0) + 1)
+ 			flash(ray.Position, amber, 0.55, 0.12)
+ 		else
+diff --git a/src/shared/AudioMixer.luau b/src/shared/AudioMixer.luau
+index 97367c2..33a7479 100644
+--- a/src/shared/AudioMixer.luau
++++ b/src/shared/AudioMixer.luau
+@@ -250,6 +250,7 @@ local function clip(name: string, file: string, speed: number, gain: number, off
+ end
+ local snap, thud, rustle = "action_jump.mp3", "action_jump_land.mp3", "action_get_up.mp3"
+ clip("HudThrow", rustle, 1.26, 1.35, 0.105)
++clip("EquipmentBurst", "impact_explosion_03.mp3", 1.0, 0.85, 0)
+ clip("HudReady", "volume_slider.ogg", 1.59, 0.96, 0)
+ clip("HudActivate", rustle, 0.73, 1.64, 0.087)
+ clip("HudScore", thud, 0.85, 1.53, 0.026)
+@@ -277,5 +278,12 @@ clip("FootstepMetal", thud, 1.78, 1.6, 0.018)
+ clip("FootstepGrass", rustle, 1.71, 1.55, 0.11)
+ clip("FootstepWood", thud, 0.98, 1.45, 0.018)
+ clip("FootstepWater", "impact_water.mp3", 2.88, 0.48, 0.05)
++-- FEEL-PASS-34: jump, landing, sprint, respawn, death and pickup cues.
++clip("JumpTakeoff", snap, 1.32, 0.8, 0.06)
++clip("LandThud", thud, 0.92, 1.25, 0.02)
++clip("SprintStart", rustle, 1.46, 0.8, 0.08)
++clip("SpawnReady", rustle, 1.06, 1.1, 0.03)
++clip("DeathDown", thud, 0.62, 1.7, 0.03)
++clip("HudPickup", rustle, 1.52, 1.1, 0.1)
+ AudioMixer.LocalClips = table.freeze(clips)
+ return table.freeze(AudioMixer)
+diff --git a/src/shared/HurtDirection.luau b/src/shared/HurtDirection.luau
+new file mode 100644
+index 0000000..f37acff
+--- /dev/null
++++ b/src/shared/HurtDirection.luau
+@@ -0,0 +1,53 @@
++--!strict
++-- FEEL-PASS-34: pure math for the damage direction indicator.
++-- The server marks the victim character with the attacker position (VFHitFrom)
++-- and server time (VFHitAt). The client turns that into a screen bearing
++-- relative to the camera heading. No aim, spread or camera state is touched.
++local HurtDirection = {}
++
++HurtDirection.FromAttr = "VFHitFrom"
++HurtDirection.AtAttr = "VFHitAt"
++HurtDirection.Life = 1.15
++-- First share of Life that stays at full opacity before the fade.
++HurtDirection.Hold = 0.3
++-- Reduce flash never removes the marker: it only lowers its opacity, so the
++-- direction of a hit stays readable at every level.
++HurtDirection.MinOpacity = 0.65
++
++-- Degrees clockwise from the camera heading: 0 ahead, +90 right, -90 left,
++-- 180 behind. The camera pitch is ignored. A source directly above or below
++-- the player, or a missing heading, returns 0 (ahead).
++function HurtDirection.Bearing(look: Vector3, origin: Vector3, source: Vector3): number
++	local fx, fz = look.X, look.Z
++	local dx, dz = source.X - origin.X, source.Z - origin.Z
++	local flat = math.sqrt(fx * fx + fz * fz)
++	local gap = math.sqrt(dx * dx + dz * dz)
++	if flat < 1e-4 or gap < 1e-4 then
++		return 0
++	end
++	local ahead = (fx * dx + fz * dz) / (flat * gap)
++	local right = (-fz * dx + fx * dz) / (flat * gap)
++	return math.deg(math.atan2(right, ahead))
++end
++
++-- 1 while held, then an ease-out fade to 0 at the end of the life.
++function HurtDirection.Opacity(age: number, life: number?): number
++	local span = life or HurtDirection.Life
++	if age < 0 or span <= 0 or age >= span then
++		return 0
++	end
++	local hold = span * HurtDirection.Hold
++	if age <= hold then
++		return 1
++	end
++	local t = (age - hold) / (span - hold)
++	return (1 - t) * (1 - t)
++end
++
++-- Opacity after Reduce flash: Off = 1, Low = 0.825, Full = 0.65 at full hold.
++function HurtDirection.Visual(age: number, flash: number?): number
++	local level = math.clamp((if flash == nil then 1 else flash), 0, 1)
++	return HurtDirection.Opacity(age) * (HurtDirection.MinOpacity + (1 - HurtDirection.MinOpacity) * level)
++end
++
++return table.freeze(HurtDirection)
+diff --git a/tests/hurtDirection.spec.luau b/tests/hurtDirection.spec.luau
+new file mode 100644
+index 0000000..0db6112
+--- /dev/null
++++ b/tests/hurtDirection.spec.luau
+@@ -0,0 +1,139 @@
++-- FEEL-PASS-34: offline checks for the damage direction indicator, the
++-- server/client attribute contract and the new gameplay feedback cues.
++local fs = require("@lune/fs")
++local rb = require("@lune/roblox")
++local levels = require("../src/shared/EffectLevels")
++local hurt = require("../src/shared/HurtDirection")
++
++local count = 0
++local function check(ok: boolean, label: string)
++	assert(ok, label)
++	count += 1
++end
++local function near(a: number, b: number, eps: number?): boolean
++	return math.abs(a - b) <= (eps or 1e-6)
++end
++local V = rb.Vector3.new
++local look = V(0, 0, -1)
++local origin = V(0, 0, 0)
++
++-- Attribute and timing contract.
++check(hurt.FromAttr == "VFHitFrom", "attacker position attribute")
++check(hurt.AtAttr == "VFHitAt", "hit stamp attribute")
++check(hurt.Life == 1.15, "marker life")
++check(hurt.Hold > 0 and hurt.Hold < 1, "hold share inside the life")
++check(hurt.MinOpacity == 0.65, "minimum opacity at Full")
++
++-- Bearing: 0 ahead, +90 right, -90 left, 180 behind, clockwise.
++check(near(hurt.Bearing(look, origin, V(0, 0, -10)), 0, 1e-4), "source ahead is 0")
++check(near(hurt.Bearing(look, origin, V(10, 0, 0)), 90, 1e-4), "source right is +90")
++check(near(hurt.Bearing(look, origin, V(-10, 0, 0)), -90, 1e-4), "source left is -90")
++check(near(math.abs(hurt.Bearing(look, origin, V(0, 0, 10))), 180, 1e-4), "source behind is 180")
++check(near(hurt.Bearing(V(1, 0, 0), origin, V(0, 0, -10)), -90, 1e-4), "east heading, north source is left")
++check(near(hurt.Bearing(V(1, 0, 0), origin, V(0, 0, 10)), 90, 1e-4), "east heading, south source is right")
++-- Vertical offset and camera pitch do not change the bearing.
++check(near(hurt.Bearing(V(0, 0.7, -0.7), origin, V(0, 0, -10)), 0, 1e-4), "pitch is ignored")
++check(
++	near(hurt.Bearing(look, origin, V(5, 20, -5)), 45, 1e-4),
++	"height of the source is ignored, only the ground bearing counts"
++)
++-- Degenerate inputs stay safe and centre the marker ahead.
++check(hurt.Bearing(V(0, 1, 0), origin, V(0, 0, -10)) == 0, "vertical look falls back ahead")
++check(hurt.Bearing(look, origin, origin) == 0, "same position falls back ahead")
++check(hurt.Bearing(V(0, 0, 0), origin, V(1, 0, 0)) == 0, "zero look falls back ahead")
++-- Opposite headings mirror the angle.
++check(near(hurt.Bearing(V(0, 0, 1), origin, V(10, 0, 0)), -90, 1e-4), "south heading mirrors right to left")
++-- Every finite bearing stays inside the rotation range.
++for degrees = -180, 175, 5 do
++	local rad = math.rad(degrees)
++	local source = V(math.sin(rad) * 20, 0, -math.cos(rad) * 20)
++	local got = hurt.Bearing(look, origin, source)
++	check(near(got, degrees, 1e-3), "round trip " .. degrees)
++	check(got >= -180.01 and got <= 180.01, "bounded " .. degrees)
++end
++
++-- Opacity: hidden before and after the life, held then eased out.
++check(hurt.Opacity(-0.01) == 0, "hidden before the hit")
++check(hurt.Opacity(0) == 1, "full at the hit")
++check(hurt.Opacity(hurt.Life * hurt.Hold) == 1, "held at full opacity")
++check(hurt.Opacity(hurt.Life) == 0, "gone at the end of life")
++check(hurt.Opacity(hurt.Life + 0.5) == 0, "stays gone")
++check(hurt.Opacity(0, 0) == 0 and hurt.Opacity(0, -1) == 0, "bad life is hidden")
++local previous = 1
++for step = 1, 20 do
++	local age = hurt.Life * hurt.Hold + (hurt.Life * (1 - hurt.Hold)) * step / 20
++	local value = hurt.Opacity(age)
++	check(value <= previous + 1e-9 and value >= 0, "fade never rises " .. step)
++	previous = value
++end
++
++-- Reduce flash softens but never removes the indicator.
++check(hurt.Visual(0, levels.Flash("Off")) == 1, "off keeps full opacity")
++check(near(hurt.Visual(0, levels.Flash("Low")), 0.825, 1e-9), "low keeps 0.825")
++check(near(hurt.Visual(0, levels.Flash("Full")), 0.65, 1e-9), "full keeps 0.65")
++check(hurt.Visual(0, nil) == 1, "missing level falls back to full opacity")
++check(near(hurt.Visual(0, 5), 1, 1e-9), "level above one clamps")
++check(near(hurt.Visual(0, -2), 0.65, 1e-9), "negative level clamps")
++check(hurt.Visual(hurt.Life, 0) == 0, "faded marker is gone at every level")
++-- The indicator is never fully removed by any shipped setting.
++for _, name in levels.Values do
++	check(hurt.Visual(0, levels.Flash(name)) >= hurt.MinOpacity, "visible at " .. name)
++end
++
++-- Server contract: every damage source marks the victim character.
++local function text(path: string): string
++	return fs.readFile(path)
++end
++local function find(source: string, needle: string): number?
++	return string.find(source, needle, 1, true)
++end
++for _, path in
++	{
++		"src/server/HarborOpponents.luau",
++		"src/server/PracticeBot.luau",
++		"src/server/DuelDamage.luau",
++	}
++do
++	local source = text(path)
++	local fromAt = find(source, 'SetAttribute("VFHitFrom"')
++	local hitAt = find(source, 'SetAttribute("VFHitAt"')
++	check(fromAt ~= nil and hitAt ~= nil, "marks hit source: " .. path)
++	check(fromAt < hitAt, "position is written before the stamp: " .. path)
++end
++
++-- Client contract: the HUD reads the shared module and keeps the edge tint
++-- only when no direction is shown.
++local hud = text("src/client/HudEvents.luau")
++check(find(hud, "HurtDirection.AtAttr") ~= nil, "hud reads the hit stamp")
++check(find(hud, "HurtDirection.FromAttr") ~= nil, "hud reads the hit source")
++check(find(hud, "HurtDirection.Bearing(") ~= nil, "hud places the marker by bearing")
++check(find(hud, "HurtDirection.Visual(") ~= nil, "hud fades with Reduce flash")
++check(find(hud, 'pivot.Name = "HurtDirection"') ~= nil, "pooled marker frames")
++
++-- New feedback cues exist in both the source list and the local clip table.
++local audio = text("src/client/GameAudio.luau")
++local mixer = text("src/shared/AudioMixer.luau")
++for _, name in { "JumpTakeoff", "LandThud", "SprintStart", "SpawnReady", "DeathDown", "HudPickup" } do
++	check(find(audio, "\t" .. name .. " = cue(") ~= nil, "source cue " .. name)
++	check(find(mixer, 'clip("' .. name .. '"') ~= nil, "local clip " .. name)
++end
++
++-- Each cue is wired to its gameplay site.
++check(find(text("src/client/MovementFX.luau"), 'audio.Play("JumpTakeoff")') ~= nil, "jump takeoff wired")
++check(find(text("src/client/MovementFX.luau"), 'audio.Play("LandThud"') ~= nil, "landing wired")
++check(find(text("src/client/MovementFX.luau"), 'audio.Play("SprintStart")') ~= nil, "sprint start wired")
++-- HudEvents is the HUD wired by CombatHUD; FieldHUD is not loaded by any client script.
++check(find(hud, 'audio.Play("SpawnReady")') ~= nil, "spawn cue wired")
++check(find(hud, 'audio.Play("DeathDown")') ~= nil, "death cue wired")
++check(find(hud, 'audio.Play("HudPickup"') ~= nil, "heal pickup wired")
++check(find(text("src/client/Pulse.luau"), "require(script.Parent.CombatHUD)") ~= nil, "CombatHUD is the active HUD")
++check(find(text("src/client/KitDisplay.luau"), 'events.sound("Pickup")') ~= nil, "resupply pickup wired")
++check(find(text("src/client/Pulse.luau"), "motionFX.punch(-0.3)") ~= nil, "reload seat tap wired")
++
++-- Match start and results pop follow Reduce camera shake.
++local overlay = text("src/client/MatchOverlay.luau")
++check(find(overlay, "EffectLevels.Shake(") ~= nil, "match pop uses the shake level")
++check(find(overlay, "startedAt = now") ~= nil, "start pop stamped on countdown to active")
++check(find(overlay, "resultAt = now") ~= nil, "results pop stamped when the card appears")
++
++print(`hurtDirection.spec.luau: {count} checks passed`)

@@ -1,0 +1,24 @@
+{
+  "deadAfter": "30.5",
+  "health": 100,
+  "respawnAfter": "2.2",
+  "died": true,
+  "events": [
+    "-0.51 VF_HarborWind",
+    "-0.51 VF_MenuMusic",
+    "-0.51 VF_HarborWind",
+    "-0.35 VF_Cue_deploy",
+    "-0.51 VF_MenuAmbience",
+    "0.03 VF_Arc7Equip",
+    "-0.05 VF_HarborDrop",
+    "2.21 VF_FootstepDefault",
+    "1.98 VF_FootstepDefault",
+    "32.80 VF_Arc7Equip",
+    "32.73 VF_HarborDrop",
+    "30.49 VF_DeathDown",
+    "2.90 VF_FootstepDefault",
+    "2.66 VF_FootstepDefault",
+    "2.45 VF_FootstepDefault"
+  ],
+  "console_error_lines": 0
+}

@@ -250,6 +250,7 @@ local function clip(name: string, file: string, speed: number, gain: number, off
 end
 local snap, thud, rustle = "action_jump.mp3", "action_jump_land.mp3", "action_get_up.mp3"
 clip("HudThrow", rustle, 1.26, 1.35, 0.105)
+clip("EquipmentBurst", "impact_explosion_03.mp3", 1.0, 0.85, 0)
 clip("HudReady", "volume_slider.ogg", 1.59, 0.96, 0)
 clip("HudActivate", rustle, 0.73, 1.64, 0.087)
 clip("HudScore", thud, 0.85, 1.53, 0.026)
@@ -277,5 +278,12 @@ clip("FootstepMetal", thud, 1.78, 1.6, 0.018)
 clip("FootstepGrass", rustle, 1.71, 1.55, 0.11)
 clip("FootstepWood", thud, 0.98, 1.45, 0.018)
 clip("FootstepWater", "impact_water.mp3", 2.88, 0.48, 0.05)
+-- FEEL-PASS-34: jump, landing, sprint, respawn, death and pickup cues.
+clip("JumpTakeoff", snap, 1.32, 0.8, 0.06)
+clip("LandThud", thud, 0.92, 1.25, 0.02)
+clip("SprintStart", rustle, 1.46, 0.8, 0.08)
+clip("SpawnReady", rustle, 1.06, 1.1, 0.03)
+clip("DeathDown", thud, 0.62, 1.7, 0.03)
+clip("HudPickup", rustle, 1.52, 1.1, 0.1)
 AudioMixer.LocalClips = table.freeze(clips)
 return table.freeze(AudioMixer)

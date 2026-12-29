@@ -235,6 +235,10 @@ local function fireShot(
 		victim:TakeDamage(
 			(bot.lane.damage or T.damage) * (if shield and shield > workspace:GetServerTimeNow() then 0.75 else 1)
 		)
+		-- FEEL-PASS-34: attacker position for the client damage direction marker.
+		-- Position first, then the stamp, so a new stamp never reads an old source.
+		victim.Parent:SetAttribute("VFHitFrom", Vector3.new(origin.X, origin.Y, origin.Z))
+		victim.Parent:SetAttribute("VFHitAt", workspace:GetServerTimeNow())
 		damaged = true
 	end
 	local dest = if hit then hit.Position else aim

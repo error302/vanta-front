@@ -28,6 +28,7 @@ end
 -- zero until upload; GameAudio.Register fills one slot after owner approval.
 local Sources: { [string]: Source } = {
 	HudThrow = cue("FOLEY", 0.53, 2, 0.015, { "rbxasset://sounds/action_get_up.mp3" }),
+	EquipmentBurst = cue("WEAPON_WORLD", 0.84, 4, 0.025, { "rbxasset://sounds/impact_explosion_03.mp3" }),
 	HudReady = cue("UI", 0.56, 3, 0, { "rbxasset://sounds/volume_slider.ogg" }),
 	HudActivate = cue("UI", 0.58, 3, 0, { "rbxasset://sounds/action_get_up.mp3" }),
 	HudScore = cue("WEAPON_LOCAL", 0.69, 4, 0.02, { "rbxasset://sounds/action_jump_land.mp3" }),
@@ -37,6 +38,13 @@ local Sources: { [string]: Source } = {
 	SlideStart = cue("FOLEY", 0.54, 2, 0.04, { "rbxasset://sounds/action_get_up.mp3" }),
 	GearLift = cue("FOLEY", 0.45, 2, 0.04, { "rbxasset://sounds/action_jump.mp3" }),
 	RelayLink = cue("UI", 0.56, 3, 0, { "rbxasset://sounds/volume_slider.ogg" }),
+	-- FEEL-PASS-34: jump, landing, sprint, respawn, death and pickup cues.
+	JumpTakeoff = cue("FOLEY", 0.36, 1, 0.05, { "rbxasset://sounds/action_jump.mp3" }),
+	LandThud = cue("FOLEY", 0.58, 2, 0.04, { "rbxasset://sounds/action_jump_land.mp3" }),
+	SprintStart = cue("FOLEY", 0.3, 1, 0.04, { "rbxasset://sounds/action_get_up.mp3" }),
+	SpawnReady = cue("FOLEY", 0.5, 2, 0.02, { "rbxasset://sounds/action_get_up.mp3" }),
+	DeathDown = cue("FOLEY", 0.62, 3, 0.02, { "rbxasset://sounds/action_jump_land.mp3" }),
+	HudPickup = cue("UI", 0.5, 3, 0, { "rbxasset://sounds/action_get_up.mp3" }),
 	ConfirmHit = cue("WEAPON_LOCAL", 0.5, 4, 0, { "rbxasset://sounds/volume_slider.ogg" }),
 	ConfirmHeadshot = cue("WEAPON_LOCAL", 0.65, 4, 0, { "rbxasset://sounds/volume_slider.ogg" }),
 	Arc7FireLocal = cue("WEAPON_LOCAL", 0.9, 3, 0.02, {

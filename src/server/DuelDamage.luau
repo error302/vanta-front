@@ -35,6 +35,15 @@ return function(
 	if h.Health >= before then
 		return false
 	end
+	-- FEEL-PASS-34: attacker position for the client damage direction marker.
+	local shooterCharacter = shooter.Character
+	local attackerRoot = if typeof(shooterCharacter) == "Instance"
+		then shooterCharacter:FindFirstChild("HumanoidRootPart")
+		else nil
+	if attackerRoot and attackerRoot:IsA("BasePart") then
+		character:SetAttribute("VFHitFrom", attackerRoot.Position)
+		character:SetAttribute("VFHitAt", workspace:GetServerTimeNow())
+	end
 	if h.Health <= 0 then
 		match.Elimination(shooter, victim, part.Position)
 		local attacker = shooter.Character

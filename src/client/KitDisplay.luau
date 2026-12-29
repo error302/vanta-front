@@ -98,71 +98,86 @@ return function(gui: ScreenGui, events: any)
 		end
 		symbols[id] = shape
 	end
-	symbol(
-		"ASSAULT",
+	symbol("ASSAULT", {
+		{ 4, 18, 27, 18, 4 },
+		{ 20, 17, 98, 17, 10 },
+		{ 48, 18, 87, 18, 14 },
+		{ 64, 8, 77, 8, 5 },
+		{ 51, 21, 46, 37, 8 },
+		{ 75, 21, 83, 35, 6 },
+		{ 92, 16, 121, 21, 7 },
+		{ 120, 17, 121, 30, 5 },
+	})
+	symbol("HANDGUN", {
+		{ 45, 13, 109, 13, 11 },
+		{ 57, 20, 98, 20, 5 },
+		{ 91, 20, 99, 40, 12 },
+		{ 72, 22, 75, 30, 3 },
 		{
-			{ 4, 18, 27, 18, 4 },
-			{ 20, 17, 98, 17, 10 },
-			{ 48, 18, 87, 18, 14 },
-			{ 64, 8, 77, 8, 5 },
-			{ 51, 21, 46, 37, 8 },
-			{ 75, 21, 83, 35, 6 },
-			{ 92, 16, 121, 21, 7 },
-			{ 120, 17, 121, 30, 5 },
-		}
-	)
-	symbol(
-		"HANDGUN",
-		{ { 45, 13, 109, 13, 11 }, { 57, 20, 98, 20, 5 }, { 91, 20, 99, 40, 12 }, { 72, 22, 75, 30, 3 }, {
 			74,
 			30,
 			96,
 			30,
 			3,
-		}, {
+		},
+		{
 			102,
 			7,
 			108,
 			7,
 			3,
-		} }
-	)
-	symbol(
-		"Knife",
-		{ { 7, 20, 81, 20, 6 }, { 11, 22, 39, 28, 3 }, { 37, 26, 80, 26, 5 }, { 80, 13, 80, 33, 4 }, { 84, 22, 121, 22, 8 } }
-	)
+		},
+	})
+	symbol("Knife", {
+		{ 7, 20, 81, 20, 6 },
+		{ 11, 22, 39, 28, 3 },
+		{ 37, 26, 80, 26, 5 },
+		{ 80, 13, 80, 33, 4 },
+		{ 84, 22, 121, 22, 8 },
+	})
 	symbol("Baton", { { 7, 22, 85, 22, 6 }, { 85, 21, 121, 21, 10 }, { 119, 14, 119, 29, 4 } })
-	symbol(
-		"SNIPER",
-		{ { 1, 18, 50, 18, 3 }, { 36, 18, 105, 18, 8 }, { 57, 7, 83, 7, 5 }, { 60, 7, 60, 17, 4 }, { 74, 7, 74, 17, 4 }, {
+	symbol("SNIPER", {
+		{ 1, 18, 50, 18, 3 },
+		{ 36, 18, 105, 18, 8 },
+		{ 57, 7, 83, 7, 5 },
+		{ 60, 7, 60, 17, 4 },
+		{ 74, 7, 74, 17, 4 },
+		{
 			80,
 			20,
 			84,
 			35,
 			6,
-		}, {
+		},
+		{
 			94,
 			17,
 			123,
 			24,
 			10,
-		} }
-	)
-	symbol(
-		"SMG",
-		{ { 20, 14, 103, 14, 6 }, { 38, 19, 97, 19, 11 }, { 49, 22, 46, 39, 6 }, { 85, 22, 88, 36, 6 }, {
+		},
+	})
+	symbol("SMG", {
+		{ 20, 14, 103, 14, 6 },
+		{ 38, 19, 97, 19, 11 },
+		{ 49, 22, 46, 39, 6 },
+		{ 85, 22, 88, 36, 6 },
+		{
 			101,
 			14,
 			119,
 			24,
 			5,
-		} }
-	)
+		},
+	})
 	symbol("SHOTGUN", { { 5, 15, 101, 15, 5 }, { 18, 21, 57, 21, 6 }, { 63, 18, 94, 18, 9 }, { 90, 19, 122, 27, 11 } })
-	symbol(
-		"LMG",
-		{ { 4, 15, 95, 15, 6 }, { 27, 20, 91, 20, 8 }, { 54, 28, 73, 28, 17 }, { 84, 22, 88, 37, 7 }, { 95, 16, 122, 23, 9 } }
-	)
+	symbol("LMG", {
+		{ 4, 15, 95, 15, 6 },
+		{ 27, 20, 91, 20, 8 },
+		{ 54, 28, 73, 28, 17 },
+		{ 84, 22, 88, 37, 7 },
+		{ 95, 16, 122, 23, 9 },
+	})
 	local displayed: Frame? = nil
 	local rail = A.box(mag, 14, 83, 168, 4, G)
 	local swap = A.box(mag, 156, 67, 1, 1, C)
@@ -346,6 +361,7 @@ return function(gui: ScreenGui, events: any)
 	local summaryUntil = 0
 	local perkUntil = { 0, 0, 0 }
 	local spentUntil = { 0, 0, 0 }
+	local pickupUntil = { 0, 0, 0 }
 	local mantling = false
 	local spawnStamp: number? = nil
 	local score = 0
@@ -378,6 +394,7 @@ return function(gui: ScreenGui, events: any)
 			for i = 1, 3 do
 				perkUntil[i] = if birth then now + 1.65 else 0
 				spentUntil[i] = 0
+				pickupUntil[i] = 0
 			end
 			life = h
 			lastWeapon, lastCharge, warnedUntil = "", 0, 0
@@ -494,14 +511,18 @@ return function(gui: ScreenGui, events: any)
 			if changed or oldGear[i] ~= n then
 				s.tap.Visible = n > 0
 				s.count.Text = tostring(n)
-				s.count.TextColor3 = if n > 0 then W else M
 				s.icon(if n > 0 then W else A.edge)
 				if oldGear[i] and n < oldGear[i] then
 					events.sound(if visualId == "RepairPatch" then "Activate" else "Throw")
 					perkUntil[3] = now + 0.95
+				elseif oldGear[i] and n > oldGear[i] then
+					-- FEEL-PASS-34: resupplied gear gets a pickup cue and a bright count.
+					events.sound("Pickup")
+					pickupUntil[i] = now + 0.9
 				end
 				oldGear[i] = n
 			end
+			s.count.TextColor3 = if pickupUntil[i] > now then C elseif n > 0 then W else M
 		end
 		if not compact then
 			ammo.Position = gear.Position - UDim2.fromOffset(if playable then 216 * gs.Scale else 0, 0)

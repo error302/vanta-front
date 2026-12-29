@@ -290,6 +290,9 @@ local function fire()
 	if ray then
 		if hitPlayer then
 			targetHumanoid:TakeDamage(SHOT_DAMAGE)
+			-- FEEL-PASS-34: attacker position for the client damage direction marker.
+			targetCharacter:SetAttribute("VFHitFrom", muzzlePos)
+			targetCharacter:SetAttribute("VFHitAt", workspace:GetServerTimeNow())
 			p:SetAttribute("VFBotHitsTaken", (p:GetAttribute("VFBotHitsTaken") or 0) + 1)
 			flash(ray.Position, amber, 0.55, 0.12)
 		else
