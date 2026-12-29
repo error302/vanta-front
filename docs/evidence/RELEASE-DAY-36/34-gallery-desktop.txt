@@ -1,0 +1,14 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 12.05
+1919, 1079
+{"viewport":"1919, 1079","equippedStrip":true,"tiles":{"1":{"size":"351, 186","pos":"96.9249878, 200"},"3":{"size":"351, 186","pos":"818.924988, 200"},"2":{"size":"351, 186","pos":"457.924988, 200"}},"images":3,"loaded":3,"selected":1,"stage":"667.800049, 815","clipped":[]}
+{"viewport":"1919, 1079","equippedStrip":true,"tiles":{"1":{"size":"351, 186","pos":"96.9249878, 200"},"3":{"size":"351, 186","pos":"818.924988, 200"},"2":{"size":"351, 186","pos":"457.924988, 200"}},"images":3,"loaded":3,"selected":2,"stage":"667.800049, 815","clipped":[]}
+34-gallery-desktop-relay.jpg 449673
+{"viewport":"1919, 1079","equippedStrip":true,"tiles":{"1":{"size":"351, 186","pos":"96.9249878, 200"},"3":{"size":"351, 186","pos":"818.924988, 200"},"2":{"size":"351, 186","pos":"457.924988, 200"}},"images":3,"loaded":3,"selected":3,"stage":"667.800049, 815","clipped":[]}
+Game Stopped
+restored
+Edit

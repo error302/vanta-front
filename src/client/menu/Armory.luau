@@ -1290,6 +1290,109 @@ function Armory.loadout(ctx: any, parent: Instance)
 				local roomy = wideRewards
 				local availableH = pageH - headerH
 				local typeScale = ctx.textScale() / 100
+				-- Reference-led image gallery for landscape. The existing compact list
+				-- is retained when screen height or accessibility text requires it.
+				local gallery = not portrait and bodyPxW >= 680 and availableH >= 172 and typeScale <= 1.15
+				if gallery then
+					local gx, gw = 0.035, 0.58
+					local width = bodyPxW * gw
+					local ggap = if roomy then 10 else 5
+					local titleH = if roomy then 34 else 23
+					local detailPx = if roomy then 92 else 54
+					local slotPx = if roomy then 58 else 0
+					local rowPx = math.floor(math.min(if roomy then 186 else 112,
+						availableH - titleH - detailPx - slotPx - ggap * 3))
+					local gridY = headerH + titleH
+					local cols = math.min(3, #names)
+					local tilePx = math.floor((width - ggap * (cols - 1)) / cols)
+					local totalRows = math.ceil(#names / cols)
+					local stage = flat(body, "RewardStage", 0.64, 0, 0.36, 1)
+					stage.Position = UDim2.new(0.64, 0, 0, if roomy then 2 else headerH + 2)
+					stage.Size = UDim2.new(0.36, 0, 0, if roomy then pageH - 4 else pageH - headerH - 6)
+					label(ctx, body, "SCORESTREAKS", gx, headerH / pageH, gw, titleH / pageH, white, if roomy then 25 else 17)
+					local list = Instance.new("ScrollingFrame")
+					list.Name = "RewardList"
+					list.BackgroundTransparency = 1
+					list.BorderSizePixel = 0
+					list.Position = UDim2.new(gx, 0, 0, gridY)
+					list.Size = UDim2.new(gw, 0, 0, rowPx)
+					list.CanvasSize = UDim2.fromOffset(0, totalRows * (rowPx + ggap) - ggap)
+					list.ScrollingEnabled = totalRows > 1
+					list.ScrollingDirection = Enum.ScrollingDirection.Y
+					list.ScrollBarThickness = if totalRows > 1 then 4 else 0
+					list.ClipsDescendants = true
+					list.Selectable = false
+					list.Parent = body
+					local buttons: {TextButton} = {}
+					local rewardTab = body:FindFirstChild("Tab_Rewards") :: GuiObject
+					for i, item in names do
+						local tier = FieldKit.tiers[i]
+						local active = i == chosen
+						local tone = if active then gold else white
+						local card = hitButton(list, "RewardTile_" .. i, 0, 0, 1, 1, function()
+							loadoutReward = i
+							draw()
+							if restore or gui.SelectedObject then
+								focus(root, "RewardTile_" .. i)
+							end
+						end, true)
+						card.Position = UDim2.fromOffset(((i - 1) % cols) * (tilePx + ggap), math.floor((i - 1) / cols) * (rowPx + ggap))
+						card.Size = UDim2.fromOffset(tilePx, rowPx)
+						card.BackgroundColor3 = rgb(if active then "342A1B" else "0B1520")
+						card.BackgroundTransparency = if active then 0.12 else 0.28
+						if active then
+							flat(card, "Selected", 0, 0.965, 1, 0.035, gold)
+						end
+						local px = math.min(tilePx * 0.66, rowPx * 0.51)
+						rewardGlyph(card, item, rgb(tone), tilePx * 0.5, rowPx * 0.32, px)
+						local name = label(ctx, card, item, 0.035, 0.58, 0.93, 0.22, tone, if roomy then 20 else 15, true)
+						name.TextTruncate = Enum.TextTruncate.AtEnd
+						label(ctx, card, tostring(tier) .. " PTS", 0.035, 0.81, 0.46, 0.16, gold, if roomy then 14 else 12, true)
+						local equipped = label(ctx, card, slotState[i], 0.50, 0.81, 0.47, 0.16, stateTone, if roomy then 13 else 11, true)
+						equipped.TextTruncate = Enum.TextTruncate.AtEnd
+						buttons[i] = card
+					end
+					for i, card in buttons do
+						if (i - 1) % cols > 0 then
+							card.NextSelectionLeft = buttons[i - 1]
+						end
+						if i % cols ~= 0 and buttons[i + 1] then
+							card.NextSelectionRight = buttons[i + 1]
+						end
+						card.NextSelectionUp = if i > cols then buttons[i - cols] else rewardTab
+						if buttons[i + cols] then
+							card.NextSelectionDown = buttons[i + cols]
+						end
+					end
+					rewardTab.NextSelectionDown = buttons[chosen]
+					list.CanvasPosition = Vector2.new(0, math.clamp(lastRewardScroll, math.floor((chosen - 1) / cols) * (rowPx + ggap), (totalRows - 1) * (rowPx + ggap)))
+					local detailY = gridY + rowPx + ggap
+					local detail = flat(body, "RewardPreview", gx, detailY / pageH, gw, detailPx / pageH)
+					local title = label(ctx, detail, names[chosen], 0, 0, 0.72, 0.48, white, if roomy then 30 else 20)
+					title.TextTruncate = Enum.TextTruncate.AtEnd
+					local points = label(ctx, detail, if live then string.format("%d / %d PTS", score, FieldKit.tiers[chosen]) else tostring(FieldKit.tiers[chosen]) .. " PTS / LIFE", 0.62, 0, 0.38, 0.48, gold, if roomy then 16 else 13)
+					points.TextXAlignment = Enum.TextXAlignment.Right
+					local desc = label(ctx, detail, descriptions[chosen], 0, 0.49, 0.99, 0.49, "D4E3EB", if roomy then 18 else 15)
+					desc.TextWrapped = true
+					if roomy then
+						local slotsY = detailY + detailPx + ggap
+						local strip = flat(body, "EquippedRewardSlots", gx, slotsY / pageH, gw, slotPx / pageH)
+						label(ctx, strip, "FIELD KIT  /  FIXED SLOTS", 0, 0, 0.31, 1, "A5BDCB", 15)
+						for i = 1, 3 do
+							local x = 0.33 + (i - 1) * 0.22
+							local slot = flat(strip, "EquippedRewardSlot_" .. i, x, 0.05, 0.21, 0.90, "121E29")
+							slot.BackgroundTransparency = 0.18
+							local sw = width * 0.21
+							rewardGlyph(slot, names[i], rgb(white), sw * 0.19, slotPx * 0.45, math.min(sw * 0.33, slotPx * 0.72))
+							label(ctx, slot, string.format("%02d", i), 0.43, 0.06, 0.52, 0.38, white, 15)
+							label(ctx, slot, slotState[i], 0.43, 0.48, 0.52, 0.43, stateTone, 12)
+						end
+					end
+					if restore then
+						focus(root, key)
+					end
+					return
+				end
 				local gap = if roomy then 10 elseif portrait then 4 else 3
 				local detailH = if roomy then math.round(166 * typeScale * math.max(0.8, ctx.layout.scale))
 					else math.ceil(32 + 24 * typeScale)

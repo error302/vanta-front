@@ -1,0 +1,14 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 12.57
+807, 429
+{"viewport":"807, 429","equippedStrip":false,"tiles":{"1":{"size":"145, 112","pos":"45.9149933, 130"},"3":{"size":"145, 112","pos":"345.914978, 130"},"2":{"size":"145, 112","pos":"195.914978, 130"}},"images":3,"loaded":3,"selected":1,"stage":"276.839996, 249","clipped":[]}
+{"viewport":"807, 429","equippedStrip":false,"tiles":{"1":{"size":"145, 112","pos":"45.9149933, 130"},"3":{"size":"145, 112","pos":"345.914978, 130"},"2":{"size":"145, 112","pos":"195.914978, 130"}},"images":3,"loaded":3,"selected":2,"stage":"276.839996, 249","clipped":[]}
+33-gallery-wide-relay.jpg 179262
+{"viewport":"807, 429","equippedStrip":false,"tiles":{"1":{"size":"145, 112","pos":"45.9149933, 130"},"3":{"size":"145, 112","pos":"345.914978, 130"},"2":{"size":"145, 112","pos":"195.914978, 130"}},"images":3,"loaded":3,"selected":3,"stage":"276.839996, 249","clipped":[]}
+Game Stopped
+restored
+Edit
