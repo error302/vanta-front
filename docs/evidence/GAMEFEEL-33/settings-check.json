@@ -1,0 +1,9 @@
+{
+  "cycle": "{\"1\":{\"title\":\"Reduce camera shake\",\"steps\":{\"1\":{\"shown\":\"LOW\",\"action\":\"start\",\"attr\":\"Low\"},\"3\":{\"shown\":\"OFF\",\"action\":\"minus2\",\"attr\":\"Off\"},\"2\":{\"shown\":\"OFF\",\"action\":\"minus1\",\"attr\":\"Off\"},\"5\":{\"shown\":\"FULL\",\"action\":\"plus2\",\"attr\":\"Full\"},\"4\":{\"shown\":\"LOW\",\"action\":\"plus1\",\"attr\":\"Low\"},\"6\":{\"shown\":\"FULL\",\"action\":\"plus3\",\"attr\":\"Full\"}}},\"2\":{\"title\":\"Reduce flash\",\"steps\":{\"1\":{\"shown\":\"LOW\",\"action\":\"start\",\"attr\":\"Low\"},\"3\":{\"shown\":\"OFF\",\"action\":\"minus2\",\"attr\":\"Off\"},\"2\":{\"shown\":\"OFF\",\"action\":\"minus1\",\"attr\":\"Off\"},\"5\":{\"shown\":\"FULL\",\"action\":\"plus2\",\"attr\":\"Full\"},\"4\":{\"shown\":\"LOW\",\"action\":\"plus1\",\"attr\":\"Low\"},\"6\":{\"shown\":\"FULL\",\"action\":\"plus3\",\"attr\":\"Full\"}}}}",
+  "capture_full": "settings-full.jpg",
+  "server_after_full": "{\"shake\":\"Full\",\"legacy\":\"false\",\"flash\":\"Full\"}",
+  "restore": "Reduce camera shake=OFF attr=Off; Reduce flash=OFF attr=Off",
+  "capture_low": "settings-low.jpg",
+  "server_after_restore": "{\"shake\":\"Off\",\"legacy\":\"false\",\"flash\":\"Off\"}",
+  "client_final": "{\"shake\":\"Off\",\"flash\":\"Off\"}"
+}

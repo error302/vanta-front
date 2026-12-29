@@ -3,12 +3,18 @@
 **READY FOR REVIEW** · 29 December 2026 · canonical place 85291622942077, universe 10787650062.
 Branch `codex/harbor-gameplay`, base `763ee0f` plus the mixed uncommitted working tree.
 
-The studio verification, before/after clips and performance comparison for the new
-source are **NOT RUN**. The canonical Studio was in an active **Play** session for the
-whole pass (lobby menu open, viewport 1251×484) and `scripts/studio/sync_studio_mcp.py`
-refuses Play mode. Another task in this workspace was also editing the tree at the same
-time (files stamped 06:04–06:20). The session was not stopped, so nothing was
-interrupted. What was run is listed below with its exact output.
+**Update 29 December 2026, 06:27–06:40 EAT — settings and effects verified in Studio.**
+The leftover idle Play session from another task was stopped, the Edit preflight
+passed, the eight mapped files were synced and solo Play ran on the canonical place.
+The two settings rows, the saved attributes, the muzzle flash, the light, the camera
+punch and the aim stability were checked in real Dead Harbor gameplay. Before/after
+clips, two-client, touch and frame-time comparison are still **NOT RUN**. Details are
+in "Studio verification" below.
+
+The first part of this pass was offline only: the canonical Studio was in an active
+**Play** session (lobby menu open, viewport 1251×484) and
+`scripts/studio/sync_studio_mcp.py` refuses Play mode. What was run is listed below
+with its exact output.
 
 ## Priority 0 — stability audit (read-only)
 
@@ -93,6 +99,59 @@ No slow motion, input lock, forced camera or full-screen flash was added.
 - Sound sync and the final mix are priority 5; weapon WAV IDs are still 0.
 - Particle pooling already exists for Pulse (one trace, five sparks, one flash part);
   no new live particles or loops were added. Frame cost was not re-measured in Play.
+
+## Studio verification (29 December 2026)
+
+Preflight on canonical Edit `c3101e6c-5fb6-496c-8c36-e0d476fe11ca`: `sync_studio_mcp.py --identity-only`
+returned canonical Edit; `Start-VantaRojo.ps1 -Check` reported Rojo 7.7.1 for place
+85291622942077; `python tests/test_canonical_workspace.py -q` ran 7 tests OK. After the
+Play stop, Rojo had patched Edit, so the dry run matched all 149 mapped scripts. The
+scope sync created `EffectLevels` and updated seven scripts (ProfileSchema, Pulse,
+MovementFX, FieldHUD, HudEvents, MenuApp, Screens): 8 mapped scripts, `same=8`.
+
+### Settings rows (real virtual mouse input)
+
+Script: [verify_settings.py](verify_settings.py) · output: [settings-check.json](settings-check.json)
+
+- After join, client and server both read `VFReduceShake = Low` and `VFReduceFlash = Low`.
+- The old "Reduce flashes" row is gone; "Reduce motion" is still there.
+- Reduce camera shake: `LOW → − → OFF → − → OFF (clamped) → + → LOW → + → FULL → + → FULL (clamped)`.
+- Reduce flash: the same six steps with the same values.
+- After every click the shown value and the player attribute agreed, and the server copy
+  read `Full`. The settings were returned to `Low` before deploying.
+- Captures: [settings-full.jpg](settings-full.jpg) (both FULL), [settings-low.jpg](settings-low.jpg) (both OFF).
+- Limits: Studio API access is off, so the DataStore reload across a rejoin was not
+  tested. The `SaveSetting` remote did update the server session copy.
+
+### Effects in Dead Harbor gameplay
+
+Script: [verify_effects.py](verify_effects.py) · output: [effects-check.json](effects-check.json) · capture: [deploy.jpg](deploy.jpg)
+
+Deployed through the lobby DEPLOY button (Dead Harbor, FPS view, health 100, charge 30,
+viewport 1251×484). At each level one trigger hold fired a 6-shot ARC-7 burst. The level
+was set on the client player attribute for the test only, then restored to Low.
+
+| Level | Muzzle flash frames | Lowest flash transparency | Light frames / max brightness | Peak camera pitch change | Pitch 0.5 s later |
+|---|---:|---:|---:|---:|---:|
+| Off | 12 | 0.05 | 12 / 2.40 | 1.062° | 0.000° |
+| Low | 12 | 0.30 | 12 / 1.20 | 0.535° | 0.000° |
+| Full | 0 | 1.00 (hidden) | 0 / 0.00 | 0.000° | 0.000° |
+
+- Low is exactly half of Off for the light and the camera punch. Full removes both.
+- The camera pitch returns to 0.000° after every burst at every level: the punch does
+  not move the aim.
+- Not observed: impact sparks (they need a hit target; the burst hit no enemy), hit-marker
+  pop on a confirmed hit, the red damage edge (no damage taken), frame time during the
+  burst, two clients, touch and controller. Before/after clips were not recorded.
+
+### Regression found in the same session
+
+The Play console logged a repeated render-step error from another task's in-flight
+utility icon change: `KitDisplay:271: attempt to index nil with 'Position'`. The layout
+code still looked up the gear icon by its old name after the icon frame was renamed to
+`GearIcon`. Fixed with a guarded lookup (`GearIcon` or the old id). See
+[session-console-errors.txt](session-console-errors.txt). The fix needs one more Play
+check with the gear icons visible.
 
 ## Checks that ran
 

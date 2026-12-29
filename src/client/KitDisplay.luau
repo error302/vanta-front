@@ -8,6 +8,7 @@ local inputs = require(script.Parent.Inputs)
 local A = require(script.Parent.HudArt)
 local mobile = require(rs.shared.MobileLayout)
 local kit = require(rs.shared.FieldKit)
+local utilities = require(rs.shared.UtilityCatalog)
 local catalog = require(rs.shared.TrialArsenal)
 local request = rs:WaitForChild("VF_Request") :: RemoteEvent
 local C, W, G, M = A.cyan, A.white, A.amber, A.muted
@@ -86,25 +87,82 @@ return function(gui: ScreenGui, events: any)
 	local iconRoot = A.box(mag, -139, 19, 132, 48)
 	iconRoot.Name = "HeldClass"
 	local symbols: { [string]: Frame } = {}
-	local function symbol(id: string, strokes: {{ number }})
+	local function symbol(id: string, strokes: { { number } })
 		local shape = A.box(iconRoot, 0, 0, 132, 48)
 		shape.Name, shape.Visible = id, false
 		for _, path in strokes do
-			A.line(shape, path[1], path[2]+1.5, path[3], path[4]+1.5, path[5]+1, A.ink)
+			A.line(shape, path[1], path[2] + 1.5, path[3], path[4] + 1.5, path[5] + 1, A.ink)
 		end
 		for _, path in strokes do
 			A.line(shape, path[1], path[2], path[3], path[4], path[5], W)
 		end
 		symbols[id] = shape
 	end
-	symbol("ASSAULT", {{4,18,27,18,4},{20,17,98,17,10},{48,18,87,18,14},{64,8,77,8,5},{51,21,46,37,8},{75,21,83,35,6},{92,16,121,21,7},{120,17,121,30,5}})
-	symbol("HANDGUN", {{45,13,109,13,11},{57,20,98,20,5},{91,20,99,40,12},{72,22,75,30,3},{74,30,96,30,3},{102,7,108,7,3}})
-	symbol("Knife", {{7,20,81,20,6},{11,22,39,28,3},{37,26,80,26,5},{80,13,80,33,4},{84,22,121,22,8}})
-	symbol("Baton", {{7,22,85,22,6},{85,21,121,21,10},{119,14,119,29,4}})
-	symbol("SNIPER", {{1,18,50,18,3},{36,18,105,18,8},{57,7,83,7,5},{60,7,60,17,4},{74,7,74,17,4},{80,20,84,35,6},{94,17,123,24,10}})
-	symbol("SMG", {{20,14,103,14,6},{38,19,97,19,11},{49,22,46,39,6},{85,22,88,36,6},{101,14,119,24,5}})
-	symbol("SHOTGUN", {{5,15,101,15,5},{18,21,57,21,6},{63,18,94,18,9},{90,19,122,27,11}})
-	symbol("LMG", {{4,15,95,15,6},{27,20,91,20,8},{54,28,73,28,17},{84,22,88,37,7},{95,16,122,23,9}})
+	symbol(
+		"ASSAULT",
+		{
+			{ 4, 18, 27, 18, 4 },
+			{ 20, 17, 98, 17, 10 },
+			{ 48, 18, 87, 18, 14 },
+			{ 64, 8, 77, 8, 5 },
+			{ 51, 21, 46, 37, 8 },
+			{ 75, 21, 83, 35, 6 },
+			{ 92, 16, 121, 21, 7 },
+			{ 120, 17, 121, 30, 5 },
+		}
+	)
+	symbol(
+		"HANDGUN",
+		{ { 45, 13, 109, 13, 11 }, { 57, 20, 98, 20, 5 }, { 91, 20, 99, 40, 12 }, { 72, 22, 75, 30, 3 }, {
+			74,
+			30,
+			96,
+			30,
+			3,
+		}, {
+			102,
+			7,
+			108,
+			7,
+			3,
+		} }
+	)
+	symbol(
+		"Knife",
+		{ { 7, 20, 81, 20, 6 }, { 11, 22, 39, 28, 3 }, { 37, 26, 80, 26, 5 }, { 80, 13, 80, 33, 4 }, { 84, 22, 121, 22, 8 } }
+	)
+	symbol("Baton", { { 7, 22, 85, 22, 6 }, { 85, 21, 121, 21, 10 }, { 119, 14, 119, 29, 4 } })
+	symbol(
+		"SNIPER",
+		{ { 1, 18, 50, 18, 3 }, { 36, 18, 105, 18, 8 }, { 57, 7, 83, 7, 5 }, { 60, 7, 60, 17, 4 }, { 74, 7, 74, 17, 4 }, {
+			80,
+			20,
+			84,
+			35,
+			6,
+		}, {
+			94,
+			17,
+			123,
+			24,
+			10,
+		} }
+	)
+	symbol(
+		"SMG",
+		{ { 20, 14, 103, 14, 6 }, { 38, 19, 97, 19, 11 }, { 49, 22, 46, 39, 6 }, { 85, 22, 88, 36, 6 }, {
+			101,
+			14,
+			119,
+			24,
+			5,
+		} }
+	)
+	symbol("SHOTGUN", { { 5, 15, 101, 15, 5 }, { 18, 21, 57, 21, 6 }, { 63, 18, 94, 18, 9 }, { 90, 19, 122, 27, 11 } })
+	symbol(
+		"LMG",
+		{ { 4, 15, 95, 15, 6 }, { 27, 20, 91, 20, 8 }, { 54, 28, 73, 28, 17 }, { 84, 22, 88, 37, 7 }, { 95, 16, 122, 23, 9 } }
+	)
 	local displayed: Frame? = nil
 	local rail = A.box(mag, 14, 83, 168, 4, G)
 	local swap = A.box(mag, 156, 67, 1, 1, C)
@@ -128,13 +186,17 @@ return function(gui: ScreenGui, events: any)
 		local f = readout(gear, (i - 1) * 108, 0, 102, 90)
 		f.Name = id
 		local icon = A.icon(f, id, 33, 32, W, 0.88)
+		local iconFrame = f:FindFirstChild(id)
+		if iconFrame then
+			iconFrame.Name = "GearIcon"
+		end
 		local n = A.label(f, 55, 10, 43, 46, 31, "", W)
 		local name = A.label(f, 0, 57, 102, 26, 18, if i == 1 then "FRAG" else "SMOKE")
 		local key = A.label(f, 2, -25, 98, 23, 17, "", W)
 		local tap = button(f, "Use" .. id, function()
 			send(id)
 		end)
-		slots[i] = { frame = f, tap = tap, id = id, count = n, name = name, key = key, icon = icon }
+		slots[i] = { frame = f, tap = tap, id = id, count = n, name = name, key = key, icon = icon, visualId = id }
 	end
 	local streak, ss = A.anchor(gui, "ScorestreakProgress", 0.5, 1, 582, 139)
 	local meter = A.label(streak, 45, 0, 490, 29, 22, "", W, "l")
@@ -192,7 +254,7 @@ return function(gui: ScreenGui, events: any)
 		warning.Position = UDim2.fromScale(0.5, 0.64)
 		if not compact then
 			perks.AnchorPoint = Vector2.new(0, 1)
-			local readScale = math.max(0.59, 0.78*s)
+			local readScale = math.max(0.59, 0.78 * s)
 			hs.Scale = readScale
 			ps.Scale = readScale
 			gs.Scale = readScale
@@ -262,9 +324,13 @@ return function(gui: ScreenGui, events: any)
 			card.state.TextSize = if touch then 34 else 19
 		end
 		for _, slot in slots do
-			local glyph = slot.count.Parent:FindFirstChild(slot.id)
-			glyph.Position = UDim2.fromOffset(33, if touch then 44 else 32)
-			glyph.UIScale.Scale = if touch then 1.35 else 0.88
+			-- The gear icon frame is renamed to GearIcon when a utility image is
+			-- swapped in. Look it up by its current identity, never assume slot.id.
+			local glyph = slot.count.Parent:FindFirstChild("GearIcon") or slot.count.Parent:FindFirstChild(slot.id)
+			if glyph then
+				glyph.Position = UDim2.fromOffset(33, if touch then 44 else 32)
+				glyph.UIScale.Scale = if touch then 1.35 else 0.88
+			end
 			slot.count.Position = UDim2.fromOffset(55, if touch then 22 else 10)
 			slot.count.TextSize = if touch then 43 else 35
 			slot.name.Visible = false
@@ -342,7 +408,11 @@ return function(gui: ScreenGui, events: any)
 		end
 		local stamp = workspace:GetServerTimeNow()
 		local shield = (c:GetAttribute("VFShield") or 0) - stamp
-		modeText.Text = if shield > 0 then "SHIELD  " .. math.ceil(shield) .. "s" else ""
+		local repairing = stamp - (h:GetAttribute("VFRepairAt") or -100) < 1.2
+		modeText.Text = if shield > 0
+			then "SHIELD  " .. math.ceil(shield) .. "s"
+			elseif repairing then "REPAIRED"
+			else ""
 		local climbing = h:GetAttribute("VFMantle") ~= nil
 		if climbing and not mantling then
 			perkUntil[1] = now + 1.05
@@ -389,7 +459,10 @@ return function(gui: ScreenGui, events: any)
 		rail.Visible = not stowed and (reloading or low)
 		railTrack.Visible = rail.Visible
 		weapon.Text = if stowed
-			then (if touch and not playable then "REARM" elseif id == slot then string.upper(catalog.get(id).name) else string.upper(slot))
+			then (if touch and not playable
+				then "REARM"
+				elseif id == slot then string.upper(catalog.get(id).name)
+				else string.upper(slot))
 			elseif reloading then "RELOADING"
 			elseif charge == 0 then (if reserve == 0 then "EMPTY" else "RELOAD")
 			else string.upper(catalog.get(id).name)
@@ -400,15 +473,31 @@ return function(gui: ScreenGui, events: any)
 		gear.Visible = playable
 		for i, s in slots do
 			local n = h:GetAttribute("VF" .. s.id) or 0
+			local entry = if i == 2 then utilities.Get(utilities.Sanitize(h:GetAttribute("VFUtility"))) else nil
+			local visualId = if entry then entry.icon else s.id
+			local changed = s.visualId ~= visualId
+			if changed then
+				local oldIcon = s.frame:FindFirstChild("GearIcon")
+				if oldIcon then
+					oldIcon:Destroy()
+				end
+				s.icon = A.icon(s.frame, visualId, 33, 32, W, 0.88)
+				local iconFrame = s.frame:FindFirstChild(visualId)
+				if iconFrame then
+					iconFrame.Name = "GearIcon"
+				end
+				s.visualId = visualId
+				s.name.Text = if entry then entry.short else "FRAG"
+			end
 			s.key.Visible = not touch and n > 0
 			s.key.Text = inputs.kitHint(i, pad)
-			if oldGear[i] ~= n then
+			if changed or oldGear[i] ~= n then
 				s.tap.Visible = n > 0
 				s.count.Text = tostring(n)
 				s.count.TextColor3 = if n > 0 then W else M
 				s.icon(if n > 0 then W else A.edge)
 				if oldGear[i] and n < oldGear[i] then
-					events.sound("Throw")
+					events.sound(if visualId == "RepairPatch" then "Activate" else "Throw")
 					perkUntil[3] = now + 0.95
 				end
 				oldGear[i] = n

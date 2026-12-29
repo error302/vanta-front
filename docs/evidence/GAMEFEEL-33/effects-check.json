@@ -1,0 +1,6 @@
+{
+  "to_low": "{\"view\":\"FPS\",\"charge\":30,\"deploy\":\"DeadHarbor\",\"flash\":\"Low\",\"cameraType\":\"Custom\",\"shake\":\"Low\",\"mode\":\"Idle\",\"viewport\":\"1251, 484\",\"health\":100}",
+  "capture_deploy": "deploy.jpg",
+  "burst": "{\"1\":{\"lightFrames\":12,\"lightMaxBrightness\":\"2.40\",\"sparkMinTransparency\":\"1.00\",\"flashMinTransparency\":\"0.05\",\"peakPitchDeg\":\"1.062\",\"shots\":6,\"level\":\"Off\",\"sparkFrames\":0,\"pitchAfterDeg\":\"0.000\",\"pitchAtReleaseDeg\":\"1.062\",\"flashFrames\":12},\"3\":{\"lightFrames\":0,\"lightMaxBrightness\":\"0.00\",\"sparkMinTransparency\":\"1.00\",\"flashMinTransparency\":\"1.00\",\"peakPitchDeg\":\"0.000\",\"shots\":6,\"level\":\"Full\",\"sparkFrames\":0,\"pitchAfterDeg\":\"0.000\",\"pitchAtReleaseDeg\":\"0.000\",\"flashFrames\":0},\"2\":{\"lightFrames\":12,\"lightMaxBrightness\":\"1.20\",\"sparkMinTransparency\":\"1.00\",\"flashMinTransparency\":\"0.30\",\"peakPitchDeg\":\"0.535\",\"shots\":6,\"level\":\"Low\",\"sparkFrames\":0,\"pitchAfterDeg\":\"0.000\",\"pitchAtReleaseDeg\":\"0.520\",\"flashFrames\":12}}",
+  "server_attrs": "{\"shake\":\"Low\",\"flash\":\"Low\"}"
+}

@@ -1,0 +1,7 @@
+[ProfileStore] load failed for ronin_716: 502: API Services rejected request with error. Error code: 7 Reason: Studio access to APIs is not allowed.
+Players.ronin_716.PlayerScripts.client.KitDisplay:271: attempt to index nil with 'Position'
+Stack Begin
+RunService:fireRenderStepEarlyFunctions unexpected error while invoking callback: Players.ronin_716.PlayerScripts.client.KitDisplay:271: attempt to index nil with 'Position'
+Players.ronin_716.PlayerScripts.client.KitDisplay:271: attempt to index nil with 'Position'
+Stack Begin
+RunService:fireRenderStepEarlyFunctions unexpected error while invoking callback: Players.ronin_716.PlayerScripts.client.KitDisplay:271: attempt to index nil with 'Position'
