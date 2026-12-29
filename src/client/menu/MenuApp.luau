@@ -983,6 +983,9 @@ ctx = setmetatable({
 		selectUtility = function(id: string)
 			send("SetUtility", id)
 		end,
+		selectRewards = function(slots: { string })
+			send("SetRewards", slots)
+		end,
 		trial = function(value: any, label: string?)
 			local request: any = nil
 			if type(value) == "table" then
@@ -1463,6 +1466,10 @@ task.spawn(function()
 				end
 				return
 			end
+			if reason == "RewardSelection" and type(detail) == "table" then
+				say(if detail.ok then "Scorestreak slots updated." else "Slots unchanged. Edit from the lobby before queuing.")
+				return
+			end
 			if reason == "UtilitySelection" and type(detail) == "table" then
 				say(
 					if detail.ok == true
@@ -1547,6 +1554,7 @@ for _, attribute in
 		"VFPrimary",
 		"VFSecondary",
 		"VFUtility",
+		"VFRewardSlots",
 		"VFTrialPrimary",
 		"VFSide",
 		"VFMelee",

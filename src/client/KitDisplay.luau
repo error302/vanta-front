@@ -8,6 +8,7 @@ local inputs = require(script.Parent.Inputs)
 local A = require(script.Parent.HudArt)
 local mobile = require(rs.shared.MobileLayout)
 local kit = require(rs.shared.FieldKit)
+local Rewards = require(rs.shared.RewardSelection)
 local utilities = require(rs.shared.UtilityCatalog)
 local catalog = require(rs.shared.TrialArsenal)
 local request = rs:WaitForChild("VF_Request") :: RemoteEvent
@@ -221,6 +222,8 @@ return function(gui: ScreenGui, events: any)
 	local track = A.box(streak, 46, 32, 490, 9, Color3.fromHex("59636F"))
 	local fill = A.box(track, 0, 0, 0, 9, G)
 	local cards = {}
+	local order: string? = nil
+	local bySlot, byReward = Rewards.Indices(nil)
 	for i, name in kit.names do
 		local card = readout(streak, (i - 1) * 196, 67, 188, 66)
 		local line = A.box(card, 8, 63, 172, 3, A.edge)
@@ -231,7 +234,7 @@ return function(gui: ScreenGui, events: any)
 		local state = A.label(card, 55, 34, 130, 25, 19, "", M)
 		local key = A.label(card, 0, -25, 188, 24, 17, "", G)
 		local tap = button(card, "Activate" .. i, function()
-			send("Streak", i)
+			send("Streak", byReward[i])
 		end)
 		cards[i] = { frame = card, tap = tap, line = line, icon = icon, title = title, state = state, key = key }
 	end
@@ -534,7 +537,18 @@ return function(gui: ScreenGui, events: any)
 		else
 			ammo.Position = UDim2.new(if playable then 0.618 else 0.5, if playable then 0 else 99 * ms.Scale, 1, -5)
 		end
-		local droneExpiry = h:GetAttribute("VFTier2")
+		local encoded = h:GetAttribute("VFRewardSlots")
+		if encoded ~= order then
+			order = encoded
+			bySlot, byReward = Rewards.Indices(order)
+			for binding, reward in bySlot do
+				local card = cards[reward]
+				card.frame.Position = UDim2.fromOffset((binding - 1) * 196, 67)
+				card.tap.Name = "Activate" .. binding
+			end
+			table.clear(previous)
+		end
+		local droneExpiry = h:GetAttribute("VFTier" .. byReward[2])
 		if droneExpiry and droneExpiry > stamp and previous[2] ~= "ACTIVE" then
 			perkUntil[2] = now + 1.15
 		end
@@ -548,7 +562,7 @@ return function(gui: ScreenGui, events: any)
 			and p:GetAttribute("VFDeployReady") == "DeadHarbor"
 			and rs:GetAttribute("VFMatchPhase") == "Active"
 			and (rs:GetAttribute("VFPvP") == true or (rs:GetAttribute("RelayIndex") or 0) > 0)
-		if streak.Visible and (h:GetAttribute("VFTier3") or 0) > stamp then
+		if streak.Visible and (h:GetAttribute("VFTier" .. byReward[3]) or 0) > stamp then
 			modeText.Text = ""
 		end
 		if not streak.Visible then
@@ -570,8 +584,9 @@ return function(gui: ScreenGui, events: any)
 		end
 		oldScore = score
 		firstReady = nil
-		for i, card in cards do
-			local expiry = h:GetAttribute("VFTier" .. i)
+		for binding, i in bySlot do
+			local card = cards[i]
+			local expiry = h:GetAttribute("VFTier" .. binding)
 			local status = kit.state(score, i, expiry, stamp)
 			local ready = status == "READY"
 			local active = status == "ACTIVE"
@@ -581,7 +596,7 @@ return function(gui: ScreenGui, events: any)
 			card.frame.Visible = mobile.showTier(status, summary and kit.tiers[i] == target, now < spentUntil[i])
 			card.tap.Visible = ready
 			if ready and not firstReady then
-				firstReady = i
+				firstReady = binding
 			end
 			if previous[i] ~= status then
 				if previous[i] and (ready or active) then
@@ -604,7 +619,7 @@ return function(gui: ScreenGui, events: any)
 				elseif active then "ACTIVE  " .. math.ceil(expiry - stamp) .. "s"
 				elseif status == "LOCKED" then score .. " / " .. kit.tiers[i]
 				else kit.tiers[i] .. "  " .. status
-			card.key.Text = if ready and (not pad or i == firstReady) then inputs.kitHint(i + 2, pad) else ""
+			card.key.Text = if ready and (not pad or binding == firstReady) then inputs.kitHint(binding + 2, pad) else ""
 		end
 	end
 end

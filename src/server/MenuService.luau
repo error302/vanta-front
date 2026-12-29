@@ -12,6 +12,7 @@ local TrialArsenal = require(shared:WaitForChild("TrialArsenal"))
 local Schema = require(shared.ProfileSchema)
 local Utilities = require(shared.UtilityCatalog)
 local FieldKit = require(shared.FieldKit)
+local Rewards = require(shared.RewardSelection)
 local utilityAvailable = FieldKit.available(game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId)
 local ProfileStore = require(script.Parent.ProfileStore)
 
@@ -52,6 +53,7 @@ local function publish(player: Player, session: Session)
 	player:SetAttribute("VFPrimary", profile.primary)
 	player:SetAttribute("VFSecondary", profile.secondary)
 	player:SetAttribute("VFUtility", Utilities.Sanitize(profile.equipped.Utility))
+	player:SetAttribute("VFRewardSlots", table.concat(profile.rewardSlots, ","))
 	player:SetAttribute("VFArcBuild", if Arc.valid(profile.arcBuild) then profile.arcBuild else 0)
 	for id, value in profile.settings do
 		player:SetAttribute(id, value)
@@ -329,6 +331,23 @@ function MenuService.Start()
 					player:SetAttribute("VFOperator", value)
 					ProfileStore.MarkDirty(player)
 				end
+			elseif action == "SetRewards" then
+				local slots = Rewards.CanRequest(value, {
+					ready = true,
+					available = utilityAvailable,
+					deployed = player:GetAttribute("VFDeployReady") ~= nil,
+					queued = ballot.members[player.UserId] ~= nil or player:GetAttribute("VFQueue") == "queued",
+				})
+				local profile = session.profile
+				if slots and table.concat(slots, ",") ~= table.concat(profile.rewardSlots, ",") then
+					profile.rewardSlots = slots
+					player:SetAttribute("VFRewardSlots", table.concat(slots, ","))
+					ProfileStore.MarkDirty(player)
+				end
+				r:FireClient(player, "RewardSelection", {
+					ok = slots ~= nil,
+					selected = table.clone(profile.rewardSlots),
+				})
 			elseif action == "SetUtility" then
 				local allowed = Utilities.CanSelect(value, {
 					ready = true,

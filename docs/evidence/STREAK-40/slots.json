@@ -1,0 +1,100 @@
+{
+  "desktopSwap40": {
+    "order": "shield_relay,relay_drone,signal_sweep",
+    "slots": {
+      "1": {
+        "active": true,
+        "size": "55.6166687, 44.0000038"
+      },
+      "2": {
+        "active": true,
+        "size": "55.6166687, 44.0000038"
+      },
+      "3": {
+        "active": true,
+        "size": "55.6166687, 44.0000038"
+      }
+    }
+  },
+  "desktopLife40": {
+    "order": "shield_relay,relay_drone,signal_sweep",
+    "life": "shield_relay,relay_drone,signal_sweep",
+    "slots": [],
+    "cards": {
+      "1": {
+        "status": "LOCKED",
+        "x": 0,
+        "name": "SHIELD RELAY"
+      },
+      "2": {
+        "status": "LOCKED",
+        "x": 196,
+        "name": "RELAY DRONE"
+      },
+      "3": {
+        "status": "LOCKED",
+        "x": 392,
+        "name": "SIGNAL SWEEP"
+      }
+    }
+  },
+  "desktopOrderFit": [],
+  "phoneSwap40": {
+    "order": "relay_drone,signal_sweep,shield_relay",
+    "slots": {
+      "1": {
+        "active": true,
+        "size": "53.6700058, 44"
+      },
+      "2": {
+        "active": true,
+        "size": "53.6700058, 44"
+      },
+      "3": {
+        "active": true,
+        "size": "53.6700058, 44"
+      }
+    }
+  },
+  "phoneOrderFit": [],
+  "tabletSwap40": {
+    "order": "relay_drone,signal_sweep,shield_relay",
+    "slots": {
+      "1": {
+        "active": true,
+        "size": "170.887405, 57.9999962"
+      },
+      "2": {
+        "active": true,
+        "size": "170.887405, 57.9999962"
+      },
+      "3": {
+        "active": true,
+        "size": "170.887405, 57.9999962"
+      }
+    }
+  },
+  "tabletOrderFit": [],
+  "tabletLife40": {
+    "order": "relay_drone,signal_sweep,shield_relay",
+    "life": "relay_drone,signal_sweep,shield_relay",
+    "slots": [],
+    "cards": {
+      "1": {
+        "status": "LOCKED",
+        "x": 0,
+        "name": "RELAY DRONE"
+      },
+      "2": {
+        "status": "LOCKED",
+        "x": 196,
+        "name": "SIGNAL SWEEP"
+      },
+      "3": {
+        "status": "LOCKED",
+        "x": 392,
+        "name": "SHIELD RELAY"
+      }
+    }
+  }
+}

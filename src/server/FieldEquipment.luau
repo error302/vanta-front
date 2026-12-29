@@ -2,6 +2,7 @@
 -- Server-owned standard kit. The experimental catalog has a separate gate.
 local storage = game:GetService("ReplicatedStorage")
 local kit = require(storage.shared.FieldKit)
+local Rewards = require(storage.shared.RewardSelection)
 local feel = require(storage.shared.WeaponFeel)
 local debris = game:GetService("Debris")
 local run = game:GetService("RunService")
@@ -9,7 +10,8 @@ local fieldImpact = require(script.Parent.FieldImpact)
 local Utilities = require(storage.shared.UtilityCatalog)
 local gear = {}
 gear.enabled = kit.available(run:IsStudio(), game.PlaceId, game.GameId)
-function gear.spawn(c: Model, h: Humanoid, utility: unknown?)
+function gear.spawn(c: Model, h: Humanoid, utility: unknown?, order: string?)
+	h:SetAttribute("VFRewardSlots", table.concat(Rewards.Decode(order), ","))
 	h:SetAttribute("VFUtility", if gear.enabled then Utilities.Sanitize(utility) else nil)
 	h:SetAttribute("VFRepairAt", nil)
 	c:SetAttribute("VFFlagCaptures", 0)
@@ -49,7 +51,9 @@ function gear.streak(player: Player, s: any, sessions: any, match: any, requeste
 		return
 	end
 	local key = "VFTier" .. requested
-	if not kit.canSpend(kit.points(c), requested, s.body:GetAttribute(key), now) then
+	local slots = Rewards.Indices(s.body:GetAttribute("VFRewardSlots"))
+	local reward = slots[requested]
+	if not kit.canSpend(kit.points(c), reward, s.body:GetAttribute(key), now) then
 		return
 	end
 	local root = s.body.RootPart
@@ -58,8 +62,8 @@ function gear.streak(player: Player, s: any, sessions: any, match: any, requeste
 	end
 	local origin = root.Position
 	local expires = now
-		+ kit.duration[requested]
-		+ (if requested == 2 and s.body:GetAttribute("VFPerk2") == "RELAY" then 2 else 0)
+		+ kit.duration[reward]
+		+ (if reward == 2 and s.body:GetAttribute("VFPerk2") == "RELAY" then 2 else 0)
 	local targets = {}
 	for peer, target in sessions do
 		local body = target.body
@@ -75,9 +79,9 @@ function gear.streak(player: Player, s: any, sessions: any, match: any, requeste
 			and not peer:GetAttribute("VFOut")
 		then
 			local member = body.Parent
-			local eligible = if requested == 1
+			local eligible = if reward == 1
 				then (body:GetAttribute("VFSweep") or 0) <= now
-				elseif requested == 2 then (body:GetAttribute("VFDrone") or 0) <= now
+				elseif reward == 2 then (body:GetAttribute("VFDrone") or 0) <= now
 				else (member:GetAttribute("VFShield") or 0) <= now and (body.RootPart.Position - origin).Magnitude <= 40
 			if eligible then
 				table.insert(targets, target)
@@ -92,9 +96,9 @@ function gear.streak(player: Player, s: any, sessions: any, match: any, requeste
 	s.body:SetAttribute("VFUsed", (s.body:GetAttribute("VFUsed") or 0) + 1)
 	for _, target in targets do
 		local h = target.body
-		if requested == 1 then
+		if reward == 1 then
 			h:SetAttribute("VFSweep", expires)
-		elseif requested == 2 then
+		elseif reward == 2 then
 			-- The drone marks the support drop and resupplies the live squad once.
 			h:SetAttribute("VFDronePosition", origin)
 			h:SetAttribute("VFDrone", expires)

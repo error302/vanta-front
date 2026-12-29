@@ -5,6 +5,7 @@
 --
 -- Truthful defaults: no invented level, credits or unlocks. Level is always
 -- derived from XP by MenuData.Progress.
+local Rewards = if script then require(script.Parent.RewardSelection) else require("./RewardSelection")
 export type Profile = {
 	version: number,
 	xp: number,
@@ -20,16 +21,17 @@ export type Profile = {
 	settings: { [string]: any },
 	remaps: { [string]: string },
 	equipped: { [string]: string },
+	rewardSlots: { string },
 	awarded: { [string]: boolean },
 }
 
 local Schema: any = {}
 
 -- FEEL-PASS-33: Reduce camera shake and Reduce flash levels. Kept literal
--- here so this file stays loadable without require; effectLevels.spec checks
+-- here for compatibility with saved profiles. effectLevels.spec checks
 -- that they match src/shared/EffectLevels.luau.
 
-Schema.Version = 1
+Schema.Version = 2
 -- DataStore name. Versioned so a future schema can migrate without mixing.
 Schema.Key = "VF_Profiles_v2"
 
@@ -142,6 +144,7 @@ function Schema.New(): Profile
 		settings = settings,
 		remaps = {},
 		equipped = {},
+		rewardSlots = Rewards.Default(),
 		awarded = {},
 	}
 end
@@ -270,6 +273,7 @@ function Schema.Sanitize(raw: any): Profile
 		settings = Schema.Settings(source.settings),
 		remaps = Schema.Remaps(source.remaps),
 		equipped = Schema.Equipped(source.equipped),
+		rewardSlots = Rewards.MigrateStored(source.rewardSlots),
 		awarded = awarded,
 	}
 end

@@ -52,6 +52,7 @@ export type Actions = {
 	selectOperator: (string) -> (),
 	selectWeapon: (string) -> (),
 	selectUtility: (string) -> (),
+	selectRewards: ({ string }) -> (),
 	deploy: (string) -> (),
 	explore: (string) -> (),
 	queue: (string, string?) -> (),

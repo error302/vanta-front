@@ -106,6 +106,7 @@ local function loadServer(name)
 end
 local inv = loadServer("TrialInventory")
 loadServer("FieldImpact")
+store.shared.RewardSelection = require("../src/shared/RewardSelection")
 local gear = loadServer("FieldEquipment")
 local damage = loadServer("DuelDamage")
 assert(not catalog.available(true, game.PlaceId, game.GameId, true))
@@ -134,7 +135,7 @@ local function spawn(p, team)
 	p:SetAttribute("VFStartSlot", "Melee")
 	local s = { body = h, inHarbor = true, round = 5, state = { dodgeEnd = 0 }, nextPulse = 0, shieldUntil = 0 }
 	sessions[p] = s
-	gear.spawn(c, h, p:GetAttribute("VFUtility"))
+	gear.spawn(c, h, p:GetAttribute("VFUtility"), p:GetAttribute("VFRewardSlots"))
 	h:SetAttribute("VFFrag", 1)
 	h:SetAttribute("VFSmoke", 1)
 	inv.spawn(p, s)
@@ -296,6 +297,40 @@ inv.cycle(chosen, 201)
 assert(chosen.body.attrs.VFWeapon == "Baton")
 inv.spawn(a, chosen)
 assert(chosen.body.attrs.VFWeapon == "sr_01", "respawn must restore chosen primary")
+-- Swapping activation slots never changes cost, effect, bonus or time.
+local swapped = "shield_relay,signal_sweep,relay_drone"
+for _, mode in require("../src/shared/GameModeConfig").Order do
+	t += 30
+	match.State = function()
+		return { Phase = "Active", mode = { id = mode } }
+	end
+	a:SetAttribute("VFRewardSlots", swapped)
+	s = spawn(a, "Vanta")
+	c, h = a.Character, s.body
+	a:SetAttribute("VFRewardSlots", nil)
+	assert(h.attrs.VFRewardSlots == swapped and not h.attrs.VFTier1, "fixed spawn order")
+	c:SetAttribute("VFPracticeDowns", 3)
+	streak(1)
+	streak(3)
+	assert(not h.attrs.VFTier1 and not h.attrs.VFTier3, "price gate")
+	streak(2)
+	assert(h.attrs.VFTier2 == t + 9 and h.attrs.VFSweep == t + 9, "signal timer")
+	t += 1
+	c:SetAttribute("VFPracticeDowns", 6)
+	streak(3)
+	assert(h.attrs.VFTier3 == t + 14 and h.attrs.VFDrone == t + 14, "drone bonus")
+	t += 1
+	c:SetAttribute("VFPracticeDowns", 9)
+	streak(1)
+	assert(h.attrs.VFTier1 == t + 8 and c.attrs.VFShield == t + 8, "shield duration")
+	t += 20
+	streak(1)
+	streak(2)
+	streak(3)
+	assert(h.attrs.VFUsed == 3, "one token per life")
+	local reset = spawn(a, "Vanta")
+	assert(reset.body.attrs.VFRewardSlots == "signal_sweep,relay_drone,shield_relay" and kit.points(a.Character) == 0, "reset slots")
+end
 game.GameId = 1
 assert(not loadServer("TrialInventory").enabled and not loadServer("FieldEquipment").enabled)
 print(

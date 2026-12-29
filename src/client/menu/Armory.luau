@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 local gui = game:GetService("GuiService")
 local Art = require(script.Parent.Parent.HudArt)
 local FieldKit = require(shared.FieldKit)
+local Rewards = require(shared.RewardSelection)
 local Utilities = require(shared.UtilityCatalog)
 local MeleeProp = require(script.Parent.Parent.MeleeProp)
 local Armory = {}
@@ -346,6 +347,11 @@ function Armory.loadout(ctx: any, parent: Instance)
 		local key = if selected then selected.Name else ""
 		local oldList = body:FindFirstChild("RewardList")
 		local lastRewardScroll = if oldList and oldList:IsA("ScrollingFrame") then oldList.CanvasPosition.Y else 0
+		local owner = game.Players.LocalPlayer
+		local deployed = owner:GetAttribute("VFDeployReady") ~= nil
+		local actor = owner.Character and owner.Character:FindFirstChildOfClass("Humanoid")
+		local order = if deployed and actor then actor:GetAttribute("VFRewardSlots") else owner:GetAttribute("VFRewardSlots")
+		local bySlot, byReward = Rewards.Indices(order)
 		body:ClearAllChildren()
 		local code = classes[current]
 		local trialState = ctx.trialSelection()
@@ -891,7 +897,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 			if fieldKitAvailable then
 				group("EQUIPMENT", { "Frag", utilityId }, 0)
 				group("PERKS", FieldKit.perks, 0.315)
-				group("REWARDS", FieldKit.names, 0.665)
+				group("REWARDS", { FieldKit.names[bySlot[1]], FieldKit.names[bySlot[2]], FieldKit.names[bySlot[3]] }, 0.665)
 				target(right, "Tab_Rewards", 0, 0.665, 1, 0.31, function()
 					browse("Rewards")
 				end)
@@ -1132,7 +1138,8 @@ function Armory.loadout(ctx: any, parent: Instance)
 				slotW = if portrait then 0.65 else math.min(0.30, 245 / bodyPxW)
 				slotH = 44 / pageHeight
 			end
-			for i = 1, 5 do
+			local headerSlots = rewardView and (not wideRewards or ctx.textScale() > 115)
+			for i = 1, if headerSlots then 0 else 5 do
 				local function chooseSlot()
 					previous = classes[current]
 					current = i
@@ -1262,21 +1269,25 @@ function Armory.loadout(ctx: any, parent: Instance)
 				local localPlayer = game:GetService("Players").LocalPlayer
 				local character = localPlayer.Character
 				local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-				local live = humanoid ~= nil
+				local rs = game:GetService("ReplicatedStorage")
+				local live = humanoid ~= nil and humanoid.Health > 0
 					and humanoid:GetAttribute("VFMode") ~= nil
-					and localPlayer:GetAttribute("VFDeployReady") ~= nil
+					and localPlayer:GetAttribute("VFDeployReady") == "DeadHarbor"
+					and rs:GetAttribute("VFMatchPhase") == "Active"
+					and (rs:GetAttribute("VFPvP") == true or (rs:GetAttribute("RelayIndex") or 0) > 0)
+					and not localPlayer:GetAttribute("VFOut")
 				local score = if character then FieldKit.points(character) else 0
 				local now = workspace:GetServerTimeNow()
 				local slotState: { [number]: string } = {}
 				for i = 1, 3 do
-					local expiry = if humanoid then humanoid:GetAttribute("VFTier" .. i) else nil
+					local expiry = if humanoid then humanoid:GetAttribute("VFTier" .. byReward[i]) else nil
 					if not fieldKitAvailable then
 						slotState[i] = "LOCKED"
 					elseif live then
 						local s = FieldKit.state(score, i, expiry, now)
 						slotState[i] = if s == "LOCKED" then "NEEDS " .. FieldKit.tiers[i] else s
 					else
-						slotState[i] = "EQUIPPED"
+						slotState[i] = "SLOT " .. byReward[i]
 					end
 				end
 				local descriptions = {
@@ -1293,6 +1304,55 @@ function Armory.loadout(ctx: any, parent: Instance)
 				-- Reference-led image gallery for landscape. The existing compact list
 				-- is retained when screen height or accessibility text requires it.
 				local gallery = not portrait and bodyPxW >= 680 and availableH >= 172 and typeScale <= 1.15
+				local canEdit = fieldKitAvailable and order ~= nil and not deployed and owner:GetAttribute("VFQueue") ~= "queued"
+				local function bindings(strip: Frame, width: number, height: number, compactStrip: boolean)
+					local prompt = if canEdit then "MOVE TO" else "SLOTS"
+					local lead = if compactStrip then 0.27 else 0.31
+					label(ctx, strip, prompt, 0, 0, lead, 1, "C2D6E2", if compactStrip then 12 else 16, true)
+					local previousButton: TextButton? = nil
+					for slot, reward in bySlot do
+						local selectedSlot = reward == chosen
+						local cell = (1 - lead) / 3
+						local x = lead + (slot - 1) * cell
+						local sw = cell * width - 4
+						local button = hitButton(strip, "EquippedRewardSlot_" .. slot, x, 0, cell, 1, function()
+							if canEdit and not selectedSlot and order == owner:GetAttribute("VFRewardSlots") then
+								ctx.actions.selectRewards(Rewards.Move(order, chosen, slot))
+							end
+						end)
+						button.Size = UDim2.new(cell, -4, 1, 0)
+						button.Active, button.Selectable = canEdit, canEdit
+						button.BackgroundColor3 = rgb(if selectedSlot then "48351F" else "142432")
+						button.BackgroundTransparency = 0.09
+						local tint = if selectedSlot then gold else white
+						rewardGlyph(button, names[reward], rgb(tint), sw * 0.32, height * 0.5, math.min(sw * 0.55, height * 0.84))
+						label(ctx, button, tostring(slot), 0.61, 0, 0.35, 1, tint, if compactStrip then 15 else 20, true)
+						if selectedSlot then
+							flat(button, "Bound", 0, 0.94, 1, 0.06, gold)
+						end
+						if previousButton then
+							button.NextSelectionLeft = previousButton
+							previousButton.NextSelectionRight = button
+						end
+						previousButton = button
+					end
+				end
+				if headerSlots then
+					local strip = flat(body, "EquippedRewardSlots", marginX, slotY, slotW, slotH)
+					bindings(strip, bodyPxW * slotW, 44, true)
+				end
+				local function link(button: TextButton, index: number)
+					local slot = body:FindFirstChild("EquippedRewardSlot_" .. index, true) :: TextButton?
+					if slot and canEdit then
+						if headerSlots then
+							button.NextSelectionUp = slot
+							slot.NextSelectionDown = button
+						else
+							button.NextSelectionDown = slot
+							slot.NextSelectionUp = button
+						end
+					end
+				end
 				if gallery then
 					local gx, gw = 0.035, 0.58
 					local width = bodyPxW * gw
@@ -1377,16 +1437,10 @@ function Armory.loadout(ctx: any, parent: Instance)
 					if roomy then
 						local slotsY = detailY + detailPx + ggap
 						local strip = flat(body, "EquippedRewardSlots", gx, slotsY / pageH, gw, slotPx / pageH)
-						label(ctx, strip, "FIELD KIT  /  FIXED SLOTS", 0, 0, 0.31, 1, "A5BDCB", 15)
-						for i = 1, 3 do
-							local x = 0.33 + (i - 1) * 0.22
-							local slot = flat(strip, "EquippedRewardSlot_" .. i, x, 0.05, 0.21, 0.90, "121E29")
-							slot.BackgroundTransparency = 0.18
-							local sw = width * 0.21
-							rewardGlyph(slot, names[i], rgb(white), sw * 0.19, slotPx * 0.45, math.min(sw * 0.33, slotPx * 0.72))
-							label(ctx, slot, string.format("%02d", i), 0.43, 0.06, 0.52, 0.38, white, 15)
-							label(ctx, slot, slotState[i], 0.43, 0.48, 0.52, 0.43, stateTone, 12)
-						end
+						bindings(strip, width, slotPx, false)
+					end
+					for index, button in buttons do
+						link(button, index)
 					end
 					if restore then
 						focus(root, key)
@@ -1470,6 +1524,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 						row.NextSelectionUp = previousRow
 					else
 						row.NextSelectionUp = body:FindFirstChild("Tab_Rewards") :: GuiObject
+						link(row, 1)
 					end
 					previousRow = row
 					row.BackgroundColor3 = rgb(if active then "503D20" else "09121D")

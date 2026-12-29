@@ -252,7 +252,7 @@ local function session(p: Player): Session?
 		character:SetAttribute("VFTagPoints", 0)
 		body:SetAttribute("VFStowed", false)
 		body:SetAttribute("VFSlot", "Gun")
-		equipment.spawn(character, body, p:GetAttribute("VFUtility"))
+		equipment.spawn(character, body, p:GetAttribute("VFUtility"), p:GetAttribute("VFRewardSlots"))
 		body:SetAttribute("VFUsed", 0)
 		body:SetAttribute("VFSweep", nil)
 		body:SetAttribute("VFBlackout", nil)

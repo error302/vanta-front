@@ -2,7 +2,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local source = require("@lune/process").args[1] or "src/server/ProfileStore.luau"
-local schema = luau.load(fs.readFile("src/shared/ProfileSchema.luau"))()
+local schema = require("../src/shared/ProfileSchema")
 local create = luau.load("return function(game, require, task, warn)\n" .. fs.readFile(source) .. "\nend")()
 local player = { Name = "Test", UserId = 42 }
 local checks = 0
@@ -98,6 +98,19 @@ do
 	local store, _, s = fixture({ version = 0, xp = 7 })
 	check(store.Save(player) and not store.Save(player), "migration is persisted once")
 	check(s.writes[1].version == schema.Version and s.writes[1].xp == 7, "migration payload")
+end
+
+do
+	local store, profile, s = fixture({ version = 1, xp = 154, equipped = { Utility = "RepairPatch" } })
+	check(table.concat(profile.rewardSlots, ",") == "signal_sweep,relay_drone,shield_relay", "legacy defaults")
+	check(store.Save(player) and s.writes[1].version == 2 and s.writes[1].xp == 154, "version one migration")
+	profile.rewardSlots = { "shield_relay", "signal_sweep", "relay_drone" }
+	store.MarkDirty(player)
+	check(store.Save(player), "ordered slots saved")
+	local _, loaded = fixture(s.writes[2])
+	check(loaded.rewardSlots[1] == "shield_relay" and loaded.equipped.Utility == "RepairPatch", "round trip")
+	loaded.rewardSlots[2] = "invalid"
+	check(schema.Migrate(loaded).rewardSlots[1] == "signal_sweep", "atomic fallback")
 end
 
 local function autosave(store, profile, s)

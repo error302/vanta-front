@@ -1,3 +1,5 @@
+STREAK-40 | Reward IDs retain their original costs, availability, durations and effects. Activation positions follow the server-owned order captured for the life. Store the ID triplet only and reject unavailable or duplicate entries.
+
 2026-12-29 UI-39 | Keep aim clear and put the server-derived health and ammunition on existing HUD anchors. Reuse pooled stage markers. Keep solo choices amber and team choices cyan with distinct silhouettes and words. Preserve full objectives on wide cells and action summaries on narrow ones. An unavailable mode takes precedence over a pending vote.
 
 2026-12-29 FPS-38 | Touch steering belongs to the finger that started on fire or aim. Mouse gain uses the current native input delta. Default pad axes keep native response. Switches resolve only to server-owned slots. Use authored color on Medium, all three maps on High with pressure fallback, and preserve Low pavement and the physical Asphalt floor. Existing restricted assets only.
