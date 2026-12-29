@@ -276,6 +276,9 @@ local function moving(body: Humanoid): boolean
 	local v = root.AssemblyLinearVelocity
 	return v.X * v.X + v.Z * v.Z > 1
 end
+local contactParams = RaycastParams.new()
+contactParams.RespectCanCollide = true
+local shotFilter = RaycastParams.new()
 local function contact(h: Humanoid, probe: boolean)
 	local root = h.RootPart
 	if not root then
@@ -284,10 +287,9 @@ local function contact(h: Humanoid, probe: boolean)
 	local vel = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
 	local grade, drag = 0, 0
 	if probe and vel.Magnitude > 1 and h.Parent then
-		local params = RaycastParams.new()
-		params.RespectCanCollide = true
-		params.FilterDescendantsInstances = { h.Parent }
-		local floor = workspace:Raycast(root.Position, -Vector3.yAxis * (h.HipHeight + root.Size.Y / 2 + 1.3), params)
+		contactParams.FilterDescendantsInstances = { h.Parent }
+		local floor =
+			workspace:Raycast(root.Position, -Vector3.yAxis * (h.HipHeight + root.Size.Y / 2 + 1.3), contactParams)
 		if floor then
 			grade = floor.Normal:Dot(vel.Unit)
 			drag = if floor.Material == Enum.Material.Ice
@@ -594,7 +596,6 @@ local function start()
 			right = if right.Magnitude > 0.001 then right.Unit else Vector3.xAxis
 			local upVector = right:Cross(dir).Unit
 			local aimDir = (dir + right * (ox * spread) + upVector * (oy * spread)).Unit
-			local filter = RaycastParams.new()
 			local skip: { Instance } = { character }
 			if duel then
 				for _, peer in players:GetPlayers() do
@@ -618,9 +619,9 @@ local function start()
 					end
 				end
 			end
-			filter.FilterDescendantsInstances = skip
+			shotFilter.FilterDescendantsInstances = skip
 			local ray =
-				workspace:Raycast(head.Position, aimDir * math.min(delta.Magnitude + 0.25, s.weapon.range), filter)
+				workspace:Raycast(head.Position, aimDir * math.min(delta.Magnitude + 0.25, s.weapon.range), shotFilter)
 			local hit = false
 			local isHead = ray ~= nil and ray.Instance.Name == "Head"
 			local before = character:GetAttribute("VFPracticeDowns") or 0

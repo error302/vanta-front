@@ -13,22 +13,22 @@ WeaponFeel.BurstReset = 0.34
 WeaponFeel.Recoil = table.freeze({
 	Pitch = 0.0115,
 	Yaw = 0.0052,
-	Kick = 0.95,
-	Return = 10.5,
+	Kick = 1.22,
+	Return = 13.5,
 	ViewClimb = 0.62,
 })
 
 -- Base spread in degrees for each stance, plus bloom added per shot.
 WeaponFeel.Spread = table.freeze({
-	Idle = 0.34,
-	Focus = 0.07,
-	Moving = 0.82,
-	Sprint = 2.1,
-	Airborne = 1.65,
-	Prone = 0.2,
-	PerShot = 0.2,
-	MaxBloom = 2.4,
-	BloomDecay = 6.4,
+	Idle = 0.3,
+	Focus = 0.05,
+	Moving = 0.72,
+	Sprint = 1.85,
+	Airborne = 1.45,
+	Prone = 0.18,
+	PerShot = 0.18,
+	MaxBloom = 2.2,
+	BloomDecay = 8.5,
 })
 
 -- Local frame tolerance. The server validates arrival times separately.
@@ -42,9 +42,9 @@ WeaponFeel.AimCone = table.freeze({
 	-- remainder covers camera-to-head parallax in third person and head drift
 	-- over one round trip while moving.
 	Shot = math.rad(18),
-	-- Third-person free look and steep vertical aim stay usable, while shots
-	-- outside a 160-degree arc around the character's facing are rejected.
-	View = math.rad(80),
+	-- Third-person free look, fast mobile flicks and steep vertical aim stay usable,
+	-- while shots outside the front hemisphere around character facing are rejected.
+	View = math.rad(92),
 })
 
 -- True when toTarget, normalized, lies within maxAngle radians of look.
@@ -130,9 +130,9 @@ end
 -- ---------------------------------------------------------------------------
 
 local presentation = {
-	EquipTime = 0.23,
-	AimInTime = 0.19,
-	AimOutTime = 0.15,
+	EquipTime = 0.16,
+	AimInTime = 0.12,
+	AimOutTime = 0.1,
 	InspectTime = 1.9,
 	InspectReturn = 2.4,
 	BreathRate = 1.25,

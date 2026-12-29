@@ -178,36 +178,84 @@ local function effect(name: string, size: Vector3, color: Color3)
 	p.Parent = effects
 	return p
 end
-local trail = effect("PulseTrail", v(0.018, 0.018, 1), hot)
-local halo = effect("PulseHalo", v(0.052, 0.052, 1), orange)
-local flare = effect("ArcFlare", v(0.11, 0.11, 0.11), hot)
+-- Pooled ring buffer of fast local tracers so rapid automatic fire shows a
+-- crisp streak per shot immediately on trigger press (server owns outcomes).
+type TracerSlot = { trail: Part, halo: Part, at: number }
+local tracerPool: { TracerSlot } = {}
+local TRACER_COUNT = 6
+local TRACER_LIFE = 0.095
+local tracerIndex = 0
+for _ = 1, TRACER_COUNT do
+	tracerPool[#tracerPool + 1] = {
+		trail = effect("PulseTrail", v(0.024, 0.024, 1), hot),
+		halo = effect("PulseHalo", v(0.072, 0.072, 1), orange),
+		at = -1,
+	}
+end
+local flare = effect("ArcFlare", v(0.15, 0.15, 0.15), hot)
 flare.Shape = Enum.PartType.Ball
 local sparks: { Part } = {}
-for i = 1, 5 do
-	sparks[i] = effect("PulseSpark", v(0.025, 0.025, 0.16), if i % 2 == 0 then hot else orange)
+for i = 1, 6 do
+	sparks[i] = effect("PulseSpark", v(0.028, 0.028, 0.2), if i % 2 == 0 then hot else orange)
 end
-local muzzleFlash = effect("PulseMuzzleFlash", v(0.16, 0.16, 0.16), hot)
+local muzzleFlash = effect("PulseMuzzleFlash", v(0.22, 0.22, 0.22), hot)
 muzzleFlash.Shape = Enum.PartType.Ball
 local muzzleLight = Instance.new("PointLight")
 muzzleLight.Name = "VF_MuzzleLight"
 muzzleLight.Color = hot
-muzzleLight.Brightness = 2.4
-muzzleLight.Range = 9
+muzzleLight.Brightness = 3.0
+muzzleLight.Range = 11
 muzzleLight.Shadows = false
 muzzleLight.Enabled = false
 muzzleLight.Parent = muzzleFlash
+local shotParams = RaycastParams.new()
 local lastCamLook: Vector3? = nil
 local swayVelY = 0
 local traceAt = -1
 local impact: CFrame? = nil
+local killFlashUntil = 0
+local lastDowns = 0
+local lastRoundKills = 0
+local function emitTracer(startPos: Vector3, endPos: Vector3, hit: boolean, now: number)
+	if not gui.Enabled or not model.Parent or player:GetAttribute("VFReducedMotion") then
+		return
+	end
+	local delta = endPos - startPos
+	local length = delta.Magnitude
+	if length < 0.05 then
+		return
+	end
+	tracerIndex = tracerIndex % TRACER_COUNT + 1
+	local slot = tracerPool[tracerIndex]
+	local cf = CFrame.lookAt((startPos + endPos) * 0.5, endPos)
+	slot.trail.Size = v(0.024, 0.024, math.min(length, 240))
+	slot.halo.Size = v(0.072, 0.072, math.min(length, 240))
+	slot.trail.CFrame = cf
+	slot.halo.CFrame = cf
+	slot.trail.Transparency = 0.14
+	slot.halo.Transparency = 0.62
+	slot.at = now
+	flare.Position = startPos
+	flare.Transparency = 0.15
+	traceAt = now
+	impact = if hit then CFrame.new(endPos) * cf.Rotation else nil
+end
 local function fadeTrace(now: number)
+	for _, slot in tracerPool do
+		if slot.at >= 0 then
+			local age = math.clamp((now - slot.at) / TRACER_LIFE, 0, 1)
+			slot.trail.Transparency = math.min(1, 0.14 + age * 0.86)
+			slot.halo.Transparency = math.min(1, 0.62 + age * 0.38)
+			if age >= 1 then
+				slot.at = -1
+			end
+		end
+	end
 	if traceAt < 0 then
 		return
 	end
-	local t = math.clamp((now - traceAt) / 0.075, 0, 1)
-	trail.Transparency = math.min(1, 0.28 + t * 0.72)
-	halo.Transparency = math.min(1, 0.8 + 0.2 * t)
-	flare.Transparency = math.min(1, 0.35 + t * 0.65)
+	local t = math.clamp((now - traceAt) / 0.09, 0, 1)
+	flare.Transparency = math.min(1, 0.15 + t * 0.85)
 	local frame = impact
 	if frame then
 		-- Reduce flash scales the impact sparks. Full removes them; the main
@@ -414,24 +462,25 @@ if cyber.arc then
 		local p = part("Cuff", v(length, diameter, diameter), color, false)
 		p.Shape = Enum.PartType.Cylinder
 		p.CFrame = CFrame.new(0, 0, z) * CFrame.Angles(0, math.pi / 2, 0)
-		p.Material = material or Enum.Material.Fabric
+		p.Material = material or Enum.Material.SmoothPlastic
 		p.Parent = sleeve
 		return p
 	end
-	band(0.0, 0.16, 0.42, dark, Enum.Material.Metal)
-	band(0.14, 0.28, 0.47, slate, Enum.Material.Fabric)
-	band(0.28, 0.06, 0.49, trim, Enum.Material.Fabric)
-	band(0.39, 0.18, 0.515, armor, Enum.Material.Metal)
-	band(1.02, 1.15, 0.58, cloth, Enum.Material.Fabric)
-	band(1.68, 0.9, 0.64, slate, Enum.Material.Fabric)
-	band(2.35, 1.3, 0.67, slate, Enum.Material.Fabric)
-	local guard = part("ForearmPlate", v(0.24, 0.12, 0.86), armor, false)
-	guard.CFrame = CFrame.new(0, 0.28, 0.84) * CFrame.Angles(-0.06, 0, 0)
-	guard.Material = Enum.Material.Metal
+	band(0.0, 0.14, 0.34, dark, Enum.Material.Rubber)
+	band(0.14, 0.24, 0.36, slate, Enum.Material.SmoothPlastic)
+	band(0.28, 0.045, 0.375, trim, Enum.Material.SmoothPlastic)
+	band(0.39, 0.16, 0.385, armor, Enum.Material.Metal)
+	band(1.02, 1.15, 0.42, cloth, Enum.Material.SmoothPlastic)
+	band(1.68, 0.9, 0.47, slate, Enum.Material.SmoothPlastic)
+	band(2.35, 1.3, 0.5, slate, Enum.Material.SmoothPlastic)
+	local guard = part("ForearmPlate", v(0.165, 0.055, 0.66), armor, false)
+	guard.CFrame = CFrame.new(0, 0.19, 0.74) * CFrame.Angles(-0.04, 0, 0)
+	guard.Material = Enum.Material.SmoothPlastic
 	guard.Parent = sleeve
-	local strap = part("ForearmStrap", v(0.49, 0.08, 0.08), dark, false)
-	strap.CFrame = CFrame.new(0, 0.25, 0.58)
-	strap.Material = Enum.Material.Fabric
+	local strap = part("ForearmStrap", v(0.055, 0.432, 0.432), dark, false)
+	strap.Shape = Enum.PartType.Cylinder
+	strap.CFrame = CFrame.new(0, 0, 0.56) * CFrame.Angles(0, math.pi / 2, 0)
+	strap.Material = Enum.Material.Rubber
 	strap.Parent = sleeve
 	local mag = part("ReloadMag", v(0.12, 0.42, 0.24), Color3.fromHex("27313A"), false)
 	mag.Material = Enum.Material.Metal
@@ -667,13 +716,33 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	else
 		reloadTrack.Visible = false
 	end
-	confirm.Visible = now < hitUntil
+	local killFlash = now < killFlashUntil
+	confirm.Visible = now < hitUntil or killFlash
 	if confirm.Visible then
-		local age = math.clamp(1 - (hitUntil - now) / 0.16, 0, 1)
-		confirmScale.Scale = if reduced then 1 else 1 + (0.35 - 0.35 * age) * shake
+		local window = if killFlash then 0.24 else 0.16
+		local untilAt = if killFlash then killFlashUntil else hitUntil
+		local age = math.clamp(1 - (untilAt - now) / window, 0, 1)
+		local boost = if killFlash then 0.62 else 0.38
+		confirmScale.Scale = if reduced then 1 else 1 + (boost - boost * age) * shake
 	else
 		confirmScale.Scale = 1
 	end
+	local charNow = h.Parent
+	local downs = if charNow then charNow:GetAttribute("VFPracticeDowns") or 0 else 0
+	local roundKills = player:GetAttribute("VFRoundKills") or 0
+	if downs > lastDowns or roundKills > lastRoundKills then
+		killFlashUntil = now + 0.24
+		hitUntil = math.max(hitUntil, killFlashUntil)
+		for _, line in confirm:GetChildren() do
+			if line:IsA("Frame") then
+				line.BackgroundColor3 = Color3.fromHex("FF5B3A")
+			end
+		end
+		GameAudio.Play("Elimination", { volume = 0.85 })
+		motionFX.punch(0.55)
+	end
+	lastDowns = downs
+	lastRoundKills = roundKills
 	local note = GameAudio.SilenceNote()
 	audioNote.Text = note
 	audioNote.TextTransparency = if note ~= "" and now < hintUntil then 0.4 else 1
@@ -942,20 +1011,18 @@ local function pulse(remote: RemoteEvent)
 	flashUntil = now + 0.04
 	-- Short camera punch scaled by Reduce camera shake. It restores itself
 	-- and never rotates the aim point.
-	motionFX.punch(impulse)
+	motionFX.punch(impulse * 1.25)
 	shotToken += 1
 	fireEdge = true
 	local p = point(cam)
 	local ray = cam:ViewportPointToRay(p.X, p.Y)
-	local params = RaycastParams.new()
-	params.FilterDescendantsInstances = { character }
-	local result = workspace:Raycast(ray.Origin, ray.Direction * (w.range + 6), params)
-	remote:FireServer(
-		"Pulse",
-		if result then result.Position else ray.Origin + ray.Direction * (w.range + 6),
-		shotToken,
-		ray.Direction.Unit
-	)
+	shotParams.FilterDescendantsInstances = { character, effects }
+	local result = workspace:Raycast(ray.Origin, ray.Direction * (w.range + 6), shotParams)
+	local endPos = if result then result.Position else ray.Origin + ray.Direction * (w.range + 6)
+	-- Instant local predicted tracer so rapid fire feels immediate even on high
+	-- mobile latency. The server still owns all hit, damage, ammo and score truth.
+	emitTracer(core.Position, endPos, result ~= nil, now)
+	remote:FireServer("Pulse", endPos, shotToken, ray.Direction.Unit)
 end
 
 -- Called by TrainingView after camera input. The weapon kick, bloom and flash
@@ -980,41 +1047,33 @@ local function response(character: Model, pos: Vector3, hit: boolean, total: num
 	hits = total
 	if hit then
 		hitUntil = os.clock() + 0.16
+		local col = if head then Color3.fromHex("FFAF29") else Color3.new(1, 1, 1)
 		for _, line in confirm:GetChildren() do
 			if line:IsA("Frame") then
-				line.BackgroundColor3 = if head then Color3.fromHex("FFAF29") else Color3.new(1, 1, 1)
+				line.BackgroundColor3 = col
 			end
 		end
 		if head then
-			GameAudio.Play("ConfirmHeadshot", { speed = 1.45 })
+			GameAudio.Play("ConfirmHeadshot", { speed = 1.48, volume = 1.15 })
 		else
-			GameAudio.Play("ConfirmHit", { speed = 1 })
+			GameAudio.Play("ConfirmHit", { speed = 1.04, volume = 1.1 })
 		end
 	end
 	if melee then
 		return
 	end
-	fadeTrace(math.huge)
-	if not gui.Enabled or not model.Parent or player:GetAttribute("VFReducedMotion") then
-		return
+	-- Keep instant local tracers smooth; only snap the spark impact point to
+	-- the authoritative hit so confirmed shots pop right on target.
+	if hit and gui.Enabled and model.Parent and not player:GetAttribute("VFReducedMotion") then
+		emitTracer(core.Position, pos, true, os.clock())
 	end
-	local start = core.Position
-	local length = (pos - start).Magnitude
-	if length < 0.01 then
-		return
-	end
-	trail.Size = v(0.018, 0.018, length)
-	halo.Size = v(0.052, 0.052, length)
-	trail.CFrame = CFrame.lookAt((start + pos) * 0.5, pos)
-	halo.CFrame = trail.CFrame
-	flare.Position = start
-	traceAt = os.clock()
-	impact = if hit then CFrame.new(pos) * trail.CFrame.Rotation else nil
-	fadeTrace(traceAt)
 end
 player.CharacterAdded:Connect(function()
 	hits = 0
 	hitUntil = 0
+	killFlashUntil = 0
+	lastDowns = 0
+	lastRoundKills = 0
 	nextPulse = -100
 	sprintCarry, tacticalCarry = 0, 0
 	shotCount = 0

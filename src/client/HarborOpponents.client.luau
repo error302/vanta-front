@@ -170,6 +170,12 @@ local function attach(proxy: Instance)
 		fired = proxy:GetAttribute("VFFired") or 0
 	end)
 	local stride, speed, priorHP, flinch = 0, 0, -1, 0
+	local hitFlash = 0
+	local baseColors: { [BasePart]: Color3 } = {}
+	for _, p in parts do
+		baseColors[p] = p.Color
+	end
+	local flashColor = Color3.fromHex("FFF0CC")
 	local floor = torso.CFrame * torso.PivotOffset
 	local travel = Vector3.xAxis
 	local shown = false
@@ -238,10 +244,21 @@ local function attach(proxy: Instance)
 			local cycle = 3.44 / (1 + 1.75 * math.abs(heading.X))
 			stride = (stride + distance / cycle) % 1
 			if hp < priorHP then
-				flinch = 1
+				flinch = 1.35
+				hitFlash = 1
 			end
 			priorHP = hp
 			flinch *= math.exp(-12 * dt)
+			if hitFlash > 0 then
+				hitFlash = math.max(0, hitFlash - dt * 11)
+				local tint = hitFlash * 0.72
+				for _, p in parts do
+					local base = baseColors[p]
+					if base then
+						p.Color = if tint > 0.02 then base:Lerp(flashColor, tint) else base
+					end
+				end
+			end
 			local recoil = math.clamp(1 - (now - fired) * 6, 0, 1) ^ 2
 			local sway = math.sin(stride * 2 * math.pi) * speed
 			local bodyFrame = floor * cf(0.046 * sway, -0.14 - 0.054 * math.cos(4 * math.pi * stride) * speed, 0)

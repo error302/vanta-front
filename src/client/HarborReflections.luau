@@ -8,6 +8,11 @@ local flatDisc = CFrame.Angles(0, 0, math.pi / 2)
 local mirror = require(script.Parent.HarborMath).mirror
 local quality = require(script.Parent.HarborQuality)
 return function(scene: Folder, lights: { BasePart }, origin: Vector3?, half: number?, depth: number?)
+	-- Mobile GPUs pay heavily for per-frame raycasts + 24 Neon cylinders with
+	-- minimal visual payoff on small displays; skip cleanly on touch devices.
+	if game:GetService("UserInputService").TouchEnabled then
+		return
+	end
 	local centerPoint = origin or Vector3.zero
 	local boundX, boundZ = (half or 100) - 2, (depth or 86) - 2
 	local strips: { Part } = {}

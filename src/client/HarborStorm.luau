@@ -16,26 +16,27 @@ local function sky()
 	lighting.EnvironmentSpecularScale = 1
 	lighting.GlobalShadows = true
 	local low = quality.low()
+	local isTouch = game:GetService("UserInputService").TouchEnabled
 	local air = Instance.new("Atmosphere")
-	air.Density = if low then 0.34 else 0.46
+	air.Density = if low or isTouch then 0.22 else 0.28
 	air.Offset = 0.05
-	air.Color = rgb("9BAEC1")
-	air.Decay = rgb("66748B")
-	air.Haze = if low then 2.4 else 3.25
+	air.Color = rgb("A8C2D6")
+	air.Decay = rgb("7A889B")
+	air.Haze = if low or isTouch then 1.1 else 1.5
 	air.Glare = 0
 	air.Parent = lighting
 	local bloom = Instance.new("BloomEffect")
 	bloom.Threshold = 1.65
 	bloom.Intensity = 0
-	bloom.Size = if low then 20 else 32
+	bloom.Size = if low or isTouch then 16 else 26
 	bloom.Parent = lighting
 	local clouds = Instance.new("Clouds")
-	clouds.Enabled = not low
-	clouds.Density = 0.68
+	clouds.Enabled = not low and not isTouch
+	clouds.Density = 0.58
 	clouds.Parent = workspace.Terrain
 	local grade = Instance.new("ColorCorrectionEffect")
-	grade.Contrast = 0.045
-	grade.Saturation = if low then -0.12 else -0.21
+	grade.Contrast = 0.06
+	grade.Saturation = if low or isTouch then -0.02 else -0.05
 	grade.Parent = lighting
 	-- Deployment and the lobby switch independently. Do not leave a tween
 	-- running that can overwrite the new map's exposure after a fast deploy.
@@ -51,7 +52,7 @@ local function sky()
 		local busy = pressure >= 2
 		quality.setConstrained(busy)
 		local simple = quality.low() or busy
-		clouds.Enabled = not simple
+		clouds.Enabled = not simple and not isTouch
 		for effect, enabled in optional do
 			if effect.Parent then
 				effect.Enabled = enabled and not simple
@@ -147,9 +148,11 @@ return function()
 		table.insert(sea, part("Channel", v(side * (extent + halfX) / 2, -2.6, 0),
 			v(extent - halfX, 1, 2 * halfZ), rgb("214753")))
 	end
+	local isTouchDevice = game:GetService("UserInputService").TouchEnabled
 	for _, water in sea do
-		water.Material = Enum.Material.Glass
-		water.Reflectance = 0.24
+		-- Glass forces an expensive full-screen refraction pass on mobile GPUs.
+		water.Material = if isTouchDevice or quality.low() then Enum.Material.SmoothPlastic else Enum.Material.Glass
+		water.Reflectance = if isTouchDevice or quality.low() then 0.08 else 0.24
 	end
 	local lights: { PointLight } = {}
 	if not workspace:FindFirstChild("DH_Static") then
@@ -365,15 +368,16 @@ return function()
 		end
 		for p, reflect in savedReflect do
 			if p.Parent then
-				p.Reflectance = if low then 0 else reflect
+				p.Reflectance = if low or isTouchDevice then 0 else reflect
 			end
 		end
 		for _, water in sea do
-			water.Material = if low then Enum.Material.SmoothPlastic else Enum.Material.Glass
+			water.Material = if low or isTouchDevice then Enum.Material.SmoothPlastic else Enum.Material.Glass
+			water.Reflectance = if low or isTouchDevice then 0.08 else 0.24
 		end
 		for item, material in trim do
 			if item.Parent then
-				item.Material = if low then Enum.Material.SmoothPlastic else material
+				item.Material = if low or isTouchDevice then Enum.Material.SmoothPlastic else material
 			end
 		end
 		local deck = map:FindFirstChild("Deck")
@@ -491,7 +495,7 @@ return function()
 	})
 	rain.LightInfluence = 0.25
 	rain.Color = ColorSequence.new(rgb("ADBFD3"))
-	local base = if game:GetService("UserInputService").TouchEnabled then 130 else 230
+	local base = if isTouchDevice then 60 else 190
 	rain.Rate = quality.rate(base)
 	rain.Lifetime = NumberRange.new(0.46)
 	rain.Speed = NumberRange.new(47, 53)

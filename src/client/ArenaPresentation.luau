@@ -96,7 +96,12 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 				if id == "DeadHarbor" and map then
 					-- Keep nearby ribbing and door markings. These layered surfaces can
 					-- otherwise cost more draw calls than the entire pier.
-					indexPaint(map, paint, if tier == 1 then 18 elseif tier == 2 then 38 else 62)
+					local touchDevice = game:GetService("UserInputService").TouchEnabled
+					local cargoLimit = if tier == 1
+						then 18
+						elseif tier == 2 then (if touchDevice then 22 else 38)
+						else 62
+					indexPaint(map, paint, cargoLimit)
 				end
 				if tier > 1 and id ~= "Gridshift" and id ~= "DeadHarbor" then
 					local lights = {}
@@ -135,15 +140,15 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 			lighting.EnvironmentSpecularScale = if quay then 0.86 else 1
 			grade.Contrast = if unlit then 0.042 elseif quay then 0.061 else 0.045
 			if quay then
-				air.Density = if tier == 1 then 0.32 else 0.345
-				air.Haze = 1.65
-				air.Decay = Color3.fromHex("715D59")
-				grade.Saturation = if tier == 1 then -0.095 else -0.12
+				air.Density = if tier == 1 then 0.22 else 0.26
+				air.Haze = 1.25
+				air.Decay = Color3.fromHex("727C8A")
+				grade.Saturation = if tier == 1 then -0.02 else -0.04
 			else
-				air.Density = if tier == 1 then 0.34 else 0.46
-				air.Haze = if tier == 1 then 2.4 else 3.25
+				air.Density = if tier == 1 then 0.24 else 0.3
+				air.Haze = if tier == 1 then 1.4 else 1.8
 				air.Decay = Color3.fromHex("66748B")
-				grade.Saturation = if tier == 1 then -0.12 else -0.21
+				grade.Saturation = if tier == 1 then -0.04 else -0.08
 			end
 			local dockFill = tier == 1 and key ~= "" and id == "BlackoutPier"
 			lighting.ExposureCompensation = if practice then 0.16 elseif dockFill then 0.68 else p[5]

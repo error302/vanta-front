@@ -35,7 +35,9 @@ task.spawn(function()
 end)
 local side = 1
 local body: Humanoid? = nil
-local shoulder = 4.65
+local TPS_HIP_SHOULDER = 4.25
+local TPS_ADS_SHOULDER = 3.15
+local shoulder = TPS_HIP_SHOULDER
 local viewTravel = 1
 local shoulderBlend = 1
 local changingView = false
@@ -502,7 +504,7 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		end
 	end
 	if
-		h:GetAttribute("VFMode") == "Slide"
+		previewMode(h) == "Slide"
 		and Inputs.isHeld("Crouch")
 		and direction.Magnitude > 0.01
 		and not h.Jump
@@ -672,30 +674,35 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	if not reduced then
 		low += impact * 0.56 * ((player:GetAttribute("VFCameraMotion") or 100) / 100)
 	end
-	local blend = 1 - math.exp(-dt * 15)
+	local blend = 1 - math.exp(-dt * 18)
 	if not first then
-		shoulder += ((if focus then 3.65 else 4.65) - shoulder) * blend
+		shoulder += ((if focus then TPS_ADS_SHOULDER else TPS_HIP_SHOULDER) - shoulder) * blend
 		if math.abs(shoulder - player.CameraMaxZoomDistance) > 0.001 then
 			player.CameraMaxZoomDistance = shoulder
 			player.CameraMinZoomDistance = shoulder
 		end
 	else
-		shoulder = 4.65
+		shoulder = TPS_HIP_SHOULDER
 	end
 	local aim = Pulse.aimBlend(focus, dt)
 	sightBlend = aim
-	local base = (player:GetAttribute("VFFieldView") or cfg.FirstFov) - 5 * shoulderBlend
+	local base = (player:GetAttribute("VFFieldView") or cfg.FirstFov) - 4 * shoulderBlend
 	local boost = if reduced then 0
 		elseif mode == "Tactical" then cfg.TacticalFov
-		elseif mode == "Slide" or mode == "Dive" then cfg.SprintFov + 2
+		elseif mode == "Slide" or mode == "Dive" then cfg.SprintFov + 3
 		elseif mode == "Sprint" then cfg.SprintFov
 		else 0
-	local fovBlend = 1 - math.exp(-dt * 14)
+	local fovBlend = 1 - math.exp(-dt * 18)
 	runFov += (boost - runFov) * fovBlend
-	local desiredFov = base + runFov * 0.44 * (1 - aim) - (21 - 9 * shoulderBlend) * aim
+	local desiredFov = base + runFov * 0.48 * (1 - aim) - (22 - 8 * shoulderBlend) * aim
 	cam.FieldOfView = CameraPolicy.Lens(desiredFov, cam.ViewportSize.X, cam.ViewportSize.Y)
 	if adsDof then
-		local targetFar = if focus and not reduced then 0.28 else 0
+		-- DepthOfField is expensive on mobile TBDR GPUs and blurs distant targets.
+		local allowDof = focus
+			and not reduced
+			and not userInput.TouchEnabled
+			and player:GetAttribute("VFGraphicsPreset") ~= "Low"
+		local targetFar = if allowDof then 0.24 else 0
 		adsDof.FarIntensity += (targetFar - adsDof.FarIntensity) * fovBlend
 		adsDof.Enabled = adsDof.FarIntensity >= 0.005
 	end

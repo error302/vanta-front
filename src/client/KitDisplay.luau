@@ -56,14 +56,12 @@ return function(gui: ScreenGui, events: any)
 	local hp, hs = A.anchor(gui, "Vitals", 0, 1, 232, 34)
 	A.wash(hp, -33, -5, 321, 44, 0.08)
 	local plus = A.icon(hp, "HP", 17, 17, C, 0.8)
-	local health = A.label(hp, 35, -2, 55, 38, 30, "", W)
-	health.Name = "HealthValue"
-	local barRoot = readout(hp, 96, 11, 136, 12)
+	local barRoot = readout(hp, 40, 11, 192, 12)
 	barRoot.Name = "HealthBar"
 	local segments = {}
 	for i = 1, 5 do
-		local track = A.box(barRoot, (i - 1) * 28, 0, 24, 12, Color3.fromHex("384855"))
-		segments[i] = A.box(track, 0, 0, 24, 12, C)
+		local track = A.box(barRoot, (i - 1) * 39, 0, 36, 12, Color3.fromHex("384855"))
+		segments[i] = A.box(track, 0, 0, 36, 12, C)
 	end
 	local modeText = A.label(hp, 1, -26, 232, 24, 18, "", G, "l")
 	local perks, ps = A.anchor(gui, "EquippedPerks", 0, 1, 249, 76)
@@ -423,8 +421,6 @@ return function(gui: ScreenGui, events: any)
 		nextUpdate = now + 0.045
 		local fraction = math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1)
 		local color = if fraction < 0.31 then Color3.fromHex("FF765C") else C
-		health.Text = tostring(math.ceil(h.Health))
-		health.TextColor3 = if fraction < 0.31 then color else W
 		plus(color)
 		for i, seg in segments do
 			seg.Size = UDim2.fromScale(math.clamp(fraction * 5 - i + 1, 0, 1), 1)
