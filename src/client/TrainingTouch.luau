@@ -202,9 +202,15 @@ local function placeHint()
 	end
 	-- Never recenter an active or fading drag, or touch a fixed joystick.
 	local parent = ring.Parent
-	if not parent or not parent:IsA("GuiObject") or dot.Parent ~= parent
-		or ring.Position ~= dot.Position or ring.ImageTransparency > 0 or dot.ImageTransparency > 0
-		or ring.AbsoluteSize.X <= dot.AbsoluteSize.X then
+	if
+		not parent
+		or not parent:IsA("GuiObject")
+		or dot.Parent ~= parent
+		or ring.Position ~= dot.Position
+		or ring.ImageTransparency > 0
+		or dot.ImageTransparency > 0
+		or ring.AbsoluteSize.X <= dot.AbsoluteSize.X
+	then
 		return
 	end
 	local size = screen.AbsoluteSize
@@ -233,6 +239,28 @@ local function watchJump(child: Instance?)
 		task.defer(layout)
 	end
 end
+local watchedStick: GuiObject? = nil
+local stickPosition: RBXScriptConnection? = nil
+local stickSize: RBXScriptConnection? = nil
+local function watchStick(child: Instance?)
+	if not child or not child:IsA("GuiObject") or child == watchedStick then
+		return
+	end
+	if stickPosition then
+		stickPosition:Disconnect()
+	end
+	if stickSize then
+		stickSize:Disconnect()
+	end
+	watchedStick = child
+	stickPosition = child:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+		task.defer(layout)
+	end)
+	stickSize = child:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		task.defer(layout)
+	end)
+	task.defer(layout)
+end
 local function watchNative(gui: Instance)
 	if gui.Name ~= "TouchGui" then
 		return
@@ -242,9 +270,12 @@ local function watchNative(gui: Instance)
 			task.defer(placeHint)
 		elseif child.Name == "JumpButton" then
 			watchJump(child)
+		elseif child.Name == "DynamicThumbstickFrame" then
+			watchStick(child)
 		end
 	end)
 	watchJump(gui:FindFirstChild("JumpButton", true))
+	watchStick(gui:FindFirstChild("DynamicThumbstickFrame", true))
 	task.defer(placeHint)
 end
 layout = function()
@@ -254,6 +285,11 @@ layout = function()
 	local large = jump and jump:IsA("GuiObject") and jump.AbsoluteSize.X >= 100
 	local top = math.max(58, -screen.AbsolutePosition.Y, guiService:GetGuiInset().Y)
 	local fit = mobile.fit(size.X, size.Y, large, top)
+	local stick = native and native:FindFirstChild("DynamicThumbstickFrame", true)
+	if stick and stick:IsA("GuiObject") and stick.AbsoluteSize.Y > 0 then
+		local nativeTop = stick.AbsolutePosition.Y - screen.AbsolutePosition.Y
+		mobile.leftRail(fit, size.X, size.Y, top, nativeTop)
+	end
 	task.defer(placeHint)
 	local scale = fit.scale
 	screen:SetAttribute("TouchScale", scale)

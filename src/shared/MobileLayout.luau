@@ -13,7 +13,8 @@ end
 -- A ready charge stays reachable, and an active one keeps its countdown.
 -- Locked costs and consumed tokens are only needed during feedback.
 function M.showTier(status: string, summary: boolean, justSpent: boolean): boolean
-	return status == "READY" or status == "ACTIVE"
+	return status == "READY"
+		or status == "ACTIVE"
 		or (status == "LOCKED" and summary)
 		or (status == "USED" and justSpent)
 end
@@ -91,6 +92,34 @@ function M.fit(x: number, y: number, largeJump: boolean?, topInset: number?)
 		end
 	end
 	return fit
+end
+-- Reserve the native dynamic-thumbstick activation band. The default RUN
+-- and left shortcut can cover a moving native thumb on tall landscapes.
+-- Only move them into a measured clear strip when it can hold two targets
+-- of at least 44 actual GUI pixels. Nothing changes their input bindings.
+function M.leftRail(fit: any, w: number, h: number, topInset: number, nativeTop: number): boolean
+	if w < h or nativeTop <= topInset then
+		return false
+	end
+	local s = fit.scale
+	local gap = 6
+	local top = topInset + gap
+	local bottom = math.min(nativeTop - gap, h * 0.4 - gap)
+	local available = bottom - top
+	if available < 44 then
+		return false
+	end
+	local d = math.min(54, available / s)
+	local diameter = d * s
+	local left = math.max(fit.mapRight, 8 + 249 * fit.bar * 0.93, fit.radar * 1.11) + gap
+	local right = left + diameter * 2 + gap
+	if right > w * 0.42 then
+		return false
+	end
+	local y = (top + bottom) * 0.5 / s
+	fit.controls.RUN = { (left + diameter / 2) / s, y, d }
+	fit.controls.LeftFire = { (left + diameter * 1.5 + gap) / s, y, d }
+	return true
 end
 -- Rest artwork only. Use the reported safe rect and the native ring radius.
 -- Keep the ring below the sprint shortcut, or beside it on short screens.
