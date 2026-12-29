@@ -27,9 +27,23 @@ function FriendsPanel.Open(
 	end
 	local player = Players.LocalPlayer
 	local color = Theme.Color
+	local value = player:GetAttribute("VFTextScale")
+	local level = if type(value) == "number" then math.clamp(value, Theme.TextScale.Min, Theme.TextScale.Max) else Theme.TextScale.Default
+	local function font(size: number): number
+		return Theme.TextSize(size, 1, level)
+	end
+	local function px(size: number): number
+		return math.round(size * level / 100)
+	end
+	-- One set of edges for the fixed actions and the scrolling roster.
+	local headerH, backW, footerH = px(26), px(62), px(30)
+	local statusY = headerH + 5
+	local statusH = if width < px(276) then px(32) else px(22)
+	local listY, bottom = statusY + statusH + 2, footerH + 8
+	local inviteW = px(62)
 	local availableH = math.max(1, math.min(340, maxHeight))
 	local partyRows = math.min(#squad, 4)
-	local baseHeight = 147 + partyRows * 24
+	local baseHeight = listY + bottom + px(55) + partyRows * px(24)
 	local panel = Components.Frame(parent, {
 		name = "FriendsPanel",
 		size = UDim2.fromOffset(width, math.min(availableH, baseHeight)),
@@ -46,25 +60,25 @@ function FriendsPanel.Open(
 	Components.Label(panel, {
 		name = "FriendsHeading",
 		text = "SOCIAL",
-		size = UDim2.new(1, -82, 0, 25),
+		size = UDim2.new(1, -backW - 20, 0, headerH),
 		position = UDim2.fromOffset(12, 3),
 		color = color.Text,
-		textSize = 16,
+		textSize = font(16),
 		truncate = Enum.TextTruncate.AtEnd,
 	})
 	local status = Components.Label(panel, {
 		name = "FriendsStatus",
 		text = "Checking online friends...",
-		size = UDim2.new(1, -20, 0, 22),
-		position = UDim2.fromOffset(10, 30),
+		size = UDim2.new(1, -20, 0, statusH),
+		position = UDim2.fromOffset(10, statusY),
 		color = color.Muted,
-		textSize = 12,
+		textSize = font(12),
 		wrap = true,
 	})
 	local list = Instance.new("ScrollingFrame")
 	list.Name = "OnlineFriends"
-	list.Size = UDim2.new(1, -16, 1, -90)
-	list.Position = UDim2.fromOffset(8, 52)
+	list.Size = UDim2.new(1, -16, 1, -listY - bottom)
+	list.Position = UDim2.fromOffset(8, listY)
 	list.BorderSizePixel = 0
 	list.BackgroundTransparency = 1
 	list.CanvasSize = UDim2.new()
@@ -82,9 +96,9 @@ function FriendsPanel.Open(
 	local voice = Components.Label(list, {
 		name = "AccountVoice",
 		text = "Checking voice...",
-		size = UDim2.new(1, -2, 0, 18),
+		size = UDim2.new(1, -2, 0, px(18)),
 		color = color.Muted,
-		textSize = 12,
+		textSize = font(12),
 		truncate = Enum.TextTruncate.AtEnd,
 	})
 	voice.LayoutOrder = -11
@@ -102,9 +116,9 @@ function FriendsPanel.Open(
 	local partyHeader = Components.Label(list, {
 		name = "PartyHeading",
 		text = if partyKnown then "PARTY" else "PARTY STATUS UNAVAILABLE",
-		size = UDim2.new(1, -2, 0, 16),
+		size = UDim2.new(1, -2, 0, px(16)),
 		color = color.Muted,
-		textSize = 11,
+		textSize = font(11),
 	})
 	partyHeader.LayoutOrder = -10
 	partyHeader.Visible = availableH >= 132
@@ -115,8 +129,8 @@ function FriendsPanel.Open(
 		local memberLabel = Components.Label(list, {
 			name = "PartyMember",
 			text = member.DisplayName .. (if member == player then "  (YOU)" else ""),
-			size = UDim2.new(1, -2, 0, 19),
-			textSize = 12,
+			size = UDim2.new(1, -2, 0, px(19)),
+			textSize = font(12),
 			truncate = Enum.TextTruncate.AtEnd,
 		})
 		memberLabel.LayoutOrder = -10 + i
@@ -124,9 +138,9 @@ function FriendsPanel.Open(
 	local onlineHeader = Components.Label(list, {
 		name = "OnlineHeading",
 		text = "ONLINE FRIENDS",
-		size = UDim2.new(1, -2, 0, 16),
+		size = UDim2.new(1, -2, 0, px(16)),
 		color = color.Muted,
-		textSize = 11,
+		textSize = font(11),
 	})
 	onlineHeader.LayoutOrder = 0
 	onlineHeader.Visible = false
@@ -186,18 +200,18 @@ function FriendsPanel.Open(
 	local close = Components.Button(panel, {
 		name = "CloseFriends",
 		text = "BACK",
-		size = UDim2.fromOffset(64, 25),
-		position = UDim2.new(1, -70, 0, 3),
+		size = UDim2.fromOffset(backW, headerH),
+		position = UDim2.new(1, -backW - 6, 0, 3),
 		transparent = true,
-		textSize = 12,
+		textSize = font(12),
 		onActivate = dismiss,
 	})
 	Components.Button(panel, {
 		name = "NativeInvite",
 		text = "INVITE FRIENDS",
-		size = UDim2.new(1, -16, 0, 30),
-		position = UDim2.new(0, 8, 1, -34),
-		textSize = 13,
+		size = UDim2.new(1, -16, 0, footerH),
+		position = UDim2.new(0, 8, 1, -footerH - 4),
+		textSize = font(13),
 		onActivate = function()
 			invite(nil)
 		end,
@@ -232,7 +246,7 @@ function FriendsPanel.Open(
 					count += 1
 					local row = Components.Frame(list, {
 						name = "OnlineFriend",
-						size = UDim2.new(1, 0, 0, 36),
+						size = UDim2.new(1, 0, 0, px(36)),
 						color = color.Panel,
 						radius = Theme.Chrome.Radius,
 					})
@@ -240,18 +254,18 @@ function FriendsPanel.Open(
 					Components.Label(row, {
 						name = "FriendName",
 						text = name,
-						size = UDim2.new(1, -74, 1, 0),
+						size = UDim2.new(1, -inviteW - 14, 1, 0),
 						position = UDim2.fromOffset(8, 0),
-						textSize = 13,
+						textSize = font(13),
 						truncate = Enum.TextTruncate.AtEnd,
 					})
 					local userId = id
 					Components.Button(row, {
 						name = "InviteOnlineFriend",
 						text = "INVITE",
-						size = UDim2.fromOffset(62, 32),
-						position = UDim2.new(1, -65, 0, 2),
-						textSize = 12,
+						size = UDim2.new(0, inviteW, 1, -4),
+						position = UDim2.new(1, -inviteW - 3, 0, 2),
+						textSize = font(12),
 						onActivate = function()
 							invite(userId)
 						end,
@@ -260,7 +274,7 @@ function FriendsPanel.Open(
 			end
 		end
 		onlineHeader.Visible = count > 0
-		panel.Size = UDim2.fromOffset(width, math.min(availableH, baseHeight + math.min(count, 4) * 41))
+		panel.Size = UDim2.fromOffset(width, math.min(availableH, baseHeight + math.min(count, 4) * px(41)))
 		if busy then
 			return
 		end

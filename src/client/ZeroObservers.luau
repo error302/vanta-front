@@ -33,7 +33,7 @@ local function create(p: Player, h: Humanoid)
 	name.TextSize = 13
 	name.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	name.TextTruncate = Enum.TextTruncate.AtEnd
-	name.TextStrokeTransparency = 0.16
+	name.TextStrokeTransparency = 0.06
 	name.BackgroundTransparency = 1
 	name.Parent = tag
 	local nextTag = 0
@@ -66,9 +66,11 @@ local function create(p: Player, h: Humanoid)
 			tag.Enabled = not outside
 				and distance <= (if enemy then 68 else 105)
 				and not require(storage.shared.FieldKit).blocked(cam.CFrame.Position, root.Position)
-			name.Text = (if enemy then "â–¼  " else "â—†  ") .. p.DisplayName
+			local accessible = me:GetAttribute("VFColorblind")
+			local marker = if accessible then utf8.char(if enemy then 0x25BC else 0x25C6) .. " " else ""
+			name.Text = marker .. p.DisplayName
 			name.TextColor3 = Color3.fromHex(
-				if not enemy then "75DDFF" elseif me:GetAttribute("VFColorblind") then "FFC15C" else "FF7669"
+				if not enemy then "75DDFF" elseif accessible then "FFC15C" else "FF7669"
 			)
 		end
 		local period = quality.solveInterval(distance, outside)

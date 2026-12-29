@@ -1,0 +1,25 @@
+7f5ef4de-d79b-43d7-8052-e6f310abd878 85291622942077 10787650062 Edit
+restored
+Game Started
+{"1":"1251, 484","3":false,"2":true}
+READY_PROBE_SEC 8.75
+{"scale":100,"touch":false,"size":"1251, 484"}
+{"PartyMember":{"1":12,"4":"908, 202","3":"265, 19","2":true},"OnlineHeading":{"1":11,"4":"908, 162","3":"265, 16","2":true},"origin":"900, 107","FriendsHeading":{"1":16,"4":"912, 110","3":"201, 26","2":true},"voice":"Account voice enabled","NativeInvite":{"1":13,"4":"908, 245","3":"267, 30","2":true},"PartyHeading":{"1":11,"4":"908, 183","3":"265, 16","2":true},"focus":"CloseFriends","FriendsStatus":{"1":12,"4":"910, 138","3":"263, 22","2":true},"AccountVoice":{"1":12,"4":"908, 162","3":"265, 18","2":true},"CloseFriends":{"1":12,"4":"1115, 110","3":"62, 26","2":true},"size":"283, 172"}
+11-desktop-100-drawer.jpg 98285
+{"closed":true,"focus":"FriendsInvite"}
+{"scale":130,"touch":false,"size":"1251, 484"}
+{"PartyMember":{"1":16,"4":"908, 240","3":"265, 25","2":true},"OnlineHeading":{"1":14,"4":"908, 190","3":"265, 21","2":true},"origin":"900, 107","FriendsHeading":{"1":21,"4":"912, 110","3":"182, 34","2":true},"voice":"Account voice enabled","NativeInvite":{"1":17,"4":"908, 297","3":"267, 39","2":true},"PartyHeading":{"1":14,"4":"908, 216","3":"265, 21","2":true},"focus":"CloseFriends","FriendsStatus":{"1":16,"4":"910, 146","3":"263, 42","2":true},"AccountVoice":{"1":16,"4":"908, 190","3":"265, 23","2":true},"CloseFriends":{"1":16,"4":"1096, 110","3":"81, 34","2":true},"size":"283, 233"}
+11-desktop-130-drawer.jpg 98703
+{"closed":true,"focus":"FriendsInvite"}
+100
+DeadHarbor
+{"plates":{"1":{"1":"BotStatus","3":1,"2":"BOT  01   /   100","5":"ff6b5a","4":13,"7":140,"6":"{0, 92}, {0, 21}"},"2":{"1":"BillboardGui","3":1,"2":"NOVA","5":"ff7669","4":13,"7":76,"6":"{0, 82}, {0, 19}"}},"details":"1251, 484","mode":"Enum.CameraMode.Classic","distance":0.5150067806243897,"pvp":false}
+11-desktop-fps.jpg 46570
+Enum.CameraMode.Classic
+{"plates":{"1":{"1":"BotStatus","3":1,"2":"BOT  01   /   100","5":"ff6b5a","4":13,"7":140,"6":"{0, 92}, {0, 21}"},"2":{"1":"BillboardGui","3":1,"2":"NOVA","5":"ff7669","4":13,"7":76,"6":"{0, 82}, {0, 19}"}},"details":"1251, 484","mode":"Enum.CameraMode.Classic","distance":4.963471412658691,"pvp":false}
+11-desktop-tps.jpg 46395
+true
+{"plates":{"1":{"1":"BotStatus","3":1,"2":"BOT  01   /   100","5":"ff6b5a","4":13,"7":140,"6":"{0, 92}, {0, 21}"},"2":{"1":"BillboardGui","3":1,"2":"NOVA","5":"ffc15c","4":13,"7":76,"6":"{0, 82}, {0, 19}"}},"details":"1251, 484","mode":"Enum.CameraMode.Classic","distance":4.916141033172607,"pvp":false}
+Game Stopped
+restored
+Edit

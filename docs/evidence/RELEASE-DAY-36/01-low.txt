@@ -1,0 +1,11 @@
+7f5ef4de-d79b-43d7-8052-e6f310abd878 85291622942077 10787650062 Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 11.48
+{"cam":"Enum.CameraType.Custom","tier":"Low","mem":4204.46484375,"viewport":"1919, 1079","stand":{"gpu":40.14907288365066,"seconds":5.0070594027638439,"distance":0,"hp":88.05725860595703,"fps":19.172930112834096,"states":{"Idle":96},"ms50":51.06139928102493,"position":"54.99400329589844, 3.590271472930908, 71.00053405761719","cpu":48.62488402674595,"look":"-0, -0, -1","frames":96,"ms95":59.47919934988022},"motion":{"gpu":42.58941043611173,"seconds":8.020957686007023,"distance":115.65648062573746,"hp":67.22569274902344,"fps":17.82829502385618,"states":{"Prone":32,"Crouch":8,"Idle":11,"Walk":92},"ms50":54.54999953508377,"position":"54.99400329589844, 3.590137481689453, 23.86511993408203","cpu":51.771900610073469,"look":"-0, -0, -1","frames":143,"ms95":70.76139748096466}}
+01-low.jpg 497887
+Game Stopped
+restored
+Edit

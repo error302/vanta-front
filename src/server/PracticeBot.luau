@@ -168,27 +168,19 @@ local function build(): Model
 	gui.StudsOffset = v(0, 1.15, 0)
 	gui.MaxDistance = 140
 	gui.Parent = headPart
-	local plate = Instance.new("Frame")
-	plate.Size = UDim2.fromScale(1, 1)
-	plate.BackgroundColor3 = ink
-	plate.BackgroundTransparency = 0.18
-	plate.BorderSizePixel = 0
-	plate.Parent = gui
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 2)
-	corner.Parent = plate
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.new(1, 0, 0, 17)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamBold
-	label.TextSize = 11
-	label.Parent = plate
+	label.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
+	label.TextStrokeTransparency = 0.06
+	label.TextSize = 13
+	label.Parent = gui
 	local back = Instance.new("Frame")
-	back.Size = UDim2.new(1, 0, 0, 3)
-	back.Position = UDim2.new(0, 0, 1, -3)
+	back.Size = UDim2.fromOffset(52, 2)
+	back.Position = UDim2.new(0.5, -26, 1, -3)
 	back.BackgroundColor3 = slate
 	back.BorderSizePixel = 0
-	back.Parent = plate
+	back.Parent = gui
 	fill = Instance.new("Frame")
 	fill.Size = UDim2.fromScale(1, 1)
 	fill.BackgroundColor3 = coral
@@ -204,7 +196,7 @@ local function updateBar()
 	end
 	fill.Size = UDim2.fromScale(math.clamp(health / MAX_HEALTH, 0, 1), 1)
 	status.Text = if down then "RESETTING" else `BOT  01   /   {health}`
-	status.TextColor3 = if down then coral else Color3.new(1, 1, 1)
+	status.TextColor3 = if down then slate:Lerp(Color3.new(1, 1, 1), 0.8) else coral
 end
 
 local function setTargetable(on: boolean)

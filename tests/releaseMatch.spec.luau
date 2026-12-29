@@ -234,6 +234,8 @@ a.PlayerGui:SetAttribute("VFOwnedOperators", "")
 send(a, "TrialWeapon", { id = "sr_01", token = 7 })
 assert(not a.response[2].ok and not a:GetAttribute("VFTrialPrimary"), "invalid trial not applied")
 vote(a)
+local expiredVote = a:GetAttribute("VFVoteId")
+assert(type(expiredVote) == "number", "save actual initial ballot ID")
 send(a, "SetUtility", "RepairPatch")
 assert(not a.response[2].ok and a:GetAttribute("VFUtility") == "Smoke", "no utility swap while queued")
 send(b, "ExploreMap", "SectorZero")
@@ -262,6 +264,15 @@ assert(not parent.MatchService.CanDamage(a, replacement), "no damage during coun
 game.RunService.Heartbeat:Fire(shared.GameModeConfig.Timing.LobbyCountdown)
 assert(parent.MatchService.CanDamage(a, replacement) and not parent.MatchService.CanDamage(a, a), "only active opposing players can score")
 assert(parent.MatchService.Spawn(a) and parent.MatchService.Spawn(replacement), "both initial participants spawn")
+-- A departure during an active match frees the slot without awarding a
+-- result or disturbing the surviving pair.
+local quitter = arrive(106)
+send(quitter, "Deploy", "DeadHarbor")
+assert(store:GetAttribute("VFHarborPlayers") == 3 and quitter:GetAttribute("VFTeam"), "active match admits a joiner")
+leave(quitter)
+assert(store:GetAttribute("VFHarborPlayers") == 2, "active departure frees the slot")
+assert(store:GetAttribute("VFPvP") and parent.MatchService.CanDamage(a, replacement), "active match survives one departure")
+assert(profiles[quitter].matches == 0, "departing participant is not granted a result")
 local late = arrive(104)
 send(late, "Deploy", "DeadHarbor")
 assert(store:GetAttribute("VFHarborPlayers") == 3 and late:GetAttribute("VFTeam"), "late join is assigned a team")
@@ -270,6 +281,10 @@ send(a, "ReturnLobby")
 assert(not store:GetAttribute("VFPvP") and store:GetAttribute("VFHarborPlayers") == 1, "one remaining player disables PvP")
 send(late, "Deploy", "DeadHarbor")
 assert(late.response[1] == "VoteBusy" and not late:GetAttribute("VFDeployReady"), "late player cannot bypass a ballot")
+-- A returned player's retained ballot token cannot vote in a later ballot.
+assert(not late:GetAttribute("VFVoteId"), "return clears the ballot token")
+send(late, "MapVote", { id = expiredVote, map = "DeadHarbor" })
+assert(not late:GetAttribute("VFVoteChoice") and store:GetAttribute("VFVotePlayers") == 0, "stale ballot input is rejected")
 send(replacement, "ReturnLobby")
 assert(not arena and store:GetAttribute("VFHarborPlayers") == 0, "empty arena is released")
 assert(not a:GetAttribute("VFTeam") and not replacement:GetAttribute("VFTeam"), "team assignments clear")
@@ -299,9 +314,21 @@ assert(not a:GetAttribute("VFDeployReady") and store:GetAttribute("VFMatchPhase"
 assert(store:GetAttribute("VFNextMap") == "Gridshift", "completed Dead Harbor advances next-map suggestion")
 send(a, "Queue", "DOMINATION")
 send(replacement, "Queue", "DOMINATION")
+assert(a:GetAttribute("VFVoteId") ~= expiredVote, "new ballot has a different ID")
+send(a, "MapVote", { id = expiredVote, map = "DeadHarbor" })
+assert(not a:GetAttribute("VFVoteChoice") and store:GetAttribute("VFVotes_DeadHarbor") == 0, "expired ballot cannot vote in a live rematch")
 now += 12
 poll()
 assert(arena == "Gridshift", "no-vote follow-up uses the suggested next map without a double advance")
+assert(
+	store:GetAttribute("VFScoreLumen") == 0 and store:GetAttribute("VFScoreVanta") == 0,
+	"follow-up match starts from reset scores"
+)
+assert(
+	a:GetAttribute("VFTeam") and replacement:GetAttribute("VFTeam") and a:GetAttribute("VFTeam") ~= replacement:GetAttribute("VFTeam"),
+	"follow-up match rebalances opposing teams"
+)
+assert(store:GetAttribute("VFVotePlayers") == 0 and store:GetAttribute("VFHarborPlayers") == 2, "no ballot or slot residue across matches")
 parent.MatchService.Stop()
 parent.MenuService.Stop()
 print(

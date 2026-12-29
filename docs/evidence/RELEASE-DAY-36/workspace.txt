@@ -1,0 +1,12 @@
+test_canonical_edit_selected_even_with_unrelated_session (__main__.CanonicalWorkspaceTests.test_canonical_edit_selected_even_with_unrelated_session) ... ok
+test_explicit_verified_canonical_session (__main__.CanonicalWorkspaceTests.test_explicit_verified_canonical_session) ... ok
+test_refuse_alternate_place_argument (__main__.CanonicalWorkspaceTests.test_refuse_alternate_place_argument) ... ok
+test_refuse_ambiguous_canonical_sessions (__main__.CanonicalWorkspaceTests.test_refuse_ambiguous_canonical_sessions) ... ok
+test_refuse_explicit_wrong_session (__main__.CanonicalWorkspaceTests.test_refuse_explicit_wrong_session) ... ok
+test_refuse_unverified_mode_or_identity (__main__.CanonicalWorkspaceTests.test_refuse_unverified_mode_or_identity) ... ok
+test_rojo_requires_exact_single_place (__main__.CanonicalWorkspaceTests.test_rojo_requires_exact_single_place) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK

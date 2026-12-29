@@ -1,0 +1,13 @@
+7f5ef4de-d79b-43d7-8052-e6f310abd878 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.Portrait"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 9.98
+{"scale":130,"touch":true,"size":"807, 429"}
+{"PartyMember":{"1":12,"4":"541, 177","3":"212, 19","2":true},"OnlineHeading":{"1":11,"4":"541, 137","3":"212, 16","2":true},"origin":"533, 85","FriendsHeading":{"1":16,"4":"545, 88","3":"148, 25","2":true},"voice":"Account voice enabled","NativeInvite":{"1":13,"4":"541, 183","3":"214, 30","2":true},"PartyHeading":{"1":11,"4":"541, 158","3":"212, 16","2":true},"focus":"CloseFriends","FriendsStatus":{"1":12,"4":"543, 115","3":"210, 22","2":true},"AccountVoice":{"1":12,"4":"541, 137","3":"212, 18","2":true},"CloseFriends":{"1":12,"4":"693, 88","3":"64, 25","2":true},"size":"230, 132"}
+07-before-drawer.jpg 177976
+{"closed":true,"focus":"FriendsInvite"}
+Game Stopped
+restored
+Edit

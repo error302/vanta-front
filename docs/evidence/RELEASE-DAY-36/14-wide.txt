@@ -1,0 +1,25 @@
+7f5ef4de-d79b-43d7-8052-e6f310abd878 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.Portrait"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 9.42
+{"button":"571.911011, 152.923004","touch":true,"viewport":"807, 429","utility":"Smoke"}
+14-wide-loadout.jpg 62057
+true
+14-wide-chooser.jpg 74519
+RepairPatch
+DeadHarbor
+14-wide-field.jpg 63875
+{"1":{"view":"Enum.CameraMode.LockFirstPerson","score":0,"frag":1,"sweep":false,"smoke":1,"hp":100,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Idle"}}
+{"hp":50,"item":"RepairPatch"}
+{"1":{"view":"Enum.CameraMode.LockFirstPerson","score":0,"frag":1,"sweep":false,"smoke":0,"hp":80,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Idle"}}
+{"charge":0,"hp":80,"time":1798538451.665441}
+{"1":{"view":"Enum.CameraMode.LockFirstPerson","score":0,"frag":1,"sweep":false,"smoke":0,"hp":81.01575469970703,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Crouch"},"3":{"view":"Enum.CameraMode.LockFirstPerson","score":0,"frag":1,"sweep":false,"smoke":0,"hp":82.01683807373047,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Idle"},"2":{"view":"Enum.CameraMode.LockFirstPerson","score":0,"frag":1,"sweep":false,"smoke":0,"hp":82.01683807373047,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Prone"},"5":{"view":"Enum.CameraMode.Classic","score":0,"frag":1,"sweep":false,"smoke":0,"hp":84.03278350830078,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Prone"},"4":{"view":"Enum.CameraMode.Classic","score":0,"frag":1,"sweep":false,"smoke":0,"hp":83.01691436767578,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Crouch"},"6":{"view":"Enum.CameraMode.Classic","score":0,"frag":1,"sweep":false,"smoke":0,"hp":77.03278350830078,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Idle"}}
+14-wide-return.jpg 62788
+{"lobby":true,"pause":false,"deploy":"nil"}
+14-wide-lobby.jpg 66842
+[]
+Game Stopped
+restored
+Edit

@@ -1,0 +1,15 @@
+7f5ef4de-d79b-43d7-8052-e6f310abd878 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 8.54
+DeadHarbor
+{"plates":{"1":{"1":"BotStatus","3":1,"2":"BOT  01   /   100","5":"ffffff","4":11,"7":140,"6":"{0, 92}, {0, 21}"},"2":{"1":"BillboardGui","3":0.41999998688697817,"2":"NOVA","5":"ff8a7d","4":10,"7":76,"6":"{0, 88}, {0, 17}"}},"details":"807, 429","mode":"Enum.CameraMode.LockFirstPerson","distance":0.5169705152511597,"pvp":false}
+09-before-fps.jpg 295097
+Enum.CameraMode.Classic
+{"plates":{"1":{"1":"BotStatus","3":1,"2":"BOT  01   /   100","5":"ffffff","4":11,"7":140,"6":"{0, 92}, {0, 21}"},"2":{"1":"BillboardGui","3":0.41999998688697817,"2":"NOVA","5":"ff8a7d","4":10,"7":76,"6":"{0, 88}, {0, 17}"}},"details":"807, 429","mode":"Enum.CameraMode.Classic","distance":4.9537672996521,"pvp":false}
+09-before-tps.jpg 313075
+Game Stopped
+restored
+Edit

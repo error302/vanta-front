@@ -869,14 +869,15 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		transparent = true,
 		textSize = if sideNav then math.max(17, small) else small,
 		onActivate = function()
-			local room = h - panelTop - marginB - deployH - kitH - 24
-			-- Very short viewports use a transient right-aligned overlay instead
-			-- of squeezing the online list into an unreadable few pixels.
-			local available = if room >= 132 then room else h - panelTop - 6
+			-- Keep the launch action clear. On shorter screens the drawer can
+			-- cover the kit summary and scroll within the remaining space.
+			local aboveLaunch = h - panelTop - marginB - deployH - 6
+			local room = aboveLaunch - kitH - 18
+			local available = if room >= 222 then room elseif aboveLaunch >= 180 then aboveLaunch else h - panelTop - 6
 			FriendsPanel.Open(
 				parent,
 				friendsButton,
-				math.min(w - marginR, math.max(230, socialW)),
+				if portrait then w - 2 * marginR else math.min(w - marginR, math.max(230, socialW)),
 				ctx.actions.toast,
 				marginR,
 				panelTop,

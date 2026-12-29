@@ -4,10 +4,6 @@
 local Players = game:GetService("Players")
 local preview = require(script.Parent.ZeroPreview)
 local Components = require(script.Parent.Components)
-local Theme = require(
-	game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("Config"):WaitForChild("MenuTheme")
-)
-
 type Draw = (boolean, number) -> ()
 local PartyPreview = {}
 local offsets = {
@@ -35,17 +31,16 @@ local function addName(host: Folder, point: Vector3, label: string): BillboardGu
 	gui.MaxDistance = 60
 	gui.Enabled = false
 	gui.Parent = anchor
-	local bg = Components.Frame(
-		gui,
-		{ size = UDim2.fromScale(1, 1), color = Theme.Color.Ink, transparency = 0.12, radius = 4 }
-	)
-	Components.Label(bg, {
+	local name = Components.Label(gui, {
+		color = "75DDFF",
 		text = label,
 		size = UDim2.fromScale(1, 1),
 		align = Enum.TextXAlignment.Center,
-		textSize = 12,
+		textSize = 13,
 		truncate = Enum.TextTruncate.AtEnd,
 	})
+	name.TextStrokeTransparency = 0.06
+	name.FontFace = Components.Face(Enum.FontWeight.Bold)
 	return gui
 end
 

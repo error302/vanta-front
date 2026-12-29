@@ -1,0 +1,29 @@
+7f5ef4de-d79b-43d7-8052-e6f310abd878 85291622942077 10787650062 Edit
+restored
+Game Started
+{"1":"1251, 484","3":false,"2":true}
+READY_PROBE_SEC 9.18
+{"queue":"idle","gallery":false,"health":100,"members":0,"open":true,"native":false,"store":false,"match":"SOLO"}
+input OpenPlaylist
+{"queue":"idle","gallery":true,"health":100,"members":0,"open":true,"native":false,"store":false,"match":"SOLO"}
+03-grid-list.jpg 163328
+input DOMINATION
+{"open":true,"queue":"queued","token":1,"gallery":true,"health":100,"native":false,"members":1,"mode":"DOMINATION","store":false,"match":"SOLO"}
+input Gallery_Gridshift
+{"token":1,"open":true,"queue":"queued","gallery":true,"vote":"Gridshift","health":100,"native":false,"members":1,"mode":"DOMINATION","store":false,"match":"SOLO"}
+03-grid-voted.jpg 277401
+input ClosePlaylist
+{"queue":"idle","gallery":true,"health":100,"members":0,"open":true,"native":false,"store":false,"match":"SOLO"}
+{"1":{"queue":"idle","gallery":true,"health":100,"members":0,"open":true,"native":false,"store":false,"match":"SOLO"},"2":{"Gallery_TheGrid":"loaded","Gallery_BlackoutPier":"loaded","Gallery_Gridshift":"loaded","Gallery_SectorZero":"loaded","Gallery_DeadHarbor":"loaded"}}
+input Gallery_Gridshift
+{"map":"Gridshift","deploy":"DeadHarbor","open":false,"match":"SOLO","queue":"idle","gallery":false,"health":100,"native":false,"team":"Lumen","arena":"Gridshift","store":false,"members":0}
+{"map":"Gridshift","deploy":"DeadHarbor","open":false,"match":"SOLO","queue":"idle","gallery":false,"health":100,"native":false,"team":"Lumen","arena":"Gridshift","store":false,"members":0}
+03-grid-explore.jpg 184238
+{"1":{"map":"Gridshift","deploy":"DeadHarbor","open":false,"match":"SOLO","queue":"idle","gallery":false,"health":100,"native":false,"team":"Lumen","arena":"Gridshift","store":false,"members":0}}
+03-grid-shoulder.jpg 242714
+{"queue":"idle","gallery":false,"health":100,"members":0,"open":true,"native":false,"store":false,"match":"SOLO"}
+03-grid-back.jpg 219547
+[]
+Game Stopped
+restored
+Edit

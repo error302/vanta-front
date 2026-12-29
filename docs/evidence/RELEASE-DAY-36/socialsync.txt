@@ -1,0 +1,4 @@
+src/client/menu/FriendsPanel.luau game.StarterPlayer.StarterPlayerScripts.client.menu.FriendsPanel same
+src/client/menu/Screens.luau game.StarterPlayer.StarterPlayerScripts.client.menu.Screens same
+game.StarterPlayer.StarterPlayerScripts.client.menu.FriendsPanel readback OK
+game.StarterPlayer.StarterPlayerScripts.client.menu.Screens readback OK

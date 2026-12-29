@@ -1,0 +1,30 @@
+{
+  "universe:read": {
+    "path": "universes/10787650062",
+    "createTime": "2026-12-14T20:42:28.670Z",
+    "updateTime": "2026-12-14T20:42:34.403Z",
+    "displayName": "vanta front",
+    "description": "",
+    "visibility": "PRIVATE",
+    "voiceChatEnabled": true,
+    "ageRating": "AGE_RATING_13_PLUS",
+    "desktopEnabled": true,
+    "mobileEnabled": true,
+    "tabletEnabled": true,
+    "consoleEnabled": false,
+    "vrEnabled": true,
+    "rootPlace": "universes/10787650062/places/85291622942077",
+    "templateRootPlace": ""
+  },
+  "universe.place:read": {
+    "path": "universes/10787650062/places/85291622942077",
+    "createTime": "2026-12-14T20:42:28.516Z",
+    "updateTime": "2026-12-29T09:41:02.902Z",
+    "displayName": "vanta front",
+    "description": "",
+    "serverSize": 50,
+    "root": true,
+    "universeRuntimeCreation": false,
+    "templatePlace": ""
+  }
+}

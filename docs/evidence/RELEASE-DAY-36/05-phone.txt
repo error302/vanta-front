@@ -1,0 +1,25 @@
+7f5ef4de-d79b-43d7-8052-e6f310abd878 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"429, 835","3":"Enum.ScreenOrientation.Portrait","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"429, 835","3":false,"2":true}
+READY_PROBE_SEC 8.92
+{"button":"293.502991, 287.410675","touch":true,"viewport":"429, 835","utility":"Smoke"}
+05-phone-loadout.jpg 144379
+true
+05-phone-chooser.jpg 91235
+RepairPatch
+DeadHarbor
+05-phone-field.jpg 190437
+{"1":{"view":"Enum.CameraMode.LockFirstPerson","score":0,"frag":1,"sweep":false,"smoke":1,"hp":100,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Idle"}}
+{"hp":50,"item":"RepairPatch"}
+{"1":{"view":"Enum.CameraMode.LockFirstPerson","score":0,"frag":1,"sweep":false,"smoke":0,"hp":80,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Idle"}}
+{"charge":0,"hp":80,"time":1798537780.21821}
+{"1":{"view":"Enum.CameraMode.LockFirstPerson","score":0,"frag":1,"sweep":false,"smoke":0,"hp":81.00433349609375,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Crouch"},"3":{"view":"Enum.CameraMode.LockFirstPerson","score":0,"frag":1,"sweep":false,"smoke":0,"hp":82.00516510009766,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Idle"},"2":{"view":"Enum.CameraMode.LockFirstPerson","score":0,"frag":1,"sweep":false,"smoke":0,"hp":82.00516510009766,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Prone"},"5":{"view":"Enum.CameraMode.Classic","score":0,"frag":1,"sweep":false,"smoke":0,"hp":84.02301025390625,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Prone"},"4":{"view":"Enum.CameraMode.Classic","score":0,"frag":1,"sweep":false,"smoke":0,"hp":83.00601196289063,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Crouch"},"6":{"view":"Enum.CameraMode.Classic","score":0,"frag":1,"sweep":false,"smoke":0,"hp":84.02301025390625,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Idle"}}
+05-phone-return.jpg 189925
+{"lobby":true,"pause":false,"deploy":"nil"}
+05-phone-lobby.jpg 142553
+[]
+Game Stopped
+restored
+Edit

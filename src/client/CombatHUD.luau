@@ -5,6 +5,7 @@ local rs = game.ReplicatedStorage
 local function compass(gui: ScreenGui)
 	local art = require(script.Parent.HudArt)
 	local tape, scale = art.anchor(gui, "Bearing", 0.5, 0, 336, 29)
+	art.wash(tape, 0, -2, 336, 25, 0.38)
 	local directions = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
 	local needle = art.label(tape, 134, 0, 68, 19, 18, "", art.white)
 	needle.TextStrokeTransparency = 0.04

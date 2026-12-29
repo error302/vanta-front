@@ -1,0 +1,11 @@
+7f5ef4de-d79b-43d7-8052-e6f310abd878 85291622942077 10787650062 Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 10.11
+{"cam":"Enum.CameraType.Custom","tier":"High","mem":4226.0234375,"viewport":"1919, 1079","stand":{"gpu":40.646747797727588,"seconds":5.011770907789469,"distance":0,"hp":87.04905700683594,"fps":19.95302695192562,"states":{"Idle":100},"ms50":49.85919967293739,"position":"54.99400329589844, 3.590271472930908, 71.00053405761719","cpu":47.20819689333439,"look":"-0, -0, -1","frames":100,"ms95":53.24510112404823},"motion":{"gpu":41.63637897312241,"seconds":8.040096573531628,"distance":117.71884188055992,"hp":67.25775146484375,"fps":18.5321157074798,"states":{"Prone":32,"Crouch":8,"Idle":11,"Walk":98},"ms50":53.32240089774132,"position":"54.99400329589844, 3.590176582336426, 21.895858764648438","cpu":49.95374294035387,"look":"-0, -0, -1","frames":149,"ms95":60.34199893474579}}
+02-high.jpg 726072
+Game Stopped
+restored
+Edit

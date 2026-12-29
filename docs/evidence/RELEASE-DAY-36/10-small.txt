@@ -1,0 +1,18 @@
+7f5ef4de-d79b-43d7-8052-e6f310abd878 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"429, 835","3":"Enum.ScreenOrientation.Portrait","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+320, 596
+Game Started
+{"1":"320, 596","3":false,"2":true}
+READY_PROBE_SEC 8.37
+{"scale":100,"touch":true,"size":"320, 596"}
+{"PartyMember":{"1":12,"4":"80, 257","3":"212, 19","2":true},"OnlineHeading":{"1":11,"4":"80, 217","3":"212, 16","2":true},"origin":"72, 152","FriendsHeading":{"1":16,"4":"84, 155","3":"148, 26","2":true},"voice":"Account voice enabled","NativeInvite":{"1":13,"4":"80, 300","3":"214, 30","2":true},"PartyHeading":{"1":11,"4":"80, 238","3":"212, 16","2":true},"focus":"CloseFriends","FriendsStatus":{"1":12,"4":"82, 183","3":"210, 32","2":true},"AccountVoice":{"1":12,"4":"80, 217","3":"212, 18","2":true},"CloseFriends":{"1":12,"4":"234, 155","3":"62, 26","2":true},"size":"230, 182"}
+10-small-100-drawer.jpg 106577
+{"closed":true,"focus":"FriendsInvite"}
+{"scale":130,"touch":true,"size":"320, 596"}
+{"PartyMember":{"1":16,"4":"80, 285","3":"212, 25","2":true},"OnlineHeading":{"1":14,"4":"80, 235","3":"212, 21","2":true},"origin":"72, 152","FriendsHeading":{"1":21,"4":"84, 155","3":"129, 34","2":true},"voice":"Account voice enabled","NativeInvite":{"1":17,"4":"80, 342","3":"214, 39","2":true},"PartyHeading":{"1":14,"4":"80, 261","3":"212, 21","2":true},"focus":"CloseFriends","FriendsStatus":{"1":16,"4":"82, 191","3":"210, 42","2":true},"AccountVoice":{"1":16,"4":"80, 235","3":"212, 23","2":true},"CloseFriends":{"1":16,"4":"215, 155","3":"81, 34","2":true},"size":"230, 233"}
+10-small-130-drawer.jpg 103287
+{"closed":true,"focus":"FriendsInvite"}
+Game Stopped
+restored
+Edit

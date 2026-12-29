@@ -1,0 +1,14 @@
+7f5ef4de-d79b-43d7-8052-e6f310abd878 85291622942077 10787650062 Edit
+restored
+Game Started
+{"1":"1251, 484","3":false,"2":true}
+READY_PROBE_SEC 9.65
+DeadHarbor
+{"details":"1251, 484","mode":"Enum.CameraMode.Classic","plates":{"1":{"1":"BotStatus","3":1,"2":"BOT  01   /   100","5":"ffffff","4":11,"7":140,"6":"{0, 92}, {0, 21}"},"2":{"1":"BillboardGui","3":0.41999998688697817,"2":"NOVA","5":"ff8a7d","4":10,"7":76,"6":"{0, 88}, {0, 17}"}},"pvp":false}
+08-before-fps.jpg 387995
+Enum.CameraMode.Classic
+{"details":"1251, 484","mode":"Enum.CameraMode.Classic","plates":{"1":{"1":"BotStatus","3":1,"2":"BOT  01   /   100","5":"ffffff","4":11,"7":140,"6":"{0, 92}, {0, 21}"},"2":{"1":"BillboardGui","3":0.41999998688697817,"2":"NOVA","5":"ff8a7d","4":10,"7":76,"6":"{0, 88}, {0, 17}"}},"pvp":false}
+08-before-tps.jpg 426417
+Game Stopped
+restored
+Edit

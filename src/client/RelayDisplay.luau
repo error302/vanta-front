@@ -35,7 +35,8 @@ local function line(y: number, size: number, color: Color3, parent: Instance?)
 	t.Parent = parent or gui
 	return t
 end
-local contrast = Art.wash(card, 42, 4, 328, 40)
+-- Crane lights pass behind the clock in either camera view.
+Art.wash(card, 12, 4, 388, 40, 0.32)
 local heading = Art.label(card, 0, 0, 137, 48, 21, "", white)
 heading.TextStrokeTransparency = 0.08
 local clock = Art.label(card, 151, -1, 101, 48, 30, "", white)
@@ -68,7 +69,6 @@ pillScale.Parent = linkedPill
 local function layout()
 	local size = gui.AbsoluteSize
 	local portrait = size.X < size.Y
-	contrast.Visible = portrait
 	limit.MaxTextSize = if portrait then 23 else 20
 	clock.TextSize = if portrait then 34 else 30
 	if portrait then

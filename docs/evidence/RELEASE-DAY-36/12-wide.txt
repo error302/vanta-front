@@ -1,0 +1,26 @@
+7f5ef4de-d79b-43d7-8052-e6f310abd878 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.Portrait"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 8.17
+{"scale":100,"touch":true,"size":"807, 429"}
+{"PartyMember":{"1":12,"4":"541, 190","3":"212, 19","2":true},"OnlineHeading":{"1":11,"4":"541, 150","3":"212, 16","2":true},"origin":"533, 85","FriendsHeading":{"1":16,"4":"545, 88","3":"148, 26","2":true},"voice":"Account voice enabled","NativeInvite":{"1":13,"4":"541, 233","3":"214, 30","2":true},"PartyHeading":{"1":11,"4":"541, 171","3":"212, 16","2":true},"focus":"CloseFriends","FriendsStatus":{"1":12,"4":"543, 116","3":"210, 32","2":true},"AccountVoice":{"1":12,"4":"541, 150","3":"212, 18","2":true},"CloseFriends":{"1":12,"4":"695, 88","3":"62, 26","2":true},"size":"230, 182"}
+12-wide-100-drawer.jpg 75414
+{"closed":true,"focus":"FriendsInvite"}
+{"scale":130,"touch":true,"size":"807, 429"}
+{"PartyMember":{"1":16,"4":"541, 218","3":"212, 25","2":true},"OnlineHeading":{"1":14,"4":"541, 168","3":"212, 21","2":true},"origin":"533, 85","FriendsHeading":{"1":21,"4":"545, 88","3":"129, 34","2":true},"voice":"Account voice enabled","NativeInvite":{"1":17,"4":"541, 275","3":"214, 39","2":true},"PartyHeading":{"1":14,"4":"541, 194","3":"212, 21","2":true},"focus":"CloseFriends","FriendsStatus":{"1":16,"4":"543, 124","3":"210, 42","2":true},"AccountVoice":{"1":16,"4":"541, 168","3":"212, 23","2":true},"CloseFriends":{"1":16,"4":"676, 88","3":"81, 34","2":true},"size":"230, 233"}
+12-wide-130-drawer.jpg 74803
+{"closed":true,"focus":"FriendsInvite"}
+100
+DeadHarbor
+{"plates":{"1":{"1":"BotStatus","3":1,"2":"BOT  01   /   100","5":"ff6b5a","4":13,"7":140,"6":"{0, 92}, {0, 21}"},"2":{"1":"BillboardGui","3":1,"2":"NOVA","5":"ff7669","4":13,"7":76,"6":"{0, 82}, {0, 19}"}},"details":"807, 429","mode":"Enum.CameraMode.LockFirstPerson","distance":0.5166330337524414,"pvp":false}
+12-wide-fps.jpg 61417
+Enum.CameraMode.Classic
+{"plates":{"1":{"1":"BotStatus","3":1,"2":"BOT  01   /   100","5":"ff6b5a","4":13,"7":140,"6":"{0, 92}, {0, 21}"},"2":{"1":"BillboardGui","3":1,"2":"NOVA","5":"ff7669","4":13,"7":76,"6":"{0, 82}, {0, 19}"}},"details":"807, 429","mode":"Enum.CameraMode.Classic","distance":4.949918270111084,"pvp":false}
+12-wide-tps.jpg 62911
+true
+{"plates":{"1":{"1":"BotStatus","3":1,"2":"BOT  01   /   100","5":"ff6b5a","4":13,"7":140,"6":"{0, 92}, {0, 21}"},"2":{"1":"BillboardGui","3":1,"2":"▲ NOVA","5":"ffc15c","4":13,"7":76,"6":"{0, 82}, {0, 19}"}},"details":"807, 429","mode":"Enum.CameraMode.Classic","distance":4.92574405670166,"pvp":false}
+Game Stopped
+restored
+Edit
