@@ -74,7 +74,7 @@ source is not in that running Play session.
 | Viewmodel recoil amplitude (still above zero) | `src/client/Pulse.luau` | Reduce camera shake |
 | Short fire camera punch (new) | `src/client/MovementFX.luau`, called from `Pulse.pulse` | Reduce camera shake |
 | Landing camera dip | `src/client/MovementFX.luau` | Reduce camera shake |
-| Red damage edge and top line | `src/client/FieldHUD.luau` | Reduce flash (plus Reduce motion) |
+| Red damage edge and top line | `src/client/FieldHUD.luau` | Reduce flash (plus Reduce motion). Full removes them; corrected 29 December, see below. |
 | HUD damage edge frames | `src/client/HudEvents.luau` | Reduce flash |
 | Score pop and streak-banner travel | `src/client/HudEvents.luau` | Reduce camera shake |
 | Deploy fade overlay | `src/client/menu/MenuApp.luau` | Reduce flash (Full skips it) |
@@ -153,6 +153,31 @@ code still looked up the gear icon by its old name after the icon frame was rena
 [session-console-errors.txt](session-console-errors.txt). The fix needs one more Play
 check with the gear icons visible.
 
+### Correction — Full removes the damage flash (29 December 2026)
+
+`FieldHUD.luau` still showed a red top line and red edge frames at Full. The formula was
+`0.35 + 0.65 * flashScale`, so Full (`flashScale = 0`) fell back to a 35% floor. The
+legacy "Reduce flashes" boolean had the same floor. That did not match the SETTINGS
+hint "Full removes them" or decision FEEL-PASS-33.
+
+- `src/shared/EffectLevels.luau`: new pure `HitFlash(level, legacy, fallback)`. Off 1.0,
+  Low 0.675, Full 0, legacy toggle 0.
+- `src/client/FieldHUD.luau`: the top line and the four edge frames now use `HitFlash`
+  (halved by Reduce motion, as before). At 0 the top line is hidden and the damage term
+  of the edge veil is 0. Only the low-health veil (health below 32%) can still show.
+- `tests/effectLevels.spec.luau`: 6 new checks (60 total), all pass; selene 0 errors on
+  the three files; stylua clean; Rojo dry run `same=150` after syncing the two scripts.
+- Studio Play (canonical place, solo Dead Harbor, 1251×484): at Full a real guard hit
+  (100 → 93 HP) left all four `ImpactEdge` frames at transparency 1.000 over 0.6 s
+  (peak alpha 0.000). The hurt-direction markers showed; they are information, not
+  flash. At Off the sample (86 → 84 HP) was also 1.000 because a guard hit carries a
+  direction marker and the uniform edge is skipped while the marker shows. That sample
+  does not show the Off edge value. 0 console script errors.
+- Not shown on screen: `FieldHUD.luau` is not required by any client script, so its
+  frames cannot appear in Studio. The live sample covers `HudEvents.luau` (the HUD
+  wired by `CombatHUD`), which already reached 0 at Full (`0.52 * flash`).
+- Data: [full-flash-check.json](full-flash-check.json). Rollback: `git apply --reverse --check --ignore-space-change docs/evidence/GAMEFEEL-33/full-flash-fix.diff` (passes). Full suite 57 pass.
+
 ## Checks that ran
 
 | Check | Result | File |
@@ -186,6 +211,6 @@ against the tree. No file was reset.
 1. `python scripts/studio/sync_studio_mcp.py --identity-only` and `.\Start-VantaRojo.ps1 -Check` must pass first.
 2. `python scripts/studio/sync_studio_mcp.py --json` should list `EffectLevels.luau` as missing and the nine edited mapped scripts as different. Then `python scripts/studio/sync_studio_mcp.py --apply` (only if the Edit tree is not being edited by another task).
 3. Start one solo Play. SETTINGS should show "Reduce flash LOW" and "Reduce camera shake LOW". Press − once on each: OFF. Press + twice: FULL. Plus at FULL stays FULL; − at OFF stays OFF. Re-check after rejoin once DataStore access is available.
-4. Deploy Dead Harbor. In first person fire one ARC-7 burst with each level (set the attribute in a private test only). Expected: FULL hides the muzzle flash ball and light, removes sparks and the camera punch, halves the hit-marker pop, and removes the red damage edge; LOW halves them; OFF matches the old full feedback. The aim must not drift after the burst.
+4. Deploy Dead Harbor. In first person fire one ARC-7 burst with each level (set the attribute in a private test only). Expected: FULL hides the muzzle flash ball and light, removes sparks and the camera punch, halves the hit-marker pop, and removes the red damage edge; LOW halves them; OFF matches the old full feedback. The aim must not drift after the burst. (Full now removes the red damage edge and top line in `FieldHUD.luau` too; see the correction above.)
 5. Capture one identical sequence (deploy → wait → 5-shot burst on a guard → take a hit → reload) as a clip with the old build and with the new build (default Low), compare, then repeat at Off. Record mean/p95 frame time with the same viewport and graphics preset.
 6. Two-client and physical input checks remain open.

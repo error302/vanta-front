@@ -1,0 +1,73 @@
+diff --git a/src/client/FieldHUD.luau b/src/client/FieldHUD.luau
+index 2b65020..31a300c 100644
+--- a/src/client/FieldHUD.luau
++++ b/src/client/FieldHUD.luau
+@@ -395,18 +395,18 @@ local function build(gui: ScreenGui)
+ 			sector.TextStrokeTransparency, briefing.TextStrokeTransparency, route.TextStrokeTransparency = 1, 1, 1
+ 		end
+ 		-- FEEL-PASS-33: Reduce flash and Reduce motion scale the red damage
+-		-- edge and top line. Low is the default. Full keeps only the low-health
+-		-- veil, so taking damage still reads without a bright flash.
++		-- edge and top line. Low is the default. Full has HitFlash 0 and removes
++		-- the damage flash completely, so only the low-health veil below stays.
+ 		local quiet = reduced or player:GetAttribute("VFReducedFlash") == true
+-		local flashScale =
+-			EffectLevels.Flash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
++		local damageFlash =
++			EffectLevels.HitFlash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
+ 		if reduced then
+-			flashScale *= 0.5
++			damageFlash *= 0.5
+ 		end
+-		flash.BackgroundTransparency = if quiet
++		flash.BackgroundTransparency = if damageFlash <= 0
+ 			then 1
+-			else 1 - math.clamp((damageAt - now) * 2.4, 0, 0.8) * (0.35 + 0.65 * flashScale)
+-		local hurt = math.clamp((damageAt - now) / 0.34, 0, 1) * (0.35 + 0.65 * flashScale)
++			else 1 - math.clamp((damageAt - now) * 2.4, 0, 0.8) * damageFlash
++		local hurt = math.clamp((damageAt - now) / 0.34, 0, 1) * damageFlash
+ 		local life = if h then math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1) else 1
+ 		local pulse = if quiet then 0 else 0.08 * math.sin(now * 7)
+ 		local low = if life < 0.32 then (0.24 + pulse) * (1 - life / 0.32) else 0
+diff --git a/src/shared/EffectLevels.luau b/src/shared/EffectLevels.luau
+index bd4840a..2bca166 100644
+--- a/src/shared/EffectLevels.luau
++++ b/src/shared/EffectLevels.luau
+@@ -56,6 +56,17 @@ function EffectLevels.Flash(level: any, legacy: any?, fallback: string?): number
+ 	return FlashScale[EffectLevels.Resolve(level, legacy, fallback)]
+ end
+ 
++-- Opacity of the HUD damage flash: the red top line and the red edge frames.
++-- Off keeps it (1), Low softens it (0.675), Full removes it (0) so only the
++-- low-health veil can show. The legacy toggle maps to Full and returns 0.
++function EffectLevels.HitFlash(level: any, legacy: any?, fallback: string?): number
++	local flash = EffectLevels.Flash(level, legacy, fallback)
++	if flash <= 0 then
++		return 0
++	end
++	return 0.35 + 0.65 * flash
++end
++
+ -- Viewmodel recoil multiplier. Always above zero.
+ function EffectLevels.Kick(level: any, fallback: string?): number
+ 	return KickScale[EffectLevels.Sanitize(level, fallback)]
+diff --git a/tests/effectLevels.spec.luau b/tests/effectLevels.spec.luau
+index 834d84d..857cb72 100644
+--- a/tests/effectLevels.spec.luau
++++ b/tests/effectLevels.spec.luau
+@@ -81,4 +81,15 @@ local migrated = schema.Migrate({ VFReducedFlash = true, VFTextScale = 115 })
+ check(migrated.settings.VFReducedFlash == true, "legacy v0 toggle migrates")
+ check(migrated.settings.VFReduceFlash == "Low", "v0 profile gains default flash level")
+ 
++-- GAMEFEEL-33 fix (29 Dec 2026): the HUD damage flash (top line and red edges) must vanish at Full.
++check(levels.HitFlash("Off") == 1, "hit flash off keeps the full damage flash")
++check(math.abs(levels.HitFlash("Low") - 0.675) < 1e-9, "hit flash low keeps its partial tint")
++check(levels.HitFlash("Full") == 0, "hit flash full removes the damage flash")
++check(
++	levels.HitFlash("Full", true) == 0 and levels.HitFlash("Off", true) == 0,
++	"legacy toggle removes the damage flash"
++)
++check(math.abs(levels.HitFlash(nil) - 0.675) < 1e-9, "missing level keeps the default partial tint")
++check(levels.HitFlash("Low") > 0 and levels.HitFlash("Low") < levels.HitFlash("Off"), "low softens without hiding")
++
+ print(string.format("effectLevels.spec.luau: %d checks passed", count))

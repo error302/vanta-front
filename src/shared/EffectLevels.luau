@@ -56,6 +56,17 @@ function EffectLevels.Flash(level: any, legacy: any?, fallback: string?): number
 	return FlashScale[EffectLevels.Resolve(level, legacy, fallback)]
 end
 
+-- Opacity of the HUD damage flash: the red top line and the red edge frames.
+-- Off keeps it (1), Low softens it (0.675), Full removes it (0) so only the
+-- low-health veil can show. The legacy toggle maps to Full and returns 0.
+function EffectLevels.HitFlash(level: any, legacy: any?, fallback: string?): number
+	local flash = EffectLevels.Flash(level, legacy, fallback)
+	if flash <= 0 then
+		return 0
+	end
+	return 0.35 + 0.65 * flash
+end
+
 -- Viewmodel recoil multiplier. Always above zero.
 function EffectLevels.Kick(level: any, fallback: string?): number
 	return KickScale[EffectLevels.Sanitize(level, fallback)]

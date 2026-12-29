@@ -81,4 +81,15 @@ local migrated = schema.Migrate({ VFReducedFlash = true, VFTextScale = 115 })
 check(migrated.settings.VFReducedFlash == true, "legacy v0 toggle migrates")
 check(migrated.settings.VFReduceFlash == "Low", "v0 profile gains default flash level")
 
+-- GAMEFEEL-33 fix (29 Dec 2026): the HUD damage flash (top line and red edges) must vanish at Full.
+check(levels.HitFlash("Off") == 1, "hit flash off keeps the full damage flash")
+check(math.abs(levels.HitFlash("Low") - 0.675) < 1e-9, "hit flash low keeps its partial tint")
+check(levels.HitFlash("Full") == 0, "hit flash full removes the damage flash")
+check(
+	levels.HitFlash("Full", true) == 0 and levels.HitFlash("Off", true) == 0,
+	"legacy toggle removes the damage flash"
+)
+check(math.abs(levels.HitFlash(nil) - 0.675) < 1e-9, "missing level keeps the default partial tint")
+check(levels.HitFlash("Low") > 0 and levels.HitFlash("Low") < levels.HitFlash("Off"), "low softens without hiding")
+
 print(string.format("effectLevels.spec.luau: %d checks passed", count))
