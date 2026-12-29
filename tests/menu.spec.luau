@@ -11,6 +11,17 @@ local function check(condition: boolean, name: string)
 end
 
 -- Theme and layout.
+for _, width in { 122, 144, 214, 267, 268, 380 } do
+	local function detail(disabled: boolean, vote: boolean)
+		return theme.ModeDetail(width, "Capture and defend three flags.", "Control the flags", disabled, vote)
+	end
+	check(
+		detail(false, false) == (if width >= 268 then "Capture and defend three flags." else "Control the flags"),
+		"mode objective"
+	)
+	check(detail(true, true) == "UNAVAILABLE", "locked vote cannot be joined")
+	check(detail(false, true) == "JOIN VOTE", "active ballot on narrow screen")
+end
 check(theme.Version == 1, "theme version")
 check(
 	theme.Motion.Intro <= 2.5 and theme.Motion.IntroReduced < theme.Motion.Intro,

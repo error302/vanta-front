@@ -36,11 +36,15 @@ local function line(y: number, size: number, color: Color3, parent: Instance?)
 	return t
 end
 -- Crane lights pass behind the clock in either camera view.
-Art.wash(card, 12, 4, 388, 40, 0.32)
-local heading = Art.label(card, 0, 0, 137, 48, 21, "", white)
+Art.wash(card, -28, 5, 468, 41, 0.05)
+Art.box(card, 151, 5, 110, 39, Art.ink, 0.16)
+for _, x in { 150, 261 } do
+	Art.box(card, x, 12, 2, 25, Art.edge, 0.18)
+end
+local heading = Art.label(card, 0, 0, 147, 48, 21, "", white)
 heading.TextStrokeTransparency = 0.08
-local clock = Art.label(card, 151, -1, 101, 48, 30, "", white)
-local hint = Art.label(card, 274, 0, 145, 48, 19, "", amber)
+local clock = Art.label(card, 151, 0, 110, 48, 30, "", white)
+local hint = Art.label(card, 267, 0, 145, 48, 19, "", amber)
 hint.TextStrokeTransparency = 0.06
 clock.TextStrokeTransparency = 0.06
 hint.TextScaled = true
@@ -48,12 +52,15 @@ hint.TextWrapped = false
 local limit = Instance.new("UITextSizeConstraint")
 limit.MaxTextSize = 20
 limit.Parent = hint
-local progress = Instance.new("Frame")
-progress.AnchorPoint = Vector2.new(0.5, 1)
-progress.Position = UDim2.new(0.5, 0, 1, -2)
-progress.BackgroundColor3 = amber
-progress.BorderSizePixel = 0
-progress.Parent = card
+local steps = {}
+local stepWidth = 396 / #config.relays
+for i = 1, #config.relays do
+	local bar = Art.box(card, 10 + (i - 1) * stepWidth, 44, stepWidth - 4, 4, Art.edge, 0.15)
+	bar.Name = "RelayStep" .. i
+	steps[i] = bar
+end
+local progress = Art.box(card, 0, 0, 0, 4, amber)
+progress.Name = "LinkProgress"
 -- Distant relay parts can stream out while the player is in the lobby.
 -- Keep directions available from the same coordinates used by HarborLayout.
 local pads: { Vector3 } = {}
@@ -90,7 +97,7 @@ gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(layout)
 guiService:GetPropertyChangedSignal("TopbarInset"):Connect(layout)
 layout()
 linkedPill.BackgroundColor3 = Color3.fromHex("0A111A")
-linkedPill.BackgroundTransparency = 1
+linkedPill.BackgroundTransparency = 0.22
 linkedPill.BorderSizePixel = 0
 linkedPill.Visible = false
 linkedPill.Parent = gui
@@ -247,7 +254,16 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 	clock.Text = if running
 		then string.format("%02d:%02d", left // 60, left % 60)
 		else (if complete then string.format("%.1f s", finish) else "OFFLINE")
-	progress.Size = UDim2.fromOffset(if running then 3.7 * percent else 0, 2)
+	clock.TextColor3 = if running and left <= 10 then Color3.fromHex("FF946D") else white
+	for i, bar in steps do
+		bar.BackgroundColor3 = if complete or i < stage then Art.cyan elseif i == stage then amber else Art.edge
+	end
+	progress.Visible = running and percent > 0
+	if progress.Visible then
+		progress.Position = UDim2.fromOffset(10 + (stage - 1) * stepWidth, 43)
+		progress.Size = UDim2.fromOffset((stepWidth - 4) * math.clamp(percent / 100, 0, 1), 6)
+		steps[stage].BackgroundColor3 = Art.edge
+	end
 	if not relay then
 		hint.TextColor3 = amber
 		linked.Visible = complete
@@ -282,7 +298,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		end
 		hint.TextColor3 = amber
 		hint.Text = "ELIMINATE GUARD"
-		progress.Size = UDim2.fromOffset(0, 2)
+		progress.Visible = false
 		return
 	end
 	if needsKill and now >= linkedUntil and percent == 0 and left >= config.seconds - 4 then

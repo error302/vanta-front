@@ -465,7 +465,11 @@ local function applyLayout()
 			else UDim2.new(1 / #navOrder, -TAB_GAP * (#navOrder - 1) / #navOrder, 1, 0)
 		button.TextSize = if sideNav
 			then math.floor(rowH * 0.66)
-			else math.clamp(math.round(18 * s), if safeW < 580 then 12 else 13, 20)
+			else math.clamp(
+				math.round(18 * s),
+				if safeW < 580 then 12 elseif safeW >= 1080 and safeH >= 605 then 17 else 13,
+				20
+			)
 	end
 	local y = chrome.contentY - lift
 	local bottomSafe = chrome.bottomSafe
@@ -782,13 +786,13 @@ rebuild = function()
 		local active = id == state.destination
 		button.FontFace = Components.Face(Enum.FontWeight.Bold)
 		-- Pair the selected tab with the moving amber baseline.
-		button.BackgroundTransparency = 1
-		button.TextStrokeTransparency = 0.54
-		button.BackgroundColor3 = hex(if active then "EAF2F7" else "10141A")
-		button.TextColor3 = hex(if active then MenuTheme.Color.Amber else "D1DDE6")
+		button.BackgroundTransparency = if active then 0.04 else 0.55
+		button.BackgroundColor3 = hex(if active then "FFBD51" else "101A26")
+		button.TextColor3 = hex(if active then MenuTheme.Color.Ink else "DCE8F0")
+		button.TextStrokeTransparency = if active then 1 else 0.54
 		local stroke = button:FindFirstChildOfClass("UIStroke")
 		if stroke then
-			stroke.Color = hex(MenuTheme.Color.Amber)
+			stroke.Color = hex(if active then "FFFFFF" else MenuTheme.Color.Amber)
 			local showFocus = GuiService.SelectedObject == button
 				and (
 					UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
@@ -799,6 +803,9 @@ rebuild = function()
 		end
 		local label = MenuData.NavLabel(id)
 		button.Text = if layout.width < 650 then MenuData.ShortNavLabel(id) else label
+		if sideNav then
+			button.Text = "  " .. button.Text
+		end
 		button.TextXAlignment = if sideNav then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 	end
 	shade.Transparency = if (
@@ -845,11 +852,9 @@ rebuild = function()
 		local idx = table.find(navOrder, state.destination) or 1
 		local width = (nav.Size.X.Offset - TAB_GAP * (#navOrder - 1)) / #navOrder
 		local targetPos = if sideNav
-			then nav.Position + UDim2.fromOffset(-16, 9)
+			then nav.Position + UDim2.fromOffset(-8, 0)
 			else nav.Position + UDim2.fromOffset((idx - 1) * (width + TAB_GAP), nav.Size.Y.Offset - 2)
-		local targetSize = if sideNav
-			then UDim2.fromOffset(4, activeBtn.Size.Y.Offset - 18)
-			else UDim2.fromOffset(width, 2)
+		local targetSize = if sideNav then UDim2.fromOffset(4, activeBtn.Size.Y.Offset) else UDim2.fromOffset(width, 2)
 		if tabUnderlineTween then
 			tabUnderlineTween:Cancel()
 			tabUnderlineTween = nil

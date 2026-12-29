@@ -18,6 +18,31 @@ local PartyRoster = require(script.Parent.PartyRoster)
 
 local Screens = {}
 
+-- Original 28-unit silhouettes for the playlist. Keep the mode name available
+-- even when a narrow cell has no space for an emblem.
+local modeArt: { [string]: { { number } } } = {
+	Map_DeadHarbor = {
+		{ 14, 2, 26, 14 },
+		{ 26, 14, 14, 26 },
+		{ 14, 26, 2, 14 },
+		{ 2, 14, 14, 2 },
+		{ 14, 10, 14, 18, 6 },
+	},
+	Map_TrainingFacility = {
+		{ 14, 1, 14, 9 },
+		{ 14, 19, 14, 27 },
+		{ 1, 14, 9, 14 },
+		{ 19, 14, 27, 14 },
+		{ 13, 14, 15, 14, 3 },
+	},
+	TDM = { { 3, 14, 14, 4 }, { 14, 4, 25, 14 }, { 3, 24, 14, 14 }, { 14, 14, 25, 24 } },
+	RELAY = { { 14, 4, 14, 26, 4 }, { 6, 8, 6, 19 }, { 22, 8, 22, 19 } },
+	DOMINATION = { { 6, 2, 6, 27 }, { 7, 6, 24, 6, 6 }, { 7, 12, 18, 12, 4 } },
+	["KILL CONFIRMED"] = { { 9, 3, 3, 21, 7 }, { 20, 3, 26, 21, 7 }, { 11, 5, 18, 5 } },
+	["SEARCH & DESTROY"] = { { 4, 4, 24, 24, 4 }, { 4, 24, 24, 4, 4 } },
+	["FREE FOR ALL"] = { { 4, 21, 14, 4 }, { 14, 4, 24, 21 }, { 4, 21, 24, 21 }, { 14, 14, 14, 26 } },
+}
+
 export type Actions = {
 	playlist: (string) -> (),
 	preview: (string) -> (),
@@ -257,10 +282,11 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local secondary = catalog.get(player:GetAttribute("VFSide") or profile.secondary)
 	local operator = MenuData.Operator(profile.operator)
 	local operatorName = if operator then operator.name else "ZERO"
-	local heading = math.clamp(fs(ctx, 34), 24, 58)
+	local sideNav = ctx.layout.width >= 1080 and ctx.layout.height >= 605
+	local heading = math.clamp(fs(ctx, 34), if sideNav then 30 else 24, 58)
 	-- Compact landscape keeps the 11 px readable minimum from MenuTheme.TextSize.
-	local body = if compact then 13 else fs(ctx, 15)
-	local small = if compact then 12 else fs(ctx, 13)
+	local body = if compact then 13 elseif sideNav then math.max(16, fs(ctx, 15)) else fs(ctx, 15)
+	local small = if compact then 12 elseif sideNav then math.max(15, fs(ctx, 13)) else fs(ctx, 13)
 
 	local function text(
 		host: Instance,
@@ -391,22 +417,48 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 				})
 				local padding = if width < 200 then 8 else 16
 				local large = width >= 290 and height >= 82
+				local solo = name:sub(1, 4) == "Map_"
+				local ink = if disabled then theme.Dim elseif highlighted or solo then theme.Amber else "8ADFED"
+				Components.Fade(tile, if highlighted then "533819" elseif solo then "293746" else "162B3B")
+				Components.Frame(tile, {
+					name = "Accent",
+					size = UDim2.new(0, 3, 1, -4),
+					position = UDim2.fromOffset(0, 2),
+					color = ink,
+				})
+				local inset = padding
+				if width >= 214 and height >= 44 and modeArt[name] then
+					local art = require(script.Parent.Parent.HudArt)
+					for _, path in modeArt[name] do
+						local cy = math.floor(height / 2) - 14
+						art.line(
+							tile,
+							padding + path[1],
+							cy + path[2],
+							padding + path[3],
+							cy + path[4],
+							path[5] or 3,
+							Color3.fromHex(ink)
+						)
+					end
+					inset += 42
+				end
 				local nameLabel = Components.Label(tile, {
 					name = "ModeName",
 					text = label,
-					size = UDim2.new(1, -2 * padding, 0, if large then 30 else 20),
-					position = UDim2.fromOffset(padding, math.floor(height / 2) - (if large then 27 else 20)),
+					size = UDim2.new(1, -inset - padding, 0, if large then 30 else 20),
+					position = UDim2.fromOffset(inset, math.floor(height / 2) - (if large then 27 else 20)),
 					color = if disabled then theme.Dim elseif highlighted then theme.Amber else theme.Text,
 					font = MenuTheme.Font.Heading,
-					textSize = if large then 20 elseif width < 205 then 13 else 16,
+					textSize = if large then 20 elseif width - inset - padding < 165 then 13 else 16,
 				})
 				nameLabel.FontFace = Components.Face(Enum.FontWeight.Bold)
 				Components.Label(tile, {
 					name = "ModeDetail",
 					text = detail,
-					size = UDim2.new(1, -2 * padding, 0, if large then 36 else 18),
-					position = UDim2.fromOffset(padding, math.floor(height / 2) + 1),
-					color = theme.Muted,
+					size = UDim2.new(1, -inset - padding, 0, if large then 36 else 18),
+					position = UDim2.fromOffset(inset, math.floor(height / 2) + 1),
+					color = if disabled then theme.Dim else "BBD0DF",
 					font = MenuTheme.Font.Mono,
 					textSize = if large then 13 else 11,
 					wrap = large,
@@ -465,6 +517,14 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 				textSize = 11,
 			})
 			local labels = { "TDM", "RELAY", "DOMINATION", "KC", "S&D", "FFA" }
+			local objectives = {
+				TDM = "Team eliminations",
+				RELAY = "Hold the relay",
+				DOMINATION = "Control the flags",
+				["KILL CONFIRMED"] = "Collect enemy tags",
+				["SEARCH & DESTROY"] = "Plant or defuse",
+				["FREE FOR ALL"] = "Last survivor wins",
+			}
 			for i, id in gameModes.Order do
 				local entry = gameModes.Get(id)
 				local disabled = pendingMode ~= nil and pendingMode ~= id
@@ -472,15 +532,12 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 				local y = fit.locationHeight
 					+ 30
 					+ math.floor((i - 1) / fit.modeColumns) * (fit.modeHeight + fit.modeGap)
-				local detail = if disabled
-					then "UNAVAILABLE"
-					elseif pendingMode then "JOIN VOTE"
-					elseif fit.modeWidth >= 290 and fit.modeHeight >= 82 then entry.objective
-					else labels[i]
+				local detail =
+					MenuTheme.ModeDetail(fit.modeWidth, entry.objective, objectives[id], disabled, pendingMode ~= nil)
 				option(
 					id,
 					if fit.modeWidth < 144 then labels[i] else entry.label,
-					if not disabled and not pendingMode and fit.modeWidth < 144 then "PVP" else detail,
+					detail,
 					x,
 					y,
 					fit.modeWidth,
@@ -729,7 +786,6 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	local stacked = w < 620
 	local portrait = w < h and stacked
 	local tight = h < 150
-	local sideNav = ctx.layout.width >= 1080 and ctx.layout.height >= 605
 	local briefingW = if sideNav
 		then math.clamp(math.round(w * 0.238), 180, 332)
 		elseif portrait then math.max(148, math.floor(w * 0.38))
@@ -797,12 +853,18 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 	location.FontFace = Components.Face(Enum.FontWeight.Heavy)
 	location.TextStrokeTransparency = 0.68
 	local modeH = math.clamp(small + 2, 13, 20)
+	local modeStrip = Components.Frame(briefing, {
+		name = "ModeStrip",
+		size = UDim2.fromOffset(math.min(briefingW, math.ceil(#briefingMode * modeH * 0.64) + 67), modeH + 12),
+		position = UDim2.fromOffset(0, lineH),
+	})
+	Components.Fade(modeStrip, "111F2C")
 	for i = 0, 1 do
-		mark(briefing, 3 + i * 6, lineH + 6, 3, modeH, 18, theme.Amber)
+		mark(briefing, 7 + i * 6, lineH + 6, 3, modeH, 18, theme.Amber)
 	end
 	local modeLabel = text(briefing, briefingMode, 0, lineH, 1, modeH + 12, modeH, theme.Amber)
-	modeLabel.Position = UDim2.fromOffset(20, lineH)
-	modeLabel.Size = UDim2.fromOffset(math.min(briefingW - 36, math.ceil(#briefingMode * modeH * 0.62)), modeH + 12)
+	modeLabel.Position = UDim2.fromOffset(24, lineH)
+	modeLabel.Size = UDim2.fromOffset(math.min(briefingW - 44, math.ceil(#briefingMode * modeH * 0.62)), modeH + 12)
 	local drop = Components.Frame(modeLabel, {
 		name = "ModeChevron",
 		size = UDim2.fromOffset(14, 12),
@@ -888,7 +950,9 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		end,
 	})
 	unbox(friendsButton)
-	friendsButton.TextXAlignment = Enum.TextXAlignment.Right
+	Components.Fade(social, "122433", true)
+	mark(social, socialW - 3, 0, 3, socialH, 0, "76DEEC")
+	friendsButton.TextXAlignment = Enum.TextXAlignment.Center
 	friendsButton.FontFace = Components.Face(Enum.FontWeight.Bold)
 	friendsButton.TextStrokeTransparency = 0.42
 	local deploy = Components.Button(parent, {
@@ -903,7 +967,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		size = UDim2.fromOffset(rightW, deployH),
 		position = UDim2.new(1, -marginR, 1, -marginB),
 		anchor = Vector2.new(1, 1),
-		textSize = math.clamp(fs(ctx, 25), 18, 34),
+		textSize = math.clamp(fs(ctx, 25), if sideNav then 24 else 18, 34),
 		onActivate = function()
 			if pendingMode then
 				ctx.actions.queue("queue", pendingMode)
@@ -927,31 +991,46 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
 		deployStroke.Transparency = 0.18
 	end
 	local gold = Instance.new("UIGradient")
-	gold.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(249, 206, 158))
+	deploy.BackgroundColor3 = Color3.fromHex("FFCE72")
+	deploy.BackgroundTransparency = 0
+	gold.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(255, 188, 105))
+	gold.Rotation = 12
 	gold.Parent = deploy
+	mark(deploy, 1, 0, rightW - 2, 1, 0, "FFE095")
+	for i = 0, 2 do
+		mark(deploy, 9 + i * 6, deployH * 0.26, 3, deployH * 0.48, 18, "CA8028")
+	end
 	for j = 0, 1 do
 		for _, side in { -1, 1 } do
 			mark(deploy, rightW - 27 + j * 6, deployH / 2 - 1 + side * 3, 10, 2, -side * 47, theme.Ink)
 		end
 	end
-	local kit = Components.Frame(parent, {
+	local kit = Components.Button(parent, {
 		name = "EquippedKit",
+		text = "",
+		strokeOnlyHover = true,
+		accent = "76DEEC",
+		onActivate = function()
+			ctx.actions.navigate("loadout")
+		end,
 		size = UDim2.fromOffset(rightW, kitH),
 		position = UDim2.new(1, -marginR, 1, -marginB - deployH - 12),
 		anchor = Vector2.new(1, 1),
-		transparency = 1,
 	})
+	unbox(kit)
+	Components.Fade(kit, "0C1928", true)
+	mark(kit, rightW - 3, 0, 3, kitH, 0, "76DEEC")
 	if sideNav then
 		kit.Position = UDim2.new(1, -marginR, 0, panelTop + socialH + kitH + 6)
-		friendsButton.TextXAlignment = Enum.TextXAlignment.Right
 	end
 	kit.Visible = not portrait and h >= panelTop + socialH + kitH + 12 + deployH + marginB
 	local canSwitch =
 		require(shared.FieldKit).available(game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId)
 	local gunName = if canSwitch then primary.name .. "   /   " .. secondary.name else catalog.get("ar_01").name
-	local info = text(kit, string.upper(operatorName), 0, kitH - 48, 1, 20, small + 1, "71E3F2")
-	local weapons = text(kit, string.upper(gunName), 0, kitH - 28, 1, 27, math.clamp(body + 4, 16, 24), theme.Text)
+	local info = text(kit, string.upper(operatorName), 0, kitH / 2 - 22, 1, 20, small + 1, "71E3F2")
+	local weapons = text(kit, string.upper(gunName), 0, kitH / 2 - 3, 1, 27, math.clamp(body + 4, 16, 24), theme.Text)
 	for _, line in { info, weapons } do
+		line.Size = UDim2.new(1, -14, 0, line.Size.Y.Offset)
 		line.TextXAlignment = Enum.TextXAlignment.Right
 		line.TextStrokeTransparency = 0.45
 		line.FontFace = Components.Face(Enum.FontWeight.Bold)

@@ -178,6 +178,20 @@ function Components.Frame(parent: Instance, opts: FrameOptions): Frame
 	return frame
 end
 
+-- Apply to a frame or an empty button. Child labels keep their full contrast.
+function Components.Fade(surface: GuiObject, color: string, reverse: boolean?, selected: boolean?)
+	surface.BackgroundColor3 = Color3.fromHex(color)
+	surface.BackgroundTransparency = if selected then 0.06 else 0.18
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = if reverse then 180 else 0
+	gradient.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.64, 0.14),
+		NumberSequenceKeypoint.new(1, 0.86),
+	})
+	gradient.Parent = surface
+end
+
 -- A TextButton with a consistent accent, focus ring and hover feedback.
 function Components.Button(parent: Instance, opts: ButtonOptions): TextButton
 	local accent = opts.accent or (if opts.primary then MenuTheme.Color.Amber else MenuTheme.Color.Line)

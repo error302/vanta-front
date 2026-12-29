@@ -628,6 +628,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 				math.min(0.135, math.max(46, ctx.layout.width * 0.032) / math.max(1, ctx.layout.width * 0.94))
 			local tabs =
 				flat(body, "Classes", 0.023, 0, tabWidth * 5, if compact then 0.2 elseif portrait then 0.08 else 0.075)
+			ui.Fade(tabs, "0D1927")
 			for i = 1, 5 do
 				local tab = target(tabs, "Class" .. i, (i - 1) * 0.2, 0, 0.2, 1, function()
 					previous = classes[current]
@@ -640,6 +641,10 @@ function Armory.loadout(ctx: any, parent: Instance)
 						focus(root, "Class" .. i)
 					end
 				end)
+				if current == i then
+					tab.BackgroundColor3 = rgb("513B23")
+					tab.BackgroundTransparency = 0.16
+				end
 				label(
 					ctx,
 					tab,
@@ -666,6 +671,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 				tabs.Size.Y.Scale,
 				ctx.actions.back
 			)
+			ui.Fade(back, "142638", true)
 			label(ctx, back, "BACK", 0, 0, 1, 1, white, 14, true)
 			local wide = if portrait then 0.285 elseif small then 0.245 else 0.22
 			local edge = if portrait then 0.016 else 0.036
@@ -686,6 +692,13 @@ function Armory.loadout(ctx: any, parent: Instance)
 					browse(keyName)
 				end)
 				local chosen = keyName == preset.start
+				ui.Fade(b, if chosen then "51371E" else "122131", false, chosen)
+				local stripe = flat(b, "Slot", 0, 0.07, 0, 0.86, if chosen then gold else "586D7A")
+				stripe.Size = UDim2.new(0, 3, 0.86, 0)
+				if compact and not portrait and wide * ctx.layout.width > 145 then
+					local index = if keyName == "Gun" then "01" elseif keyName == "Secondary" then "02" else "03"
+					label(ctx, b, index, 0.81, 0, 0.16, 1, if chosen then gold else muted, 14, true)
+				end
 				local color = if chosen then gold else "C1D1DF"
 				if not compact then
 					label(
@@ -732,7 +745,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 					item.name,
 					0.04,
 					if compact then 0 else 0.77,
-					0.95,
+					if compact and not portrait and wide * ctx.layout.width > 145 then 0.76 else 0.95,
 					if compact then 1 else 0.23,
 					if chosen then gold else white,
 					if portrait then 16 elseif small then 18 else 28
@@ -757,7 +770,8 @@ function Armory.loadout(ctx: any, parent: Instance)
 						end
 					end
 				)
-				label(ctx, mod, "GUNSMITH", 0.04, 0, 0.94, 1, "7CE6F3", if small then 13 else 16)
+				ui.Fade(mod, "103745")
+				label(ctx, mod, "GUNSMITH  >", 0.04, 0, 0.94, 1, "7CE6F3", if small then 13 else 16)
 			end
 			slot(
 				"Secondary",
@@ -774,6 +788,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 					target(left, "Choose", 0, if compact then 0.8 else 0.875, 1, if compact then 0.2 else 0.12, function()
 						browse("Gun")
 					end)
+				ui.Fade(choose, "48311C")
 				label(
 					ctx,
 					choose,
@@ -839,6 +854,8 @@ function Armory.loadout(ctx: any, parent: Instance)
 			end
 			local function group(title: string, items: { string }, y: number)
 				local g = flat(right, title, 0, y, 1, if compact then 0.31 else 0.295)
+				ui.Fade(g, "0B1826", false, true)
+				flat(g, "Rule", 0, 0, 0.74, 0, "6DA2B8").Size = UDim2.new(0.74, 0, 0, 1)
 				local size = if compact then 0.38 elseif portrait then 0.47
 					else math.clamp(ctx.layout.height / 1280, 0.44, 0.86)
 				local rowHeight = if compact then 0.32 else 0.24
@@ -850,6 +867,9 @@ function Armory.loadout(ctx: any, parent: Instance)
 					local utility = title == "EQUIPMENT" and i == 2
 					local row = if utility then target(g, "ChangeUtility", 0, rowY, 1, rowHeight, utilityPicker)
 						else flat(g, id, 0, rowY, 1, rowHeight)
+					if utility then
+						ui.Fade(row, "49331E")
+					end
 					local icon = flat(row, "Mark", 0.10, 0.5, 0, 0)
 					-- Keep the rendered objects legible at small sizes while respecting the actual row height.
 					local itemSize = if compact and items ~= FieldKit.perks then math.min(0.46, math.max(size, row.AbsoluteSize.Y * 0.9 / 42)) else size
@@ -2014,6 +2034,9 @@ function Armory.operators(ctx: any, parent: Instance)
 				render()
 			end, active)
 			tile.LayoutOrder = i
+			tile.BackgroundTransparency = if active then 0.08 else 0.28
+			tile.BackgroundColor3 = rgb(if active then "463522" else "122232")
+			flat(tile, "NameBand", 0, 0.735, 1, 0.265, "09121C").BackgroundTransparency = 0.08
 			if active then
 				local selected = flat(tile, "Active", 0.28, 0.98, 0.44, 0.02, gold)
 				selected.Size = UDim2.new(0.44, 0, 0, 2)

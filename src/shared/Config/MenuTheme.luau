@@ -315,6 +315,19 @@ export type PlaylistFit = {
 	scrolls: boolean,
 }
 
+-- Leave room for the mode glyph and prioritise the action over repeating
+-- the heading. Disabled and vote states always replace the objective.
+function MenuTheme.ModeDetail(width: number, objective: string, short: string, disabled: boolean, vote: boolean): string
+	if disabled then
+		return "UNAVAILABLE"
+	elseif vote then
+		return "JOIN VOTE"
+	elseif width >= 268 then
+		return objective
+	end
+	return short
+end
+
 -- Compact selector + map gallery fit inside the persistent navbar content
 -- frame. Pure math so the first screen shows every original map without
 -- scrolling at 1251x484 and 873x484, and narrow viewports can scroll.

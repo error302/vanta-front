@@ -9,7 +9,7 @@ return function(gui: ScreenGui)
 	local map = Instance.new("ViewportFrame")
 	map.Name = "RangeMap"
 	map.BackgroundColor3 = Color3.fromHex("0D1620")
-	map.BackgroundTransparency = 0.37
+	map.BackgroundTransparency = 0.16
 	map.BorderSizePixel = 0
 	local round = Instance.new("UICorner")
 	round.CornerRadius = UDim.new(0.5, 0)
@@ -25,7 +25,8 @@ return function(gui: ScreenGui)
 	local rim = Instance.new("UIStroke")
 	rim.Parent = map
 	rim.Color = Color3.fromHex("D2E0EC")
-	rim.Transparency = 0.56
+	rim.Transparency = 0.24
+	rim.Thickness = 1.5
 	local lens = Instance.new("Camera")
 	lens.Parent = map
 	lens.FieldOfView = 12
