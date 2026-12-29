@@ -27,6 +27,12 @@ Output: [before-runtime.json](before-runtime.json) · capture: [before-studio.jp
 This shows the running build has no script errors in Studio. It does not measure a
 device, a sustained match or two clients. No source was written to Studio in this pass.
 
+Second probe about 20 minutes later ([after-runtime.json](after-runtime.json)): Studio was
+still in the same Play session with the lobby menu open. Client 0 errors, server 1
+expected DataStore notice, 90-frame sample mean 27.10 ms / p95 32.58 ms / worst 56.29 ms.
+`VFReduceShake` and `VFReduceFlash` read `nil` in the live client, which confirms the new
+source is not in that running Play session.
+
 ## Priority 1 — game feel slice
 
 ### Settings (Off / Low / Full, default Low)
