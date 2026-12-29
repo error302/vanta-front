@@ -240,6 +240,10 @@ Inputs.changed:Connect(function(name: string, pressed: boolean)
 		end
 	elseif name == "Stow" and pressed and body then
 		request:FireServer("Cycle")
+	elseif name == "Swap" and pressed and body then
+		request:FireServer("Swap")
+	elseif pressed and body and (name == "EquipGun" or name == "EquipSecondary" or name == "EquipMelee") then
+		request:FireServer("Equip", name:sub(6))
 	elseif name == "Aim" then
 		if pressed and actionPreview ~= "Slide" and actionPreview ~= "Crouch" then
 			setActionPreview(nil)
@@ -577,7 +581,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	Pulse.gui.Enabled = visible
 	if Inputs.touch then
 		Inputs.touch.screen.Enabled = visible
-			and (userInput.PreferredInput == Enum.PreferredInput.Touch or desk.active())
+			and (desk.editing() or (userInput.PreferredInput == Enum.PreferredInput.Touch and not desk.active()))
 	end
 	if not visible then
 		if stanceOwner then
@@ -618,6 +622,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	end
 	local mode = previewMode(h)
 	effects.before(cam)
+	desk.start(cam, focusActive(h, mode))
 	local diveTime = if mode == "Dive"
 		then (workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)) / cfg.DiveTime
 		else nil
@@ -654,12 +659,12 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		request:FireServer("Aim", true)
 	end
 	aimBlocked = blocked
-	if Inputs.touch then
+	if Inputs.touch and Inputs.touch.screen.Enabled then
 		Inputs.touch.Pulse.Visible = not stowed or h:GetAttribute("VFFrag") ~= nil
 		Inputs.touch.LeftFire.Visible = not stowed
 		Inputs.touch.Aim.Visible = not stowed
 		Inputs.touch.motion(mode, tactical, Inputs.isHeld("Sprint"), h:GetAttribute("VFStayLow") == true,
-			h.MoveDirection.Magnitude > 0.12, Inputs.isHeld("Aim"), desk.active(),
+			h.MoveDirection.Magnitude > 0.12, Inputs.isHeld("Aim"), desk.editing(),
 			h:GetAttribute("VFRefill") == nil and (h:GetAttribute("VFCharge") or 0) < (h:GetAttribute("VFCapacity") or 24))
 	end
 	local focus = focusActive(h, mode)
@@ -815,10 +820,7 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 		end
 		local mode = previewMode(h)
 		local focus = focusActive(h, mode)
-		-- Sample consecutive native camera frames. Presentation layers run
-		-- after this step, so the previous presented frame must not be used as
-		-- the baseline or their offsets feed back into the sensitivity gain.
-		desk.start(cam)
+		-- Only scale input from this native camera update.
 		desk.finish(cam, focus)
 		local livePlay = CameraPolicy.CanLockDesktop(
 			Inputs.enabled(),

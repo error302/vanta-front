@@ -78,25 +78,21 @@ for _, focus in { false, true } do
 		end
 	end
 end
--- Simulate the ControlDesk gain path with a continuous right-stick turn while
--- ADS toggles and shots fire. Pad never receives extra lead or an ADS snap.
+local mathControl = require("../src/client/ControlMath")
 for _, hz in { 30, 60, 120 } do
-	local nativeYaw, lead = 0, 0
+	local yaw = 0
 	for frame = 1, hz * 2 do
-		local focus = frame > hz * 0.5 and frame < hz * 1.5
-		local rate = 2.4
-		local before = nativeYaw
-		nativeYaw += rate / hz
-		local gain = CameraPolicy.LookGain(false, focus, 1.75, 0.6, 1.2)
-		local x = gain
-		if x ~= 1 then
-			-- Production skips this branch for pad; keep the math guarded here.
-			local delta = (nativeYaw - before + math.pi) % (math.pi * 2) - math.pi
-			lead += (gain - 1) * delta
-		end
-		check(lead == 0 and math.abs(nativeYaw + lead - nativeYaw) < 1e-12, "pad frame stays native at " .. hz)
+		local focus = frame > hz * 0.5 and frame <= hz * 1.5
+		local native = CameraPolicy.AxisGains(true, focus, 100, 100, 100, 175, 60)
+		check(native == 1, "default pad stays native at " .. hz)
+		local x, y = CameraPolicy.AxisGains(true, focus, 125, 75, 50, 175, 60)
+		check(x == (if focus then 0.625 else 1.25) and y == (if focus then 0.375 else 0.75), "pad axis gains")
+		yaw = mathControl.look(yaw, yaw + 1 / hz, x)
+		check(mathControl.look(yaw, yaw, x) == yaw, "no drift on release")
 	end
+	check(math.abs(yaw - 1.875) < 1e-6, "pad tracking independent of sample rate")
 end
+check(CameraPolicy.AxisGains(false, true, 100, 100, 100, 150, 50) == 0.75, "desktop ADS gain")
 -- Cursor lock eligibility.
 check(CameraPolicy.CanLockDesktop(true, false, true), "desktop gameplay lock is allowed")
 check(not CameraPolicy.CanLockDesktop(false, false, true), "menu/input-disabled frame cannot lock")
@@ -127,7 +123,18 @@ for _, closing in { false, true } do
 	end
 	check(travel == (if closing then 0 else 1), "finish after a dropped frame")
 end
-print(`camera.spec.luau: {count} checks passed`)
+for _, size in { { 830, 439 }, { 1180, 820 }, { 1376, 1032 } } do
+	local hip = CameraPolicy.DragScale(size[1], size[2], 80)
+	local ads = CameraPolicy.DragScale(size[1], size[2], 52)
+	check(ads > 0 and ads < hip, "focus gives finer finger tracking")
+	for _, rate in { 30, 60, 120 } do
+		local yaw = 0
+		for _ = 1, rate do
+			yaw += hip * 100 / rate
+		end
+		check(math.abs(yaw - hip * 100) < 1e-6, "drag independent of sample rate")
+	end
+end
 
 local wide = CameraPolicy.Lens(80, 1251, 484)
 check(math.abs(CameraPolicy.Lens(80, 1920, 1080) - 80) < 0.001, "16:9 field")
@@ -135,4 +142,4 @@ check(wide < 69 and wide > 62, "ultrawide edges")
 check(CameraPolicy.Lens(59, 1251, 484) < wide, "ADS magnification")
 check(CameraPolicy.Lens(86, 1251, 484) > wide, "sprint expansion")
 check(CameraPolicy.Lens(90, 1000, 0) < 90, "zero height")
-print("Camera framing passed")
+print(`camera.spec.luau: {count} checks passed`)

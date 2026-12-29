@@ -442,6 +442,16 @@ local function start()
 				end)
 				return
 			end
+			if key == "Swap" then
+				inventory.cycle(s, now, if s.slot == "Gun" then "Secondary" else "Gun")
+				return
+			end
+			if key == "Equip" then
+				if value == "Gun" or value == "Secondary" or value == "Melee" then
+					inventory.cycle(s, now, value)
+				end
+				return
+			end
 			if key == "Cycle" or (key == "Stow" and typeof(value) == "boolean") then
 				if inventory.enabled then
 					inventory.cycle(s, now, if key == "Cycle" then nil elseif value then "Fists" else "Gun")

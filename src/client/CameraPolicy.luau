@@ -47,10 +47,7 @@ function CameraPolicy.CanLockDesktop(inputsEnabled: boolean, deskActive: boolean
 	return inputsEnabled and not deskActive and keyboardAndMouse
 end
 
--- Extra look gain after the native camera update. Only keyboard and mouse use
--- the game's sensitivity and ADS multipliers. Gamepad and touch keep the native
--- camera's own dead zone, response curve and right-stick input, untouched by a
--- second camera writer when ADS changes or a shot fires.
+-- Mouse menu sensitivity never modifies native gamepad or free touch look.
 function CameraPolicy.LookGain(
 	keyboardAndMouse: boolean,
 	focus: boolean,
@@ -63,6 +60,23 @@ function CameraPolicy.LookGain(
 	end
 	local focusScale = if focus then (focusMultiplier or 1) * ads else 1
 	return focusScale * menu
+end
+
+-- All desk values are percentages. Pad defaults are exactly native even
+-- with custom mouse settings. Change only fresh input, never accumulated yaw.
+function CameraPolicy.AxisGains(
+	pad: boolean,
+	focus: boolean,
+	horizontal: number,
+	vertical: number,
+	zoom: number,
+	mouse: number,
+	ads: number
+): (number, number)
+	local factor = if pad
+		then (if focus then zoom / 100 else 1)
+		else CameraPolicy.LookGain(true, focus, mouse / 100, ads / 100, zoom / 100)
+	return horizontal * factor / 100, vertical * factor / 100
 end
 
 -- A slow frame must not consume most of the shoulder move at once.
@@ -85,5 +99,12 @@ end
 function CameraPolicy.Lens(vertical: number, width: number, height: number): number
 	local ratio = math.clamp(width / math.max(1, height) / (16 / 9), 1, 1.68)
 	return math.deg(2 * math.atan(math.tan(math.rad(vertical) * 0.5) / ratio ^ 0.68))
+end
+
+-- Screen travel, not elapsed time. Short-edge scaling keeps a swipe usable on
+-- tablets while the narrower ADS lens reduces angular speed for fine tracking.
+function CameraPolicy.DragScale(width: number, height: number, fov: number): number
+	local edge = math.clamp(math.min(width, height), 320, 720)
+	return math.rad(180) / edge * math.clamp(fov / 80, 0.35, 1.15)
 end
 return CameraPolicy

@@ -20,7 +20,7 @@ local actions = {}
 local bindings = {}
 local function new(class)
 	if class == "InputAction" then
-		local a = { Pressed = signal(), Released = signal() }
+		local a = { Pressed = signal(), Released = signal(), StateChanged = signal() }
 		table.insert(actions, a)
 		return a
 	elseif class == "InputBinding" then
@@ -69,6 +69,7 @@ local touch = {
 		end,
 	},
 	Pulse = { InputBegan = signal() },
+	Aim = { InputBegan = signal() },
 	LeftFire = { InputBegan = signal() },
 	Sprint = { Activated = signal() },
 	Crouch = { InputBegan = signal() },
@@ -125,7 +126,8 @@ local enum = {
 			return key
 		end,
 	}),
-	InputActionType = { Bool = true },
+	InputActionType = { Bool = true, Direction1D = "axis" },
+	PreferredInput = { Gamepad = "pad" },
 	UserInputType = { Touch = "touch", Keyboard = "keyboard", MouseButton1 = "primary", MouseButton2 = "secondary" },
 }
 local loadInputs = luau.load(
@@ -176,7 +178,34 @@ local function finger()
 	return { UserInputType = "touch", Position = vector.zero }
 end
 local left, right = finger(), finger()
+local function move(i, x, y)
+	i.Position = vector.new(x, y, 0)
+	input.InputChanged:Fire(i)
+end
+for _, button in { touch.Pulse, touch.Aim } do
+	local f = finger()
+	button.InputBegan:Fire(f)
+	move(f, 2, 0)
+	check(inputs.takeDrag() == 0, "tap jitter ignored")
+	move(f, 6, 0)
+	move(f, 9, 4)
+	move(left, 60, 11)
+	local dx, dy = inputs.takeDrag()
+	check(dx == 6 and dy == 4, "only owning finger contributes once")
+	check(inputs.takeDrag() == 0, "stationary finger cannot drift")
+	move(f, 12, 6)
+	input.InputEnded:Fire(f)
+	move(f, 18, 9)
+	check(inputs.takeDrag() == 3, "release preserves only pre-release movement")
+	button.InputBegan:Fire(f)
+	move(f, 36, 9)
+	preferred:Fire()
+	check(inputs.takeDrag() == 0 and not inputs.isHeld("Pulse"), "device change cancels pending drag")
+end
+move(left, 0, 0)
 touch.LeftFire.InputBegan:Fire(left)
+move(left, 12, 9)
+check(inputs.takeDrag() == 0, "left fire leaves right thumb free")
 check(inputs.isHeld("Pulse"), "left fire starts shooting")
 touch.Pulse.InputBegan:Fire(right)
 input.InputEnded:Fire(left)
@@ -354,12 +383,21 @@ paused = false
 menuChanged:Fire()
 check(inputs.enabled() and not inputs.isHeld("Pulse"), "resume does not replay paused clicks")
 local commands, desk = {}, 0
-inputs.openControls:Connect(function() desk += 1 end)
+inputs.openControls:Connect(function()
+	desk += 1
+end)
 inputs.equipment:Connect(function(id, tier)
 	table.insert(commands, id .. (if tier then tostring(tier) else ""))
 end)
-local kitKeys = { Frag = "G", Smoke = "B", Sweep = "Four", Drone = "Five", Shield = "Six",
-	UseEquipment = "ButtonR3", UseStreak = "DPadRight" }
+local kitKeys = {
+	Frag = "G",
+	Smoke = "B",
+	Sweep = "Four",
+	Drone = "Five",
+	Shield = "Six",
+	UseEquipment = "ButtonR3",
+	UseStreak = "DPadRight",
+}
 for _, binding in bindings do
 	local key = kitKeys[binding.Parent.Name]
 	if key then
@@ -411,12 +449,39 @@ for _, binding in bindings do
 	end
 end
 check(next(expected) == nil, "full pad mapping")
+input.PreferredInput = "pad"
+action("Aim").Pressed:Fire()
+action("Stow").Pressed:Fire()
+check(events[#events] == "Swaptrue" and inputs.isHeld("Aim"), "LT + Y skips melee without losing ADS")
+action("Stow").Released:Fire()
+action("Aim").Released:Fire()
+input.PreferredInput = "keyboard"
+local wheel = action("WeaponWheel")
+wheel.StateChanged:Fire(-3)
+check(events[#events] == "EquipSecondarytrue", "wheel down selects sidearm")
+wheel.StateChanged:Fire(1)
+check(events[#events] == "EquipGuntrue", "wheel up selects primary")
+for slot, key in { Gun = "One", Secondary = "Two", Melee = "Three" } do
+	local equip = action("Equip" .. slot)
+	local found = false
+	for _, binding in bindings do
+		if binding.Parent == equip and binding.KeyCode == key then
+			found = true
+		end
+	end
+	equip.Pressed:Fire()
+	check(found and events[#events] == "Equip" .. slot .. "true", "direct slot " .. key)
+end
 -- Lobby13 reproduction: hold fire, then VF_Pause and VFMenuOpen before respawn.
 action("Pulse").Pressed:Fire()
 check(inputs.isHeld("Pulse"), "pulse held before death")
 paused = true
 menuChanged:Fire()
 check(not inputs.enabled(), "pause with menu open disables input")
+local n = #events
+action("EquipSecondary").Pressed:Fire()
+wheel.StateChanged:Fire(-1)
+check(#events == n, "menu shortcuts cannot change weapons")
 action("Sprint").Pressed:Fire()
 action("Pulse").Pressed:Fire()
 check(not inputs.isHeld("Sprint"), "no movement while paused")

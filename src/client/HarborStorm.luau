@@ -280,26 +280,31 @@ return function()
 	local savedReflect: { [BasePart]: number } = {}
 	local trim: { [BasePart]: Enum.Material } = {}
 	local filmOpacity: { [BasePart]: number } = {}
+	local function track(item: Instance)
+		if tracked[item] then
+			return
+		end
+		if item:IsA("SurfaceGui") or item:IsA("BillboardGui") then
+			tracked[item] = true
+			if not item:IsA("BillboardGui") or not halos[item] then
+				savedGui[item] = item.Enabled
+			end
+		elseif item:IsA("BasePart") then
+			tracked[item] = true
+			if item.Reflectance ~= 0 then
+				savedReflect[item] = item.Reflectance
+			end
+			if not item.CanCollide and not item.CanQuery and item.Material == Enum.Material.Metal then
+				trim[item] = item.Material
+			end
+			if item.Name == "Runoff" or item.Name == "Sheen" then
+				filmOpacity[item] = item.Transparency
+			end
+		end
+	end
 	local function collect(root: Instance)
 		for _, item in root:GetDescendants() do
-			if tracked[item] then
-				continue
-			end
-			if item:IsA("SurfaceGui") or item:IsA("BillboardGui") then
-				tracked[item] = true
-				if not item:IsA("BillboardGui") or not halos[item] then
-					savedGui[item] = item.Enabled
-				end
-			elseif item:IsA("BasePart") then
-				tracked[item] = true
-				savedReflect[item] = item.Reflectance
-				if not item.CanCollide and not item.CanQuery and item.Material == Enum.Material.Metal then
-					trim[item] = item.Material
-				end
-				if item.Name == "Runoff" or item.Name == "Sheen" then
-					filmOpacity[item] = item.Transparency
-				end
-			end
+			track(item)
 		end
 	end
 	collect(scene)
@@ -307,9 +312,26 @@ return function()
 		collect(static)
 	end
 	local roofs: { BasePart } = {}
+	local deckPart: BasePart? = nil
+	local finishDeck: ((boolean) -> ())? = nil
+	local releaseDeck: (() -> ())? = nil
 	local function syncLights()
 		activeMap = updateMap()
 		weather(activeMap == "DeadHarbor")
+		if finishDeck then
+			finishDeck(activeMap == "DeadHarbor")
+		end
+		-- Share the weather budget's hysteresis. No per-frame film updates.
+		local device = game:GetService("UserInputService")
+		local touchFilms = device.TouchEnabled or device.PreferredInput == Enum.PreferredInput.Touch
+		local showPools = quality.showFilm(false, touchFilms)
+		local showSheen = quality.showFilm(true, touchFilms)
+		for film, opacity in filmOpacity do
+			if film.Parent then
+				local visible = if film.Name == "Sheen" then showSheen else showPools
+				film.Transparency = if visible then opacity else 1
+			end
+		end
 		table.clear(roofs)
 		local root = if activeMap == "SectorZero"
 			then workspace:FindFirstChild("VF_Arena")
@@ -346,12 +368,6 @@ return function()
 				p.Reflectance = if low then 0 else reflect
 			end
 		end
-		-- Avoid drawing 96 overlapping translucent details on the low preset.
-		for film, transparency in filmOpacity do
-			if film.Parent then
-				film.Transparency = if low then 1 else transparency
-			end
-		end
 		for _, water in sea do
 			water.Material = if low then Enum.Material.SmoothPlastic else Enum.Material.Glass
 		end
@@ -362,6 +378,12 @@ return function()
 		end
 		local deck = map:FindFirstChild("Deck")
 		if deck and deck:IsA("BasePart") then
+			if deck ~= deckPart and deck.Material == Enum.Material.Asphalt then
+				deckPart = deck
+				local paint, dispose = require(script.Parent.QuayFinish)(deck)
+				finishDeck, releaseDeck = paint, dispose
+				paint(activeMap == "DeadHarbor")
+			end
 			if low and not pavement then
 				local surface = part("Apron", deck.Position, deck.Size, rgb("465F70"))
 				surface.CFrame = deck.CFrame
@@ -382,6 +404,66 @@ return function()
 	end
 	workspace.ChildAdded:Connect(arenaChanged)
 	workspace.ChildRemoved:Connect(arenaChanged)
+	-- A replicated folder can arrive long before its parts. Batch streamed
+	-- arrivals so the Low preset also applies to late scenery and the deck.
+	local queued = false
+	local function refreshScenery()
+		if queued then
+			return
+		end
+		queued = true
+		task.delay(0.12, function()
+			queued = false
+			applyPreset()
+		end)
+	end
+	local function watchStatic(root: Instance)
+		root.DescendantAdded:Connect(function(item)
+			if item:IsA("BasePart") or item:IsA("SurfaceGui") or item:IsA("BillboardGui") then
+				track(item)
+				refreshScenery()
+			end
+		end)
+		-- Keep original values until streaming actually removes the instance.
+		root.DescendantRemoving:Connect(function(item)
+			tracked[item] = nil
+			if item:IsA("BasePart") then
+				savedReflect[item], trim[item], filmOpacity[item] = nil, nil, nil
+			elseif item:IsA("SurfaceGui") or item:IsA("BillboardGui") then
+				savedGui[item] = nil
+			end
+		end)
+	end
+	if static then
+		watchStatic(static)
+	end
+	workspace.ChildAdded:Connect(function(item)
+		if item.Name == "DH_Static" then
+			watchStatic(item)
+			collect(item)
+			refreshScenery()
+		end
+	end)
+	local device = game:GetService("UserInputService")
+	device:GetPropertyChangedSignal("TouchEnabled"):Connect(refreshScenery)
+	device:GetPropertyChangedSignal("PreferredInput"):Connect(refreshScenery)
+	map.ChildAdded:Connect(function(item)
+		if item.Name == "Deck" then
+			refreshScenery()
+		end
+	end)
+	map.ChildRemoved:Connect(function(item)
+		if item == deckPart then
+			if releaseDeck then
+				releaseDeck()
+			end
+			deckPart, finishDeck, releaseDeck = nil, nil, nil
+			if pavement then
+				pavement:Destroy()
+				pavement = nil
+			end
+		end
+	end)
 	applyPreset()
 	player:GetAttributeChangedSignal("VFGraphicsPreset"):Connect(function()
 		applyPreset()

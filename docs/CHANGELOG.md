@@ -1,3 +1,5 @@
+2026-12-29 FPS-38 READY FOR REVIEW | 7d7943a + inherited edits. Two-thumb fire/aim steering, mouse wheel and direct slots, LT + Y gun swap, controller prompts and adaptive Harbor materials. 60 Lune suites and 8 routing tests passed. See docs/evidence/FPS-38/README.md. Next finish UI-39, then validate physical inputs, sustained tablet performance and multiplayer. No publishing.
+
 2026-12-29 RELEASE-DAY-36 | READY FOR REVIEW in Studio. Public release BLOCKED. Local rollback ef1229e. See docs/evidence/RELEASE-DAY-36/README.md for source identity, test logs, captures and release gates. Improved contrast under crane lights, unboxed field and party names, scaled the social drawer and added rematch and accessibility regressions.
 
 2026-12-29 GAMEFEEL-33 REVIEW READY FOR REVIEW | Review of the Reduce flash and Reduce camera shake wiring. Fixed: SETTINGS hints now match what each level scales; a valid level wins over the legacy VFReducedFlash toggle, and v0 profiles with the old toggle migrate to Reduce flash FULL; removed dead legacy branches. Docs now state only what the code does. 57 suites pass; Studio stepper check passed; see docs/evidence/GAMEFEEL-33/README.md.

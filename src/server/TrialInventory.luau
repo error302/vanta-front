@@ -61,13 +61,19 @@ function inventory.spawn(p: Player, s: any)
 	equip(s, selection.start)
 end
 function inventory.cycle(s: any, now: number, slot: string?)
-	if not inventory.enabled or now < (s.switchAt or 0) or now < s.state.dodgeEnd then
+	-- Re-selecting an equipped weapon must not cancel a reload or consume a switch.
+	if not inventory.enabled or (slot and (slot == s.slot or not s.slots[slot])) then
+		return
+	end
+	if now < (s.switchAt or 0) or now < s.state.dodgeEnd then
 		return
 	end
 	s.switchAt = now + 0.16
 	s.stock[s.slots[s.slot]] = { s.ammo, s.reserve }
 	local nextSlot = if s.slot == "Gun" then "Secondary" elseif s.slot == "Secondary" then "Melee" else "Gun"
+	local aiming = s.state.aim
 	equip(s, slot or nextSlot)
+	s.state.aim = aiming and s.weapon.kind ~= "MELEE"
 	if s.ammo == 0 and s.reserve > 0 then
 		s.refill = now + s.weapon.reload
 		s.body:SetAttribute("VFRefill", workspace:GetServerTimeNow())

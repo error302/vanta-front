@@ -25,6 +25,17 @@ check(quality.preset() == "Medium", "Missing preset must default to Medium")
 check(not quality.low() and not quality.menuOpen() and not quality.reduced(), "Defaults must be neutral")
 check(quality.rate(100) == 100, "High graphics must keep the full emission rate")
 check(quality.lights(), "Decorative lights on by default")
+for i, tier in { "Low", "Medium", "High" } do
+	player.attributes.VFGraphicsPreset = tier
+	check(quality.quayTier() == i - 1, "surface tier " .. tier)
+	check(quality.showFilm(false, true) == (i > 1), "touch pools " .. tier)
+	check(quality.showFilm(true, true) == (i == 3), "touch sheen " .. tier)
+	check(quality.showFilm(true, false) == (i > 1), "desktop sheen " .. tier)
+	quality.setConstrained(true)
+	check(quality.quayTier() <= 1 and not quality.showFilm(false, false), "budget " .. tier)
+	quality.setConstrained(false)
+end
+player.attributes.VFGraphicsPreset = nil
 
 -- Solve cadence: every frame near, then 30, 24 and 20 Hz tiers, then offscreen.
 check(quality.solveInterval(0, false) == 0, "Near subject solves every frame")
@@ -108,7 +119,7 @@ for _ = 1, 4 do
 end
 check(pressure == 0 and good == 0, "stable performance restores effects")
 quality.setConstrained(false)
-check(not quality.mapMoved(0.12, 2*math.pi, 190, 115.6), "jitter and angle wrap reuse the lens")
+check(not quality.mapMoved(0.12, 2 * math.pi, 190, 115.6), "jitter and angle wrap reuse the lens")
 check(quality.mapMoved(0.31, 0, 190, 115.6), "horizontal travel refreshes")
 check(quality.mapMoved(0, 0.01, 190, 115.6), "turning refreshes")
 local radius = quality.mapViewRadius(550, 12)

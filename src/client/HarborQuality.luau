@@ -27,6 +27,18 @@ function quality.low(): boolean
 	return quality.preset() == "Low"
 end
 
+-- 0 = existing lightweight pavement, 1 = albedo, 2 = full surface detail.
+function quality.quayTier(): number
+	if quality.low() then
+		return 0
+	end
+	return if quality.preset() == "High" and not constrained then 2 else 1
+end
+
+function quality.showFilm(sheen: boolean, touch: boolean): boolean
+	return not constrained and not quality.low() and (not sheen or not touch or quality.preset() == "High")
+end
+
 function quality.reduced(): boolean
 	local player = localPlayer()
 	return player ~= nil and player:GetAttribute("VFReducedMotion") == true

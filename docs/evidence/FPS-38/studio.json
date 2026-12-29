@@ -1,0 +1,279 @@
+{
+  "finalDeskRead": {
+    "normal": "",
+    "color": "rbxassetid://102323940109177",
+    "physics": "2.3599999, 0.800000012, 0.200000003, 0.300000012, 1, 0.400000006",
+    "sheen": 48,
+    "runoff": 48,
+    "hp": 86,
+    "deck": 0,
+    "map": "DeadHarbor",
+    "camera": "Enum.CameraType.Custom",
+    "menu": false,
+    "variant": "VF_QuayWorn",
+    "rough": "",
+    "tier": "Medium",
+    "base": "Enum.Material.Asphalt",
+    "size": "1251, 484"
+  },
+  "finalDeskTime": {
+    "p50": 16.965700313448906,
+    "move": 0,
+    "label": "finalDeskTime",
+    "live": true,
+    "preset": "Medium",
+    "turn": 0,
+    "size": "1251, 484",
+    "p95": 18.886499106884003,
+    "gpu": 8.117793039197014,
+    "cpu": 14.63767692294656,
+    "fps": 58.43138436536881,
+    "pos": "54.99396896362305, 5.090271472930908, 71.50072479248047",
+    "n": 147
+  },
+  "finalDeskActions": {
+    "view": {
+      "view": "TPS",
+      "refill": false,
+      "ammo": 30,
+      "fov": 62.409950256347656,
+      "weapon": "ar_01"
+    },
+    "melee": {
+      "view": "FPS",
+      "refill": false,
+      "ammo": 0,
+      "fov": 66.0931625366211,
+      "weapon": "Knife"
+    },
+    "up": {
+      "view": "FPS",
+      "refill": false,
+      "ammo": 30,
+      "fov": 66.0931625366211,
+      "weapon": "ar_01"
+    },
+    "sidearm": {
+      "view": "FPS",
+      "refill": false,
+      "ammo": 12,
+      "fov": 66.0931625366211,
+      "weapon": "side_01"
+    },
+    "full": {
+      "view": "FPS",
+      "refill": false,
+      "ammo": 30,
+      "fov": 66.0931625366211,
+      "weapon": "ar_01"
+    },
+    "reload": {
+      "view": "FPS",
+      "refill": true,
+      "ammo": 27,
+      "fov": 66.0931625366211,
+      "weapon": "ar_01"
+    },
+    "cycle": {
+      "view": "FPS",
+      "refill": false,
+      "ammo": 30,
+      "fov": 66.0931625366211,
+      "weapon": "ar_01"
+    },
+    "ads": {
+      "view": "FPS",
+      "refill": false,
+      "ammo": 30,
+      "fov": 46.5124397277832,
+      "weapon": "ar_01"
+    },
+    "start": {
+      "view": "FPS",
+      "refill": false,
+      "ammo": 30,
+      "fov": 66.0931625366211,
+      "weapon": "ar_01"
+    },
+    "fire": {
+      "view": "FPS",
+      "refill": false,
+      "ammo": 27,
+      "fov": 66.0931625366211,
+      "weapon": "ar_01"
+    },
+    "down": {
+      "view": "FPS",
+      "refill": false,
+      "ammo": 12,
+      "fov": 66.0931625366211,
+      "weapon": "side_01"
+    }
+  },
+  "deskPanel": {
+    "before": "ar_01",
+    "touch": false,
+    "after": "ar_01",
+    "menu": false,
+    "fits": true,
+    "text": "1 / 2 / 3   Select slot\nWheel   Primary / Sidearm",
+    "visible": true
+  },
+  "tabletMedium": {
+    "normal": "",
+    "color": "rbxassetid://102323940109177",
+    "physics": "2.3599999, 0.800000012, 0.200000003, 0.300000012, 1, 0.400000006",
+    "sheen": 0,
+    "runoff": 0,
+    "hp": 100,
+    "deck": 0,
+    "map": "DeadHarbor",
+    "camera": "Enum.CameraType.Custom",
+    "menu": false,
+    "variant": "VF_QuayWorn",
+    "rough": "",
+    "tier": "Medium",
+    "base": "Enum.Material.Asphalt",
+    "size": "1375, 1032"
+  },
+  "tabletLow2": {
+    "map": "DeadHarbor",
+    "physics": "2.3599999, 0.800000012, 0.200000003, 0.300000012, 1, 0.400000006",
+    "sheen": 0,
+    "runoff": 0,
+    "hp": 75.20498657226562,
+    "camera": "Enum.CameraType.Custom",
+    "menu": false,
+    "tier": "Low",
+    "variant": "",
+    "deck": 1,
+    "base": "Enum.Material.Asphalt",
+    "size": "1375, 1032"
+  },
+  "tabletHigh2": {
+    "normal": "rbxassetid://87551549335768",
+    "color": "rbxassetid://102323940109177",
+    "physics": "2.3599999, 0.800000012, 0.200000003, 0.300000012, 1, 0.400000006",
+    "sheen": 48,
+    "runoff": 48,
+    "hp": 63.32533264160156,
+    "deck": 0,
+    "map": "DeadHarbor",
+    "camera": "Enum.CameraType.Custom",
+    "menu": false,
+    "variant": "VF_QuayDetail",
+    "rough": "rbxassetid://104655600639738",
+    "tier": "High",
+    "base": "Enum.Material.Asphalt",
+    "size": "1375, 1032"
+  },
+  "tabBudget": {
+    "normal": "",
+    "color": "rbxassetid://102323940109177",
+    "physics": "2.3599999, 0.800000012, 0.200000003, 0.300000012, 1, 0.400000006",
+    "sheen": 0,
+    "runoff": 0,
+    "hp": 49.46426773071289,
+    "deck": 0,
+    "map": "DeadHarbor",
+    "camera": "Enum.CameraType.Custom",
+    "menu": false,
+    "variant": "VF_QuayWorn",
+    "rough": "",
+    "tier": "High",
+    "base": "Enum.Material.Asphalt",
+    "size": "1375, 1032"
+  },
+  "trialResults": {
+    "1": {
+      "p50": 16.64849929511547,
+      "move": 0,
+      "label": 0,
+      "live": true,
+      "preset": "Medium",
+      "turn": 0,
+      "size": "830, 439",
+      "p95": 18.656199797987938,
+      "gpu": 7.971101787391325,
+      "cpu": 13.77071879004072,
+      "fps": 59.595489834489165,
+      "pos": "55, 5.090271472930908, 71.5",
+      "n": 149
+    },
+    "2": {
+      "p50": 16.5570005774498,
+      "move": 0,
+      "label": 1,
+      "live": true,
+      "preset": "Medium",
+      "turn": 0,
+      "size": "830, 439",
+      "p95": 18.471600487828255,
+      "gpu": 7.52133686405917,
+      "cpu": 13.1572733198603,
+      "fps": 59.98336537303978,
+      "pos": "55, 5.090271472930908, 71.5",
+      "n": 150
+    },
+    "3": {
+      "p50": 16.88539981842041,
+      "move": 0,
+      "label": 2,
+      "live": true,
+      "preset": "Medium",
+      "turn": 0,
+      "size": "830, 439",
+      "p95": 24.805499240756035,
+      "gpu": 7.285389325957983,
+      "cpu": 14.432461681306785,
+      "fps": 56.06544179541997,
+      "pos": "55, 5.090271472930908, 71.5",
+      "n": 141
+    },
+    "4": {
+      "p50": 20.575400441884995,
+      "move": 0,
+      "label": 2,
+      "live": true,
+      "preset": "Medium",
+      "turn": 0,
+      "size": "830, 439",
+      "p95": 26.83820016682148,
+      "gpu": 7.719587331183818,
+      "cpu": 17.222485739831665,
+      "fps": 47.573419718319904,
+      "pos": "55, 5.090271472930908, 71.5",
+      "n": 119
+    },
+    "5": {
+      "p50": 18.760599195957184,
+      "move": 0,
+      "label": 1,
+      "live": true,
+      "preset": "Medium",
+      "turn": 0,
+      "size": "830, 439",
+      "p95": 24.170000106096268,
+      "gpu": 7.468341803883739,
+      "cpu": 15.595299939653188,
+      "fps": 52.76900985021795,
+      "pos": "55, 5.090271472930908, 71.5",
+      "n": 132
+    },
+    "6": {
+      "p50": 16.482999548316002,
+      "move": 0,
+      "label": 0,
+      "live": true,
+      "preset": "Medium",
+      "turn": 0,
+      "size": "830, 439",
+      "p95": 19.55839991569519,
+      "gpu": 7.7305287216483745,
+      "cpu": 13.949763061066202,
+      "fps": 59.530996476994744,
+      "pos": "55, 5.090271472930908, 71.5",
+      "n": 149
+    }
+  }
+}

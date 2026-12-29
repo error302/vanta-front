@@ -1,0 +1,25 @@
+{
+  "ClassName": "Folder",
+  "Children": [
+    {
+      "Name": "VF_QuayWorn",
+      "ClassName": "MaterialVariant",
+      "Properties": {
+        "BaseMaterial": "Asphalt",
+        "StudsPerTile": 12,
+        "ColorMap": "rbxassetid://102323940109177"
+      }
+    },
+    {
+      "Name": "VF_QuayDetail",
+      "ClassName": "MaterialVariant",
+      "Properties": {
+        "BaseMaterial": "Asphalt",
+        "StudsPerTile": 12,
+        "ColorMap": "rbxassetid://102323940109177",
+        "NormalMap": "rbxassetid://87551549335768",
+        "RoughnessMap": "rbxassetid://104655600639738"
+      }
+    }
+  ]
+}

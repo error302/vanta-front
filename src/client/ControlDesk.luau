@@ -194,16 +194,28 @@ local shortKeys: { [string]: string } = {
 	LeftShift = "L Shift",
 	LeftControl = "L Ctrl",
 }
+local slotGuide = Instance.new("TextLabel")
+slotGuide.Name = "WeaponShortcuts"
+slotGuide.BackgroundTransparency = 1
+slotGuide.Position = UDim2.fromOffset(193, 288)
+slotGuide.Size = UDim2.fromOffset(173, 40)
+slotGuide.TextSize = 12
+slotGuide.TextColor3 = gold
+slotGuide.Font = Enum.Font.GothamBold
+slotGuide.Visible = false
+slotGuide.Parent = panel
 local function redraw()
 	local pad = input.PreferredInput == Enum.PreferredInput.Gamepad
 	local s = item()
 	title.Text = if editing
 		then "LAYOUT   /   " .. chosen
+		elseif keyMode and pad then "CONTROLLER"
 		elseif keyMode then "KEYS   /   SESSION"
 		else "VANTA    /    CONTROLS"
 	note.Text = if pad
-		then (if editing
-			then "A Apply   B Cancel   Y Tab   X Reset"
+		then (if keyMode
+			then "R3 Gear    LT + R3 Smoke    LT + Right Streak"
+			elseif editing then "A Apply   B Cancel   Y Tab   X Reset"
 			else "D-pad Select   A Apply   B Cancel   Y Tab   X Reset")
 		elseif editing then "Drag a control to move it"
 		elseif keyMode then (if feedback
@@ -213,7 +225,16 @@ local function redraw()
 				else "Select an action, then press a keyboard key or RMB")
 		else "Camera settings"
 	perspective.Visible = not editing and not keyMode
-	switch.Text = if editing then "CAMERA" elseif keyMode then (if touch then "EDIT KEYS" else "CAMERA") else "KEYS"
+	reset.Visible = not (pad and keyMode)
+	slotGuide.Visible = keyMode
+	slotGuide.Text = if pad
+		then "LT + Y   Swap guns\nA   Jump"
+		else "1 / 2 / 3   Select slot\nWheel   Primary / Sidearm"
+	switch.Text = if pad
+		then (if keyMode then "Y  CAMERA" else "Y  BUTTONS")
+		elseif editing then "CAMERA"
+		elseif keyMode then (if touch then "LAYOUT" else "CAMERA")
+		else "KEYS"
 	layer.BackgroundTransparency = if editing then 0.87 else 0.34
 	panel.Size = UDim2.fromOffset(if editing then 296 else 380, if editing then 218 elseif keyMode then 390 else 418)
 	title.Size = UDim2.fromOffset(if editing then 164 elseif keyMode then 245 else 148, 32)
@@ -236,12 +257,13 @@ local function redraw()
 		row.Visible = keyMode
 		if keyMode then
 			local name = actions[i]
-			local current = inputs.current(name)
+			local current = if pad then inputs.gamepadKey(name) else inputs.current(name)
 			row.BackgroundColor3 = if selectedKey == i then Color3.fromHex("36465D") else slate
 			local label = keyLabels[i]
 			label.TextColor3 = if selectedKey == i then gold else white
 			label.Text = if capturing and selectedKey == i
 				then "..."
+				elseif pad and current then (current.Name:gsub("^Button", ""):gsub("^DPad", "D-"))
 				elseif current then shortKeys[current.Name] or current.Name
 				else "?"
 		end
@@ -349,7 +371,7 @@ for index, name in actions do
 	local row = box(panel, "Key_" .. name, 14 + math.floor((i - 1) / 6) * 179, 68 + ((i - 1) % 6) * 44, 173, 40, slate)
 	row.AutoButtonColor = false
 	row.TextXAlignment = Enum.TextXAlignment.Left
-	row.Text = "   " .. name
+	row.Text = "   " .. (if name == "Stow" then "Cycle" elseif name == "Pulse" then "Fire" else name)
 	local label = Instance.new("TextLabel")
 	label.Name = "Binding"
 	label.BackgroundColor3 = ink
@@ -399,7 +421,7 @@ local function changeTab()
 		keyMode = false
 	elseif keyMode then
 		keyMode = false
-		editing = touch ~= nil
+		editing = touch ~= nil and input.PreferredInput ~= Enum.PreferredInput.Gamepad
 	else
 		keyMode = true
 	end
@@ -695,6 +717,9 @@ local function resetTab()
 		layout = {}
 		configure()
 	elseif keyMode then
+		if input.PreferredInput == Enum.PreferredInput.Gamepad then
+			return
+		end
 		inputs.reset()
 		capturing = false
 		feedback = "Keyboard bindings reset"
@@ -818,6 +843,8 @@ input:GetPropertyChangedSignal("PreferredInput"):Connect(function()
 	if layer.Visible then
 		if input.PreferredInput == Enum.PreferredInput.Gamepad then
 			capturing = false
+			editing = false
+			flip.Visible = false
 		end
 		redraw()
 	end
@@ -853,24 +880,46 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 end)
 position()
 local before: CFrame? = nil
-local lastNative: CFrame? = nil
-local pitchLead, yawLead = 0, 0
 local function clear()
 	before = nil
-	lastNative = nil
-	pitchLead, yawLead = 0, 0
 end
-local function start(cam: Camera)
-	if cam.CameraType ~= Enum.CameraType.Custom then
-		clear()
+
+local function rotate(cam: Camera, pitch: number, yaw: number, roll: number)
+	local rot = CFrame.fromOrientation(math.clamp(pitch, -math.rad(80), math.rad(80)), yaw, roll)
+	local delta = rot * cam.CFrame.Rotation:Inverse()
+	local pivot = cam.Focus.Position
+	cam.CFrame = CFrame.new(pivot + delta:VectorToWorldSpace(cam.CFrame.Position - pivot)) * rot
+end
+
+-- Sample after the previous cosmetic motion has been removed. Button touches
+-- are consumed by UI, so give only their own displacement to the native orbit
+-- before it resolves occlusion. Never replay a cancelled or hidden gesture.
+local function start(cam: Camera, focus: boolean)
+	before = nil
+	sync()
+	local dx, dy = inputs.takeDrag()
+	if
+		layer.Visible
+		or not inputs.enabled()
+		or cam.CameraType ~= Enum.CameraType.Custom
+		or player:GetAttribute("VFOut")
+	then
 		return
 	end
-	-- Compare consecutive native camera frames. This runs after the native
-	-- camera update and before any presentation layer, so offsets applied last
-	-- frame are never mistaken for player look input.
-	before = lastNative
-	lastNative = cam.CFrame
-	sync()
+	if
+		input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		or input.PreferredInput == Enum.PreferredInput.Gamepad
+	then
+		before = cam.CFrame
+	elseif input.PreferredInput == Enum.PreferredInput.Touch and (dx ~= 0 or dy ~= 0) then
+		local pitch, yaw, roll = cam.CFrame:ToOrientation()
+		local size = cam.ViewportSize
+		local scale = cameraPolicy.DragScale(size.X, size.Y, cam.FieldOfView)
+		if focus then
+			scale *= live[3] / 100 * (player:GetAttribute("VFAdsSensitivity") or 100) / 100
+		end
+		rotate(cam, pitch - dy * scale * live[2] / 100, yaw - dx * scale * live[1] / 100, roll)
+	end
 end
 local function finish(cam: Camera, focus: boolean)
 	if layer.Visible and frozen then
@@ -881,35 +930,29 @@ local function finish(cam: Camera, focus: boolean)
 	if not cf or layer.Visible or not inputs.enabled() or cam.CameraType ~= Enum.CameraType.Custom then
 		return
 	end
-	-- Gamepad and touch right-stick look belongs to the native camera. Never
-	-- scale or re-anchor their frames here, or ADS gain changes snap the view.
-	if input.PreferredInput ~= Enum.PreferredInput.KeyboardAndMouse then
-		pitchLead, yawLead = 0, 0
+	local pad = input.PreferredInput == Enum.PreferredInput.Gamepad
+	if not pad and input.PreferredInput ~= Enum.PreferredInput.KeyboardAndMouse then
 		return
 	end
-	local menuSensitivity = (player:GetAttribute("VFSensitivity") or 100) / 100
-	local adsSensitivity = (player:GetAttribute("VFAdsSensitivity") or 100) / 100
-	local factor = cameraPolicy.LookGain(true, focus, menuSensitivity, adsSensitivity, live[3] / 100)
-	local x, y = live[1] * factor / 100, live[2] * factor / 100
+	-- Preserve the native stick curve/dead zone. Only non-default control
+	-- desk axes or focus options opt the pad into delta scaling.
+	local x, y = cameraPolicy.AxisGains(
+		pad,
+		focus,
+		live[1],
+		live[2],
+		live[3],
+		if pad then 100 else player:GetAttribute("VFSensitivity") or 100,
+		if pad then 100 else player:GetAttribute("VFAdsSensitivity") or 100
+	)
+	if x == 1 and y == 1 then
+		return
+	end
 	local p0, y0 = cf:ToOrientation()
 	local p1, y1, r = cam.CFrame:ToOrientation()
-	if x == 1 and y == 1 then
-		pitchLead, yawLead = 0, 0
-		return
-	end
-	-- Accumulate the extra rotation instead of feeding the presented frame
-	-- back in. The old loop alternated or diverged once the gain reached 2.
-	pitchLead = mathControl.lead(pitchLead, p0, p1, y)
-	yawLead = mathControl.lead(yawLead, y0, y1, x)
-	-- Do not bank extra pitch past the native limit. Keeping it would hold the
-	-- view at the clamp long after the player reverses.
-	pitchLead = math.clamp(pitchLead, -math.rad(80) - p1, math.rad(80) - p1)
-	local pitch = math.clamp(p1 + pitchLead, -math.rad(80), math.rad(80))
-	local yaw = y1 + yawLead
-	local rot = CFrame.fromOrientation(pitch, yaw, r)
-	local delta = rot * cam.CFrame.Rotation:Inverse()
-	local pivot = cam.Focus.Position
-	cam.CFrame = CFrame.new(pivot + delta:VectorToWorldSpace(cam.CFrame.Position - pivot)) * rot
+	-- The native camera already inherits the last rotation. Applying only this
+	-- frame's delta avoids accumulated drift and a snap when gain returns to 1.
+	rotate(cam, mathControl.look(p0, p1, y), mathControl.look(y0, y1, x), r)
 end
 return {
 	open = open,
@@ -918,5 +961,8 @@ return {
 	reset = clear,
 	active = function()
 		return layer.Visible
+	end,
+	editing = function()
+		return layer.Visible and editing
 	end,
 }

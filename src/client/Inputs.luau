@@ -74,6 +74,22 @@ local actionStart = -1
 local touchCrouch = false
 local fireTouches: { [InputObject]: boolean } = {}
 local physicalFire = false
+-- Roblox's camera ignores touches consumed by buttons. Only the finger that
+-- started on right fire or focus may steer here. Leave free look and left fire alone.
+local lookFinger: InputObject? = nil
+local lastPoint = Vector3.zero
+local travel = Vector3.zero
+local dragging = false
+local function clearLook()
+	lookFinger = nil
+	travel = Vector3.zero
+	dragging = false
+end
+function Inputs.takeDrag(): (number, number)
+	local delta = travel
+	travel = Vector3.zero
+	return delta.X, delta.Y
+end
 local function release(name: string)
 	if name == "Pulse" then
 		physicalFire = false
@@ -153,6 +169,7 @@ local function crouchEdge(pressed: boolean)
 	setCrouch()
 end
 local function cancel()
+	clearLook()
 	aimDown = false
 	pendingTrigger = nil
 	for name in bindings do
@@ -205,6 +222,24 @@ local function bindKit(name: string, key: Enum.KeyCode, callback: () -> ()): Inp
 	action.Parent = context
 	return binding
 end
+for slot, key in { Gun = Enum.KeyCode.One, Secondary = Enum.KeyCode.Two, Melee = Enum.KeyCode.Three } do
+	bindKit("Equip" .. slot, key, function()
+		changed:Fire("Equip" .. slot, true)
+	end)
+end
+-- Fixed directions avoid skipping past the sidearm on high-resolution wheels.
+local wheel = Instance.new("InputAction")
+wheel.Name = "WeaponWheel"
+wheel.Type = Enum.InputActionType.Direction1D
+local scroll = Instance.new("InputBinding")
+scroll.KeyCode = Enum.KeyCode.MouseWheel
+scroll.Parent = wheel
+wheel.StateChanged:Connect(function(value: number)
+	if context.Enabled and value ~= 0 then
+		changed:Fire(if value > 0 then "EquipGun" else "EquipSecondary", true)
+	end
+end)
+wheel.Parent = context
 for i, item in kitKeys do
 	keyboard[i] = bindKit(item.name, item.key, function()
 		equipment:Fire(if item.tier then "Streak" else item.name, item.tier)
@@ -362,6 +397,10 @@ for name, key in defaults do
 			return
 		end
 		if nextActive then
+			if name == "Stow" and aimDown and input.PreferredInput == Enum.PreferredInput.Gamepad then
+				changed:Fire("Swap", true)
+				return
+			end
 			if name == "Stow" and player:GetAttribute("VFFocusToggle") then
 				release("Aim")
 			end
@@ -381,9 +420,37 @@ for name, key in defaults do
 	action.Parent = context
 end
 if touch then
+	local function steer(i: InputObject)
+		if i.UserInputType == Enum.UserInputType.Touch and context.Enabled and not lookFinger then
+			lookFinger = i
+			lastPoint = i.Position
+			dragging = false
+		end
+	end
+	touch.Pulse.InputBegan:Connect(steer)
+	touch.Aim.InputBegan:Connect(steer)
+	input.InputChanged:Connect(function(i)
+		if i ~= lookFinger then
+			return
+		end
+		local delta = i.Position - lastPoint
+		if not dragging then
+			-- Suppress tap jitter without paying the threshold on every event.
+			if delta.Magnitude <= 3 then
+				return
+			end
+			delta -= delta.Unit * 3
+			dragging = true
+		end
+		lastPoint = i.Position
+		travel += delta
+	end)
 	-- Mobile triggers share a hold. Releasing aim, dragging off the button,
 	-- or lifting just one of two shooting fingers must not lose the other.
 	local function lift(i: InputObject)
+		if lookFinger == i then
+			lookFinger = nil
+		end
 		if fireTouches[i] then
 			fireTouches[i] = nil
 			edges.Pulse(false, true)
@@ -399,6 +466,9 @@ if touch then
 	end
 	input.InputEnded:Connect(lift)
 	touch.screen:GetPropertyChangedSignal("Enabled"):Connect(function()
+		if not touch.screen.Enabled then
+			clearLook()
+		end
 		if not touch.screen.Enabled and next(fireTouches) then
 			table.clear(fireTouches)
 			edges.Pulse(false, true)
