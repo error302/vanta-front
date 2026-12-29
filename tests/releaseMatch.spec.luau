@@ -59,6 +59,7 @@ end
 world.VF_Training = object()
 world.VF_Training:SetAttribute("MapId", "DeadHarbor")
 store:SetAttribute("VFMap", "DeadHarbor")
+world:SetAttribute("VFStandardKitOnly", true)
 local game = {
 	PlaceId = 85291622942077,
 	GameId = 10787650062,
@@ -103,17 +104,24 @@ shared.ArcBuild = require("../src/shared/ArcBuild")
 shared.MenuData = require("../src/shared/MenuData")
 shared.TrialArsenal = require("../src/shared/TrialArsenal")
 shared.ProfileSchema = require("../src/shared/ProfileSchema")
+shared.UtilityCatalog = require("../src/shared/UtilityCatalog")
+shared.FieldKit = require("../src/shared/FieldKit")
 shared.MatchRules = require("../src/shared/MatchRules")
 shared.GameModeConfig = require("../src/shared/GameModeConfig")
 shared.MapRotationConfig = require("../src/shared/MapRotationConfig")
 local arena, mode
+local dirty, profiles = {}, {}
 local function noop() end
 local parent = {
 	MapBallot = require("../src/server/MapBallot"),
 	ModeEngine = require("../src/server/ModeEngine"),
 	ProfileStore = {
-		Load = function()
-			return shared.ProfileSchema.New()
+		Load = function(player)
+			profiles[player] = shared.ProfileSchema.New()
+			return profiles[player]
+		end,
+		MarkDirty = function(player)
+			dirty[player] = (dirty[player] or 0) + 1
 		end,
 		Save = noop,
 		Release = noop,
@@ -121,6 +129,12 @@ local parent = {
 	},
 	MatchArena = {
 		forget = noop,
+		spawn = function()
+			return rb.CFrame.new(), 1
+		end,
+		occupancy = function()
+			return { { team = "" }, { team = "" }, { team = "" } }
+		end,
 		clear = function()
 			arena, mode = nil, nil
 		end,
@@ -136,13 +150,13 @@ for _, name in { "MenuService", "MatchService" } do
 	parent[name] = load(
 		game,
 		function(m)
-			return assert(m)
+			return assert(m, "expected fixture dependency")
 		end,
 		{ Parent = parent },
 		world,
 		{
 			new = function(k)
-				assert(k == "RemoteEvent")
+				assert(k == "RemoteEvent", "only remote events should be created")
 				return remote
 			end,
 		},
@@ -154,9 +168,10 @@ end
 local function arrive(id)
 	local p = object()
 	p.UserId, p.Parent = id, players
+	p.PlayerGui = object()
 	table.insert(roster, p)
 	players.PlayerAdded:Fire(p)
-	assert(p:GetAttribute("VFQueue") == "idle")
+	assert(p:GetAttribute("VFQueue") == "idle", "new player enters idle")
 	return p
 end
 local function leave(p)
@@ -169,46 +184,124 @@ local function send(p, action, value)
 end
 local function vote(p)
 	send(p, "Queue", "DOMINATION")
-	assert(p:GetAttribute("VFQueue") == "queued")
+	assert(p:GetAttribute("VFQueue") == "queued", "vote joins the local queue")
 	send(p, "MapVote", { id = p:GetAttribute("VFVoteId"), map = "DeadHarbor" })
 end
-assert(store:GetAttribute("VFLocalQueue") and not store:GetAttribute("VFMatchmakingEnabled"))
+assert(store:GetAttribute("VFLocalQueue") and not store:GetAttribute("VFMatchmakingEnabled"), "public matchmaking stays off")
 local a, b = arrive(101), arrive(102)
+assert(a:GetAttribute("VFUtility") == "Smoke", "legacy default equipment")
+send(a, "SetUtility", "RepairPatch")
+assert(a.response[2].ok and a:GetAttribute("VFUtility") == "RepairPatch" and profiles[a].equipped.Utility == "RepairPatch")
+assert(shared.ProfileSchema.Sanitize(profiles[a]).equipped.Utility == "RepairPatch", "selected utility survives save")
+send(a, "SetUtility", "invalid")
+assert(not a.response[2].ok and a:GetAttribute("VFUtility") == "RepairPatch")
+send(a, "SetUtility", "Smoke")
+assert(a.response[2].ok and a:GetAttribute("VFUtility") == "Smoke")
+-- A deliberately selected, existing alternate arena is exploration only.
+for _, map in {"Gridshift", "SectorZero", "TheGrid", "BlackoutPier"} do
+	send(a, "ExploreMap", map)
+	assert(a:GetAttribute("VFDeployReady") == "DeadHarbor" and a:GetAttribute("VFExploreMap") == map)
+	assert(arena == map and mode == "EXPLORE" and not store:GetAttribute("VFPvP"), "selected solo arena is staged")
+	send(a, "SetUtility", "RepairPatch")
+	assert(not a.response[2].ok and a:GetAttribute("VFUtility") == "Smoke", "no mid-session utility swap")
+	assert(parent.MatchService.Spawn(a), "selected arena can supply a spawn")
+	send(b, "Queue", "TDM")
+	assert(b.response[1] == "VoteBusy" and not b:GetAttribute("VFDeployReady"), "exploration reserves the arena")
+	send(b, "Deploy", "DeadHarbor")
+	assert(b.response[1] == "VoteBusy" and not b:GetAttribute("VFDeployReady"), "direct Harbor cannot displace explorer")
+	assert(arena == map and a:GetAttribute("VFExploreMap") == map, "another client cannot switch active map")
+	send(b, "ExploreMap", "Gridshift")
+	assert(not b:GetAttribute("VFDeployReady"), "second explorer cannot replace the arena")
+	send(a, "ReturnLobby")
+	assert(not arena and not a:GetAttribute("VFExploreMap") and not a:GetAttribute("VFDeployReady"), "explore returns and releases arena")
+end
+local explorer = arrive(105)
+send(explorer, "ExploreMap", "TheGrid")
+assert(arena == "TheGrid")
+leave(explorer)
+assert(not arena and store:GetAttribute("VFHarborPlayers") == 0, "disconnected explorer releases arena")
+assert(store:GetAttribute("VFNextMap") == "DeadHarbor", "abandoned exploration does not advance completed-game rotation")
+send(a, "ExploreMap", "invalid")
+assert(not a:GetAttribute("VFDeployReady"), "unknown map rejected")
+send(a, "ExploreMap", "DeadHarbor")
+assert(not a:GetAttribute("VFDeployReady"), "Harbor has its own actual solo mission")
+assert(a.PlayerGui:GetAttribute("VFOwnedOperators") == "" and a:GetAttribute("VFOwnedOperators") == nil, "earned roster is private to the owner")
+assert(a:GetAttribute("VFOperator") == "op_zero", "starter outfit selected")
+a.PlayerGui:SetAttribute("VFOwnedOperators", "op_echo")
+send(a, "SetOperator", "op_echo")
+assert(a:GetAttribute("VFOperator") == "op_zero", "display cannot change server ownership")
+a.PlayerGui:SetAttribute("VFOwnedOperators", "")
 send(a, "TrialWeapon", { id = "sr_01", token = 7 })
-assert(not a.response[2].ok and not a:GetAttribute("VFTrialPrimary"))
+assert(not a.response[2].ok and not a:GetAttribute("VFTrialPrimary"), "invalid trial not applied")
 vote(a)
+send(a, "SetUtility", "RepairPatch")
+assert(not a.response[2].ok and a:GetAttribute("VFUtility") == "Smoke", "no utility swap while queued")
+send(b, "ExploreMap", "SectorZero")
+assert(not b:GetAttribute("VFDeployReady") and store:GetAttribute("VFVotePlayers") == 1, "explore cannot bypass open ballot")
 send(b, "Deploy", "DeadHarbor")
-assert(b.response[1] == "VoteBusy" and not b:GetAttribute("VFDeployReady"))
+assert(b.response[1] == "VoteBusy" and not b:GetAttribute("VFDeployReady"), "active vote prevents direct deployment")
 vote(b)
-assert(store:GetAttribute("VFVotes_DeadHarbor") == 2)
+assert(store:GetAttribute("VFVotes_DeadHarbor") == 2, "both votes counted")
 leave(b)
 now += 15
 poll()
-assert(store:GetAttribute("VFVotePlayers") == 1 and not store:GetAttribute("VFVoteEnd") and not arena)
+assert(store:GetAttribute("VFVotePlayers") == 1 and not store:GetAttribute("VFVoteEnd") and not arena, "departure cancels the ballot deadline")
 local replacement = arrive(103)
 vote(replacement)
 now += 11
 poll()
-assert(not arena and not a:GetAttribute("VFDeployReady"))
+assert(not arena and not a:GetAttribute("VFDeployReady"), "wait for the full countdown")
 now += 1
 poll()
-assert(arena == "DeadHarbor" and mode == "DOMINATION" and store:GetAttribute("VFPvP"))
-assert(store:GetAttribute("VFHarborPlayers") == 2 and store:GetAttribute("VFVotePlayers") == 0)
-assert(a:GetAttribute("VFTeam") and a:GetAttribute("VFTeam") ~= replacement:GetAttribute("VFTeam"))
-assert(not parent.MatchService.CanDamage(a, replacement))
+assert(arena == "DeadHarbor" and mode == "DOMINATION" and store:GetAttribute("VFPvP"), "replacement ballot starts Domination")
+send(a, "SetOperator", "op_nova")
+assert(a:GetAttribute("VFOperator") == "op_zero", "cannot change outfits during deployment")
+assert(store:GetAttribute("VFHarborPlayers") == 2 and store:GetAttribute("VFVotePlayers") == 0, "ballot membership clears at launch")
+assert(a:GetAttribute("VFTeam") and a:GetAttribute("VFTeam") ~= replacement:GetAttribute("VFTeam"), "small teams are balanced")
+assert(not parent.MatchService.CanDamage(a, replacement), "no damage during countdown")
 game.RunService.Heartbeat:Fire(shared.GameModeConfig.Timing.LobbyCountdown)
-assert(parent.MatchService.CanDamage(a, replacement) and not parent.MatchService.CanDamage(a, a))
+assert(parent.MatchService.CanDamage(a, replacement) and not parent.MatchService.CanDamage(a, a), "only active opposing players can score")
+assert(parent.MatchService.Spawn(a) and parent.MatchService.Spawn(replacement), "both initial participants spawn")
 local late = arrive(104)
 send(late, "Deploy", "DeadHarbor")
-assert(store:GetAttribute("VFHarborPlayers") == 3 and late:GetAttribute("VFTeam"))
+assert(store:GetAttribute("VFHarborPlayers") == 3 and late:GetAttribute("VFTeam"), "late join is assigned a team")
 send(late, "ReturnLobby")
 send(a, "ReturnLobby")
-assert(not store:GetAttribute("VFPvP") and store:GetAttribute("VFHarborPlayers") == 1)
+assert(not store:GetAttribute("VFPvP") and store:GetAttribute("VFHarborPlayers") == 1, "one remaining player disables PvP")
 send(late, "Deploy", "DeadHarbor")
-assert(late.response[1] == "VoteBusy" and not late:GetAttribute("VFDeployReady"))
+assert(late.response[1] == "VoteBusy" and not late:GetAttribute("VFDeployReady"), "late player cannot bypass a ballot")
 send(replacement, "ReturnLobby")
-assert(not arena and store:GetAttribute("VFHarborPlayers") == 0)
-assert(not a:GetAttribute("VFTeam") and not replacement:GetAttribute("VFTeam"))
+assert(not arena and store:GetAttribute("VFHarborPlayers") == 0, "empty arena is released")
+assert(not a:GetAttribute("VFTeam") and not replacement:GetAttribute("VFTeam"), "team assignments clear")
+-- An abandoned match and solo time cannot count. The next ballot must
+-- finish on the server before career matches and the saved profile change.
+assert(profiles[a].matches == 0 and profiles[replacement].matches == 0, "aborted matches do not count")
+vote(a)
+vote(replacement)
+now += 12
+poll()
+game.RunService.Heartbeat:Fire(shared.GameModeConfig.Timing.LobbyCountdown)
+assert(parent.MatchService.Spawn(a) and parent.MatchService.Spawn(replacement), "both players spawn after the new ballot")
+send(late, "Deploy", "DeadHarbor")
+assert(parent.MatchService.Spawn(late))
+send(late, "ReturnLobby")
+send(a, "RecordMatch", 999)
+assert(profiles[a].matches == 0, "Clients cannot report matches")
+local prior = dirty[a] or 0
+game.RunService.Heartbeat:Fire(parent.MatchService.State().Clock)
+assert(store:GetAttribute("VFMatchPhase") == "Results" and store:GetAttribute("VFMatchWinner") == "Draw", "clock ends in a draw")
+assert(a:GetAttribute("VFMatches") == 1 and replacement:GetAttribute("VFMatches") == 1, "both finishers receive one career match")
+assert(profiles[late].matches == 0 and profiles[a].xp == 0 and profiles[a].credits == 0, "leavers and unconfigured rewards remain untouched")
+game.RunService.Heartbeat:Fire(1)
+game.RunService.Heartbeat:Fire(shared.GameModeConfig.Timing.PostMatchResults)
+assert(profiles[a].matches == 1 and dirty[a] == prior + 1, "result polling cannot count twice")
+assert(not a:GetAttribute("VFDeployReady") and store:GetAttribute("VFMatchPhase") == "Waiting", "results return the roster to waiting")
+assert(store:GetAttribute("VFNextMap") == "Gridshift", "completed Dead Harbor advances next-map suggestion")
+send(a, "Queue", "DOMINATION")
+send(replacement, "Queue", "DOMINATION")
+now += 12
+poll()
+assert(arena == "Gridshift", "no-vote follow-up uses the suggested next map without a double advance")
 parent.MatchService.Stop()
 parent.MenuService.Stop()
 print(

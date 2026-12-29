@@ -10,6 +10,9 @@ local Arc = require(shared.ArcBuild)
 local MenuData = require(shared:WaitForChild("MenuData"))
 local TrialArsenal = require(shared:WaitForChild("TrialArsenal"))
 local Schema = require(shared.ProfileSchema)
+local Utilities = require(shared.UtilityCatalog)
+local FieldKit = require(shared.FieldKit)
+local utilityAvailable = FieldKit.available(game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId)
 local ProfileStore = require(script.Parent.ProfileStore)
 
 type Session = {
@@ -37,9 +40,18 @@ local function publish(player: Player, session: Session)
 	player:SetAttribute("VFMatches", profile.matches)
 	player:SetAttribute("VFShots", profile.shots)
 	player:SetAttribute("VFHits", profile.hits)
-	player:SetAttribute("VFOperator", profile.operator)
+	local equipped, earned = MenuData.OperatorSnapshot(profile.operator, profile.owned)
+	-- The outfit is public. Keep the rest of the roster on the owner's PlayerGui.
+	task.defer(function()
+		local gui = player:WaitForChild("PlayerGui", 10)
+		if gui and sessions[player] == session then
+			gui:SetAttribute("VFOwnedOperators", earned)
+		end
+	end)
+	player:SetAttribute("VFOperator", equipped)
 	player:SetAttribute("VFPrimary", profile.primary)
 	player:SetAttribute("VFSecondary", profile.secondary)
+	player:SetAttribute("VFUtility", Utilities.Sanitize(profile.equipped.Utility))
 	player:SetAttribute("VFArcBuild", if Arc.valid(profile.arcBuild) then profile.arcBuild else 0)
 	for id, value in profile.settings do
 		player:SetAttribute(id, value)
@@ -168,13 +180,14 @@ local function unqueue(p: Player)
 	publishBallot()
 end
 
-local function admit(p: Player, mapId: string)
+local function admit(p: Player, mapId: string, explore: string?)
+	p:SetAttribute("VFExploreMap", explore)
 	p:SetAttribute("VFDeployedAt", workspace:GetServerTimeNow())
 	p:SetAttribute("VFDeployReady", mapId)
 end
 
 local function finishBallot(now: number)
-	local winner = Ballot.winner(ballot, now, rotation, ReplicatedStorage:GetAttribute("VFRotationMap"))
+	local winner = Ballot.winner(ballot, now, rotation, ReplicatedStorage:GetAttribute("VFRotationMap"), ReplicatedStorage:GetAttribute("VFNextMap"))
 	local expired = ballot.expires and now >= ballot.expires
 	if not winner and not expired then
 		return
@@ -203,20 +216,15 @@ local function finishBallot(now: number)
 	end
 end
 
-local function rotate()
-	local current = ReplicatedStorage:GetAttribute("VFRotationMap")
-	local choices = {}
-	for _, map in rotation.List() do
-		if map.id ~= current then
-			table.insert(choices, map.id)
-		end
-	end
-	ReplicatedStorage:SetAttribute("VFRotationMap", choices[math.random(#choices)])
+local function rotate(completed: string?)
+	local current = completed or ReplicatedStorage:GetAttribute("VFRotationMap")
+	ReplicatedStorage:SetAttribute("VFNextMap", rotation.Next(current).id)
 end
 function MenuService.Start()
 	generation += 1
 	local token = generation
 	ReplicatedStorage:SetAttribute("VFRotationMap", "DeadHarbor")
+	ReplicatedStorage:SetAttribute("VFNextMap", "DeadHarbor")
 	flags = FeatureFlags.new()
 	ReplicatedStorage:SetAttribute("VFLocalQueue", localQueue)
 	ReplicatedStorage:SetAttribute("VFMatchmakingEnabled", flags.MatchmakingEnabled)
@@ -313,7 +321,7 @@ function MenuService.Start()
 			elseif action == "SetOperator" then
 				if
 					typeof(value) == "string"
-					and session.profile.owned[value]
+					and session.profile.owned[value] == true
 					and MenuData.Operator(value)
 					and not player:GetAttribute("VFDeployReady")
 				then
@@ -321,6 +329,25 @@ function MenuService.Start()
 					player:SetAttribute("VFOperator", value)
 					ProfileStore.MarkDirty(player)
 				end
+			elseif action == "SetUtility" then
+				local allowed = Utilities.CanSelect(value, {
+					ready = true,
+					available = utilityAvailable,
+					deployed = player:GetAttribute("VFDeployReady") ~= nil,
+					queued = ballot.members[player.UserId] ~= nil,
+				})
+				if allowed then
+					local id = Utilities.Sanitize(value)
+					if session.profile.equipped.Utility ~= id then
+						session.profile.equipped.Utility = id
+						player:SetAttribute("VFUtility", id)
+						ProfileStore.MarkDirty(player)
+					end
+				end
+				r:FireClient(player, "UtilitySelection", {
+					ok = allowed,
+					selected = Utilities.Sanitize(session.profile.equipped.Utility),
+				})
 			elseif action == "SetArcBuild" then
 				if not player:GetAttribute("VFDeployReady") and Arc.valid(value) then
 					session.profile.arcBuild = value
@@ -358,7 +385,24 @@ function MenuService.Start()
 				unqueue(player)
 				if action == "ReturnLobby" then
 					player:SetAttribute("VFDeployReady", nil)
+					player:SetAttribute("VFExploreMap", nil)
 				end
+			elseif action == "ExploreMap" then
+				-- Existing alternate layouts are available as solo exploration, not
+				-- the harbor's mission. Reserve the same one-arena deployment slot.
+				if type(value) ~= "string" or #value > 32 or value == "DeadHarbor" or not rotation.Get(value)
+					or not allowedMap("DeadHarbor") or player:GetAttribute("VFDeployReady")
+					or ballot.count > 0 or ReplicatedStorage:GetAttribute("VFMatchPhase") == "Results" then
+					r:FireClient(player, "Unavailable")
+					return
+				end
+				for _, peer in Players:GetPlayers() do
+					if peer:GetAttribute("VFDeployReady") == "DeadHarbor" then
+						r:FireClient(player, "VoteBusy")
+						return
+					end
+				end
+				admit(player, "DeadHarbor", value)
 			elseif action == "Deploy" or action == "Queue" then
 				local joining = action == "Queue"
 				local mapId = if joining then "DeadHarbor" else value
@@ -371,6 +415,10 @@ function MenuService.Start()
 					local n = 0
 					for _, peer in Players:GetPlayers() do
 						if peer:GetAttribute("VFDeployReady") == "DeadHarbor" then
+							if peer:GetAttribute("VFExploreMap") then
+								r:FireClient(player, "VoteBusy")
+								return
+							end
 							n += 1
 						end
 					end
@@ -435,6 +483,15 @@ return {
 	Rotate = rotate,
 	Start = MenuService.Start,
 	Stop = MenuService.Stop,
+	-- A completed PvP match is a career statistic. No reward rate is implied.
+	RecordMatch = function(player: Player)
+		local session = sessions[player]
+		if session then
+			session.profile.matches += 1
+			ProfileStore.MarkDirty(player)
+			player:SetAttribute("VFMatches", session.profile.matches)
+		end
+	end,
 	RecordShot = function(player: Player, hit: boolean)
 		MenuService.RecordShot(player, hit)
 	end,

@@ -40,35 +40,51 @@ local function sky()
 	-- Deployment and the lobby switch independently. Do not leave a tween
 	-- running that can overwrite the new map's exposure after a fast deploy.
 	local tier = quality.preset()
-	local pressure, frames, elapsed = 0, 0, 0
-	game:GetService("RunService").PreRender:Connect(function(dt)
-		if pressure >= 2 or not clouds.Enabled or dt > 0.2 then
-			return
+	local pressure, recovery, frames, elapsed = 0, 0, 0, 0
+	local optional: { [PostEffect]: boolean } = {}
+	for _, effect in lighting:GetChildren() do
+		if effect:IsA("SunRaysEffect") or effect:IsA("BloomEffect") then
+			optional[effect] = effect.Enabled
+		end
+	end
+	local function budget()
+		local busy = pressure >= 2
+		quality.setConstrained(busy)
+		local simple = quality.low() or busy
+		clouds.Enabled = not simple
+		for effect, enabled in optional do
+			if effect.Parent then
+				effect.Enabled = enabled and not simple
+			end
+		end
+	end
+	local function sample(dt: number): boolean
+		if dt > 0.2 or quality.menuOpen() then
+			return false
 		end
 		elapsed += dt
 		frames += 1
-		if elapsed >= 1.25 then
-			pressure = quality.weatherPressure(pressure, elapsed, frames)
-			frames, elapsed = 0, 0
-			if pressure == 2 then
-				clouds.Enabled = false
-			end
+		if elapsed < 1.25 then
+			return false
 		end
-	end)
+		pressure, recovery = quality.weatherWindow(pressure, recovery, elapsed, frames)
+		frames, elapsed = 0, 0
+		return quality.constrained() ~= (pressure >= 2)
+	end
 	local function weather(harbor: boolean)
 		if quality.preset() ~= tier then
 			tier = quality.preset()
-			pressure, frames, elapsed = 0, 0, 0
+			pressure, recovery, frames, elapsed = 0, 0, 0, 0
 		end
 		local simple = quality.low()
-		clouds.Enabled = not simple and pressure < 2
+		budget()
 		clouds.Cover = if harbor then 0.68 else 0.42
 		clouds.Color = if harbor then rgb("889DB2") else rgb("9DB2C9")
-		bloom.Intensity = if simple then 0.055 elseif harbor then 0.24 else 0.105
-		bloom.Size = if simple then 20 else 32
+		bloom.Intensity = if simple then 0.055 elseif harbor then 0.12 else 0.105
+		bloom.Size = if simple then 20 elseif harbor then 26 else 32
 		bloom.Threshold = if harbor then 1.35 else 1.65
 	end
-	return weather, air, grade
+	return weather, air, grade, sample
 end
 
 return function()
@@ -76,7 +92,7 @@ return function()
 	if workspace:FindFirstChild("VF_Port") then
 		return
 	end
-	local weather, air, grade = sky()
+	local weather, air, grade, sample = sky()
 	-- Repaint existing cargo on the client. Retain the server collision volumes.
 	local function finish(item: Instance)
 		if not item:IsA("BasePart") then
@@ -146,6 +162,7 @@ return function()
 		require(script.Parent.HarborApron)(scene)
 	end
 	local sources: { BasePart } = {}
+	local halos: { [BillboardGui]: boolean } = {}
 	for _, spec in harbor.floodlights do
 		local x, z, h = table.unpack(spec)
 		local tip = v(x, h, z)
@@ -160,8 +177,10 @@ return function()
 			local lamp = part("Flood", center, v(1.12, 0.06, 0.90), hue)
 			lamp.Material = Enum.Material.Neon
 			lamp.CFrame = hood.CFrame * CFrame.new(0, -0.17, 0)
-			if not quality.low() then
+			do
 				local glow = Instance.new("BillboardGui")
+				halos[glow] = true
+				glow.Enabled = false
 				glow.Size = UDim2.fromScale(8, 8)
 				glow.StudsOffsetWorldSpace = v(0, -0.18, 0)
 				glow.LightInfluence = 0
@@ -268,7 +287,9 @@ return function()
 			end
 			if item:IsA("SurfaceGui") or item:IsA("BillboardGui") then
 				tracked[item] = true
-				savedGui[item] = item.Enabled
+				if not item:IsA("BillboardGui") or not halos[item] then
+					savedGui[item] = item.Enabled
+				end
 			elseif item:IsA("BasePart") then
 				tracked[item] = true
 				savedReflect[item] = item.Reflectance
@@ -302,6 +323,9 @@ return function()
 			end
 		end
 		local lit = quality.lights() and activeMap == "DeadHarbor"
+		for glow in halos do
+			glow.Enabled = lit
+		end
 		for _, light in lights do
 			light.Enabled = lit
 		end
@@ -361,6 +385,12 @@ return function()
 	applyPreset()
 	player:GetAttributeChangedSignal("VFGraphicsPreset"):Connect(function()
 		applyPreset()
+	end)
+	-- Change only local lighting and cosmetic emitters on budget transitions.
+	game:GetService("RunService").PreRender:Connect(function(dt)
+		if sample(dt) then
+			syncLights()
+		end
 	end)
 	player:GetAttributeChangedSignal("VFMenuOpen"):Connect(syncLights)
 	player:GetAttributeChangedSignal("VFDeployReady"):Connect(syncLights)

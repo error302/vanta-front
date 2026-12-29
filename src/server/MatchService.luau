@@ -16,6 +16,8 @@ local active, pvp, returning = false, false, false
 local round, elapsed = 0, 0
 local roster: { Player } = {}
 local spawned: { [number]: number } = {}
+-- Survives a halftime or round transition, but never a new match.
+local participants: { [Player]: boolean } = {}
 local function send(key: string, value: any)
 	if rs:GetAttribute(key) ~= value then
 		rs:SetAttribute(key, value)
@@ -46,6 +48,16 @@ local function publish()
 				else f.owner
 		)
 	end
+	-- Both score-limit and clock paths publish here. Consume the roster once
+	-- before the results screen opens, even if a player leaves immediately.
+	if pvp and s.Phase == "Results" and s.Result and next(participants) then
+		for _, player in roster do
+			if participants[player] and player:GetAttribute("VFDeployReady") == "DeadHarbor" then
+				menu.RecordMatch(player)
+			end
+		end
+		table.clear(participants)
+	end
 	send("VFMatchPhase", s.Phase)
 end
 local spawnDeadline = 0
@@ -58,6 +70,7 @@ local function invalidate()
 	end
 end
 local function startMatch()
+	table.clear(participants)
 	invalidate()
 	elapsed = 0
 	arena.clear()
@@ -68,6 +81,10 @@ local function startMatch()
 		arena.build(rs:GetAttribute("VFRotationMap") or "DeadHarbor", s.mode.id)
 	elseif #roster == 1 then
 		s.Phase = "Active"
+		local explore = roster[1]:GetAttribute("VFExploreMap")
+		if type(explore) == "string" then
+			arena.build(explore, "EXPLORE")
+		end
 	end
 	for _, p in roster do
 		p:SetAttribute("VFRoundKills", 0)
@@ -86,6 +103,7 @@ local function sync(leaving: Player?)
 			table.insert(nextRoster, p)
 		else
 			rules.RemovePlayer(s, p.UserId)
+			participants[p] = nil
 			spawned[p.UserId] = nil
 			arena.forget(p.UserId)
 			p:SetAttribute("VFTeam", nil)
@@ -93,6 +111,7 @@ local function sync(leaving: Player?)
 		end
 	end
 	if leaving then
+		participants[leaving] = nil
 		rules.RemovePlayer(s, leaving.UserId)
 	end
 	if first then
@@ -155,17 +174,21 @@ function MatchService.Spawn(p: Player): CFrame?
 	if not team or (pvp and s.out[p.UserId]) then
 		return nil
 	end
-	local others = if pvp then peers(p) else require(script.Parent.HarborOpponents).Threats()
+	local explore = p:GetAttribute("VFExploreMap") ~= nil
+	local others = if pvp then peers(p) elseif explore then {} else require(script.Parent.HarborOpponents).Threats()
 	local cf, sector = arena.spawn(
 		team,
 		s.half or s.attack == "Vanta",
 		not pvp or s.mode.flipSpawns,
 		others,
 		p.UserId,
-		if pvp then nil else rs:GetAttribute("RelayIndex") or 1
+		if pvp or explore then nil else rs:GetAttribute("RelayIndex") or 1
 	)
 	p:SetAttribute("VFEntry", sector)
 	spawned[p.UserId] = round
+	if pvp and s.Phase == "Active" then
+		participants[p] = true
+	end
 	return cf
 end
 function MatchService.CanDamage(p: Player, v: Player): boolean
@@ -328,6 +351,7 @@ function MatchService.Stop(_kernel)
 	end
 	table.clear(connections)
 	table.clear(watchers)
+	table.clear(participants)
 	table.clear(roster)
 	send("VFHarborPlayers", 0)
 	active = false

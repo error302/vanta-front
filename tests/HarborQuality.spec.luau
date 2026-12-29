@@ -93,6 +93,24 @@ check(quality.weatherPressure(0, 1.26, 26) == 1, "one slow window keeps full wea
 check(quality.weatherPressure(1, 1.26, 26) == 2, "two slow windows shed volumetrics")
 check(quality.weatherPressure(1, 1.26, 57) == 0, "a recovered GPU keeps volumetrics")
 check(quality.weatherPressure(1, 1.5, 45) == 0, "30 FPS is within budget")
+local pressure, good = quality.weatherWindow(1, 0, 1.5, 30)
+check(pressure == 2 and good == 0, "shed only after sustained misses")
+quality.setConstrained(true)
+check(not quality.lights() and quality.rate(220) == 0, "cosmetic work stops on overload")
+for _ = 1, 3 do
+	pressure, good = quality.weatherWindow(pressure, good, 1.5, 64)
+	check(pressure == 2, "short recovery cannot oscillate effects")
+end
+pressure, good = quality.weatherWindow(pressure, good, 1.5, 51)
+check(good == 0 and pressure == 2, "reset interrupted recovery")
+for _ = 1, 4 do
+	pressure, good = quality.weatherWindow(pressure, good, 1.5, 64)
+end
+check(pressure == 0 and good == 0, "stable performance restores effects")
+quality.setConstrained(false)
+check(not quality.mapMoved(0.12, 2*math.pi, 190, 115.6), "jitter and angle wrap reuse the lens")
+check(quality.mapMoved(0.31, 0, 190, 115.6), "horizontal travel refreshes")
+check(quality.mapMoved(0, 0.01, 190, 115.6), "turning refreshes")
 local radius = quality.mapViewRadius(550, 12)
 check(radius > 80 and radius < 83, "550 studs up at 12 degrees sees just over 80 studs")
 check(quality.mapViewRadius(0, 12) == 0, "Zero height sees nothing")

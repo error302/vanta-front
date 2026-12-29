@@ -8,7 +8,7 @@ local catalog = require("../src/shared/TrialArsenal")
 local feel = require("../src/shared/WeaponFeel")
 local V = rb.Vector3
 local t, phase, pvp = 100, "Active", true
-local players, sessions, parent, effects = {}, {}, {}, {}
+local players, sessions, parent, effects, effectObjects = {}, {}, {}, {}, {}
 local tick, contact
 local function instance(class)
 	local node = { attrs = {}, ClassName = class }
@@ -33,6 +33,7 @@ local function instance(class)
 	return node
 end
 local world = instance("Workspace")
+world:SetAttribute("VFStandardKitOnly", true)
 function world:GetServerTimeNow()
 	return t
 end
@@ -43,7 +44,7 @@ function world:GetPartBoundsInRadius()
 	return { contact.Instance, contact.Instance }
 end
 local store = instance("ReplicatedStorage")
-store.shared = { FieldKit = kit, TrialArsenal = catalog, WeaponFeel = feel }
+store.shared = { FieldKit = kit, TrialArsenal = catalog, WeaponFeel = feel, UtilityCatalog = require("../src/shared/UtilityCatalog") }
 local game = {
 	PlaceId = 85291622942077,
 	GameId = 10787650062,
@@ -79,6 +80,7 @@ local game = {
 	Debris = {
 		AddItem = function(_, item, seconds)
 			effects[item.Name] = seconds
+			effectObjects[item.Name] = item
 		end,
 	},
 	TweenService = {
@@ -108,12 +110,13 @@ local gear = loadServer("FieldEquipment")
 local damage = loadServer("DuelDamage")
 assert(not catalog.available(true, game.PlaceId, game.GameId, true))
 assert(catalog.available(true, game.PlaceId, game.GameId, false))
-assert(gear.enabled and inv.enabled and not catalog.available(false, game.PlaceId, game.GameId))
+assert(gear.enabled and inv.enabled and catalog.available(false, game.PlaceId, game.GameId))
+assert(not catalog.available(false, game.PlaceId, game.GameId, true))
 assert(not kit.available(false, 0, 0) and not kit.available(false, game.PlaceId, 99))
 assert(not kit.available(false, 1, game.GameId) and kit.available(true, game.PlaceId, game.GameId))
 local function spawn(p, team)
 	local c, h, head = instance("Model"), instance("Humanoid"), instance("BasePart")
-	h.Parent, h.Health, head.Parent = c, 100, c
+	h.Parent, h.Health, h.MaxHealth, head.Parent = c, 100, 100, c
 	function h:TakeDamage(amount)
 		self.Health = math.max(0, self.Health - amount)
 	end
@@ -131,7 +134,7 @@ local function spawn(p, team)
 	p:SetAttribute("VFStartSlot", "Melee")
 	local s = { body = h, inHarbor = true, round = 5, state = { dodgeEnd = 0 }, nextPulse = 0, shieldUntil = 0 }
 	sessions[p] = s
-	gear.spawn(c, h)
+	gear.spawn(c, h, p:GetAttribute("VFUtility"))
 	h:SetAttribute("VFFrag", 1)
 	h:SetAttribute("VFSmoke", 1)
 	inv.spawn(p, s)
@@ -199,6 +202,10 @@ assert(not tick)
 use("Frag")
 tick(0.1)
 assert(h.attrs.VFFrag == 0 and victim.body.Health == 0 and eliminations == 2 and kit.points(c) == 200)
+assert(effects.VF_Burst == 2.4, "replicated cosmetic marker remains available after the short fallback glow")
+local marker = effectObjects.VF_Burst
+assert(marker.attrs.VFImpactAt == t and marker.Parent == world and marker.CanQuery == false and marker.CanCollide == false,
+	"the accepted burst creates a timestamped inert presentation marker")
 local function streak(i)
 	gear.streak(a, s, sessions, match, i)
 end
@@ -245,6 +252,50 @@ local fresh = spawn(a, "Vanta")
 tick(0.1)
 assert(victim.body.Health == 100 and not tick)
 assert(fresh.body.attrs.VFFrag == 1 and kit.points(a.Character) == 0 and not fresh.body.attrs.VFTier1)
+-- The utility choice is snapshotted from the server at spawn. Full-health
+-- and rejected requests do not consume a charge, and repair never targets others.
+a:SetAttribute("VFUtility", "RepairPatch")
+local repair = spawn(a, "Vanta")
+assert(repair.body.attrs.VFUtility == "RepairPatch" and repair.body.attrs.VFSmoke == 1)
+local function useRepair(valid)
+	repair.nextPulse = 0
+	gear.use(a, repair, "Smoke", a.Character.Head.CFrame.LookVector, function() return valid end,
+		function() error("repair must not affect a target") end, function() return false end)
+end
+useRepair(true)
+assert(repair.body.attrs.VFSmoke == 1 and repair.body.Health == 100 and not tick)
+repair.body.Health = 50
+useRepair(false)
+assert(repair.body.attrs.VFSmoke == 1 and repair.body.Health == 50)
+useRepair(true)
+assert(repair.body.attrs.VFSmoke == 0 and repair.body.Health == 80 and not tick)
+useRepair(true)
+assert(repair.body.Health == 80, "spent utility cannot restore twice")
+local freshRepair = spawn(a, "Vanta")
+assert(freshRepair.body.attrs.VFUtility == "RepairPatch" and freshRepair.body.attrs.VFSmoke == 1)
+a:SetAttribute("VFUtility", "Smoke")
+-- Test real inventory in the canonical session with owner kit selection enabled.
+world:SetAttribute("VFStandardKitOnly", false)
+inv = loadServer("TrialInventory")
+local unselected = spawn(a, "Vanta")
+a:SetAttribute("VFTrialPrimary", nil)
+a:SetAttribute("VFSide", nil)
+a:SetAttribute("VFMelee", nil)
+a:SetAttribute("VFStartSlot", nil)
+inv.spawn(a, unselected)
+assert(unselected.body.attrs.VFWeapon == "ar_01" and unselected.body.attrs.VFCapacity == 24)
+assert(unselected.body.attrs.VFReserve == nil, "factory behavior without an accepted kit")
+local chosen = spawn(a, "Vanta")
+a:SetAttribute("VFStartSlot", "Gun")
+inv.spawn(a, chosen)
+assert(chosen.slots.Gun == "sr_01" and chosen.body.attrs.VFWeapon == "sr_01")
+assert(chosen.body.attrs.VFCapacity == catalog.get("sr_01").capacity)
+inv.cycle(chosen, 200)
+assert(chosen.body.attrs.VFWeapon == "side_02")
+inv.cycle(chosen, 201)
+assert(chosen.body.attrs.VFWeapon == "Baton")
+inv.spawn(a, chosen)
+assert(chosen.body.attrs.VFWeapon == "sr_01", "respawn must restore chosen primary")
 game.GameId = 1
 assert(not loadServer("TrialInventory").enabled and not loadServer("FieldEquipment").enabled)
 print(

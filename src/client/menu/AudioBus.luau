@@ -42,7 +42,7 @@ local fallbacks: { [string]: Fallback } = {
 	queue = { file = "electronicpingshort.wav", pitch = 1.05, volume = 0.46 },
 	deploy = { file = "bass.mp3", pitch = 0.9, volume = 0.85 },
 }
-local nextHover = 0
+local nextHover, nextConfirm = 0, 0
 
 function AudioBus.Cue(name: string, bus: BusName?): boolean
 	local id = BrandAssets.Audio[name]
@@ -56,6 +56,14 @@ function AudioBus.Cue(name: string, bus: BusName?): boolean
 			return false
 		end
 		nextHover = os.clock() + 0.12
+	elseif name == "confirm" then
+		-- A selection and its menu callback can acknowledge the same input.
+		local now = os.clock()
+		if now < nextConfirm then
+			return false
+		end
+		nextConfirm = now + 0.06
+		nextHover = now + 0.12
 	end
 	local target = groups[bus or "Interface"]
 	local sound = Instance.new("Sound")

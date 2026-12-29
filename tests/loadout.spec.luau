@@ -140,7 +140,7 @@ check(stateR.reason == "Invalid", "rejection reason kept")
 check(selection.Equipped(stateR).primary == "sr_01", "rejected request does not claim equipped")
 check(selection.ReasonText("Invalid"):find("not valid") ~= nil, "reason text shown")
 
--- Intentional Studio-only gate denial and existing eligibility.
+-- Canonical session eligibility and explicit factory-only fallback.
 for _, id in
 	{
 		"sr_01",
@@ -155,12 +155,15 @@ end
 local gatedAttrs = { VFTrialPrimary = "sr_01", VFSide = "side_02", VFMelee = "Baton", VFStartSlot = "Gun" }
 check(
 	spawn(gatedAttrs, false).primary == "ar_01" and spawn(gatedAttrs, false).start == "Gun",
-	"published spawn stays ARC-7"
+	"factory-only spawn stays ARC-7"
 )
 check(spawn(gatedAttrs, true).primary == "sr_01", "canonical Studio spawn uses selection")
 check(arsenal.available(true, 0, 0), "offline Studio eligibility unchanged")
 check(arsenal.available(true, 85291622942077, 10787650062), "canonical Studio eligibility unchanged")
-check(not arsenal.available(false, 85291622942077, 10787650062), "published eligibility unchanged")
+check(arsenal.available(false, 85291622942077, 10787650062), "canonical live kit allowed")
+check(not arsenal.available(false, 85291622942077, 10787650062, true), "factory-only canonical override")
+check(not arsenal.available(false, 1, 10787650062), "noncanonical live kit denied")
+check(not arsenal.available(false, 0, 0), "offline live kit denied")
 check(not arsenal.available(true, 85291622942077, 1), "universe lock unchanged")
 check(not arsenal.available(true, 1, 10787650062), "place lock unchanged")
 

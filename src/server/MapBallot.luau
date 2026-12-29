@@ -71,11 +71,14 @@ function Ballot.tally(b: State): { [string]: number }
 end
 
 -- Break positive ties uniformly. No votes delegates to the existing rotation.
-function Ballot.winner(b: State, now: number, rotation: any, current: string?): string?
+function Ballot.winner(b: State, now: number, rotation: any, current: string?, suggested: string?): string?
 	if not b.ends or now < b.ends or b.count < 2 then
 		return nil
 	end
 	local totals = Ballot.tally(b)
+	if not next(totals) and suggested and rotation.Get(suggested) then
+		return suggested
+	end
 	local first = rotation.Next(current, totals).id
 	if not totals[first] then
 		return first

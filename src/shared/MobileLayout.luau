@@ -133,11 +133,19 @@ function M.portraitBands(x: number, y: number, originY: number, insetY: number, 
 		-- the active row so capture progress stays above the reticle.
 		rewardTop = headerY + (if match then 99 * matchScale + 3 else 48 * soloScale + 24 * pillScale + 6)
 	end
+	-- A transient award must fit between the objective and the tier row.
+	-- Narrow phones already show the icon, status and timer on the row itself.
+	local noticeTop = headerY + (if match then 99 * matchScale else 48 * soloScale + 24 * pillScale) + 5
+	local free = x - 40 - 28 * fit.scale - 6 - left
+	local noticeScale = math.min(0.56, free / 452, (rewardTop - 4 - noticeTop) / 68)
 	local rewardBottom = rewardTop + 139 * rewardScale
 	local captureScale = math.clamp(math.min(x / 1610, y / 870), 0.56, 1.04)
 	return {
 		perksY = perksY,
 		rewardBottom = rewardBottom,
+		noticeTop = noticeTop,
+		noticeCenter = left + free / 2,
+		noticeScale = if noticeScale >= 0.45 then noticeScale else 0,
 		captureY = math.max(y * 0.342, rewardBottom + 5 + 21 * captureScale),
 		rewardX = rewardX,
 		headerX = headerX,

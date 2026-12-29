@@ -1,10 +1,12 @@
 --!strict
--- Trial selection is Studio only. Live sessions use the fixed factory slots below.
+-- Session presets are available in the canonical experience; explicit factory-only rehearsals still use fixed slots.
 local A = {}
--- DEV_ONLY release rehearsal can only narrow access. It never grants trials.
+-- The owner requested selectable session presets in the canonical private game.
+-- Factory-only rehearsal remains an explicit opt-out. Never open other experiences.
 function A.available(isStudio: boolean, placeId: number, universeId: number, standardOnly: boolean?): boolean
-	return isStudio and not standardOnly
-		and (placeId == 0 or (placeId == 85291622942077 and universeId == 10787650062))
+	return not standardOnly
+		and ((isStudio and placeId == 0 and universeId == 0)
+			or (placeId == 85291622942077 and universeId == 10787650062))
 end
 
 local function profile(
@@ -141,10 +143,10 @@ local function finiteToken(value: any): number?
 	return nil
 end
 
--- What TrialInventory equips on match entry and on every respawn. Outside
--- Studio the trial catalog stays closed and the factory ARC-7 kit is returned.
-function A.spawn(studio: boolean, primary: any, secondary: any, melee: any, start: any): Selection
-	if not studio then
+-- What TrialInventory equips on match entry and on every respawn.
+-- Outside the allowed session, the standard factory kit remains the fallback.
+function A.spawn(available: boolean, primary: any, secondary: any, melee: any, start: any): Selection
+	if not available then
 		return {
 			primary = "ar_01",
 			secondary = "side_01",

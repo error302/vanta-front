@@ -9,6 +9,7 @@ local controls = require(script.Parent.ControlMath)
 local shell = require(script.Parent.ZeroShell)
 local melee = require(script.Parent.MeleeProp)
 local harborKit = require(script.Parent.HarborKit)
+local roster = require(game.ReplicatedStorage.shared.MenuData)
 local players = game:GetService("Players")
 local folder: Instance? = game.ReplicatedStorage:WaitForChild("VF_Cyber", 3)
 local function resolve(): Instance?
@@ -84,10 +85,18 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 	-- and its external weapon reference stable when changing kits in the lobby.
 	local bodyCount = #parts
 	local operator = ""
+	local lastRequest: string? = nil
 	local actor: Player? = nil
 	local function dress()
-		local id = if actor and actor:GetAttribute("VFOperator") == "op_nova" then "op_nova" else "op_zero"
-		if operator == id or bodyCount == 0 then
+		-- Resolve the replicated selection only on a change. Ownership stays on the server.
+		local requested = actor and actor:GetAttribute("VFOperator")
+		local key = if type(requested) == "string" then requested else "op_zero"
+		if key == lastRequest or bodyCount == 0 then
+			return
+		end
+		lastRequest = key
+		local id = if roster.Operator(key) then key else "op_zero"
+		if operator == id then
 			return
 		end
 		for i = #parts, bodyCount + 1, -1 do
@@ -97,17 +106,19 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 			table.remove(centers)
 		end
 		table.clear(poses)
-		if id == "op_nova" then
-			skins.Head = harborKit(id, suit, parts, centers, bones)
-		else
-			if operator == "op_nova" then
-				for i = 1, bodyCount do
-					local piece = parts[i]
-					if piece:IsA("MeshPart") then
-						tone(piece)
-					end
+		-- HarborKit tints the shared undersuit for NOVA and ECHO. Reapply the
+		-- renderer's base finish before the next outfit reuses those meshes.
+		if operator == "op_nova" or operator == "op_echo" then
+			for i = 1, bodyCount do
+				local piece = parts[i]
+				if piece:IsA("MeshPart") then
+					tone(piece)
 				end
 			end
+		end
+		if id ~= "op_zero" then
+			skins.Head = harborKit(id, suit, parts, centers, bones)
+		else
 			local head = shell(parts, centers, bones)
 			head.Parent = suit
 			skins.Head = head

@@ -5,7 +5,7 @@ local storage = game:GetService("ReplicatedStorage")
 local run = game:GetService("RunService")
 local config = require(storage.shared.DeadHarbor)
 
-return function(map: Instance, linkState: (number, Model, Vector3) -> string)
+return function(map: Instance, linkState: (number, Model, Vector3) -> string, rotate: ((string) -> ())?)
 	local index, hold, elapsed = 1, 0, 0
 	local deadline = 0
 	local status = "CLEAR"
@@ -32,7 +32,7 @@ return function(map: Instance, linkState: (number, Model, Vector3) -> string)
 		local now = workspace:GetServerTimeNow()
 		local deployed = {}
 		for _, p in players:GetPlayers() do
-			if p:GetAttribute("VFDeployReady") == "DeadHarbor" then
+			if p:GetAttribute("VFDeployReady") == "DeadHarbor" and not p:GetAttribute("VFExploreMap") then
 				table.insert(deployed, p)
 			end
 		end
@@ -51,9 +51,7 @@ return function(map: Instance, linkState: (number, Model, Vector3) -> string)
 			end
 			for _, p in deployed do
 				if p.Parent == players then
-					task.spawn(function()
-						p:LoadCharacterAsync()
-					end)
+					p:SetAttribute("VFDeployReady", nil)
 				end
 			end
 			index, deadline = 1, 0
@@ -113,6 +111,9 @@ return function(map: Instance, linkState: (number, Model, Vector3) -> string)
 		if expired or index > #config.relays then
 			finishTime = if expired then nil else math.max(0, config.seconds - (deadline - now))
 			storage:SetAttribute("RelayResult", if expired then "TIME EXPIRED" else "ALL RELAYS ONLINE")
+			if rotate then
+				rotate("DeadHarbor")
+			end
 			index, deadline, hold = 0, now + 6, 0
 		end
 		publish()

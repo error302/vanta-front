@@ -226,6 +226,12 @@ function A.icon(p: Instance, id: string, x: number, y: number, c: Color3, factor
 		circle(f, 21, 21, 5, c)
 	elseif id == "CAPACITOR" then
 		path({ 30, 4, 13, 23, 26, 21, 13, 38 }, 5)
+	elseif id == "RepairPatch" then
+		-- Original utility pictogram, consistent with the existing health plus.
+		local patch = frame(f, 5, 7, 32, 28, c, 0.12)
+		Instance.new("UICorner", patch).CornerRadius = UDim.new(0, 5)
+		frame(f, 15, 18, 12, 6, A.ink)
+		frame(f, 18, 15, 6, 12, A.ink)
 	elseif id == "HP" then
 		frame(f, 2, 15, 38, 12, c)
 		frame(f, 15, 2, 12, 38, c)

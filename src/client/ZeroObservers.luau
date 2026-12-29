@@ -9,6 +9,7 @@ local clips = require(storage.shared.ZeroMotion)
 local cyber = require(script.Parent.CyberView)
 local feet = require(script.Parent.Footwork)
 local quality = require(script.Parent.HarborQuality)
+local primaryVisual = require(script.Parent.FieldPrimaryVisual)
 local function create(p: Player, h: Humanoid)
 	local currentRoot: BasePart? = nil
 	-- Peer steps share the positional footstep bus so movement is audible in PvP.
@@ -37,6 +38,8 @@ local function create(p: Player, h: Humanoid)
 	name.Parent = tag
 	local nextTag = 0
 	local spark: Model? = nil
+	local alternate: Model? = nil
+	local alternateId: string? = nil
 	local shell = if view.arc then view.arc:Clone() else nil
 	if shell then
 		cyber.tone(shell)
@@ -63,7 +66,7 @@ local function create(p: Player, h: Humanoid)
 			tag.Enabled = not outside
 				and distance <= (if enemy then 68 else 105)
 				and not require(storage.shared.FieldKit).blocked(cam.CFrame.Position, root.Position)
-			name.Text = (if enemy then "▼  " else "◆  ") .. p.DisplayName
+			name.Text = (if enemy then "â–¼  " else "â—†  ") .. p.DisplayName
 			name.TextColor3 = Color3.fromHex(
 				if not enemy then "75DDFF" elseif me:GetAttribute("VFColorblind") then "FFC15C" else "FF7669"
 			)
@@ -103,8 +106,26 @@ local function create(p: Player, h: Humanoid)
 		elseif spark then
 			spark.Parent = nil
 		end
+		local selectedArt = not stowed and primaryVisual.usesPreview(id)
+		if alternate and (not selectedArt or alternateId ~= id) then
+			alternate:Destroy()
+			alternate = nil
+			alternateId = nil
+		end
+		if selectedArt and carry then
+			if not alternate then
+				alternate = primaryVisual.create(view.suit, id, carry)
+				alternateId = id
+			end
+			alternate:PivotTo(carry)
+		elseif alternate then
+			alternate.Parent = nil
+		end
+		if alternate and selectedArt and carry then
+			alternate.Parent = view.suit
+		end
 		if shell then
-			shell.LocalTransparencyModifier = if stowed or secondary then 1 else 0
+			shell.LocalTransparencyModifier = if stowed or secondary or selectedArt then 1 else 0
 		end
 		if carry and shell then
 			shell.CFrame = carry * CFrame.new(0, -0.02, -0.1627) * view.flip
@@ -117,7 +138,12 @@ local function create(p: Player, h: Humanoid)
 			if h.Parent then
 				h.DisplayDistanceType = original
 			end
-			if spark then spark:Destroy() end
+			if spark then
+				spark:Destroy()
+			end
+			if alternate then
+				alternate:Destroy()
+			end
 			view.destroy()
 		end,
 	}

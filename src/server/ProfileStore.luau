@@ -17,7 +17,9 @@ local Schema = require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Pr
 type Session = {
 	profile: Schema.Profile,
 	loaded: boolean,
-	dirty: boolean,
+	revision: number,
+	attempted: number,
+	persisted: number,
 	saving: boolean,
 }
 
@@ -76,24 +78,34 @@ function ProfileStore.Load(player: Player): Schema.Profile
 			warn("[ProfileStore] load failed for " .. player.Name .. ": " .. tostring(result))
 		end
 	end
-	sessions[player] = { profile = profile, loaded = loaded, dirty = migrated, saving = false }
+	sessions[player] = {
+		profile = profile,
+		loaded = loaded,
+		revision = if migrated then 1 else 0,
+		attempted = 0,
+		persisted = 0,
+		saving = false,
+	}
 	return profile
 end
 
 function ProfileStore.MarkDirty(player: Player)
 	local session = sessions[player]
 	if session then
-		session.dirty = true
+		session.revision += 1
 	end
 end
 
 function ProfileStore.Save(player: Player): boolean
 	local session = sessions[player]
-	if not session or not store or not session.loaded or session.saving or not session.dirty then
+	if not session or not store or not session.loaded or session.saving or session.persisted == session.revision then
 		return false
 	end
-	session.saving = true
+	-- Keep retries on one immutable snapshot. Any edit made while UpdateAsync
+	-- yields belongs to a later revision and still needs a save.
 	local snapshot = Schema.Sanitize(session.profile)
+	session.attempted = session.revision
+	session.saving = true
 	local saved = false
 	for attempt = 1, 3 do
 		local ok, err = pcall(function()
@@ -110,19 +122,63 @@ function ProfileStore.Save(player: Player): boolean
 	end
 	session.saving = false
 	if saved then
-		session.dirty = false
+		session.persisted = session.attempted
 	end
 	return saved
 end
 
-function ProfileStore.SaveAll()
-	for player in sessions do
+-- A leave or shutdown can race the periodic save. Join the single writer,
+-- then flush only edits newer than its snapshot. A failed revision already
+-- used its retry budget. Ordinary autosaves never loop on ongoing gameplay.
+local function finishSave(player: Player, session: Session)
+	while sessions[player] == session and session.loaded and session.attempted > 0 do
+		if session.saving then
+			task.wait()
+		elseif session.attempted < session.revision then
+			ProfileStore.Save(player)
+		else
+			break
+		end
+	end
+end
+
+-- The close deadline is shared across all players. A blocked request for one
+-- profile must not delay the first attempt for everyone else. Each session
+-- still has one writer, including when MenuService.Stop runs at the same time.
+local function drain(player: Player, session: Session)
+	if sessions[player] == session then
 		ProfileStore.Save(player)
+		finishSave(player, session)
+	end
+end
+
+function ProfileStore.SaveAll()
+	local pending = 0
+	for player, session in sessions do
+		if session.loaded and session.persisted ~= session.revision then
+			pending += 1
+			task.spawn(function()
+				local ok, err = pcall(drain, player, session)
+				pending -= 1
+				if not ok then
+					warn("[ProfileStore] close failed: " .. tostring(err))
+				end
+			end)
+		end
+	end
+	while pending > 0 do
+		task.wait()
 	end
 end
 
 function ProfileStore.Release(player: Player)
-	sessions[player] = nil
+	local session = sessions[player]
+	if session then
+		finishSave(player, session)
+		if sessions[player] == session then
+			sessions[player] = nil
+		end
+	end
 end
 
 -- Called once by MenuService so the shutdown path exists even if no menu
@@ -135,8 +191,6 @@ function ProfileStore.BindShutdown()
 	shutdownBound = true
 	game:BindToClose(function()
 		ProfileStore.SaveAll()
-		-- Give UpdateAsync a moment to finish; Roblox allows up to 30 s.
-		task.wait(2)
 	end)
 end
 

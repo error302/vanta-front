@@ -167,6 +167,8 @@ end
 local function buildSniper(parent: Instance)
 	local body = Instance.new("Model")
 	body.Name = "Proc_Zenith"
+	-- Fixed authored preview origin; the same cosmetic asset is mounted in play.
+	body.WorldPivot = CFrame.identity
 	local dark = hex("151B23")
 	local graphite = hex("2A3440")
 	local steel = hex("586A7C")

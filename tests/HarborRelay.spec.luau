@@ -3,29 +3,31 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local rb = require("@lune/roblox")
 local config = require("../src/shared/DeadHarbor")
-local now, respawns = 100, 0
+local now, returns, rotations = 100, 0, 0
 local beat
 local h = { Health = 0, RootPart = {} }
-local ready = nil
+local ready, exploring = nil, nil
 local player = {
 	GetAttribute = function(_, key)
-		assert(key == "VFDeployReady", "Unexpected attribute read: " .. tostring(key))
-		return ready
+		assert(key == "VFDeployReady" or key == "VFExploreMap", "Unexpected attribute read: " .. tostring(key))
+		return if key == "VFExploreMap" then exploring else ready
 	end,
 	Character = {
 		FindFirstChildOfClass = function()
 			return h
 		end,
 	},
-	LoadCharacterAsync = function()
-		respawns += 1
+	SetAttribute = function(_, key, value)
+		assert(key == "VFDeployReady" and value == nil)
+		returns += 1
+		ready = nil
 	end,
 }
 local attrs = {}
 local secondReady = nil
 local spectator = {
-	GetAttribute = function()
-		return secondReady
+	GetAttribute = function(_, key)
+		return if key == "VFDeployReady" then secondReady else nil
 	end,
 	LoadCharacterAsync = function()
 		error("Lobby player was respawned")
@@ -88,6 +90,9 @@ create({
 	end,
 }, function()
 	return link
+end, function(map)
+	assert(map == "DeadHarbor")
+	rotations += 1
 end)
 local function walk(i, ticks, y)
 	h.RootPart.Position = pos(i, y or 3)
@@ -103,6 +108,10 @@ ready = "TrainingFacility"
 walk(1, 30)
 assert(attrs.RelayDeadline == 0, "Other map must not advance relay")
 ready = "DeadHarbor"
+exploring = "Gridshift"
+walk(1, 30)
+assert(attrs.RelayDeadline == 0, "Alternate-map exploration cannot start the harbor mission")
+exploring = nil
 h.Health = 0
 walk(1, 30)
 assert(attrs.RelayDeadline == 0, "Dead player must not advance relay")
@@ -137,14 +146,16 @@ end
 assert(attrs.RelayFinishTime and attrs.RelayFinishTime > 0, "Missing solo completion time")
 assert(attrs.RelayResult == "ALL RELAYS ONLINE" and attrs.RelayIndex == 0, "Completion must reset the relay")
 walk(3, 61)
-assert(respawns == 1 and attrs.RelayIndex == 1 and not attrs.RelayResult, "Death must respawn and restart the relay")
+assert(returns == 1 and rotations == 1 and ready == nil and attrs.RelayIndex == 1 and not attrs.RelayResult, "Completion returns to lobby and rotates")
+ready = "DeadHarbor"
 walk(3, 902)
 assert(attrs.RelayResult == "TIME EXPIRED" and attrs.RelayIndex == 0, "90 second timer must expire the relay")
 walk(3, 61)
-assert(respawns == 2 and attrs.RelayIndex == 1 and not attrs.RelayResult, "Timeout must respawn and restart the relay")
+assert(returns == 2 and rotations == 2 and ready == nil and attrs.RelayIndex == 1 and not attrs.RelayResult, "Timeout returns to lobby and rotates")
+ready = "DeadHarbor"
 -- A second deployment cancels partial captures and pending result respawns.
 for _, phase in { "capture", "combat", "win", "timeout" } do
-	local previous = respawns
+	local previous = returns
 	if phase == "capture" then
 		walk(1, 10)
 	elseif phase == "combat" then
@@ -164,7 +175,7 @@ for _, phase in { "capture", "combat", "win", "timeout" } do
 		attrs.RelayIndex == 1 and attrs.RelayDeadline == 0 and attrs.RelayHold == 0 and not attrs.RelayResult,
 		"Solo leaked into TDM"
 	)
-	assert(respawns == previous, "Stale solo reset during TDM")
+	assert(returns == previous, "Stale solo reset during TDM")
 	secondReady = nil
 	walk(3, 1)
 	assert(attrs.RelayIndex == 1 and attrs.RelayDeadline > 0 and attrs.RelayHold == 0, "Solo did not resume cleanly")

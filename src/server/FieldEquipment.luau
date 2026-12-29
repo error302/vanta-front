@@ -6,9 +6,12 @@ local feel = require(storage.shared.WeaponFeel)
 local debris = game:GetService("Debris")
 local run = game:GetService("RunService")
 local fieldImpact = require(script.Parent.FieldImpact)
+local Utilities = require(storage.shared.UtilityCatalog)
 local gear = {}
 gear.enabled = kit.available(run:IsStudio(), game.PlaceId, game.GameId)
-function gear.spawn(c: Model, h: Humanoid)
+function gear.spawn(c: Model, h: Humanoid, utility: unknown?)
+	h:SetAttribute("VFUtility", if gear.enabled then Utilities.Sanitize(utility) else nil)
+	h:SetAttribute("VFRepairAt", nil)
 	c:SetAttribute("VFFlagCaptures", 0)
 	c:SetAttribute("VFShield", nil)
 	for i, name in kit.perks do
@@ -103,7 +106,7 @@ function gear.streak(player: Player, s: any, sessions: any, match: any, requeste
 		end
 	end
 end
-local function orb(name: string, pos: Vector3, size: number, color: string)
+local function orb(name: string, pos: Vector3, size: number, color: string, unparented: boolean?)
 	local ball = Instance.new("Part")
 	ball.Name = name
 	ball.Shape = Enum.PartType.Ball
@@ -115,7 +118,9 @@ local function orb(name: string, pos: Vector3, size: number, color: string)
 	ball.Size = Vector3.one * size
 	ball.Color = Color3.fromHex(color)
 	ball.Position = pos
-	ball.Parent = workspace
+	if not unparented then
+		ball.Parent = workspace
+	end
 	return ball
 end
 function gear.use(
@@ -182,6 +187,19 @@ function gear.use(
 	if s.body:GetAttribute(attr) ~= 1 then
 		return
 	end
+	-- Same utility key and charge; only a server-confirmed lobby choice
+	-- changes its effect. Repair is fictional avatar self-support.
+	if action == "Smoke" and s.body:GetAttribute("VFUtility") == "RepairPatch" then
+		local repaired = Utilities.RepairHealth(s.body.Health, s.body.MaxHealth)
+		if not repaired then
+			return
+		end
+		s.body:SetAttribute(attr, 0)
+		s.nextPulse = now + 0.65
+		s.body.Health = repaired
+		s.body:SetAttribute("VFRepairAt", workspace:GetServerTimeNow())
+		return
+	end
 	s.body:SetAttribute(attr, 0)
 	s.nextPulse = now + (if s.body:GetAttribute("VFPerk3") == "CAPACITOR" then 0.55 else 0.65)
 	s.shieldUntil = 0
@@ -223,13 +241,17 @@ function gear.use(
 			debris:AddItem(cloud, 7)
 			return
 		end
-		local burst = orb("VF_Burst", pos, 3, "FFB755")
+		-- Replicated presentation marker, retained long enough for a client to
+		-- observe it even if the short fallback glow has already faded.
+		local burst = orb("VF_Burst", pos, 3, "FFB755", true)
+		burst:SetAttribute("VFImpactAt", workspace:GetServerTimeNow())
 		burst.Material = Enum.Material.Neon
 		burst.Transparency = 0.42
+		burst.Parent = workspace
 		game:GetService("TweenService")
 			:Create(burst, TweenInfo.new(0.3), { Size = Vector3.one * 22, Transparency = 1 })
 			:Play()
-		debris:AddItem(burst, 0.35)
+		debris:AddItem(burst, 2.4)
 		fieldImpact(workspace, pos, collision, params, character, eligible, hit)
 	end)
 end

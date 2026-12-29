@@ -1,0 +1,22 @@
+local policy = require("../src/shared/EquipmentVisualPolicy")
+local count = 0
+local function check(ok, message)
+	assert(ok, message)
+	count += 1
+end
+local full = policy.plan(0, 8, true, false, false, false, 0)
+check(full and full.light and full.haze > 0 and full.glow > 0 and full.flecks > 0, "readable layered effect")
+local low = policy.plan(0.2, 30, true, false, true, false, 0)
+check(low and not low.light and low.haze < full.haze and low.flecks < full.flecks, "low preset budget")
+local reduced = policy.plan(0.2, 30, true, false, false, true, 0)
+check(reduced and reduced.haze > 0 and reduced.glow == 0 and reduced.flecks == 0 and not reduced.light, "comfort still readable")
+check(policy.plan(0.9, 8, true, false, true, false, 0) ~= nil, "delayed replication still readable")
+check(policy.plan(1.3, 8, true, false, false, false, 0) == nil, "no stale burst")
+check(policy.plan(0, 8, false, false, false, false, 0) == nil, "no lobby burst")
+check(policy.plan(0, 8, true, true, false, false, 0) == nil, "no covered menu burst")
+check(policy.plan(0, 181, true, false, false, false, 0) == nil, "distance cap")
+check(policy.plan(0, 8, true, false, false, false, 6) == nil, "full cap")
+check(policy.plan(0, 8, true, false, true, false, 3) == nil, "low cap")
+check(policy.plan(0/0, 8, true, false, false, false, 0) == nil, "invalid event")
+check(policy.MarkerLifetime > policy.MaxReplayAge, "marker survives replay window")
+print("Equipment visual policy " .. count .. " checks passed")

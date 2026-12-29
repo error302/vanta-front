@@ -11,7 +11,7 @@ return {
 		if game.ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor" then
 			local harbor = workspace:FindFirstChild("VF_Training")
 			assert(harbor and harbor:GetAttribute("MapId") == "DeadHarbor", "Missing local harbor layout")
-			relay = require(script.Parent.HarborRelay)(harbor, require(script.Parent.HarborOpponents).LinkState)
+			relay = require(script.Parent.HarborRelay)(harbor, require(script.Parent.HarborOpponents).LinkState, require(script.Parent.MenuService).Rotate)
 			game.ReplicatedStorage:SetAttribute("VFPracticeAvailable", false)
 			local ok, message = pcall(function()
 				assert(not workspace:FindFirstChild("VF_Practice"), "Unexpected practice root")

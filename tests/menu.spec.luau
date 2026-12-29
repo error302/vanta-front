@@ -204,6 +204,25 @@ for key, value in data.DefaultProfile do
 end
 check(profile.xp == 0 and profile.shots == 0 and profile.hits == 0 and profile.matches == 0, "no fabricated stats")
 check(profile.owned.op_zero and profile.owned.op_nova and not profile.owned.op_ghost, "only starters are owned")
+do
+	local saved = { op_zero = true, op_nova = true, op_echo = true, op_phantom = true, op_fake = true, camo = true }
+	local selected, earned = data.OperatorSnapshot("op_echo", saved)
+	check(selected == "op_echo" and earned == "op_phantom,op_echo", "only real earned operators are displayed")
+	check(data.OperatorSnapshot("op_fake", saved) == "op_zero", "retired IDs cannot select a field rig")
+	check(data.OperatorSnapshot("op_ronin", saved) == "op_zero", "stale locked selection falls back to ZERO")
+	check(data.OperatorSnapshot("op_nova", saved) == "op_nova", "NOVA remains a valid starter")
+	local waiting = data.NewProfile()
+	data.ReadOperators(waiting, selected, nil)
+	check(waiting.operator == "op_zero" and not waiting.owned.op_echo, "selected ID alone never unlocks a kit")
+	local loaded = data.NewProfile()
+	data.ReadOperators(loaded, selected, earned .. ",op_fake,camo,op_ronin_alt")
+	check(loaded.operator == "op_echo" and loaded.owned.op_phantom, "saved operator and other entitlements restored")
+	check(not loaded.owned.op_fake and not loaded.owned.camo and not loaded.owned.op_ronin, "reject non-roster IDs")
+	local menuState = state.New(loaded.operator, table.clone(loaded.owned))
+	check(state.SelectOperator(menuState, "op_phantom"), "switch to another earned operator")
+	check(not state.SelectOperator(menuState, "op_ronin"), "locked operator cannot be equipped")
+	check(saved.op_fake and saved.camo and saved.op_echo, "display does not mutate the saved inventory")
+end
 local freshProfile = data.NewProfile()
 freshProfile.owned.op_nova = false
 check(data.NewProfile().owned.op_nova == true, "profile owned tables are independent")

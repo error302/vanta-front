@@ -80,13 +80,23 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 	local floor = base * rot(0, math.pi + 0.21, 0)
 	local static = false
 	local previousYaw = 0
+	local previousId, previousBuild = "", 0
 	return function(visible: boolean, time: number, animate: boolean, yaw: number?)
 		if not visible then
 			model.Parent = nil
 			static = false
 			return
 		end
-		if static and not animate and previousYaw == (yaw or 0) then
+		-- Low graphics and reduced motion can keep this pose static while a
+		-- selection is acknowledged. Refresh the prop on that frame alone.
+		local id, code = "", 0
+		if localHero then
+			local player = game.Players.LocalPlayer
+			id = player:GetAttribute("VFTrialPrimary") or "ar_01"
+			code = if id == "ar_01" then player:GetAttribute("VFArcBuild") or 0 else 0
+		end
+		local changed = localHero and (not primary or id ~= previousId or code ~= previousBuild)
+		if static and not animate and previousYaw == (yaw or 0) and not changed then
 			return
 		end
 		static = not animate
@@ -103,10 +113,7 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 			* cf(0.36, -0.23 + 0.008 * breath + 0.10 * inspect, -0.89)
 		frames.ARC7 = rig.carry(frames, 1, 0, true, mount)
 		if localHero then
-			local player = game.Players.LocalPlayer
-			local id = player:GetAttribute("VFTrialPrimary") or "ar_01"
-			local code = if id == "ar_01" then player:GetAttribute("VFArcBuild") or 0 else 0
-			if not primary or primary:GetAttribute("WeaponId") ~= id or primary:GetAttribute("Build") ~= code then
+			if changed then
 				if primary then
 					primary:Destroy()
 				end
@@ -115,6 +122,7 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 				local imported = id == "ar_01" and prop:FindFirstChild("ARC7")
 				prop:ScaleTo(if imported then 1 / 1.32 else math.min(0.88, 3.65 / prop:GetExtentsSize().Z))
 				primary = prop
+				previousId, previousBuild = id, code
 			end
 			(primary :: Model):PivotTo(frames.ARC7)
 		end

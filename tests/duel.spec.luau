@@ -81,6 +81,7 @@ local arena = {
 	end,
 }
 local rotated = 0
+local completed = {}
 rs.shared = { MatchRules = rules, GameModeConfig = require("../src/shared/GameModeConfig") }
 local parent = {
 	MatchArena = arena,
@@ -91,6 +92,9 @@ local parent = {
 	},
 	ModeEngine = require("../src/server/ModeEngine"),
 	MenuService = {
+		RecordMatch = function(player)
+			completed[player] = (completed[player] or 0) + 1
+		end,
 		Rotate = function()
 			rotated += 1
 		end,
@@ -119,6 +123,7 @@ assert(
 )
 assert(match.Spawn(a).Position.Z == 76 and match.Spawn(b).Position.Z == -76, "Opposed spawns")
 beat.fire(15)
+assert(match.Spawn(a) and match.Spawn(b), "Both players enter active play")
 c:deploy("DeadHarbor")
 assert(match.CanDamage(a, b) and not match.CanDamage(a, a) and not match.CanDamage(a, c), "Hostile players only")
 local sessions = {}
@@ -164,7 +169,9 @@ assert(accepted and victim == b and defender.Health == 0, "One confirmed melee e
 assert(not strike(b, 5) and rs.VFScoreLumen == 2 and a.Character.VFPracticeDowns == 2, "One melee credit")
 assert(match.AddScore(a.VFTeam, 73), "Limit reached")
 assert(rs.VFMatchPhase == "Results" and rs.VFMatchWinner == a.VFTeam and not hit(b, 7), "Results deny damage")
+assert(completed[a] == 1 and completed[b] == 1 and not completed[c], "Exclude unspawned players")
 beat.fire(9)
+assert(completed[a] == 1 and completed[b] == 1, "Repeated results do not double-count")
 assert(rs.VFMatchPhase == "Results" and rotated == 0, "Scoreboard must stay for ten seconds")
 beat.fire(1)
 assert(rs.VFMatchPhase == "Waiting" and not a.VFDeployReady and not b.VFDeployReady and rotated == 1, "Return to lobby")

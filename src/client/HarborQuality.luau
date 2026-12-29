@@ -3,6 +3,16 @@
 -- Safe to require on the server (LocalPlayer is nil there, so everything stays high).
 local players = game:GetService("Players")
 local quality = {}
+local constrained = false
+
+function quality.constrained(): boolean
+	return constrained
+end
+
+-- One client-side budget for decorative work. Never change engine or player settings.
+function quality.setConstrained(value: boolean)
+	constrained = value
+end
 
 local function localPlayer(): Player?
 	return players.LocalPlayer
@@ -34,7 +44,7 @@ end
 
 -- Emission rate for a decorative emitter: zero while hidden or reduced, lower on Low.
 function quality.rate(base: number): number
-	if quality.reduced() or quality.menuOpen() then
+	if constrained or quality.reduced() or quality.menuOpen() then
 		return 0
 	end
 	return if quality.low() then base * 0.45 else base
@@ -42,7 +52,7 @@ end
 
 -- Decorative point lights: off on Low and while the lobby covers the world.
 function quality.lights(): boolean
-	return not quality.low() and not quality.menuOpen()
+	return not constrained and not quality.low() and not quality.menuOpen()
 end
 
 -- Seconds between deferred solves for a subject `distance` studs away.
@@ -94,6 +104,23 @@ function quality.weatherPressure(previous: number, elapsed: number, frames: numb
 		return math.min(previous + 1, 2)
 	end
 	return 0
+end
+
+-- Hysteresis avoids toggling every time the scene crosses 30 FPS.
+function quality.weatherWindow(pressure: number, recovery: number, elapsed: number, frames: number): (number, number)
+	if pressure < 2 then
+		return quality.weatherPressure(pressure, elapsed, frames), 0
+	end
+	local good = if frames >= 42 * elapsed then recovery + 1 else 0
+	if good >= 4 then
+		return 0, 0
+	end
+	return 2, good
+end
+
+-- Bound the cumulative displacement at the edge of the circular minimap.
+function quality.mapMoved(distance: number, angle: number, pixels: number, span: number): boolean
+	return (distance / span + math.abs(math.sin(angle / 2))) * pixels >= 0.5
 end
 
 return quality

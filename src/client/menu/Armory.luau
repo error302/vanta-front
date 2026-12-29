@@ -5,12 +5,13 @@ local MenuTheme = require(shared.Config.MenuTheme)
 local arc = require(shared.ArcBuild)
 local ui = require(script.Parent.Components)
 local weapon = require(script.Parent.WeaponPreview)
-local GameAudio = require(script.Parent.Parent:WaitForChild("GameAudio"))
+local AudioBus = require(script.Parent.AudioBus)
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local gui = game:GetService("GuiService")
 local Art = require(script.Parent.Parent.HudArt)
 local FieldKit = require(shared.FieldKit)
+local Utilities = require(shared.UtilityCatalog)
 local MeleeProp = require(script.Parent.Parent.MeleeProp)
 local Armory = {}
 local scale = UDim2.fromScale
@@ -46,7 +47,7 @@ local function box(
 		selection.Size = UDim2.fromScale(1, 1)
 		b.SelectionImageObject = selection
 		ui.Bind(b, function()
-			GameAudio.Play("RelayLink", { speed = 1.65, volume = 0.28 })
+			AudioBus.Cue("confirm", "Interface")
 			action()
 		end)
 	end
@@ -76,7 +77,7 @@ local function box(
 	if action then
 		local hoverInfo = TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		b.MouseEnter:Connect(function()
-			GameAudio.Play("RelayLink", { speed = 2.0, volume = 0.14 })
+			AudioBus.Cue("hover", "Interface")
 			TweenService:Create(border, hoverInfo, { Color = rgb(gold), Transparency = 0 }):Play()
 		end)
 		b.MouseLeave:Connect(function()
@@ -799,6 +800,43 @@ function Armory.loadout(ctx: any, parent: Instance)
 					true
 				)
 			end
+			local utilityId = Utilities.Sanitize(game.Players.LocalPlayer:GetAttribute("VFUtility"))
+			local function utilityPicker()
+				local sheet, content = modal(ctx, root, "UtilityChoices", 0.035, 340)
+				body.Visible = false
+				sheet.Destroying:Once(function()
+					if body.Parent then
+						body.Visible = true
+					end
+				end)
+				sheet.Size = scale(if portrait or compact then 0.98 else 0.54, 0.98)
+				sheet.BackgroundTransparency = 0.08
+				sheet.SelectionGroup = true
+				label(ctx, content, "SELECT UTILITY", 0.045, 0.025, 0.68, 0.10, gold, 21)
+				caption(ctx, box(content, "Close", 0.75, 0.025, 0.21, 0.11, function()
+					sheet:Destroy()
+				end, false, true), "BACK", white)
+				label(ctx, content, "ONE CHOICE  /  SAME FIELD CONTROL", 0.045, 0.135, 0.91, 0.08, muted, 13)
+				for i, id in Utilities.order do
+					local item = Utilities.Get(id)
+					if item then
+						local chosen = id == utilityId
+						local card = box(content, "Utility_" .. id, 0.04, 0.23 + (i - 1) * 0.35, 0.92, 0.32, function()
+							ctx.actions.selectUtility(id)
+							sheet:Destroy()
+						end, chosen)
+						local mark = flat(card, "UtilityArt", 0.12, 0.5, 0, 0)
+						Art.icon(mark, item.icon, 0, 0, rgb(white), 1)
+						label(ctx, card, string.upper(item.name), 0.24, 0.06, 0.73, 0.26, if chosen then gold else white, 18)
+						local desc = label(ctx, card, item.description, 0.24, 0.35, 0.71, 0.38, muted, 14)
+						desc.TextWrapped = true
+						label(ctx, card, if chosen then "EQUIPPED" else "SELECT", 0.24, 0.77, 0.70, 0.18, if chosen then gold else "9EE0E7", 12)
+					end
+				end
+				if gui.SelectedObject then
+					focus(sheet, "Utility_" .. utilityId)
+				end
+			end
 			local function group(title: string, items: { string }, y: number)
 				local g = flat(right, title, 0, y, 1, if compact then 0.31 else 0.295)
 				local size = if compact then 0.38 elseif portrait then 0.47
@@ -808,7 +846,10 @@ function Armory.loadout(ctx: any, parent: Instance)
 					label(ctx, g, title, 0.01, 0, 0.97, 0.21, "9EE0E7", if small then 13 else 18)
 				end
 				for i, id in items do
-					local row = flat(g, id, 0, (if compact then 0 else 0.24) + rowHeight * (i - 1), 1, rowHeight)
+					local rowY = (if compact then 0 else 0.24) + rowHeight * (i - 1)
+					local utility = title == "EQUIPMENT" and i == 2
+					local row = if utility then target(g, "ChangeUtility", 0, rowY, 1, rowHeight, utilityPicker)
+						else flat(g, id, 0, rowY, 1, rowHeight)
 					local icon = flat(row, "Mark", 0.10, 0.5, 0, 0)
 					-- Keep the rendered objects legible at small sizes while respecting the actual row height.
 					local itemSize = if compact and items ~= FieldKit.perks then math.min(0.46, math.max(size, row.AbsoluteSize.Y * 0.9 / 42)) else size
@@ -816,19 +857,19 @@ function Armory.loadout(ctx: any, parent: Instance)
 					local t = label(
 						ctx,
 						row,
-						string.upper(id),
+						if utility then (Utilities.Get(id) :: any).short .. "  >" else string.upper(id),
 						0.24,
 						0,
 						0.76,
 						1,
-						white,
+						if utility then gold else white,
 						if portrait then 12 elseif small then 13 else 20
 					)
 					t.TextWrapped = portrait
 				end
 			end
 			if fieldKitAvailable then
-				group("EQUIPMENT", { "Frag", "Smoke" }, 0)
+				group("EQUIPMENT", { "Frag", utilityId }, 0)
 				group("PERKS", FieldKit.perks, 0.315)
 				group("REWARDS", FieldKit.names, 0.665)
 				target(right, "Tab_Rewards", 0, 0.665, 1, 0.31, function()
@@ -973,7 +1014,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 				selection.Size = UDim2.fromScale(1, 1)
 				b.SelectionImageObject = selection
 				ui.Bind(b, function()
-					GameAudio.Play("RelayLink", { speed = 1.65, volume = 0.28 })
+					AudioBus.Cue("confirm", "Interface")
 					action()
 				end)
 				local stroke = ui.Stroke(b, "FFFFFF", 1, 1)
@@ -1020,7 +1061,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 				local restTrans = if primary then 0.25 else 0.5
 				local stroke = ui.Stroke(b, restColor, restTrans, 1)
 				ui.Bind(b, function()
-					GameAudio.Play("RelayLink", { speed = 1.65, volume = 0.28 })
+					AudioBus.Cue("confirm", "Interface")
 					action()
 				end)
 				b.SelectionGained:Connect(function()
@@ -1460,7 +1501,8 @@ function Armory.loadout(ctx: any, parent: Instance)
 
 			-- Real catalog values, normalized only for the bar fill.
 			local rate = if item.interval > 0 then 1 / item.interval else 0
-			local capacity = if not trial and viewId == "ar_01" then require(shared.WeaponFeel).Capacity else item.capacity
+			local factory = not trial or (not RunService:IsStudio() and not game.Players.LocalPlayer:GetAttribute("VFTrialPrimary"))
+			local capacity = if factory and viewId == "ar_01" then require(shared.WeaponFeel).Capacity else item.capacity
 			local statRows = {
 				{ "DAMAGE", item.damage, math.clamp(item.damage / 108, 0, 1), tostring(item.damage) },
 				{ "RANGE", item.range, math.clamp(item.range / 210, 0, 1), tostring(item.range) },
@@ -1577,7 +1619,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 				local restTrans = 1
 				local stroke = ui.Stroke(b, restColor, restTrans, if viewing then 1.5 else 1)
 				ui.Bind(b, function()
-					GameAudio.Play("RelayLink", { speed = 1.65, volume = 0.28 })
+					AudioBus.Cue("confirm", "Interface")
 					loadoutView[loadoutTab] = id
 					if itemAvail and not eq then
 						local chosen = selectionPreset(ctx.trialSelection().confirmed)

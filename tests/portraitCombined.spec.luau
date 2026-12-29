@@ -53,6 +53,12 @@ local function evaluate(w, h, originY, insetY, solo)
 	add("magazine incl tap", w - 222 * k - 101, h - 4, 199 * k, 102 * k, 1, 1)
 	add("gear incl tap", w - 101, h - 4, 212 * k, 102 * k, 1, 1)
 	add("rewards incl summary", bands.rewardX, bands.rewardBottom, 582 * k * 0.92, 139 * k * 0.92, 0.5, 1)
+	if bands.noticeScale > 0 then
+		add("reward announcement", bands.noticeCenter, bands.noticeTop, 452 * bands.noticeScale, 68 * bands.noticeScale, 0.5, 0)
+	end
+	if w >= 429 then
+		check(bands.noticeScale >= 0.45, "expected readable award text")
+	end
 	-- MatchOverlay active panel (actual score row and status). Solo branch
 	-- has other text visibility; reserve the maximal continuous footprint.
 	local z = bands.matchScale

@@ -1,8 +1,9 @@
 --!strict
--- DEV_ONLY visual variants reuse the local shell. None of these parts participate in queries.
+-- Cosmetic field variants reuse the existing menu art. No part participates in gameplay queries.
 local catalog = require(game.ReplicatedStorage.shared.TrialArsenal)
 local finish = require(script.Parent.ArcFinish)
 local sockets = require(script.Parent.ArcSockets)
+local primaryVisual = require(script.Parent.FieldPrimaryVisual)
 local player = game:GetService("Players").LocalPlayer
 local v = Vector3.new
 local cf = CFrame.new
@@ -25,8 +26,8 @@ return function(model: Model, core: BasePart)
 	local previous, previousCode = "", -1
 	local optics: Folder? = nil
 	local spark: Model? = nil
+	local alternate: Model? = nil
 	local trim: Folder? = nil
-	local pieces: { BasePart } = {}
 	local smoke = Instance.new("ParticleEmitter")
 	smoke.Texture = "rbxasset://textures/particles/smoke_main.dds"
 	smoke.Rate = 0
@@ -56,19 +57,6 @@ return function(model: Model, core: BasePart)
 		if w.kind == "MELEE" then
 			return
 		end
-		for _, p in pieces do
-			p:Destroy()
-		end
-		table.clear(pieces)
-		local function add(size: Vector3, offset: CFrame, color: string, round: boolean?)
-			local p = metal(size, color)
-			if round then
-				p.Shape = Enum.PartType.Cylinder
-			end
-			p.CFrame = model:GetPivot() * offset
-			p.Parent = model
-			table.insert(pieces, p)
-		end
 		if trim then
 			trim:Destroy()
 			trim = nil
@@ -77,16 +65,24 @@ return function(model: Model, core: BasePart)
 			trim = finish(model, model:GetPivot(), 1)
 		end
 		local handgun = w.kind == "HANDGUN"
+		local selectedArt = primaryVisual.usesPreview(id)
+		if alternate then
+			alternate:Destroy()
+			alternate = nil
+		end
 		if optics then
 			optics:Destroy()
 			optics = nil
 		end
-		if handgun then
+		if handgun or w.kind == "SNIPER" then
 			model:SetAttribute("SightStyle", nil)
 		else
 			optics = sockets(model, model:GetPivot(), 1, code)
 		end
-		shell.Transparency = if handgun then 1 else 0
+		shell.Transparency = if handgun or selectedArt then 1 else 0
+		if selectedArt then
+			alternate = primaryVisual.create(model, id, model:GetPivot())
+		end
 		if handgun then
 			if not spark then
 				spark = require(script.Parent.SparkShell)(model)
@@ -98,22 +94,14 @@ return function(model: Model, core: BasePart)
 		elseif spark then
 			spark.Parent = nil
 		end
-		local length = if w.kind == "SMG" then 0.75 elseif w.kind == "SNIPER" then 1.16 else 1
-		shell.Size = original * v(1, 1, length)
-		local tip = if handgun then -0.91 else -0.1627 - 1.3873 * length
+		shell.Size = original
+		local tip = if handgun then -0.91 else -1.55
 		local bore = if handgun then 0.34 else 0.065
-		if w.kind == "LMG" then
-			add(v(0.39, 0.52, 0.52), cf(0, -0.32, -0.45), "30383D", true)
-		elseif w.kind == "SNIPER" then
-			add(v(0.65, 0.28, 0.28), cf(0, 0.32, -0.22) * CFrame.Angles(0, math.pi / 2, 0), "212B32", true)
-		elseif w.kind == "SHOTGUN" then
-			for i = 1, 6 do
-				add(v(0.27, 0.25, 0.055), cf(0, -0.08, -0.78 - i * 0.071), "34393A")
-			end
-		end
-		if w.quiet then
-			add(v(0.35, 0.16, 0.16), cf(0, bore, tip - 0.15) * CFrame.Angles(0, math.pi / 2, 0), "20262C", true)
-			tip -= 0.325
+		if alternate then
+			-- Match the existing visual feedback to the authored cosmetic extent.
+			local bounds, size = alternate:GetBoundingBox()
+			local localCenter = model:GetPivot():PointToObjectSpace(bounds.Position)
+			tip = localCenter.Z - size.Z * 0.5
 		end
 		core.CFrame = model:GetPivot() * cf(0, bore, tip)
 	end

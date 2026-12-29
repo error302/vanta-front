@@ -407,6 +407,38 @@ function MenuData.Operator(id: string): Operator?
 	return MenuData.Find(MenuData.Operators, id)
 end
 
+-- Project only roster entries. A saved item key is not an operator entitlement.
+function MenuData.OperatorSnapshot(selected: string, owned: { [string]: boolean }): (string, string)
+	local earned = {}
+	local equipped = MenuData.DefaultProfile.operator
+	for _, operator in MenuData.Operators do
+		if owned[operator.id] == true then
+			if not operator.starter then
+				table.insert(earned, operator.id)
+			end
+			if selected == operator.id then
+				equipped = selected
+			end
+		end
+	end
+	return equipped, table.concat(earned, ",")
+end
+
+-- readProfile starts with the two starters. Only accept exact roster IDs from
+-- the local player's snapshot, even if the selected ID arrives first.
+function MenuData.ReadOperators(profile: Profile, selected: any, earned: any)
+	if type(earned) == "string" then
+		for id in string.gmatch(earned, "[^,]+") do
+			if MenuData.Operator(id) then
+				profile.owned[id] = true
+			end
+		end
+	end
+	if type(selected) == "string" and profile.owned[selected] and MenuData.Operator(selected) then
+		profile.operator = selected
+	end
+end
+
 function MenuData.InBuild(id: string, loaded: string?, practiceAvailable: boolean?): boolean
 	if id == "TrainingFacility" and loaded == "DeadHarbor" and practiceAvailable == true then
 		return true

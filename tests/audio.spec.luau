@@ -178,6 +178,8 @@ for _, clip in mixer.LocalClips do
 	)
 end
 
+check(mixer.LocalClips.EquipmentBurst ~= nil, "positional equipment burst cue")
+
 -- CC0 source mapping for the tracks under assets/audio/cc0.
 local cc0 = require("../src/shared/Cc0Audio")
 check(cc0.Sources ~= nil, "cc0 source map is present")

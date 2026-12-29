@@ -54,6 +54,7 @@ return function(scene: Folder, lights: { BasePart }, origin: Vector3?, half: num
 		if
 			quality.menuOpen()
 			or quality.low()
+			or quality.constrained()
 			or quality.reduced()
 			or (harbor and math.abs(cam.CFrame.Position.X) > boundX + 20)
 		then

@@ -99,7 +99,7 @@ end
 
 function M.ReasonText(reason: string?): string
 	if reason == "Unavailable" then
-		return "Studio trial catalog is closed here."
+		return "Session kit selection is closed here."
 	elseif reason == "InMatch" then
 		return "Return to the lobby to change the preset."
 	elseif reason == "Invalid" then

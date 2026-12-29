@@ -180,6 +180,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 	elapsed = 0
 	gui.Enabled = player:GetAttribute("VFMenuOpen") ~= true
 		and player:GetAttribute("VFDeployReady") == "DeadHarbor"
+		and not player:GetAttribute("VFExploreMap")
 		and storage:GetAttribute("VFPvP") ~= true
 	if not gui.Enabled then
 		circle.Parent = nil
@@ -216,6 +217,9 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 			linkedUntil = now + 1.35
 			audio.Play("RelayLink", { speed = if complete then 1.6 else 1 + 0.16 * (last - 1) })
 		elseif stage <= 1 then
+			if last > 0 and stage == 0 and result == "TIME EXPIRED" then
+				audio.Play("RelayLink", { speed = 0.72 })
+			end
 			linkedUntil = 0
 		end
 		last = stage

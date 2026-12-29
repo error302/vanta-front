@@ -200,8 +200,11 @@ return function(gui: ScreenGui)
 	local nextTime = 0
 	local lastPosition: Vector3? = nil
 	local lastAngle = 0
+	local span = 1100 * math.tan(math.rad(lens.FieldOfView) / 2)
+	local visibleBots: { [Instance]: boolean } = {}
 	local relayPoint: Vector3? = nil
 	local relays = require(game.ReplicatedStorage.shared.DeadHarbor).relays
+	local rotation = require(game.ReplicatedStorage.shared.MapRotationConfig)
 	local lastTitle = ""
 	local lastMode = ""
 	local briefingUntil = 0
@@ -237,20 +240,22 @@ return function(gui: ScreenGui)
 		local look = cam.CFrame.LookVector
 		local heading = math.atan2(look.X, -look.Z)
 		local angle = if fixed then 0 else heading
-		local up = Vector3.new(math.sin(angle), 0, -math.cos(angle))
-		-- Subpixel physics jitter should not invalidate the 3D map while stationary.
-		if not lastPosition or (pos - lastPosition).Magnitude > 0.12 or angle ~= lastAngle then
-			lens.CFrame = CFrame.lookAt(pos + Vector3.yAxis * 550, pos, up)
-			lastPosition, lastAngle = pos, angle
+		local center = Vector3.new(pos.X, 0, pos.Z)
+		if not lastPosition or quality.mapMoved((center - lastPosition).Magnitude, angle - lastAngle, mapDiameter, span) then
+			local up = Vector3.new(math.sin(angle), 0, -math.cos(angle))
+			lens.CFrame = CFrame.lookAt(center + Vector3.yAxis * 550, center, up)
+			lastPosition, lastAngle = center, angle
 		end
 		cull(pos)
-		arrow.Rotation = math.deg(heading - angle)
-		local nx, ny = -math.sin(angle), -math.cos(angle)
+		local up = lens.CFrame.UpVector
+		arrow.Rotation = math.deg(heading - lastAngle)
+		local nx, ny = -math.sin(lastAngle), -math.cos(lastAngle)
 		local northRadius = 0.39
 		local deployment = player:GetAttribute("VFDeployReady")
 		local onDock = deployment == "DeadHarbor"
 		local duel = game.ReplicatedStorage:GetAttribute("VFPvP") == true
-		if not onDock or duel then
+		local explore = player:GetAttribute("VFExploreMap")
+		if not onDock or duel or explore then
 			objective.Visible = false
 		else
 			-- Preserve the next bearing when the destination is outside streaming range.
@@ -274,8 +279,9 @@ return function(gui: ScreenGui)
 		north.Position = UDim2.fromScale(0.5 + nx * northRadius, 0.5 + ny * northRadius)
 		local practice = workspace:FindFirstChild("VF_Practice")
 		local localX = pos.X - (if practice then (practice:GetAttribute("Origin") or Vector3.zero).X else 0)
+		local explored = rotation.Get(explore)
 		local text = if onDock
-			then if game.ReplicatedStorage:GetAttribute("VFPvP")
+			then if explored then string.upper(explored.name) elseif game.ReplicatedStorage:GetAttribute("VFPvP")
 				then string.upper(game.ReplicatedStorage:GetAttribute("VFRotationMap") or "Dead Harbor")
 				else "DEAD HARBOR"
 			elseif localX < -42 then "MOTION LAB"
@@ -291,7 +297,7 @@ return function(gui: ScreenGui)
 		local scan = body and (body:GetAttribute("VFSweep") or 0) > stamp
 		local rs = game.ReplicatedStorage
 		local mode = rs:GetAttribute("VFMatchMode")
-		local currentMode = if onDock then (if duel then mode or "" else "SOLO RELAY") else "TRAINING"
+		local currentMode = if onDock then (if explored then "SOLO EXPLORE" elseif duel then mode or "" else "SOLO RELAY") else "TRAINING"
 		if currentMode ~= lastMode then
 			lastMode = currentMode
 			playlist.Text = currentMode
@@ -326,16 +332,9 @@ return function(gui: ScreenGui)
 		local function sector(point: Vector3)
 			return Vector3.new(math.round(point.X / 32) * 32, point.Y, math.round(point.Z / 32) * 32)
 		end
-		for bot, d in bots do
-			if not bot.Parent then
-				d:Destroy()
-				bots[bot] = nil
-			else
-				d.Visible = false
-			end
-		end
+		table.clear(visibleBots)
 		local folder = workspace:FindFirstChild("VF_Opponents")
-		if folder and onDock and not duel and not jam then
+		if folder and onDock and not duel and not explore and not jam then
 			for _, bot in folder:GetChildren() do
 				local point = bot:GetAttribute("VFPingPosition")
 				local pinged = point and (bot:GetAttribute("VFPingUntil") or 0) > stamp
@@ -346,11 +345,22 @@ return function(gui: ScreenGui)
 				if pinged then
 					local d = bots[bot] or marker("●", Color3.fromHex("FF5149"), 14)
 					bots[bot] = d
+					visibleBots[bot] = true
 					local offset = point - pos
 					local x, y = controls.relayPoint(offset:Dot(lens.CFrame.RightVector), offset:Dot(up))
 					d.Position = UDim2.fromScale(x, y)
-					d.Visible = true
+					if not d.Visible then
+						d.Visible = true
+					end
 				end
+			end
+		end
+		for bot, d in bots do
+			if not bot.Parent then
+				d:Destroy()
+				bots[bot] = nil
+			elseif not visibleBots[bot] and d.Visible then
+				d.Visible = false
 			end
 		end
 		map.ImageTransparency = if jam then 0.88 else 0.19
