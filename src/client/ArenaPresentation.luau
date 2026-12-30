@@ -12,6 +12,16 @@ local harbor = require(shared.DeadHarbor)
 local run = game:GetService("RunService")
 type Paint = { gui: SurfaceGui, normal: Vector3, center: Vector3, radius: number, limit: number }
 
+-- Repeat the route number at both the approach and the destination.
+-- Keep the name intact for players who do not distinguish the accents.
+local routePlates: { [string]: string } = {
+	["QUAY    /    01"] = '<font color="#FFBF62">01</font>   /   QUAY',
+	["EXCHANGE    /    02"] = '<font color="#84E4EC">02</font>   /   EXCHANGE',
+	["NORTH    /    03"] = '<font color="#CDCBFF">03</font>   /   NORTH SHED',
+}
+routePlates["02    EXCHANGE"] = routePlates["EXCHANGE    /    02"]
+routePlates["03    NORTH SHED"] = routePlates["NORTH    /    03"]
+
 -- Only static, authored surfaces. Skip dynamic objectives and avatar UI.
 local function indexPaint(root: Instance, entries: { Paint }, cargoLimit: number?)
 	for _, gui in root:GetDescendants() do
@@ -20,12 +30,21 @@ local function indexPaint(root: Instance, entries: { Paint }, cargoLimit: number
 		end
 		local part = gui.Parent
 		if part and part:IsA("BasePart") and part.Anchored then
+			local plate = routePlates[part:GetAttribute("Inscription") or ""]
+			if plate then
+				local label = gui:FindFirstChildWhichIsA("TextLabel")
+				if label then
+					label.RichText = true
+					label.Text = plate
+					label.Font = Enum.Font.Oswald
+				end
+			end
 			local axis = Vector3.FromNormalId(gui.Face)
 			table.insert(entries, {
 				gui = gui,
 				normal = part.CFrame:VectorToWorldSpace(axis),
 				center = part.CFrame * (axis * part.Size * 0.5),
-				radius = part.Size.Magnitude * 0.5,
+				radius = (part.Size - axis:Abs() * part.Size).Magnitude * 0.5,
 				limit = if cargoLimit and part.Name == "Cargo" then math.min(gui.MaxDistance, cargoLimit) else gui.MaxDistance,
 			})
 		end
@@ -45,6 +64,7 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 	local paint: { Paint } = {}
 	local lastEye: Vector3? = nil
 	local forward = Vector3.zero
+	local lastFov, lastSize = 0, Vector2.zero
 	local elapsed = 0
 	run.Heartbeat:Connect(function(dt)
 		local cam = workspace.CurrentCamera
@@ -53,14 +73,29 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 		end
 		elapsed += dt
 		local eye, look = cam.CFrame.Position, cam.CFrame.LookVector
-		local turned = forward:Dot(look) < 0.97
-		if lastEye and not turned and (elapsed < 0.09 or (lastEye - eye).Magnitude < 1) then
+		local size, fov = cam.ViewportSize, cam.FieldOfView
+		if size.Y < 1 then
+			return
+		end
+		local turned = forward:Dot(look) < 0.996
+		local lens = size ~= lastSize or math.abs(lastFov - fov) > 3
+		if lastEye and not turned and not lens and (elapsed < 0.09 or (lastEye - eye).Magnitude < 1) then
 			return
 		end
 		lastEye, forward, elapsed = eye, look, 0
+		lastSize, lastFov = size, fov
+		local right, up = cam.CFrame.RightVector, cam.CFrame.UpVector
+		local slope = math.tan(math.rad(fov * 0.5))
+		local function plane(t: number): number
+			return math.tan(math.min(1.55, math.atan(t) + math.rad(8)))
+		end
+		local tx, ty = plane(slope * size.X / size.Y), plane(slope)
+		local nx, ny = math.sqrt(1 + tx * tx), math.sqrt(1 + ty * ty)
 		for _, item in paint do
 			local d = item.center - eye
-			local visible = quality.paintVisible(-d:Dot(item.normal), d:Dot(look), item.radius, d.Magnitude, item.limit)
+			local z = d:Dot(look)
+			local visible = quality.paintVisible(-d:Dot(item.normal), z, item.radius, d.Magnitude, item.limit)
+				and quality.inView(d:Dot(right), d:Dot(up), z, item.radius, tx, ty, nx, ny)
 			if item.gui.Parent and item.gui.Enabled ~= visible then
 				item.gui.Enabled = visible
 			end

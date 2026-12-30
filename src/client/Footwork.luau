@@ -19,6 +19,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 
 	local depth, extension, flight, slide = 0, 0, 0, 0
 	local lead = 1
+	local jumpSide, jumpSpeed, takeoffPending = 1, 0, false
 	local corner, cornerRate = 0, 0
 	local slideSink = 0
 	local runBlend = 0
@@ -67,6 +68,8 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		if mode == "Airborne" then
 			if airTime == 0 then
 				fall = 0
+				jumpSide = clips.takeoff(sharedPhase or phase)
+				takeoffPending = true
 			end
 			airTime += dt
 			fall = math.max(fall, -(vertical or 0))
@@ -141,18 +144,24 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 				-- Add the tuck around ZERO's actual hips/knees and carry each
 				-- child through the same arc, retaining native jump animation.
 				local tuck = motion.jump(airTime, root.AssemblyLinearVelocity.Y)
+				if takeoffPending then
+					jumpSpeed = (root.AssemblyLinearVelocity * flat).Magnitude
+					takeoffPending = false
+				end
+				local axis = f.LowerTorso.RightVector
 				for _, side in { "Left", "Right" } do
 					local s = if side == "Left" then -1 else 1
 					local leg = side .. "UpperLeg"
 					local shin = side .. "LowerLeg"
 					local hip = f[leg] * v(s * 0.293, 2.764, 0)
 					local knee = f[shin] * v(s * 0.392, 1.56, -0.01)
-					local axis = f.LowerTorso.RightVector
-					local angle = tuck * (if s == lead then 0.49 else 0.19)
+					local angle, flex, toe = clips.jumpLeg(tuck, s == jumpSide, jumpSpeed)
+					local ankle = f[side .. "Foot"] * v(s * 0.47, 0.448, 0)
 					local fold = CFrame.new(hip) * CFrame.fromAxisAngle(axis, angle) * CFrame.new(-hip)
-					local bend = fold * CFrame.new(knee) * CFrame.fromAxisAngle(axis, -angle * 1.32) * CFrame.new(-knee)
+					local bend = fold * CFrame.new(knee) * CFrame.fromAxisAngle(axis, flex) * CFrame.new(-knee)
 					f[leg], f[shin] = fold * f[leg], bend * f[shin]
-					f[side .. "Foot"] = bend * f[side .. "Foot"]
+					f[side .. "Foot"] = bend * CFrame.new(ankle) * CFrame.fromAxisAngle(axis, toe)
+						* CFrame.new(-ankle) * f[side .. "Foot"]
 				end
 			end
 			-- Release contact without restarting the stride on every airborne frame.

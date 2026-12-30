@@ -100,6 +100,7 @@ local function ticks(name: string, angle: number, radius: number, length: number
 	end
 	return group
 end
+local lastCrossAlpha = -1
 local crosshair = ticks("Crosshair", 0, 10, 6, 1, Color3.fromHex("F1F4F8"))
 local confirm = ticks("ConfirmedHit", 45, 10, 9, 2, Color3.fromHex("FF634E"))
 local confirmScale = Instance.new("UIScale")
@@ -193,6 +194,7 @@ local tracerPool: { TracerSlot } = {}
 local TRACER_COUNT = 6
 local TRACER_LIFE = 0.095
 local tracerIndex = 0
+local traceEnd = -1
 for _ = 1, TRACER_COUNT do
 	tracerPool[#tracerPool + 1] = {
 		trail = effect("PulseTrail", v(0.024, 0.024, 1), hot),
@@ -224,7 +226,7 @@ local impact: CFrame? = nil
 local killFlashUntil = 0
 local lastDowns = 0
 local lastRoundKills = player:GetAttribute("VFRoundKills") or 0
-local function emitTracer(startPos: Vector3, endPos: Vector3, hit: boolean, now: number)
+local function emitTracer(startPos: Vector3, endPos: Vector3, normal: Vector3?, now: number)
 	if not gui.Enabled or not model.Parent or player:GetAttribute("VFReducedMotion") then
 		return
 	end
@@ -243,17 +245,27 @@ local function emitTracer(startPos: Vector3, endPos: Vector3, hit: boolean, now:
 	slot.trail.Transparency = 0.14
 	slot.halo.Transparency = 0.62
 	slot.at = now
+	traceEnd = now + TRACER_LIFE
 	flare.Position = startPos
 	flare.Transparency = 0.15
 	traceAt = now
-	if not hit and impact then
+	if not normal and impact then
 		for _, spark in sparks do
 			spark.Transparency = 1
 		end
 	end
-	impact = if hit then CFrame.new(endPos) * cf.Rotation else nil
+	-- Positive local Z faces out of the wall. Use a stable tangent for floors.
+	local axis = if normal and math.abs(normal.Y) > 0.98 then Vector3.xAxis else Vector3.yAxis
+	impact = if normal then CFrame.lookAt(endPos, endPos - normal, axis) else nil
 end
 local function fadeTrace(now: number)
+	if traceEnd < 0 then
+		return
+	end
+	if now >= traceEnd then
+		traceEnd = -1
+		now = math.huge
+	end
 	for _, slot in tracerPool do
 		if slot.at >= 0 then
 			local age = math.clamp((now - slot.at) / TRACER_LIFE, 0, 1)
@@ -275,13 +287,17 @@ local function fadeTrace(now: number)
 		-- trace still marks where the shot landed.
 		local flash = EffectLevels.Flash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
 		for i, spark in sparks do
-			local angle = i * 2 * math.pi / #sparks + traceAt % 6
-			local distance = (0.12 + t * (0.55 + 0.15 * (i % 3)))
+			if flash <= 0 or t >= 1 then
+				spark.Transparency = 1
+				continue
+			end
+			local angle = i * 2 * math.pi / #sparks + traceAt % 6 + 0.13 * (i % 3)
+			local distance, depth, alpha = WeaponFeel.Spark(t, i)
 			spark.CFrame = frame
 				* CFrame.Angles(0, 0, angle)
-				* CFrame.new(distance, 0, 0.09 + t * 0.38)
+				* CFrame.new(distance, 0, depth)
 				* CFrame.Angles(0, 1.1, 0)
-			spark.Transparency = if flash <= 0 then 1 else math.clamp(1 - (1 - t * t) * (0.5 + 0.5 * flash), 0, 1)
+			spark.Transparency = 1 - alpha * (0.5 + 0.5 * flash)
 		end
 	end
 	if t == 1 then
@@ -382,12 +398,15 @@ local wasStowed = false
 local aimAudible = false
 local equipAudible = 0
 local inspectPlaying = false
+local reloadMarks = { 0.14, 0.44, 0.66 }
+local reloadCues = { "Arc7ReloadMagOut", "Arc7ReloadMagIn", "Arc7ReloadSeat" }
 local reloadBeats = 0
 local lastReloadPhase = 0
 local reloadSeen = false
 local strideWeight = 0
 local slideWeight = 0
 local reloadPose: WeaponFeel.ReloadPose = WeaponFeel.ReloadPose(0)
+local neutralReload = WeaponFeel.ReloadPose(0)
 local reloadWeight = 0
 local hintUntil = os.clock() + 7
 local catalog = require(shared.TrialArsenal)
@@ -578,7 +597,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	else
 		reloadWeight = math.max(0, reloadWeight - dt * 6)
 	end
-	local reload: WeaponFeel.ReloadPose = {
+	local reload: WeaponFeel.ReloadPose = if reloadWeight == 0 then neutralReload else {
 		roll = reloadPose.roll * reloadWeight,
 		lift = reloadPose.lift * reloadWeight,
 		magOut = reloadPose.magOut * reloadWeight,
@@ -624,12 +643,10 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 			reloadBeats = 0
 			GameAudio.Play("Arc7ReloadStart")
 		end
-		local marks = { 0.14, 0.44, 0.66 }
-		local cues = { "Arc7ReloadMagOut", "Arc7ReloadMagIn", "Arc7ReloadSeat" }
-		for index, mark in marks do
+		for index, mark in reloadMarks do
 			if reloadBeats < index and AudioMixer.Crossed(lastReloadPhase, phase, mark) then
 				reloadBeats = index
-				GameAudio.Play(cues[index])
+				GameAudio.Play(reloadCues[index])
 				if index == 3 then
 					-- FEEL-PASS-34: a small downward tap when the magazine seats.
 					-- Reduce camera shake scales it and Full removes it.
@@ -650,12 +667,15 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		+ bloomCharge * 0.36
 		+ (if fast or mode == "Airborne" then 0.28 elseif mode == "Slide" or mode == "Dive" then 0.14 else 0)
 	local crossAlpha = if fast and not focus then 0.55 elseif focus or reloading then 1 else 0
-	for _, line in crosshair:GetChildren() do
-		if line:IsA("Frame") then
-			line.BackgroundTransparency = crossAlpha
-			local stroke = line:FindFirstChildOfClass("UIStroke")
-			if stroke then
-				stroke.Transparency = 0.35 + 0.65 * crossAlpha
+	if crossAlpha ~= lastCrossAlpha then
+		lastCrossAlpha = crossAlpha
+		for _, line in crosshair:GetChildren() do
+			if line:IsA("Frame") then
+				line.BackgroundTransparency = crossAlpha
+				local stroke = line:FindFirstChildOfClass("UIStroke")
+				if stroke then
+					stroke.Transparency = 0.35 + 0.65 * crossAlpha
+				end
 			end
 		end
 	end
@@ -714,7 +734,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		reticle.Position = UDim2.fromScale(localPoint.X / bounds.X, localPoint.Y / bounds.Y)
 	end
 	fadeTrace(now)
-	-- Muzzle flash is local feedback; the tracer still follows the server reply.
+	-- Muzzle flash is local feedback; server replies only refine a nearby impact.
 	local flashOn = now < flashUntil and not reduced and flash > 0
 	muzzleFlash.Transparency = if flashOn then 0.05 + 0.5 * (1 - flash) else 1
 	if flashOn then
@@ -1040,7 +1060,7 @@ local function pulse(remote: RemoteEvent)
 	local endPos = if result then result.Position else ray.Origin + ray.Direction * (w.range + 6)
 	-- Instant local predicted tracer so rapid fire feels immediate even on high
 	-- mobile latency. The server still owns all hit, damage, ammo and score truth.
-	emitTracer(core.Position, endPos, result ~= nil, now)
+	emitTracer(core.Position, endPos, if result then result.Normal else nil, now)
 	remote:FireServer("Pulse", endPos, shotToken, ray.Direction.Unit)
 end
 
@@ -1076,16 +1096,15 @@ local function response(character: Model, pos: Vector3, hit: boolean, total: num
 	if melee then
 		return
 	end
-	-- Keep instant local tracers smooth; only snap the spark impact point to
-	-- the authoritative hit so confirmed shots pop right on target.
-	if hit and gui.Enabled and model.Parent and not player:GetAttribute("VFReducedMotion") then
-		-- A delayed acknowledgement must never replay the muzzle or tracer.
-		if traceAt >= 0 and (pos - core.Position).Magnitude > 0.05 then
-			impact = CFrame.new(pos) * CFrame.lookAt(core.Position, pos).Rotation
-		end
+	-- Without a shot identifier an old response can arrive during a new
+	-- trace. Only refine a nearby impact, retaining its surface orientation.
+	local frame = impact
+	if hit and frame and traceAt >= 0 and (pos - frame.Position).Magnitude <= 1.5 then
+		impact = CFrame.new(pos) * frame.Rotation
 	end
 end
 player.CharacterAdded:Connect(function()
+	fadeTrace(math.huge)
 	hits = 0
 	hitUntil = 0
 	killFlashUntil = 0

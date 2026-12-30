@@ -198,13 +198,18 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 			then "Stride"
 			else mode
 		if prior ~= "" and group ~= prior then
-			source = table.clone(history)
+			-- Reuse the transition snapshot, including during rapid stance changes.
+			for name, orientation in history do
+				source[name] = orientation
+			end
 			startOffset = offset
 			age = 0
 			-- Footwork already blends these joints and keeps both feet grounded.
 			-- Re-blending their solved rotations here delayed the exit stride.
 			duration = if (group == "Slide" and prior == "Stride") or (group == "Stride" and prior == "Slide")
 				then 0
+				elseif prior == "Airborne" and (group == "Stride" or group == "Crouch") then 0.075
+				elseif group == "Airborne" then 0.1
 				elseif group == "Prone" and prior == "Dive" then 0.09
 				elseif group == "Prone" or prior == "Prone" then 0.14
 				elseif group == "Roll" or group == "Dive" then 0.105

@@ -348,4 +348,14 @@ function WeaponFeel.Marker(age: number, elimination: boolean, reduced: boolean, 
 	return scale, math.clamp((t - 0.55) / 0.45, 0, 1)
 end
 
+-- Pooled impact streaks spread along the struck surface and slow as
+-- they cool. Local decoration only, independent of hit confirmation.
+function WeaponFeel.Spark(t: number, index: number): (number, number, number)
+	local age = math.clamp(t, 0, 1)
+	local progress = age * (1.65 - 0.65 * age)
+	local radius = 0.045 + progress * (0.31 + 0.12 * (index % 4))
+	local depth = 0.065 + progress * (0.13 + 0.06 * (index % 3))
+	return radius, depth, (1 - age) * (1 + age)
+end
+
 return table.freeze(WeaponFeel)

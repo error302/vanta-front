@@ -91,6 +91,23 @@ check(not quality.paintVisible(-12, 15, 5, 24, 40), "back face")
 check(not quality.paintVisible(6, -21, 5, 29, 35), "behind camera")
 check(not quality.paintVisible(19, 20, 5, 60, 35), "beyond distance")
 check(quality.paintVisible(-1, -4, 8, 16, 0), "margin on camera crossing")
+local function view(x: number, y: number, z: number, radius: number): boolean
+	return quality.inView(x, y, z, radius, 2, 1, math.sqrt(5), math.sqrt(2))
+end
+check(view(40, 20, 20, 0), "wide lens corner")
+check(view(-42, 0, 20, 2), "overlapping edge")
+check(not view(70, 0, 20, 3), "off right edge")
+check(not view(0, -55, 20, 3), "below camera")
+check(view(0, 0, -1, 3), "camera crossing a sign")
+check(quality.foregroundEdge(91.67, -1, 85) == 1, "quay blocks rear camera")
+check(quality.foregroundEdge(84.02, -1, 85) == 0, "operator remains inside")
+check(quality.foregroundEdge(91.67, 1, 85) == 0, "outward view")
+check(quality.foregroundEdge(-105, 0.7, 100) == -1, "west edge")
+check(quality.foregroundEdge(-105, 0, 100) == 0, "parallel view")
+check(quality.shadowWindow(0, 1.25, 69) == 1, "shadow grace")
+check(quality.shadowWindow(2, 1.25, 73) == 0, "hold shadows after recovery")
+check(quality.shadowWindow(2, 1.25, 67) == 3, "sustained pressure")
+check(quality.shadowWindow(3, 1.25, 75) == 3, "no oscillation")
 
 -- Presets and the lobby gate.
 player.attributes.VFGraphicsPreset = "Low"
@@ -122,7 +139,8 @@ check(quality.weatherPressure(1, 1.26, 26) == 2, "two slow windows shed volumetr
 check(quality.weatherPressure(1, 1.26, 57) == 0, "a recovered GPU keeps volumetrics")
 check(quality.weatherPressure(1, 1.5, 45) == 0, "30 FPS is within budget")
 check(quality.skyWindow(0, 1.25, 69) == 1, "One medium window is provisional")
-check(quality.skyWindow(1, 1.25, 70) == 0, "56 FPS or better cancels pressure")
+check(quality.skyWindow(1, 1.25, 73) == 0, "58 FPS or better cancels pressure")
+check(quality.skyWindow(1, 1.25, 71) == 2, "medium sustained 57 FPS first drops sky and bloom")
 check(quality.skyWindow(1, 1.25, 61) == 2, "Shed costly sky before disabling lamps")
 check(quality.skyWindow(2, 1.25, 75) == 2, "Stable across a performance recovery")
 check(quality.skyWindow(0, 1.25, 0) == 0, "No frames cannot justify a graphics change")

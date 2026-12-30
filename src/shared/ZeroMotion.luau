@@ -53,6 +53,20 @@ local function ramp(t: number, a: number, b: number): number
 	local u = math.clamp((t - a) / (b - a), 0, 1)
 	return u * u * (3 - 2 * u)
 end
+-- Pick the free knee at takeoff and hold the choice through the jump.
+-- In the first half of the cycle the left shoe supports the body.
+local function takeoff(phase: number): number
+	return if phase % 1 < 0.5 then 1 else -1
+end
+
+local function jumpLeg(tuck: number, lead: boolean, speed: number): (number, number, number)
+	local drive = math.clamp(speed / 24, 0, 1)
+	local thigh = tuck * (if lead then 0.39 + 0.18 * drive else 0.28 - 0.17 * drive)
+	local knee = -thigh * 1.32 - (if lead then 0 else 0.31 * drive * tuck)
+	local toe = tuck * (if lead then 0.11 else -0.15 * drive)
+	return thigh, knee, toe
+end
+
 local function dive(t: number, hold: boolean): (number, number, number)
 	local stretch = sample(curves.Dive, t, 1)
 	local land = sample(curves.Dive, t, 2)
@@ -132,5 +146,5 @@ end
 return table.freeze({
 	stride = stride, body = body, foot = foot, dive = dive, sprint = sprint, outside = outside,
 	advance = advance, spring = spring, corner = corner, ankle = ankle,
-	support = support, presentation = presentation,
+	support = support, presentation = presentation, takeoff = takeoff, jumpLeg = jumpLeg,
 })

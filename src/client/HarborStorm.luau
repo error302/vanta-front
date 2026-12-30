@@ -44,6 +44,80 @@ local function vent(stack: BasePart, rate: number): ParticleEmitter
 	return steam
 end
 
+-- Index the four outer barriers once. Only touch the parts on an edge
+-- crossing. Preserve the original transparency and all physical queries.
+local function perimeter(map: Instance, width: number, depth: number)
+	local x, z = width / 2, depth / 2
+	local sides: { [number]: { [BasePart]: number } } = { [-1] = {}, [1] = {}, [-2] = {}, [2] = {} }
+	local lastX, lastZ = 0, 0
+	local function track(part: BasePart)
+		if part.Name ~= "Quay" and part.Name ~= "Stanchion" and part.Name ~= "Handrail" then
+			return
+		end
+		local pos = part.Position
+		local side = if math.abs(math.abs(pos.X) - x) < 0.6 then math.sign(pos.X)
+			elseif math.abs(math.abs(pos.Z) - z) < 0.6 then 2 * math.sign(pos.Z)
+			else 0
+		if side ~= 0 and sides[side][part] == nil then
+			sides[side][part] = part.LocalTransparencyModifier
+			if side == lastX or side == lastZ then
+				part.LocalTransparencyModifier = 1
+			end
+		end
+	end
+	local function release(part: BasePart)
+		for _, members in sides do
+			if members[part] ~= nil then
+				part.LocalTransparencyModifier = members[part]
+				members[part] = nil
+			end
+		end
+	end
+	local function set(side: number, hidden: boolean)
+		if side ~= 0 then
+			for part, original in sides[side] do
+				part.LocalTransparencyModifier = if hidden then 1 else original
+			end
+		end
+	end
+	local function update(active: boolean)
+		local cam = workspace.CurrentCamera
+		local sx, sz = 0, 0
+		if active and cam and cam.CameraType == Enum.CameraType.Custom
+			and player.CameraMode ~= Enum.CameraMode.LockFirstPerson then
+			local eye, look = cam.CFrame.Position, cam.CFrame.LookVector
+			sx = quality.foregroundEdge(eye.X, look.X, x)
+			sz = 2 * quality.foregroundEdge(eye.Z, look.Z, z)
+		end
+		if sx ~= lastX then
+			set(lastX, false)
+			set(sx, true)
+			lastX = sx
+		end
+		if sz ~= lastZ then
+			set(lastZ, false)
+			set(sz, true)
+			lastZ = sz
+		end
+	end
+	for _, item in map:GetChildren() do
+		if item:IsA("BasePart") then
+			track(item)
+		end
+	end
+	map.ChildAdded:Connect(function(item)
+		if item:IsA("BasePart") then
+			track(item)
+		end
+	end)
+	map.ChildRemoved:Connect(function(item)
+		if item:IsA("BasePart") then
+			release(item)
+		end
+	end)
+	return track, release, update
+end
+
 local function sky()
 	lighting.ClockTime = 18.26
 	lighting.Brightness = 1.85
@@ -81,6 +155,7 @@ local function sky()
 	local tier = quality.preset()
 	local pressure, recovery, frames, elapsed = 0, 0, 0, 0
 	local skyPressure = 0
+	local shadowPressure = 0
 	local deployed = player:GetAttribute("VFDeployReady")
 	local optional: { [PostEffect]: boolean } = {}
 	for _, effect in lighting:GetChildren() do
@@ -88,14 +163,14 @@ local function sky()
 			optional[effect] = effect.Enabled
 		end
 	end
-	local function budget()
+	local function budget(playing: boolean)
 		local busy = pressure >= 2
 		quality.setConstrained(busy)
 		local simple = quality.low() or busy
 		clouds.Enabled = not simple and not isTouch and skyPressure < 2
 		for effect, enabled in optional do
 			if effect.Parent then
-				effect.Enabled = enabled and not simple
+				effect.Enabled = enabled and not simple and not (playing and skyPressure == 2)
 			end
 		end
 	end
@@ -109,23 +184,30 @@ local function sky()
 			return false
 		end
 		pressure, recovery = quality.weatherWindow(pressure, recovery, elapsed, frames)
-		local wasLight = skyPressure == 2
-		if tier == "Medium" and not isTouch and deployed == "DeadHarbor" then
-			skyPressure = quality.skyWindow(skyPressure, elapsed, frames)
+		local wasLight, wasFlat = skyPressure == 2, shadowPressure == 3
+		if tier == "Medium" and deployed == "DeadHarbor" then
+			if wasLight then
+				shadowPressure = quality.shadowWindow(shadowPressure, elapsed, frames)
+			else
+				skyPressure = quality.skyWindow(skyPressure, elapsed, frames)
+			end
 		end
 		frames, elapsed = 0, 0
 		return quality.constrained() ~= (pressure >= 2) or wasLight ~= (skyPressure == 2)
+			or wasFlat ~= (shadowPressure == 3)
 	end
 	local function weather(harbor: boolean): boolean
 		local deployment = player:GetAttribute("VFDeployReady")
 		if quality.preset() ~= tier or deployment ~= deployed then
 			tier = quality.preset()
 			deployed = deployment
-			skyPressure = 0
+			skyPressure, shadowPressure = 0, 0
 			pressure, recovery, frames, elapsed = 0, 0, 0, 0
 		end
 		local simple = quality.low()
-		budget()
+		local playing = harbor and deployed == "DeadHarbor" and not quality.menuOpen()
+		budget(playing)
+		lighting.GlobalShadows = not (playing and (simple or shadowPressure == 3))
 		clouds.Cover = if harbor then 0.68 else 0.42
 		clouds.Color = if harbor then rgb("889DB2") else rgb("9DB2C9")
 		bloom.Intensity = if simple then 0.055 elseif harbor then 0.12 else 0.105
@@ -187,6 +269,7 @@ return function()
 	-- Four strips keep the channel at the horizon without shading a second
 	-- full-size deck under the opaque quay or the off-site practice map.
 	local harbor = require(game.ReplicatedStorage.shared.DeadHarbor)
+	local trackEdge, releaseEdge, updateEdges = perimeter(map, harbor.width, harbor.depth)
 	local halfX, halfZ = harbor.width * 0.5 - 1, harbor.depth * 0.5 - 1
 	local extent = 540
 	local sea: { BasePart } = {}
@@ -362,6 +445,7 @@ return function()
 			end
 		elseif item:IsA("BasePart") then
 			tracked[item] = true
+			trackEdge(item)
 			if (item.Name == "Stack" or item.Name == "Cap") and item.Parent and item.Parent.Name == "Wharf" then
 				stacks[item] = true
 			end
@@ -500,6 +584,12 @@ return function()
 		if root.Name ~= "DH_Static" and root ~= scene then
 			return
 		end
+		for _, item in root:GetChildren() do
+			if item:IsA("BasePart") then
+				releaseEdge(item)
+				tracked[item] = nil
+			end
+		end
 		for stack in stacks do
 			if stack:IsDescendantOf(root) then
 				clearVent(stack)
@@ -519,6 +609,7 @@ return function()
 		root.DescendantRemoving:Connect(function(item)
 			tracked[item] = nil
 			if item:IsA("BasePart") then
+				releaseEdge(item)
 				if stacks[item] then
 					stacks[item] = nil
 					clearVent(item)
@@ -565,6 +656,7 @@ return function()
 	end)
 	-- Change only local lighting and cosmetic emitters on budget transitions.
 	game:GetService("RunService").PreRender:Connect(function(dt)
+		updateEdges(activeMap == "DeadHarbor")
 		if sample(dt) then
 			syncLights()
 		end

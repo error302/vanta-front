@@ -112,10 +112,29 @@ function quality.paintVisible(facing: number, depth: number, radius: number, dis
 	return facing >= -5 and depth >= -radius - 6 and (limit <= 0 or distance <= limit + radius + 6)
 end
 
+-- Signed distance to the four side planes. Include the whole sign, a
+-- strafe margin and the camera turn allowance supplied by the caller.
+function quality.inView(x: number, y: number, z: number, radius: number,
+	tx: number, ty: number, nx: number, ny: number): boolean
+	local margin = radius + 5
+	return math.abs(x) <= z * tx + margin * nx and math.abs(y) <= z * ty + margin * ny
+end
+
 -- Half-diagonal in studs of what a top-down camera at `height` can see. Used to
 -- cull the minimap's viewport clones to the area the lens can actually render.
 function quality.mapViewRadius(height: number, fieldOfView: number): number
 	return height * math.tan(math.rad(fieldOfView) / 2) * math.sqrt(2)
+end
+
+-- Only the outside shoulder view can put the perimeter between the lens
+-- and the player. Never hide the far side or an edge the player faces.
+function quality.foregroundEdge(position: number, look: number, half: number): number
+	if position > half - 0.65 and look < -0.05 then
+		return 1
+	elseif position < -half + 0.65 and look > 0.05 then
+		return -1
+	end
+	return 0
 end
 
 -- Ignore individual loading stalls. Drop the volumetric layer only when
@@ -134,7 +153,16 @@ function quality.skyWindow(previous: number, elapsed: number, frames: number): n
 	if previous >= 2 then
 		return 2
 	end
-	return if frames > 0 and frames < 56 * elapsed then previous + 1 else 0
+	return if frames > 0 and frames < 58 * elapsed then previous + 1 else 0
+end
+
+-- Require three further slow windows after the sky settles. A single
+-- spawn, load or UI transition must not flatten the rest of the match.
+function quality.shadowWindow(previous: number, elapsed: number, frames: number): number
+	if previous >= 3 then
+		return 3
+	end
+	return if frames > 0 and frames < 58 * elapsed then previous + 1 else 0
 end
 
 -- Hysteresis avoids toggling every time the scene crosses 30 FPS.

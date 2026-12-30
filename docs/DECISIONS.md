@@ -1,3 +1,5 @@
+PACE-53 | Medium reduces cloud, water and optional post effects after two active 1.25 s windows below 58 FPS. If three further windows stay slow, drop global shadows during Dead Harbor play. Low starts without those shadows. High keeps them. The earlier FEEL-52 56 FPS rule is superseded. Keep objective UI and controls independent of graphics.
+
 FEEL-52 | Use two consecutive sub-56 FPS windows on deployed desktop Medium before dropping clouds and water refraction. Hold through the deployment for stable presentation. Use the mode-specific server counter for elimination feedback and retain the local shot as the only tracer source.
 
 MENU-AUDIO-51 | Owner rejected the Breakwater mood. Use local synthesis for an original audition. Keep the existing registered track and mixer intact pending review and upload approval.

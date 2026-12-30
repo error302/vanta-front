@@ -97,4 +97,14 @@ for _, u in { 0, 0.25, 0.5, 0.75, 1 } do
 	check(left == -right and math.abs(right) <= 0.12)
 	check(if u == 0 or u == 1 then toe == 0 and right == 0 else toe == 0.45 and right > 0)
 end
+check(gait.takeoff(0) == 1 and gait.takeoff(0.49) == 1 and gait.takeoff(0.5) == -1)
+check(gait.takeoff(0.99) == -1 and gait.takeoff(1) == 1)
+for _, speed in { 0, 12, 24, 32 } do
+	local a, b, c = gait.jumpLeg(0, true, speed)
+	check(a == 0 and b == 0 and c == 0)
+	local thigh, knee, ankle = gait.jumpLeg(1, true, speed)
+	local trail, fold, toe = gait.jumpLeg(1, false, speed)
+	check(thigh > trail and trail > 0 and ankle > toe)
+	check(knee < 0 and knee > -0.8 and fold < 0 and fold > -0.8)
+end
 print("Stride, foot clearance and local contact checks", checks)

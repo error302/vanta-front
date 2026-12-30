@@ -1,3 +1,5 @@
+PACE-53 READY FOR REVIEW | See docs/evidence/PACE-53 for per-camera frame times, graphics changes, Studio weapon feedback, repeatable command-bar sampler and capture limitations. Sustained 60 FPS, physical S22, controller flow and network play remain open.
+
 FEEL-52 READY FOR REVIEW | See docs/evidence/FEEL-52 for four matched route traces, integrated map counts, solo synthetic feedback and remaining gates. Check physical S22, controller through results, two-player delayed confirmations, expanded lanes and frame-time tails before signoff.
 
 MENU-AUDIO-51 READY FOR REVIEW | Undertow passed offline PCM checks. Existing Breakwater passed Studio mute, deployment and lobby return again. The new track still needs listening approval, authorized integration, loop and fade checks on desktop and devices.

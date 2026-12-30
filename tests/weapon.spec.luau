@@ -288,6 +288,14 @@ check(not feel.Elimination(true, 2, 1, 5, 5), "practice counter follows PvP cred
 check(not feel.Elimination(true, 0, 2, 5, 5), "respawn")
 check(feel.Elimination(false, 1, 0, 0, 0), "solo down")
 check(not feel.Elimination(false, 0, 0, 5, 4), "ignore stale PvP credit")
+for i = 1, 6 do
+	local r0, z0, a0 = feel.Spark(0, i)
+	local r1, z1, a1 = feel.Spark(0.5, i)
+	local r2, z2, a2 = feel.Spark(1.1, i)
+	check(r2 > r1 and r2 - r1 < r1 - r0, "sparks coast to a stop")
+	check(z0 > 0 and z2 > z1 and z1 > z0, "sparks travel out of the surface")
+	check(a0 == 1 and a1 < 1 and a1 > 0 and a2 == 0, "sparks expire")
+end
 local normal, alpha_start = feel.Marker(0, false, false, 1)
 local big = feel.Marker(0, true, false, 1)
 local calm, alpha_mid = feel.Marker(0.5, true, true, 1)
