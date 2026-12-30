@@ -13,6 +13,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local amber = Color3.fromHex("FFC875")
 local white = Color3.fromHex("F0F4F7")
 local Art = require(script.Parent.HudArt)
+local receipt = require(script.Parent.SoloDebrief)(gui, #config.relays)
 local mobile = require(storage.shared.MobileLayout)
 local guiService = game:GetService("GuiService")
 local ring = require(script.Parent.ObjectiveRing)
@@ -160,6 +161,7 @@ down.Text = "SIGNAL LOST    /    REDEPLOYING"
 down.TextSize = 14
 down.Visible = false
 gui.Destroying:Once(function()
+	receipt.destroy()
 	circle:Destroy()
 	update:Disconnect()
 end)
@@ -190,6 +192,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		and not player:GetAttribute("VFExploreMap")
 		and storage:GetAttribute("VFPvP") ~= true
 	if not gui.Enabled then
+		receipt.hide()
 		circle.Parent = nil
 		target, down.Visible = nil, false
 		last = -1
@@ -204,6 +207,11 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 	local running = relay ~= nil and stage > 0
 	local result = storage:GetAttribute("RelayResult")
 	local complete = result == "ALL RELAYS ONLINE"
+	if running then
+		receipt.observe(stage - 1)
+	elseif stage ~= 0 or not (complete or result == "TIME EXPIRED") then
+		receipt.hide()
+	end
 	local now = os.clock()
 	local body = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	down.Visible = running and (not body or body.Health <= 0 or not body:GetAttribute("VFSpawnAt"))
@@ -253,7 +261,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		else storage:GetAttribute("RelayResult") or ""
 	clock.Text = if running
 		then string.format("%02d:%02d", left // 60, left % 60)
-		else (if complete then string.format("%.1f s", finish) else "OFFLINE")
+		else (if complete then string.format("%.1f s", finish) else "00:00")
 	clock.TextColor3 = if running and left <= 10 then Color3.fromHex("FF946D") else white
 	for i, bar in steps do
 		bar.BackgroundColor3 = if complete or i < stage then Art.cyan elseif i == stage then amber else Art.edge
@@ -264,6 +272,9 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		progress.Size = UDim2.fromOffset((stepWidth - 4) * math.clamp(percent / 100, 0, 1), 6)
 		steps[stage].BackgroundColor3 = Art.edge
 	end
+	if stage == 0 and (complete or result == "TIME EXPIRED") then
+		receipt.update(player, "SOLO RELAY", if complete then "Complete" else "Expired", left, finish, best, record)
+	end
 	if not relay then
 		hint.TextColor3 = amber
 		linked.Visible = complete
@@ -271,7 +282,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 		linked.TextTransparency = 0
 		linked.TextStrokeTransparency = 0.18
 		linked.Text = if record then "NEW BEST  /  3 OF 3" else string.format("BEST  /  %.1f s", best)
-		hint.Text = string.format("NEXT RUN   /   %ds", left)
+		hint.Text = string.format("LOBBY IN  %ds", left)
 		return
 	end
 	local cam = workspace.CurrentCamera

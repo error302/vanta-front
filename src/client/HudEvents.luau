@@ -150,7 +150,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 			corner.Parent = bar
 			parts[#parts + 1] = { frame = bar, lift = spec[5], weight = spec[6] }
 		end
-		hurt[i] = { pivot = pivot, parts = parts, at = -10, angle = 0 }
+		hurt[i] = { pivot = pivot, parts = parts, at = -10, direction = Vector3.zero }
 	end
 	local nextHurt = 0
 	local lastHurtAt: any = nil
@@ -293,20 +293,23 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 			arrival = -10
 		end
 		oldHealth = h.Health
-		-- FEEL-PASS-34: a new server hit stamp places a direction marker. The
-		-- bearing is relative to the camera heading, around the screen centre.
+		-- Freeze the incoming direction at impact, then project it against
+		-- the current heading. This never tracks an attacker after the hit.
 		local hitAt = c:GetAttribute(HurtDirection.AtAttr)
-		if hitAt ~= lastHurtAt then
-			lastHurtAt = hitAt
+		local cam = workspace.CurrentCamera
+		if typeof(hitAt) == "number" and hitAt ~= lastHurtAt and cam then
 			local from = c:GetAttribute(HurtDirection.FromAttr)
-			local cam = workspace.CurrentCamera
-			if typeof(hitAt) == "number" and typeof(from) == "Vector3" and cam then
-				local root = h.RootPart
-				local origin = if root then root.Position + Vector3.new(0, 1.5, 0) else cam.CFrame.Position
-				nextHurt = nextHurt % #hurt + 1
-				local slot = hurt[nextHurt]
-				slot.at = now
-				slot.angle = HurtDirection.Bearing(cam.CFrame.LookVector, origin, from)
+			if typeof(from) == "Vector3" then
+				lastHurtAt = hitAt
+				local at = HurtDirection.LocalStart(hitAt, workspace:GetServerTimeNow(), now)
+				if at then
+					local root = h.RootPart
+					local origin = if root then root.Position else cam.CFrame.Position
+					nextHurt = nextHurt % #hurt + 1
+					local slot = hurt[nextHurt]
+					slot.at = at
+					slot.direction = from - origin
+				end
 			end
 		end
 		local directed = false
@@ -314,10 +317,10 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 		local radius = math.clamp(math.min(aimSize.X, aimSize.Y) * 0.22, 64, 160)
 		for _, m in hurt do
 			local alpha = HurtDirection.Visual(now - m.at, flash)
-			m.pivot.Visible = alpha > 0.01
-			if m.pivot.Visible then
+			m.pivot.Visible = alpha > 0.01 and cam ~= nil
+			if m.pivot.Visible and cam then
 				directed = true
-				m.pivot.Rotation = m.angle
+				m.pivot.Rotation = HurtDirection.Bearing(cam.CFrame.LookVector, Vector3.zero, m.direction)
 				for _, part in m.parts do
 					part.frame.Position = UDim2.fromOffset(0, -radius + part.lift)
 					part.frame.BackgroundTransparency = 1 - alpha * part.weight

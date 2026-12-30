@@ -1,3 +1,5 @@
+LAUNCH-54 | Solo Relay uses a full-screen passive debrief with the lobby map photo and validated server award. Missing awards stay pending. Session-only saves remain explicit. Damage markers retain the incoming world direction and use the current camera. Runtime inventory excludes Git classification from the fingerprint so a scoped commit alone cannot invalidate measurements.
+
 PACE-53 | Medium reduces cloud, water and optional post effects after two active 1.25 s windows below 58 FPS. If three further windows stay slow, drop global shadows during Dead Harbor play. Low starts without those shadows. High keeps them. The earlier FEEL-52 56 FPS rule is superseded. Keep objective UI and controls independent of graphics.
 
 FEEL-52 | Use two consecutive sub-56 FPS windows on deployed desktop Medium before dropping clouds and water refraction. Hold through the deployment for stable presentation. Use the mode-specific server counter for elimination feedback and retain the local shot as the only tracer source.

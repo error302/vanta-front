@@ -1,3 +1,5 @@
+LAUNCH-54 READY FOR REVIEW | Replaced the Solo Relay XP grid with a responsive debrief and rank display. Incoming damage markers now follow camera turns and expire by server time. Added local release inventory, real Studio captures and DeepSeek assignments.
+
 PACE-53 READY FOR REVIEW | Improved frame pacing in Dead Harbor, camera-aware route labels, jump lead and ankle articulation, landing blend and pooled surface impacts. Existing materials and art only.
 
 FEEL-52 READY FOR REVIEW | Added a desktop Medium cloud and water fallback, directional ankle roll, gaze stabilization, arena dressing aligned with expanded layouts and distinct fading confirmation marks. Suppressed duplicate tracer playback and PvP cue sources. No new assets.

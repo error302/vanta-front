@@ -1,0 +1,1157 @@
+{
+  "runtime": "f21714063a5cb04bf3a59c3a875f8ae21706bb79a2cc8a0c9c33dcca01464a62",
+  "scripts": {
+    "src/client/ArcFinish.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "b66bad2ec1079416b3468aa293ef05406be6204d1c16fac577724cb19d784ec3",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.ArcFinish"
+    },
+    "src/client/ArcSockets.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "e3ce6b5c24953224018f46357808bb9da2f4ac353f3a96f37fe58dfdac6f6599",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.ArcSockets"
+    },
+    "src/client/ArenaPresentation.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "b4dcbd34f2147f628d731265ba89e5f73be07402eeb5e11e228a1b6a0659ae49",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.ArenaPresentation"
+    },
+    "src/client/AssaultArt.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "e7b31d26a2d7b7d95a689e5c1a9df816c96f9fbebf0c9d031555fd61fde63db5",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.AssaultArt"
+    },
+    "src/client/AssaultPixels.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "51475ccac2e46dcf459f312abed966836e0c41fa19d742a67d4ddc6a9026d7d5",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.AssaultPixels"
+    },
+    "src/client/Boot.client.luau": {
+      "class": "LocalScript",
+      "git": "tracked",
+      "sha256": "66381df7520de4ff7be08b5384c515c0f479928ea54ca6deb9b11a2f5d750e4b",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.Boot"
+    },
+    "src/client/CameraPolicy.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "08ffd2024cd28478251efd3c0d9a71c5be1ac0923dbde5018db638a90d389f50",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.CameraPolicy"
+    },
+    "src/client/CombatHUD.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "326b9cf08f7991809dd918c4a1e471cd33ca44b14fdc18b7df79c40fe3c67f67",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.CombatHUD"
+    },
+    "src/client/ControlDesk.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "17f28faffdccfe9c87c9591eb2d32a282bfd41dadec9b4933e0dd7c05b234d11",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.ControlDesk"
+    },
+    "src/client/ControlMath.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "336f10594b973228fab3adb8b740df9f81ff7a6917668842bda0f7917ed76ef6",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.ControlMath"
+    },
+    "src/client/CyberRig.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "a570f3e1b3a4e6295b8920b3654f57bfdd20465be0fca941975560daae69045a",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.CyberRig"
+    },
+    "src/client/CyberView.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "9b1063421fb963f431b87424aa4cf58f98248f83ffc29a624dd3d0f890d74bea",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.CyberView"
+    },
+    "src/client/DeathReview.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "7d5498ce7610f3d2e809a600e8471762fd6edb00de098857f16db9bfdeed25f3",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.DeathReview"
+    },
+    "src/client/FieldBurst.client.luau": {
+      "class": "LocalScript",
+      "git": "tracked",
+      "sha256": "3155035b057a8ad6709ba4b96529e6c4d518fe3a7f3e7238d1a4d2ff1fdc445c",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.FieldBurst"
+    },
+    "src/client/FieldGloves.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "b6e84d04445322a5328a6b317a77f5d78050c46068c97c14f926baf6f94af110",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.FieldGloves"
+    },
+    "src/client/FieldHUD.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "9df658a9573e8865361c934436c90cd9ff5a08ba6c515c0af588abacbdbc93bb",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.FieldHUD"
+    },
+    "src/client/FieldPrimaryVisual.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "bc05f7c794a54991e636cc95c4ef69922f3bc5fcb016a9bd242bd473a16508bb",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.FieldPrimaryVisual"
+    },
+    "src/client/FinalShot.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "22b2fd13dd0fa7fe0d988c812c25479146ce53c84ecc2fc375912344ad6cd4c9",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.FinalShot"
+    },
+    "src/client/Footwork.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "741a2aebdbb03945d2b8ec5b8e778a8c470ca517f6a18c6255a19620d68c8847",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.Footwork"
+    },
+    "src/client/GameAudio.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "fc4208975f87521829cf715bd5c48f864151f0dd493e11eec3cb3a05aad48c3a",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.GameAudio"
+    },
+    "src/client/HarborApron.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "706ec36552d1dfd5b18c52d1b374598426a8332d2dce8db668eee8efa78d918b",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborApron"
+    },
+    "src/client/HarborBackdrop.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "fa6f2c5b0d48b85797d6c8c99d684afaa3b22dda4595ebed14c1ac4e4bfab4ee",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborBackdrop"
+    },
+    "src/client/HarborCargo.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "c0991448c3113fc2c91adf918ae7da751ab336b51620de63e3420e16322006d6",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborCargo"
+    },
+    "src/client/HarborDeck.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "dc05e25e3004b43ceafc017bbf5af3be1bfc7e26cc309db94280da4dc380c232",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborDeck"
+    },
+    "src/client/HarborDrop.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "603d3bf07661c75b50a407b7079ddaaae871f14ef588451483b77737e6a1ccf4",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborDrop"
+    },
+    "src/client/HarborFreight.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "93e3fb8510064447c0cc5d2b5723bee482f872bd1a79fc0235f1a77fe5be1d21",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborFreight"
+    },
+    "src/client/HarborHorizon.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "74cff076d4f20d1626578ba1555f7cc68ec9244452aa3029208bf1e22159389b",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborHorizon"
+    },
+    "src/client/HarborKit.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "bfc099111a49c038e372a59cb078eb476d0fca6336880b057eeefb476b640112",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborKit"
+    },
+    "src/client/HarborMath.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "6a29e7e10c6b1588c749473d1ba77eaf788dd37fbad1fb8e39af96d9fa10a843",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborMath"
+    },
+    "src/client/HarborOpponents.client.luau": {
+      "class": "LocalScript",
+      "git": "modified",
+      "sha256": "0306703a16030b06f95576bf6eb03a74be5a3c5f0ca9a06f330d8fa8d0fb6156",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborOpponents"
+    },
+    "src/client/HarborQuality.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "8b5c57d626ec9deaac74187c75831b097f75fde2cc260c1438f6b15daae93a63",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborQuality"
+    },
+    "src/client/HarborReflections.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "1aa39a24cfbb79940e2684ca0f303d310ff8f511df441a50193edb79fe9b9441",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborReflections"
+    },
+    "src/client/HarborStorm.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "d368e931dee0b81f11cfef3c057bf2e7fde679715544f5512a12acfcec077cda",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborStorm"
+    },
+    "src/client/HarborWeather.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "037f64d2e8ac2fb0bda6f0e730acba2337341e7d7e2771f5a52c6f86d5b65d21",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HarborWeather"
+    },
+    "src/client/HudArt.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "7ecf831422d8d805780ec372cbdd8d03e3c92667243f1b8146a195d33f97f99b",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HudArt"
+    },
+    "src/client/HudEvents.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "e94c38e597ff32d5192a0f3d856438597a39f8e2e0e25b4091da17623f46a588",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.HudEvents"
+    },
+    "src/client/Inputs.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "8ecac2dafddd7f51c311bac17d27da3492b4c2c8766b6b2fcc883d69767c2d40",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.Inputs"
+    },
+    "src/client/KitDisplay.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "96e40caebf7ebff5b7d776bfda261d80da376730257a26d728efabccd1490351",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.KitDisplay"
+    },
+    "src/client/MainMapReady.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "786e930c884cd27c012584f1b11adf7c0f19f6cc51912f70da344bb8595920d3",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.MainMapReady"
+    },
+    "src/client/MatchOverlay.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "fcb4aa37e959c610f425177674584a4960740c10fbbdaeef15a90f4e4759ae50",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.MatchOverlay"
+    },
+    "src/client/MeleeProp.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "8c8337266cfe7986e2ae838ec932c4c2c39ebc221a0e520906617b6843d148b3",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.MeleeProp"
+    },
+    "src/client/MouseLook.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "1831288b802dece5ee897e53a4035f765a83b92e8ebd616917cb45d6c9bf9327",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.MouseLook"
+    },
+    "src/client/MovementFX.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "32daa7bbd0ecaabdafe6cc2412e59afefd19221ea420226b2191be0007b9db6e",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.MovementFX"
+    },
+    "src/client/ObjectiveRing.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "aadba6bd4d30b4afaf71d517ca5900a600b604e370b575c9c4252a0e59482ad4",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.ObjectiveRing"
+    },
+    "src/client/Pulse.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "a95508457126b67fe668695c65dd175dc7572386dc47e119cd2bf76774a8360a",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.Pulse"
+    },
+    "src/client/QuayFinish.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "338ecd0968bfc5ef37755dab3535d24772250e134e39180ec00c176154e6cc2a",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.QuayFinish"
+    },
+    "src/client/RangeMap.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "1f4c703922cf4aaf8082020be393447efba59cb4fc2dcf73944bdaa6b36ab7b5",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RangeMap"
+    },
+    "src/client/RecoveryProbe.client.luau": {
+      "class": "LocalScript",
+      "git": "tracked",
+      "sha256": "f8e02058f629c3069cf5fcdbafabcc80e771ffa0e7946d03c3e385ff4b1f4891",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RecoveryProbe"
+    },
+    "src/client/RelayDisplay.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "ac5040280445417d9a1b97a08a916af399c5f9f4ae30f935cb6e563f9588fa52",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RelayDisplay"
+    },
+    "src/client/ResultReceipt.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "e4cb162f5c45b82c4cd0d81ecdf285bc393fa03ff244045866ab31f0f6e6ce46",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.ResultReceipt"
+    },
+    "src/client/RewardArt.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "255ce07763a95f78def57c358be14851aa0ddcd34e4b4e4ce14118863eb76374",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardArt"
+    },
+    "src/client/RewardImages.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "b79b7a74b3ef5322a2083d91b622b90ca1a3dfb5760020bac182da67268d0f6a",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardImages"
+    },
+    "src/client/RewardPixels/aegis_wing.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "6382856114a268aa309a77711b2d8ebf8f3a8b50d56a31593c426bcdd35ba0d9",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.aegis_wing"
+    },
+    "src/client/RewardPixels/arc_trio.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "c23b862f43c23658c542e55da901d9a708bfcc6c236d76999e3b64b7f8c45395",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.arc_trio"
+    },
+    "src/client/RewardPixels/dart_ray.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "851505e9bc9fbaef9ac2b1d1c6ecd6af5b193e5b80ef097aed85064a6bbc4017",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.dart_ray"
+    },
+    "src/client/RewardPixels/echo_pack.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "17ae6e2462711de784dc06eb56aeb52b7d73e2a4087496e1a3ba8c917c3539ff",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.echo_pack"
+    },
+    "src/client/RewardPixels/flux_drive.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "a11222a3e905b190d830c7923676be2ecce4d394c0750fb4ed86e8e18ae9cb6e",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.flux_drive"
+    },
+    "src/client/RewardPixels/forge_tread.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "3b8bd2f48a060065fede6ff7ee8a9575467ddf06aadf046880877d83ee48db30",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.forge_tread"
+    },
+    "src/client/RewardPixels/glint_cloud.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "7002a25dee7df73ac95e1ed4816d8ffce9a63110d39808f573928f592e4fad75",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.glint_cloud"
+    },
+    "src/client/RewardPixels/halo_wisp.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "f08ffd076e6463594929ed09c7c528dc2358e6225012e8354e3646a3d9a6589b",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.halo_wisp"
+    },
+    "src/client/RewardPixels/nova_prism.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "de9a8c30f81dde6f0803d1ea3ebaeeb37847022bb0e7d6c040c61b25cd6633a1",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.nova_prism"
+    },
+    "src/client/RewardPixels/null_star.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "1bd32d54e5bc8ce1f458438b1f1f24a9baef4997ede3e05c7e3ff04bba6bc0a5",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.null_star"
+    },
+    "src/client/RewardPixels/quake_core.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "314068a3a749be534bd39c7c49663335164c62db0765b1b3c6d5b1e79b6ef648",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.quake_core"
+    },
+    "src/client/RewardPixels/relay_drone.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "6b41f84087e925c35b45bfb3e24083334a2c249e5391284eb8680f0392fc2d12",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.relay_drone"
+    },
+    "src/client/RewardPixels/rift_seed.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "42789b773af23d95bf429c7c465cf72314474cc972b5a0c2374189a9cf60e089",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.rift_seed"
+    },
+    "src/client/RewardPixels/shield_relay.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "e0645e7dfaed0a52770ec099f25a5c8f0e79743b8da8830470e527e1251819b6",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.shield_relay"
+    },
+    "src/client/RewardPixels/signal_sweep.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "f7f473c2c2ea399e9d14df4b80a0f1297d46488f16be0fd3ea1a21e7274fde89",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.signal_sweep"
+    },
+    "src/client/RewardPixels/sky_lens.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "aca2ec17a36814954347b9de58c45dc16436dfbfa3db1816e0560cf72b79b006",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.sky_lens"
+    },
+    "src/client/RewardPixels/static_fin.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "b8dab2cf50393bfddaf44cf5225703959ea646145eb6945fb8c126ef079ce74e",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.static_fin"
+    },
+    "src/client/RewardPixels/surge_rail.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "1e925727ddff95d040939cba584b97b20877dde5be0b7587dd52722f329f6e70",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.surge_rail"
+    },
+    "src/client/RewardPixels/tide_bastion.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "615f3fe461c9d36bf3b0b5eb0a932b8d6b0ce0d6cac9ce75049acd5926711e95",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.tide_bastion"
+    },
+    "src/client/RewardPixels/veil_kite.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "3b89d6e4232703bd4a31ddb4c9b150b8fac7869ec2a2d8b9d69f95502a4288f3",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.veil_kite"
+    },
+    "src/client/RewardPixels/volt_bug.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "0b7f525ebc116ea7bb4ef3f1a6309cdfd84e3f79221b73898d2f20950814864f",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.volt_bug"
+    },
+    "src/client/RewardPixels/watch_spire.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "1654edcd721fb2d2410950a3d88c454dc831929c54c317b65dee7180f76f0d5d",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.watch_spire"
+    },
+    "src/client/SoloDebrief.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "f4ce75ad6a7257bf5eb72c1375943a47d76036c7800e278b98ea4e6399942f84",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.SoloDebrief"
+    },
+    "src/client/SparkShell.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "0699d975fb020fd42b0a4377e73a8498cdc8b35906e4d7f65cf1bf1740e74681",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.SparkShell"
+    },
+    "src/client/SurfaceFinish.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "cd807eabbd4363d3a05e03aa1f832c4d8af71863144cc121efe1b0447bca5462",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.SurfaceFinish"
+    },
+    "src/client/TouchPixels.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "50f70627f704d783bef2f96a725d99b90ecff4a67e32ace572ccf7da531371b1",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.TouchPixels"
+    },
+    "src/client/TrainingPose.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "fbb3f5201e76b988829ba701020dc2438d9d049cda910ca09bcf4c98ac34310b",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.TrainingPose"
+    },
+    "src/client/TrainingTouch.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "45f284fb4435be9e6a46665fe27c5c59c1564fe0ba4e708ae4439fa8d4ed28af",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.TrainingTouch"
+    },
+    "src/client/TrainingView.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "5306f8714556f02abef7967e43b8c4b6d1bd3535704f123e17ebd498e66113e3",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.TrainingView"
+    },
+    "src/client/TrialDisplay.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "8118681d6e06cf58203b77f93cb0df892b837f87017c3623794324a85505cc25",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.TrialDisplay"
+    },
+    "src/client/TrialView.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "144bcb42dba773f20329497d99465e685b8e3ae303ae6f8f862e7acc45b8a679",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.TrialView"
+    },
+    "src/client/ZeroGear.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "99f42f9703c697a2ef3806487756c4ecca170cdc77ffab22be814b2170574c56",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.ZeroGear"
+    },
+    "src/client/ZeroObservers.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "1fff0fd48be43da1a6b0dc730b59638a3642f56277bf2b8bf92a52cca78203bb",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.ZeroObservers"
+    },
+    "src/client/ZeroShell.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "7f067d96340be356e692df1f109dc9fffdede7770cf8e8984ba09a60782ec9e9",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.ZeroShell"
+    },
+    "src/client/menu/Armory.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "18776b5e0430a986b1d1e55abf35fd546d3363626a8d5329f8df5b5e598fe375",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.Armory"
+    },
+    "src/client/menu/AudioBus.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "15bb9d9f8d107a0f48dac5ce069ed63763c0056f5ec00f27146d53d6257b044e",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.AudioBus"
+    },
+    "src/client/menu/Breakwater.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "2baa6bcd5e91c9be6b84a887dcc458350e45d167d2c151085b817761662abc02",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.Breakwater"
+    },
+    "src/client/menu/Components.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "6405426f44ccb78c47b9aac35716b7e0d28cdcff291087f359b877d7ba5744b4",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.Components"
+    },
+    "src/client/menu/DeployScreen.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "3c5523e181051cc39ba330f77afe0b81f717dea3ea0c7e9abd52da249f3adfce",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.DeployScreen"
+    },
+    "src/client/menu/DestinationCard.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "2d772812842ea40344ebbaa1c3af422278777f198b4b9bbc5fb49cba742842cd",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.DestinationCard"
+    },
+    "src/client/menu/EchoLocal/Idle.luau": {
+      "class": "ModuleScript",
+      "git": "ignored",
+      "sha256": "c21af39de43a25bab2e2161b20ece4db8538baac2503b3ddfd5fafdf314bfe21",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.EchoLocal.Idle"
+    },
+    "src/client/menu/EchoLocal/Rig.luau": {
+      "class": "ModuleScript",
+      "git": "ignored",
+      "sha256": "216ce562db87fe8309a8b1ad597a85fb9c07c5ee3fdb6ea15154d109185b9dfb",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.EchoLocal.Rig"
+    },
+    "src/client/menu/EchoLocal/Walk.luau": {
+      "class": "ModuleScript",
+      "git": "ignored",
+      "sha256": "08739053dca80c51cd320eab82cc98afdb2368b9426d4a6a0c9e5afc08a434c4",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.EchoLocal.Walk"
+    },
+    "src/client/menu/EchoPreview.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "87c651f12307d068e1a121addbf7974a41bfed9bad161ce804ee438788907546",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.EchoPreview"
+    },
+    "src/client/menu/FriendsPanel.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "e25fad37e512cdb616e37fb15492d66901c73bfc58811610c60ae86a3f58cb44",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.FriendsPanel"
+    },
+    "src/client/menu/HumanZeroPreview.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "70ac75033565956707f13578ddf1a9148f05ba62a7e901f60a8066eb9437ca09",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.HumanZeroPreview"
+    },
+    "src/client/menu/LeaveMatch.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "5b2d8fadbb0741bb18f78ab2203f3ef90f5760ff2dcac0b7e9dcab78e3306976",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.LeaveMatch"
+    },
+    "src/client/menu/LobbyGallery.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "481048959380f505a195268b4db4ec2d80a8268fb0fce826d2a62add726571cd",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.LobbyGallery"
+    },
+    "src/client/menu/LobbyPerformance.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "8b853d6a77cec4105d98c2825040cf70ef8c478b55d3ef16163fbbee534a9fe8",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.LobbyPerformance"
+    },
+    "src/client/menu/LobbyStage.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "046d73f1aa617b580bc8617865e7c65dd32512c5029595d9bbb7337922556f8f",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.LobbyStage"
+    },
+    "src/client/menu/MenuApp.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "a1deefde8298fd709f64dbfaa73a25247c8714f4b038bfe0ff18a85a323dd482",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.MenuApp"
+    },
+    "src/client/menu/PartyPreview.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "844f11c460de677f682d027162d6467cca3276f9fd692e5d8458cd3d3bfd6ca3",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.PartyPreview"
+    },
+    "src/client/menu/PartyRoster.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "d28ba6dbb0754c3d5fa75f389cc7dced320f51d468bc29bf5ba051d48a252385",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.PartyRoster"
+    },
+    "src/client/menu/RankBadge.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "ff373bbcf0227d74ebb22fe7c18ff0d72d200373ef17a96b12f686ba4d47d57c",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.RankBadge"
+    },
+    "src/client/menu/RewardGallery.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "a8736a4b4caaaa9ef639bdab88d36fca50646f4a05fa9f16d4a8eaf4935f54c3",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.RewardGallery"
+    },
+    "src/client/menu/Screens.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "b32498a32c257e3a8aad62bf37c8971be01e0226f0736a223078cd8253d8ea04",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.Screens"
+    },
+    "src/client/menu/WeaponPreview.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "10c852ca9c9662b5cc5df53e15a71786efc9e3b8b540c66b88a803d61927fbff",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.WeaponPreview"
+    },
+    "src/client/menu/ZeroMenuIdle.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "eb8d9da1c3ac48bc895a15befad2663921b97f7ed76731f8dd61126fbf78eea3",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.ZeroMenuIdle"
+    },
+    "src/client/menu/ZeroPreview.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "bed1cea684a3e84aabd14feb44644e6da4a1d8e8620e060fe51be7ce69e1fc68",
+      "studio": "game.StarterPlayer.StarterPlayerScripts.client.menu.ZeroPreview"
+    },
+    "src/replicatedFirst/Startup.client.luau": {
+      "class": "LocalScript",
+      "git": "tracked",
+      "sha256": "85bf66856fff8ea077ff0b54e03b5ecccbb4c78751cfdbb3adaad3af073cc3ae",
+      "studio": "game.ReplicatedFirst.VantaStartup.Startup"
+    },
+    "src/server/DuelDamage.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "d4208d7af0bc8ac7c67a799e492bef1e8841c00a67bdf0089c4451c9e74bbb73",
+      "studio": "game.ServerScriptService.server.DuelDamage"
+    },
+    "src/server/FieldEquipment.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "7ebc30afb2e0f7a41393494510c0ccdd369914a4485f508103d493a4187c43f9",
+      "studio": "game.ServerScriptService.server.FieldEquipment"
+    },
+    "src/server/FieldImpact.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "78b9c5572de140f6b45a15e5173efed4463b5fe6ff0f1ac254b9bd340dee55e0",
+      "studio": "game.ServerScriptService.server.FieldImpact"
+    },
+    "src/server/Foundry.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "5f7e7d3401f5192cce2e96d4338036a937b68b6b967df99c44b95c88ddcd9943",
+      "studio": "game.ServerScriptService.server.Foundry"
+    },
+    "src/server/HarborLayout.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "86b187cf8441f2021d7e6a00c89c5ecdc457e718e3e8df3fdf7bf2f06bf651c4",
+      "studio": "game.ServerScriptService.server.HarborLayout"
+    },
+    "src/server/HarborOpponents.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "465598d6c7b08d1688ab5bd609973bebdfba067e8bfb1a590c63a447ba60864d",
+      "studio": "game.ServerScriptService.server.HarborOpponents"
+    },
+    "src/server/HarborRelay.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "11ba71d03d1c87a930b079969945a2b56fc41956669b3318a5ff4e355dc395bf",
+      "studio": "game.ServerScriptService.server.HarborRelay"
+    },
+    "src/server/LobbyPartyRoster.server.luau": {
+      "class": "Script",
+      "git": "tracked",
+      "sha256": "c3b75e4f3998bddc1aecc784018a23968e0d74767adaecdc6900fb7399db8f30",
+      "studio": "game.ServerScriptService.server.LobbyPartyRoster"
+    },
+    "src/server/Main.server.luau": {
+      "class": "Script",
+      "git": "tracked",
+      "sha256": "11a9ee58218b7bcabc6e04e40071305852f24918f10d6e6864a7098805e558af",
+      "studio": "game.ServerScriptService.server.Main"
+    },
+    "src/server/MainMap.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "11f554032a7c8e385369b2cede0840dc132fba255a751217d7bfdc6f77c9f1a0",
+      "studio": "game.ServerScriptService.server.MainMap"
+    },
+    "src/server/Mantle.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "0e369ff196ef581d9d8e2a4c9dd56a846a8847dfc2900857d5e5452024e33ed1",
+      "studio": "game.ServerScriptService.server.Mantle"
+    },
+    "src/server/MapBallot.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "01444ec41dfe416ffb64015b2f98ae52d5642196a8c73ef7e0dff5caae684da4",
+      "studio": "game.ServerScriptService.server.MapBallot"
+    },
+    "src/server/MatchArena.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "266c675c7fd4a7196288d493780bfd0f5926e70756dc9839215b82b2b52b13ad",
+      "studio": "game.ServerScriptService.server.MatchArena"
+    },
+    "src/server/MatchService.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "5ca92e9a0d1153f055646053644cb73766788b1d4e50133300be8729889901a3",
+      "studio": "game.ServerScriptService.server.MatchService"
+    },
+    "src/server/MenuService.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "0e923d0a0d3831ed2b9099d99df4d103e7cbc6f638baa44c5123d69ba774359c",
+      "studio": "game.ServerScriptService.server.MenuService"
+    },
+    "src/server/ModeEngine.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "c1a4ae76447802942335916afba448679ffd682aabb567b032d66a05ba612397",
+      "studio": "game.ServerScriptService.server.ModeEngine"
+    },
+    "src/server/Motion.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "687c3afbf1c43eed8e4abeb4ed6cc6ed58b2eb934520b2566116f35688bc374c",
+      "studio": "game.ServerScriptService.server.Motion"
+    },
+    "src/server/MovementLab.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "9d92c691375afde8ba439cbfbb5acc8580dc4eb17a08af90fe86f05646dba7f7",
+      "studio": "game.ServerScriptService.server.MovementLab"
+    },
+    "src/server/PracticeArena.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "81135631505e61d8a019506570c51039933f6222dcd8836f3b09a2febeed447e",
+      "studio": "game.ServerScriptService.server.PracticeArena"
+    },
+    "src/server/PracticeBot.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "38df8f66b379369dc161ca2bea9a1f2a7fede8d72893cd3b51c6dbf64286eb17",
+      "studio": "game.ServerScriptService.server.PracticeBot"
+    },
+    "src/server/ProfileStore.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "52e59af4c9808a11348d58a6f00021441e1bb0f1fad7df3a380bfaeaefbb2455",
+      "studio": "game.ServerScriptService.server.ProfileStore"
+    },
+    "src/server/RecoveryProbe.server.luau": {
+      "class": "Script",
+      "git": "tracked",
+      "sha256": "12ba5da637a524d3453bf08f35e8f9c10c0d723a66bcb51f34cc41f5e2d0a3fd",
+      "studio": "game.ServerScriptService.server.RecoveryProbe"
+    },
+    "src/server/StreakEffects.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "9c11c03046bcb5896319b62d31d714680cf306fdef5ba8571edf8b8de971c543",
+      "studio": "game.ServerScriptService.server.StreakEffects"
+    },
+    "src/server/TimeTrial.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "e4298e28f791fd5410d1aa20feee10f1cb6b8e08ca480838c23940a3ba8f307f",
+      "studio": "game.ServerScriptService.server.TimeTrial"
+    },
+    "src/server/Training.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "5e4d935c981b395f3bad4b8f11f85d7922afbaa4980fe6124c017d7d3841f202",
+      "studio": "game.ServerScriptService.server.Training"
+    },
+    "src/server/TrainingService.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "3970d13a4e2149617e78e21fc8ef0f49058c72954059384f9b3a39270d94a44d",
+      "studio": "game.ServerScriptService.server.TrainingService"
+    },
+    "src/server/TrainingSession.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "f27a4bd65983f6de09d30254d052e3d95588f56d8d3ebc0a262658467fe1b58d",
+      "studio": "game.ServerScriptService.server.TrainingSession"
+    },
+    "src/server/TrialInventory.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "83042edec042e326df7bb22e99e1e907c519686fd6c0487d0b0ceed88fa02fbb",
+      "studio": "game.ServerScriptService.server.TrialInventory"
+    },
+    "src/server/Zero.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "497e8d19ef03b006e318925f200dc1d1167693c6b9b0a32bf8a5cc49e83f548b",
+      "studio": "game.ServerScriptService.server.Zero"
+    },
+    "src/shared/ArcBuild.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "e06f1a0d8891eeae7fc94ef85c7674fdaab01384c05772c4090711e2242ad3fd",
+      "studio": "game.ReplicatedStorage.shared.ArcBuild"
+    },
+    "src/shared/ArenaLandmarks.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "87aec32ec2f9a94c5c3bf9e8222d2ac22c209530bf63d87c9e76fa083d64c25c",
+      "studio": "game.ReplicatedStorage.shared.ArenaLandmarks"
+    },
+    "src/shared/ArenaLayout.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "c03ae7ef44042bbea44ca2b89d3c43350b31ea2691875d0c25015b28223e9f29",
+      "studio": "game.ReplicatedStorage.shared.ArenaLayout"
+    },
+    "src/shared/ArenaScenery.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "48a6cc87de2f2fdff3b2dbc3392c8677782f1474f17baf6b22a1a65b7ef1e8cf",
+      "studio": "game.ReplicatedStorage.shared.ArenaScenery"
+    },
+    "src/shared/AudioMixer.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "193c163f2c4f2a1d4e83b81a7aa58749eaab059f8169b9d02c8baad49123da89",
+      "studio": "game.ReplicatedStorage.shared.AudioMixer"
+    },
+    "src/shared/Cc0Audio.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "4fcf3164bc29d93e1a6828cb6a81c74424c94b0f472ce16b49509145920372cc",
+      "studio": "game.ReplicatedStorage.shared.Cc0Audio"
+    },
+    "src/shared/Config/BrandAssets.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "c496150dc150db23008f52cdd6dddd20c6940f33beddf0d02575cc0e0b04676c",
+      "studio": "game.ReplicatedStorage.shared.Config.BrandAssets"
+    },
+    "src/shared/Config/FeatureFlags.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "63172ded1ae6c815e465a5ab301367e5e0a10405a93fa28033bdcf7a1847f084",
+      "studio": "game.ReplicatedStorage.shared.Config.FeatureFlags"
+    },
+    "src/shared/Config/Ids.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "32df36b59ffc4977970cf3cff0c2e6d48f6d98719b251c16fda28cb1f161e451",
+      "studio": "game.ReplicatedStorage.shared.Config.Ids"
+    },
+    "src/shared/Config/LobbyEnvironment.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "acba1e33d948386a6d9b2ae6d314c71c7105b29d325cd458e6932d90c42358e8",
+      "studio": "game.ReplicatedStorage.shared.Config.LobbyEnvironment"
+    },
+    "src/shared/Config/LobbyOperator.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "e55ee835574fa99b5e8274e9f17b64619649f567da18304aec617f51f1612204",
+      "studio": "game.ReplicatedStorage.shared.Config.LobbyOperator"
+    },
+    "src/shared/Config/MenuTheme.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "d66cbfc1f41261a6826c9283d440eb3bafe800eea032431bf5bb60f0d5474cb9",
+      "studio": "game.ReplicatedStorage.shared.Config.MenuTheme"
+    },
+    "src/shared/DeadHarbor.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "b269b98ca0f3e27fe135dc4bf928be516afdf2d1e134847fd4e2c240eed7281d",
+      "studio": "game.ReplicatedStorage.shared.DeadHarbor"
+    },
+    "src/shared/DestinationLayout.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "77ad6a1bd94b41081e394f37199f57fb399e1604b61431d32fba1926fa2da483",
+      "studio": "game.ReplicatedStorage.shared.DestinationLayout"
+    },
+    "src/shared/EffectLevels.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "4379f62580487e8c3d0a074f86bda29fd8190285eb506f7dc7481922a1248e0e",
+      "studio": "game.ReplicatedStorage.shared.EffectLevels"
+    },
+    "src/shared/EquipmentVisualPolicy.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "cc7777e6976b340a4d8ea506ff9872435e5f215a73ab3488dd33f9812ea54c2b",
+      "studio": "game.ReplicatedStorage.shared.EquipmentVisualPolicy"
+    },
+    "src/shared/FieldKit.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "7bddff1d53d7a1971e180158fe7f1a527a1e2cab1fe8cfb549f7bcd7cf5fd974",
+      "studio": "game.ReplicatedStorage.shared.FieldKit"
+    },
+    "src/shared/GameModeConfig.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "3d01cac2235e968daf491c6e71b7ce3979fd1e8fb324d83a4b635c5836fa4675",
+      "studio": "game.ReplicatedStorage.shared.GameModeConfig"
+    },
+    "src/shared/HarborArrivals.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "f6d26b251340682d2eb579b02adb78ae2bc589b497a59ddc9cb8c9d46d7dd7c6",
+      "studio": "game.ReplicatedStorage.shared.HarborArrivals"
+    },
+    "src/shared/HarborEncounter.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "530324e865b243224710a390d5e99fb23989abb9c892f549e4967cd040c2e735",
+      "studio": "game.ReplicatedStorage.shared.HarborEncounter"
+    },
+    "src/shared/HarborPatrol.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "65535787e04acd610304b16bc8fddc618ba2344a96973f07a3aaa69165e5a647",
+      "studio": "game.ReplicatedStorage.shared.HarborPatrol"
+    },
+    "src/shared/HurtDirection.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "9bd37be679d294e5a381385bb6bceead7d63760c73636dc3f3aa4d2761565529",
+      "studio": "game.ReplicatedStorage.shared.HurtDirection"
+    },
+    "src/shared/Kernel.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "0f5102fd5f1037cd8137bcd8b6a228933b057537233745673652b089efa51ff2",
+      "studio": "game.ReplicatedStorage.shared.Kernel"
+    },
+    "src/shared/MantleProbe.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "ca273fbf02be541c23f0b28550d3f259a036f1d3d3a766ec6eb1ec03bd96ad49",
+      "studio": "game.ReplicatedStorage.shared.MantleProbe"
+    },
+    "src/shared/MapRotationConfig.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "5f1da154af02f60081e379c5f9a4fce32d86ab6ff9c5f194e0c9adccbc30d5c7",
+      "studio": "game.ReplicatedStorage.shared.MapRotationConfig"
+    },
+    "src/shared/MatchRules.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "f58cb91f2e1da095c2c142c60504980f33922db6401dc8b260445ecdb3f1141d",
+      "studio": "game.ReplicatedStorage.shared.MatchRules"
+    },
+    "src/shared/MenuData.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "7d2ce5ac4cb3150299974b569efade0f7715919e7e6158317cfd4f55ed7cf884",
+      "studio": "game.ReplicatedStorage.shared.MenuData"
+    },
+    "src/shared/MenuState.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "8182e78abe08f199ce6663f8daf5341fe6e7694958a7a97b97a2774b808f6f3b",
+      "studio": "game.ReplicatedStorage.shared.MenuState"
+    },
+    "src/shared/MobileLayout.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "15f9f26b9d1f4da9ba1e0ab1bb29daf57fc813228c48f8d59eb56e60701c034a",
+      "studio": "game.ReplicatedStorage.shared.MobileLayout"
+    },
+    "src/shared/ModeHudText.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "f81039cf993632ecce0a2663fdcdef08559485b83f6fdb4c709954537b7384d1",
+      "studio": "game.ReplicatedStorage.shared.ModeHudText"
+    },
+    "src/shared/MotionSamples.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "adef0ab339cf53f2034f520e98c63fe4c64a20cbb2d41dc33343396e806d5773",
+      "studio": "game.ReplicatedStorage.shared.MotionSamples"
+    },
+    "src/shared/MovementConfig.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "ca5b50b5b445bb749e833474168f413dc8134179a60bdd91d1c606a91e295702",
+      "studio": "game.ReplicatedStorage.shared.MovementConfig"
+    },
+    "src/shared/MovementReconcile.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "83073b1a43a31bccef303395e58d7d0991eda201e4c09735de0f0c1d3959e80a",
+      "studio": "game.ReplicatedStorage.shared.MovementReconcile"
+    },
+    "src/shared/NameplateStyle.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "d6eb9d7651e52df4e4cc9ee00052873d9e6214a77b223f71b476c8f33f3b638a",
+      "studio": "game.ReplicatedStorage.shared.NameplateStyle"
+    },
+    "src/shared/Net/RemoteRegistry.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "5efac8eb6d3aab6a3010d6c97c919e170b511be5ad59bf999e47458f54c69db8",
+      "studio": "game.ReplicatedStorage.shared.Net.RemoteRegistry"
+    },
+    "src/shared/OperatorMotion.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "65b5f9699e0446a351209e69d0261b0233b167117b9ac33eeac52d4b9233356b",
+      "studio": "game.ReplicatedStorage.shared.OperatorMotion"
+    },
+    "src/shared/PracticeMath.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "2700dd37fcbfa9199c24cc6411ab28e44c7951d7356464b1dac6d4efb6d725f0",
+      "studio": "game.ReplicatedStorage.shared.PracticeMath"
+    },
+    "src/shared/ProfileSchema.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "3df23469b90dd26dba2b814b87470e5e4502d351810331deec5d6a9923517b83",
+      "studio": "game.ReplicatedStorage.shared.ProfileSchema"
+    },
+    "src/shared/RankData.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "f4b6ee621bec1aee54e70715e388e820936353a033383bdfa325b20458c4f98d",
+      "studio": "game.ReplicatedStorage.shared.RankData"
+    },
+    "src/shared/ResultProgress.luau": {
+      "class": "ModuleScript",
+      "git": "untracked",
+      "sha256": "1914ea81c918d10aa3f894f138f13dc706940e528cdfdb688f6419dbe3996642",
+      "studio": "game.ReplicatedStorage.shared.ResultProgress"
+    },
+    "src/shared/RewardSelection.luau": {
+      "class": "ModuleScript",
+      "git": "modified",
+      "sha256": "e398aa73c2392dfabad277f79f44981c762985ead74d52a5bf2c4f525efdf504",
+      "studio": "game.ReplicatedStorage.shared.RewardSelection"
+    },
+    "src/shared/StudioMark.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "f1c8e06e74d4490329591c9df3ca3e7b65d82c2f4c203e196c93b5eb220918eb",
+      "studio": "game.ReplicatedStorage.shared.StudioMark"
+    },
+    "src/shared/StudioMarkPixels.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "6eb1ba4cc5fd7b44aeca1749d2890a6b6a85cf93e623b23c3870b66c36926e5f",
+      "studio": "game.ReplicatedStorage.shared.StudioMarkPixels"
+    },
+    "src/shared/TrialArsenal.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "f7f80dc9d94bcb379c76b2a3786d457b3b372156d31879dc83005b1aa45dc395",
+      "studio": "game.ReplicatedStorage.shared.TrialArsenal"
+    },
+    "src/shared/TrialSelection.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "fb5244ab8a189abae9c95f5a507018c0d4f5a8c103581cb30e30c672eaee5c34",
+      "studio": "game.ReplicatedStorage.shared.TrialSelection"
+    },
+    "src/shared/UtilityCatalog.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "6b4fb8a997d8d906824fb74f2f06652524beffe6ec58b38a21602bf4a3f4df81",
+      "studio": "game.ReplicatedStorage.shared.UtilityCatalog"
+    },
+    "src/shared/VantaLogo.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "f86f2dfc9460bfd7adc67dec4139e50201a8483ff05b1075f07cd2ad8ea049a1",
+      "studio": "game.ReplicatedStorage.shared.VantaLogo"
+    },
+    "src/shared/VantaLogoPixels.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "799297a2682a7e22f36c3987fa658fd1c147e7dafab414228c3110c43e020d62",
+      "studio": "game.ReplicatedStorage.shared.VantaLogoPixels"
+    },
+    "src/shared/WeaponFeel.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "997511bccf590b4e5aea9a1b352cc727513fe288a0ceda16e8b9b379f1cea8a4",
+      "studio": "game.ReplicatedStorage.shared.WeaponFeel"
+    },
+    "src/shared/ZeroCurves.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "2cc00e12b5322a07b0a2a344ce0b811b3c2ba72e59fb7ea448aeda519e46856e",
+      "studio": "game.ReplicatedStorage.shared.ZeroCurves"
+    },
+    "src/shared/ZeroMotion.luau": {
+      "class": "ModuleScript",
+      "git": "tracked",
+      "sha256": "b49fb12ef228790358d2b134eea0cb2b3f419d8d4c44ff3ffa1ca3e02f4d71eb",
+      "studio": "game.ReplicatedStorage.shared.ZeroMotion"
+    }
+  }
+}

@@ -14,6 +14,16 @@ HurtDirection.Hold = 0.3
 -- direction of a hit stays readable at every level.
 HurtDirection.MinOpacity = 0.65
 
+-- Network delivery and a temporarily hidden HUD must not restart a hit.
+-- Use server time once on arrival and advance on the existing local clock.
+function HurtDirection.LocalStart(stamp: number, serverNow: number, now: number): number?
+	local age = serverNow - stamp
+	if age ~= age or age < -0.25 or age >= HurtDirection.Life then
+		return nil
+	end
+	return now - math.max(0, age)
+end
+
 -- Degrees clockwise from the camera heading: 0 ahead, +90 right, -90 left,
 -- 180 behind. The camera pitch is ignored. A source directly above or below
 -- the player, or a missing heading, returns 0 (ahead).

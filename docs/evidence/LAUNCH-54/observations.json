@@ -1,0 +1,186 @@
+{
+  "layoutSimulation": {
+    "heights": {
+      "320, 568": {
+        "xp": 53,
+        "status": 21
+      },
+      "1920, 1080": {
+        "xp": 100,
+        "status": 36
+      },
+      "390, 844": {
+        "xp": 64,
+        "status": 21
+      },
+      "844, 390": {
+        "xp": 66,
+        "status": 21
+      },
+      "568, 320": {
+        "xp": 44,
+        "status": 18
+      },
+      "1024, 768": {
+        "xp": 78,
+        "status": 21
+      }
+    },
+    "samples": 354,
+    "cases": 24,
+    "overflow": []
+  },
+  "cameraTurnClientOnly": {
+    "right": {
+      "1": -8,
+      "2": 93
+    },
+    "front": {
+      "1": -101,
+      "2": 0
+    },
+    "same": true
+  },
+  "solo54a": {
+    "nextLabel": true,
+    "lines": [
+      "+35",
+      "+0",
+      "+30",
+      "+0"
+    ],
+    "hitMarkers": 9,
+    "elapsed": 80,
+    "save": "SESSION ONLY / NOT SAVED",
+    "matchDelta": 1,
+    "xpDelta": 65,
+    "statusFits": true,
+    "outcome": "TIME EXPIRED",
+    "display": "+65 XP",
+    "captures": 1,
+    "lobby": false,
+    "shown": true
+  },
+  "solo54b": {
+    "nextLabel": true,
+    "lines": [
+      "+35",
+      "+0",
+      "+30",
+      "+0"
+    ],
+    "hitMarkers": 9,
+    "elapsed": 81,
+    "save": "SESSION ONLY / NOT SAVED",
+    "matchDelta": 1,
+    "xpDelta": 65,
+    "statusFits": true,
+    "display": "+65 XP",
+    "captures": 1,
+    "lobby": true,
+    "shown": true
+  },
+  "final54a": {
+    "lines": [
+      "+35 XP",
+      "+0 XP",
+      "+30 XP",
+      "+0 XP"
+    ],
+    "captures": 1,
+    "elapsed": 83,
+    "clipped": [],
+    "screen": "1251, 484",
+    "xpDelta": 65,
+    "outcome": "TIME EXPIRED",
+    "level": "65 / 1000 XP",
+    "nextLabel": true,
+    "next": "935 XP TO CONTENDER",
+    "statusFits": true,
+    "enabled": true,
+    "loaded": true,
+    "hitMarkers": 10,
+    "shown": true,
+    "display": "+65 XP",
+    "save": "SESSION ONLY / NOT SAVED",
+    "lobby": false,
+    "matchDelta": 1
+  },
+  "final54b": {
+    "lines": [
+      "+35 XP",
+      "+0 XP",
+      "+30 XP",
+      "+0 XP"
+    ],
+    "captures": 1,
+    "elapsed": 84,
+    "clipped": [],
+    "screen": "1251, 484",
+    "xpDelta": 65,
+    "level": "65 / 1000 XP",
+    "nextLabel": true,
+    "next": "935 XP TO CONTENDER",
+    "statusFits": true,
+    "enabled": true,
+    "loaded": true,
+    "hitMarkers": 10,
+    "shown": true,
+    "display": "+65 XP",
+    "save": "SESSION ONLY / NOT SAVED",
+    "lobby": true,
+    "matchDelta": 1
+  },
+  "zero54a": {
+    "lines": [
+      "+0 XP",
+      "+0 XP",
+      "+0 XP",
+      "+0 XP"
+    ],
+    "captures": 0,
+    "elapsed": 82,
+    "clipped": [],
+    "screen": "1251, 484",
+    "xpDelta": 0,
+    "outcome": "TIME EXPIRED",
+    "level": "0 / 1000 XP",
+    "nextLabel": true,
+    "next": "1000 XP TO CONTENDER",
+    "statusFits": true,
+    "enabled": true,
+    "loaded": true,
+    "hitMarkers": 17,
+    "shown": true,
+    "display": "+0 XP",
+    "save": "SESSION ONLY / NOT SAVED",
+    "lobby": false,
+    "matchDelta": 1
+  },
+  "zero54b": {
+    "lines": [
+      "+0 XP",
+      "+0 XP",
+      "+0 XP",
+      "+0 XP"
+    ],
+    "captures": 0,
+    "elapsed": 83,
+    "clipped": [],
+    "screen": "1251, 484",
+    "xpDelta": 0,
+    "outcome": "TIME EXPIRED",
+    "level": "0 / 1000 XP",
+    "nextLabel": true,
+    "next": "1000 XP TO CONTENDER",
+    "statusFits": true,
+    "enabled": false,
+    "loaded": true,
+    "hitMarkers": 17,
+    "shown": true,
+    "display": "+0 XP",
+    "save": "SESSION ONLY / NOT SAVED",
+    "lobby": true,
+    "matchDelta": 1
+  }
+}

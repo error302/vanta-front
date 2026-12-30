@@ -17,6 +17,16 @@ local V = rb.Vector3.new
 local look = V(0, 0, -1)
 local origin = V(0, 0, 0)
 
+check(hurt.LocalStart(10, 10.25, 40) == 39.75, "late packet retains age")
+check(hurt.LocalStart(10.01, 10, 40) == 40, "minor clock skew starts now")
+check(hurt.LocalStart(12, 10, 40) == nil, "invalid future timestamp")
+check(hurt.LocalStart(10, 12, 40) == nil, "expired packet cannot replay")
+check(hurt.LocalStart(0 / 0, 10, 40) == nil, "invalid time")
+local direction = V(13, 7, -5) - V(3, 0, -5)
+for _, sample in { { look, 90 }, { V(1, 0, 0), 0 }, { V(0, 0, 1), -90 } } do
+	check(near(hurt.Bearing(sample[1], origin, direction), sample[2]), "turn past an incoming hit")
+end
+
 -- Attribute and timing contract.
 check(hurt.FromAttr == "VFHitFrom", "attacker position attribute")
 check(hurt.AtAttr == "VFHitAt", "hit stamp attribute")
