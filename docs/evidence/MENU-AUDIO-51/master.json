@@ -1,0 +1,19 @@
+{
+  "sha256": "41a71b114c1fdff89b828b7b09168edf6a41b24114fd8a2988f6459e02606577",
+  "duration": 72,
+  "channels": 2,
+  "rate": 44100,
+  "peak": 22685,
+  "clipped": 0,
+  "seam_delta_pcm": [
+    205.0,
+    284.0
+  ],
+  "p95_delta_pcm": [
+    318.0,
+    328.0
+  ],
+  "correlation": 0.7562211415050951,
+  "mono_db": -0.5645388229819316,
+  "minimum_1s_rms_dbfs": -24.219746169264397
+}

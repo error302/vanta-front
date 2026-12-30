@@ -1,0 +1,44 @@
+{
+  "lobby": {
+    "VFVolumeMusic": 0,
+    "restored": {
+      "level": 185.51649153232574,
+      "voices": 1,
+      "menu": true,
+      "volume": 0.38499999046325684,
+      "id": "rbxassetid://106387592230229",
+      "length": 64,
+      "playing": true
+    },
+    "start": {
+      "level": 0,
+      "voices": 1,
+      "menu": true,
+      "volume": 0.38499999046325684,
+      "id": "rbxassetid://106387592230229",
+      "length": 64,
+      "playing": true
+    },
+    "VFVolumeMaster": 0
+  },
+  "match": {
+    "level": 0,
+    "voices": 0,
+    "menu": false,
+    "volume": 0.38499999046325684,
+    "id": "",
+    "length": 0,
+    "deployment": "DeadHarbor",
+    "playing": false
+  },
+  "returned": {
+    "steam": "0/0",
+    "voices": 1,
+    "menu": true,
+    "volume": 0.38499999046325684,
+    "id": "rbxassetid://106387592230229",
+    "length": 64,
+    "level": 100.79806298017502,
+    "playing": true
+  }
+}

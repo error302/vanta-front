@@ -1,3 +1,5 @@
+MENU-AUDIO-51 | Rendered a darker original lobby score for listening review. Breakwater remains configured pending owner review.
+
 HARBOR-50 | Added distant crosswind steam to Dead Harbor using existing scenery and a built-in particle texture.
 
 MOTION-49 | ZERO now finishes a step when braking and transfers weight into turns. Changing view keeps the landing in progress. Rapid prone presses are less likely to trigger a false fall. Buffered dives and rolls get a fresh animation clock on touchdown.

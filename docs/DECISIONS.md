@@ -1,3 +1,5 @@
+MENU-AUDIO-51 | Owner rejected the Breakwater mood. Use local synthesis for an original audition. Keep the existing registered track and mixer intact pending review and upload approval.
+
 HARBOR-50 | Keep the wharf effect local to Dead Harbor and let native emitters handle motion. Share the weather limit and clear the outlets on Low, reduced motion and menu transitions.
 
 MOTION-49 | Sample horizontal travel for visual stride timing and ignore teleport-sized steps. Use a short server floor check only for an accepted prone stance during a height change. Preserve the headroom test, jump input and server ownership of movement. Reuse the in-place MOTION-47 channels.

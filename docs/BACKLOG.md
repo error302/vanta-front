@@ -1,3 +1,5 @@
+MENU-AUDIO-51 READY FOR REVIEW | Original Undertow 72 s audition in docs/evidence/MENU-AUDIO-51. Await owner listening feedback and separate upload approval. No runtime change. Breakwater still plays in the lobby, mute and deploy/return verified on baa0454. Studio in Edit. No push or publish. Physical S22, controller, two-player and sustained frame pacing gates remain open. Preserve unrelated working changes. No runtime rollback needed for this audition.
+
 HARBOR-50 READY FOR REVIEW | Added wind-driven steam on the existing wharf and verified FPS/TPS, Low and reduced motion on desktop. See docs/evidence/HARBOR-50/README.md and docs/ENVIRONMENT_REFERENCES.md. Studio Edit 2/2, test slot released. Next repeat on physical S22 after canonical preflight. Revert only HARBOR-50 for rollback. MENU-AUDIO-51 follows the owner rejection of the Breakwater mood.
 
 MOTION-49 READY FOR REVIEW | ZERO's planted steps, braking, jump continuity, prone recovery and buffered evades. Desktop Studio solo at Medium averaged 51.28 FPS over 60 s. Captured route dropped from 31.30 to 27.14 FPS. See docs/evidence/MOTION-49/README.md for samples, route and limits.
