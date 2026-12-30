@@ -159,10 +159,13 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 		nextContact = os.clock() + mixer.StepInterval(speed) - math.min(dt / 2, 0.025)
 		audio.Footstep(mixer.Surface(h.FloorMaterial.Name), speed, mode == "Crouch")
 	end
-	local running = clips.sprint(speed)
-	local crouched = mode == "Crouch"
-	local pelvis = clips.body(phase, running, if crouched then 1 else 0)
-	local bobTarget = pelvis + (if crouched then 0.268 else 0.072 + 0.068 * running)
+	local bobTarget = 0
+	if first and step > 0 and not quiet then
+		local running = clips.sprint(speed)
+		local crouched = mode == "Crouch"
+		local pelvis = clips.body(phase, running, if crouched then 1 else 0)
+		bobTarget = pelvis + (if crouched then 0.268 else 0.072 + 0.068 * running)
+	end
 	local lateral = math.clamp(vel:Dot(cam.CFrame.RightVector) / 28, -1, 1)
 	local travel = if ground and speed > 5 and (walking or mode == "Slide") then vel.Unit else Vector3.zero
 	local turn = clips.corner(lastTravel:Cross(travel).Y, lastTravel:Dot(travel), speed, dt)

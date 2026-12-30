@@ -142,10 +142,28 @@ for _, m in maps.List() do
 			end
 		end
 		local lights, count = 0, 0
+		local half, depth = layout.dimensions(id)
+		local exterior = { Tower = true, Cape = true, Lookout = true, WindMast = true, Exchange = true }
 		for _, p in folder:GetDescendants() do
 			if p:IsA("BasePart") then
 				assert(p.Anchored and not p.CanQuery and not p.CanTouch and not p.CanCollide, p.Name)
 				assert(p.Size.X > 0 and p.Size.Y > 0 and p.Size.Z > 0, p.Name .. " degenerate geometry")
+				if exterior[p.Name] then
+					-- Include the tilted tower and rotated shoreline pieces in the bounds.
+					local frame, size = p.CFrame, p.Size
+					local function radius(axis)
+						return (math.abs(frame.RightVector:Dot(axis)) * size.X
+							+ math.abs(frame.UpVector:Dot(axis)) * size.Y
+							+ math.abs(frame.LookVector:Dot(axis)) * size.Z) / 2
+					end
+					assert(math.abs(frame.Position.X) - radius(v(1, 0, 0)) > half
+						or math.abs(frame.Position.Z) - radius(v(0, 0, 1)) > depth,
+						id .. " " .. p.Name .. " intrudes into expanded play area")
+				elseif p.Name == "Viaduct" and id == "TheGrid" then
+					assert(p.Size.X >= 2 * half, "Metro track must reach both walls")
+				elseif p.Name == "Bridge" and id == "Gridshift" then
+					assert(p.Size.X >= 2 * half - 2, "Suspension rail ends midair")
+				end
 				count += 1
 			elseif p:IsA("PointLight") then
 				lights += 1

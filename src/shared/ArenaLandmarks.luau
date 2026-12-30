@@ -4,7 +4,7 @@
 local cf, rot, v = CFrame.new, CFrame.Angles, Vector3.new
 local steel, iron, white, gold, cyan = "4A5963", "12202C", "D2DCE0", "F1A338", "76EAFB"
 local sides = { -1, 1 }
-return function(id: string, level: number, box: any, beam: any, drum: any, lamp: any, sign: any)
+return function(id: string, level: number, box: any, beam: any, drum: any, lamp: any, sign: any, half: number, depth: number)
 	local thumb, detail, fine = level == 0, level >= 2, level >= 3
 	if id == "DeadHarbor" then
 		-- Rail-mounted spreader on the cargo stacks above Quay.
@@ -189,7 +189,7 @@ return function(id: string, level: number, box: any, beam: any, drum: any, lamp:
 				end
 			end
 			for j = 1, if thumb then 1 else 3 do
-				local turbine = cf(s * (49 + 29 * (j - 1)), 0, -103 + (j - 1) * 29)
+				local turbine = cf(s * (half - 16 + 29 * (j - 1)), 0, -depth - 31 + (j - 1) * 29)
 				local hub = turbine * cf(0, 51 + j * 4, 0) * rot(0, -s * 0.35, 0)
 				drum(turbine * cf(0, 27 + j * 2, 0), 2.4, 54 + j * 4, white).Name = "WindMast"
 				box("Nacelle", hub, 4, 4, 8, white)
@@ -221,7 +221,7 @@ return function(id: string, level: number, box: any, beam: any, drum: any, lamp:
 				end
 			end
 		end
-		box("Viaduct", cf(0, 18, 0), 133, 2, 13, "565867", "Concrete")
+		box("Viaduct", cf(0, 18, 0), 2 * half + 3, 2, 13, "565867", "Concrete")
 		for i = -1, 1 do
 			local car = cf(i * 31, 24, 0)
 			box("Metro", car, 30, 8.6, 10, "E1D8BC")
@@ -251,16 +251,17 @@ return function(id: string, level: number, box: any, beam: any, drum: any, lamp:
 			box("Windshield", f * cf(46.1, 24.5, 0), 0.32, 4, 9, iron)
 			sign(f * cf(0, 18, 6.64), 24, 1.96, "M   /   MERIDIAN   STATION", jade)
 			for j = -3, 3 do
-				lamp(f * cf(j * 18, 16.86, 5.5), 13, jade, if j == 0 then 29 else nil)
+				lamp(f * cf(j * (half - 11) / 3, 16.86, 5.5), 13, jade, if j == 0 then 29 else nil)
 			end
 			if detail then
 				for j = -4, 4 do
+					local x = j * (half - 9) / 4
 					if s > 0 then
-						box("Sleeper", f * cf(j * 14, 16.5, 0), 1.15, 0.72, 12, iron)
+						box("Sleeper", f * cf(x, 16.5, 0), 1.15, 0.72, 12, iron)
 					end
-					box("Guard", f * cf(j * 14, 20, 6.21), 0.19, 2, 0.24, steel)
+					box("Guard", f * cf(x, 20, 6.21), 0.19, 2, 0.24, steel)
 				end
-				box("Handrail", f * cf(0, 21, 6.21), 132, 0.14, 0.24, steel)
+				box("Handrail", f * cf(0, 21, 6.21), 2 * half + 2, 0.14, 0.24, steel)
 			end
 		end
 	end

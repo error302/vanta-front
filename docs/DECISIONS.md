@@ -1,3 +1,5 @@
+FEEL-52 | Use two consecutive sub-56 FPS windows on deployed desktop Medium before dropping clouds and water refraction. Hold through the deployment for stable presentation. Use the mode-specific server counter for elimination feedback and retain the local shot as the only tracer source.
+
 MENU-AUDIO-51 | Owner rejected the Breakwater mood. Use local synthesis for an original audition. Keep the existing registered track and mixer intact pending review and upload approval.
 
 HARBOR-50 | Keep the wharf effect local to Dead Harbor and let native emitters handle motion. Share the weather limit and clear the outlets on Low, reduced motion and menu transitions.

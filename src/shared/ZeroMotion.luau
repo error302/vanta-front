@@ -36,6 +36,14 @@ local function foot(swing: number, run: number, crouch: number): (number, number
 	end
 	return lift, channel(4, 0, swing, run, crouch)
 end
+-- Project the authored toe roll onto the direction of travel. Both axes
+-- settle flat against the floor normal before the foot takes weight.
+local function ankle(swing: number, pitch: number, forward: number, right: number): (number, number)
+	if swing <= 0 or swing >= 1 then
+		return 0, 0
+	end
+	return pitch * forward, math.clamp(pitch * right * 0.38, -0.12, 0.12)
+end
 local function stride(speed: number): number
 	-- Lengthen the stride above sprint speed so tactical travel doesn't
 	-- accelerate the authored footfall cycle past its contact window.
@@ -123,6 +131,6 @@ end
 
 return table.freeze({
 	stride = stride, body = body, foot = foot, dive = dive, sprint = sprint, outside = outside,
-	advance = advance, spring = spring, corner = corner,
+	advance = advance, spring = spring, corner = corner, ankle = ankle,
 	support = support, presentation = presentation,
 })

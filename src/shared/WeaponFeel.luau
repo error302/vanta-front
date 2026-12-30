@@ -337,4 +337,15 @@ function WeaponFeel.Scatter(seed: number, shot: number): (number, number)
 	return r * math.cos(angle), r * math.sin(angle)
 end
 
+-- PvP updates both counters, sometimes on different replication frames.
+function WeaponFeel.Elimination(pvp: boolean, downs: number, priorDowns: number, kills: number, priorKills: number): boolean
+	return if pvp then kills > priorKills else downs > priorDowns
+end
+
+function WeaponFeel.Marker(age: number, elimination: boolean, reduced: boolean, shake: number): (number, number)
+	local t = math.clamp(age, 0, 1)
+	local scale = if reduced then 1 else 1 + (if elimination then 0.62 else 0.38) * (1 - t) ^ 2 * shake
+	return scale, math.clamp((t - 0.55) / 0.45, 0, 1)
+end
+
 return table.freeze(WeaponFeel)

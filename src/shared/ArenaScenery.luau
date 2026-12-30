@@ -97,7 +97,7 @@ local function build(
 		label.Parent = gui
 	end
 	local dress = landmarks or require(script.Parent.ArenaLandmarks)
-	dress(id, level, box, beam, drum, lamp, sign)
+	dress(id, level, box, beam, drum, lamp, sign, half, depth)
 	if thumb then
 		if port then
 			box("Quay", cf(0, -1, 0), 200, 2, 170, "384854")
@@ -350,9 +350,9 @@ local function build(
 				if thumb and s == 1 then
 					continue
 				end
-				tower(i * 39, s * (97 + 8 * (i % 2)), 34, 49 + (i * 59 + s * 21) % 83, i + s)
+				tower(i * 39, s * (depth + 25 + 8 * (i % 2)), 34, 49 + (i * 59 + s * 21) % 83, i + s)
 				if not thumb then
-					tower(s * (91 + i % 2 * 9), i * 41, 32, 41 + (i * 37 + s * 28) % 82, i - s)
+					tower(s * (half + 26 + i % 2 * 9), i * 41, 32, 41 + (i * 37 + s * 28) % 82, i - s)
 				end
 			end
 		end
@@ -451,14 +451,14 @@ local function build(
 			end
 		end
 	elseif not data then
-		radar(-12, -99)
+		radar(-12, -depth - 27)
 		if not thumb then
 			for _, s in sides do
 				for i = -4, 4 do
 					local height = 16 + (i * 7 + s * 12) % 24
 					box(
 						"Cape",
-						cf(s * 109, height * 0.3, i * 27) * rot(0.28, i * 0.31, s * 0.34),
+						cf(s * (half + 44), height * 0.3, i * 27) * rot(0.28, i * 0.31, s * 0.34),
 						37,
 						height,
 						36,
@@ -467,7 +467,7 @@ local function build(
 					)
 				end
 				for j = 1, 3 do
-					local x, z = s * (13 + 19 * j), s * 93
+					local x, z = s * (13 + 19 * j), s * (depth + 21)
 					local h = 36 + 7 * j
 					for _, k in sides do
 						beam(v(x + 3 * k, 0, z), v(x, h, z), 0.75, silver)
@@ -584,8 +584,8 @@ local function build(
 	if data then
 		-- Suspension rails, cooling loop and luminous service spine.
 		for i = -3, 3 do
-			local z = i * 20
-			box("Bridge", cf(0, 17, z), 128, 1.45, 2.6, dark)
+			local z = i * (depth - 12) / 3
+			box("Bridge", cf(0, 17, z), half * 2 - 2, 1.45, 2.6, dark)
 			for _, s in sides do
 				lamp(cf(15 * s, 16, z), 24, ice, if i % 2 == 0 then 35 else nil)
 				if detail and i == 0 then
@@ -595,7 +595,7 @@ local function build(
 							cf(s * (6 + j * 0.85), 15.5, 0),
 							0.65,
 							0.65,
-							141,
+							depth * 2 - 3,
 							if j == 1 then "974C2E" else steel
 						)
 					end
@@ -724,15 +724,16 @@ local function build(
 		if not thumb then
 			if data then
 				for j = -10, 10 do
-					box("PanelGap", cf(j * 6, 0.011, 0), 0.048, 0.021, 141, "0A121D")
-					box("PanelGap", cf(0, 0.012, j * 6), 127, 0.021, 0.048, "0A121D")
+					box("PanelGap", cf(j * (half - 5) / 10, 0.011, 0), 0.048, 0.021, depth * 2 - 3, "0A121D")
+					box("PanelGap", cf(0, 0.012, j * (depth - 8) / 10), half * 2 - 3, 0.021, 0.048, "0A121D")
 				end
 				for _, s in sides do
 					for i = -3, 3 do
-						box("Guide", cf(s * 5, 0.025, i * 18), 0.16, 0.045, 15, if i < 0 then ice else amber, "Neon")
+						local spacing = (depth - 2) / 3.5
+						box("Guide", cf(s * 5, 0.025, i * spacing), 0.16, 0.045, spacing - 3, if i < 0 then ice else amber, "Neon")
 					end
 					for i = -2, 2 do
-						local frame = cf(s * 24, 13.8, i * 20) * rot(0, if s == 1 then 0 else math.pi, 0)
+						local frame = cf(s * 24, 13.8, i * (depth - 12) / 3) * rot(0, if s == 1 then 0 else math.pi, 0)
 						sign(
 							frame,
 							9,
@@ -748,12 +749,13 @@ local function build(
 						box("Crossing", cf((j - 5) * 2.65, 0.025, s * 38), 1.6, 0.041, 6.2, "BCB7A7", "Concrete")
 					end
 					for j = -5, 5 do
-						box("Divider", cf(s * 0.48, 0.022, j * 12), 0.21, 0.039, 8, "DDB666")
+						local spacing = (depth - 3) / 5.5
+						box("Divider", cf(s * 0.48, 0.022, j * spacing), 0.21, 0.039, spacing - 4, "DDB666")
 					end
 					if detail then
 						-- Clocks and structural steel on the perimeter transit gallery.
 						for i = -2, 2 do
-							local gallery = cf(i * 24, 0, 71 * s) * rot(0, if s == 1 then math.pi else 0, 0)
+							local gallery = cf(i * 24, 0, (depth - 1) * s) * rot(0, if s == 1 then math.pi else 0, 0)
 							box("Terrace", gallery * cf(0, 16, 0), 23.98, 2, 4, steel)
 							box("Skylight", gallery * cf(0, 19, -1), 23.97, 5, 1, "47758C")
 							for j = -2, 2 do
@@ -765,11 +767,11 @@ local function build(
 				end
 				-- Split landmark rising between the office towers.
 				for _, s in sides do
-					local top = cf(s * 6, 36, -76) * rot(0, 0, -s * 0.12)
+					local top = cf(s * 6, 36, -depth - 4) * rot(0, 0, -s * 0.12)
 					box("Exchange", top, 9, 50, 7, "20313B")
 					box("CrownLine", top * cf(s * 4.3, 0, 3.6), 0.54, 50, 0.24, amber, "Neon")
 				end
-				sign(cf(0, 21, -71), 26, 4, "MERIDIAN   //   22", amber)
+				sign(cf(0, 21, 1 - depth), 26, 4, "MERIDIAN   //   22", amber)
 			elseif pier then
 				for _, s in sides do
 					for _, x in { 12, 17 } do
@@ -789,7 +791,7 @@ local function build(
 				end
 			else
 				for _, s in sides do
-					local top = cf(s * 44, 0, -80)
+					local top = cf(s * 44, 0, -depth - 8)
 					box("Lookout", top * cf(0, 12, 0), 16, 28, 13, "626D70", "Concrete")
 					box("Window", top * cf(0, 25, 0), 18, 3, 15, "1B3445")
 					box("Overhang", top * cf(0, 27, 0), 20, 1, 16, "A0AAAA", "Concrete")
@@ -798,14 +800,16 @@ local function build(
 					end
 					lamp(top * cf(0, 23, 7.8), 13, amber)
 					for i = -3, 3 do
-						box("Aisle", cf(s * 5, 0.026, i * 19), 0.33, 0.043, 14, "D3AB66")
+						local spacing = (depth - 3) / 3.5
+						box("Aisle", cf(s * 5, 0.026, i * spacing), 0.33, 0.043, spacing - 5, "D3AB66")
 					end
 					if detail then
 						for i = -4, 4 do
-							box("Parapet", cf(i * 15, 16, s * 72), 14.9, 2.05, 2, "646F70", "Concrete")
-							box("Railing", cf(i * 15, 18.5, s * 72), 15, 0.12, 0.17, steel)
+							local span = half * 2 / 9
+							box("Parapet", cf(i * span, 16, s * depth), span - 0.1, 2.05, 2, "646F70", "Concrete")
+							box("Railing", cf(i * span, 18.5, s * depth), span, 0.12, 0.17, steel)
 							for _, k in sides do
-								box("Post", cf(i * 15 + 4 * k, 17.7, s * 72), 0.22, 2, 0.22, dark)
+								box("Post", cf(i * span + span * 0.25 * k, 17.7, s * depth), 0.22, 2, 0.22, dark)
 							end
 						end
 					end
@@ -816,7 +820,7 @@ local function build(
 		-- live outside the collision envelope or well above the floor.
 		if not thumb and id == "SectorZero" then
 			for _, s in sides do
-				local frame = cf(s * 30, 0, -75)
+				local frame = cf(s * 30, 0, -depth - 3)
 				for j = -2, 2 do
 					local base = frame * cf(j * 6, 0, 0)
 					box("Gantry", base * cf(0, 16.5, 0), 6, 1.1, 4, steel)
@@ -824,7 +828,7 @@ local function build(
 					box("Upright", base * cf(2.95, 18.3, 1.9), 0.15, 2.8, 0.15, dark)
 				end
 				if detail then
-					local mast = cf(28 * s, 0, -75)
+					local mast = cf(28 * s, 0, -depth - 3)
 					box("Comms", mast * cf(0, 25, 0), 0.61, 17, 0.61, dark)
 					for j = 0, 2 do
 						box("Yagi", mast * cf(0, 29 + j * 1.8, 0), 6 - j, 0.18, 0.21, silver)

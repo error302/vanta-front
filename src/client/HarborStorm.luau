@@ -80,6 +80,8 @@ local function sky()
 	-- running that can overwrite the new map's exposure after a fast deploy.
 	local tier = quality.preset()
 	local pressure, recovery, frames, elapsed = 0, 0, 0, 0
+	local skyPressure = 0
+	local deployed = player:GetAttribute("VFDeployReady")
 	local optional: { [PostEffect]: boolean } = {}
 	for _, effect in lighting:GetChildren() do
 		if effect:IsA("SunRaysEffect") or effect:IsA("BloomEffect") then
@@ -90,7 +92,7 @@ local function sky()
 		local busy = pressure >= 2
 		quality.setConstrained(busy)
 		local simple = quality.low() or busy
-		clouds.Enabled = not simple and not isTouch
+		clouds.Enabled = not simple and not isTouch and skyPressure < 2
 		for effect, enabled in optional do
 			if effect.Parent then
 				effect.Enabled = enabled and not simple
@@ -107,12 +109,19 @@ local function sky()
 			return false
 		end
 		pressure, recovery = quality.weatherWindow(pressure, recovery, elapsed, frames)
+		local wasLight = skyPressure == 2
+		if tier == "Medium" and not isTouch and deployed == "DeadHarbor" then
+			skyPressure = quality.skyWindow(skyPressure, elapsed, frames)
+		end
 		frames, elapsed = 0, 0
-		return quality.constrained() ~= (pressure >= 2)
+		return quality.constrained() ~= (pressure >= 2) or wasLight ~= (skyPressure == 2)
 	end
-	local function weather(harbor: boolean)
-		if quality.preset() ~= tier then
+	local function weather(harbor: boolean): boolean
+		local deployment = player:GetAttribute("VFDeployReady")
+		if quality.preset() ~= tier or deployment ~= deployed then
 			tier = quality.preset()
+			deployed = deployment
+			skyPressure = 0
 			pressure, recovery, frames, elapsed = 0, 0, 0, 0
 		end
 		local simple = quality.low()
@@ -122,6 +131,7 @@ local function sky()
 		bloom.Intensity = if simple then 0.055 elseif harbor then 0.12 else 0.105
 		bloom.Size = if simple then 20 elseif harbor then 26 else 32
 		bloom.Threshold = if harbor then 1.35 else 1.65
+		return simple or isTouch or skyPressure == 2 or quality.constrained()
 	end
 	return weather, air, grade, sample
 end
@@ -187,11 +197,6 @@ return function()
 			v(extent - halfX, 1, 2 * halfZ), rgb("214753")))
 	end
 	local isTouchDevice = game:GetService("UserInputService").TouchEnabled
-	for _, water in sea do
-		-- Glass forces an expensive full-screen refraction pass on mobile GPUs.
-		water.Material = if isTouchDevice or quality.low() then Enum.Material.SmoothPlastic else Enum.Material.Glass
-		water.Reflectance = if isTouchDevice or quality.low() then 0.08 else 0.24
-	end
 	local lights: { PointLight } = {}
 	if not workspace:FindFirstChild("DH_Static") then
 		local horizon = Instance.new("Model")
@@ -363,7 +368,8 @@ return function()
 			if item.Reflectance ~= 0 then
 				savedReflect[item] = item.Reflectance
 			end
-			if not item.CanCollide and not item.CanQuery and item.Material == Enum.Material.Metal then
+			-- Channel material belongs to the weather budget, never the metal trim pass.
+			if item.Name ~= "Channel" and not item.CanCollide and not item.CanQuery and item.Material == Enum.Material.Metal then
 				trim[item] = item.Material
 			end
 			if item.Name == "Runoff" or item.Name == "Sheen" then
@@ -386,7 +392,11 @@ return function()
 	local releaseDeck: (() -> ())? = nil
 	local function syncLights()
 		activeMap = updateMap()
-		weather(activeMap == "DeadHarbor")
+		local simpleWater = weather(activeMap == "DeadHarbor")
+		for _, water in sea do
+			water.Material = if simpleWater then Enum.Material.SmoothPlastic else Enum.Material.Glass
+			water.Reflectance = if simpleWater then 0.08 else 0.24
+		end
 		syncSteam()
 		if finishDeck then
 			finishDeck(activeMap == "DeadHarbor")
@@ -437,10 +447,6 @@ return function()
 			if p.Parent then
 				p.Reflectance = if low or isTouchDevice then 0 else reflect
 			end
-		end
-		for _, water in sea do
-			water.Material = if low or isTouchDevice then Enum.Material.SmoothPlastic else Enum.Material.Glass
-			water.Reflectance = if low or isTouchDevice then 0.08 else 0.24
 		end
 		for item, material in trim do
 			if item.Parent then

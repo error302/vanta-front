@@ -105,6 +105,14 @@ local confirm = ticks("ConfirmedHit", 45, 10, 9, 2, Color3.fromHex("FF634E"))
 local confirmScale = Instance.new("UIScale")
 confirmScale.Scale = 1
 confirmScale.Parent = confirm
+local markerLines: { [Frame]: UIStroke } = {}
+for _, line in confirm:GetChildren() do
+	if line:IsA("Frame") then
+		markerLines[line] = line:FindFirstChildOfClass("UIStroke") :: UIStroke
+	end
+end
+local hitColor = Color3.new(1, 1, 1)
+local downColor = Color3.fromHex("FF5B3A")
 local reloadTrack = Instance.new("Frame")
 reloadTrack.Name = "ReloadProgress"
 reloadTrack.Size = UDim2.fromOffset(44, 3)
@@ -215,7 +223,7 @@ local traceAt = -1
 local impact: CFrame? = nil
 local killFlashUntil = 0
 local lastDowns = 0
-local lastRoundKills = 0
+local lastRoundKills = player:GetAttribute("VFRoundKills") or 0
 local function emitTracer(startPos: Vector3, endPos: Vector3, hit: boolean, now: number)
 	if not gui.Enabled or not model.Parent or player:GetAttribute("VFReducedMotion") then
 		return
@@ -238,6 +246,11 @@ local function emitTracer(startPos: Vector3, endPos: Vector3, hit: boolean, now:
 	flare.Position = startPos
 	flare.Transparency = 0.15
 	traceAt = now
+	if not hit and impact then
+		for _, spark in sparks do
+			spark.Transparency = 1
+		end
+	end
 	impact = if hit then CFrame.new(endPos) * cf.Rotation else nil
 end
 local function fadeTrace(now: number)
@@ -711,42 +724,44 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	end
 	muzzleLight.Brightness = 2.4 * flash
 	muzzleLight.Enabled = flashOn
-	dot.Visible = aligned and now >= hitUntil
-	aimDot.Visible = not aligned and not reloading and now >= hitUntil
-	crosshair.Visible = not aligned and not reloading and crossAlpha < 0.99 and now >= hitUntil
+	dot.Visible = aligned and now >= hitUntil and now >= killFlashUntil
+	aimDot.Visible = not aligned and not reloading and now >= hitUntil and now >= killFlashUntil
+	crosshair.Visible = not aligned and not reloading and crossAlpha < 0.99 and now >= hitUntil and now >= killFlashUntil
 	if reloading and not stowed and not dodge then
 		reloadTrack.Visible = true
 		reloadFill.Size = UDim2.fromScale(math.clamp(phase, 0, 1), 1)
 	else
 		reloadTrack.Visible = false
 	end
-	local killFlash = now < killFlashUntil
-	confirm.Visible = now < hitUntil or killFlash
-	if confirm.Visible then
-		local window = if killFlash then 0.24 else 0.16
-		local untilAt = if killFlash then killFlashUntil else hitUntil
-		local age = math.clamp(1 - (untilAt - now) / window, 0, 1)
-		local boost = if killFlash then 0.62 else 0.38
-		confirmScale.Scale = if reduced then 1 else 1 + (boost - boost * age) * shake
-	else
-		confirmScale.Scale = 1
-	end
 	local charNow = h.Parent
 	local downs = if charNow then charNow:GetAttribute("VFPracticeDowns") or 0 else 0
 	local roundKills = player:GetAttribute("VFRoundKills") or 0
-	if downs > lastDowns or roundKills > lastRoundKills then
+	if (downs > lastDowns or roundKills > lastRoundKills)
+		and WeaponFeel.Elimination(storage:GetAttribute("VFPvP") == true, downs, lastDowns, roundKills, lastRoundKills)
+	then
 		killFlashUntil = now + 0.24
-		hitUntil = math.max(hitUntil, killFlashUntil)
-		for _, line in confirm:GetChildren() do
-			if line:IsA("Frame") then
-				line.BackgroundColor3 = Color3.fromHex("FF5B3A")
-			end
-		end
 		GameAudio.Play("Elimination", { volume = 0.85 })
 		motionFX.punch(0.55)
 	end
 	lastDowns = downs
 	lastRoundKills = roundKills
+	local killFlash = now < killFlashUntil
+	confirm.Visible = now < hitUntil or killFlash
+	if confirm.Visible then
+		local window = if killFlash then 0.24 else 0.16
+		local untilAt = if killFlash then killFlashUntil else hitUntil
+		local scale, fade = WeaponFeel.Marker(1 - (untilAt - now) / window, killFlash, reduced, shake)
+		confirmScale.Scale = scale
+		local size = if killFlash then UDim2.fromOffset(12, 3) else UDim2.fromOffset(9, 2)
+		for line, stroke in markerLines do
+			line.Size = size
+			line.BackgroundColor3 = if killFlash then downColor else hitColor
+			line.BackgroundTransparency = fade
+			stroke.Transparency = 0.2 + 0.8 * fade
+		end
+	else
+		confirmScale.Scale = 1
+	end
 	local note = GameAudio.SilenceNote()
 	audioNote.Text = note
 	audioNote.TextTransparency = if note ~= "" and now < hintUntil then 0.4 else 1
@@ -1051,12 +1066,7 @@ local function response(character: Model, pos: Vector3, hit: boolean, total: num
 	hits = total
 	if hit then
 		hitUntil = os.clock() + 0.16
-		local col = if head then Color3.fromHex("FFAF29") else Color3.new(1, 1, 1)
-		for _, line in confirm:GetChildren() do
-			if line:IsA("Frame") then
-				line.BackgroundColor3 = col
-			end
-		end
+		hitColor = if head then Color3.fromHex("FFAF29") else Color3.new(1, 1, 1)
 		if head then
 			GameAudio.Play("ConfirmHeadshot", { speed = 1.48, volume = 1.15 })
 		else
@@ -1069,7 +1079,10 @@ local function response(character: Model, pos: Vector3, hit: boolean, total: num
 	-- Keep instant local tracers smooth; only snap the spark impact point to
 	-- the authoritative hit so confirmed shots pop right on target.
 	if hit and gui.Enabled and model.Parent and not player:GetAttribute("VFReducedMotion") then
-		emitTracer(core.Position, pos, true, os.clock())
+		-- A delayed acknowledgement must never replay the muzzle or tracer.
+		if traceAt >= 0 and (pos - core.Position).Magnitude > 0.05 then
+			impact = CFrame.new(pos) * CFrame.lookAt(core.Position, pos).Rotation
+		end
 	end
 end
 player.CharacterAdded:Connect(function()
@@ -1077,7 +1090,7 @@ player.CharacterAdded:Connect(function()
 	hitUntil = 0
 	killFlashUntil = 0
 	lastDowns = 0
-	lastRoundKills = 0
+	lastRoundKills = player:GetAttribute("VFRoundKills") or 0
 	nextPulse = -100
 	sprintCarry, tacticalCarry = 0, 0
 	shotCount = 0

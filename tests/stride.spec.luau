@@ -88,4 +88,13 @@ for _, fps in { 20, 30, 60, 90, 120, 144 } do
 		end
 	end
 end
+for _, u in { 0, 0.25, 0.5, 0.75, 1 } do
+	local toe, roll = gait.ankle(u, 0.45, 1, 0)
+	local reverse = gait.ankle(u, 0.45, -1, 0)
+	local flat, right = gait.ankle(u, 0.45, 0, 1)
+	local _, left = gait.ankle(u, 0.45, 0, -1)
+	check(reverse == -toe and flat == 0 and roll == 0)
+	check(left == -right and math.abs(right) <= 0.12)
+	check(if u == 0 or u == 1 then toe == 0 and right == 0 else toe == 0.45 and right > 0)
+end
 print("Stride, foot clearance and local contact checks", checks)

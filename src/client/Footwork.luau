@@ -200,7 +200,8 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local crawlDrive = (0.72 * pullCycle * amount + 0.28 * sway) * (1 - flight)
 		local localDir = facing:VectorToObjectSpace(velocity) / math.max(26, speed)
 		local sink = 0.1 + landing
-		local lateral = math.abs(travel:Dot(facing.RightVector)) * amount
+		local forwardStep, sideStep = travel:Dot(facing.LookVector), travel:Dot(facing.RightVector)
+		local lateral = math.abs(sideStep) * amount
 		local stance, clearance = clips.support(stride, lateral)
 		-- A short weight transfer on push-off and braking. Integrate on the
 		-- visual body only, without adding latency to camera look or steering.
@@ -223,7 +224,8 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local brace = ready * (1 - skid) * (1 - low)
 		local hold = brace * (1 - run)
 		breath = (breath + dt * 2.35) % (2 * math.pi)
-		local rise = if game.Players.LocalPlayer:GetAttribute("VFReducedMotion")
+		local reduced = game.Players.LocalPlayer:GetAttribute("VFReducedMotion")
+		local rise = if reduced
 			then 0
 			else math.sin(breath) * (1 - amount)
 		height -= 0.105 * hold * (1 - crouch)
@@ -260,10 +262,13 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local chest = f.UpperTorso:Lerp(drive, math.max(low, skid, run, brace) * weight)
 		local shift = chest * f.UpperTorso:Inverse()
 		local neck = v(0, 4.81, 0)
+		-- Keep the gaze forward as the shoulders swing and absorb braking.
+		local steady = if reduced then 0 else (1 - low) * (1 - skid) * weight
 		f.Head = chest
 			* CFrame.new(neck)
-			* CFrame.Angles(1.14 * low + 0.075 * hold, 0.31 * hold + 0.09 * hold * sway + 0.19 * bias,
-				-0.05 * hold - 0.13 * bias - 0.09 * corner)
+			* CFrame.Angles(1.14 * low + 0.075 * hold + steady * (0.18 * landing - 0.085 * driveZ),
+				0.31 * hold + 0.09 * hold * sway + 0.19 * bias + steady * 0.11 * run * sway,
+				-0.05 * hold - 0.13 * bias - 0.09 * corner + steady * (0.07 * driveX + 0.08 * localDir.X))
 			* CFrame.new(-neck)
 			* f.UpperTorso:Inverse()
 			* f.Head
@@ -293,6 +298,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			local t = (phase + (if s == 1 then 0.5 else 0)) % 1
 			local u = math.clamp((t - stance) / (1 - stance), 0, 1)
 			local shoeLift, shoePitch = clips.foot(u, run, bendWeight)
+			local toe, bank = clips.ankle(u, shoePitch * amount * (1 - skid) * (1 - low), forwardStep, sideStep)
 			local lift = shoeLift * amount * 3.2
 			local reach = stride * stance * 0.5 * amount
 			local home = floor + facing.RightVector * (0.43 * s)
@@ -370,9 +376,9 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 				align(up, normal)
 					* facing
 					* CFrame.Angles(
-						0.54 * skid + shoePitch * amount * (1 - skid) * (1 - low) - 1.13 * low,
+						0.54 * skid + toe - 1.13 * low,
 						-s * (0.09 + 0.32 * low),
-						0
+						bank
 					)
 			)
 		end

@@ -127,6 +127,16 @@ function quality.weatherPressure(previous: number, elapsed: number, frames: numb
 	return 0
 end
 
+-- Keep Medium's lighting, rain and surface detail while shedding the two
+-- screen-sized passes first. Once reduced, stay stable until a new deployment
+-- or preset. Otherwise the frames we regain immediately undo the saving.
+function quality.skyWindow(previous: number, elapsed: number, frames: number): number
+	if previous >= 2 then
+		return 2
+	end
+	return if frames > 0 and frames < 56 * elapsed then previous + 1 else 0
+end
+
 -- Hysteresis avoids toggling every time the scene crosses 30 FPS.
 function quality.weatherWindow(pressure: number, recovery: number, elapsed: number, frames: number): (number, number)
 	if pressure < 2 then
