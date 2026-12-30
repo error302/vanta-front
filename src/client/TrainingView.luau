@@ -583,6 +583,7 @@ local params = RaycastParams.new()
 params.RespectCanCollide = true
 local previousDrop = 0
 local stanceOwner: Humanoid? = nil
+local hidden = false
 local function focusActive(h: Humanoid, mode: string): boolean
 	return Inputs.isHeld("Aim")
 		and controls.canFocus(
@@ -604,14 +605,20 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 			and (desk.editing() or (userInput.PreferredInput == Enum.PreferredInput.Touch and not desk.active()))
 	end
 	if not visible then
+		if hidden then
+			return
+		end
+		hidden = true
 		if stanceOwner then
+			Pulse.clearShot()
+			params.FilterDescendantsInstances = {}
 			stanceOwner.CameraOffset = Vector3.zero
 			stanceOwner = nil
 			previewLow, actionPreview = nil, nil
 			verticalRate, previousDrop, entryDepth = 0, 0, 0
 			lastFirst = nil
 		end
-		feet.advance("Idle", 1)
+		feet.resetBody()
 		Pulse.hideHands()
 		Pulse.suit.Parent = nil
 		Pulse.model.Parent = nil
@@ -621,6 +628,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		end
 		return
 	end
+	hidden = false
 	if not cam or not h then
 		return
 	end
@@ -638,6 +646,8 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	if stanceOwner ~= h then
 		feet.resetBody()
 		stanceOwner = h
+		-- Floor and shoulder casts share this character filter until respawn.
+		params.FilterDescendantsInstances = if h.Parent then { h.Parent } else {}
 		verticalRate, previousDrop, entryDepth = 0, 0, 0
 		lastFirst = nil
 	end
@@ -689,7 +699,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 			h:GetAttribute("VFRefill") == nil and (h:GetAttribute("VFCharge") or 0) < (h:GetAttribute("VFCapacity") or 24))
 	end
 	local focus = focusActive(h, mode)
-	local reduced = player:GetAttribute("VFReducedMotion") == true
+	local reduced = player:GetAttribute("VFReducedMotion") == true or game.GuiService.ReducedMotionEnabled
 	if not reduced then
 		local gain = math.clamp((player:GetAttribute("VFCameraMotion") or 100) / 100, 0, 1)
 		low += impact * (if first then 0.46 else 0.34) * gain
@@ -697,9 +707,11 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	end
 	local restingFov = player:GetAttribute("VFFieldView") or cfg.FirstFov
 	local framing = CameraPolicy.HipDistance(restingFov - 4, cam.ViewportSize.X, cam.ViewportSize.Y)
-	local blend = 1 - math.exp(-math.min(dt, 1 / 24) * 15)
+	local aim = Pulse.aimBlend(focus, dt)
+	sightBlend = aim
 	if not first then
-		shoulder += ((if focus then TPS_ADS_SHOULDER else framing) - shoulder) * blend
+		-- Distance, lens and prop settle together, including a quick release.
+		shoulder = framing + (TPS_ADS_SHOULDER - framing) * aim
 		if math.abs(shoulder - player.CameraMaxZoomDistance) > 0.001 then
 			player.CameraMaxZoomDistance = shoulder
 			player.CameraMinZoomDistance = shoulder
@@ -707,8 +719,6 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	else
 		shoulder = framing
 	end
-	local aim = Pulse.aimBlend(focus, dt)
-	sightBlend = aim
 	local base = restingFov - 4 * shoulderBlend
 	local boost = if reduced then 0
 		elseif mode == "Tactical" then cfg.TacticalFov
@@ -721,13 +731,15 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	cam.FieldOfView = CameraPolicy.Lens(desiredFov, cam.ViewportSize.X, cam.ViewportSize.Y)
 	if adsDof then
 		-- DepthOfField is expensive on mobile TBDR GPUs and blurs distant targets.
-		local allowDof = focus
+		local allowDof = aim > 0
 			and not reduced
 			and not userInput.TouchEnabled
-			and player:GetAttribute("VFGraphicsPreset") ~= "Low"
-		local targetFar = if allowDof then 0.24 else 0
-		adsDof.FarIntensity += (targetFar - adsDof.FarIntensity) * fovBlend
-		adsDof.Enabled = adsDof.FarIntensity >= 0.005
+			and player:GetAttribute("VFGraphicsPreset") == "High"
+		local intensity = if allowDof then 0.24 * aim else 0
+		if adsDof.FarIntensity ~= intensity then
+			adsDof.FarIntensity = intensity
+		end
+		adsDof.Enabled = intensity >= 0.005
 	end
 	local offset = Vector3.new(side * (1.72 - 0.47 * aim) * shoulderBlend, -(0.1 + 0.22 * (1 - aim) * (1 - depth)) * shoulderBlend - low, 0)
 	-- Third-person offset stays on the chosen screen side even when running in reverse.
@@ -745,7 +757,6 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	local standHip = h:GetAttribute("VFStandHip")
 	local dropY = if standHip then standHip - h.HipHeight else 0
 	if standHip and root and h.Parent and h.FloorMaterial ~= Enum.Material.Air then
-		params.FilterDescendantsInstances = { h.Parent }
 		local floor = workspace:Raycast(root.Position, -Vector3.yAxis * (h.HipHeight + root.Size.Y/2 + 0.7), params)
 		if floor and floor.Normal.Y > 0.95 then
 			dropY = standHip + root.Size.Y / 2 - floor.Distance
@@ -782,7 +793,6 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	-- and prone never reached their camera depth and popped near walls.
 	local horizontal = if first then Vector3.zero else nextOffset * Vector3.new(1, 0, 1)
 	if root and h.Parent and horizontal.Magnitude > 0.05 then
-		params.FilterDescendantsInstances = { h.Parent }
 		local world = root.CFrame:VectorToWorldSpace(horizontal)
 		local wall = workspace:Raycast(root.Position + Vector3.yAxis * (1.5 + nextOffset.Y), world, params)
 		if wall then
@@ -882,7 +892,8 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 		end
 		local blocked = h:GetAttribute("VFStowed") == true or mode == "Mantle" or h:GetAttribute("VFMantle") ~= nil
 		Pulse.camera(cam, dt, blocked)
-		effects.after(cam, h, first, dt, desk.active() or player:GetAttribute("VFReducedMotion") == true, mode, sightBlend)
+		local quiet = desk.active() or player:GetAttribute("VFReducedMotion") == true or game.GuiService.ReducedMotionEnabled
+		effects.after(cam, h, first, dt, quiet, mode, sightBlend)
 		if cam.CameraType == Enum.CameraType.Custom then
 			lastLiveView = cam.CFrame
 		end

@@ -1,0 +1,150 @@
+[
+  [
+    {
+      "solid": 0,
+      "actual": 0,
+      "hidden": false,
+      "id": 0,
+      "mode": "LockFirstPerson",
+      "decor": 0,
+      "clean": 0
+    },
+    {
+      "solid": 0,
+      "actual": 1,
+      "hidden": true,
+      "id": 1,
+      "mode": "LockFirstPerson",
+      "decor": 1,
+      "clean": 1
+    },
+    {
+      "solid": 0,
+      "actual": 2,
+      "hidden": true,
+      "id": 2,
+      "mode": "LockFirstPerson",
+      "decor": 1,
+      "clean": 1
+    },
+    {
+      "solid": 0,
+      "actual": 3,
+      "hidden": true,
+      "id": 3,
+      "mode": "LockFirstPerson",
+      "decor": 1,
+      "clean": 1
+    },
+    {
+      "solid": 0,
+      "actual": 4,
+      "hidden": true,
+      "id": 4,
+      "mode": "LockFirstPerson",
+      "decor": 1,
+      "clean": 1
+    },
+    {
+      "solid": 0,
+      "actual": 5,
+      "hidden": true,
+      "id": 5,
+      "mode": "LockFirstPerson",
+      "decor": 1,
+      "clean": 1
+    },
+    {
+      "solid": 0,
+      "actual": 6,
+      "hidden": true,
+      "id": 6,
+      "mode": "LockFirstPerson",
+      "decor": 1,
+      "clean": 1
+    },
+    {
+      "solid": 0,
+      "actual": 0,
+      "hidden": false,
+      "id": 0,
+      "mode": "LockFirstPerson",
+      "decor": 0,
+      "clean": 0
+    }
+  ],
+  [
+    {
+      "solid": 0,
+      "actual": 0,
+      "hidden": false,
+      "id": 0,
+      "mode": "Classic",
+      "decor": 0,
+      "clean": 0
+    },
+    {
+      "solid": 0,
+      "actual": 1,
+      "hidden": true,
+      "id": 1,
+      "mode": "Classic",
+      "decor": 1,
+      "clean": 1
+    },
+    {
+      "solid": 0,
+      "actual": 2,
+      "hidden": true,
+      "id": 2,
+      "mode": "Classic",
+      "decor": 1,
+      "clean": 1
+    },
+    {
+      "solid": 0,
+      "actual": 3,
+      "hidden": true,
+      "id": 3,
+      "mode": "Classic",
+      "decor": 1,
+      "clean": 1
+    },
+    {
+      "solid": 0,
+      "actual": 4,
+      "hidden": true,
+      "id": 4,
+      "mode": "Classic",
+      "decor": 1,
+      "clean": 1
+    },
+    {
+      "solid": 0,
+      "actual": 5,
+      "hidden": true,
+      "id": 5,
+      "mode": "Classic",
+      "decor": 1,
+      "clean": 1
+    },
+    {
+      "solid": 0,
+      "actual": 6,
+      "hidden": true,
+      "id": 6,
+      "mode": "Classic",
+      "decor": 1,
+      "clean": 1
+    },
+    {
+      "solid": 0,
+      "actual": 0,
+      "hidden": false,
+      "id": 0,
+      "mode": "Classic",
+      "decor": 0,
+      "clean": 0
+    }
+  ]
+]

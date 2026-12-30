@@ -200,6 +200,21 @@ function WeaponFeel.NextAim(current: number, aiming: boolean, dt: number): numbe
 	return moveToward(current, if aiming then 1 else 0, math.max(0, dt) / duration)
 end
 
+-- Both cameras and the prop use the same visual clock, including quick reversals.
+function WeaponFeel.FocusWeight(aim: number): number
+	local a = math.clamp(if aim == aim then aim else 0, 0, 1)
+	return a * a * (3 - 2 * a)
+end
+
+-- Clip only the far end of a decorative streak. Its near face stays on the prop.
+function WeaponFeel.TraceSpan(distance: number): (number, number)
+	if not (distance >= 0.05 and distance < math.huge) then
+		return 0, 0
+	end
+	local length = math.min(distance, 240)
+	return length, 0.5 * length / distance
+end
+
 -- Advance the visual state machine by dt seconds. Every transition is
 -- rate-based, so 30, 60 and 120 fps produce the same pose at the same time.
 function WeaponFeel.StepView(state: ViewState, input: ViewInput, dt: number): ViewState
@@ -244,17 +259,17 @@ end
 -- Hip-to-aim mount offset. At aim = 1 the eye attachment sits on the camera
 -- optical axis: x = 0 and y cancels eyeY, so the M1-04-G sight contract holds.
 function WeaponFeel.AimMount(aim: number, eyeY: number): MountPose
-	local a = math.clamp(if aim == aim then aim else 0, 0, 1)
-	local e = a * a * (3 - 2 * a)
-	-- Exact endpoints keep the sight contract testable: sin(pi) is not 0.
-	local dip = if e <= 0 or e >= 1 then 0 else math.sin(math.pi * e)
+	local e = WeaponFeel.FocusWeight(aim)
+	-- Keep rotation and height monotonic. The previous pitch arc dipped below
+	-- the final pose and rocked the sight back up during the last few frames.
+	local travel = e * (1 - e)
 	return {
-		x = 0.54 * (1 - e) - 0.03 * dip,
-		y = -0.51 * (1 - e) - eyeY * e - 0.028 * dip,
+		x = (0.54 - 0.08 * e) * (1 - e),
+		y = -0.51 * (1 - e) - eyeY * e,
 		z = -1.83 - 0.23 * e,
-		pitch = 0.035 * (1 - e) - 0.04 * dip,
+		pitch = 0.035 * (1 - e),
 		yaw = 0.129 * (1 - e),
-		roll = -0.035 * (1 - e) + 0.018 * dip,
+		roll = -0.035 * (1 - e) + 0.022 * travel,
 	}
 end
 

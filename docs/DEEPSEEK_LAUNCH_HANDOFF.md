@@ -1,3 +1,7 @@
+SURGICAL-61 READY FOR REVIEW | 5259fb5 + peer tree. Shot attachment, camera and movement, CROSSHAIR-62 and conditional lobby scenery. Both probes removed. 70 Lune suites, 10 Python tests, Rojo validation model. 11 named scripts same. See docs/evidence/SURGICAL-61/README.md. Verify python scripts/studio/release_inventory.py --verify docs/evidence/SURGICAL-61/release.json then python scripts/studio/sync_studio_mcp.py --identity-only. D1 remains open. Medium 52.47 before, 41.57 after, fresh repeat 46.83 FPS. Low 50.16. No stable 60. Preserve local peer work and rollback only these changes using local-work/pending-patches/SURGICAL-61.
+
+PACE-56 BLOCKED | StudioTestService two-client run hung under memory pressure. Both temporary probes verified removed. No two-client result. Recheck on a machine with adequate headroom before release.
+
 MATCH-55 READY FOR REVIEW | D0 first. Verify the 194-file shared runtime snapshot below. Read docs/evidence/MATCH-55/README.md for the 17-script comparison, profiling, fixture data and rollback. P4 client UI implemented. Prioritize two-client results, final-point death and saved rejoin. Medium reached 57.96 and 53.96 FPS. Isolate TrainingView costs, retest Low and validate S22 before release.
 
 # VANTA FRONT | Release desk for DeepSeek

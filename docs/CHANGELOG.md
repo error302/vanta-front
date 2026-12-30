@@ -1,3 +1,5 @@
+SURGICAL-61 READY FOR REVIEW | Post-pose flash and streak, focus curve and shoulder synchronization, movement weight transfer, CROSSHAIR-62 artwork, cached camera filters and conditional lobby construction.
+
 MATCH-55 READY FOR REVIEW | Shared solo and multiplayer results styling, ranked team lists and XP sources, eliminated-player phase updates, event-driven objective indexing, adaptive cosmetic detail, landing compression and consolidated headshot tally.
 
 LAUNCH-54 READY FOR REVIEW | Replaced the Solo Relay XP grid with a responsive debrief and rank display. Incoming damage markers now follow camera turns and expire by server time. Added local release inventory, real Studio captures and DeepSeek assignments.

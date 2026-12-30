@@ -202,6 +202,34 @@ check(hip.x > 0.5 and hip.y < -0.5, "hip pose keeps the prop off center")
 local half = feel.AimMount(0.5, eyeY)
 check(half.x < hip.x and half.x > sight.x, "aim translation is monotonic")
 
+for _, distance in { 0, 0.001, 0.05, 2, 239, 240, 241, 400, 2000, math.huge, 0 / 0 } do
+	local length, center = feel.TraceSpan(distance)
+	if distance >= 0.05 and distance < math.huge then
+		check(math.abs(center * distance - length * 0.5) < 1e-6, "near face remains attached")
+		check(length == math.min(distance, 240), "only the far end is clipped")
+	else
+		check(length == 0 and center == 0, "degenerate decorative trace omitted")
+	end
+end
+for _, height in { 0.492, 0.64 } do
+	for _, hz in { 30, 60, 120 } do
+		local a = 0
+		for _, held in { true, false, true, true, false, false } do
+			for _ = 1, math.ceil(hz * 0.075) do
+				local prev = feel.AimMount(a, height)
+				a = feel.NextAim(a, held, 1 / hz)
+				local nextPose = feel.AimMount(a, height)
+				local sign = if held then 1 else -1
+				check((prev.x - nextPose.x) * sign >= -1e-8, "no lateral reversal")
+				check((prev.pitch - nextPose.pitch) * sign >= -1e-8, "no pitch overshoot")
+				check((nextPose.roll - prev.roll) * sign >= -1e-8, "no roll overshoot")
+				check(math.abs(nextPose.z + 1.83 + 0.23 * feel.FocusWeight(a)) < 1e-7, "shared camera clock")
+			end
+		end
+		check(a == 0, "returns to rest after rapid focus taps")
+	end
+end
+
 -- Equip and inspect poses are neutral at their endpoints.
 local up = feel.EquipPose(1)
 check(

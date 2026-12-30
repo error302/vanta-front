@@ -1,3 +1,5 @@
+SURGICAL-61 READY FOR REVIEW | See docs/evidence/SURGICAL-61. First and third person flash alignment verified on ARC-7. Six optic variants isolated plus factory restore. Hold release for D1, D3, S22 and physical controller.
+
 MATCH-55 READY FOR REVIEW | docs/evidence/MATCH-55. Studio client fixtures passed 24 layout cases, 790 label checks and receipt transitions. Medium 57.96 and 53.96 FPS over two minutes. Low sample incomplete. Require hardware timing, landing continuity, controller-only and genuine two-client results plus persistence before approval.
 
 LAUNCH-54 READY FOR REVIEW | docs/evidence/LAUNCH-54 records native one-link and zero-link solo outcomes, 24 simulated layouts, a client-only marker turn and 69 passing suites. Match persistence, completion flow, physical controller and devices, full parity, multiplayer and A47 remain open.

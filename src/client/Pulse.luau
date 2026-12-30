@@ -76,7 +76,12 @@ outline(dot)
 local aimDot = dot:Clone()
 aimDot.Name = "AimDot"
 aimDot.Size = UDim2.fromOffset(2, 2)
-aimDot.BackgroundColor3 = Color3.fromHex("F8FAFF")
+aimDot.BackgroundColor3 = Color3.fromHex("F5F5F3")
+local aimDotStroke = aimDot:FindFirstChildOfClass("UIStroke")
+if aimDotStroke then
+	aimDotStroke.Thickness = 0.65
+	aimDotStroke.Transparency = 0.72
+end
 aimDot.Parent = reticle
 local function ticks(name: string, angle: number, radius: number, length: number, width: number, color: Color3)
 	local group = Instance.new("Frame")
@@ -101,7 +106,17 @@ local function ticks(name: string, angle: number, radius: number, length: number
 	return group
 end
 local lastCrossAlpha = -1
-local crosshair = ticks("Crosshair", 0, 10, 6, 1, Color3.fromHex("F1F4F8"))
+-- Restrained four-tick HUD artwork, inspired by the owner's COD reference.
+local crosshair = ticks("Crosshair", 0, 14, 7, 1, Color3.fromHex("F5F5F3"))
+for _, tick in crosshair:GetChildren() do
+	if tick:IsA("Frame") then
+		local stroke = tick:FindFirstChildOfClass("UIStroke")
+		if stroke then
+			stroke.Thickness = 0.65
+			stroke.Transparency = 0.72
+		end
+	end
+end
 local confirm = ticks("ConfirmedHit", 45, 10, 9, 2, Color3.fromHex("FF634E"))
 local confirmScale = Instance.new("UIScale")
 confirmScale.Scale = 1
@@ -226,22 +241,25 @@ local impact: CFrame? = nil
 local killFlashUntil = 0
 local lastDowns = 0
 local lastRoundKills = player:GetAttribute("VFRoundKills") or 0
-local function emitTracer(startPos: Vector3, endPos: Vector3, normal: Vector3?, now: number)
-	if not gui.Enabled or not model.Parent or player:GetAttribute("VFReducedMotion") then
-		return
+local function placeTrace(slot: TracerSlot, startPos: Vector3, endPos: Vector3): boolean
+	local length, midpoint = WeaponFeel.TraceSpan((endPos - startPos).Magnitude)
+	if length == 0 then
+		return false
 	end
-	local delta = endPos - startPos
-	local length = delta.Magnitude
-	if length < 0.05 then
-		return
-	end
-	tracerIndex = tracerIndex % TRACER_COUNT + 1
-	local slot = tracerPool[tracerIndex]
-	local cf = CFrame.lookAt((startPos + endPos) * 0.5, endPos)
-	slot.trail.Size = v(0.024, 0.024, math.min(length, 240))
-	slot.halo.Size = v(0.072, 0.072, math.min(length, 240))
+	local cf = CFrame.lookAt(startPos:Lerp(endPos, midpoint), endPos)
+	slot.trail.Size = v(0.024, 0.024, length)
+	slot.halo.Size = v(0.072, 0.072, length)
 	slot.trail.CFrame = cf
 	slot.halo.CFrame = cf
+	return true
+end
+local function emitTracer(startPos: Vector3, endPos: Vector3, normal: Vector3?, now: number)
+	local nextIndex = tracerIndex % TRACER_COUNT + 1
+	local slot = tracerPool[nextIndex]
+	if not placeTrace(slot, startPos, endPos) then
+		return
+	end
+	tracerIndex = nextIndex
 	slot.trail.Transparency = 0.14
 	slot.halo.Transparency = 0.62
 	slot.at = now
@@ -411,6 +429,56 @@ local reloadWeight = 0
 local hintUntil = os.clock() + 7
 local catalog = require(shared.TrialArsenal)
 local trialView = require(script.Parent.TrialView)(model, core)
+-- Trigger and server requests stay immediate. Sample the cosmetic socket only
+-- after the visible variant, hand pose and camera have all moved this frame.
+local pendingEnd: Vector3? = nil
+local pendingNormal: Vector3? = nil
+local pendingId: string? = nil
+local traceTarget: Vector3? = nil
+local function clearShot()
+	pendingEnd, pendingNormal, pendingId = nil, nil, nil
+	traceTarget = nil
+	flashUntil = 0
+	muzzleLight.Enabled = false
+	muzzleFlash.Transparency = 1
+	fadeTrace(math.huge)
+end
+local function presentShot(now: number, id: string, visible: boolean, reduced: boolean, flash: number)
+	if not pendingEnd and flashUntil == 0 and traceEnd < 0 then
+		return
+	end
+	if reduced or not visible or not gui.Enabled or not model.Parent or pendingId ~= id then
+		clearShot()
+		return
+	end
+	local origin = core.Position
+	if pendingEnd then
+		trialView.fire()
+		emitTracer(origin, pendingEnd, pendingNormal, now)
+		traceTarget = pendingEnd
+		pendingEnd, pendingNormal = nil, nil
+		flashUntil = now + 0.04
+	elseif traceTarget and now < traceEnd then
+		-- Keep the bright near end attached as the hands rise or fall.
+		placeTrace(tracerPool[tracerIndex], origin, traceTarget)
+	end
+	fadeTrace(now)
+	if traceAt >= 0 then
+		flare.Position = origin
+	end
+	if now < flashUntil and flash > 0 then
+		local size = 0.16 * (0.6 + 0.4 * flash)
+		muzzleFlash.Size = v(size, size, size)
+		muzzleFlash.Position = origin
+		muzzleFlash.Transparency = 0.05 + 0.5 * (1 - flash)
+		muzzleLight.Brightness = 2.4 * flash
+		muzzleLight.Enabled = true
+	elseif flashUntil > 0 then
+		flashUntil = 0
+		muzzleLight.Enabled = false
+		muzzleFlash.Transparency = 1
+	end
+end
 local function resetPresentation()
 	trialView.reset()
 	view = WeaponFeel.NewView()
@@ -428,7 +496,7 @@ local function resetPresentation()
 	reloadWeight = 0
 	lastCamLook = nil
 	swayVelY = 0
-	muzzleLight.Enabled = false
+	clearShot()
 end
 user.InputBegan:Connect(function(input: InputObject, processed: boolean)
 	if
@@ -583,7 +651,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	local phaseStrike = if strikeAt then (workspace:GetServerTimeNow() - strikeAt) / 0.34 else 0
 	local strike = if phaseStrike > 0 and phaseStrike < 1 then math.sin(math.pi * phaseStrike) else 0
 	local selected = meleeProp.selected(h:GetAttribute("VFSlot"), stowed, mode)
-	local reduced = player:GetAttribute("VFReducedMotion") == true
+	local reduced = player:GetAttribute("VFReducedMotion") == true or game.GuiService.ReducedMotionEnabled
 	-- FEEL-PASS-33: Reduce camera shake and Reduce flash (Off, Low, Full).
 	local shake = EffectLevels.Shake(player:GetAttribute("VFReduceShake"))
 	local flash = EffectLevels.Flash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
@@ -674,7 +742,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 				line.BackgroundTransparency = crossAlpha
 				local stroke = line:FindFirstChildOfClass("UIStroke")
 				if stroke then
-					stroke.Transparency = 0.35 + 0.65 * crossAlpha
+					stroke.Transparency = 0.72 + 0.28 * crossAlpha
 				end
 			end
 		end
@@ -685,7 +753,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		then math.min(1, (movingRoot.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / 14)
 		else 0
 	local lifted = fast and not reduced and not dodge and not reloading and not Inputs.isHeld("Pulse") and not focus
-	local shift, catch, absorption = motionFX.weightShift()
+	local shift, catch, absorption, surge = motionFX.weightShift()
 	-- Reversing through zero velocity is a single weight transfer. Avoid
 	-- dropping the sprint pose for one draw then raising it all over again.
 	local carryPace = if lifted then math.max(pace, sprintCarry * catch) else 0
@@ -733,17 +801,6 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	if bounds.X > 0 and bounds.Y > 0 then
 		reticle.Position = UDim2.fromScale(localPoint.X / bounds.X, localPoint.Y / bounds.Y)
 	end
-	fadeTrace(now)
-	-- Muzzle flash is local feedback; server replies only refine a nearby impact.
-	local flashOn = now < flashUntil and not reduced and flash > 0
-	muzzleFlash.Transparency = if flashOn then 0.05 + 0.5 * (1 - flash) else 1
-	if flashOn then
-		local size = 0.16 * (0.6 + 0.4 * flash)
-		muzzleFlash.Size = v(size, size, size)
-		muzzleFlash.CFrame = CFrame.new(core.Position) * CFrame.Angles(0, now * 31, 0)
-	end
-	muzzleLight.Brightness = 2.4 * flash
-	muzzleLight.Enabled = flashOn
 	dot.Visible = aligned and now >= hitUntil and now >= killFlashUntil
 	aimDot.Visible = not aligned and not reloading and now >= hitUntil and now >= killFlashUntil
 	crosshair.Visible = not aligned and not reloading and crossAlpha < 0.99 and now >= hitUntil and now >= killFlashUntil
@@ -848,6 +905,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 						+ swayY
 						+ (bobY - 0.07 * raiseWeight) * aimLock,
 					aim.z + equip.z + look.z - 0.08 * reload.lift + 0.16 * recoil
+						+ 0.075 * surge * breathFade * (1 - reloadWeight) * (1 - view.inspect)
 				)
 				* CFrame.Angles(
 					aim.pitch
@@ -990,6 +1048,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 			heldProp.show(selected, right.CFrame, false, workspace)
 		end
 		if stowed then
+			presentShot(now, id, false, reduced, flash)
 			return
 		end
 		if carry and cyber.arc then
@@ -999,6 +1058,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 			model:PivotTo(CFrame.lookAt(pos, pos + root.CFrame.LookVector))
 		end
 	end
+	presentShot(now, id, not stowed and not dodge and not selected, reduced, flash)
 end
 local function pulse(remote: RemoteEvent)
 	local cam = workspace.CurrentCamera
@@ -1044,10 +1104,6 @@ local function pulse(remote: RemoteEvent)
 	bloomCharge = math.min(WeaponFeel.Spread.MaxBloom, bloomCharge + WeaponFeel.Spread.PerShot)
 	-- Local trigger feedback follows the viewmodel. Only server replies confirm hits.
 	GameAudio.Play("Arc7FireLocal", { speed = w.tone, volume = if w.quiet then 0.36 else 1 })
-	if not player:GetAttribute("VFReducedMotion") then
-		trialView.fire()
-	end
-	flashUntil = now + 0.04
 	-- Short camera punch scaled by Reduce camera shake. It restores itself
 	-- and never rotates the aim point.
 	motionFX.punch(impulse * 1.25)
@@ -1058,9 +1114,7 @@ local function pulse(remote: RemoteEvent)
 	shotParams.FilterDescendantsInstances = { character, effects }
 	local result = workspace:Raycast(ray.Origin, ray.Direction * (w.range + 6), shotParams)
 	local endPos = if result then result.Position else ray.Origin + ray.Direction * (w.range + 6)
-	-- Instant local predicted tracer so rapid fire feels immediate even on high
-	-- mobile latency. The server still owns all hit, damage, ammo and score truth.
-	emitTracer(core.Position, endPos, if result then result.Normal else nil, now)
+	pendingEnd, pendingNormal, pendingId = endPos, if result then result.Normal else nil, id
 	remote:FireServer("Pulse", endPos, shotToken, ray.Direction.Unit)
 end
 
@@ -1123,9 +1177,9 @@ end)
 return {
 	suit = cyber.suit,
 	aimBlend = function(focus: boolean, dt: number): number
-		local a = WeaponFeel.NextAim(view.aim, focus, dt)
-		return a * a * (3 - 2 * a)
+		return WeaponFeel.FocusWeight(WeaponFeel.NextAim(view.aim, focus, dt))
 	end,
+	clearShot = clearShot,
 	hideHands = hideHands,
 	render = render,
 	pulse = pulse,

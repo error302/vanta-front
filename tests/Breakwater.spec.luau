@@ -4,7 +4,17 @@ local fs, load = require("@lune/fs"), require("@lune/luau").load
 local arc = require("../src/shared/ArcBuild")
 local function module(name)
 	local env = table.clone(rb)
-	env.game = { ReplicatedStorage = { shared = { ArcBuild = arc } } }
+	-- Factory fallback with no imported optic templates in the local fixture.
+	env.game = {
+		Players = { LocalPlayer = rb.Instance.new("Player") },
+		ReplicatedStorage = {
+			shared = { ArcBuild = arc },
+			FindFirstChild = function(_, key)
+				assert(key == "VF_ARC7_CleanVisual" or key == "VF_Optic_Art_01", key)
+				return nil
+			end,
+		},
+	}
 	env.require = function(ref)
 		assert(ref == arc, "unexpected dependency")
 		return arc

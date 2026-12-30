@@ -63,10 +63,13 @@ local punch, punchV = 0, 0
 local previousBody: Humanoid? = nil
 local nextContact = 0
 local shift, shiftRate = 0, 0
+local carriedVelocity = Vector3.zero
+local surge = 0
 local previousMode, nextGear = "", 0
 local lastTravel = Vector3.zero
 local lastPosition: Vector3? = nil
 local function reset()
+	carriedVelocity, surge = Vector3.zero, 0
 	lastPosition = nil
 	applied = false
 	presented = nil
@@ -82,6 +85,7 @@ local function reset()
 end
 local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet: boolean, mode: string, aim: number)
 	if previousBody ~= h then
+		carriedVelocity, surge = Vector3.zero, 0
 		lastPosition = nil
 		previousBody = h
 		lastTravel = Vector3.zero
@@ -115,6 +119,15 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 	local speed = vel.Magnitude
 	local walking = mode == "Walk" or mode == "Tactical" or mode == "Sprint" or mode == "Crouch" or mode == "Focus"
 	local ground = h.FloorMaterial ~= Enum.Material.Air
+	-- Mirror the body's transfer of weight in the hands. Use world velocity so
+	-- a mouse turn at constant speed cannot create a false braking impulse.
+	if quiet or not ground or dt > 0.12 or (not walking and mode ~= "Idle") then
+		carriedVelocity, surge = vel, 0
+	else
+		carriedVelocity = carriedVelocity:Lerp(vel, 1 - math.exp(-10 * dt))
+		local change = (vel - carriedVelocity):Dot(cam.CFrame.LookVector)
+		surge += (math.clamp(change / 20, -1, 1) - surge) * (1 - math.exp(-24 * dt))
+	end
 	-- Landing weight: only a real fall counts, so stair steps and floor flicker stay quiet.
 	if ground then
 		if airTime > 0.08 and fallSpeed < -10 then
@@ -238,7 +251,7 @@ return {
 		punchV += 1.25 * strength
 	end,
 	weightShift = function()
-		return shift, math.min(math.abs(shiftRate) / 16, 1), feet.absorption()
+		return shift, math.min(math.abs(shiftRate) / 16, 1), feet.absorption(), surge
 	end,
 	phase = function()
 		return phase * 2 * math.pi

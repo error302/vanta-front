@@ -88,79 +88,11 @@ local function glow(parent: Instance, name: string, size: Vector3, cframe: CFram
 	return p
 end
 
-function LobbyStage.Build(): Stage
-	local folder = Instance.new("Folder")
-	folder.Name = "VF_LobbyStage"
-	folder.Parent = workspace
-	-- Curated harbor environment (owner-approved private import). It is
-	-- cloned from an isolated Workspace group; disabling the config restores
-	-- the procedural stage without touching the map.
-	local lobbyEnv =
-		require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("LobbyEnvironment"))
-	local galleryOn = lobbyEnv.InteriorGallery == true
-	local curatedMounted = false
-	if lobbyEnv.Enabled then
-		local assets = ReplicatedStorage:FindFirstChild("VF_CuratedHarborAssets_DEV_ONLY")
-			or workspace:FindFirstChild("VF_CuratedHarborAssets_DEV_ONLY")
-		local source = assets and assets:FindFirstChild("CuratedHarborLobby")
-		if source and source:IsA("Model") then
-			local curated = source:Clone()
-			curated.Name = "CuratedHarbor"
-			curated:SetAttribute("CuratedAssetId", lobbyEnv.AssetId)
-			curated:ScaleTo(curated:GetScale() * lobbyEnv.Scale)
-			curated:PivotTo(CFrame.new(origin + Vector3.new(lobbyEnv.OffsetX, lobbyEnv.OffsetY, lobbyEnv.OffsetZ)))
-			for _, item in curated:GetDescendants() do
-				if item:IsA("BasePart") then
-					item.Anchored = true
-					item.CanCollide = false
-					item.CanTouch = false
-					item.CanQuery = false
-					item.CastShadow = true
-				end
-			end
-			curated.Parent = folder
-			curatedMounted = true
-			folder:SetAttribute("CuratedHarbor", true)
-			local plane = curated:FindFirstChild("Plane", true)
-			if plane and plane:IsA("BasePart") then
-				folder:SetAttribute("DeckY", plane.Position.Y + plane.Size.Y * 0.5)
-			end
-		end
-	end
-	local lighting = {
-		Ambient = Lighting.Ambient,
-		OutdoorAmbient = Lighting.OutdoorAmbient,
-		Brightness = Lighting.Brightness,
-		ClockTime = Lighting.ClockTime,
-		FogColor = Lighting.FogColor,
-		FogEnd = Lighting.FogEnd,
-		FogStart = Lighting.FogStart,
-		EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
-		EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale,
-		ExposureCompensation = Lighting.ExposureCompensation,
-	}
-	-- Owner-approved harbor direction: blue-gray dusk, warm practicals, wet
-	-- surfaces. Hold ambient and exposure down so the lamps and saturated
-	-- harbor steel do not flatten the scene or wash out the operator.
-	Lighting.Ambient = hex("3A4654")
-	Lighting.OutdoorAmbient = hex("465462")
-	Lighting.Brightness = 1.35
-	Lighting.ClockTime = 18.35
-	Lighting.FogColor = hex("243140")
-	Lighting.FogStart = 42
-	Lighting.FogEnd = 190
-	Lighting.EnvironmentDiffuseScale = 0.28
-	Lighting.EnvironmentSpecularScale = 0.78
-	Lighting.ExposureCompensation = -0.08
-
+-- The curated interior already replaces the exterior. Build the legacy
+-- harbor only when it can actually be seen or the mounted art is absent.
+local function exterior(folder: Folder, galleryOn: boolean, lights: { PointLight }): ParticleEmitter
 	local concrete = hex("3A3F46")
 	local concreteDark = hex("2C3138")
-	local graphite = hex("1A2029")
-	local amber = hex("FFB454")
-	local cyan = hex("4FD8E8")
-	local lights: { PointLight } = {}
-	local displays: { { label: TextLabel, part: BasePart, text: string } } = {}
-
 	-- Weathered concrete floor: offset slabs with alternating tone and seams.
 	local floorY = 0
 	for ix = -3, 0 do
@@ -221,18 +153,6 @@ function LobbyStage.Build(): Stage
 		tint: string
 	)
 		return block(folder, name, Vector3.new(w, h, d), CFrame.new(x, y, z), hex(tint), Enum.Material.Metal)
-	end
-	-- Soft ambient contact under the feet, including at minimum shadow quality.
-	for i = 1, 4 do
-		local shadow = block(
-			folder,
-			"Contact",
-			Vector3.new(0.05, 1.4 + i * 0.37, 1.1 + i * 0.24),
-			CFrame.new(5, if galleryOn then 0.057 + (5 - i) * 0.0015 else 0.025 + i * 0.003, -1.2) * CFrame.Angles(0, 0, math.pi / 2),
-			hex("050B12")
-		)
-		shadow.Shape = Enum.PartType.Cylinder
-		shadow.Transparency = 0.76
 	end
 	local water = steelwork("Basin", 58, -1.5, -56, 94, 1, 150, "1D3644")
 	water.Material = Enum.Material.Glass
@@ -397,6 +317,93 @@ function LobbyStage.Build(): Stage
 	rain.Acceleration = Vector3.new(-10, -10, 0)
 	rain.EmissionDirection = Enum.NormalId.Bottom
 	rain.Parent = nozzle
+	return rain
+end
+
+function LobbyStage.Build(): Stage
+	local folder = Instance.new("Folder")
+	folder.Name = "VF_LobbyStage"
+	folder.Parent = workspace
+	-- Curated harbor environment (owner-approved private import). It is
+	-- cloned from an isolated Workspace group; disabling the config restores
+	-- the procedural stage without touching the map.
+	local lobbyEnv =
+		require(ReplicatedStorage:WaitForChild("shared"):WaitForChild("Config"):WaitForChild("LobbyEnvironment"))
+	local galleryOn = lobbyEnv.InteriorGallery == true
+	local curatedMounted = false
+	if lobbyEnv.Enabled then
+		local assets = ReplicatedStorage:FindFirstChild("VF_CuratedHarborAssets_DEV_ONLY")
+			or workspace:FindFirstChild("VF_CuratedHarborAssets_DEV_ONLY")
+		local source = assets and assets:FindFirstChild("CuratedHarborLobby")
+		if source and source:IsA("Model") then
+			local curated = source:Clone()
+			curated.Name = "CuratedHarbor"
+			curated:SetAttribute("CuratedAssetId", lobbyEnv.AssetId)
+			curated:ScaleTo(curated:GetScale() * lobbyEnv.Scale)
+			curated:PivotTo(CFrame.new(origin + Vector3.new(lobbyEnv.OffsetX, lobbyEnv.OffsetY, lobbyEnv.OffsetZ)))
+			for _, item in curated:GetDescendants() do
+				if item:IsA("BasePart") then
+					item.Anchored = true
+					item.CanCollide = false
+					item.CanTouch = false
+					item.CanQuery = false
+					item.CastShadow = true
+				end
+			end
+			curated.Parent = folder
+			curatedMounted = true
+			folder:SetAttribute("CuratedHarbor", true)
+			local plane = curated:FindFirstChild("Plane", true)
+			if plane and plane:IsA("BasePart") then
+				folder:SetAttribute("DeckY", plane.Position.Y + plane.Size.Y * 0.5)
+			end
+		end
+	end
+	local lighting = {
+		Ambient = Lighting.Ambient,
+		OutdoorAmbient = Lighting.OutdoorAmbient,
+		Brightness = Lighting.Brightness,
+		ClockTime = Lighting.ClockTime,
+		FogColor = Lighting.FogColor,
+		FogEnd = Lighting.FogEnd,
+		FogStart = Lighting.FogStart,
+		EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
+		EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale,
+		ExposureCompensation = Lighting.ExposureCompensation,
+	}
+	-- Owner-approved harbor direction: blue-gray dusk, warm practicals, wet
+	-- surfaces. Hold ambient and exposure down so the lamps and saturated
+	-- harbor steel do not flatten the scene or wash out the operator.
+	Lighting.Ambient = hex("3A4654")
+	Lighting.OutdoorAmbient = hex("465462")
+	Lighting.Brightness = 1.35
+	Lighting.ClockTime = 18.35
+	Lighting.FogColor = hex("243140")
+	Lighting.FogStart = 42
+	Lighting.FogEnd = 190
+	Lighting.EnvironmentDiffuseScale = 0.28
+	Lighting.EnvironmentSpecularScale = 0.78
+	Lighting.ExposureCompensation = -0.08
+
+	local graphite = hex("1A2029")
+	local amber = hex("FFB454")
+	local cyan = hex("4FD8E8")
+	local lights: { PointLight } = {}
+	local displays: { { label: TextLabel, part: BasePart, text: string } } = {}
+
+	-- Soft ambient contact under the feet, including at minimum shadow quality.
+	for i = 1, 4 do
+		local shadow = block(
+			folder,
+			"Contact",
+			Vector3.new(0.05, 1.4 + i * 0.37, 1.1 + i * 0.24),
+			CFrame.new(5, if galleryOn then 0.057 + (5 - i) * 0.0015 else 0.025 + i * 0.003, -1.2) * CFrame.Angles(0, 0, math.pi / 2),
+			hex("050B12")
+		)
+		shadow.Shape = Enum.PartType.Cylinder
+		shadow.Transparency = 0.76
+	end
+	local rain = if curatedMounted and galleryOn then nil else exterior(folder, galleryOn, lights)
 	local gearScenery = Instance.new("Folder")
 	gearScenery.Name = "GearScenery"
 	-- Equipment racks and displays on the right side behind the operator.
@@ -451,7 +458,7 @@ function LobbyStage.Build(): Stage
 	-- Restrained dust motes: a few anchored neon specks instead of particles.
 	local motes: { BasePart } = {}
 	local moteAnchors: { CFrame } = {}
-	for i = 1, 10 do
+	for i = 1, if curatedMounted and galleryOn then 0 else 10 do
 		local anchor = CFrame.new(math.sin(i * 2.3) * 8, 2 + (i % 5) * 0.9, -8 + math.cos(i * 1.7) * 4)
 		local mote = glow(folder, "Mote", Vector3.new(0.05, 0.05, 0.05), anchor, if i % 3 == 0 then amber else cyan)
 		-- Round specks read as dust; cubes can look like stray UI squares.
@@ -808,7 +815,7 @@ function LobbyStage.Build(): Stage
 			if not camera then
 				return
 			end
-			local reduced = player:GetAttribute("VFReducedMotion") == true
+			local reduced = player:GetAttribute("VFReducedMotion") == true or GuiService.ReducedMotionEnabled
 			local viewport = camera.ViewportSize
 			local aspect = viewport.X / math.max(1, viewport.Y)
 			local narrow = aspect < 1
@@ -827,7 +834,9 @@ function LobbyStage.Build(): Stage
 			end
 			poseRig(elapsed, not low and not reduced, dt)
 			blur.Enabled = (galleryOn or gear) and not low and not reduced
-			rain.Enabled = not galleryOn and not low and not reduced and key == "play"
+			if rain then
+				rain.Enabled = not galleryOn and not low and not reduced and key == "play"
+			end
 			lamp.Enabled = not low
 			if rim then
 				rim.Enabled = not low
@@ -1116,8 +1125,7 @@ function LobbyStage.Build(): Stage
 		end,
 	}
 	if curatedMounted then
-		-- Keep the fallback geometry in the folder so disabling the config still
-		-- restores it, but hide it while the approved harbor is the backdrop.
+		-- Only the active gallery and its light sources should be visible.
 		local keep: { [string]: boolean } = {
 			CuratedHarbor = true,
 			TerminalGallery = true,

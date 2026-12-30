@@ -1,3 +1,5 @@
+SURGICAL-61 | Leave the server payload and input timing unchanged. Apply local shot visuals after the held model is positioned. Focus blur only on High desktop. Skip fallback exterior only with a mounted interior gallery. No new art or licenses.
+
 MATCH-55 | Keep outcome, award and save authority on the server. Show pending until the round matches. Use the replicated roster and round stats without inferring objective counts. Shed decorative weather before sacrificing input or animation frequency. No new assets.
 
 LAUNCH-54 | Solo Relay uses a full-screen passive debrief with the lobby map photo and validated server award. Missing awards stay pending. Session-only saves remain explicit. Damage markers retain the incoming world direction and use the current camera. Runtime inventory excludes Git classification from the fingerprint so a scoped commit alone cannot invalidate measurements.
