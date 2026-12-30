@@ -6,6 +6,44 @@ local v, rgb = Vector3.new, Color3.fromHex
 local quality = require(script.Parent.HarborQuality)
 local warm, steel = rgb("FFB15D"), rgb("374652")
 
+-- Warm vapour at the outlet cools into the sky colour. The crosswind
+-- follows the squall. All movement is handled by the native emitter.
+local function vent(stack: BasePart, rate: number): ParticleEmitter
+	local outlet = Instance.new("Attachment")
+	outlet.Name = "WharfOutlet"
+	outlet.Position = v(0, stack.Size.Y / 2, 0)
+	local steam = Instance.new("ParticleEmitter")
+	steam.Name = "WharfSteam"
+	steam.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	steam.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, rgb("FFF2DC")),
+		ColorSequenceKeypoint.new(0.28, rgb("AC998E")),
+		ColorSequenceKeypoint.new(1, rgb("708198")),
+	})
+	steam.LightInfluence = 0.28
+	steam.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 3.5),
+		NumberSequenceKeypoint.new(0.42, 12),
+		NumberSequenceKeypoint.new(1, 23),
+	})
+	steam.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.07, 0.12),
+		NumberSequenceKeypoint.new(0.44, 0.39),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	steam.Rotation = NumberRange.new(-180, 180)
+	steam.RotSpeed = NumberRange.new(-19, 14)
+	steam.SpreadAngle = Vector2.new(9, 9)
+	steam.Speed = NumberRange.new(6, 8)
+	steam.Acceleration = v(-8, -1.8, 0.8)
+	steam.Lifetime = NumberRange.new(3.2, 4)
+	steam.Rate = rate
+	steam.Parent = outlet
+	outlet.Parent = stack
+	return steam
+end
+
 local function sky()
 	lighting.ClockTime = 18.26
 	lighting.Brightness = 1.85
@@ -283,6 +321,31 @@ return function()
 	local savedReflect: { [BasePart]: number } = {}
 	local trim: { [BasePart]: Enum.Material } = {}
 	local filmOpacity: { [BasePart]: number } = {}
+	local stacks: { [BasePart]: boolean } = {}
+	local vapour: { [BasePart]: ParticleEmitter } = {}
+	local function clearVent(stack: BasePart)
+		local steam = vapour[stack]
+		if steam then
+			vapour[stack] = nil
+			steam:Clear()
+			if steam.Parent then
+				steam.Parent:Destroy()
+			end
+		end
+	end
+	local function syncSteam()
+		local rate = quality.steamRate(activeMap, game:GetService("UserInputService").TouchEnabled)
+		for stack in stacks do
+			local steam = vapour[stack]
+			if rate == 0 or not stack:IsDescendantOf(workspace) then
+				clearVent(stack)
+			elseif not steam then
+				vapour[stack] = vent(stack, rate)
+			elseif steam.Rate ~= rate then
+				steam.Rate = rate
+			end
+		end
+	end
 	local function track(item: Instance)
 		if tracked[item] then
 			return
@@ -294,6 +357,9 @@ return function()
 			end
 		elseif item:IsA("BasePart") then
 			tracked[item] = true
+			if (item.Name == "Stack" or item.Name == "Cap") and item.Parent and item.Parent.Name == "Wharf" then
+				stacks[item] = true
+			end
 			if item.Reflectance ~= 0 then
 				savedReflect[item] = item.Reflectance
 			end
@@ -321,6 +387,7 @@ return function()
 	local function syncLights()
 		activeMap = updateMap()
 		weather(activeMap == "DeadHarbor")
+		syncSteam()
 		if finishDeck then
 			finishDeck(activeMap == "DeadHarbor")
 		end
@@ -421,6 +488,20 @@ return function()
 			applyPreset()
 		end)
 	end
+	-- Removing the whole scene does not fire DescendantRemoving on the
+	-- scene itself. Release its local attachments as well as individual parts.
+	workspace.ChildRemoved:Connect(function(root)
+		if root.Name ~= "DH_Static" and root ~= scene then
+			return
+		end
+		for stack in stacks do
+			if stack:IsDescendantOf(root) then
+				clearVent(stack)
+				stacks[stack] = nil
+				tracked[stack] = nil
+			end
+		end
+	end)
 	local function watchStatic(root: Instance)
 		root.DescendantAdded:Connect(function(item)
 			if item:IsA("BasePart") or item:IsA("SurfaceGui") or item:IsA("BillboardGui") then
@@ -432,6 +513,10 @@ return function()
 		root.DescendantRemoving:Connect(function(item)
 			tracked[item] = nil
 			if item:IsA("BasePart") then
+				if stacks[item] then
+					stacks[item] = nil
+					clearVent(item)
+				end
 				savedReflect[item], trim[item], filmOpacity[item] = nil, nil, nil
 			elseif item:IsA("SurfaceGui") or item:IsA("BillboardGui") then
 				savedGui[item] = nil
@@ -479,6 +564,7 @@ return function()
 		end
 	end)
 	player:GetAttributeChangedSignal("VFMenuOpen"):Connect(syncLights)
+	player:GetAttributeChangedSignal("VFReducedMotion"):Connect(syncSteam)
 	player:GetAttributeChangedSignal("VFDeployReady"):Connect(syncLights)
 	local source = part("Squall", v(55, 22, 70), v(42, 0.1, 42), steel)
 	source.Transparency = 1

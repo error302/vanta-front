@@ -67,6 +67,15 @@ function quality.lights(): boolean
 	return not constrained and not quality.low() and not quality.menuOpen()
 end
 
+-- Distant stack vapour shares the weather budget. Keep the touch tier
+-- sparse even when a high graphics preset has been selected.
+function quality.steamRate(map: string, touch: boolean): number
+	if map ~= "DeadHarbor" or quality.reduced() or not quality.lights() then
+		return 0
+	end
+	return if touch then 2 else 4
+end
+
 -- Seconds between deferred solves for a subject `distance` studs away.
 -- Zero means every frame. Offscreen subjects are refreshed least often, then
 -- distance tiers, so nearby motion keeps its full rate.

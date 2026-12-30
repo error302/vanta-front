@@ -25,6 +25,23 @@ check(quality.preset() == "Medium", "Missing preset must default to Medium")
 check(not quality.low() and not quality.menuOpen() and not quality.reduced(), "Defaults must be neutral")
 check(quality.rate(100) == 100, "High graphics must keep the full emission rate")
 check(quality.lights(), "Decorative lights on by default")
+for _, touch in { false, true } do
+	local rate = quality.steamRate("DeadHarbor", touch)
+	check(rate == (if touch then 2 else 4), "Wharf steam rate")
+	check(4 * 4 * rate <= (if touch then 32 else 64), "Wharf particle budget")
+	for _, map in { "", "SectorZero", "TrainingFacility", "SunwardDistrict" } do
+		check(quality.steamRate(map, touch) == 0, "No steam outside Dead Harbor")
+	end
+	for _, key in { "VFMenuOpen", "VFReducedMotion", "VFGraphicsPreset" } do
+		player.attributes[key] = if key == "VFGraphicsPreset" then "Low" else true
+		check(quality.steamRate("DeadHarbor", touch) == 0, key)
+		player.attributes[key] = nil
+	end
+	quality.setConstrained(true)
+	check(quality.steamRate("DeadHarbor", touch) == 0, "Constrained weather")
+	quality.setConstrained(false)
+	check(quality.steamRate("DeadHarbor", touch) == rate, "Steam resumes")
+end
 for i, tier in { "Low", "Medium", "High" } do
 	player.attributes.VFGraphicsPreset = tier
 	check(quality.quayTier() == i - 1, "surface tier " .. tier)

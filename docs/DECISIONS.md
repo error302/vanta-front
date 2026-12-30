@@ -1,3 +1,5 @@
+HARBOR-50 | Keep the wharf effect local to Dead Harbor and let native emitters handle motion. Share the weather limit and clear the outlets on Low, reduced motion and menu transitions.
+
 MOTION-49 | Sample horizontal travel for visual stride timing and ignore teleport-sized steps. Use a short server floor check only for an accepted prone stance during a height change. Preserve the headroom test, jump input and server ownership of movement. Reuse the in-place MOTION-47 channels.
 
 MENU-AUDIO-48 | Play the registered stereo master through the existing Music group. Only load the procedural score if no asset ID is configured. Keep menu ambience silent without an approved loop.
