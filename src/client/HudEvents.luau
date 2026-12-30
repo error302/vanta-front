@@ -72,6 +72,10 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 	local score, scale = A.anchor(gui, "PersonalScore", 0, 0.5, 293, 38)
 	local amount = A.label(score, 0, 0, 79, 38, 33, "", Color3.fromHex("FFCF73"), "r")
 	local reason = A.label(score, 92, 1, 200, 36, 22, "", W, "l")
+	local precision = Color3.fromHex("FFCB74")
+	local standard = Color3.fromHex("FFCF73")
+	local strong = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
+	local normal = reason.FontFace
 	local banner, bs = A.anchor(gui, "StreakNotice", 0.5, 0, 452, 68)
 	local bannerPanel = A.wash(banner, 0, 0, 452, 68)
 	local signal = A.box(bannerPanel, 108, 12, 3, 44, G)
@@ -338,6 +342,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 		end
 		area.Visible = now - arrival < 2.1 and size.X >= 900 and now - start > 1.2
 		local delta, caption = 0, ""
+		local headshot = false
 		local highlight = nil
 		for i, key in kit.counters do
 			local v = c:GetAttribute(key) or 0
@@ -352,7 +357,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 					lastDown = now
 					sound("Score")
 				elseif i == 2 then
-					caption = "HEADSHOT"
+					headshot = true
 				elseif i == 3 then
 					caption = "RELAY CAPTURE"
 				elseif i == 4 then
@@ -369,10 +374,15 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 			tally = if merge then tally + delta else delta
 			start = now
 			amount.Text = "+" .. tally
-			if highlight or not (merge and pennant.Visible) then
-				reason.Text = highlight or caption
-				pennant.Visible = highlight ~= nil
-			end
+			local callout = kit.callout(reason.Text, highlight or (if headshot then "HEADSHOT" else caption), merge)
+			local precise = callout == "HEADSHOT"
+			local featured = precise or callout == "CROSSFLOW" or callout == "BREAKWATER"
+			reason.Text = callout
+			reason.FontFace = if featured then strong else normal
+			reason.TextColor3 = if precise then precision else W
+			amount.TextColor3 = if precise then W else standard
+			pennant.Visible = featured
+			pennant.BackgroundColor3 = if precise then precision else G
 		end
 		local age = now - start
 		score.Visible = age < 1.18

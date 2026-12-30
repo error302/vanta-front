@@ -1,6 +1,11 @@
 --!strict
 local kit = require("../src/shared/FieldKit")
 local controls = require("../src/client/ControlMath")
+assert(kit.callout("HEADSHOT", "ELIMINATION", true) == "HEADSHOT", "head bonus first")
+assert(kit.callout("ELIMINATION", "HEADSHOT", true) == "HEADSHOT", "elimination first")
+assert(kit.callout("HEADSHOT", "CROSSFLOW", true) == "CROSSFLOW", "multi takes priority")
+assert(kit.callout("BREAKWATER", "HEADSHOT", true) == "BREAKWATER", "highlight preserved")
+assert(kit.callout("HEADSHOT", "CAPTURE", false) == "CAPTURE", "new tally resets")
 assert(kit.nextSlot("Gun", false) == "Fists", "Gun cycle skips Knife when disabled")
 assert(kit.nextSlot("Gun", true) == "Knife", "Gun cycle to Knife when enabled")
 assert(kit.nextSlot("Knife", true) == "Fists", "Knife cycle to Fists")

@@ -238,7 +238,7 @@ return {
 		punchV += 1.25 * strength
 	end,
 	weightShift = function()
-		return shift, math.min(math.abs(shiftRate) / 16, 1)
+		return shift, math.min(math.abs(shiftRate) / 16, 1), feet.absorption()
 	end,
 	phase = function()
 		return phase * 2 * math.pi

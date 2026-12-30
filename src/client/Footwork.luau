@@ -27,6 +27,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 	local breath = 0
 	local airTime, lastAir = 0, 0
 	local crouch, fall, elapsed, landing = 0, 0, 1, 0
+	local compression, compressionRate = 0, 0
 	local contacts: { [string]: boolean } = {}
 	local lastStep = -100
 
@@ -84,6 +85,8 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			end
 		end
 		landing = motion.landing(fall, elapsed, lastAir)
+		compression, compressionRate = clips.absorb(compression, compressionRate, landing, dt,
+			game.Players.LocalPlayer:GetAttribute("VFReducedMotion") == true or game.GuiService.ReducedMotionEnabled)
 		return depth, landing
 	end
 	local velocity = Vector3.zero
@@ -118,6 +121,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 	-- stance. Only a new character resets the camera's contact history too.
 	local function resetBody()
 		reset()
+		compression, compressionRate = 0, 0
 		airTime, lastAir, landing, fall, elapsed = 0, 0, 0, 0, 1
 		depth, extension, flight, slide, slideSink, crouch = 0, 0, 0, 0, 0, 0
 		sharedPhase, localMode = nil, nil
@@ -234,6 +238,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local hold = brace * (1 - run)
 		breath = (breath + dt * 2.35) % (2 * math.pi)
 		local reduced = game.Players.LocalPlayer:GetAttribute("VFReducedMotion")
+		local catch = compression * (1 - low) * (1 - skid) * weight
 		local rise = if reduced
 			then 0
 			else math.sin(breath) * (1 - amount)
@@ -263,7 +268,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local drive = base
 			* CFrame.new(waist)
 			* CFrame.Angles(
-				-tilt - 0.46 * landing + 0.1 * run - 0.14 * skid - 0.14 * hold + 0.012 * rise * hold + 0.15 * driveZ,
+				-tilt - 0.32 * landing - 0.056 * catch + 0.1 * run - 0.14 * skid - 0.14 * hold + 0.012 * rise * hold + 0.15 * driveZ,
 				-0.21 * run * sway - 0.34 * hold - 0.11 * hold * sway + 0.27 * bias,
 				-0.045 * run * sway - 0.052 * hold - 0.04 * corner - 0.12 * driveX
 			)
@@ -275,7 +280,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local steady = if reduced then 0 else (1 - low) * (1 - skid) * weight
 		f.Head = chest
 			* CFrame.new(neck)
-			* CFrame.Angles(1.14 * low + 0.075 * hold + steady * (0.18 * landing - 0.085 * driveZ),
+			* CFrame.Angles(1.14 * low + 0.075 * hold + steady * (0.18 * landing + 0.034 * catch - 0.085 * driveZ),
 				0.31 * hold + 0.09 * hold * sway + 0.19 * bias + steady * 0.11 * run * sway,
 				-0.05 * hold - 0.13 * bias - 0.09 * corner + steady * (0.07 * driveX + 0.08 * localDir.X))
 			* CFrame.new(-neck)
@@ -393,7 +398,9 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		end
 		return low
 	end
-	return { pose = pose, reset = reset, resetBody = resetBody, advance = advance, sync = sync, mode = function()
+	return { pose = pose, reset = reset, resetBody = resetBody, advance = advance, sync = sync, absorption = function()
+		return compression
+	end, mode = function()
 		return localMode
 	end }
 end

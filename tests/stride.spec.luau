@@ -7,6 +7,20 @@ local function check(pass: boolean)
 	assert(pass, tostring(checks))
 end
 
+for _, fps in { 30, 60, 120 } do
+	local x, v = 0, 0
+	for i = 1, fps do
+		x, v = gait.absorb(x, v, if i <= fps / 10 then 0.3 else 0, 1 / fps, false)
+		check(x >= 0 and x <= 0.9)
+		if i == fps / 10 then
+			check(x > 0.74 and x < 0.79)
+		end
+	end
+	check(x == 0 and v == 0)
+end
+check(gait.absorb(1, 4, 1, 1 / 60, true) == 0)
+check(gait.absorb(1, 4, 1, 0.2, false) == 0)
+
 for _, mode in { "Idle", "Walk", "Focus", "Sprint", "Tactical" } do
 	check(gait.presentation(mode, false, true, true) == "Airborne")
 	check(gait.presentation(mode, true, false, false) == mode)

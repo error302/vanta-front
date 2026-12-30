@@ -4,6 +4,7 @@ local player = game.Players.LocalPlayer
 local A = require(script.Parent.HudArt)
 local mobile = require(rs.shared.MobileLayout)
 local ModeHudText = require(rs.shared.ModeHudText)
+local mountReceipt = require(script.Parent.MatchDebrief)
 local audio = require(script.Parent.GameAudio)
 local EffectLevels = require(rs.shared.EffectLevels)
 local guiService = game:GetService("GuiService")
@@ -43,31 +44,19 @@ return function(gui: ScreenGui, events: any)
 	local progress = A.box(track, 0, 0, 0, 4, C)
 	capture.Visible = false
 	local status = A.label(pane, 0, 56, 620, 33, 22, "")
-	-- Results only. Each player has a clipped name and an aligned K/D
-	-- column. Pool the six rows per team instead of rebuilding labels.
-	local result, resultScale = A.anchor(gui, "RoundResults", 0.5, 0.5, 750, 366)
-	result.Position = UDim2.fromScale(0.5, 0.49)
-	result.Visible = false
-	local backdrop = A.wash(result, 0, 0, 750, 366)
-	local verdict = A.label(result, 0, 10, 750, 56, 46, "")
-	local teams = {}
-	for i, side in { "Vanta", "Lumen" } do
-		local tint = if i == 1 then C else G
-		local group = A.box(result, 0, 0, 352, 276)
-		local banner = A.label(group, 12, 0, 230, 40, 29, string.upper(side), tint, "l")
-		banner.Name = side
-		local total = A.label(group, 243, 0, 96, 40, 33, "", tint, "r")
-		A.box(group, 12, 44, 327, 2, tint)
-		A.label(group, 254, 46, 85, 23, 17, "K / D", A.muted, "r")
-		local rows = {}
-		for n = 1, 6 do
-			local row = A.box(group, 0, 69 + (n - 1) * 33, 352, 32)
-			local name = A.label(row, 12, 0, 221, 32, 21, "", W, "l")
-			name.TextTruncate = Enum.TextTruncate.AtEnd
-			local ratio = A.label(row, 235, 0, 104, 32, 21, "", W, "r")
-			rows[n] = { frame = row, name = name, ratio = ratio }
-		end
-		teams[i] = { frame = group, score = total, rows = rows, tint = tint, side = side }
+	local receipt = mountReceipt(gui, function()
+		local arena = workspace:FindFirstChild("VF_Arena")
+		return {
+			map = if arena then arena:GetAttribute("MapId") else nil,
+			roster = game.Players:GetPlayers(),
+			clock = attr("MatchClock"),
+			scores = { Vanta = attr("ScoreVanta"), Lumen = attr("ScoreLumen") },
+		}
+	end)
+	local wasResult, heardResult = false, false
+	local function dismiss()
+		receipt.hide()
+		wasResult, heardResult = false, false
 	end
 	local flagWash = A.wash(pane, 174, 58, 272, 61, 0.12)
 	flagWash.Visible = false
@@ -80,10 +69,32 @@ return function(gui: ScreenGui, events: any)
 		flags[i] = { icon = icon, paint = paint, owner = owner, last = "" }
 	end
 	local markers = {}
+	local arenaRoot: Instance? = nil
+	local added: RBXScriptConnection? = nil
+	local removed: RBXScriptConnection? = nil
+	local function forget(part: Instance)
+		local marker = markers[part]
+		if marker then
+			marker.root:Destroy()
+			markers[part] = nil
+		end
+	end
+	local function releaseArena()
+		if added then
+			added:Disconnect()
+		end
+		if removed then
+			removed:Disconnect()
+		end
+		arenaRoot, added, removed = nil, nil, nil
+		for part in markers do
+			forget(part)
+		end
+	end
 	local prevV, prevL, flashV, flashL = 0, 0, 0, 0
 	local nextUpdate = 0
-	local countdown, heardResult = false, false
-	local startedAt, resultAt, wasResult, zoomBase, resultBase = -10, -10, false, 1, 1
+	local countdown = false
+	local startedAt, resultAt, zoomBase = -10, -10, 1
 	local lastSize = Vector2.zero
 	local function invalidate()
 		lastSize = Vector2.zero
@@ -91,7 +102,9 @@ return function(gui: ScreenGui, events: any)
 	gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(invalidate)
 	local topbar = guiService:GetPropertyChangedSignal("TopbarInset"):Connect(invalidate)
 	gui.Destroying:Once(function()
+		releaseArena()
 		topbar:Disconnect()
+		receipt.destroy()
 	end)
 	local function tag(part: BasePart)
 		local root, s = A.anchor(gui, "WorldObjective", 0.5, 0.5, 0, 0)
@@ -110,38 +123,28 @@ return function(gui: ScreenGui, events: any)
 			part = part,
 		}
 	end
+	local function trackPart(part: Instance)
+		if part:IsA("BasePart") and (part.Name == "DogTag" or part.Name:match("^Zone%d$")) and not markers[part] then
+			markers[part] = tag(part)
+		end
+	end
 	local function update(active: boolean, cam: Camera, now: number)
 		pane.Visible = active
 		if not active then
-			countdown, heardResult = false, false
-			result.Visible = false
+			countdown = false
+			if wasResult or nextUpdate ~= 0 then
+				dismiss()
+				nextUpdate = 0
+			end
 			capture.Visible = false
-			if next(markers) then
-				for part, m in markers do
-					m.root:Destroy()
-					markers[part] = nil
-				end
+			if arenaRoot then
+				releaseArena()
 			end
 			return
 		end
 		local size = gui.AbsoluteSize
 		if size ~= lastSize then
 			lastSize = size
-			local stack = size.Y > size.X * 1.15
-			local w, h = if stack then 376 else 750, if stack then 650 else 366
-			result.Size = UDim2.fromOffset(w, h)
-			resultScale.Scale = math.min((size.X - 24) / w, (size.Y - 54) / h, 1.28)
-			resultBase = resultScale.Scale
-			backdrop.Size = result.Size
-			local wash = backdrop:FindFirstChildOfClass("Frame")
-			if wash then
-				wash.Position = UDim2.fromScale(-0.12, 0)
-				wash.Size = UDim2.fromScale(1.24, 1)
-				wash.BackgroundTransparency = 0.14
-			end
-			verdict.Size = UDim2.fromOffset(w, 56)
-			teams[1].frame.Position = UDim2.fromOffset(12, 77)
-			teams[2].frame.Position = if stack then UDim2.fromOffset(12, 358) else UDim2.fromOffset(386, 77)
 			zoom.Scale = math.clamp(math.min(size.X / 1610, size.Y / 870), 0.48, 1.04)
 			zoomBase = zoom.Scale
 			captureScale.Scale = math.max(0.56, zoom.Scale)
@@ -233,71 +236,46 @@ return function(gui: ScreenGui, events: any)
 				startedAt = now
 			end
 			countdown = phase == "LobbyCountdown"
-			result.Visible = phase == "Results"
-			if result.Visible and not wasResult then
+			local showing = phase == "Results"
+			if showing and not wasResult then
 				resultAt = now
+			elseif not showing then
+				if wasResult then
+					dismiss()
+				end
+				receipt.observe()
 			end
-			wasResult = result.Visible
-			if not result.Visible then
-				heardResult = false
-			end
-			scores.Visible = not result.Visible
-			status.Visible = not result.Visible and not (mode == "DOMINATION" and phase == "Active")
-			if result.Visible then
+			wasResult = showing
+			scores.Visible = not showing
+			status.Visible = not showing and not (mode == "DOMINATION" and phase == "Active")
+			if showing then
 				local winner = attr("MatchWinner")
 				-- Phase, winner and team can reach the client on different frames.
 				local draw = winner == "Draw"
 				local resolved = draw
 					or ((winner == "Vanta" or winner == "Lumen") and (team == "Vanta" or team == "Lumen"))
-				verdict.Text = if not resolved
-					then "RESULTS"
-					elseif draw then "DRAW"
-					elseif winner == team then "VICTORY"
-					else "DEFEAT"
-				verdict.TextColor3 = if not resolved or draw then W else tone(winner)
+				local outcome = if not resolved
+					then nil
+					elseif draw then "Draw"
+					elseif winner == team then "Win"
+					else "Loss"
+				receipt.update(player, mode, outcome)
 				if resolved and not heardResult then
 					heardResult = true
 					audio.Play("RelayLink", { speed = if draw then 1 elseif winner == team then 1.6 else 0.72 })
 				end
-				local roster = game.Players:GetPlayers()
-				for i, group in teams do
-					group.score.Text = tostring(if i == 1 then a else b)
-					local n = 0
-					for _, p in roster do
-						if p:GetAttribute("VFTeam") == group.side and n < #group.rows then
-							n += 1
-							local row = group.rows[n]
-							row.frame.Visible = true
-							row.name.Text = p.DisplayName
-							row.ratio.Text = string.format(
-								"%d / %d",
-								p:GetAttribute("VFRoundKills") or 0,
-								p:GetAttribute("VFRoundDeaths") or 0
-							)
-							row.name.TextColor3 = if p == player then group.tint else W
-							row.ratio.TextColor3 = row.name.TextColor3
-						end
-					end
-					for j = n + 1, #group.rows do
-						group.rows[j].frame.Visible = false
-					end
-				end
 			end
 			local arena = workspace:FindFirstChild("VF_Arena")
-			for part, m in markers do
-				if not arena or part.Parent ~= arena then
-					m.root:Destroy()
-					markers[part] = nil
-				end
-			end
-			if arena then
-				for _, part in arena:GetChildren() do
-					if
-						part:IsA("BasePart")
-						and (part.Name == "DogTag" or part.Name:match("^Zone%d$"))
-						and not markers[part]
-					then
-						markers[part] = tag(part)
+			-- Static scenery can outnumber objectives by hundreds to one.
+			-- Index once per arena and follow streamed additions and removals.
+			if arena ~= arenaRoot then
+				releaseArena()
+				arenaRoot = arena
+				if arena then
+					added = arena.ChildAdded:Connect(trackPart)
+					removed = arena.ChildRemoved:Connect(forget)
+					for _, part in arena:GetChildren() do
+						trackPart(part)
 					end
 				end
 			end
@@ -345,7 +323,9 @@ return function(gui: ScreenGui, events: any)
 		local startPop = math.max(0, 1 - (now - startedAt) / 0.22) ^ 2
 		local resultPop = math.max(0, 1 - (now - resultAt) / 0.26) ^ 2
 		zoom.Scale = zoomBase * (1 + 0.035 * shake * startPop)
-		resultScale.Scale = resultBase * (1 + 0.05 * shake * resultPop)
+		if wasResult then
+			receipt.pop(if reduced then 1 else 1 + 0.025 * shake * resultPop)
+		end
 		vs.TextSize = 37 + (if reduced then 0 else math.max(0, flashV - now) * 23)
 		ls.TextSize = 37 + (if reduced then 0 else math.max(0, flashL - now) * 23)
 		for part, m in markers do

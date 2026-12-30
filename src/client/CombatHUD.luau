@@ -82,6 +82,41 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 	local bearing = compass(gui)
 	local overlay = require(script.Parent.MatchOverlay)(gui, events)
 	local kit = require(script.Parent.KitDisplay)(gui, events)
+	-- Pulse.render only runs for a living character. A player eliminated on
+	-- the final point must still get the server result and the save update.
+	local results: RBXScriptConnection? = nil
+	local function syncResults()
+		local showing = rs:GetAttribute("VFMatchPhase") == "Results"
+			and rs:GetAttribute("VFPvP") == true and p:GetAttribute("VFDeployReady") == "DeadHarbor"
+			and not p:GetAttribute("VFMenuOpen")
+		if showing and not results then
+			results = game:GetService("RunService").PreRender:Connect(function()
+				local cam = workspace.CurrentCamera
+				if cam then
+					overlay(true, cam, os.clock())
+				end
+			end)
+		elseif not showing and results then
+			results:Disconnect()
+			results = nil
+			overlay(false, workspace.CurrentCamera, os.clock())
+		end
+	end
+	local subscriptions = {
+		rs:GetAttributeChangedSignal("VFMatchPhase"):Connect(syncResults),
+		rs:GetAttributeChangedSignal("VFPvP"):Connect(syncResults),
+		p:GetAttributeChangedSignal("VFDeployReady"):Connect(syncResults),
+		p:GetAttributeChangedSignal("VFMenuOpen"):Connect(syncResults),
+	}
+	gui.Destroying:Once(function()
+		for _, connection in subscriptions do
+			connection:Disconnect()
+		end
+		if results then
+			results:Disconnect()
+		end
+	end)
+	syncResults()
 	return function(
 		cam: Camera,
 		mode: string,
@@ -93,7 +128,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 	)
 		local c = p.Character
 		local h = c and c:FindFirstChildOfClass("Humanoid")
-		if not c or not h then
+		if results or not c or not h then
 			return
 		end
 		local now = os.clock()

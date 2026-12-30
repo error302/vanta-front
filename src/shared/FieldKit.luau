@@ -13,6 +13,15 @@ Kit.perks = table.freeze({ "FLOW", "RELAY", "CAPACITOR" })
 Kit.duration = table.freeze({ 9, 12, 8 })
 Kit.counters = table.freeze({ "VFPracticeDowns", "VFHeadBonuses", "VFRelayCaptures", "VFFlagCaptures", "VFTagPoints" })
 Kit.weights = table.freeze({ 100, 50, 50, 150, 1 })
+-- Adjacent replicated score counters can arrive in either order. Preserve
+-- a precision or multi-elimination callout through the short tally window.
+function Kit.callout(prior: string, current: string, merge: boolean): string
+	if merge and (prior == "CROSSFLOW" or prior == "BREAKWATER"
+		or (prior == "HEADSHOT" and current ~= "CROSSFLOW" and current ~= "BREAKWATER")) then
+		return prior
+	end
+	return current
+end
 function Kit.highlight(downs: number, delta: number, interval: number, healthFraction: number): string?
 	if delta <= 0 or healthFraction <= 0 then
 		return nil

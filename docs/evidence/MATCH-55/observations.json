@@ -1,0 +1,71 @@
+{
+  "simulatedRoster": {
+    "matrix": {
+      "overflows": [],
+      "cases": 24,
+      "checks": 790
+    },
+    "highlight": true,
+    "loaded": true,
+    "level": "1",
+    "xp": "+230 XP",
+    "nextRank": "350 XP TO CONTENDER"
+  },
+  "clientSignals": {
+    "enabled": true,
+    "closed": true,
+    "verdict": "VICTORY",
+    "earned": "+230 XP",
+    "pending": "XP PENDING",
+    "save": "SAVE PENDING",
+    "confirmed": "SAVED TO CAREER"
+  },
+  "clientOnlyHeadshot": [
+    {
+      "visible": true,
+      "labels": [
+        "+150",
+        "HEADSHOT"
+      ]
+    },
+    {
+      "visible": false,
+      "labels": [
+        "+150",
+        "HEADSHOT"
+      ]
+    }
+  ],
+  "lowHealthCue": [
+    {
+      "visible": true,
+      "labels": [
+        "+150",
+        "BREAKWATER"
+      ]
+    },
+    {
+      "visible": true,
+      "labels": [
+        "+150",
+        "BREAKWATER"
+      ]
+    }
+  ],
+  "inconclusiveFootProbe": [
+    {
+      "air": 0.46188490092754364,
+      "last": 0,
+      "highOnGround": false,
+      "t": 4.001066194847226,
+      "peak": 0
+    },
+    {
+      "air": 0.4681997988373041,
+      "last": 0,
+      "highOnGround": false,
+      "t": 4.020116610452533,
+      "peak": 0
+    }
+  ]
+}

@@ -685,7 +685,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		then math.min(1, (movingRoot.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / 14)
 		else 0
 	local lifted = fast and not reduced and not dodge and not reloading and not Inputs.isHeld("Pulse") and not focus
-	local shift, catch = motionFX.weightShift()
+	local shift, catch, absorption = motionFX.weightShift()
 	-- Reversing through zero velocity is a single weight transfer. Avoid
 	-- dropping the sprint pose for one draw then raising it all over again.
 	local carryPace = if lifted then math.max(pace, sprintCarry * catch) else 0
@@ -707,7 +707,7 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 		local t = motionFX.phase()
 		local weight = (1 - view.aim) * (1 - reloadWeight) * (1 - view.inspect)
 		bobX = math.sin(t) * 0.034 * amp - 0.078 * shift * weight
-		bobY = -math.cos(2 * t - 0.35) * 0.019 * amp - 0.038 * catch * weight
+		bobY = -math.cos(2 * t - 0.35) * 0.019 * amp - (0.038 * catch + 0.068 * absorption) * weight
 		bobRoll = math.sin(t - 0.32) * 0.023 * amp - 0.068 * shift * weight
 		-- Let the raised wrist lag the torso by part of the stride. The
 		-- camera stays level and full aiming still lands on the sight axis.

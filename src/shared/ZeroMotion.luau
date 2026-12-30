@@ -143,8 +143,21 @@ local function corner(crossY: number, dot: number, speed: number, dt: number): n
 	return math.clamp(crossY / (dt * 2.8), -1, 1) * ramp(speed, 5, 25)
 end
 
+-- Hands and shoulders trail the hips on impact. The camera already follows
+-- the original landing curve, so this offset only belongs on the visible rig.
+local function absorb(x: number, v: number, landing: number, dt: number, reduced: boolean): (number, number)
+	if reduced or dt > 0.18 then
+		return 0, 0
+	end
+	local goal = math.clamp(landing * 3, 0, 1)
+	if goal == 0 and math.abs(x) < 0.001 and math.abs(v) < 0.01 then
+		return 0, 0
+	end
+	return spring(x, v, goal, math.max(dt, 0), 34)
+end
+
 return table.freeze({
 	stride = stride, body = body, foot = foot, dive = dive, sprint = sprint, outside = outside,
-	advance = advance, spring = spring, corner = corner, ankle = ankle,
+	advance = advance, spring = spring, corner = corner, ankle = ankle, absorb = absorb,
 	support = support, presentation = presentation, takeoff = takeoff, jumpLeg = jumpLeg,
 })

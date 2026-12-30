@@ -165,6 +165,15 @@ function quality.shadowWindow(previous: number, elapsed: number, frames: number)
 	return if frames > 0 and frames < 58 * elapsed then previous + 1 else 0
 end
 
+-- Only after cheaper fallbacks have settled. Keep a stable scene through the
+-- rest of this deployment rather than pulsing the lights at the threshold.
+function quality.detailWindow(previous: number, elapsed: number, frames: number): number
+	if previous >= 3 then
+		return 3
+	end
+	return if frames > 0 and elapsed >= 1.25 and frames < 58 * elapsed then previous + 1 else 0
+end
+
 -- Hysteresis avoids toggling every time the scene crosses 30 FPS.
 function quality.weatherWindow(pressure: number, recovery: number, elapsed: number, frames: number): (number, number)
 	if pressure < 2 then

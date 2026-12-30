@@ -1,0 +1,185 @@
+{
+  "frames": 18,
+  "timers": [
+    {
+      "name": "Sleep",
+      "inclusiveTicks": 2420658382
+    },
+    {
+      "name": "Perform",
+      "inclusiveTicks": 463003121
+    },
+    {
+      "name": "Present",
+      "inclusiveTicks": 394979198
+    },
+    {
+      "name": "Thread (FG)",
+      "inclusiveTicks": 213544458
+    },
+    {
+      "name": "TS::ArbiterStep",
+      "inclusiveTicks": 143841693
+    },
+    {
+      "name": "TS::JobStep",
+      "inclusiveTicks": 143755389
+    },
+    {
+      "name": "PrepareBound",
+      "inclusiveTicks": 108342359
+    },
+    {
+      "name": "PreRender",
+      "inclusiveTicks": 85277847
+    },
+    {
+      "name": "fireBindToRenderStepCallbacks",
+      "inclusiveTicks": 56560715
+    },
+    {
+      "name": "Heartbeat(Heartbeat;Game)",
+      "inclusiveTicks": 50607195
+    },
+    {
+      "name": "Heartbeat",
+      "inclusiveTicks": 50345375
+    },
+    {
+      "name": "$namecall",
+      "inclusiveTicks": 50098256
+    },
+    {
+      "name": "Script_TrainingView",
+      "inclusiveTicks": 49008386
+    },
+    {
+      "name": "deferredThreads",
+      "inclusiveTicks": 46943003
+    },
+    {
+      "name": "PrepareStandalone",
+      "inclusiveTicks": 42248457
+    },
+    {
+      "name": "CullJob",
+      "inclusiveTicks": 38918805
+    },
+    {
+      "name": "VisibleQuery",
+      "inclusiveTicks": 38431132
+    },
+    {
+      "name": "Prepare2dWindow",
+      "inclusiveTicks": 36569946
+    },
+    {
+      "name": "queryOcclusion",
+      "inclusiveTicks": 35770392
+    },
+    {
+      "name": "Scene",
+      "inclusiveTicks": 31325642
+    },
+    {
+      "name": "Simulation(Simulation;Game)",
+      "inclusiveTicks": 26224874
+    },
+    {
+      "name": "Simulation",
+      "inclusiveTicks": 26023170
+    },
+    {
+      "name": "Prepare",
+      "inclusiveTicks": 25146304
+    },
+    {
+      "name": "fillGuiVertices",
+      "inclusiveTicks": 22117026
+    },
+    {
+      "name": "Script_SchedulerHostConfig.default",
+      "inclusiveTicks": 16796717
+    },
+    {
+      "name": "Scene",
+      "inclusiveTicks": 16515363
+    },
+    {
+      "name": "Thread (BG)",
+      "inclusiveTicks": 15790743
+    },
+    {
+      "name": "process",
+      "inclusiveTicks": 15439880
+    },
+    {
+      "name": "task()",
+      "inclusiveTicks": 14877404
+    },
+    {
+      "name": "waitUntilEmpty",
+      "inclusiveTicks": 14477765
+    },
+    {
+      "name": "Sched",
+      "inclusiveTicks": 13685624
+    },
+    {
+      "name": "gameStepped",
+      "inclusiveTicks": 13026781
+    },
+    {
+      "name": "Allocate Bandwidth and Run Senders(Network_MegaOutgoing;Game)",
+      "inclusiveTicks": 12956860
+    },
+    {
+      "name": "Allocate Bandwidth and Run Senders",
+      "inclusiveTicks": 12769197
+    },
+    {
+      "name": "Script_HarborOpponents",
+      "inclusiveTicks": 12696427
+    },
+    {
+      "name": "SceneUpdater::UpdatePrepare",
+      "inclusiveTicks": 12164394
+    },
+    {
+      "name": "Script_Main",
+      "inclusiveTicks": 11574228
+    },
+    {
+      "name": "Replicator ProcessPackets(Network_ProcessIncoming;Game)",
+      "inclusiveTicks": 11240001
+    },
+    {
+      "name": "Replicator ProcessPackets",
+      "inclusiveTicks": 11042116
+    },
+    {
+      "name": "RunService.Heartbeat",
+      "inclusiveTicks": 10878045
+    },
+    {
+      "name": "UpdateView",
+      "inclusiveTicks": 10785464
+    },
+    {
+      "name": "physicsSteppedTotal",
+      "inclusiveTicks": 10238653
+    },
+    {
+      "name": "physicsStepped",
+      "inclusiveTicks": 10172932
+    },
+    {
+      "name": "$index",
+      "inclusiveTicks": 9867707
+    },
+    {
+      "name": "processPacket",
+      "inclusiveTicks": 9807610
+    }
+  ]
+}

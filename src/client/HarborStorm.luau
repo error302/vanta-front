@@ -156,6 +156,8 @@ local function sky()
 	local pressure, recovery, frames, elapsed = 0, 0, 0, 0
 	local skyPressure = 0
 	local shadowPressure = 0
+	local detailPressure = 0
+	local onHarbor = false
 	local deployed = player:GetAttribute("VFDeployReady")
 	local optional: { [PostEffect]: boolean } = {}
 	for _, effect in lighting:GetChildren() do
@@ -164,7 +166,7 @@ local function sky()
 		end
 	end
 	local function budget(playing: boolean)
-		local busy = pressure >= 2
+		local busy = pressure >= 2 or (playing and detailPressure == 3)
 		quality.setConstrained(busy)
 		local simple = quality.low() or busy
 		clouds.Enabled = not simple and not isTouch and skyPressure < 2
@@ -185,6 +187,9 @@ local function sky()
 		end
 		pressure, recovery = quality.weatherWindow(pressure, recovery, elapsed, frames)
 		local wasLight, wasFlat = skyPressure == 2, shadowPressure == 3
+		if onHarbor and deployed == "DeadHarbor" and (tier == "Low" or (tier == "Medium" and wasFlat)) then
+			detailPressure = quality.detailWindow(detailPressure, elapsed, frames)
+		end
 		if tier == "Medium" and deployed == "DeadHarbor" then
 			if wasLight then
 				shadowPressure = quality.shadowWindow(shadowPressure, elapsed, frames)
@@ -193,15 +198,16 @@ local function sky()
 			end
 		end
 		frames, elapsed = 0, 0
-		return quality.constrained() ~= (pressure >= 2) or wasLight ~= (skyPressure == 2)
+		return quality.constrained() ~= (pressure >= 2 or detailPressure == 3) or wasLight ~= (skyPressure == 2)
 			or wasFlat ~= (shadowPressure == 3)
 	end
 	local function weather(harbor: boolean): boolean
 		local deployment = player:GetAttribute("VFDeployReady")
-		if quality.preset() ~= tier or deployment ~= deployed then
+		if quality.preset() ~= tier or deployment ~= deployed or onHarbor ~= harbor then
+			onHarbor = harbor
 			tier = quality.preset()
 			deployed = deployment
-			skyPressure, shadowPressure = 0, 0
+			skyPressure, shadowPressure, detailPressure = 0, 0, 0
 			pressure, recovery, frames, elapsed = 0, 0, 0, 0
 		end
 		local simple = quality.low()

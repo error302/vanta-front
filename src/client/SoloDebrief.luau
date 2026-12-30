@@ -6,94 +6,14 @@ local tweenService = game:GetService("TweenService")
 local hex = Color3.fromHex
 local white, muted, gold, ice = hex("F7FAFC"), hex("C0D2DC"), hex("FFCB74"), hex("6AECEF")
 local center, right = Enum.TextXAlignment.Center, Enum.TextXAlignment.Right
-local function frame(parent: Instance, name: string, x: number, y: number, w: number, h: number, color: Color3?)
-	local f = Instance.new("Frame")
-	f.Name = name
-	f.BorderSizePixel = 0
-	f.BackgroundColor3 = color or white
-	f.BackgroundTransparency = if color then 0 else 1
-	f.Position = UDim2.fromOffset(x, y)
-	f.Size = UDim2.fromOffset(w, h)
-	f.Parent = parent
-	return f
-end
-
-local function gradient(item: GuiObject, a: Color3, b: Color3, angle: number)
-	local g = Instance.new("UIGradient")
-	g.Color = ColorSequence.new(a, b)
-	g.Rotation = angle
-	g.Parent = item
-	return g
-end
+local style = require(script.Parent.DebriefStyle)
+local frame, gradient = style.frame, style.gradient
 
 return function(owner: ScreenGui, relayCount: number)
 	local player = game.Players.LocalPlayer
-	local screen = Instance.new("ScreenGui")
-	screen.Name = "VF_SoloDebrief"
-	screen.DisplayOrder = 24
-	screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	screen.ResetOnSpawn = false
-	screen.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
-	screen.ClipToDeviceSafeArea = false
-	screen.Enabled = false
-	screen.Parent = owner.Parent
-	local root = frame(screen, "SoloAccountResult", 0, 0, 0, 0, hex("102637"))
-	root.Size = UDim2.fromScale(1, 1)
-	root.Visible = false
-	local vista = Instance.new("ImageLabel")
+	local screen, root, vista, canvas, scale, caps, label = style.create(owner, "VF_SoloDebrief", "SoloAccountResult")
 	vista.Name = "DeadHarbor"
-	vista.Size = root.Size
-	vista.BackgroundTransparency = 1
-	vista.ScaleType = Enum.ScaleType.Crop
 	vista.Image = if photo > 0 then "rbxassetid://" .. photo else ""
-	vista.ImageColor3 = hex("93BACC")
-	vista.Parent = root
-	local veil = frame(root, "Atmosphere", 0, 0, 0, 0, Color3.new(1, 1, 1))
-	veil.Size = root.Size
-	local shade = gradient(veil, hex("040911"), hex("0A1D2A"), -25)
-	shade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.01),
-		NumberSequenceKeypoint.new(0.49, 0.1),
-		NumberSequenceKeypoint.new(0.84, 0.38),
-		NumberSequenceKeypoint.new(1, 0.14),
-	})
-	local canvas = frame(root, "SafeContent", 0, 0, 1000, 420)
-	canvas.AnchorPoint = Vector2.new(0.5, 0.5)
-	canvas.Position = UDim2.fromScale(0.5, 0.52)
-	local scale = Instance.new("UIScale")
-	scale.Parent = canvas
-	local caps: { [UITextSizeConstraint]: number } = {}
-	local function label(
-		parent: Instance,
-		name: string,
-		value: string,
-		x: number,
-		y: number,
-		w: number,
-		h: number,
-		size: number,
-		color: Color3,
-		align: Enum.TextXAlignment?
-	)
-		local l = Instance.new("TextLabel")
-		l.Name, l.Text, l.TextColor3 = name, value, color
-		l.BackgroundTransparency = 1
-		l.Position, l.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
-		l.TextXAlignment = align or Enum.TextXAlignment.Left
-		local face = Font.fromEnum(if size >= 30 then Enum.Font.Oswald else Enum.Font.RobotoCondensed)
-		if size >= 30 or name == "Mode" then
-			face.Weight = Enum.FontWeight.Bold
-		end
-		l.FontFace = face
-		l.TextSize = size
-		l.TextScaled = true
-		local cap = Instance.new("UITextSizeConstraint")
-		cap.MinTextSize, cap.MaxTextSize = 1, size
-		cap.Parent = l
-		caps[cap] = size
-		l.Parent = parent
-		return l
-	end
 	local summary = frame(canvas, "Run", 0, 0, 470, 350)
 	for i = 0, 2 do
 		frame(summary, "Slash", 5 + i * 11, 6, 7, 20, gold).Rotation = 23
@@ -118,26 +38,7 @@ return function(owner: ScreenGui, relayCount: number)
 		lines[i] = { row = row, value = value }
 	end
 	local career = frame(canvas, "Career", 540, 0, 460, 350)
-	-- Faceted VANTA mark with a level in the cutout. The rank supplies its metal tint.
-	local crest = frame(career, "Insignia", 230, 104, 0, 0)
-	local facets = {}
-	for _, sign in { -1, 1 } do
-		for i = 0, 2 do
-			local wing = frame(crest, "Wing", sign * (108 - 14 * i), -18 + i * 16, 68 - i * 6, 8, white)
-			wing.AnchorPoint = Vector2.new(0.5, 0.5)
-			wing.Rotation = -sign * 18
-			gradient(wing, hex("476C82"), white, if sign < 0 then 0 else 180)
-		end
-		local blade = frame(crest, "Blade", sign * 46, 0, 19, 158, white)
-		blade.AnchorPoint = Vector2.new(0.5, 0.5)
-		blade.Rotation = sign * 34
-		table.insert(facets, gradient(blade, white, muted, 90))
-		local edge = frame(crest, "Edge", sign * 38, -5, 3, 141, gold)
-		edge.AnchorPoint, edge.Rotation = Vector2.new(0.5, 0.5), sign * 34
-	end
-	frame(crest, "Point", -6, 74, 12, 12, gold).Rotation = 45
-	local levelTitle = label(crest, "LevelLabel", "LEVEL", -47, -70, 94, 25, 18, gold, center)
-	local level = label(crest, "Level", "", -42, -50, 84, 62, 51, white, center)
+	local _, levelTitle, level, tint = style.insignia(career, label)
 	local rank = label(career, "Rank", "", 0, 193, 460, 56, 46, white, center)
 	local rail = frame(career, "Progress", 10, 269, 440, 9, hex("415364"))
 	local fill = frame(rail, "Earned", 0, 0, 0, 9, white)
@@ -259,14 +160,7 @@ return function(owner: ScreenGui, relayCount: number)
 		level.Text, rank.Text = tostring(progress.level), progress.rank.name
 		current.Text = string.format("%d / %d XP", progress.into, progress.span)
 		nextRank.Text = data.nextText
-		for _, g in facets do
-			g.Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, white),
-				ColorSequenceKeypoint.new(0.42, hex(progress.rank.accent)),
-				ColorSequenceKeypoint.new(0.52, hex("4F667B")),
-				ColorSequenceKeypoint.new(1, white),
-			})
-		end
+		tint(progress.rank.accent)
 		local goal = UDim2.fromScale(progress.fraction, 1)
 		if player:GetAttribute("VFReducedMotion") or game.GuiService.ReducedMotionEnabled or data.total == 0 then
 			fill.Size = goal
