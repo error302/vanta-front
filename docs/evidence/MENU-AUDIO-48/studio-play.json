@@ -1,0 +1,141 @@
+{
+  "lobby": {
+    "universe": 10787650062,
+    "version": 0,
+    "guis": [
+      "VF_StudioMotion",
+      "VF_Menu",
+      "Freecam",
+      "VF_Trial"
+    ],
+    "place": 85291622942077,
+    "menuOpen": true,
+    "ambience": 0,
+    "voices": [
+      {
+        "gain": 0.38499999046325684,
+        "id": "rbxassetid://106387592230229",
+        "looped": true,
+        "loaded": true,
+        "loudness": 0,
+        "group": "VF_Music",
+        "name": "VF_MenuMusic",
+        "position": 6.976,
+        "volume": 1,
+        "length": 64,
+        "children": 0,
+        "playing": true
+      }
+    ]
+  },
+  "playback": {
+    "universe": 10787650062,
+    "version": 0,
+    "guis": [
+      "VF_StudioMotion",
+      "VF_Menu",
+      "Freecam",
+      "VF_Trial"
+    ],
+    "place": 85291622942077,
+    "menuOpen": true,
+    "ambience": 0,
+    "voices": [
+      {
+        "gain": 0.38499999046325684,
+        "id": "rbxassetid://106387592230229",
+        "looped": true,
+        "loaded": true,
+        "loudness": 167.21900552511215,
+        "group": "VF_Music",
+        "name": "VF_MenuMusic",
+        "position": 13.333,
+        "volume": 1,
+        "length": 64,
+        "children": 0,
+        "playing": true
+      }
+    ]
+  },
+  "volume": {
+    "restored": 0.38499999046325684,
+    "interfaceMuteMusic": 0.38499999046325684,
+    "masterMute": 0,
+    "musicMute": 0,
+    "start": 0.38499999046325684,
+    "uiRestored": 0.47999998927116394,
+    "interfaceMuteUi": 0,
+    "playing": true
+  },
+  "loops": {
+    "wraps": [
+      {
+        "elapsed": 30.813681399988127,
+        "position": 0.021
+      },
+      {
+        "elapsed": 94.81854399999429,
+        "position": 0.043
+      }
+    ],
+    "playing": true,
+    "elapsed": 94.86891309999919,
+    "start": 33.216,
+    "length": 64,
+    "peak": 271.7974931001663,
+    "finish": 0.085
+  },
+  "deploy": {
+    "guis": [
+      "VF_StudioMotion",
+      "VF_ControlDesk",
+      "VF_Range",
+      "VF_AimLayer",
+      "VF_Relay",
+      "Freecam",
+      "VF_Trial"
+    ],
+    "universe": 10787650062,
+    "version": 0,
+    "deployment": "DeadHarbor",
+    "place": 85291622942077,
+    "menuOpen": false,
+    "ambience": 0,
+    "voices": []
+  },
+  "returnToLobby": {
+    "guis": [
+      "VF_StudioMotion",
+      "VF_Menu",
+      "Freecam",
+      "VF_Trial"
+    ],
+    "universe": 10787650062,
+    "version": 0,
+    "place": 85291622942077,
+    "menuOpen": true,
+    "ambience": 0,
+    "voices": [
+      {
+        "gain": 0.38499999046325684,
+        "id": "rbxassetid://106387592230229",
+        "looped": true,
+        "loaded": true,
+        "loudness": 136.05335354804993,
+        "group": "VF_Music",
+        "name": "VF_MenuMusic",
+        "position": 2.987,
+        "volume": 1,
+        "length": 64,
+        "children": 0,
+        "playing": true
+      }
+    ]
+  },
+  "cueFetch": {
+    "rbxasset://sounds/action_jump_land.mp3": "Success",
+    "rbxasset://sounds/volume_slider.ogg": "Success",
+    "rbxassetid://81370736504691": "Success",
+    "rbxassetid://106387592230229": "Success"
+  }
+}

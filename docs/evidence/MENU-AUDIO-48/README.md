@@ -33,6 +33,15 @@ Get-ChildItem tests -Filter '*.spec.luau' -File | ForEach-Object { lune run $_.F
 
 ## Studio verification
 
-Pending an Edit session after Studio's update. Compare the three files and check for duplicates before Play. Test actual loaded duration, signal, looping, volume, deployment and lobby reentry. Physical device and controller acceptance remain open.
+Desktop solo, Studio 0.751.0.7511608, 2026-12-30 EAT. Audio revision d86b50f, in the shared tree with unrelated edits. Canonical Edit preflight matched universe 10787650062 and place 85291622942077. Rojo 7.7.1. After the Studio update the reopened place had both exact baseline modules and no Breakwater. Used the scoped sync command above with --apply, backed up both modules and created Breakwater. Verified three matching sources and one of each module before and after Play. Only those modules were synced. No claim that unrelated Studio scripts match the entire local tree.
+
+Client observations are in studio-play.json. The version value 0 is the solo client's game.PlaceVersion, not a release version.
+
+1. In Play, one VF_MenuMusic, no VF_MenuAmbience. The configured asset loaded and played at 64.000 s duration. ContentProvider reported Success for the master, click, volume slider and landing sample.
+2. From the client, temporarily zeroed VFVolumeMusic and VFVolumeMaster separately and restored their previous values. Both muted the group. VFVolumeInterface zero muted only UI, leaving VF_Music near 0.385. No profile writes.
+3. Observed Sound.DidLoop twice without seeking, 64.005 s apart. Sampled PlaybackLoudness peaked at 271.8 engine units. This verifies a signal and loop continuity at the event level. Listening for a click at the seam and balancing against voice still need a listening pass.
+4. Clicked Deploy, confirmed DeadHarbor with VFMenuOpen false and zero music voices. F2, Leave Match, Return to Lobby produced a single playing copy at 2.987 s with nonzero signal. Stopped the test and confirmed Edit. No place save, publish or Git push initiated.
+
+Open checks include speaker and headphone balance, S22, tablet and physical controller. Test a cold start and a lobby return on each. No performance or multiplayer claim.
 
 Rollback only the scoped integration after checking for intervening changes. Restore AudioBus and BrandAssets to the reviewed baseline and remove only the added module and two tests. Leave the restricted upload intact.
