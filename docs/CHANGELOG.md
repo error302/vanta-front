@@ -1,3 +1,5 @@
+MENU-AUDIO-48 | Added the full 64-second Breakwater lobby loop, distinct menu cues and protection against duplicate music on repeated opens. Removed the slowed falling sound from the lobby.
+
 MOTION-47 | Added licensed gait and traversal channels, one landing response, wider TPS framing and an interactive map photo above Deploy.
 
 STREAK-42 | Added 19 rewards, 3D icons, a scrollable selection grid and an equipped-slot preview. Combat cards reflect the chosen abilities and next equipped threshold.

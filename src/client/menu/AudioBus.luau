@@ -32,16 +32,38 @@ for name, spec in groups do
 end
 
 local AudioBus = {}
--- Built-in client clips keep the lobby audible until original cues are uploaded.
--- Each cue has its own pitch and level so hover, confirm and deploy stay distinct.
+local activeMusic: Sound? = nil
+local tap = "rbxassetid://81370736504691" -- existing Vanta Kenney click, AUDIO-43
+local tone = "rbxasset://sounds/volume_slider.ogg"
+local land = "rbxasset://sounds/action_jump_land.mp3"
 type Fallback = { file: string, pitch: number, volume: number }
 local fallbacks: { [string]: Fallback } = {
-	hover = { file = "electronicpingshort.wav", pitch = 2.35, volume = 0.14 },
-	confirm = { file = "electronicpingshort.wav", pitch = 1.5, volume = 0.5 },
-	back = { file = "snap.mp3", pitch = 0.72, volume = 0.42 },
-	queue = { file = "electronicpingshort.wav", pitch = 1.05, volume = 0.46 },
-	deploy = { file = "bass.mp3", pitch = 0.9, volume = 0.85 },
+	hover = { file = tap, pitch = 1.44, volume = 0.17 },
+	confirm = { file = tap, pitch = 1, volume = 0.46 },
+	back = { file = tap, pitch = 0.74, volume = 0.33 },
+	queue = { file = tone, pitch = 1.122, volume = 0.38 },
+	deploy = { file = land, pitch = 0.86, volume = 1.75 },
 }
+local accent: { [string]: { pitch: number, gain: number } } = {
+	confirm = { pitch = 1.498, gain = 0.23 },
+	back = { pitch = 0.75, gain = 0.14 },
+	queue = { pitch = 1.682, gain = 0.16 },
+	deploy = { pitch = 0.375, gain = 0.58 },
+}
+local duckUntil = 0
+local function oneShot(name: string, group: SoundGroup, file: string, pitch: number, gain: number)
+	local sound = Instance.new("Sound")
+	sound.Name = "VF_Cue_" .. name
+	sound.SoundId, sound.SoundGroup = file, group
+	sound.Volume, sound.PlaybackSpeed = gain, pitch
+	sound.Parent = SoundService
+	sound.Ended:Once(function()
+		sound:Destroy()
+	end)
+	game:GetService("Debris"):AddItem(sound, 8)
+	sound:Play()
+end
+
 local nextHover, nextConfirm = 0, 0
 
 function AudioBus.Cue(name: string, bus: BusName?): boolean
@@ -65,75 +87,110 @@ function AudioBus.Cue(name: string, bus: BusName?): boolean
 		nextConfirm = now + 0.06
 		nextHover = now + 0.12
 	end
-	local target = groups[bus or "Interface"]
-	local sound = Instance.new("Sound")
-	sound.Name = "VF_Cue_" .. name
-	sound.SoundId = if uploaded then "rbxassetid://" .. tostring(id) else "rbxasset://sounds/" .. fallback.file
-	sound.SoundGroup = target.group
-	sound.Volume = if uploaded then 1 else fallback.volume
-	sound.PlaybackSpeed = if uploaded then 1 else fallback.pitch
-	sound.Parent = SoundService
-	sound.Ended:Once(function()
-		sound:Destroy()
-	end)
-	sound:Play()
-	task.delay(12, function()
-		if sound.Parent then
-			sound:Destroy()
+	local group = groups[bus or "Interface"].group
+	if name ~= "hover" then
+		duckUntil = os.clock() + (if name == "deploy" then 0.45 else 0.22)
+	end
+	if uploaded then
+		oneShot(name, group, "rbxassetid://" .. tostring(id), 1, 1)
+	elseif fallback then
+		oneShot(name, group, fallback.file, fallback.pitch, fallback.volume)
+		local second = accent[name]
+		if second then
+			oneShot(name .. "Accent", group, tone, second.pitch, second.gain)
 		end
-	end)
+	end
 	return true
 end
 
-local function score(): Sound
-	local bass = Instance.new("Sound")
-	bass.Name = "VF_MenuMusic"
-	bass.SoundId = "rbxasset://sounds/bass.mp3"
-	bass.SoundGroup = groups.Music.group
-	bass.Volume = 0.85
-	bass.Parent = SoundService
+-- One menu-owned voice pool. Never allocate a Sound or a task on each beat.
+local function breakwater(): Sound
+	local score = require(script.Parent.Breakwater)
+	local voices: { [string]: Sound } = {}
+	local handle = Instance.new("Sound")
+	handle.Name = "VF_MenuMusic"
+	handle.SoundGroup = groups.Music.group
+	handle.SoundId = tone
+	voices.Bass = handle
+	for _, name in { "Kick", "Sub", "Clap", "Rim", "Hat", "Fifth", "Third", "Colour", "Keys", "Answer", "Pickup" } do
+		local sound = Instance.new("Sound")
+		sound.Name = name
+		sound.SoundId = if name == "Kick"
+			then land
+			elseif name == "Clap" then "rbxasset://sounds/action_jump.mp3"
+			elseif name == "Hat" or name == "Rim" then tap
+			else tone
+		sound.SoundGroup = groups.Music.group
+		sound.Parent = handle
+		voices[name] = sound
+	end
+	-- Warm octave support, soft attack. Leave room in the upper band for UI.
+	for _, key in { "Keys", "Answer", "Fifth", "Third", "Colour" } do
+		local eq = Instance.new("EqualizerSoundEffect")
+		eq.HighGain, eq.MidGain = -10, -2
+		eq.Parent = voices[key]
+	end
 	local delay = Instance.new("EchoSoundEffect")
-	delay.Delay = mixer.Tick
-	delay.Feedback = 0.21
-	delay.WetLevel = -13
-	delay.Parent = bass
-	local lead = bass:Clone()
-	lead.Name = "Lead"
-	lead.SoundId = "rbxasset://sounds/electronicpingshort.wav"
-	lead.Volume = 0.32
-	lead.Parent = bass
-	-- Both voices die with MenuApp's music handle. Skip late beats instead of
-	-- replaying a burst of stale events on a slow frame.
+	delay.Delay, delay.Feedback, delay.WetLevel = 0.375, 0.23, -13
+	delay.Parent = voices.Keys
+	handle.Parent = SoundService
 	task.spawn(function()
+		-- Preloading is isolated from both the scheduler and deployment.
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync({ handle, voices.Kick, voices.Clap, voices.Hat })
+		end)
+	end)
+	local duck = 1
+	local function emit(name: string, ratio: number, gain: number)
+		local voice = voices[name]
+		if voice.IsLoaded then
+			voice.PlaybackSpeed = ratio
+			voice.Volume = gain * duck * 0.83
+			voice.TimePosition = if name == "Clap" then 0.08 else 0
+			voice:Play()
+		end
+	end
+	task.spawn(function()
+		-- Let local samples decode together. Never block PLAY or wait for a
+		-- remote click to arrive. Missing layers join on the next live beat.
+		local deadline = os.clock() + 0.55
+		while handle.Parent and not handle.IsLoaded and os.clock() < deadline do
+			task.wait(0.03)
+		end
 		local start = os.clock()
-		while bass.Parent do
-			local tick = math.floor((os.clock() - start) / mixer.Tick)
-			local root, note = mixer.Score(tick)
-			if root then
-				bass.PlaybackSpeed = root * 1.35
-				bass.TimePosition = 0
-				bass:Play()
+		local previous = -1
+		while handle.Parent do
+			local now = os.clock()
+			local tick = math.floor((now - start) / score.Step)
+			if tick > previous then
+				previous = tick
+				duck = if now < duckUntil then 0.48 else math.min(1, duck + 0.24)
+				if groups.Music.group.Volume > 0 then
+					score.Play(tick, emit)
+				end
 			end
-			if note then
-				lead.PlaybackSpeed = note
-				lead.TimePosition = 0
-				lead:Play()
-			end
-			task.wait(math.max(0, start + (tick + 1) * mixer.Tick - os.clock()))
+			task.wait(math.max(0, start + (tick + 1) * score.Step - os.clock()))
 		end
 	end)
-	return bass
+	return handle
 end
 
 function AudioBus.Music(): Sound?
+	-- Repeated open requests share the current loop. MenuApp destroys it on exit.
+	local current = activeMusic
+	if current and current.Parent == SoundService then
+		return current
+	end
 	local id = BrandAssets.Audio.menuMusic
 	if typeof(id) ~= "number" or id <= 0 then
-		return score()
+		activeMusic = breakwater()
+		return activeMusic
 	end
 	local sound = Instance.new("Sound")
 	sound.Name = "VF_MenuMusic"
 	sound.SoundId = "rbxassetid://" .. tostring(id)
 	sound.SoundGroup = groups.Music.group
+	activeMusic = sound
 	sound.Looped = true
 	sound.Volume = 1
 	sound.Parent = SoundService
@@ -143,11 +200,12 @@ end
 
 function AudioBus.Ambience(): Sound?
 	local id = BrandAssets.Audio.ambience
-	local uploaded = typeof(id) == "number" and id > 0
+	if typeof(id) ~= "number" or id <= 0 then
+		return nil -- Silence until a real ambience loop is registered.
+	end
 	local sound = Instance.new("Sound")
 	sound.Name = "VF_MenuAmbience"
-	sound.SoundId = if uploaded then "rbxassetid://" .. tostring(id) else "rbxasset://sounds/action_falling.ogg"
-	sound.PlaybackSpeed = if uploaded then 1 else 0.67
+	sound.SoundId = "rbxassetid://" .. tostring(id)
 	sound.SoundGroup = groups.Ambience.group
 	sound.Looped = true
 	sound.Volume = 1

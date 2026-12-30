@@ -1,3 +1,5 @@
+MENU-AUDIO-48 | Play the registered stereo master through the existing Music group. Only load the procedural score if no asset ID is configured. Keep menu ambience silent without an approved loop.
+
 MOTION-47 | Sample local CC0 action channels in place. Keep authoritative movement and native collision. Read the deployment destination from rotation state and use a vote or training label when no preview applies.
 
 STREAK-42 | Map the 22 reference roles to original arena rewards. Reuse three stable defaults, server-owned life tokens and existing controls. Keep area effects bounded, protect teammates, and exclude direct streak points from ability eliminations.
