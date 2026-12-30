@@ -83,14 +83,20 @@ end
 local function supportedDescent(s: Session, now: number): boolean
 	local h = s.body
 	local root = h.RootPart
-	if not s.state.prone or not s.settleUntil or now > s.settleUntil or not s.supportY
-		or not s.standHip or not root or h.Jump or h:GetState() ~= Enum.HumanoidStateType.Running
-	then
+	if not s.settleUntil or not s.supportY or not s.standHip or not root then
+		return false
+	end
+	local state = h:GetState()
+	-- A second press can clear intent just before the next physics sample.
+	-- Keep the last accepted support through that sample to avoid a false jump.
+	if not motion.canProbeProne(s.lowMode == "Prone", h.Jump, state.Name, s.settleUntil - now) then
 		return false
 	end
 	local depth = s.standHip + root.Size.Y / 2 + 0.26
 	local floor = workspace:Raycast(root.Position, -Vector3.yAxis * depth, stanceFilter(s, root))
-	return floor ~= nil and motion.onSameFloor(root.AssemblyLinearVelocity.Y, floor.Normal.Y, floor.Position.Y - s.supportY)
+	return floor ~= nil and motion.onSameFloor(
+		root.AssemblyLinearVelocity.Y, floor.Normal.Y, floor.Position.Y - s.supportY, state == Enum.HumanoidStateType.Running
+	)
 end
 
 -- Resolve the requested stance against the space above the actual collider.
@@ -127,12 +133,12 @@ local function fitStance(s: Session, mode: string, speed: number, dt: number): (
 	if (h:GetAttribute("VFBlockedRise") == true) ~= blocked then
 		h:SetAttribute("VFBlockedRise", if blocked then true else nil)
 	end
-	if mode == "Prone" and s.lowMode ~= "Prone" then
+	if mode == "Prone" and h:GetAttribute("VFMode") ~= "Prone" then
 		local depth = base + root.Size.Y / 2 + 0.26
 		local floor = workspace:Raycast(root.Position, -Vector3.yAxis * depth, stanceFilter(s, root))
 		s.supportY = if floor then floor.Position.Y else nil
 		s.settleUntil = os.clock() + 0.62
-	elseif mode ~= "Prone" then
+	elseif mode ~= "Prone" and mode ~= "Idle" and mode ~= "Walk" and mode ~= "Focus" then
 		s.supportY, s.settleUntil = nil, nil
 	end
 	if mode == "Crouch" or mode == "Slide" or mode == "Prone" then
@@ -517,7 +523,8 @@ local function start()
 						key,
 						value,
 						now,
-						s.body.FloorMaterial ~= Enum.Material.Air,
+						s.body.FloorMaterial ~= Enum.Material.Air
+							or (key == "Prone" and value and s.state.prone and supportedDescent(s, now)),
 						moving(s.body),
 						if key == "Crouch" and value then contact(s.body, true) else nil
 					)
@@ -726,7 +733,13 @@ local function start()
 					local sample = if pending or (not grounded and not s.state.airborne)
 						then contact(h, pending)
 						else nil
+					local previousEnd = s.state.dodgeEnd
 					local mode, speed = motion.sample(s.state, now, grounded, moving(h), sample)
+					-- An airborne press can be accepted here on touchdown, after
+					-- the input handler returned. Publish the same clock as a direct launch.
+					if s.state.dodgeEnd ~= previousEnd then
+						h:SetAttribute("VFEvade", workspace:GetServerTimeNow())
+					end
 					mode, speed = fitStance(s, mode, speed, interval)
 					if h:GetAttribute("VFMantle") then
 						mode = "Mantle"

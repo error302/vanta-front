@@ -70,13 +70,38 @@ local function outside(x: number, y: number, z: number, slope: number, aspect: n
 end
 -- Normalized distance through a pair of steps. A dropped frame can cross a
 -- contact once, never replay a backlog. Pause the clock while sliding.
-local function advance(phase: number, speed: number, dt: number): (number, boolean)
+local function advance(phase: number, speed: number, dt: number, distance: number?): (number, boolean)
 	if speed < 0.7 or dt <= 0 then
 		return phase, false
 	end
 	local rate = math.min(speed, 32)
-	local nextPhase = phase + math.min(dt, 0.1) * rate / stride(rate)
+	local expected = math.min(dt, 0.1) * rate
+	-- Render and physics can sample different amounts of travel. Follow the
+	-- actual horizontal distance, excluding spawn corrections and hitches.
+	local step = if distance and distance >= 0 and distance <= expected * 1.8 + 0.08
+		then math.min(distance, 3.2)
+		else expected
+	local nextPhase = phase + step / stride(rate)
 	return nextPhase % 1, math.floor(phase * 2) ~= math.floor(nextPhase * 2)
+end
+
+-- Resolve only the visible gait. Special actions retain their own clocks.
+local function presentation(mode: string, ground: boolean, jumping: boolean, moving: boolean): string
+	if mode == "Airborne" and ground and not jumping then
+		return if moving then "Walk" else "Idle"
+	end
+	if not ground and jumping and (mode == "Idle" or mode == "Walk" or mode == "Sprint"
+		or mode == "Tactical" or mode == "Focus") then
+		return "Airborne"
+	end
+	return mode
+end
+
+-- Shorten lateral support to fit the hip span. The fore/aft stagger keeps
+-- boots in separate lanes while the centre of mass crosses a fixed ankle.
+local function support(length: number, lateral: number): (number, number)
+	local side = math.clamp(lateral, 0, 1)
+	return math.min(0.52, (2.18 - 0.70 * side) / length), 0.16 - 0.34 * side
 end
 
 -- Exact critically damped motion for a constant goal over one render step.
@@ -99,4 +124,5 @@ end
 return table.freeze({
 	stride = stride, body = body, foot = foot, dive = dive, sprint = sprint, outside = outside,
 	advance = advance, spring = spring, corner = corner,
+	support = support, presentation = presentation,
 })

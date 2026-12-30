@@ -1,0 +1,124 @@
+{
+  "desktopSoloNoRecorder": {
+    "runs": 7,
+    "deployed": 60.005274136550725,
+    "seconds": 60.005274136550725,
+    "elapsed": 60.00329199999396,
+    "first": {
+      "p50": 18.93479935824871,
+      "p95": 23.714499548077583,
+      "over50ms": 0,
+      "p99": 28.50930020213127,
+      "max": 41.943199932575226,
+      "fps": 52.20609386047938,
+      "n": 1590
+    },
+    "moving": 35.429873309098184,
+    "overall": {
+      "p50": 19.213499501347542,
+      "p95": 24.47270043194294,
+      "over50ms": 0,
+      "p99": 27.8220996260643,
+      "max": 41.943199932575226,
+      "fps": 51.278825807842146,
+      "n": 3077
+    },
+    "maxSpeed": 18.000099182128906,
+    "quality": "Medium",
+    "viewport": "1251, 484",
+    "inMotion": {
+      "p50": 19.2307997494936,
+      "p95": 24.779800325632095,
+      "over50ms": 0,
+      "p99": 28.511499986052513,
+      "max": 40.43550044298172,
+      "fps": 51.19973148575091,
+      "n": 1814
+    },
+    "counts": {
+      "Crouch TPS": 118,
+      "Prone FPS": 202,
+      "Walk FPS": 560,
+      "Crouch FPS": 135,
+      "Airborne FPS": 78,
+      "Prone TPS": 192,
+      "Idle TPS": 507,
+      "Airborne TPS": 74,
+      "Idle FPS": 615,
+      "Walk TPS": 596
+    },
+    "third": {
+      "p50": 19.52810026705265,
+      "p95": 24.93239939212799,
+      "over50ms": 0,
+      "p99": 27.786100283265114,
+      "max": 40.43550044298172,
+      "fps": 50.32309065699867,
+      "n": 1487
+    }
+  },
+  "recordedColumns": [
+    "frames",
+    "fps",
+    "p50_ms",
+    "p95_ms",
+    "p99_ms",
+    "max_ms"
+  ],
+  "recorded12_4s": {
+    "baseline": [
+      388,
+      31.2987,
+      31.916,
+      39.653,
+      49.309,
+      57.29
+    ],
+    "final": [
+      336,
+      27.1426,
+      36.111,
+      48.425,
+      56.428,
+      65.331
+    ],
+    "climb": [
+      337,
+      27.209,
+      35.954,
+      46.244,
+      55.751,
+      66.385
+    ]
+  },
+  "footContactColumns": [
+    "pairs",
+    "over0.04",
+    "max_studs"
+  ],
+  "footContact": {
+    "baseline": [
+      27,
+      5,
+      0.59
+    ],
+    "final": [
+      15,
+      0,
+      0.015
+    ],
+    "climb": [
+      22,
+      0,
+      0.013
+    ]
+  },
+  "workingTreeGitBlobs": {
+    "src/shared/ZeroMotion.luau": "7b10350ed2a750e9ae4112503f8c2611d0d24913",
+    "src/client/Footwork.luau": "e2749a4baac4057d2dd5c1d02488e04a0684cd72",
+    "src/client/MovementFX.luau": "19c45cdce1b5ec62db8885dc57c48d833100763a",
+    "src/client/TrainingView.luau": "adbc71ebc6daee8ffd79497c88c057f173540635",
+    "src/server/Motion.luau": "df9056c301482e05e948c200c4b5a11ce35db66a",
+    "src/server/TrainingSession.luau": "b07abe55d481715e39eda2679515e69ea85be08e"
+  }
+}

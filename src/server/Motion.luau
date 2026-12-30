@@ -316,8 +316,18 @@ end
 
 -- A changing HipHeight can briefly lose FloorMaterial while the character's
 -- owner is still applying the descent. Never bridge a drop, jump or steep face.
-function Motion.onSameFloor(vertical: number, normalY: number, heightDelta: number): boolean
-	return vertical <= 1.5 and vertical >= -16 and normalY >= 0.7 and math.abs(heightDelta) <= 0.26
+function Motion.onSameFloor(vertical: number, normalY: number, heightDelta: number, running: boolean?): boolean
+	-- Replicated root velocity can briefly rebound while the capsule lowers.
+	-- Allow this only while native locomotion is still in Running.
+	local rebound = if running then 3 else 1.5
+	return vertical <= rebound and vertical >= -16 and normalY >= 0.7 and math.abs(heightDelta) <= 0.26
+end
+
+-- Lowering HipHeight can transiently put the native controller into freefall.
+-- Only allow a floor probe for an already accepted stance, never a new entry.
+function Motion.canProbeProne(prone: boolean, jumping: boolean, state: string, remaining: number): boolean
+	return prone and not jumping and remaining >= 0 and remaining <= 0.62
+		and (state == "Running" or state == "Freefall" or state == "Landed")
 end
 
 function Motion.stepHeight(current: number, target: number, dt: number): number

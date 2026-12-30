@@ -1,3 +1,5 @@
+MOTION-49 | Sample horizontal travel for visual stride timing and ignore teleport-sized steps. Use a short server floor check only for an accepted prone stance during a height change. Preserve the headroom test, jump input and server ownership of movement. Reuse the in-place MOTION-47 channels.
+
 MENU-AUDIO-48 | Play the registered stereo master through the existing Music group. Only load the procedural score if no asset ID is configured. Keep menu ambience silent without an approved loop.
 
 MOTION-47 | Sample local CC0 action channels in place. Keep authoritative movement and native collision. Read the deployment destination from rotation state and use a vote or training label when no preview applies.

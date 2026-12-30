@@ -1,3 +1,5 @@
+MOTION-49 | ZERO now finishes a step when braking and transfers weight into turns. Changing view keeps the landing in progress. Rapid prone presses are less likely to trigger a false fall. Buffered dives and rolls get a fresh animation clock on touchdown.
+
 MENU-AUDIO-48 | Added the full 64-second Breakwater lobby loop, distinct menu cues and protection against duplicate music on repeated opens. Removed the slowed falling sound from the lobby.
 
 MOTION-47 | Added licensed gait and traversal channels, one landing response, wider TPS framing and an interactive map photo above Deploy.

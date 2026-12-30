@@ -84,6 +84,8 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		return depth, landing
 	end
 	local velocity = Vector3.zero
+	local momentum = Vector3.zero
+	local lastFloor: Vector3? = nil
 	local plants: { [string]: Vector3 } = {}
 	local owner: Humanoid? = nil
 	local function smooth(x: number)
@@ -102,11 +104,21 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		table.clear(contacts)
 		lastStep = -100
 		velocity = Vector3.zero
+		momentum = Vector3.zero
+		lastFloor = nil
 		phase, weight = 0, 0
 		corner, cornerRate = 0, 0
 		runBlend = 0
-		airTime, lastAir, landing, fall, elapsed = 0, 0, 0, 0, 1
 		ready = 0
+	end
+	-- Changing perspective hides the suit but must not clear a live jump or
+	-- stance. Only a new character resets the camera's contact history too.
+	local function resetBody()
+		reset()
+		airTime, lastAir, landing, fall, elapsed = 0, 0, 0, 0, 1
+		depth, extension, flight, slide, slideSink, crouch = 0, 0, 0, 0, 0, 0
+		sharedPhase, localMode = nil, nil
+		lead, breath = 1, 0
 	end
 	local function pose(
 		f: { [string]: CFrame },
@@ -147,8 +159,9 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			table.clear(plants)
 			weight = 0
 			velocity = root.AssemblyLinearVelocity * flat
-			local speed = math.min(velocity.Magnitude, 32)
-			phase = (phase + dt * speed / clips.stride(speed)) % 1
+			momentum = velocity
+			lastFloor = nil
+			table.clear(contacts)
 			return 0
 		end
 		weight = math.min(1, weight + dt * 11)
@@ -172,7 +185,15 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		corner, cornerRate = clips.spring(corner, cornerRate, turn * (1 - low), dt, 20)
 		local amount = math.min(1, speed / 5)
 		local stride = clips.stride(speed)
-		phase = sharedPhase or (phase + dt * speed / stride) % 1
+		if sharedPhase then
+			phase = sharedPhase
+		else
+			local distance = if lastFloor then ((floor - lastFloor) * flat).Magnitude else nil
+			lastFloor = floor
+			if mode ~= "Slide" and mode ~= "Dive" then
+				phase = clips.advance(phase, speed, dt, distance)
+			end
+		end
 		local beat = phase * 2 * math.pi
 		local sway = math.sin(beat) * amount * (1 - skid) * (1 - flight)
 		local pullCycle, hipRise = motion.crawl(phase)
@@ -180,7 +201,15 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local localDir = facing:VectorToObjectSpace(velocity) / math.max(26, speed)
 		local sink = 0.1 + landing
 		local lateral = math.abs(travel:Dot(facing.RightVector)) * amount
-		local height = 2.93 - sink
+		local stance, clearance = clips.support(stride, lateral)
+		-- A short weight transfer on push-off and braking. Integrate on the
+		-- visual body only, without adding latency to camera look or steering.
+		momentum = momentum:Lerp(planar, 1 - math.exp(-8 * dt))
+		local transfer = facing:VectorToObjectSpace(velocity - momentum) / 18
+		local balance = (1 - low) * (1 - skid) * (1 - crouch)
+		local driveZ = math.clamp(transfer.Z, -1, 1) * balance
+		local driveX = math.clamp(transfer.X, -1, 1) * balance
+		local height = 2.93 - sink - 0.105 * math.min(1, driveX * driveX + driveZ * driveZ)
 		runBlend += (clips.sprint(speed) - runBlend) * (1 - math.exp(-16 * dt))
 		local run = runBlend * (1 - skid) * (1 - low)
 		local bendWeight = if crouch > 0.01 then crouch else 0
@@ -223,9 +252,9 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		local drive = base
 			* CFrame.new(waist)
 			* CFrame.Angles(
-				-tilt - 0.46 * landing + 0.1 * run - 0.14 * skid - 0.14 * hold + 0.012 * rise * hold,
+				-tilt - 0.46 * landing + 0.1 * run - 0.14 * skid - 0.14 * hold + 0.012 * rise * hold + 0.15 * driveZ,
 				-0.21 * run * sway - 0.34 * hold - 0.11 * hold * sway + 0.27 * bias,
-				-0.045 * run * sway - 0.052 * hold - 0.04 * corner
+				-0.045 * run * sway - 0.052 * hold - 0.04 * corner - 0.12 * driveX
 			)
 			* CFrame.new(-waist)
 		local chest = f.UpperTorso:Lerp(drive, math.max(low, skid, run, brace) * weight)
@@ -262,25 +291,24 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			end
 			local origin = base * a
 			local t = (phase + (if s == 1 then 0.5 else 0)) % 1
-			local stance = math.min(0.52, (2.18 - 0.26 * lateral) / stride)
 			local u = math.clamp((t - stance) / (1 - stance), 0, 1)
 			local shoeLift, shoePitch = clips.foot(u, run, bendWeight)
 			local lift = shoeLift * amount * 3.2
 			local reach = stride * stance * 0.5 * amount
 			local home = floor + facing.RightVector * (0.43 * s)
 			home += (facing.RightVector * 0.105 - facing.LookVector * 0.32) * s * hold * (1 - amount)
-			local lane = home + (facing.RightVector * 0.24 + facing.LookVector * 0.34) * s * lateral
+			local lane = home + (facing.RightVector * 0.17 + facing.LookVector * 0.36) * s * lateral
 			local goal = lane + travel * (reach * (if t < stance then 1 - 2 * t / stance else 2 * smooth(u) - 1))
 			-- Separate the passing shoe from the supporting ankle during a side step.
 			local across = (goal - floor):Dot(facing.RightVector) * s
-			if across < 0.16 then
-				goal += facing.RightVector * s * (0.16 - across)
+			if across < clearance then
+				goal += facing.RightVector * s * (clearance - across)
 			end
 			local lock = plants[side]
 			if t >= stance or speed < 0.7 or skid > 0 or low > 0.02 or weight < 1 then
 				plants[side] = nil
-			elseif not lock or ((lock - goal) * flat).Magnitude > 0.5
-				or (lock - floor):Dot(facing.RightVector) * s < 0.14 then
+			elseif not lock or ((lock - goal) * flat).Magnitude > 0.78
+				or (lock - floor):Dot(facing.RightVector) * s < clearance - 0.05 then
 				plants[side] = goal
 			else
 				goal = lock
@@ -350,7 +378,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		end
 		return low
 	end
-	return { pose = pose, reset = reset, advance = advance, sync = sync, mode = function()
+	return { pose = pose, reset = reset, resetBody = resetBody, advance = advance, sync = sync, mode = function()
 		return localMode
 	end }
 end

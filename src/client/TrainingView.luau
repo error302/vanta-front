@@ -1,6 +1,7 @@
 --!strict
 local cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("shared"):WaitForChild("MovementConfig"))
-local spring = require(game.ReplicatedStorage.shared.ZeroMotion).spring
+local gait = require(game.ReplicatedStorage.shared.ZeroMotion)
+local spring = gait.spring
 local EffectLevels = require(game.ReplicatedStorage.shared.EffectLevels)
 local CameraPolicy = require(script.Parent.CameraPolicy)
 local effects = require(script.Parent.MovementFX)
@@ -100,6 +101,17 @@ local function previewMode(h: Humanoid)
 		end
 	end
 	return predicted
+end
+-- Physics contact arrives ahead of replicated VFMode. Limit this correction
+-- to presentation, leaving the input preview and server requests unchanged.
+local function renderMode(h: Humanoid): string
+	local state = h:GetState()
+	return gait.presentation(
+		previewMode(h),
+		h.FloorMaterial ~= Enum.Material.Air,
+		state == Enum.HumanoidStateType.Jumping or state == Enum.HumanoidStateType.Freefall,
+		h.MoveDirection.Magnitude >= 0.1
+	)
 end
 local lastLiveView: CFrame? = nil
 local function apply(transition: boolean?)
@@ -624,14 +636,15 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 		end
 	end
 	if stanceOwner ~= h then
+		feet.resetBody()
 		stanceOwner = h
 		verticalRate, previousDrop, entryDepth = 0, 0, 0
 		lastFirst = nil
 	end
-	local mode = previewMode(h)
+	local mode = renderMode(h)
 	effects.before(cam)
 	desk.start(cam, focusActive(h, mode))
-	local diveTime = if mode == "Dive"
+	local diveTime = if mode == "Dive" and h:GetAttribute("VFMode") == "Dive"
 		then (workspace:GetServerTimeNow() - (h:GetAttribute("VFEvade") or 0)) / cfg.DiveTime
 		else nil
 	local depth, impact = feet.advance(
@@ -835,7 +848,7 @@ run:BindToRenderStep("VF_TrainingPulse", Enum.RenderPriority.Camera.Value + 1, f
 				else CFrame.lookAt(target - look * shoulder + Vector3.yAxis * 0.18, target)
 			cam.CameraType = Enum.CameraType.Custom
 		end
-		local mode = previewMode(h)
+		local mode = renderMode(h)
 		local focus = focusActive(h, mode)
 		-- Only scale input from this native camera update.
 		desk.finish(cam, focus)

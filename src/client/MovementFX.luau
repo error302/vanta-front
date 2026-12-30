@@ -65,7 +65,9 @@ local nextContact = 0
 local shift, shiftRate = 0, 0
 local previousMode, nextGear = "", 0
 local lastTravel = Vector3.zero
+local lastPosition: Vector3? = nil
 local function reset()
+	lastPosition = nil
 	applied = false
 	presented = nil
 	offset = CFrame.identity
@@ -80,6 +82,7 @@ local function reset()
 end
 local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet: boolean, mode: string, aim: number)
 	if previousBody ~= h then
+		lastPosition = nil
 		previousBody = h
 		lastTravel = Vector3.zero
 		phase, nextContact, stepOffset = 0, 0, 0
@@ -131,10 +134,25 @@ local function after(cam: Camera, h: Humanoid, first: boolean, dt: number, quiet
 	local step = if walking and ground then math.min(speed / 26, 1) else 0
 	-- Crawling still drives the alternating knees and shoulders. It must
 	-- never generate upright footstep sounds, camera bob or a running bank.
-	local stride = (walking or mode == "Prone") and ground
-	local nextPhase, contact = clips.advance(phase, if stride then speed else 0, dt)
+	-- A key-up predicts Idle a frame before the root can finish braking.
+	-- Finish that last part of the stride silently instead of dragging the shoe.
+	local braking = mode == "Idle" and lastPosition ~= nil and speed >= 0.7
+	-- Keep stepping during an unconfirmed evade. The camera and hands can
+	-- anticipate the input, but the legs still support a moving body.
+	local support = mode
+	if mode == "Dive" or mode == "Roll" then
+		local live = h:GetAttribute("VFMode")
+		if live and live ~= mode then
+			support = live
+		end
+	end
+	local stride = (walking or mode == "Prone" or braking or support ~= mode) and ground
+	local position = root.Position * Vector3.new(1, 0, 1)
+	local distance = if lastPosition then (position - lastPosition).Magnitude else nil
+	lastPosition = if stride then position else nil
+	local nextPhase, contact = clips.advance(phase, if stride then speed else 0, dt, distance)
 	phase = nextPhase
-	feet.sync(phase, mode)
+	feet.sync(phase, support)
 	if walking and contact and os.clock() >= nextContact then
 		-- Subtract half a frame of quantization from the next deadline so
 		-- near-180 ms alternating contacts don't routinely lose one foot.
