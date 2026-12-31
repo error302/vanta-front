@@ -1,0 +1,169 @@
+{
+  "source": "Transcribed Studio readbacks. Aggregates only. Session change interrupted raw log export.",
+  "hardware": "Studio solo, Ryzen 7 5800U integrated Radeon, 60 Hz laptop, Roblox Automatic, Vanta High, Dead Harbor 1251x484",
+  "route": "32 s active. W1600 D1400 S1600 A1400 wait800 V wait500 four loops. Separate MicroProfiler samples, inclusive scopes overlap.",
+  "columns": [
+    "frames",
+    "fps",
+    "p50_ms",
+    "p95_ms",
+    "p99_ms",
+    "max_ms",
+    "over50ms",
+    "cpu_ms",
+    "gpu_ms",
+    "sceneCalls",
+    "shadowCalls",
+    "uiCalls",
+    "triangles"
+  ],
+  "baseline": [
+    1406,
+    43.9223,
+    22.1604,
+    28.2277,
+    33.5239,
+    44.9934,
+    0,
+    19.1348,
+    12.44,
+    179.16,
+    42.97,
+    48.24,
+    76852
+  ],
+  "hud": [
+    1440,
+    44.9834,
+    21.7419,
+    26.3152,
+    34.4065,
+    49.0275,
+    0,
+    18.5398,
+    11.9171,
+    179.46,
+    42.08,
+    50.45,
+    77060
+  ],
+  "firstRenderingRun": [
+    1280,
+    39.9825,
+    21.8242,
+    39.2636,
+    46.5003,
+    63.1586,
+    5,
+    21.6831,
+    14.445,
+    183.29,
+    37.5,
+    51.34,
+    77081
+  ],
+  "renderWith60HudRows": [
+    1471,
+    45.9496,
+    21.5173,
+    23.3683,
+    34.862,
+    40.3506,
+    0,
+    18.4749,
+    11.9023,
+    179.79,
+    40.47,
+    109.27,
+    77160
+  ],
+  "microprofiler_ms": {
+    "columns": [
+      "Present",
+      "PrepareBound",
+      "PreRender",
+      "Script_TrainingView",
+      "fillGuiVertices",
+      "queryOcclusion"
+    ],
+    "baseline": [
+      13.31,
+      3.33,
+      2.69,
+      1.34,
+      0.98,
+      0.99
+    ],
+    "firstRenderingRun": [
+      17.19,
+      2.96,
+      2.37,
+      1.07,
+      0.83,
+      1.12
+    ],
+    "renderWith60HudRows": [
+      14.2,
+      3,
+      2.4,
+      null,
+      null,
+      null
+    ]
+  },
+  "anchored": {
+    "minimumRadius": 64,
+    "targetRadius": 1024,
+    "streaming": true,
+    "solidsBeforeAndAfter": 128,
+    "meshColliders": 0,
+    "shadows": [
+      505,
+      178
+    ],
+    "practiceParts": [
+      513,
+      186
+    ],
+    "practiceSolid": 63,
+    "activePracticeParts": 513,
+    "activePracticeCasting": 233,
+    "lights": [
+      19,
+      15
+    ],
+    "memorySnapshotsMB": [
+      2827.74,
+      2584.76,
+      2617.68
+    ],
+    "texture": "VF_QuayDetail",
+    "launchSec": 3.49,
+    "logoLoaded": true
+  },
+  "practiceRootProbe": {
+    "distance": 124.668,
+    "samples": 610,
+    "solidCrossings": 0,
+    "missingFloor": 0,
+    "minFloorDistance": 1.246,
+    "first": {
+      "Crouch": 12,
+      "Airborne": 16,
+      "Idle": 66,
+      "Slide": 26,
+      "Walk": 36,
+      "Prone": 22,
+      "Tactical": 10
+    },
+    "third": {
+      "Walk": 34,
+      "Prone": 48,
+      "Slide": 28,
+      "Idle": 229,
+      "Airborne": 28,
+      "Crouch": 23,
+      "Tactical": 32
+    }
+  }
+}

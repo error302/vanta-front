@@ -128,6 +128,40 @@ GameModeConfig.Order = table.freeze({
 	"FREE FOR ALL",
 })
 
+-- Persisted bits are stable even if the presentation order changes.
+GameModeConfig.Bits = table.freeze({
+	TDM = 1,
+	RELAY = 2,
+	DOMINATION = 4,
+	["KILL CONFIRMED"] = 8,
+	["SEARCH & DESTROY"] = 16,
+	["FREE FOR ALL"] = 32,
+})
+GameModeConfig.All = 63
+function GameModeConfig.ValidFilter(mask: any): boolean
+	return type(mask) == "number" and mask >= 1 and mask <= GameModeConfig.All and mask % 1 == 0
+end
+
+-- Draw from the least recently played set. A smaller party intersection
+-- never adds a mode that somebody explicitly excluded.
+function GameModeConfig.Draw(mask: number, recent: { [string]: number }): string?
+	local candidates = {}
+	local oldest = math.huge
+	for _, id in GameModeConfig.Order do
+		if bit32.btest(mask, GameModeConfig.Bits[id]) then
+			local age = recent[id] or 0
+			if age < oldest then
+				oldest = age
+				table.clear(candidates)
+			end
+			if age == oldest then
+				table.insert(candidates, id)
+			end
+		end
+	end
+	return if #candidates > 0 then candidates[math.random(#candidates)] else nil
+end
+
 local TRANSITIONS: { [MatchPhase]: { [MatchPhase]: boolean } } = {
 	LobbyCountdown = { Active = true, ReturnLobby = true },
 	Active = { Halftime = true, RoundTransition = true, Results = true, ReturnLobby = true },

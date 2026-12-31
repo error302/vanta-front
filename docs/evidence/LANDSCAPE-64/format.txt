@@ -1,0 +1,23 @@
+! Checking formatting...
+src/client/CombatHUD.luau
+src/shared/MobileLayout.luau
+src/client/menu/DeployScreen.luau
+src/server/MatchService.luau
+src/client/TrainingTouch.luau
+src/client/MatchOverlay.luau
+src/client/MatchDebrief.luau
+src/client/RangeMap.luau
+src/client/HudEvents.luau
+tests/ProfileSchema.spec.luau
+src/client/GameAudio.luau
+tests/duel.spec.luau
+tests/mobileLayout.spec.luau
+tests/portraitCombined.spec.luau
+src/client/KitDisplay.luau
+tests/releaseMatch.spec.luau
+src/client/HarborStorm.luau
+src/server/MenuService.luau
+src/server/TrainingSession.luau
+src/client/menu/MenuApp.luau
+src/client/menu/Screens.luau
+✕ Code style issues found in 21 files above.

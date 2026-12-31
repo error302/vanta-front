@@ -61,8 +61,8 @@ local function shade(angle: number, near: number, far: number)
 	gradient.Transparency = NumberSequence.new(near, far)
 	gradient.Parent = layer("Exposure", root, "040A12", 1)
 end
-shade(0, 0.03, 0.98)
-shade(270, 0.01, 1)
+shade(0, 0.01, 0.94)
+shade(270, 0.04, 1)
 local canvas = layer("Loading", root, "03060B", 0)
 local function caption(name: string, message: string, color: string, weight: Enum.FontWeight)
 	local l = Instance.new("TextLabel")
@@ -77,14 +77,23 @@ local function caption(name: string, message: string, color: string, weight: Enu
 end
 local amber, white = "FFB544", "F6FAFF"
 local studio = caption("StudioName", "error302    S T U D I O S", white, Enum.FontWeight.Bold)
-local title = caption("Title", "VANTA", white, Enum.FontWeight.Bold)
-local front = caption("Front", "FRONT", white, Enum.FontWeight.Bold)
+-- ReplicatedFirst can paint before ReplicatedStorage is available.
+-- Match BrandAssets.LogoVanta, then reconcile with that source when it arrives.
+local logo = Instance.new("ImageLabel")
+logo.Name = "VantaLogo"
+logo.BackgroundTransparency = 1
+logo.ScaleType = Enum.ScaleType.Fit
+logo.Image = "rbxthumb://type=GameIcon&id=10787650062&w=150&h=150"
+-- Fully transparent thumbnails are not requested by the renderer.
+logo.ImageTransparency = 0.92
+logo.Parent = canvas
 local stripe = layer("Signal", canvas, amber, 1)
 local stripe2 = layer("Signal", canvas, amber, 1)
 stripe.Rotation, stripe2.Rotation = 19, 19
 local status = caption("Stage", "CONNECTING", white, Enum.FontWeight.Bold)
 local track = layer("Rail", canvas, "ACC8DC", 0.26)
 local signal = layer("Signal", track, amber, 1)
+signal.Size = UDim2.fromScale(0, 1)
 local function action(id: string, message: string, primary: boolean)
 	local b = Instance.new("TextButton")
 	b.Name = id
@@ -112,21 +121,18 @@ local function arrange()
 	local w, h = math.max(1, root.AbsoluteSize.X), math.max(1, root.AbsoluteSize.Y)
 	local x = math.round(math.max(28, w * 0.081))
 	local row = math.clamp(math.round(h * 0.034), 13, 23)
-	local size = math.floor(math.min(w * 0.255, h * 0.235, 240))
+	local size = math.floor(math.min(w * 0.31, h * 0.49, 286))
 	local centre = math.round(h * 0.463)
 	local bottom = h - math.clamp(math.round(h * 0.102), 26, 110)
 	local function place(obj: GuiObject, a: number, b: number, c: number, d: number)
 		obj.Position = UDim2.fromOffset(a, b)
 		obj.Size = UDim2.fromOffset(c, d)
 	end
-	title.TextSize, front.TextSize = size, size
 	studio.TextSize = math.max(12, row - 1)
 	status.TextSize = row
 	skip.TextSize, retry.TextSize, proceed.TextSize = row, row, row
-	local leading = math.round(size * 0.78)
-	place(title, x - 0.04 * size, centre - leading * 0.5 - size * 0.55, w - 2 * x, size * 1.1)
-	place(front, x - 0.04 * size, centre + leading * 0.5 - size * 0.55, w - 2 * x, size * 1.1)
-	local studioY = math.floor(centre - leading * 1.2 - row * 1.8)
+	place(logo, x, centre - math.floor(size / 2), size, size)
+	local studioY = math.floor(centre - size / 2 - row * 2.1)
 	place(studio, x + row * 1.38, studioY, w - 2 * x - row * 1.38, row * 1.4)
 	for i, bar in { stripe, stripe2 } do
 		place(bar, x + (i - 1) * row * 0.42 + 2, studioY + row * 0.22, math.max(3, row * 0.26), row * 0.92)
@@ -188,7 +194,9 @@ task.spawn(function()
 	local config = shared and shared:WaitForChild("Config", timeout)
 	local brand = config and config:WaitForChild("BrandAssets", timeout)
 	if brand and brand:IsA("ModuleScript") and not finished then
-		local art = require(brand).MapImages.DeadHarbor
+		local assets = require(brand)
+		logo.Image = assets.LogoVanta
+		local art = assets.MapImages.DeadHarbor
 		if art and art > 0 then
 			image.Image = "rbxassetid://" .. tostring(art)
 		end
@@ -203,17 +211,12 @@ local motion = run.RenderStepped:Connect(function(dt)
 	local time = os.clock() - opened
 	if reduced() then
 		image.Size = UDim2.fromScale(1, 1)
-		signal.Size = UDim2.fromScale(1, 1)
-		signal.Position = UDim2.fromScale(0, 0)
 	else
 		local scale = 1 + 0.048 * math.exp(-time * 0.87)
 		image.Size = UDim2.fromScale(scale, scale)
-		-- Clamp both edges. Clipping a two-pixel rail can cull the entire
-		-- moving segment at fractional desktop and phone display scales.
-		local edge = (time * 0.74) % 1.24
-		local left = math.max(0, edge - 0.24)
-		signal.Position = UDim2.fromScale(left, 0)
-		signal.Size = UDim2.fromScale(math.min(1, edge) - left, 1)
+	end
+	if logo.IsLoaded and logo.ImageTransparency > 0 then
+		logo.ImageTransparency = if reduced() then 0 else math.max(0, logo.ImageTransparency - dt * 4.6)
 	end
 	if image.IsLoaded and image.Image ~= "" and image.ImageTransparency > 0 then
 		image.ImageTransparency = if reduced() then 0 else math.max(0, image.ImageTransparency - dt * 5.6)
@@ -223,6 +226,9 @@ repeat
 	local menu = pg:FindFirstChild("VF_MenuReady") ~= nil
 	local profile = typeof(player:GetAttribute("VFQueue")) == "string"
 	local ready = menu and profile
+	-- Count completed gates. Optional artwork never blocks access to a ready lobby.
+	local gates = (if game:IsLoaded() then 1 else 0) + (if menu then 1 else 0) + (if profile then 1 else 0)
+	signal.Size = UDim2.fromScale(if ready then 1 else gates / 3, 1)
 	local done = skipNow or os.clock() - opened >= (if reduced() then quick else intro)
 	if released or (ready and done) then
 		break
@@ -246,6 +252,8 @@ repeat
 	task.wait(0.04)
 until not screen.Parent
 finished = true
+pg:SetAttribute("VFStartupSeconds", os.clock() - opened)
+pg:SetAttribute("VFStartupLogoReady", logo.IsLoaded)
 motion:Disconnect()
 conn:Disconnect()
 restoreFocus()
