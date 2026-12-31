@@ -1,3 +1,5 @@
+SETTINGS-67 / HUD-68 BLOCKED | See docs/evidence/SETTINGS-67. Local candidates pass 21 callback cases, seven lobby layouts and 5,784 touch pairs. Canonical portraitCombined still fails. No new Studio, physical S22, controller, two-client, saved rejoin or independent rating evidence.
+
 SURGICAL-61 READY FOR REVIEW | See docs/evidence/SURGICAL-61. First and third person flash alignment verified on ARC-7. Six optic variants isolated plus factory restore. Hold release for D1, D3, S22 and physical controller.
 
 MATCH-55 READY FOR REVIEW | docs/evidence/MATCH-55. Studio client fixtures passed 24 layout cases, 790 label checks and receipt transitions. Medium 57.96 and 53.96 FPS over two minutes. Low sample incomplete. Require hardware timing, landing continuity, controller-only and genuine two-client results plus persistence before approval.

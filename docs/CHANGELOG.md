@@ -1,3 +1,5 @@
+SETTINGS-67 / HUD-68 | Added offline focus, slider, lobby and control geometry checks and a read-only client inspection script. Local candidate patches only. No game source or asset changes.
+
 SURGICAL-61 READY FOR REVIEW | Post-pose flash and streak, focus curve and shoulder synchronization, movement weight transfer, CROSSHAIR-62 artwork, cached camera filters and conditional lobby construction.
 
 MATCH-55 READY FOR REVIEW | Shared solo and multiplayer results styling, ranked team lists and XP sources, eliminated-player phase updates, event-driven objective indexing, adaptive cosmetic detail, landing compression and consolidated headshot tally.
