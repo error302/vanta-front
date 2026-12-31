@@ -1,4 +1,14 @@
+GITHUB-77 READY FOR REVIEW | 4ae3f39 integrates FRAME-71 and peer contributions on codex/harbor-gameplay. Runtime 0485422d92dc includes 202 tracked scripts plus three ignored EchoLocal preview scripts. Baseline 73 landscape runs, Rojo build and 22 cutout checks passed. Five client files differ from the FRAME-71 Studio snapshot. No new Play verification. Next check canonical Edit parity for ControlDesk, Inputs, RelayDisplay, TrainingTouch and TrainingView before matched High frame pacing, private wearable fitting and a full two-client round. Preserve local evidence and original assets.
+
+FRAME-71 / BAY-76 READY FOR REVIEW | 02f8f608d593 on f273754 + shared changes. Two Studio clients replicated Domination through capture. Six wearable LODs passed offline Blender checks. Foundry gate aligned three targets, reviewed two passes. High 720 buffer Dead Harbor 59.20 FPS, p95 19.31 ms. Sustained 60 IN PROGRESS. See docs/evidence/FRAME-71/README.md.
+
+FIELD-70 / PLAYLIST-69 READY FOR REVIEW | Reproduce [landscape tests](../docs/evidence/FIELD-70/README.md). Earn each medal on two clients, verify no duplicate after respawn and no overlap with streaks. Check foot planting, landing, reduced motion, cover exposure, deck and wall contacts, replay exit and real touch and controller flow. Desktop 60 FPS failed. S22 unmeasured.
+
+LANDSCAPE-64 / HUD-68 READY FOR REVIEW | See docs/evidence/LANDSCAPE-64/README.md. 71 runs with mobileLayout.spec.luau landscape and no portrait suite. 5,784 modeled pairs clear. Three-match service simulation passed. Real clients, physical controller, S22, final frame profile, limb contacts, persistent rejoin and independent score remain open.
+
 SETTINGS-67 / HUD-68 BLOCKED | See docs/evidence/SETTINGS-67. Local candidates pass 21 callback cases, seven lobby layouts and 5,784 touch pairs. Canonical portraitCombined still fails. No new Studio, physical S22, controller, two-client, saved rejoin or independent rating evidence.
+
+PROPORTIONS-63 READY FOR REVIEW | Landscape lobby and Loadout. Working tree 786506e2b2cf over 513b998 with peer edits. See docs/evidence/PROPORTIONS-63/studio/README.md. Run python scripts/studio/release_inventory.py --verify docs/evidence/PROPORTIONS-63/studio/verified.json before further work. Studio Edit. Physical S22, controller, performance and multiplayer remain open.
 
 SURGICAL-61 READY FOR REVIEW | See docs/evidence/SURGICAL-61. First and third person flash alignment verified on ARC-7. Six optic variants isolated plus factory restore. Hold release for D1, D3, S22 and physical controller.
 
@@ -10,7 +20,7 @@ PACE-53 READY FOR REVIEW | See docs/evidence/PACE-53 for per-camera frame times,
 
 FEEL-52 READY FOR REVIEW | See docs/evidence/FEEL-52 for four matched route traces, integrated map counts, solo synthetic feedback and remaining gates. Check physical S22, controller through results, two-player delayed confirmations, expanded lanes and frame-time tails before signoff.
 
-MENU-AUDIO-51 READY FOR REVIEW | Undertow passed offline PCM checks. Existing Breakwater passed Studio mute, deployment and lobby return again. The new track still needs listening approval, authorized integration, loop and fade checks on desktop and devices.
+MENU-AUDIO-51 READY FOR REVIEW | Owner approved Undertow; restricted private upload 95697479932853, Vanta-only grant, scoped source sync, menu bus + 285 audio + 35 match audio checks passed; real Studio 72s playback, loop and mute passed. Owner lobby listening, device playback and fade/deploy-return follow-up remain; no publish.
 
 HARBOR-50 READY FOR REVIEW | Compare fpsBefore/After and tpsBefore/After at the north rail per docs/evidence/HARBOR-50. Verify four outlets on Medium, zero on Low and reduced motion. Check the touch budget and pacing on S22 before closing.
 

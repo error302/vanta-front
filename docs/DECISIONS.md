@@ -1,3 +1,11 @@
+FRAME-71 / BAY-76 READY FOR REVIEW | 02f8f608d593 on f273754 + shared changes. Two Studio clients replicated Domination through capture. Six wearable LODs passed offline Blender checks. Foundry gate aligned three targets, reviewed two passes. High 720 buffer Dead Harbor 59.20 FPS, p95 19.31 ms. Sustained 60 IN PROGRESS. See docs/evidence/FRAME-71/README.md. Anchor cosmetic panels to the actual cloned deck, keep practice collision persistent, and reject interrupted camera timings. Never lower saved quality to pass a frame gate.
+
+FIELD-70 | Keep stride offsets, foot reach and impact poses visual so prediction and server collision stay aligned. Slow recorded final-shot playback only. Use replicated deltas for short medal displays. Preserve server XP. Restore the imported ZERO head and stage the unbound glove, hand and vest offline.
+
+LANDSCAPE-64 | Use the current square game icon with Fit and real readiness events. Keep stable profile bits separate from the active vote and bind Leave to the displayed ballot. Keep practice collision persistent and remove only vetted inert cladding on idle servers. Preserve landscape-only QA and hold full performance acceptance for device tests.
+
+PROPORTIONS-63 | Landscape only. Keep the same top navigation, left session goals and right map and Deploy across screens. Maintain touch heights independently from type size. No new assets.
+
 SURGICAL-61 | Leave the server payload and input timing unchanged. Apply local shot visuals after the held model is positioned. Focus blur only on High desktop. Skip fallback exterior only with a mounted interior gallery. No new art or licenses.
 
 MATCH-55 | Keep outcome, award and save authority on the server. Show pending until the round matches. Use the replicated roster and round stats without inferring objective counts. Shed decorative weather before sacrificing input or animation frequency. No new assets.

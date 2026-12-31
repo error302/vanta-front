@@ -1,4 +1,14 @@
+GITHUB-77 READY FOR REVIEW | 4ae3f39 integrates FRAME-71 and peer contributions on codex/harbor-gameplay. Runtime 0485422d92dc includes 202 tracked scripts plus three ignored EchoLocal preview scripts. Baseline 73 landscape runs, Rojo build and 22 cutout checks passed. Five client files differ from the FRAME-71 Studio snapshot. No new Play verification. Next check canonical Edit parity for ControlDesk, Inputs, RelayDisplay, TrainingTouch and TrainingView before matched High frame pacing, private wearable fitting and a full two-client round. Preserve local evidence and original assets.
+
+FRAME-71 / BAY-76 READY FOR REVIEW | 02f8f608d593 on f273754 + shared changes. Two Studio clients replicated Domination through capture. Six wearable LODs passed offline Blender checks. Foundry gate aligned three targets, reviewed two passes. High 720 buffer Dead Harbor 59.20 FPS, p95 19.31 ms. Sustained 60 IN PROGRESS. See docs/evidence/FRAME-71/README.md.
+
+FIELD-70 / PLAYLIST-69 | Landscape Settings, rank wings, map gallery and vote, six combat medal cues, restored ZERO face, shaped sleeves, stride and landing adjustments, shade adaptation, solo guard falls and replay timing. [Limits and test record](evidence/FIELD-70/README.md).
+
+LANDSCAPE-64 / HUD-68 | Startup logo and loading rail, responsive field HUD, touch clearance, six mode crests, same-server Quick Play, server load gate, rotation and stale Leave guard. Idle Foundry replication, light fade, existing audio transitions and cheaper HUD silhouette. Local working tree and test limits in docs/evidence/LANDSCAPE-64.
+
 SETTINGS-67 / HUD-68 | Added offline focus, slider, lobby and control geometry checks and a read-only client inspection script. Local candidate patches only. No game source or asset changes.
+
+PROPORTIONS-63 READY FOR REVIEW | Landscape lobby and Loadout. Working tree 786506e2b2cf over 513b998 with peer edits. See docs/evidence/PROPORTIONS-63/studio/README.md. Run python scripts/studio/release_inventory.py --verify docs/evidence/PROPORTIONS-63/studio/verified.json before further work. Studio Edit. Physical S22, controller, performance and multiplayer remain open.
 
 SURGICAL-61 READY FOR REVIEW | Post-pose flash and streak, focus curve and shoulder synchronization, movement weight transfer, CROSSHAIR-62 artwork, cached camera filters and conditional lobby construction.
 
