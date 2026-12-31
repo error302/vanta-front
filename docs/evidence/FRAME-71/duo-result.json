@@ -1,0 +1,32 @@
+{
+  "preflight": {
+    "ramGiB": 10.12,
+    "commitGiB": 10.3,
+    "editors": 1
+  },
+  "response": {
+    "deployed": true,
+    "connections": 2,
+    "clients": 2,
+    "active": true,
+    "phase": "Active",
+    "owner": "Lumen",
+    "ballots": 2,
+    "contested": true,
+    "votes": 2,
+    "teams": [
+      "Lumen",
+      "Vanta"
+    ],
+    "finish": "pass",
+    "capture": 1,
+    "mode": "DOMINATION",
+    "score": 1,
+    "replicated": 2
+  },
+  "cleanup": {
+    "client": false,
+    "server": false,
+    "remote": false
+  }
+}

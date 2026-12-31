@@ -81,9 +81,13 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 	local static = false
 	local previousYaw = 0
 	local previousId, previousBuild = "", 0
+	local lastDraw, lastBreath, lastGlance, lastInspect = -math.huge, 0, 0, 0
 	return function(visible: boolean, time: number, animate: boolean, yaw: number?)
 		if not visible then
-			model.Parent = nil
+			if model.Parent then
+				model.Parent = nil
+			end
+			lastDraw = -math.huge
 			static = false
 			return
 		end
@@ -99,8 +103,19 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 		if static and not animate and previousYaw == (yaw or 0) and not changed then
 			return
 		end
-		static = not animate
 		local breath, glance, inspect = performance.sample(time, operatorId == "op_nova", animate)
+		if
+			animate
+			and not static
+			and not changed
+			and previousYaw == (yaw or 0)
+			and performance.reusePose(time - lastDraw, breath - lastBreath, glance - lastGlance, inspect - lastInspect)
+		then
+			return
+		end
+		static = not animate
+		lastDraw, lastBreath, lastGlance, lastInspect = time, breath, glance, inspect
+		debug.profilebegin("VF_LobbyPose")
 		previousYaw = yaw or 0
 		rig.idle(frames, floor * rot(0, previousYaw, 0), breath, glance, inspect)
 		-- The prop follows the same breath so hands and weapon never separate.
@@ -139,5 +154,6 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 		else
 			workspace:BulkMoveTo(parts, poses, Enum.BulkMoveMode.FireCFrameChanged)
 		end
+		debug.profileend()
 	end
 end

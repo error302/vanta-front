@@ -1,0 +1,332 @@
+[
+  {
+    "source": "VF_modern_tactical_LOD0.glb",
+    "checksum": "f1646f55a63558a0930dbc3d917406793c820b72acd478d25ca79731249d712a",
+    "file": "VF_modern_tactical_LOD0_skinned.glb",
+    "sha256": "8dcf97c17cdd84c1681e9c74c78244245c2018bff915a76d1e567b0e7771530e",
+    "author": "txyrm70",
+    "url": "https://sketchfab.com/3d-models/modern-tactical-vest-plate-carrier-abe8e567ae72431384ee7535845b6f45",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "changes": "Retarget, weight and skin for CyberZero",
+    "tris": 7500,
+    "bones": 2,
+    "windingCheck": {
+      "0": 0.7659262633962712
+    },
+    "maxDisplacement": {
+      "LowerTorso": 0.65074,
+      "UpperTorso": 0.59018
+    },
+    "extent": [
+      [
+        -0.7936,
+        0.7929
+      ],
+      [
+        -0.7319,
+        0.6524
+      ],
+      [
+        2.9549,
+        4.626
+      ]
+    ]
+  },
+  {
+    "source": "VF_modern_tactical_LOD1.glb",
+    "checksum": "c7656fef41579d0aa30bd885e63024ed6e646a9b4cf9e5525ff7d084a1c9f505",
+    "file": "VF_modern_tactical_LOD1_skinned.glb",
+    "sha256": "e086f450a4e7631ff37ac8b455088681f60dfeaa35f8cb9af6abf8e9a725c1d0",
+    "author": "txyrm70",
+    "url": "https://sketchfab.com/3d-models/modern-tactical-vest-plate-carrier-abe8e567ae72431384ee7535845b6f45",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "changes": "Retarget, weight and skin for CyberZero",
+    "tris": 3399,
+    "bones": 2,
+    "windingCheck": {
+      "0": 0.7478113696132006
+    },
+    "maxDisplacement": {
+      "LowerTorso": 0.65074,
+      "UpperTorso": 0.59018
+    },
+    "extent": [
+      [
+        -0.789,
+        0.7858
+      ],
+      [
+        -0.7288,
+        0.6524
+      ],
+      [
+        2.9512,
+        4.6264
+      ]
+    ]
+  },
+  {
+    "source": "VF_tactical_combat_LOD0.glb",
+    "checksum": "72bc13af6cb37bff3124cc77591de3416a408bc573e90924de987c9b82386a1f",
+    "file": "VF_tactical_combat_LOD0_skinned.glb",
+    "sha256": "692eaba794c531d7c23016cade36e55ad1ce4c1bb194d2155d355133cd5ef2da",
+    "author": "txyrm70",
+    "url": "https://sketchfab.com/3d-models/tactical-combat-gloves-3d-model-fda69c63c472449f8ded80a9e6d91562",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "changes": "Retarget, weight and skin for CyberZero",
+    "tris": 7500,
+    "bones": 38,
+    "windingCheck": {
+      "-1": 0.03300522051311955,
+      "1": 0.03300362343591978
+    },
+    "maxDisplacement": {
+      "LeftHand": 0.20367,
+      "LeftIndex1": 0.11192,
+      "LeftIndex2": 0.06777,
+      "LeftIndex3": 0.0385,
+      "LeftLittle1": 0.09321,
+      "LeftLittle2": 0.05416,
+      "LeftLittle3": 0.02831,
+      "LeftLowerArm": 0.51714,
+      "LeftMiddle1": 0.11434,
+      "LeftMiddle2": 0.06353,
+      "LeftMiddle3": 0.03053,
+      "LeftRing1": 0.11118,
+      "LeftRing2": 0.06254,
+      "LeftRing3": 0.031,
+      "LeftThumb1": 0.09435,
+      "LeftThumb2": 0.05389,
+      "LeftThumb3": 0.02691,
+      "RightHand": 0.20357,
+      "RightIndex1": 0.11191,
+      "RightIndex2": 0.06777,
+      "RightIndex3": 0.03848,
+      "RightLittle1": 0.09322,
+      "RightLittle2": 0.05417,
+      "RightLittle3": 0.02833,
+      "RightLowerArm": 0.51712,
+      "RightMiddle1": 0.11434,
+      "RightMiddle2": 0.06355,
+      "RightMiddle3": 0.03058,
+      "RightRing1": 0.11119,
+      "RightRing2": 0.06255,
+      "RightRing3": 0.03105,
+      "RightThumb1": 0.09441,
+      "RightThumb2": 0.05395,
+      "RightThumb3": 0.02697
+    },
+    "extent": [
+      [
+        -1.1498,
+        1.1498
+      ],
+      [
+        -0.1936,
+        0.2626
+      ],
+      [
+        2.187,
+        2.9023
+      ]
+    ]
+  },
+  {
+    "source": "VF_tactical_combat_LOD1.glb",
+    "checksum": "707bee34a257e820fcfb5ed44fab991c7c64256faab5df8b0327883bb2c0e9a7",
+    "file": "VF_tactical_combat_LOD1_skinned.glb",
+    "sha256": "839df43e82123aeb20abfe092050728bfd8eaf1e9fb9e65e3798be7d460314e8",
+    "author": "txyrm70",
+    "url": "https://sketchfab.com/3d-models/tactical-combat-gloves-3d-model-fda69c63c472449f8ded80a9e6d91562",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "changes": "Retarget, weight and skin for CyberZero",
+    "tris": 3399,
+    "bones": 38,
+    "windingCheck": {
+      "-1": 0.02946605426036149,
+      "1": 0.029423311010351446
+    },
+    "maxDisplacement": {
+      "LeftHand": 0.20468,
+      "LeftIndex1": 0.11176,
+      "LeftIndex2": 0.06785,
+      "LeftIndex3": 0.03905,
+      "LeftLittle1": 0.09278,
+      "LeftLittle2": 0.05394,
+      "LeftLittle3": 0.02884,
+      "LeftLowerArm": 0.51827,
+      "LeftMiddle1": 0.11585,
+      "LeftMiddle2": 0.06514,
+      "LeftMiddle3": 0.03202,
+      "LeftRing1": 0.11308,
+      "LeftRing2": 0.06435,
+      "LeftRing3": 0.03191,
+      "LeftThumb1": 0.09511,
+      "LeftThumb2": 0.05473,
+      "LeftThumb3": 0.02795,
+      "RightHand": 0.2052,
+      "RightIndex1": 0.11176,
+      "RightIndex2": 0.06783,
+      "RightIndex3": 0.03902,
+      "RightLittle1": 0.09278,
+      "RightLittle2": 0.05397,
+      "RightLittle3": 0.02889,
+      "RightLowerArm": 0.51834,
+      "RightMiddle1": 0.11586,
+      "RightMiddle2": 0.06516,
+      "RightMiddle3": 0.03206,
+      "RightRing1": 0.11308,
+      "RightRing2": 0.06435,
+      "RightRing3": 0.03192,
+      "RightThumb1": 0.09518,
+      "RightThumb2": 0.0548,
+      "RightThumb3": 0.02803
+    },
+    "extent": [
+      [
+        -1.1578,
+        1.1578
+      ],
+      [
+        -0.1934,
+        0.2639
+      ],
+      [
+        2.1837,
+        2.9057
+      ]
+    ]
+  },
+  {
+    "source": "VF_first-person_LOD0.glb",
+    "checksum": "434775a963882f474ddd9dd18263d95102460e2146b0e8de5f51a097104ab2b5",
+    "file": "VF_first-person_LOD0_skinned.glb",
+    "sha256": "3b3c8e23bdf3c5300e707cea75f15302ccc171054240a7f6559126c9a547bf03",
+    "author": "txyrm70",
+    "url": "https://sketchfab.com/3d-models/first-person-arm-hand-fingerless-gloves-1db487dc4cda4c2e93e79e7989eb587d",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "changes": "Retarget, weight and skin for CyberZero",
+    "tris": 7500,
+    "bones": 38,
+    "windingCheck": {
+      "-1": 0.04315564265940069,
+      "1": 0.043155629600804706
+    },
+    "maxDisplacement": {
+      "LeftHand": 0.20202,
+      "LeftIndex1": 0.10031,
+      "LeftIndex2": 0.05383,
+      "LeftIndex3": 0.02323,
+      "LeftLittle1": 0.07186,
+      "LeftLittle2": 0.03971,
+      "LeftLittle3": 0.01829,
+      "LeftLowerArm": 0.51893,
+      "LeftMiddle1": 0.10882,
+      "LeftMiddle2": 0.05986,
+      "LeftMiddle3": 0.02752,
+      "LeftRing1": 0.09818,
+      "LeftRing2": 0.05322,
+      "LeftRing3": 0.02325,
+      "LeftThumb1": 0.10151,
+      "LeftThumb2": 0.05661,
+      "LeftThumb3": 0.02668,
+      "RightHand": 0.20202,
+      "RightIndex1": 0.10031,
+      "RightIndex2": 0.05383,
+      "RightIndex3": 0.02322,
+      "RightLittle1": 0.07186,
+      "RightLittle2": 0.03971,
+      "RightLittle3": 0.01829,
+      "RightLowerArm": 0.51893,
+      "RightMiddle1": 0.10882,
+      "RightMiddle2": 0.05986,
+      "RightMiddle3": 0.02752,
+      "RightRing1": 0.09818,
+      "RightRing2": 0.05322,
+      "RightRing3": 0.02325,
+      "RightThumb1": 0.10151,
+      "RightThumb2": 0.05661,
+      "RightThumb3": 0.02668
+    },
+    "extent": [
+      [
+        -1.0826,
+        1.0826
+      ],
+      [
+        -0.245,
+        0.2303
+      ],
+      [
+        2.1913,
+        3.5104
+      ]
+    ]
+  },
+  {
+    "source": "VF_first-person_LOD1.glb",
+    "checksum": "7e2e3cf2c4a9e12ee4d9a62763e831e90447d67056e0fe244c7dbf8c0b52deb8",
+    "file": "VF_first-person_LOD1_skinned.glb",
+    "sha256": "a19d225c7411a7ae4de1bfc58755ae84472471e4fee2cf9e90a59388f658b7d5",
+    "author": "txyrm70",
+    "url": "https://sketchfab.com/3d-models/first-person-arm-hand-fingerless-gloves-1db487dc4cda4c2e93e79e7989eb587d",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "changes": "Retarget, weight and skin for CyberZero",
+    "tris": 3400,
+    "bones": 38,
+    "windingCheck": {
+      "-1": 0.04257635397827266,
+      "1": 0.04257634299667922
+    },
+    "maxDisplacement": {
+      "LeftHand": 0.20147,
+      "LeftIndex1": 0.10072,
+      "LeftIndex2": 0.05425,
+      "LeftIndex3": 0.02328,
+      "LeftLittle1": 0.0714,
+      "LeftLittle2": 0.03925,
+      "LeftLittle3": 0.01787,
+      "LeftLowerArm": 0.51859,
+      "LeftMiddle1": 0.10835,
+      "LeftMiddle2": 0.05938,
+      "LeftMiddle3": 0.02726,
+      "LeftRing1": 0.09839,
+      "LeftRing2": 0.05342,
+      "LeftRing3": 0.02344,
+      "LeftThumb1": 0.10255,
+      "LeftThumb2": 0.05765,
+      "LeftThumb3": 0.02771,
+      "RightHand": 0.20147,
+      "RightIndex1": 0.10072,
+      "RightIndex2": 0.05425,
+      "RightIndex3": 0.02328,
+      "RightLittle1": 0.0714,
+      "RightLittle2": 0.03925,
+      "RightLittle3": 0.01787,
+      "RightLowerArm": 0.51859,
+      "RightMiddle1": 0.10835,
+      "RightMiddle2": 0.05938,
+      "RightMiddle3": 0.02726,
+      "RightRing1": 0.09839,
+      "RightRing2": 0.05342,
+      "RightRing3": 0.02344,
+      "RightThumb1": 0.10255,
+      "RightThumb2": 0.05765,
+      "RightThumb3": 0.02771
+    },
+    "extent": [
+      [
+        -1.081,
+        1.081
+      ],
+      [
+        -0.2442,
+        0.2259
+      ],
+      [
+        2.1925,
+        3.5104
+      ]
+    ]
+  }
+]

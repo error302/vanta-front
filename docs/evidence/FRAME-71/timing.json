@@ -1,0 +1,1244 @@
+{
+  "lobbyHD71": {
+    "gpu": 49.270522904892765,
+    "map": "nil",
+    "start": "nil",
+    "menu": true,
+    "p99": 84.7695991396904,
+    "mb": 2800.3046875,
+    "quality": "Medium",
+    "fps": 16.22988835907523,
+    "view": "1279, 720",
+    "finishView": "1279, 720",
+    "p95": 72.56170362234116,
+    "over20": 600,
+    "cpu": 58.646768797189,
+    "sec": 36.96883100643754,
+    "median": 60.62670052051544,
+    "n": 600
+  },
+  "fieldHD71": {
+    "gpu": 26.328028608113527,
+    "map": "DeadHarbor",
+    "start": "DeadHarbor",
+    "menu": false,
+    "p99": 200.9837031364441,
+    "mb": 2902.8828125,
+    "quality": "Medium",
+    "fps": 19.322097040750087,
+    "view": "1279, 720",
+    "finishView": "1279, 720",
+    "p95": 108.57760161161423,
+    "over20": 150,
+    "cpu": 40.03434124092261,
+    "sec": 7.7631325256079435,
+    "median": 39.49480131268501,
+    "n": 150
+  },
+  "fieldWarm71": {
+    "gpu": 22.95975254641639,
+    "map": "DeadHarbor",
+    "start": "DeadHarbor",
+    "menu": false,
+    "p99": 53.69359999895096,
+    "mb": 2909.15234375,
+    "quality": "Medium",
+    "fps": 25.849442496204396,
+    "view": "1279, 720",
+    "finishView": "1279, 720",
+    "p95": 46.686701476573944,
+    "over20": 180,
+    "cpu": 33.91808609788617,
+    "sec": 6.963399695232511,
+    "median": 37.44589909911156,
+    "n": 180
+  },
+  "lobbyPost71": {
+    "gpu": 51.23345587402582,
+    "map": "nil",
+    "start": "nil",
+    "menu": true,
+    "p99": 92.1723023056984,
+    "mb": 2733.81640625,
+    "quality": "Medium",
+    "fps": 15.232111711512442,
+    "view": "1279, 720",
+    "finishView": "1279, 720",
+    "p95": 80.92720061540604,
+    "over20": 600,
+    "cpu": 62.366624393810824,
+    "sec": 39.390467412769794,
+    "median": 64.01880085468292,
+    "n": 600
+  },
+  "fieldPost71": {
+    "gpu": 24.506730002661545,
+    "map": "DeadHarbor",
+    "start": "DeadHarbor",
+    "menu": false,
+    "p99": 91.35899692773819,
+    "mb": 223.84375,
+    "quality": "Medium",
+    "fps": 25.005139388028997,
+    "view": "1279, 720",
+    "finishView": "1279, 720",
+    "p95": 65.71800261735916,
+    "over20": 150,
+    "cpu": 36.037425895531975,
+    "sec": 5.998766800388694,
+    "median": 34.745700657367706,
+    "n": 150
+  },
+  "fieldWarmPost71": {
+    "gpu": 26.747647776371902,
+    "map": "DeadHarbor",
+    "start": "DeadHarbor",
+    "menu": false,
+    "p99": 57.60439857840538,
+    "mb": 265.3671875,
+    "quality": "Medium",
+    "fps": 23.173799877768023,
+    "view": "1279, 720",
+    "finishView": "1279, 720",
+    "p95": 54.69290167093277,
+    "over20": 180,
+    "cpu": 38.425263027764025,
+    "sec": 7.76739252731204,
+    "median": 42.561400681734085,
+    "n": 180
+  },
+  "mpLobbyHD71": {
+    "top": [
+      [
+        " RBX Worker F/Sleep",
+        192.383
+      ],
+      [
+        " RBX Worker E/Sleep",
+        191.675
+      ],
+      [
+        " RBX Worker D/Sleep",
+        190.571
+      ],
+      [
+        " RBX Worker C/Sleep",
+        190.411
+      ],
+      [
+        " RBX Worker A/Sleep",
+        186.57
+      ],
+      [
+        " RBX Worker G/Sleep",
+        163.826
+      ],
+      [
+        " RBX Worker H/Sleep",
+        145.296
+      ],
+      [
+        " RBX Worker I/Sleep",
+        135.587
+      ],
+      [
+        " RBX Worker J/Sleep",
+        130.502
+      ],
+      [
+        " RBX Worker B/Thread (FG)",
+        103.322
+      ],
+      [
+        " RBX Worker B/TS::ArbiterStep",
+        101.838
+      ],
+      [
+        " RBX Worker B/TS::JobStep",
+        101.799
+      ],
+      [
+        " RBX Worker B/Heartbeat(Heartbeat;Game)",
+        99.668
+      ],
+      [
+        " RBX Worker B/Heartbeat",
+        99.662
+      ],
+      [
+        " RBX Worker B/delayedThreads",
+        99.114
+      ],
+      [
+        " RBX Worker B/Script_Unknown",
+        99.059
+      ],
+      [
+        " RBX Worker B/Sleep",
+        90.264
+      ],
+      [
+        " RBX Main/$Event",
+        88.387
+      ],
+      [
+        " RBX Main/Perform",
+        85.229
+      ],
+      [
+        " RBX Main/Present",
+        73.912
+      ],
+      [
+        " RBX Worker K/Sleep",
+        71.492
+      ],
+      [
+        " RBX Worker O/Sleep",
+        57.911
+      ],
+      [
+        " RBX Worker M/Sleep",
+        34.102
+      ],
+      [
+        " RBX Worker L/Sleep",
+        34.1
+      ],
+      [
+        " RBX Worker N/Sleep",
+        34.098
+      ],
+      [
+        " RBX Worker P/Sleep",
+        13.6
+      ],
+      [
+        " RBX Main/Scene",
+        9.393
+      ],
+      [
+        " RBX Main/Scene2D",
+        5.732
+      ],
+      [
+        " RBX Worker A/Thread (FG)",
+        5.654
+      ],
+      [
+        " RBX Worker A/TS::JobStep",
+        4.603
+      ],
+      [
+        " RBX Main/PrepareBound",
+        4.021
+      ],
+      [
+        "GPU/Scene",
+        3.8
+      ],
+      [
+        " RBX Main/PrepareStandalone",
+        2.95
+      ],
+      [
+        " RBX Worker A/Script_SchedulerHostConfig.default",
+        2.691
+      ],
+      [
+        " RBX Main/fireBindToRenderStepCallbacks",
+        1.998
+      ],
+      [
+        " RBX Main/Script_MenuApp",
+        1.545
+      ],
+      [
+        "GPU/Depth of Field",
+        1.18
+      ],
+      [
+        "GPU/DOF",
+        0.957
+      ],
+      [
+        "GPU/Id_Opaque",
+        0.799
+      ],
+      [
+        "GPU/Id_Transparent",
+        0.449
+      ],
+      [
+        "GPU/Bokeh Blur",
+        0.354
+      ],
+      [
+        " RBX Main/Script_SchedulerHostConfig.default",
+        0.259
+      ]
+    ],
+    "samples": 40,
+    "menu": true,
+    "viewport": "1279, 720"
+  },
+  "mpFieldHD71": {
+    "top": [
+      [
+        " RBX Worker G/Sleep",
+        70.087
+      ],
+      [
+        " RBX Main/$Event",
+        69.83
+      ],
+      [
+        " RBX Worker C/Sleep",
+        69.43
+      ],
+      [
+        " RBX Worker H/Sleep",
+        68.992
+      ],
+      [
+        " RBX Worker D/Sleep",
+        68.881
+      ],
+      [
+        " RBX Worker E/Sleep",
+        68.398
+      ],
+      [
+        " RBX Worker B/Sleep",
+        68.342
+      ],
+      [
+        " RBX Worker A/Sleep",
+        67.708
+      ],
+      [
+        " RBX Worker F/Sleep",
+        66.687
+      ],
+      [
+        " RBX Worker I/Sleep",
+        63.95
+      ],
+      [
+        " RBX Worker J/Sleep",
+        62.612
+      ],
+      [
+        " RBX Main/Perform",
+        57.631
+      ],
+      [
+        " RBX Main/Present",
+        51.917
+      ],
+      [
+        " RBX Worker K/Sleep",
+        30.823
+      ],
+      [
+        " RBX Main/PrepareBound",
+        9.635
+      ],
+      [
+        " RBX Main/PreRender",
+        7.583
+      ],
+      [
+        " RBX Worker A/Thread (FG)",
+        4.619
+      ],
+      [
+        " RBX Worker B/Thread (FG)",
+        4.364
+      ],
+      [
+        " RBX Main/fireBindToRenderStepCallbacks",
+        4.082
+      ],
+      [
+        " RBX Worker C/Thread (FG)",
+        3.741
+      ],
+      [
+        " RBX Main/PrepareStandalone",
+        3.698
+      ],
+      [
+        " RBX Worker E/Thread (FG)",
+        3.482
+      ],
+      [
+        " RBX Main/$namecall",
+        3.173
+      ],
+      [
+        " RBX Worker C/TS::ArbiterStep",
+        3.157
+      ],
+      [
+        " RBX Worker A/TS::JobStep",
+        3.155
+      ],
+      [
+        " RBX Main/Script_TrainingView",
+        3.07
+      ],
+      [
+        " RBX Worker C/TS::JobStep",
+        3.053
+      ],
+      [
+        " RBX Main/Prepare2dWindow",
+        2.921
+      ],
+      [
+        " RBX Worker B/TS::JobStep",
+        2.906
+      ],
+      [
+        " RBX Worker B/TS::ArbiterStep",
+        2.873
+      ],
+      [
+        " RBX Worker D/Thread (FG)",
+        2.849
+      ],
+      [
+        " RBX Worker F/Thread (FG)",
+        2.839
+      ],
+      [
+        " RBX Worker E/TS::ArbiterStep",
+        2.756
+      ],
+      [
+        "GPU/Scene",
+        2.298
+      ],
+      [
+        " RBX Main/Script_HarborOpponents",
+        1.93
+      ],
+      [
+        " RBX Worker A/Script_SchedulerHostConfig.default",
+        1.227
+      ],
+      [
+        " RBX Main/Script_PlayerScriptsLoader",
+        0.89
+      ],
+      [
+        "GPU/Id_Opaque",
+        0.785
+      ],
+      [
+        " RBX Main/Script_SchedulerHostConfig.default",
+        0.481
+      ],
+      [
+        " RBX Worker E/Script_Main",
+        0.419
+      ]
+    ],
+    "samples": 15,
+    "menu": false,
+    "viewport": "1279, 720"
+  },
+  "mpLobbyPost71": {
+    "top": [
+      [
+        " RBX Worker B/Sleep",
+        19162.425
+      ],
+      [
+        " RBX Worker G/Sleep",
+        190.934
+      ],
+      [
+        " RBX Worker D/Sleep",
+        189.871
+      ],
+      [
+        " RBX Worker F/Sleep",
+        189.59
+      ],
+      [
+        " RBX Worker C/Sleep",
+        189.546
+      ],
+      [
+        " RBX Worker A/Sleep",
+        185.742
+      ],
+      [
+        " RBX Worker H/Sleep",
+        178.591
+      ],
+      [
+        " RBX Worker I/Sleep",
+        176.619
+      ],
+      [
+        " RBX Worker J/Sleep",
+        167.764
+      ],
+      [
+        " RBX Main/$Event",
+        108.033
+      ],
+      [
+        " RBX Worker E/Sleep",
+        104.174
+      ],
+      [
+        " RBX Main/Perform",
+        100.83
+      ],
+      [
+        " RBX Main/Present",
+        95.834
+      ],
+      [
+        " RBX Worker O/Sleep",
+        95.658
+      ],
+      [
+        " RBX Worker E/Thread (FG)",
+        86.825
+      ],
+      [
+        " RBX Worker E/TS::ArbiterStep",
+        86.48
+      ],
+      [
+        " RBX Worker E/TS::JobStep",
+        86.401
+      ],
+      [
+        " RBX Worker E/Heartbeat(Heartbeat;Game)",
+        85.559
+      ],
+      [
+        " RBX Worker E/Heartbeat",
+        85.556
+      ],
+      [
+        " RBX Worker E/delayedThreads",
+        85.217
+      ],
+      [
+        " RBX Worker E/Script_Unknown",
+        85.199
+      ],
+      [
+        " RBX Worker K/Sleep",
+        82.898
+      ],
+      [
+        " RBX Worker M/Sleep",
+        60.218
+      ],
+      [
+        " RBX Worker L/Sleep",
+        60.217
+      ],
+      [
+        " RBX Worker N/Sleep",
+        57.185
+      ],
+      [
+        " RBX Worker A/Thread (FG)",
+        5.842
+      ],
+      [
+        "RbxStorage::Cleanup/RbxStorage::cleanupThreadFunc",
+        5.396
+      ],
+      [
+        " RBX Worker A/TS::JobStep",
+        4.983
+      ],
+      [
+        "RbxStorage::Cleanup/RbxStorage::rollingTelemetry",
+        4.869
+      ],
+      [
+        " RBX Main/PrepareBound",
+        4.775
+      ],
+      [
+        "GPU/Scene",
+        4.638
+      ],
+      [
+        " RBX Worker B/Thread (FG)",
+        3.869
+      ],
+      [
+        " RBX Main/PreRender",
+        3.589
+      ],
+      [
+        " RBX Worker A/Script_SchedulerHostConfig.default",
+        2.934
+      ],
+      [
+        " RBX Main/fireBindToRenderStepCallbacks",
+        2.339
+      ],
+      [
+        "GPU/Depth of Field",
+        1.494
+      ],
+      [
+        " RBX Main/Script_MenuApp",
+        1.422
+      ],
+      [
+        "GPU/DOF",
+        1.22
+      ],
+      [
+        " RBX Main/VF_LobbyPose",
+        1.189
+      ],
+      [
+        "GPU/Id_Opaque",
+        1.065
+      ],
+      [
+        " RBX Main/Script_TrainingView",
+        0.488
+      ],
+      [
+        "GPU/Bokeh Blur",
+        0.472
+      ],
+      [
+        " RBX Main/Script_HarborOpponents",
+        0.349
+      ],
+      [
+        "GPU/Id_Transparent",
+        0.323
+      ],
+      [
+        " RBX Main/Script_PlayerScriptsLoader",
+        0.303
+      ],
+      [
+        "GPU/Resolve Depth of Field Full Resolution",
+        0.291
+      ]
+    ],
+    "samples": 34,
+    "menu": true,
+    "viewport": "1279, 720"
+  },
+  "mpFieldPost71": {
+    "top": [
+      [
+        " RBX Worker G/Sleep",
+        57.303
+      ],
+      [
+        " RBX Worker C/Sleep",
+        56.833
+      ],
+      [
+        " RBX Main/$Event",
+        56.618
+      ],
+      [
+        " RBX Worker E/Sleep",
+        56.35
+      ],
+      [
+        " RBX Worker H/Sleep",
+        56.342
+      ],
+      [
+        " RBX Worker B/Sleep",
+        56.092
+      ],
+      [
+        " RBX Worker F/Sleep",
+        56.008
+      ],
+      [
+        " RBX Worker A/Sleep",
+        55.836
+      ],
+      [
+        " RBX Worker D/Sleep",
+        55.177
+      ],
+      [
+        " RBX Worker I/Sleep",
+        53.072
+      ],
+      [
+        " RBX Worker J/Sleep",
+        52.851
+      ],
+      [
+        " RBX Main/Perform",
+        50.214
+      ],
+      [
+        " RBX Main/Present",
+        45.418
+      ],
+      [
+        " RBX Worker K/Sleep",
+        40.163
+      ],
+      [
+        " RBX Worker M/Sleep",
+        9.971
+      ],
+      [
+        " RBX Main/PrepareBound",
+        5.803
+      ],
+      [
+        " RBX Main/PreRender",
+        4.592
+      ],
+      [
+        " RBX Worker A/Thread (FG)",
+        4.416
+      ],
+      [
+        " RBX Worker B/Thread (FG)",
+        4.319
+      ],
+      [
+        " RBX Worker C/Thread (FG)",
+        3.841
+      ],
+      [
+        " RBX Worker A/TS::JobStep",
+        3.507
+      ],
+      [
+        " RBX Worker B/TS::ArbiterStep",
+        3.105
+      ],
+      [
+        " RBX Worker B/TS::JobStep",
+        3.021
+      ],
+      [
+        " RBX Worker A/TS::ArbiterStep",
+        2.942
+      ],
+      [
+        " RBX Main/PrepareStandalone",
+        2.909
+      ],
+      [
+        " RBX Worker C/TS::ArbiterStep",
+        2.863
+      ],
+      [
+        " RBX Worker C/TS::JobStep",
+        2.756
+      ],
+      [
+        " RBX Main/fireBindToRenderStepCallbacks",
+        2.545
+      ],
+      [
+        " RBX Main/Prepare2dWindow",
+        2.459
+      ],
+      [
+        " RBX Worker D/Thread (FG)",
+        2.219
+      ],
+      [
+        " RBX Main/Scene",
+        2.117
+      ],
+      [
+        "GPU/Scene",
+        2.065
+      ],
+      [
+        " RBX Main/Script_TrainingView",
+        1.993
+      ],
+      [
+        " RBX Worker A/Script_SchedulerHostConfig.default",
+        1.164
+      ],
+      [
+        " RBX Main/Script_HarborOpponents",
+        1
+      ],
+      [
+        " RBX Main/VF_SoloGuards",
+        0.977
+      ],
+      [
+        "GPU/Id_Opaque",
+        0.878
+      ],
+      [
+        " RBX Worker C/Script_Main",
+        0.506
+      ],
+      [
+        " RBX Main/Script_PlayerScriptsLoader",
+        0.452
+      ],
+      [
+        " RBX Worker B/Script_Main",
+        0.257
+      ]
+    ],
+    "samples": 14,
+    "menu": false,
+    "viewport": "1279, 720"
+  },
+  "acLobby71": {
+    "gpu": 39.58812157933911,
+    "finishView": "1279, 720",
+    "over20": 600,
+    "n": 600,
+    "minDraws": 87,
+    "minTriangles": 58285,
+    "p99": 103.14559936523438,
+    "mb": 1101.15234375,
+    "map": "nil",
+    "fps": 18.49782036976767,
+    "start": "nil",
+    "menu": true,
+    "p95": 75.84349811077118,
+    "quality": "Medium",
+    "cpu": 51.14232638229927,
+    "sec": 32.43625400215387,
+    "view": "1279, 720",
+    "median": 50.776299089193344
+  },
+  "acField71": {
+    "gpu": 21.088753066336114,
+    "moved": 138.18732466807182,
+    "finishView": "1279, 720",
+    "over20": 720,
+    "n": 720,
+    "minDraws": 76,
+    "minTriangles": 30784,
+    "map": "DeadHarbor",
+    "p99": 58.59240144491196,
+    "mb": 1406.4921875,
+    "start": "DeadHarbor",
+    "fps": 29.769244784901606,
+    "menu": false,
+    "quality": "Medium",
+    "p95": 47.9465015232563,
+    "view": "1279, 720",
+    "cpu": 29.76671666320827,
+    "modes": {
+      "Tactical": 48,
+      "Airborne": 32,
+      "Idle": 548,
+      "Walk": 92
+    },
+    "median": 31.78359940648079,
+    "sec": 24.186035124585032
+  },
+  "acNative71": {
+    "gpu": 12.065347004681826,
+    "finishView": "1280, 720",
+    "over20": 293,
+    "n": 300,
+    "minDraws": 72,
+    "minTriangles": 39880,
+    "p99": 25.432199239730835,
+    "mb": 1339.03515625,
+    "map": "DeadHarbor",
+    "fps": 46.29112353551478,
+    "start": "DeadHarbor",
+    "menu": false,
+    "p95": 23.68680015206337,
+    "quality": "Medium",
+    "cpu": 18.89573869605859,
+    "sec": 6.480724101886153,
+    "view": "1280, 720",
+    "median": 21.383199840784073
+  },
+  "acHighLobby71": {
+    "gpu": 8.731655814529708,
+    "finishView": "640, 360",
+    "over20": 40,
+    "n": 600,
+    "minDraws": 88,
+    "minTriangles": 58501,
+    "p99": 21.739700809121132,
+    "mb": 1214.1953125,
+    "map": "nil",
+    "fps": 58.34915760800637,
+    "start": "nil",
+    "menu": true,
+    "p95": 20.56420035660267,
+    "quality": "High",
+    "cpu": 14.89615798772623,
+    "sec": 10.282924802973866,
+    "view": "640, 360",
+    "median": 16.796499490737915
+  },
+  "acHighMove71": {
+    "gpu": 6.603130341843806,
+    "moved": 129.94198095436877,
+    "finishView": "640, 360",
+    "over20": 21,
+    "n": 720,
+    "minDraws": 111,
+    "minTriangles": 36978,
+    "map": "DeadHarbor",
+    "p99": 21.137099713087082,
+    "mb": 1297.96484375,
+    "start": "DeadHarbor",
+    "fps": 59.20203739067605,
+    "menu": false,
+    "quality": "High",
+    "p95": 19.310999661684036,
+    "view": "640, 360",
+    "cpu": 13.63935181612356,
+    "modes": {
+      "Tactical": 78,
+      "Airborne": 56,
+      "Idle": 402,
+      "Walk": 184
+    },
+    "median": 16.74550026655197,
+    "sec": 12.161743611097336
+  },
+  "acHighTPS71": {
+    "gpu": 6.043090358273022,
+    "finishView": "640, 360",
+    "over20": 27,
+    "n": 360,
+    "minDraws": 157,
+    "minTriangles": 46370,
+    "p99": 29.72700074315071,
+    "mb": 1337.57421875,
+    "map": "DeadHarbor",
+    "fps": 58.54731064056918,
+    "start": "DeadHarbor",
+    "menu": false,
+    "p95": 21.82210050523281,
+    "quality": "High",
+    "cpu": 12.271460298345321,
+    "sec": 6.148873382247984,
+    "view": "640, 360",
+    "median": 16.635999083518982
+  },
+  "bayBeforeTime71": {
+    "gpu": 4.425594286294654,
+    "finishView": "640, 360",
+    "over20": 9,
+    "n": 360,
+    "minDraws": 37,
+    "minTriangles": 50220,
+    "p99": 26.853099465370178,
+    "mb": 1398.9140625,
+    "map": "TrainingFacility",
+    "fps": 59.50911236954139,
+    "start": "TrainingFacility",
+    "menu": false,
+    "p95": 18.643999472260475,
+    "quality": "High",
+    "cpu": 9.440288898379853,
+    "sec": 6.049493693746626,
+    "view": "640, 360",
+    "median": 16.577400267124176
+  },
+  "bayFirstTime71": {
+    "gpu": 5.745461625823131,
+    "finishView": "640, 360",
+    "over20": 214,
+    "n": 360,
+    "minDraws": 13,
+    "minTriangles": 12050,
+    "p99": 54.63720113039017,
+    "mb": 2614.24609375,
+    "map": "TrainingFacility",
+    "fps": 42.16728556515473,
+    "start": "TrainingFacility",
+    "menu": false,
+    "p95": 38.77510130405426,
+    "quality": "High",
+    "cpu": 19.500815806289516,
+    "sec": 8.537424099631608,
+    "view": "640, 360",
+    "median": 21.667299792170525
+  },
+  "bayAfterTime71": {
+    "gpu": 6.1432665601993595,
+    "same": false,
+    "finishView": "640, 360",
+    "angle": 17.97305369707264,
+    "n": 360,
+    "drift": 17.620994567871094,
+    "minTriangles": 12386,
+    "map": "TrainingFacility",
+    "start": "TrainingFacility",
+    "p99": 38.94589841365814,
+    "mb": 2541.25390625,
+    "menu": false,
+    "fps": 46.97850808610994,
+    "quality": "High",
+    "view": "640, 360",
+    "p95": 31.918801367282867,
+    "over20": 173,
+    "cpu": 17.95958917743216,
+    "sec": 7.663078600540757,
+    "median": 19.7829008102417,
+    "minDraws": 14
+  },
+  "bayPoseBefore": {
+    "camera": "1040.71179, 6.86929464, 13.5448809, 0.95243901, -0.00667376025, -0.304656237, 0, 0.999760211, -0.0219006184, 0.304729313, 0.0208590031, 0.952210605",
+    "mode": "Classic",
+    "pos": "1040.9998779296875, 5.827770233154297, 7.000002861022949"
+  },
+  "bayPoseFirst": {
+    "camera": "1040.71179, 6.86929464, 13.5448818, 0.95243901, -0.00667376025, -0.304656237, 0, 0.999760211, -0.0219006184, 0.304729313, 0.0208590031, 0.952210605",
+    "mode": "Classic",
+    "pos": "1040.9998779296875, 5.827770233154297, 7.000002861022949"
+  },
+  "bayPoseAfter": {
+    "camera": "1040.71179, 6.86929464, 13.5448809, 0.95243901, -0.00667376025, -0.304656237, 0, 0.999760211, -0.0219006184, 0.304729313, 0.0208590031, 0.952210605",
+    "mode": "Classic",
+    "pos": "1040.9998779296875, 5.827770233154297, 7.000002861022949"
+  },
+  "bayFirstCheck": {
+    "art": 371,
+    "origin": "1024, 0, 0",
+    "solids": 55,
+    "tests": {
+      "1": {
+        "direct": true,
+        "diff": "0, 0, 1.029998779296875",
+        "pos": "1043.550048828125, 7.03749942779541, -38.2599983215332"
+      },
+      "2": {
+        "direct": true,
+        "diff": "0, 0, 1.029998779296875",
+        "pos": "1053.550048828125, 7.03749942779541, -55.2599983215332"
+      },
+      "3": {
+        "direct": true,
+        "diff": "0, 0, 1.029998779296875",
+        "pos": "1063.550048828125, 7.03749942779541, -72.25999450683594"
+      }
+    },
+    "panelCount": 3,
+    "unsafe": 0
+  },
+  "bayFinalCheck": {
+    "art": 395,
+    "origin": "1024, 0, 0",
+    "solids": 55,
+    "tests": {
+      "1": {
+        "direct": true,
+        "diff": "0, 0, 1.029998779296875",
+        "pos": "1063.550048828125, 7.03749942779541, -72.25999450683594"
+      },
+      "2": {
+        "direct": true,
+        "diff": "0, 0, 1.029998779296875",
+        "pos": "1053.550048828125, 7.03749942779541, -55.2599983215332"
+      },
+      "3": {
+        "direct": true,
+        "diff": "0, 0, 1.029998779296875",
+        "pos": "1043.550048828125, 7.03749942779541, -38.2599983215332"
+      }
+    },
+    "panelCount": 3,
+    "unsafe": 0
+  },
+  "bayRun71": {
+    "cam": "Classic",
+    "dir": "-0, 0.02299368381500244, -0.9997356534004211",
+    "hp": 0,
+    "pos": "1054.1796875, 2.999994993209839, -26.726564407348633"
+  },
+  "bayWarm71": {
+    "gpu": 6.720280072962244,
+    "same": true,
+    "finishView": "640, 360",
+    "angle": 0,
+    "pose": "1040.7117919921875, 6.8692946434021, 13.544880867004395",
+    "n": 360,
+    "drift": 9.5367431640625e-07,
+    "minTriangles": 12266,
+    "map": "TrainingFacility",
+    "start": "TrainingFacility",
+    "p99": 62.7778023481369,
+    "mb": 2528.19140625,
+    "menu": false,
+    "fps": 44.52466797988219,
+    "quality": "High",
+    "view": "640, 360",
+    "p95": 35.3132002055645,
+    "over20": 200,
+    "cpu": 19.09953562749757,
+    "sec": 8.085405603982508,
+    "median": 20.952099934220314,
+    "minDraws": 14
+  },
+  "bayControl71": {
+    "gpu": 6.258665895762128,
+    "same": true,
+    "finishView": "640, 360",
+    "angle": 0,
+    "pose": "1025.719970703125, 7.187697410583496, 6.3203511238098145",
+    "n": 360,
+    "drift": 0,
+    "minTriangles": 48612,
+    "map": "TrainingFacility",
+    "start": "TrainingFacility",
+    "p99": 36.08940169215202,
+    "mb": 2539.72265625,
+    "menu": false,
+    "fps": 46.568264389031846,
+    "quality": "High",
+    "view": "640, 360",
+    "p95": 30.966399237513542,
+    "over20": 192,
+    "cpu": 17.80749484120558,
+    "sec": 7.730586585588753,
+    "median": 20.31709998846054,
+    "minDraws": 38
+  },
+  "bayReturn71": {
+    "gpu": 10.303578330462592,
+    "same": false,
+    "finishView": "640, 360",
+    "angle": 17.97305369707264,
+    "pose": "1040.7117919921875, 6.8692946434021, 13.544880867004395",
+    "n": 360,
+    "drift": 16.70923614501953,
+    "minTriangles": 12266,
+    "map": "TrainingFacility",
+    "start": "TrainingFacility",
+    "p99": 189.99430537223816,
+    "mb": 2558.3203125,
+    "menu": false,
+    "fps": 16.224399289644513,
+    "quality": "High",
+    "view": "640, 360",
+    "p95": 120.38259953260422,
+    "over20": 346,
+    "cpu": 46.904942395889925,
+    "sec": 22.18880302272737,
+    "median": 57.53739923238754,
+    "minDraws": 14
+  },
+  "bayShortA71": {
+    "gpu": 5.033482318200792,
+    "same": true,
+    "finishView": "640, 360",
+    "angle": 0,
+    "pose": "1040.7117919921875, 6.8692946434021, 13.544880867004395",
+    "n": 120,
+    "drift": 9.5367431640625e-07,
+    "minTriangles": 50256,
+    "map": "TrainingFacility",
+    "start": "TrainingFacility",
+    "p99": 26.687100529670715,
+    "mb": 2570.046875,
+    "menu": false,
+    "fps": 48.054107076509524,
+    "quality": "High",
+    "view": "640, 360",
+    "p95": 25.049500167369843,
+    "over20": 72,
+    "cpu": 16.443121689371765,
+    "sec": 2.497185096144676,
+    "median": 20.418500527739525,
+    "minDraws": 37
+  },
+  "bayShortB71": {
+    "gpu": 5.502004246227443,
+    "same": true,
+    "finishView": "640, 360",
+    "angle": 7.165851132810211,
+    "pose": "1042.358642578125, 6.7843499183654785, 13.42625617980957",
+    "n": 120,
+    "drift": 0.8077277541160583,
+    "minTriangles": 13060,
+    "map": "TrainingFacility",
+    "start": "TrainingFacility",
+    "p99": 59.442099183797836,
+    "mb": 2590.56640625,
+    "menu": false,
+    "fps": 34.42489807211013,
+    "quality": "High",
+    "view": "640, 360",
+    "p95": 48.16360026597977,
+    "over20": 105,
+    "cpu": 23.340863346432645,
+    "sec": 3.4858491010963917,
+    "median": 25.238199159502983,
+    "minDraws": 15
+  },
+  "bayFixedB71": {
+    "gpu": 5.596861140414451,
+    "same": false,
+    "finishView": "640, 360",
+    "angle": 18.260896651717196,
+    "pose": "1024.2808837890625, 5.772305965423584, 6.429022312164307",
+    "n": 120,
+    "drift": 2.0536601543426514,
+    "minTriangles": 9928,
+    "map": "TrainingFacility",
+    "start": "TrainingFacility",
+    "p99": 70.28169929981232,
+    "mb": 2590.0390625,
+    "menu": false,
+    "fps": 31.049574286347053,
+    "quality": "High",
+    "view": "640, 360",
+    "p95": 56.30350112915039,
+    "over20": 110,
+    "cpu": 24.42669909602652,
+    "sec": 3.8647872880101204,
+    "median": 26.029100641608238,
+    "minDraws": 15
+  },
+  "bayFreshB71": {
+    "gpu": 6.255336365817736,
+    "same": true,
+    "finishView": "640, 360",
+    "angle": 0,
+    "pose": "1040.711669921875, 6.8692946434021, 13.544879913330078",
+    "n": 120,
+    "drift": 0,
+    "minTriangles": 51872,
+    "map": "TrainingFacility",
+    "start": "TrainingFacility",
+    "p99": 26.40499919652939,
+    "mb": 2568.6953125,
+    "menu": false,
+    "fps": 50.96721353274828,
+    "quality": "High",
+    "view": "640, 360",
+    "p95": 24.320699274539948,
+    "over20": 43,
+    "cpu": 15.863612472700575,
+    "sec": 2.3544547893106937,
+    "median": 19.471699371933937,
+    "minDraws": 45
+  }
+}

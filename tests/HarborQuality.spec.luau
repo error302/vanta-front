@@ -55,6 +55,11 @@ end
 player.attributes.VFGraphicsPreset = nil
 
 -- Solve cadence: every frame near, then 30, 24 and 20 Hz tiers, then offscreen.
+check(quality.showGuards("DeadHarbor", false, false), "Solo guards return after deployment")
+check(not quality.showGuards(nil, false, false), "No guards during handoff")
+check(not quality.showGuards("DeadHarbor", true, false), "No lobby solves")
+check(not quality.showGuards("DeadHarbor", false, true), "PvP uses peer rigs")
+check(not quality.showGuards("BlackoutPier", false, false), "No guard leak on map switch")
 check(quality.solveInterval(0, false) == 0, "Near subject solves every frame")
 check(quality.solveInterval(70, false) == 0, "70 studs still solves every frame")
 check(quality.solveInterval(70.5, false) == 1 / 30, "Past 70 studs defers to 30 Hz")

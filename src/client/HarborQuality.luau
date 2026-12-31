@@ -92,6 +92,12 @@ function quality.solveInterval(distance: number, outside: boolean): number
 	return 0
 end
 
+-- Only the deployed solo arena uses these visual proxies. Player rigs have
+-- their own observer path and authoritative collisions stay on the server.
+function quality.showGuards(map: string?, menu: boolean?, pvp: boolean?): boolean
+	return map == "DeadHarbor" and not menu and not pvp
+end
+
 -- Keep the fractional remainder for scheduling, separate from the time the
 -- animation actually advances. A 24 Hz solver on a 40 Hz display would
 -- otherwise fall to 20 Hz, then to 15 Hz at only 30 displayed frames/s.

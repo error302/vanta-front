@@ -2,6 +2,16 @@
 -- Vanta Front: menu-only performance track. No traits or movement logic.
 local Performance = {}
 
+-- Keep small changes relative to the last submitted pose. Sampling the same
+-- absolute clock prevents a missed frame from stretching the gesture.
+function Performance.reusePose(age: number, breathDelta: number, glanceDelta: number, inspectDelta: number): boolean
+	return age >= 0
+		and age < 1 / 30 - 1e-6
+		and math.abs(breathDelta) < 0.018
+		and math.abs(glanceDelta) < 0.005
+		and math.abs(inspectDelta) < 0.002
+end
+
 local function ease01(x: number): number
 	local t = math.clamp(x, 0, 1)
 	return t * t * (3 - 2 * t)

@@ -1,4 +1,24 @@
 local P = require("../src/client/menu/LobbyPerformance")
+assert(not P.reusePose(-1, 0, 0, 0), "time reversal")
+assert(not P.reusePose(1 / 30, 0, 0, 0), "idle deadline")
+assert(not P.reusePose(0.01, 0.02, 0, 0), "breathing limit")
+assert(not P.reusePose(0.01, 0, -0.006, 0), "glance limit")
+assert(not P.reusePose(0.01, 0, 0, 0.003), "inspect limit")
+for _, hz in { 20, 30, 60, 90, 120, 144 } do
+	local last, b, g, i, skipped = -math.huge, 0, 0, 0, 0
+	for frame = 0, 17 * hz - 1 do
+		local time = frame / hz
+		local breath, glance, inspect = P.sample(time, false, true)
+		if P.reusePose(time - last, breath - b, glance - g, inspect - i) then
+			skipped += 1
+			assert(time - last < 1 / 30, "bounded age")
+		else
+			last, b, g, i = time, breath, glance, inspect
+		end
+	end
+	assert(if hz <= 30 then skipped == 0 else skipped > 0, "reuse only above 30 Hz")
+	print(hz, "Hz poses reused", skipped, "of", 17 * hz)
+end
 for _, nova in { false, true } do
 	local period = if nova then 13 else 17
 	for i = 0, 2400 do
