@@ -96,6 +96,24 @@ for _, side in { -1, 1 } do
 		assert(p:FindFirstChildOfClass("SpecialMesh"), "missing contour")
 	end
 end
+local portraitSource = I("Model")
+local face = I("MeshPart")
+face.Name, face.MeshId, face.TextureID, face.Parent =
+	"Head", "rbxassetid://133357395561241", "rbxassetid://89295409929553", portraitSource
+local actual = I("Model")
+local faceParts, faceFrames, faceBones = {}, {}, {}
+local portraitFace = module("ZeroShell")(faceParts, faceFrames, faceBones, portraitSource)
+portraitFace.Parent = actual
+module("ZeroGear")(actual, faceParts, faceFrames, faceBones)
+assert(
+	portraitFace ~= face and portraitFace:GetAttribute("VFCyberFace") and portraitFace.TextureID == face.TextureID,
+	"imported ZERO face"
+)
+assert(not actual:FindFirstChild("Cushion") and not portraitFace:FindFirstChild("Cowl"), "helmet components overlap")
+for i, part in faceParts do
+	safe(part)
+	assert(faceFrames[i] and faceBones[i], "head rig binding")
+end
 local rig = I("Model")
 local parts, offsets, bones = {}, {}, {}
 local head = module("ZeroShell")(parts, offsets, bones)
@@ -117,17 +135,14 @@ if require("@lune/process").args[1] == "export" then
 			if p:IsA("BasePart") then
 				local mesh = p:FindFirstChildOfClass("SpecialMesh")
 				local shape = if mesh then "Mesh" .. mesh.MeshType.Name else p.Shape.Name
-				table.insert(
-					list,
-					{
-						p.Name,
-						{ p.Size.X, p.Size.Y, p.Size.Z },
-						{ p.CFrame:GetComponents() },
-						p.Color:ToHex(),
-						p.Material.Name,
-						shape,
-					}
-				)
+				table.insert(list, {
+					p.Name,
+					{ p.Size.X, p.Size.Y, p.Size.Z },
+					{ p.CFrame:GetComponents() },
+					p.Color:ToHex(),
+					p.Material.Name,
+					shape,
+				})
 			end
 		end
 		return list

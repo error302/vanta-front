@@ -31,18 +31,34 @@ local function strip(parent: Instance, name: string, height: number)
 	box.LayoutOrder = 1
 	return box
 end
-local function mount(parent: ScrollingFrame, ctx: any, w: number)
-	local compact = w < 700 or ctx.layout.height < 520
-	local rowH = if compact then 50 else math.clamp(math.floor(ctx.layout.height * 0.077), 58, 78)
+local function layout(w: number, h: number, percent: number)
+	local scale = math.clamp(percent, theme.TextScale.Min, theme.TextScale.Max) / 100
+	local footer = math.clamp(math.floor(h * 0.11), 44, 60)
+	local window = math.max(44, h - 52 - footer)
+	local visible = math.clamp(math.floor(window / 44), 1, #modes.Order)
+	local row = math.clamp(math.floor(window / visible), 44, math.ceil(78 * scale))
+	window = visible * row
+	return {
+		footer = footer,
+		top = 44,
+		window = window,
+		row = row,
+		height = row * #modes.Order,
+		scale = scale,
+		tiny = w < 300,
+	}
+end
+
+local function mount(parent: Instance, ctx: any, w: number, dock: Instance, plan: any)
+	local rowH = plan.row
 	local mask = player:GetAttribute("VFQuickModes") or modes.All
-	local box = strip(parent, "QuickPlay", 52 + (rowH + 4) * #modes.Order)
-	local tiny = w < 480
-	local header =
-		label(box, "", 0, 0, UDim.new(1, if tiny then -218 else -294), 44, if compact then 13 else 16, palette.Amber)
+	local box = strip(parent, "QuickPlay", plan.height)
+	local tiny = plan.tiny
+	local header = label(dock, "", 0, 0, UDim.new(1, -112), 44, if tiny then 12 else 15, palette.Amber)
 	local markers = {}
+	local rows = {}
 	local find: TextButton
 	local clear: TextButton
-	local firstRow: TextButton?
 	local function update(value: number, save: boolean)
 		mask = value
 		local count = 0
@@ -55,136 +71,129 @@ local function mount(parent: ScrollingFrame, ctx: any, w: number)
 				count += 1
 			end
 		end
-		header.Text = (if tiny then "" else "QUICK PLAY     ") .. count .. " / " .. #modes.Order
+		header.Text = (if w < 244 then "" else "MODES    ")
+			.. count
+			.. " / "
+			.. #modes.Order
+			.. (if w >= 365 then "       2–12 PLAYERS" else "")
 		find.Interactable = count > 0
 		find.Selectable = count > 0
-		-- Keep a route back to Select All even when Find Match is disabled.
-		if firstRow then
-			firstRow.NextSelectionUp = if count > 0 then find else clear
-		end
-		clear.NextSelectionRight = if count > 0 then find else nil
 		find.BackgroundTransparency = if count > 0 then 0 else 0.67
 		find.Text = if count > 0 then "FIND MATCH" else "SELECT MODE"
+		rows[#rows].NextSelectionDown = if count > 0 then find else clear
 		if save then
 			ctx.actions.queue("filter", mask)
 		end
 	end
-	local function action(name: string, text: string, right: number, width: number, callback: () -> ())
-		return C.Button(box, {
-			name = name,
-			text = text,
-			primary = name == "FindMatch",
-			size = UDim2.fromOffset(width, 44),
-			position = UDim2.new(1, -right - width, 0, 0),
-			textSize = if compact then 12 else 15,
-			onActivate = callback,
-		})
-	end
-	local wide = if tiny then 98 else 116
-	local small = if tiny then 50 else 68
-	find = action("FindMatch", "FIND MATCH", 0, wide, function()
-		if modes.ValidFilter(mask) then
-			ctx.actions.queue("queue", mask)
-		end
-	end)
-	clear = action("ClearModes", "CLEAR", wide + 6, small, function()
-		update(0, true)
-	end)
-	local all = action(
-		"AllModes",
-		if tiny then "ALL" else "SELECT ALL",
-		wide + small + 12,
-		if tiny then 46 else 92,
-		function()
+	find = C.Button(dock, {
+		name = "FindMatch",
+		text = "FIND MATCH",
+		primary = true,
+		position = UDim2.new(0, 0, 1, -plan.footer),
+		size = UDim2.new(1, 0, 0, plan.footer),
+		textSize = if tiny then 16 else 21,
+		onActivate = function()
+			if modes.ValidFilter(mask) then
+				ctx.actions.queue("queue", mask)
+			end
+		end,
+	})
+	clear = C.Button(dock, {
+		name = "ClearModes",
+		text = "CLEAR",
+		position = UDim2.new(1, -56, 0, 0),
+		size = UDim2.fromOffset(56, 44),
+		textSize = 13,
+		strokeOnlyHover = true,
+		onActivate = function()
+			update(0, true)
+		end,
+	})
+	local all = C.Button(dock, {
+		name = "AllModes",
+		text = "ALL",
+		position = UDim2.new(1, -104, 0, 0),
+		size = UDim2.fromOffset(44, 44),
+		textSize = 13,
+		strokeOnlyHover = true,
+		onActivate = function()
 			update(modes.All, true)
-		end
-	)
-	all.NextSelectionRight, clear.NextSelectionLeft, find.NextSelectionLeft = clear, all, clear
-	local previous = find
+		end,
+	})
+	all.NextSelectionRight, clear.NextSelectionLeft = clear, all
 	for i, id in modes.Order do
 		local spec = modes.Get(id)
 		local row = C.Button(box, {
 			name = "Filter_" .. id,
 			text = "",
-			position = UDim2.fromOffset(0, 52 + (i - 1) * (rowH + 4)),
-			size = UDim2.new(1, 0, 0, rowH),
+			position = UDim2.fromOffset(0, (i - 1) * rowH),
+			size = UDim2.new(1, -4, 0, rowH),
 			accent = palette.Amber,
+			strokeOnlyHover = true,
 			onActivate = function()
 				update(bit32.bxor(mask, modes.Bits[id]), true)
 			end,
 		})
-		local band = C.Frame(row, { size = UDim2.new(0, 3, 1, 0), color = palette.Amber })
-		emblem(row, id, rowH - 6).Position = UDim2.fromOffset(9, 3)
-		local x = rowH + 15
-		local title = label(
-			row,
-			spec.label,
-			x,
-			math.floor(rowH * 0.09),
-			UDim.new(1, -x - (if tiny then 84 else 144)),
-			math.floor(rowH * 0.43),
-			if compact then 15 else 19,
-			palette.Text
-		)
+		local artSize = math.min(rowH - 6, if tiny then 33 else 62)
+		local x = artSize + (if tiny then 6 else 15)
+		local band = C.Frame(row, {
+			size = UDim2.new(1, 0, 0, 1),
+			position = UDim2.new(0, 0, 1, -1),
+			transparency = 0.76,
+			color = palette.Muted,
+		})
+		emblem(row, id, artSize).Position = UDim2.fromOffset(0, math.floor((rowH - artSize) / 2))
+		local font = math.clamp(math.floor((w - x - 32) / 9), 12, math.round((if tiny then 14 else 18) * plan.scale))
+		local title = label(row, spec.label, x, 0, UDim.new(1, -x - 28), math.floor(rowH * 0.59), font, palette.Text)
 		local objective = label(
 			row,
 			spec.objective,
 			x,
-			math.floor(rowH * 0.5),
-			UDim.new(1, -x - 52),
-			math.floor(rowH * 0.39),
-			if compact then 12 else 15,
+			math.floor(rowH * 0.53),
+			UDim.new(1, -x - 24),
+			math.floor(rowH * 0.42),
+			if tiny then 11 else math.round(13 * plan.scale),
 			palette.Muted
 		)
 		objective.FontFace = C.Face(Enum.FontWeight.Medium)
-		local capacity = label(
-			row,
-			if tiny then "2–12" else "2–12 PLAYERS",
-			0,
-			0,
-			UDim.new(0, if tiny then 40 else 96),
-			if tiny then 26 else rowH,
-			if compact then 12 else 14,
-			palette.Muted
-		)
-		capacity.Position = UDim2.new(1, if tiny then -84 else -143, 0, 0)
 		local check = C.Frame(
 			row,
-			{ color = palette.Ink, size = UDim2.fromOffset(20, 20), position = UDim2.new(1, -36, 0.5, -10) }
+			{ color = palette.Ink, size = UDim2.fromOffset(16, 16), position = UDim2.new(1, -22, 0.5, -8) }
 		)
-		C.Stroke(check, palette.Muted, 0.18, 1)
+		C.Stroke(check, palette.Muted, 0.32, 1)
 		local fill = C.Frame(check, { color = palette.Amber, size = UDim2.fromScale(1, 1) })
-		for _, piece in { { 5, 10, 7, 45 }, { 9, 9, 11, -48 } } do
+		for _, piece in { { 2, 8, 6, 45 }, { 5, 7, 10, -48 } } do
 			C.Frame(fill, {
 				color = palette.Ink,
-				size = UDim2.fromOffset(piece[3], 3),
-				position = UDim2.fromOffset(piece[1] - 2, piece[2]),
+				size = UDim2.fromOffset(piece[3], 2),
+				position = UDim2.fromOffset(piece[1], piece[2]),
 			}).Rotation =
 				piece[4]
 		end
-		if i == 1 then
-			firstRow = row
-			all.NextSelectionDown, clear.NextSelectionDown = row, row
+		row.NextSelectionUp = rows[i - 1] or clear
+		if i > 1 then
+			rows[i - 1].NextSelectionDown = row
 		end
-		previous.NextSelectionDown = row
-		row.NextSelectionUp = previous
-		previous = row
+		rows[i] = row
 		markers[id] = { fill = fill, band = band, title = title }
 	end
+	all.NextSelectionDown, clear.NextSelectionDown = rows[1], rows[1]
+	find.NextSelectionUp = rows[#rows]
 	update(mask, false)
+	return { find = find, clear = clear, all = all, rows = rows }
 end
-local function ballot(parent: ScrollingFrame, ctx: any, w: number, mode: string, token: number)
+local function ballot(parent: Instance, ctx: any, w: number, mode: string, token: number)
 	local party = ctx.party()
 	local rows = if #party.members > 1 then math.ceil(#party.members / 2) else 0
-	local box = strip(parent, "Matchmaking", 54 + rows * 24)
+	local box = strip(parent, "Matchmaking", 116 + rows * 24)
 	emblem(box, mode, 48)
-	local status = label(box, "", 56, 0, UDim.new(1, -180), 25, if w < 600 then 14 else 18, palette.Text)
-	local agreed = label(box, "", 56, 24, UDim.new(1, -180), 24, 12, palette.Muted)
+	local status = label(box, "", 56, 0, UDim.new(1, -56), 25, if w < 260 then 13 else 18, palette.Text)
+	local agreed = label(box, "", 56, 24, UDim.new(1, -56), 24, 12, palette.Muted)
 	local button = C.Button(box, {
 		name = "VoteRandom",
 		text = "RANDOM",
-		size = UDim2.fromOffset(112, 44),
-		position = UDim2.new(1, -112, 0, 2),
+		size = UDim2.new(1, 0, 0, 44),
+		position = UDim2.fromOffset(0, 58 + rows * 24),
 		textSize = 13,
 		onActivate = function()
 			ctx.actions.vote(token, "Random")
@@ -213,7 +222,9 @@ local function ballot(parent: ScrollingFrame, ctx: any, w: number, mode: string,
 			mode = current
 			emblem(box, mode, 48)
 		end
-		status.Text = modes.Get(mode).label .. "   /   " .. count .. " OF 12"
+		status.Text = if w < 300
+			then string.format("%s    %d/12", names[table.find(modes.Order, mode) or 1], count)
+			else modes.Get(mode).label .. "   /   " .. count .. " OF 12"
 		agreed.Text = (if rows > 0 then "PARTY   " else "") .. table.concat(chosen, "   ")
 		button.Text = (if player:GetAttribute("VFVoteChoice") == "Random" then "✓  " else "")
 			.. "RANDOM   "
@@ -227,4 +238,4 @@ local function ballot(parent: ScrollingFrame, ctx: any, w: number, mode: string,
 	refresh()
 	return refresh
 end
-return { Mount = mount, Ballot = ballot }
+return { Layout = layout, Mount = mount, Ballot = ballot }

@@ -20,6 +20,7 @@ export type Handle = {
 	celebrate: (promoted: boolean, reduced: boolean) -> (),
 }
 
+local insignia = require(script.Parent.RankInsignia)
 local RankBadge = {}
 
 local function hex(value: string): Color3
@@ -84,10 +85,6 @@ function RankBadge.Build(parent: Instance, layout: MenuTheme.Layout, onActivate:
 	emblem.BorderSizePixel = 0
 	emblem.Size = UDim2.fromOffset(24, 24)
 	emblem.Parent = button
-	local ring1, ring1Stroke = diamond(emblem, false)
-	local ring2, ring2Stroke = diamond(emblem, false)
-	local ring3, ring3Stroke = diamond(emblem, false)
-	local core, _coreStroke = diamond(emblem, true)
 	local pulse, pulseStroke = diamond(emblem, false)
 	pulse.Name = "Pulse"
 	pulse.Visible = false
@@ -171,17 +168,12 @@ function RankBadge.Build(parent: Instance, layout: MenuTheme.Layout, onActivate:
 		-- (1, -16) addresses the badge's right edge because AnchorPoint is (1, 0).
 		button.Position = UDim2.new(1, -16, 0, math.round((nextLayout.topBar - height) / 2))
 
-		emblemSize = math.clamp(math.round(26 * math.max(0.8, scale)), 22, 32)
+		emblemSize = math.clamp(height - 2, 26, 46)
 		emblem.Size = UDim2.fromOffset(emblemSize, emblemSize)
 		local pad = math.max(4, math.round(4 * scale))
 		emblem.Position = UDim2.fromOffset(pad, math.round((height - emblemSize) / 2))
 		-- The mark is a rotated square: 0.72 keeps its diagonal inside the frame.
 		markSize = math.max(6, math.round(emblemSize * 0.72))
-		ring1.Size = UDim2.fromOffset(markSize, markSize)
-		ring2.Size = UDim2.fromOffset(math.round(markSize * 0.7), math.round(markSize * 0.7))
-		ring3.Size = UDim2.fromOffset(math.round(markSize * 0.44), math.round(markSize * 0.44))
-		core.Size = UDim2.fromOffset(math.max(4, math.round(markSize * 0.22)), math.max(4, math.round(markSize * 0.22)))
-
 		local columnX = pad + emblemSize + math.max(4, math.round(5 * scale))
 		local columnWidth = math.max(20, width - columnX - pad)
 		local rankSize = math.clamp(math.round(11 * scale), 11, 13)
@@ -231,13 +223,8 @@ function RankBadge.Build(parent: Instance, layout: MenuTheme.Layout, onActivate:
 		fill.Size = UDim2.fromScale(progress.fraction, 1)
 		glow.BackgroundColor3 = accent
 		focusStroke.Color = accent
-		ring1Stroke.Color = accent
-		ring2Stroke.Color = accent
-		ring3Stroke.Color = accent
 		pulseStroke.Color = accent
-		core.BackgroundColor3 = accent
-		ring2.Visible = progress.rank.rings >= 2
-		ring3.Visible = progress.rank.rings >= 3
+		insignia(emblem, progress.rank.index, true)
 	end
 
 	handle.layout = applyLayout

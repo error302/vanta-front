@@ -10,6 +10,9 @@ local build = require(shared.ArenaScenery)
 local layout = require(shared.ArenaLayout)
 local harbor = require(shared.DeadHarbor)
 local run = game:GetService("RunService")
+local motion = require(shared.PresentationMotion)
+local levels = require(shared.EffectLevels)
+local guiService = game:GetService("GuiService")
 type Paint = { gui: SurfaceGui, normal: Vector3, center: Vector3, radius: number, limit: number }
 
 -- Repeat the route number at both the approach and the destination.
@@ -66,9 +69,38 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 	local forward = Vector3.zero
 	local lastFov, lastSize = 0, Vector2.zero
 	local elapsed = 0
+	local exposure: number? = nil
+	local shade, sampleAt = 0, 0
+	local probe = RaycastParams.new()
+	probe.RespectCanCollide = true
 	run.Heartbeat:Connect(function(dt)
 		local cam = workspace.CurrentCamera
-		if not cam or #paint == 0 or quality.menuOpen() then
+		if not cam or quality.menuOpen() then
+			exposure = nil
+			return
+		end
+		-- One slow overhead probe, no screen readback, no brightness pumping on turns.
+		local baseline = exposure
+		if baseline then
+			local now = os.clock()
+			if now >= sampleAt then
+				sampleAt = now + .30
+				shade = 0
+				if current ~= "" and not quality.low() and not quality.constrained() and not guiService.ReducedMotionEnabled
+					and not player:GetAttribute("VFReducedMotion") then
+					local flash = levels.Flash(player:GetAttribute("VFReduceFlash"), player:GetAttribute("VFReducedFlash"))
+					local hit = workspace:Raycast(cam.CFrame.Position, Vector3.yAxis * 26, probe)
+					if hit and hit.Instance.Anchored and hit.Instance.Transparency < .4 then
+						shade = .16 * flash
+					end
+				end
+			end
+			local value = lighting.ExposureCompensation
+			if math.abs(value-baseline-shade) > .001 then
+				lighting.ExposureCompensation = motion.adapt(value, baseline+shade, dt)
+			end
+		end
+		if #paint == 0 then
 			return
 		end
 		elapsed += dt
@@ -186,14 +218,17 @@ return function(air: Atmosphere, grade: ColorCorrectionEffect)
 				grade.Saturation = if tier == 1 then -0.04 else -0.08
 			end
 			local dockFill = tier == 1 and key ~= "" and id == "BlackoutPier"
-			lighting.ExposureCompensation = if practice then 0.16 elseif dockFill then 0.68 else p[5]
+			local target = if practice then .16 elseif unlit then .32 elseif dockFill then .68 else p[5]
+			if exposure ~= target then
+				exposure, shade, sampleAt = target, 0, 0
+				lighting.ExposureCompensation = target
+			end
 			lighting.Ambient = if tier == 1 and key ~= ""
 				then Color3.fromHex(p[2]):Lerp(Color3.fromHex("B7CCE0"), 0.44)
 				else Color3.fromHex(p[2])
 			if unlit then
 				lighting.Ambient = Color3.fromHex("91A6B9")
 				lighting.OutdoorAmbient = Color3.fromHex("A3BACD")
-				lighting.ExposureCompensation = 0.32
 			elseif dockFill then
 				lighting.Ambient = Color3.fromHex("C0D9E0")
 				lighting.OutdoorAmbient = Color3.fromHex("BED7DB")

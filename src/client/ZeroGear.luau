@@ -95,38 +95,48 @@ local function fit(suit: Model, parts: { BasePart }, centers: { CFrame }, bones:
 	add("Radio", v(0.211, 0.483, 0.245), cf(-0.538, 4.243, 0.457) * rot(-0.14, 0.21, 0), rubber, nil, true)
 	add("Aerial", v(0.04, 0.55, 0.04), cf(-0.614, 4.668, 0.42) * rot(-0.06, 0, 0.14), web, barrel)
 	add("Band", v(0.047, 0.079, 0.047), cf(-0.64, 4.848, 0.41) * rot(-0.06, 0, 0.14), ember, barrel)
-	bone = "Head"
-	-- Nape guard, raised rain channels and a pivoting communications headset.
-	add("Nape", v(0.81, 0.42, 0.36), cf(0, 5.22, 0.364) * rot(-0.29, 0, 0), shell, dome, true)
-	add("Tensioner", v(0.463, 0.147, 0.124), cf(0, 5.315, 0.524), rubber)
-	add("Adjuster", v(0.172, 0.058, 0.172), cf(0, 5.306, 0.589) * rot(math.pi / 2, 0, 0), trim, barrel, true)
-	add("Dial", v(0.11, 0.062, 0.11), cf(0, 5.306, 0.61) * rot(math.pi / 2, 0, 0), web, barrel)
-	-- Sit above the cowl ellipse so the recognition patch reads from the chase camera.
-	local crown = cf(0, 5.788, 0.48) * rot(-0.70, 0, 0)
-	add("Patch", v(0.346, 0.187, 0.052), crown, rubber)
-	for i = -1, 1 do
-		add("PatchBar", v(0.258, 0.022, 0.02), crown * cf(0, i * 0.048, 0.027), if i == 0 then sage else alloy)
-	end
-	add("Bridge", v(0.218, 0.085, 0.371), cf(0, 5.918, -0.111) * rot(-0.17, 0, 0), web, dome, true)
-	for _, s in { -1, 1 } do
-		add("RearBand", v(0.414, 0.103, 0.064), cf(s * 0.341, 5.311, 0.41) * rot(0, s * 0.714, 0), rubber)
-		add("Bail", v(0.078, 0.301, 0.09), cf(s * 0.528, 5.367, 0.167) * rot(0.19, 0, -s * 0.193), trim, nil, true)
-		add("Channel", v(0.136, 0.105, 0.675), cf(s * 0.327, 5.811, 0.107) * rot(0.18, 0, s * -0.67), trim, dome, true)
-		local rail = cf(s * 0.341, 5.601, 0.48) * rot(-0.21, s * 0.72, 0)
-		add("NapeRail", v(0.29, 0.147, 0.078), rail, web)
-		add(
-			"RailFastener",
-			v(0.063, 0.032, 0.063),
-			rail * cf(s * 0.069, 0, 0.043) * rot(math.pi / 2, 0, 0),
-			alloy,
-			barrel,
-			true
-		)
-		local ear = cf(s * 0.492, 5.216, 0.066) * rot(-0.24, 0, math.pi / 2)
-		add("Cushion", v(0.485, 0.211, 0.405), ear, rubber, barrel)
-		add("Receiver", v(0.449, 0.178, 0.346), ear * cf(0, -s * 0.101, 0), sage, barrel, true)
-		add("Filter", v(0.261, 0.071, 0.239), ear * cf(0, -s * 0.195, 0), web, barrel, true)
-		add("Bolt", v(0.086, 0.041, 0.086), ear * cf(0, -s * 0.23, 0), trim, barrel, true)
+	local head = suit:FindFirstChild("Head")
+	if not head or not head:GetAttribute("VFCyberFace") then
+		bone = "Head"
+		-- Nape guard, raised rain channels and a pivoting communications headset.
+		add("Nape", v(0.81, 0.42, 0.36), cf(0, 5.22, 0.364) * rot(-0.29, 0, 0), shell, dome, true)
+		add("Tensioner", v(0.463, 0.147, 0.124), cf(0, 5.315, 0.524), rubber)
+		add("Adjuster", v(0.172, 0.058, 0.172), cf(0, 5.306, 0.589) * rot(math.pi / 2, 0, 0), trim, barrel, true)
+		add("Dial", v(0.11, 0.062, 0.11), cf(0, 5.306, 0.61) * rot(math.pi / 2, 0, 0), web, barrel)
+		-- Sit above the cowl ellipse so the recognition patch reads from the chase camera.
+		local crown = cf(0, 5.788, 0.48) * rot(-0.70, 0, 0)
+		add("Patch", v(0.346, 0.187, 0.052), crown, rubber)
+		for i = -1, 1 do
+			add("PatchBar", v(0.258, 0.022, 0.02), crown * cf(0, i * 0.048, 0.027), if i == 0 then sage else alloy)
+		end
+		add("Bridge", v(0.218, 0.085, 0.371), cf(0, 5.918, -0.111) * rot(-0.17, 0, 0), web, dome, true)
+		for _, s in { -1, 1 } do
+			add("RearBand", v(0.414, 0.103, 0.064), cf(s * 0.341, 5.311, 0.41) * rot(0, s * 0.714, 0), rubber)
+			add("Bail", v(0.078, 0.301, 0.09), cf(s * 0.528, 5.367, 0.167) * rot(0.19, 0, -s * 0.193), trim, nil, true)
+			add(
+				"Channel",
+				v(0.136, 0.105, 0.675),
+				cf(s * 0.327, 5.811, 0.107) * rot(0.18, 0, s * -0.67),
+				trim,
+				dome,
+				true
+			)
+			local rail = cf(s * 0.341, 5.601, 0.48) * rot(-0.21, s * 0.72, 0)
+			add("NapeRail", v(0.29, 0.147, 0.078), rail, web)
+			add(
+				"RailFastener",
+				v(0.063, 0.032, 0.063),
+				rail * cf(s * 0.069, 0, 0.043) * rot(math.pi / 2, 0, 0),
+				alloy,
+				barrel,
+				true
+			)
+			local ear = cf(s * 0.492, 5.216, 0.066) * rot(-0.24, 0, math.pi / 2)
+			add("Cushion", v(0.485, 0.211, 0.405), ear, rubber, barrel)
+			add("Receiver", v(0.449, 0.178, 0.346), ear * cf(0, -s * 0.101, 0), sage, barrel, true)
+			add("Filter", v(0.261, 0.071, 0.239), ear * cf(0, -s * 0.195, 0), web, barrel, true)
+			add("Bolt", v(0.086, 0.041, 0.086), ear * cf(0, -s * 0.23, 0), trim, barrel, true)
+		end
 	end
 	for _, s in { -1, 1 } do
 		local side = if s == 1 then "Right" else "Left"

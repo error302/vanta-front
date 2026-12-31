@@ -67,6 +67,21 @@ function glove.make(side: number): Model
 end
 
 function glove.finishSleeve(sleeve: Model)
+	-- Replace the three long, straight sections with overlapping anatomical volumes.
+	-- X runs along the forearm in the source band frame. Keep the cuff and watch rigid.
+	for _, part in sleeve:GetChildren() do
+		if part:IsA("Part") and part.Name == "Cuff" and part.Size.X > 0.8 then
+			local z = part.Position.Z
+			local forearm = z < 1.4
+			part.Size = if forearm
+				then v(1.94, 0.439, 0.407)
+				elseif z < 2 then v(1.80, 0.497, 0.465)
+				else v(2.35, 0.539, 0.514)
+			part.CFrame *= rot(0, if forearm then 0.028 else -0.022, if forearm then -0.036 else 0.018)
+			part.Material = Enum.Material.Fabric
+			curve(part)
+		end
+	end
 	local guard = sleeve:FindFirstChild("ForearmPlate")
 	if guard and guard:IsA("BasePart") then
 		guard.Size = v(0.165, 0.055, 0.66)

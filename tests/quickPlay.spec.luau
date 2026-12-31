@@ -80,10 +80,16 @@ for _, viewport in { { 542, 374 }, { 677, 338 }, { 1024, 768 }, { 1920, 1080 } }
 			end,
 		},
 	}
-	local width = viewport[1] - 80
-	quick.Mount({}, ctx, width)
+	local width = math.clamp(math.floor(viewport[1] * 0.375), 186, 480)
+	local plan = quick.Layout(width, viewport[2] - 96, theme.TextScale.Default)
+	assert(plan.scale == 1 and quick.Layout(width, 900, 130).scale == 1.3, "menu percentage to text multiplier")
+	assert(plan.window >= 44 and plan.row >= 44 and plan.footer >= 44, "reachable touch controls")
+	quick.Mount({}, ctx, width, {}, plan)
 	local first, find, clear, all = buttons.Filter_TDM, buttons.FindMatch, buttons.ClearModes, buttons.AllModes
-	assert(#crests == 6 and find.NextSelectionDown == first and first.NextSelectionUp == find, "initial focus links")
+	assert(
+		#crests == 6 and find.NextSelectionUp == buttons["Filter_FREE FOR ALL"] and first.NextSelectionUp == clear,
+		"initial focus links"
+	)
 	find.click()
 	assert(request == "queue" and choice == 7, "saved three-mode filter")
 	clear.click()
@@ -100,10 +106,13 @@ for _, viewport in { { 542, 374 }, { 677, 338 }, { 1024, 768 }, { 1920, 1080 } }
 	buttons.Filter_DOMINATION.click()
 	buttons.Filter_RELAY.click()
 	find.click()
-	assert(request == "queue" and choice == 7 and first.NextSelectionUp == find, "reselect three")
+	assert(
+		request == "queue" and choice == 7 and buttons["Filter_FREE FOR ALL"].NextSelectionDown == find,
+		"reselect three"
+	)
 	all.click()
-	assert(choice == modes.All and find.Selectable and clear.NextSelectionRight == find, "select all")
-	local prior = find
+	assert(choice == modes.All and find.Selectable and all.NextSelectionRight == clear, "select all")
+	local prior = clear
 	for i, key in modes.Order do
 		local row = buttons["Filter_" .. key]
 		assert(

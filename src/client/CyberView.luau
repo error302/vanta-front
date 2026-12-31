@@ -119,7 +119,7 @@ local function create(feet: typeof(Footwork.localFeet), observer: boolean)
 		if id ~= "op_zero" then
 			skins.Head = harborKit(id, suit, parts, centers, bones)
 		else
-			local head = shell(parts, centers, bones)
+			local head = shell(parts, centers, bones, body)
 			head.Parent = suit
 			skins.Head = head
 			if not observer then

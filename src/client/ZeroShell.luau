@@ -5,7 +5,7 @@ local v, cf, rot = Vector3.new, CFrame.new, CFrame.Angles
 local metal, rubber = Enum.Material.Metal, Enum.Material.Rubber
 local fabric, ceramic = Enum.Material.Fabric, Enum.Material.SmoothPlastic
 
-return function(parts: { BasePart }, offsets: { CFrame }, bones: { string }): BasePart
+return function(parts: { BasePart }, offsets: { CFrame }, bones: { string }, body: Instance?): BasePart
 	local root: BasePart? = nil
 	local function shell(
 		name: string,
@@ -29,6 +29,23 @@ return function(parts: { BasePart }, offsets: { CFrame }, bones: { string }): Ba
 		table.insert(offsets, cf(0, 5.32, -0.025) * pose)
 		table.insert(bones, "Head")
 		return p
+	end
+	-- The original Cyber District face, curls and visor are a single UV-mapped mesh.
+	-- The rain helmet below remains available for a missing art library.
+	local source = body and body:FindFirstChild("Head", true)
+	if source and source:IsA("MeshPart") and source.MeshId ~= "" and source.TextureID ~= "" then
+		local face = source:Clone()
+		face.Anchored, face.CanCollide, face.CanQuery, face.CanTouch = true, false, false, false
+		face.Color = Color3.fromHex("805543")
+		face.Material = ceramic
+		face:SetAttribute("VFCyberFace", true)
+		root = face
+		table.insert(parts, face)
+		table.insert(offsets, cf(0, 5.315, -0.032) * rot(0, math.pi, 0))
+		table.insert(bones, "Head")
+		shell("Neck", v(0.57, 0.54, 0.55), cf(0, -0.51, 0.052), "392820", ceramic)
+		shell("Fold", v(0.79, 0.263, 0.77), cf(0, -0.55, 0.045) * rot(0.06, 0, -0.11), "161B25", fabric)
+		return face
 	end
 	local head = shell("Head", v(0.867, 1.108, 0.983), cf(0, -0.018, 0.006), "171F27", fabric)
 	root = head

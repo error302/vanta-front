@@ -57,7 +57,7 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 		piece(source, "ARC7", cf(0, -0.02, -0.1627) * cyber.flip)
 	end
 	if operatorId == "op_zero" then
-		local head = require(client.ZeroShell)(parts, offsets, bones)
+		local head = require(client.ZeroShell)(parts, offsets, bones, body)
 		head.Parent = model
 		require(client.ZeroGear)(model, parts, offsets, bones)
 	else
@@ -107,7 +107,7 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
 		local mount = cf(0, 4.31, 0)
 			* rot(
 				-0.36 + 0.018 * breath + 0.14 * inspect,
-				0.64 + 0.02 * glance + 0.22 * inspect,
+				(if operatorId == "op_zero" then 1.26 else 0.64) + 0.02 * glance + 0.22 * inspect,
 				-0.12 + 0.008 * breath
 			)
 			* cf(0.36, -0.23 + 0.008 * breath + 0.10 * inspect, -0.89)

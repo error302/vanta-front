@@ -6,6 +6,7 @@ local flat = v(1, 0, 1)
 local clips = require(game.ReplicatedStorage.shared.ZeroMotion)
 local AudioMixer = require(game.ReplicatedStorage.shared.AudioMixer)
 local GameAudio = require(script.Parent.GameAudio)
+local blend = require(game.ReplicatedStorage.shared.PresentationMotion)
 local motion = require(game.ReplicatedStorage.shared.OperatorMotion)
 local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 	local params = RaycastParams.new()
@@ -147,7 +148,9 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			if mode == "Airborne" then
 				-- Add the tuck around ZERO's actual hips/knees and carry each
 				-- child through the same arc, retaining native jump animation.
-				local tuck = motion.jump(airTime, root.AssemblyLinearVelocity.Y)
+				local vertical = root.AssemblyLinearVelocity.Y
+				local tuck = motion.jump(airTime, vertical)
+				local landingPrep = blend.prepare(airTime, vertical)
 				if takeoffPending then
 					jumpSpeed = (root.AssemblyLinearVelocity * flat).Magnitude
 					takeoffPending = false
@@ -160,6 +163,11 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 					local hip = f[leg] * v(s * 0.293, 2.764, 0)
 					local knee = f[shin] * v(s * 0.392, 1.56, -0.01)
 					local angle, flex, toe = clips.jumpLeg(tuck, s == jumpSide, jumpSpeed)
+					-- Unfold the lead leg, flex the trailing knee and level the soles before contact.
+					local brace = if s == jumpSide then .08 else .16
+					angle += landingPrep * brace
+					flex -= landingPrep * (brace + .11)
+					toe += landingPrep * .11
 					local ankle = f[side .. "Foot"] * v(s * 0.47, 0.448, 0)
 					local fold = CFrame.new(hip) * CFrame.fromAxisAngle(axis, angle) * CFrame.new(-hip)
 					local bend = fold * CFrame.new(knee) * CFrame.fromAxisAngle(axis, flex) * CFrame.new(-knee)
@@ -248,7 +256,8 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 		-- Carry weight on one hip. Keep the lead leg clear of the pack
 		-- in the rear camera while the chest stays oriented toward the view.
 		local bias = lead * skid * (1 - low)
-		local pivot = floor + up * (height + (0.62 + 0.105 * hipRise * amount - height) * ground)
+		local rootShift, reachScale = blend.travel(phase, speed, bendWeight, lateral)
+		local pivot = floor + travel * rootShift * (1-skid) * (1-low) + up * (height + (0.62 + 0.105 * hipRise * amount - height) * ground)
 			+ facing.RightVector * (0.058 * sway - 0.16 * bias - 0.10 * corner)
 		local spine = CFrame.new(pivot)
 			* facing
@@ -314,7 +323,7 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 			local shoeLift, shoePitch = clips.foot(u, run, bendWeight)
 			local toe, bank = clips.ankle(u, shoePitch * amount * (1 - skid) * (1 - low), forwardStep, sideStep)
 			local lift = shoeLift * amount * 3.2
-			local reach = stride * stance * 0.5 * amount
+			local reach = stride * stance * 0.5 * amount * reachScale
 			local home = floor + facing.RightVector * (0.43 * s)
 			home += (facing.RightVector * 0.105 - facing.LookVector * 0.32) * s * hold * (1 - amount)
 			local lane = home + (facing.RightVector * 0.17 + facing.LookVector * 0.36) * s * lateral
@@ -346,7 +355,11 @@ local function new(emitSteps: boolean?, stepOrigin: (() -> Vector3?)?)
 				+ acrossSlide * s * (if s == lead then 1.05 else 0.48)
 			goal = goal:Lerp(shoe, skid):Lerp(crawl, low)
 			local hit = workspace:Raycast(goal + up * 1.35, -up * 2.55, params)
-			local normal = if hit and hit.Normal.Y > 0.55 then hit.Normal else up
+			-- Reject steep surfaces and knee-high props as invalid IK support.
+			if hit and (hit.Normal.Y <= .55 or hit.Position.Y - floor.Y > .82) then
+				hit = nil
+			end
+			local normal = if hit then hit.Normal else up
 			-- One surface-tagged footstep per plant. Observer solvers and
 			-- special stances stay silent; this never touches gameplay state.
 			local planted = t < stance and speed > 0.7 and skid < 0.1 and low < 0.5

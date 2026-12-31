@@ -1,0 +1,276 @@
+[
+  {
+    "original": "modern_tactical_vest__plate_carrier.glb",
+    "author": "txyrm70",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "source": "https://sketchfab.com/3d-models/modern-tactical-vest-plate-carrier-abe8e567ae72431384ee7535845b6f45",
+    "sha256": "252df62ecfe58686ad37b9d46c7c09ff636542b0785b599689ffeb3d11efe414",
+    "raw": {
+      "triangles": 29415,
+      "materials": 1,
+      "uv": 1,
+      "dimensions": [
+        0.82959,
+        0.91724,
+        1.0
+      ],
+      "bytes_images": [
+        [
+          4096,
+          4096
+        ]
+      ]
+    },
+    "change": "Centered static study, decimated and downscaled. No skeleton or upload.",
+    "output": "VF_modern_tactical_LOD0.glb",
+    "bytes": 1774420,
+    "checksum": "f1646f55a63558a0930dbc3d917406793c820b72acd478d25ca79731249d712a",
+    "reimport": {
+      "triangles": 7500,
+      "materials": 1,
+      "uv": 1,
+      "dimensions": [
+        0.8263,
+        0.91675,
+        1.00063
+      ],
+      "bytes_images": [
+        [
+          1024,
+          1024
+        ]
+      ]
+    }
+  },
+  {
+    "original": "modern_tactical_vest__plate_carrier.glb",
+    "author": "txyrm70",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "source": "https://sketchfab.com/3d-models/modern-tactical-vest-plate-carrier-abe8e567ae72431384ee7535845b6f45",
+    "sha256": "252df62ecfe58686ad37b9d46c7c09ff636542b0785b599689ffeb3d11efe414",
+    "raw": {
+      "triangles": 29415,
+      "materials": 1,
+      "uv": 1,
+      "dimensions": [
+        0.82959,
+        0.91724,
+        1.0
+      ],
+      "bytes_images": [
+        [
+          4096,
+          4096
+        ]
+      ]
+    },
+    "change": "Centered static study, decimated and downscaled. No skeleton or upload.",
+    "output": "VF_modern_tactical_LOD1.glb",
+    "bytes": 555712,
+    "checksum": "c7656fef41579d0aa30bd885e63024ed6e646a9b4cf9e5525ff7d084a1c9f505",
+    "reimport": {
+      "triangles": 3399,
+      "materials": 1,
+      "uv": 1,
+      "dimensions": [
+        0.82023,
+        0.91472,
+        1.00313
+      ],
+      "bytes_images": [
+        [
+          512,
+          512
+        ]
+      ]
+    }
+  },
+  {
+    "original": "tactical_combat_gloves_3d_model.glb",
+    "author": "txyrm70",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "source": "https://sketchfab.com/3d-models/tactical-combat-gloves-3d-model-fda69c63c472449f8ded80a9e6d91562",
+    "sha256": "e1108cd52183ba96e2385ff1bf81e5d0d106d49e111944eccdead26207ed3e75",
+    "raw": {
+      "triangles": 20544,
+      "materials": 1,
+      "uv": 1,
+      "dimensions": [
+        0.51813,
+        1.40314,
+        0.99951
+      ],
+      "bytes_images": [
+        [
+          1024,
+          1024
+        ]
+      ]
+    },
+    "change": "Centered static study, decimated and downscaled. No skeleton or upload.",
+    "output": "VF_tactical_combat_LOD0.glb",
+    "bytes": 1213948,
+    "checksum": "72bc13af6cb37bff3124cc77591de3416a408bc573e90924de987c9b82386a1f",
+    "reimport": {
+      "triangles": 7500,
+      "materials": 1,
+      "uv": 1,
+      "dimensions": [
+        0.51716,
+        1.40626,
+        1.00052
+      ],
+      "bytes_images": [
+        [
+          1024,
+          1024
+        ]
+      ]
+    }
+  },
+  {
+    "original": "tactical_combat_gloves_3d_model.glb",
+    "author": "txyrm70",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "source": "https://sketchfab.com/3d-models/tactical-combat-gloves-3d-model-fda69c63c472449f8ded80a9e6d91562",
+    "sha256": "e1108cd52183ba96e2385ff1bf81e5d0d106d49e111944eccdead26207ed3e75",
+    "raw": {
+      "triangles": 20544,
+      "materials": 1,
+      "uv": 1,
+      "dimensions": [
+        0.51813,
+        1.40314,
+        0.99951
+      ],
+      "bytes_images": [
+        [
+          1024,
+          1024
+        ]
+      ]
+    },
+    "change": "Centered static study, decimated and downscaled. No skeleton or upload.",
+    "output": "VF_tactical_combat_LOD1.glb",
+    "bytes": 681548,
+    "checksum": "707bee34a257e820fcfb5ed44fab991c7c64256faab5df8b0327883bb2c0e9a7",
+    "reimport": {
+      "triangles": 3399,
+      "materials": 1,
+      "uv": 1,
+      "dimensions": [
+        0.52131,
+        1.40768,
+        1.0099
+      ],
+      "bytes_images": [
+        [
+          512,
+          512
+        ]
+      ]
+    }
+  },
+  {
+    "original": "first-person_arm__hand_-_fingerless_gloves.glb",
+    "author": "txyrm70",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "source": "https://sketchfab.com/3d-models/first-person-arm-hand-fingerless-gloves-1db487dc4cda4c2e93e79e7989eb587d",
+    "sha256": "656d2f2fe1db35add36e77a74d32b22274c5c76616d2be70bb842c9a48103a83",
+    "raw": {
+      "triangles": 16432,
+      "materials": 1,
+      "uv": 1,
+      "dimensions": [
+        0.31494,
+        0.95844,
+        0.99951
+      ],
+      "bytes_images": [
+        [
+          1024,
+          1024
+        ],
+        [
+          1024,
+          1024
+        ]
+      ]
+    },
+    "change": "Centered static study, decimated and downscaled. No skeleton or upload.",
+    "output": "VF_first-person_LOD0.glb",
+    "bytes": 3789188,
+    "checksum": "434775a963882f474ddd9dd18263d95102460e2146b0e8de5f51a097104ab2b5",
+    "reimport": {
+      "triangles": 7500,
+      "materials": 1,
+      "uv": 1,
+      "dimensions": [
+        0.31462,
+        0.95815,
+        0.99936
+      ],
+      "bytes_images": [
+        [
+          1024,
+          1024
+        ],
+        [
+          1024,
+          1024
+        ]
+      ]
+    }
+  },
+  {
+    "original": "first-person_arm__hand_-_fingerless_gloves.glb",
+    "author": "txyrm70",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "source": "https://sketchfab.com/3d-models/first-person-arm-hand-fingerless-gloves-1db487dc4cda4c2e93e79e7989eb587d",
+    "sha256": "656d2f2fe1db35add36e77a74d32b22274c5c76616d2be70bb842c9a48103a83",
+    "raw": {
+      "triangles": 16432,
+      "materials": 1,
+      "uv": 1,
+      "dimensions": [
+        0.31494,
+        0.95844,
+        0.99951
+      ],
+      "bytes_images": [
+        [
+          1024,
+          1024
+        ],
+        [
+          1024,
+          1024
+        ]
+      ]
+    },
+    "change": "Centered static study, decimated and downscaled. No skeleton or upload.",
+    "output": "VF_first-person_LOD1.glb",
+    "bytes": 1055880,
+    "checksum": "7e2e3cf2c4a9e12ee4d9a62763e831e90447d67056e0fe244c7dbf8c0b52deb8",
+    "reimport": {
+      "triangles": 3400,
+      "materials": 1,
+      "uv": 1,
+      "dimensions": [
+        0.31567,
+        0.95138,
+        0.99841
+      ],
+      "bytes_images": [
+        [
+          512,
+          512
+        ],
+        [
+          512,
+          512
+        ]
+      ]
+    }
+  }
+]
