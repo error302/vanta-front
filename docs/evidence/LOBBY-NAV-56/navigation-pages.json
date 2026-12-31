@@ -1,0 +1,5 @@
+{
+  "store": "{\"products\":0,\"availability\":\"CLOSED\",\"store\":true,\"settings\":false}",
+  "settings": "{\"products\":0,\"store\":false,\"settings\":true}",
+  "play": "{\"products\":0,\"store\":false,\"settings\":false}"
+}

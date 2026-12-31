@@ -1,0 +1,20 @@
+DESKTOP=viewport=873, 484 inset=0, 58 navBottom=105.0 helm=137.9 gap=32.9 mouse=true/Enum.MouseBehavior.Default back=nil safe=873, 426
+saved 01_lobby.png (323488 bytes)
+SETTINGS=Success
+saved 03_settings.png (174287 bytes)
+BACK=Success
+OPERATORS=Success
+saved 02_operators.png (349371 bytes)
+PLAY=Success
+DEVICE_SIM_ERROR=open_plugin failed: The action "Device Simulator" (pluginId: DeviceEmulation | itemId: Toggle) is currently disabled, so it cannot be triggered.
+RESIZE=resized 780x520
+NARROW=viewport=373, 252 inset=0, 58 navBottom=146.0 helm=170.9 gap=24.9 mouse=true/Enum.MouseBehavior.Default back=nil safe=373, 194
+saved 09_narrow_lobby.png (76352 bytes)
+NARROW_SETTINGS=Success
+NARROW_SETTINGS_PROBE=viewport=373, 252 inset=0, 58 navBottom=146.0 helm=171.1 gap=25.1 mouse=true/Enum.MouseBehavior.Default back=88, 36 safe=373, 194
+saved 10_narrow_settings.png (51505 bytes)
+NARROW_BACK=Success
+NARROW_OPS=Success
+saved 11_narrow_operators.png (79189 bytes)
+RESTORE=resized 1280x752
+STOPPED_NO_SAVE

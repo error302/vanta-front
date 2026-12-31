@@ -1,0 +1,17 @@
+BASELINE actions=['Bip01 Footsteps|Take 001|BaseLayer', 'Bip01|Take 001|BaseLayer', 'Idle_relaxed.001', 'KinemIQ_Mannequin', 'Walk_forwards.001']
+BASELINE ACTION Idle_relaxed.001 range=0..75 checked=19 hand_verts_inside_torso_worst=687 worst_frame=0 nearest_torso_hand_mm=0.00 ground_min_z=-0.0000 top_z=1.8103 bbox=x[-0.3884,0.3654] y[-0.3334,0.2400] z[-0.0000,1.8103]
+BASELINE ACTION Walk_forwards.001 range=0..39 checked=10 hand_verts_inside_torso_worst=303 worst_frame=28 nearest_torso_hand_mm=0.00 ground_min_z=-0.0000 top_z=1.8495 bbox=x[-0.2751,0.2720] y[-0.5138,0.4685] z[-0.0000,1.8495]
+CAND objects=[('Bip01', 'ARMATURE'), ('m006_hipoly_81_bones_opacity', 'MESH')]
+CAND actions=['ECHO_Idle', 'ECHO_Walk']
+CAND rig bones=80 verts=4752 polys=8684 vgroups=80 unmatched=[] unweighted=0 mods=[('Bip01', 'ARMATURE', 'Bip01')]
+CAND material m006_body textures=[('m006_body_color.tga', True), ('m006_body_normal.tga', True), ('m006_body_specular.tga', True)] principled_connected=True basecolor=True normal=True alpha=False
+CAND material m006_head textures=[('m006_head_color.tga', True), ('m006_head_normal.tga', True), ('m006_head_specular.tga', True)] principled_connected=True basecolor=True normal=True alpha=False
+CAND material m006_opacity textures=[('m006_opacity_color.tga', True)] principled_connected=True basecolor=True normal=False alpha=True
+CANDIDATE ACTION ECHO_Idle range=0..75 checked=76 hand_verts_inside_torso_worst=0 worst_frame=0 nearest_torso_hand_mm=84.47 ground_min_z=-0.0000 top_z=1.8606 bbox=x[-0.3879,0.4200] y[-0.3479,0.2586] z[-0.0000,1.8606]
+CANDIDATE ACTION ECHO_Walk range=0..39 checked=40 hand_verts_inside_torso_worst=0 worst_frame=0 nearest_torso_hand_mm=81.27 ground_min_z=-0.0000 top_z=1.8669 bbox=x[-0.3829,0.3764] y[-0.4952,0.4856] z[-0.0000,1.8669]
+CANDIDATE INCLUSIVE_BBOX x=-0.3879..0.4200 y=-0.4952..0.4856 z=-0.0000..1.8669
+CANDIDATE DIMS width=0.8079 depth=0.9808 height=1.8669
+GLB objects=[('Bip01', 'ARMATURE'), ('Icosphere', 'MESH'), ('m006_hipoly_81_bones_opacity', 'MESH')]
+GLB armatures=[('Bip01', 80)] meshes=[('Icosphere', 42, 80, 0), ('m006_hipoly_81_bones_opacity', 5668, 8684, 3)]
+GLB actions=[('ECHO_Idle', (0.0, 60.0)), ('ECHO_Walk', (0.0, 31.2))]
+GLB materials=['m006_body', 'm006_head', 'm006_opacity'] images=[('m006_body_color.tga', (2048, 2048)), ('m006_body_normal.tga', (2048, 2048)), ('m006_body_specular.tga', (2048, 2048)), ('m006_head_color.tga', (2048, 2048)), ('m006_head_normal.tga', (2048, 2048)), ('m006_head_specular.tga', (2048, 2048)), ('m006_opacity_color.tga', (2048, 2048))]

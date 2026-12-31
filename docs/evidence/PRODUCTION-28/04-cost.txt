@@ -1,0 +1,12 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeRight","2":"Enum.ScreenOrientation.LandscapeRight"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 9.58
+{"list":[["VF_PracticeBot",38,31,0,0],["VF_Training",1278,58,0,0],["DH_Static",1419,1288,172,0],["VF_Opponents",15,0,0,0],["VF_Practice",527,512,0,0],["VF_PulseEffects",10,0,0,0],["VF_Port",189,82,0,0],["local",332,0,0,0],["ECHO_Rig",97,54,0,15],["VF_LinkRadius",33,0,0,0],["NOVA_Rig",132,84,0,15],["VF_Pulse",81,48,0,1],["VF_Glove",28,14,0,0],["VF_Glove",28,14,0,0],["VF_SupportSleeve",18,13,0,0],["VF_TriggerSleeve",18,13,0,0],["KIFARU_Rig",97,57,0,15],["VF_Environment",374,278,0,0]],"base":{"A":[17.1,44.4,54.4,100,29],"E-no-ui":[18.3,39.7,49.2,79,31],"B-no-post":[17.3,45.4,54.2,87,29],"F-normal":[18.5,40.9,50.3,81,31],"D-grade-only":[16.1,49.5,58.7,77,27],"C-no-fx-shadow":[19.2,37.2,46.5,89,32]},"effects":[["SunRays","SunRaysEffect",true],["DepthOfField","DepthOfFieldEffect",false],["Bloom","BloomEffect",true],["ColorCorrection","ColorCorrectionEffect",true],["VF_AdsDepthOfField","DepthOfFieldEffect",false]]}
+{"1":true,"4":"1919, 1079","3":true,"2":"Enum.CameraType.Scriptable"}
+
+Game Stopped
+restored
+Edit

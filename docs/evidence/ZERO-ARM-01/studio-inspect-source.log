@@ -1,0 +1,15 @@
+STUDIOS=[{"file": "ZERO-ARM-01-work.rbxl", "id": "2e603ece-cdbb-444a-b06f-26d34387d75d", "mode": "Edit", "name": "ZERO-ARM-01-work.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}]
+IDENTITY=placeId=0 name=ZERO-ARM-01-work.rbxl
+INSPECT=
+placeId=0
+name=ZERO-ARM-01-work.rbxl
+source=Model
+previewScript=ModuleScript
+idleScript=ModuleScript
+hangArms=true
+deg28=true
+bones=Chest,Clavicle.L,Clavicle.R,Foot.L,Foot.R,Forearm.L,Forearm.R,Hand.L,Hand.R,Head,Neck,Pelvis,Shin.L,Shin.R,Spine,Thigh.L,Thigh.R,UpperArm.L,UpperArm.R
+meshes=female_v006lowresUV.001 t=0.00 size=0.7940043807029724, 0.5647315979003906, 0.2688022553920746 | female_v006lowresUV.0012 t=0.00 size=0.4568626284599304, 0.7812061905860901, 0.2704411745071411 | female_v006lowresUV.0013 t=0.00 size=0.8796708583831787, 0.9716105461120605, 0.24592244625091553 | female_v006lowresUV.0014 t=0.00 size=0.46338769793510437, 1.3026859760284424, 0.35660964250564575 | female_v006lowresUV.0015 t=0.00 size=0.43675801157951355, 0.5958240628242493, 0.3729342818260193 | female_v006lowresUV.0016 t=0.00 size=0.5789573788642883, 1.581871509552002, 0.3646034598350525 | female_v006lowresUV.0017 t=0.00 size=0.33381277322769165, 1.3066428899765015, 0.25283318758010864 | female_v006lowresUV.0018 t=0.00 size=0.0690176710486412, 0.04301762580871582, 0.027017638087272644 | female_v006lowresUV.0019 t=0.00 size=0.5712040662765503, 0.20238986611366272, 0.2968248426914215 | female_v006lowresUV.00110 t=0.00 size=0.0452396497130394, 0.02783036231994629, 0.011009007692337036 | female_v006lowresUV.00111 t=0.00 size=0.1577208787202835, 0.040065646171569824, 0.02018478512763977
+rest span=0.754 HandL=-0.377,420.537,-0.049 HandR=0.377,420.537,-0.049 pelvis=0.000,420.433,0.010
+rest UpperArm.L World=-0.1650000810623169, 420.9775390625, 0.01200003083795309 Transform=0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1
+rest UpperArm.R World=0.1650000810623169, 420.9775390625, 0.012000004760921001 Transform=0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1

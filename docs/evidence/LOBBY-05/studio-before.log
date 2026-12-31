@@ -1,0 +1,13 @@
+IDENTITY=placeId=0 name=LOBBY-05-work.rbxl
+WIDE_TRY=viewport=888, 547 selected=nil preferred=Enum.PreferredInput.KeyboardAndMouse gamepad=false
+saved 00_before_wide_try.png (204126 bytes)
+DESKTOP=viewport=873, 484 selected=nil preferred=Enum.PreferredInput.KeyboardAndMouse gamepad=false
+saved 00_before_lobby.png (194164 bytes)
+saved 00_before_art.png (178443 bytes)
+SETTINGS=Success
+BACK=Success
+AFTER_BACK=viewport=873, 484 selected=Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_play preferred=Enum.PreferredInput.KeyboardAndMouse gamepad=false
+saved 00_before_back_focus.png (203120 bytes)
+NARROW=viewport=573, 372 selected=Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_play preferred=Enum.PreferredInput.KeyboardAndMouse gamepad=false
+saved 00_before_narrow.png (105964 bytes)
+STOPPED_NO_SAVE

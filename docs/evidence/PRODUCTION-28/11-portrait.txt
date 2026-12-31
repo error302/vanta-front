@@ -1,0 +1,37 @@
+c3101e6c-5fb6-496c-8c36-e0d476fe11ca 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"429, 835","3":"Enum.ScreenOrientation.Portrait","2":"Enum.ScreenOrientation.Portrait"}
+[]
+Game Started
+{"1":"429, 835","3":false,"2":true}
+READY_PROBE_SEC 8.44
+{"viewport":"429, 835","touch":true}
+{"1":{"1":"rbxassetid://124738684174200","3":"45.2399979, 45.2399979","2":true},"3":{"1":"rbxassetid://72076837913176","3":"45.2399979, 45.2399979","2":true},"2":{"1":"rbxassetid://84903070955224","3":"45.2399979, 45.2399979","2":true}}
+11-portrait-tile1.jpg 56315
+{"1":{"1":"rbxassetid://124738684174200","3":"45.2399979, 45.2399979","2":true},"3":{"1":"rbxassetid://72076837913176","3":"45.2399979, 45.2399979","2":true},"2":{"1":"rbxassetid://84903070955224","3":"45.2399979, 45.2399979","2":true}}
+11-portrait-tile2.jpg 56088
+{"1":{"1":"rbxassetid://124738684174200","3":"45.2399979, 45.2399979","2":true},"3":{"1":"rbxassetid://72076837913176","3":"45.2399979, 45.2399979","2":true},"2":{"1":"rbxassetid://84903070955224","3":"45.2399979, 45.2399979","2":true}}
+11-portrait-tile3.jpg 56394
+{"1":"429, 835","4":true,"3":1,"2":"DeadHarbor"}
+11-portrait-locked.jpg 38111
+{"view":"Enum.CameraMode.LockFirstPerson","score":0,"frag":1,"sweep":false,"smoke":1,"hp":100,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Idle"}
+private client kit test, temporarily seed 850 on server
+{"view":"Enum.CameraMode.LockFirstPerson","score":850,"frag":1,"sweep":false,"smoke":1,"hp":100,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"}
+11-portrait-ready.jpg 49416
+{"view":"Enum.CameraMode.LockFirstPerson","score":850,"frag":1,"sweep":false,"smoke":1,"hp":100,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"}
+{"view":"Enum.CameraMode.LockFirstPerson","score":850,"frag":1,"sweep":false,"smoke":1,"hp":100,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"}
+{"view":"Enum.CameraMode.LockFirstPerson","score":850,"frag":1,"sweep":false,"smoke":1,"hp":100,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"}
+{"view":"Enum.CameraMode.LockFirstPerson","score":850,"frag":1,"sweep":false,"smoke":1,"hp":86,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"}
+{"view":"Enum.CameraMode.LockFirstPerson","score":850,"frag":1,"sweep":false,"smoke":1,"hp":87.01588439941406,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"}
+11-portrait-active.jpg 41358
+{"1":{"1":"rbxassetid://76003423880060","3":"25.8494167, 25.8494167","2":true},"3":{"1":"rbxassetid://124738684174200","3":"23.9576206, 23.9576206","2":true},"2":{"1":"rbxassetid://123621904708042","3":"25.8494167, 25.8494167","2":true},"5":{"1":"rbxassetid://72076837913176","3":"23.9576206, 23.9576206","2":true},"4":{"1":"rbxassetid://84903070955224","3":"23.9576206, 23.9576206","2":true}}
+{"1":{"view":"Enum.CameraMode.LockFirstPerson","score":850,"frag":1,"sweep":false,"smoke":1,"hp":88.03284454345703,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"},"3":{"view":"Enum.CameraMode.LockFirstPerson","score":850,"frag":1,"sweep":false,"smoke":1,"hp":89.0488510131836,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"},"2":{"view":"Enum.CameraMode.LockFirstPerson","score":850,"frag":1,"sweep":false,"smoke":1,"hp":89.0488510131836,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"},"5":{"view":"Enum.CameraMode.LockFirstPerson","score":850,"frag":1,"sweep":false,"smoke":1,"hp":77.06503295898438,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"},"4":{"view":"Enum.CameraMode.LockFirstPerson","score":850,"frag":1,"sweep":false,"smoke":1,"hp":90.04905700683594,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"},"6":{"view":"Enum.CameraMode.LockFirstPerson","score":850,"frag":1,"sweep":false,"smoke":1,"hp":78.06555938720703,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"}}
+{"view":"Enum.CameraMode.LockFirstPerson","score":850,"frag":1,"sweep":false,"smoke":1,"hp":61.18046951293945,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"}
+11-portrait-used.jpg 29897
+private respawn test
+{"view":"Enum.CameraMode.LockFirstPerson","score":0,"frag":1,"sweep":false,"smoke":1,"hp":100,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Idle"}
+11-portrait-respawn.jpg 29897
+{"lobby":true,"pause":false,"deploy":"nil"}
+[]
+Game Stopped
+restored
+Edit

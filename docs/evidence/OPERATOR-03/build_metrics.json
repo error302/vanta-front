@@ -1,0 +1,97 @@
+{
+  "materials": {
+    "image_links_ok": true,
+    "image_link_count": 7,
+    "materials": [
+      "m006_body",
+      "m006_head",
+      "m006_opacity"
+    ]
+  },
+  "rig": {
+    "mesh": "m006_hipoly_81_bones_opacity",
+    "armature": "Bip01",
+    "bones": 80,
+    "vertices": 4752,
+    "polygons": 8684,
+    "vertex_groups": 80,
+    "unmatched_groups": [],
+    "unweighted_vertices": 0,
+    "max_influences": 4,
+    "uv_layers": 1,
+    "modifiers": [
+      [
+        "Bip01",
+        "ARMATURE",
+        "Bip01"
+      ]
+    ],
+    "binding_ok": true
+  },
+  "corrections": {
+    "abduction_deg": 4.0,
+    "elbow_flex_deg": 6.0
+  },
+  "hand_verts": 818,
+  "torso_verts": 984,
+  "rest": {
+    "bbox": [
+      -0.6741,
+      0.6741,
+      -0.1912,
+      0.1529,
+      -0.0007,
+      1.8679
+    ],
+    "nearest_torso_hand_mm": 150.0,
+    "hand_verts_inside_torso": 0
+  },
+  "clips": {
+    "ECHO_Idle": {
+      "source": "Idle_relaxed.glb",
+      "frames": [
+        0,
+        75
+      ],
+      "nearest_torso_hand_mm": 84.469,
+      "worst_hand_verts_inside_torso": 0,
+      "worst_frame": 58,
+      "inside_test": "ray_parity_6dirs_majority",
+      "bbox": [
+        -0.3879,
+        0.42,
+        -0.3479,
+        0.2586,
+        -0.0,
+        1.8606
+      ]
+    },
+    "ECHO_Walk": {
+      "source": "Walk_forwards.glb",
+      "frames": [
+        0,
+        39
+      ],
+      "nearest_torso_hand_mm": 81.274,
+      "worst_hand_verts_inside_torso": 0,
+      "worst_frame": 15,
+      "inside_test": "ray_parity_6dirs_majority",
+      "bbox": [
+        -0.3829,
+        0.3764,
+        -0.4952,
+        0.4856,
+        -0.0,
+        1.8669
+      ]
+    }
+  },
+  "inclusive_bbox": [
+    -0.3879,
+    0.42,
+    -0.4952,
+    0.4856,
+    -0.0,
+    1.8669
+  ]
+}

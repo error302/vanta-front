@@ -1,0 +1,53 @@
+{
+  "source": "C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\local-work\\art-sources\\ROCKETBOX_MIT_REVIEW\\Textures\\m006_body_color.tga",
+  "source_sha256": "8dd7a0a1de383bd295f9f6f42b4ab484b2afa4ab920521a161bd18b18c3aae0f",
+  "output": "C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\local-work\\art-sources\\OPERATOR-04_ECHO_VARIANT\\textures\\ECHO_body_color.png",
+  "output_sha256": "827c2ffb773c940f84974ccf8b13bef6963395c38d44e3eabe36661f1a16bb25",
+  "size": [
+    2048,
+    2048
+  ],
+  "bytes": 3844653,
+  "palette": {
+    "cream": [
+      237,
+      228,
+      208
+    ],
+    "bone": [
+      196,
+      186,
+      164
+    ],
+    "black": [
+      18,
+      19,
+      23
+    ],
+    "charcoal": [
+      30,
+      31,
+      36
+    ]
+  },
+  "mask_pixels": {
+    "dark_to_black": 1996382,
+    "brown_to_charcoal": 1080432,
+    "fallback_to_bone": 64630,
+    "blue_to_cream": 194011,
+    "grey_to_cream": 507589,
+    "skin_untouched": 21789,
+    "pink_to_black": 12131,
+    "skin_hands_untouched": 317340
+  },
+  "mask_fraction": {
+    "blue_to_cream": 0.0463,
+    "brown_to_charcoal": 0.2576,
+    "dark_to_black": 0.476,
+    "fallback_to_bone": 0.0154,
+    "grey_to_cream": 0.121,
+    "pink_to_black": 0.0029,
+    "skin_hands_untouched": 0.0757,
+    "skin_untouched": 0.0052
+  }
+}

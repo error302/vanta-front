@@ -1,0 +1,39 @@
+STUDIOS_BEFORE=[]
+LAUNCH C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\places\MENU-INTEGRATE-01-after-review.rbxl
+LAUNCH_PID=4436
+LOCAL_STUDIO={"id": "d25a3e5c-4229-49e0-b956-64c54564021d", "name": "MENU-INTEGRATE-01-after-review.rbxl", "responsive": false}
+IDENTITY_EDIT=placeId=0 gameId=0 name=MENU-INTEGRATE-01-after-review.rbxl isStudio=true VF_Cyber=true VF_Maps=true curated=false viewport=896, 484
+PLAY_STARTED
+STATE=- Current Studio Mode: Play
+- Available DataModels: Client, Server
+- Focused DataModel in the viewport: Client
+- Edit is also available during this playtest to tools whose description says so
+MENU_PROBE=
+guis=VF_StartupState:StringValue,Chat:ScreenGui,BubbleChat:ScreenGui,VF_StudioMotion:ScreenGui,VF_ControlDesk:ScreenGui,VF_Range:ScreenGui,VF_AimLayer:ScreenGui,Freecam:ScreenGui,VF_DeathReview:ScreenGui,VF_Relay:ScreenGui,VF_Trial:ScreenGui,VF_Menu:ScreenGui,VF_MenuReady:BoolValue,ui:Folder
+buttons=MessageMode= | TextButton=All | TextButton=All | TextButton= | TextButton=System | TextButton=System | TextButton= | TextButton= | TextButton=Confirm | TextButton=Cancel | Settings= | Settings= | = | Perspective=Perspective | EDIT KEYS=EDIT KEYS | = | RESET=RESET | CANCEL=CANCEL | APPLY=APPLY | Setting1=Setting1 | −=− | +=+ | Setting2=Setting2 | −=− | +=+ | Setting3=Setting3 | −=− | +=+ | Setting4=Setting4 | −=− | +=+ | Setting5=Setting5 | −=− | +=+ | Setting6=Setting6 | −=− | +=+ | Setting7=Setting7 | −=− | +=+ | Setting8=Setting8 | −=− | +=+ | MOVE PANEL=MOVE PANEL | Orientation= | Cycle= | Frag= | Smoke= | Streak= | Skip=SKIP | RankBadge= | Nav_play=PLAY | Nav_loadout=LOADOUT | Nav_operators=OPERATORS | Nav_challenges=CHALLENGES | Nav_store=STORE | Nav_settings=SETTINGS | OpenPlaylist=> | Squad= | Btn_DEPLOY=DEPLOY
+viewport=896, 484
+brightness=0.8999999761581421
+exposure=-0.3199999928474426
+clock=18.700000762939453
+stage=true
+curated=false
+saved image after_play.png (220886 bytes)
+clicked LOADOUT at 292.8,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_loadout)
+saved image after_loadout.png (287345 bytes)
+clicked OPERATORS at 387.2,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_operators)
+saved image after_operators.png (250416 bytes)
+clicked CHALLENGES at 481.8,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_challenges)
+saved image after_challenges.png (151249 bytes)
+clicked STORE at 576.2,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_store)
+saved image after_store.png (159820 bytes)
+clicked SETTINGS at 670.8,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_settings)
+saved image after_settings.png (139383 bytes)
+clicked PLAY at 198.2,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_play)
+saved image after_play.png (220639 bytes)
+MISSING CAREER
+clicked RankBadge at 799.5,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.TopBar.RankBadge)
+saved image after_career.png (162370 bytes)
+clicked BACK at 798.2,71.5 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.ScreenScroll.Header.Back)
+saved image after_after_back.png (229734 bytes)
+CONSOLE_SAVED
+PLAY_STOPPED

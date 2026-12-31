@@ -25,3 +25,15 @@ __pycache__/
 # Local source art, pending patches and archived reviews
 /local-work/
 /src/client/menu/EchoLocal/
+
+# Raw QA media stays local; share reviewed captures separately
+/docs/evidence/**/*.png
+/docs/evidence/**/*.jpg
+/docs/evidence/**/*.jpeg
+/docs/evidence/**/*.gif
+/docs/evidence/**/*.webp
+/docs/evidence/**/*.mp4
+/docs/evidence/**/*.mov
+/docs/evidence/**/*.wav
+/docs/evidence/**/*.mp3
+/docs/evidence/**/*.glb

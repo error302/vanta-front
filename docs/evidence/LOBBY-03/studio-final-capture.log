@@ -1,0 +1,28 @@
+RESTORE=resized 1280x752
+DESKTOP_VIEW=873, 484
+saved 01_lobby.png (324404 bytes)
+Success
+saved 03_settings.png (174001 bytes)
+Success
+Success
+saved 02_operators.png (349821 bytes)
+Success
+RESIZE=resized 1100x700
+MID_VIEW=693, 432
+saved 09_narrow_lobby.png (254319 bytes)
+Success
+saved 10_narrow_settings.png (141625 bytes)
+Success
+Success
+saved 11_narrow_operators.png (274697 bytes)
+Success
+RESIZE=resized 980x640
+NARROW_VIEW=573, 372
+saved 12_narrow_play.png (164226 bytes)
+Success
+saved 13_narrow_settings.png (96496 bytes)
+Success
+Success
+saved 14_narrow_operators.png (204346 bytes)
+RESTORE=resized 1280x752
+STOPPED_NO_SAVE

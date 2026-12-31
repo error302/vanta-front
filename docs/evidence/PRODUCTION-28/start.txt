@@ -1,0 +1,172 @@
+ M AGENTS.md
+ M docs/ASSET_REGISTER.csv
+ M docs/BACKLOG.md
+ M docs/CANONICAL_WORKSPACE.md
+ M docs/CHANGELOG.md
+ M docs/DECISIONS.md
+ M docs/HANDOFF.md
+ M docs/MENU_EXPERIENCE.md
+ M docs/PROJECT_STATE.md
+ M docs/evidence/MAP-10/README.md
+ M src/client/ArenaPresentation.luau
+ M src/client/CameraPolicy.luau
+ M src/client/CombatHUD.luau
+ M src/client/ControlDesk.luau
+ M src/client/ControlMath.luau
+ M src/client/FieldHUD.luau
+ M src/client/Footwork.luau
+ M src/client/HarborApron.luau
+ M src/client/HarborDrop.luau
+ M src/client/HarborFreight.luau
+ M src/client/HarborOpponents.client.luau
+ M src/client/HarborQuality.luau
+ M src/client/HarborStorm.luau
+ M src/client/HudArt.luau
+ M src/client/HudEvents.luau
+ M src/client/Inputs.luau
+ M src/client/KitDisplay.luau
+ M src/client/MatchOverlay.luau
+ M src/client/MovementFX.luau
+ M src/client/Pulse.luau
+ M src/client/RangeMap.luau
+ M src/client/RelayDisplay.luau
+ M src/client/TrainingTouch.luau
+ M src/client/TrainingView.luau
+ M src/client/TrialView.luau
+ M src/client/menu/Armory.luau
+ M src/client/menu/EchoPreview.luau
+ M src/client/menu/FriendsPanel.luau
+ M src/client/menu/LobbyStage.luau
+ M src/client/menu/MenuApp.luau
+ M src/client/menu/Screens.luau
+ M src/server/FieldEquipment.luau
+ M src/server/HarborOpponents.luau
+ M src/server/MatchService.luau
+ M src/server/MenuService.luau
+ M src/server/Motion.luau
+ M src/server/TrainingSession.luau
+ M src/server/TrialInventory.luau
+ M src/shared/ArenaLandmarks.luau
+ M src/shared/FieldKit.luau
+ M src/shared/HarborEncounter.luau
+ M src/shared/HarborPatrol.luau
+ M src/shared/MenuState.luau
+ M src/shared/MobileLayout.luau
+ M src/shared/MovementConfig.luau
+ M src/shared/ProfileSchema.luau
+ M src/shared/TrialArsenal.luau
+ M tests/HarborEncounter.spec.luau
+ M tests/HarborQuality.spec.luau
+ M tests/ProfileSchema.spec.luau
+ M tests/camera.spec.luau
+ M tests/controls.spec.luau
+ M tests/inputs.spec.luau
+ M tests/menu.spec.luau
+ M tests/mobileLayout.spec.luau
+ M tests/momentum.spec.luau
+ M tests/motion.spec.luau
+ M tests/zero.spec.luau
+?? .perch/
+?? "Chimpanzee_explorer_character_co\342\200\246_892c882d.jpg"
+?? Sci-fi_android_concept_sheet_74bcccb2.jpg
+?? VANTA_FRONT_ART_ANIMATION_REVIEW.md
+?? Woman_street_racer_reference_sheet_ded2d80c.jpg
+?? assets/art/weapons/
+?? docs/LOCAL_WORK_INDEX.md
+?? docs/VANTA_COMIC_OPERATOR_COLLECTION.md
+?? docs/VANTA_COSMETIC_COLLECTION_ART_BRIEF.md
+?? docs/VANTA_FLOW_ART_DIRECTION.md
+?? docs/VANTA_LEGACY_OPERATOR_AUDIT.md
+?? docs/VISUAL_QUALITY_WORKFLOW.md
+?? docs/evidence/ART-INTEGRATE-01/
+?? docs/evidence/BO6-FEEL-01/
+?? docs/evidence/CONTROLLER-FEEL-01/
+?? docs/evidence/CURATED-ART-01/
+?? docs/evidence/FFA-01/
+?? docs/evidence/FLOW-01/
+?? docs/evidence/INTEGRATION-17/
+?? docs/evidence/LOADOUT-01/
+?? docs/evidence/LOBBY-03/
+?? docs/evidence/LOBBY-04/
+?? docs/evidence/LOBBY-05/
+?? docs/evidence/LOBBY-06/
+?? docs/evidence/LOBBY-07/
+?? docs/evidence/M7-01-A/
+?? docs/evidence/MAP-09/Roblox-Image-Delivery-2026-12-25.md
+?? docs/evidence/MENU-INTEGRATE-01/
+?? docs/evidence/MERGE-01/
+?? docs/evidence/MOVEMENT-STANCE-27/11-landscape.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/12-portrait.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/14-menu.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/15-rewards.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/16-drone.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/17-match.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/20-fresh.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/48-wide-loadout.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/65-thumb.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/66-thumb.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/70-lobby.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/71-sweep.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/72-relay.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/75-low-tps.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/76-high-tps.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/77-HD-low.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/78-HD-high.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/80-ledge.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/81-thumb.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/82-thumb.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R40-lobby.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R41-loadout.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R42-desk.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R43-desk.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R44-desk.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R45-ready.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R46-active.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R47-harbor.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R48-wide-loadout.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R49-wide.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R50-wide.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R51-wide.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R60-phone.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R61-phone.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R62-phone-ready.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R63-phone-active.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R64-wide-active.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R67-wide-end.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/R68-used.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/after-keyboard.mp4
+?? docs/evidence/MOVEMENT-STANCE-27/after-review.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/baseline-keyboard.mp4
+?? docs/evidence/MOVEMENT-STANCE-27/baseline-review.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/changes.diff
+?? docs/evidence/MOVEMENT-STANCE-27/gait.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/sheet-After-4.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/sheet-Baseline-4.jpg
+?? docs/evidence/MOVEMENT-STANCE-27/side-view.mp4
+?? docs/evidence/MOVEMENT-STANCE-27/stance-final.mp4
+?? docs/evidence/MOVEMENT-STANCE-27/stance-regression.mp4
+?? docs/evidence/MOVEMENT-STANCE-27/stance-review.jpg
+?? docs/evidence/OPERATOR-01/
+?? docs/evidence/OPERATOR-02/
+?? docs/evidence/OPERATOR-03/
+?? docs/evidence/OPERATOR-04/
+?? docs/evidence/PLAY-FEEL-01/
+?? docs/evidence/QUALITY-01/
+?? docs/evidence/RECOVERY-01/
+?? docs/evidence/RECOVERY-02/
+?? docs/evidence/RECOVERY-03/
+?? docs/evidence/RESCUE-01/
+?? docs/evidence/ROSTER-01/
+?? docs/evidence/UI-MOTION-18/
+?? docs/evidence/VF-UI-07/
+?? docs/evidence/VISUAL-REF-THREADS-01/
+?? docs/evidence/ZERO-ARM-01/
+?? scripts/art/curated_lobby_candidate.py
+?? scripts/art/zenith_sniper.py
+?? src/client/RecoveryProbe.client.luau
+?? src/server/RecoveryProbe.server.luau
+?? src/shared/TrialSelection.luau
+?? tests/loadout.spec.luau
+?? tests/portraitCombined.spec.luau
+?? tests/releaseKit.spec.luau
+?? tests/releaseMatch.spec.luau

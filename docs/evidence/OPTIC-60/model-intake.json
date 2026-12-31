@@ -1,0 +1,262 @@
+[
+  {
+    "file": "sci-fi_rifle_concept.glb",
+    "embedded": {
+      "author": "3DWorkbench (https://sketchfab.com/3DWorkbench)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/sci-fi-rifle-concept-c1bcecfe842a4195bb8be5727f9cac36",
+      "title": "Sci-Fi rifle concept"
+    },
+    "public_title": "Sci-Fi rifle concept",
+    "public_license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "authorized_public_download": true,
+    "faceCount": 4870
+  },
+  {
+    "file": "zombie_sniper.glb",
+    "embedded": {
+      "author": "Long Nguy\u1ec5n (https://sketchfab.com/LongNguyen89)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/zombie-sniper-286801060ccd413e96fadeef8a0288ce",
+      "title": "ZOMBIE SNIPER"
+    },
+    "public_title": "ZOMBIE SNIPER",
+    "public_license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "authorized_public_download": true,
+    "faceCount": 2312
+  },
+  {
+    "file": "weapons_pack_lowpoly_pro.glb",
+    "embedded": {
+      "author": "00amza (https://sketchfab.com/00amza)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/weapons-pack-lowpoly-pro-094a428a5dc54bb1a7a06eabae6b7f87",
+      "title": "Weapons Pack Lowpoly Pro"
+    },
+    "public_title": "Weapons Pack Lowpoly Pro",
+    "public_license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "authorized_public_download": true,
+    "faceCount": 50080
+  },
+  {
+    "file": "sniper.glb",
+    "embedded": {
+      "author": "stevennvh (https://sketchfab.com/stevennvh)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/sniper-f56c13d3653c43eabc44ecd59e5e9d3a",
+      "title": "Sniper"
+    },
+    "public_title": "Sniper",
+    "public_license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "authorized_public_download": true,
+    "faceCount": 7626
+  },
+  {
+    "file": "fn-2000.glb",
+    "embedded": {
+      "author": "witt-commando(RC-3106) (https://sketchfab.com/gsilvacordova)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/fn-2000-8f6df3ba7a894771bc685d508edea3ff",
+      "title": "FN-2000"
+    },
+    "public_title": "FN-2000",
+    "public_license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "authorized_public_download": true,
+    "faceCount": 73522
+  },
+  {
+    "file": "fn_scar-17.glb",
+    "embedded": {
+      "author": "witt-commando(RC-3106) (https://sketchfab.com/gsilvacordova)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/fn-scar-17-0ea3b7e8ae73434fa42e6409d6e072b7",
+      "title": "FN SCAR-17"
+    },
+    "public_title": "FN SCAR-17",
+    "public_license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "authorized_public_download": true,
+    "faceCount": 93769
+  },
+  {
+    "file": "scar-17.glb",
+    "embedded": {
+      "author": "ahtusik (https://sketchfab.com/ahtusik)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/scar-17-394afc8678944795afd5d9ad233ed407",
+      "title": "SCAR-17"
+    },
+    "public_title": "SCAR-17",
+    "public_license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "authorized_public_download": true,
+    "faceCount": 53054
+  },
+  {
+    "file": "ppsh-41_game-ready.glb",
+    "embedded": {
+      "author": "GDev67 (https://sketchfab.com/3dmodellerG)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/ppsh-41-game-ready-2decee2473174fd0a8a9380769431924",
+      "title": "PPSh-41 game-ready"
+    },
+    "public_title": "PPSh-41 game-ready",
+    "public_license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "authorized_public_download": true,
+    "faceCount": 27006
+  },
+  {
+    "file": "type-64_smg.glb",
+    "embedded": {
+      "author": "nebula075 (https://sketchfab.com/nebula075)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/type-64-smg-b3651411f81243f3b37ca93322c67ae9",
+      "title": "Type-64 SMG"
+    },
+    "public_title": "Type-64 SMG",
+    "public_license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "authorized_public_download": true,
+    "faceCount": 3914
+  },
+  {
+    "file": "beretta_80x_cheetah_launch_edition_grey.glb",
+    "embedded": {
+      "author": "geyges (https://sketchfab.com/geyges)",
+      "license": "SKETCHFAB Standard (https://sketchfab.com/licenses)",
+      "source": "https://sketchfab.com/3d-models/beretta-80x-cheetah-launch-edition-grey-302a23a966834b53ad0d9f325d48d7e6",
+      "title": "Beretta 80x Cheetah Launch Edition Grey"
+    },
+    "public_title": "Beretta 80x Cheetah Launch Edition Grey",
+    "public_license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/72eb2b1960364637901eacce19283624",
+      "label": "Free Standard",
+      "fullName": "Free Standard",
+      "requirements": "Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works",
+      "url": "https://sketchfab.com/licenses",
+      "slug": "free-st"
+    },
+    "authorized_public_download": true,
+    "faceCount": 17125
+  },
+  {
+    "file": "beretta_brx1.glb",
+    "embedded": {
+      "author": "geyges (https://sketchfab.com/geyges)",
+      "license": "SKETCHFAB Standard (https://sketchfab.com/licenses)",
+      "source": "https://sketchfab.com/3d-models/beretta-brx1-580f37c0f9154bfbbecd9551132aff3c",
+      "title": "Beretta BRX1"
+    },
+    "public_title": "Beretta BRX1",
+    "public_license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/72eb2b1960364637901eacce19283624",
+      "label": "Free Standard",
+      "fullName": "Free Standard",
+      "requirements": "Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works",
+      "url": "https://sketchfab.com/licenses",
+      "slug": "free-st"
+    },
+    "authorized_public_download": true,
+    "faceCount": 19083
+  },
+  {
+    "file": "beretta_pmx_pmxs_comune.glb",
+    "embedded": {
+      "author": "geyges (https://sketchfab.com/geyges)",
+      "license": "SKETCHFAB Standard (https://sketchfab.com/licenses)",
+      "source": "https://sketchfab.com/3d-models/beretta-pmx-pmxs-comune-1455778419a44b2aa061085fa3ad6906",
+      "title": "Beretta PMX PMXS Comune"
+    },
+    "public_title": "Beretta PMX PMXS Comune",
+    "public_license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/72eb2b1960364637901eacce19283624",
+      "label": "Free Standard",
+      "fullName": "Free Standard",
+      "requirements": "Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works",
+      "url": "https://sketchfab.com/licenses",
+      "slug": "free-st"
+    },
+    "authorized_public_download": true,
+    "faceCount": 56382
+  },
+  {
+    "file": "beretta_px4_storm_compact.glb",
+    "embedded": {
+      "author": "geyges (https://sketchfab.com/geyges)",
+      "license": "SKETCHFAB Standard (https://sketchfab.com/licenses)",
+      "source": "https://sketchfab.com/3d-models/beretta-px4-storm-compact-167b0e86ef7643739bd8eab5157ec6c8",
+      "title": "Beretta PX4 Storm Compact"
+    },
+    "public_title": "Beretta PX4 Storm Compact",
+    "public_license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/72eb2b1960364637901eacce19283624",
+      "label": "Free Standard",
+      "fullName": "Free Standard",
+      "requirements": "Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works",
+      "url": "https://sketchfab.com/licenses",
+      "slug": "free-st"
+    },
+    "authorized_public_download": true,
+    "faceCount": 16800
+  }
+]

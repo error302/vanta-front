@@ -1,0 +1,32 @@
+HASH operator03_blend d4254546365f68af60c9a463c0999c660a316d8d129a0383772f43e55525ce11 expected_match=True
+HASH operator03_glb 02613842c94f8a2899d185eb946b2d5f04822c7f2e63175af708aaf9a6638945 expected_match=True
+HASH mit_body_color 8dd7a0a1de383bd295f9f6f42b4ab484b2afa4ab920521a161bd18b18c3aae0f expected_match=True
+HASH mit_body_normal 1d5062e2c5012bca62c2090cf064c8e2d335daafb0ab62b431e47c628ad781a7 expected_match=True
+HASH mit_body_specular f3b693a9e7a6090f01a6e6f199eb9d53ba0b3f236ca596074fcb915d5bcfbc1f expected_match=True
+HASH mit_head_color e889edd96192a396efec0bf0baed370fdff4a8d3b2efdc3809722eb19cd21941 expected_match=True
+HASH mit_head_normal ca51b8fd271751dd5b58493038c0ac4496c3c51a986d69541723a680ccbcf91b expected_match=True
+HASH mit_head_specular dd4ca495955bab36c599030b880f78e8bb6f20d4112353298cdd8800d15a50ff expected_match=True
+HASH mit_opacity_color 3c5656dbad4872676c9469f6da09690c0e891148394165dda11b265cb2b014c0 expected_match=True
+VARIANT objects=[('Bip01', 'ARMATURE'), ('m006_hipoly_81_bones_opacity', 'MESH'), ('ECHO_Visor', 'MESH')]
+VARIANT actions=['ECHO_Idle', 'ECHO_Walk']
+VARIANT rig bones=80 verts=4752 polys=8684 vgroups=80 unmatched=[] unweighted=0 max_influences=4 uv_layers=1 mods=[('Bip01', 'ARMATURE', 'Bip01')] RIG_BINDING_OK=True
+VARIANT mesh_matches_original counts_ok=True
+MATLINK m006_body textures=[('ECHO_body_color.png', True, True, [2048, 2048]), ('m006_body_normal.tga', True, True, [2048, 2048]), ('m006_body_specular.tga', True, True, [2048, 2048])] principled_to_output=True basecolor=True normal=True alpha=False
+MATLINK m006_head textures=[('m006_head_color.tga', True, True, [2048, 2048]), ('m006_head_normal.tga', True, True, [2048, 2048]), ('m006_head_specular.tga', True, True, [2048, 2048])] principled_to_output=True basecolor=True normal=True alpha=False
+MATLINK m006_opacity textures=[('m006_opacity_color.tga', True, True, [2048, 2048])] principled_to_output=True basecolor=True normal=False alpha=True
+VARIANT material_links_ok=True
+VISOR verts=150 polys=136 vgroups=[('Bip01 Head', 150)] mods=[('Armature', 'ARMATURE', 'Bip01')] z=1.7831..1.8390
+VARIANT hands: hand_dominant_verts=818 torso_dominant_verts=984 hand_groups=['Bip01 L Finger0', 'Bip01 L Finger01', 'Bip01 L Finger02', 'Bip01 L Finger1', 'Bip01 L Finger11', 'Bip01 L Finger12', 'Bip01 L Finger2', 'Bip01 L Finger21', 'Bip01 L Finger22', 'Bip01 L Finger3', 'Bip01 L Finger31', 'Bip01 L Finger32', 'Bip01 L Finger4', 'Bip01 L Finger41', 'Bip01 L Finger42', 'Bip01 L Hand', 'Bip01 R Finger0', 'Bip01 R Finger01', 'Bip01 R Finger02', 'Bip01 R Finger1', 'Bip01 R Finger11', 'Bip01 R Finger12', 'Bip01 R Finger2', 'Bip01 R Finger21', 'Bip01 R Finger22', 'Bip01 R Finger3', 'Bip01 R Finger31', 'Bip01 R Finger32', 'Bip01 R Finger4', 'Bip01 R Finger41', 'Bip01 R Finger42', 'Bip01 R Hand']
+VARIANT ECHO_Idle range=0..75 frames=76 hand_verts_inside_torso_worst=0 worst_frame=0 nearest_torso_hand_mm=84.47 ground_min_z=-0.0000 top_z=1.8606 bbox=x[-0.3879,0.4200] y[-0.3479,0.2586] z[-0.0000,1.8606]
+VARIANT ECHO_Idle LOOP seam_frame_75_vs_0 max_joint_pos_delta_mm=4.622 worst_bone=Bip01 L Finger22 max_joint_rot_delta_deg=0.508 max_per_frame_joint_step_mm=4.59 max_per_frame_joint_rot_deg=0.59
+VARIANT ECHO_Idle FEET fps=30 foot_z_min_l=0.1492 foot_z_min_r=0.1475 foot_y_range_l=0.0017 foot_y_range_r=0.0015 stance_samples=150 contacts_lr=75/75 stance_speed_y_m_s mean=-0.000 min=-0.006 max=0.006 (criterion: foot_z <= own_min + 0.02 m and within 0.01 m of the other foot)
+VARIANT ECHO_Walk range=0..39 frames=40 hand_verts_inside_torso_worst=0 worst_frame=0 nearest_torso_hand_mm=81.27 ground_min_z=-0.0000 top_z=1.8669 bbox=x[-0.3829,0.3764] y[-0.4952,0.4856] z[-0.0000,1.8669]
+VARIANT ECHO_Walk LOOP seam_frame_39_vs_0 max_joint_pos_delta_mm=23.200 worst_bone=Bip01 R Toe0 max_joint_rot_delta_deg=2.487 max_per_frame_joint_step_mm=109.23 max_per_frame_joint_rot_deg=12.42
+VARIANT ECHO_Walk FEET fps=30 foot_z_min_l=0.1241 foot_z_min_r=0.1262 foot_y_range_l=0.6467 foot_y_range_r=0.6320 stance_samples=16 contacts_lr=9/7 stance_speed_y_m_s mean=0.984 min=0.711 max=1.386 (criterion: foot_z <= own_min + 0.02 m and within 0.01 m of the other foot)
+VARIANT INCLUSIVE_BBOX x=-0.3879..0.4200 y=-0.4952..0.4856 z=-0.0000..1.8669
+VARIANT INCLUSIVE_DIMS width=0.8079 depth=0.9808 height=1.8669
+VISOR follows_walk_head=[(0, [0.0492, -0.3335, 1.7449]), (16, [-0.0515, -0.333, 1.7672]), (31, [0.0008, -0.353, 1.76])]
+GLB_VARIANT bytes=30928156 meshes=2 tris=8952 skins=[{'name': 'Bip01', 'joints': 80}] materials=['ECHO_Visor_Black', 'ECHO_Visor_Cream', 'm006_body', 'm006_head', 'm006_opacity'] images=[('m006_body_normal.tga', [2048, 2048], 6491859), ('ECHO_body_color', [2048, 2048], 3844653), ('m006_body_specular.tga', [2048, 2048], 1668939), ('m006_head_normal.tga', [2048, 2048], 4181032), ('m006_head_color.tga', [2048, 2048], 5373707), ('m006_head_specular.tga', [2048, 2048], 2819633), ('m006_opacity_color.tga', [2048, 2048], 6000752)] animations=[{'name': 'ECHO_Idle', 'channels': 241, 'duration_s': 2.5}, {'name': 'ECHO_Walk', 'channels': 241, 'duration_s': 1.3}]
+GLB_ORIGINAL bytes=32512580 meshes=1 tris=8684 skins=[{'name': 'Bip01', 'joints': 80}] materials=['m006_body', 'm006_head', 'm006_opacity'] images=[('m006_body_normal.tga', [2048, 2048], 6491859), ('m006_body_color.tga', [2048, 2048], 5456834), ('m006_body_specular.tga', [2048, 2048], 1668939), ('m006_head_normal.tga', [2048, 2048], 4181032), ('m006_head_color.tga', [2048, 2048], 5373707), ('m006_head_specular.tga', [2048, 2048], 2819633), ('m006_opacity_color.tga', [2048, 2048], 6000752)] animations=[{'name': 'ECHO_Idle', 'channels': 241, 'duration_s': 2.5}, {'name': 'ECHO_Walk', 'channels': 241, 'duration_s': 1.3}]
+GLB_REIMPORT objects=[('Bip01', 'ARMATURE'), ('ECHO_Visor', 'MESH'), ('Icosphere', 'MESH'), ('m006_hipoly_81_bones_opacity', 'MESH')] meshes={'ECHO_Visor': (540, 268, 2), 'Icosphere': (42, 80, 0), 'm006_hipoly_81_bones_opacity': (5668, 8684, 3)} armatures={'Bip01': 80} actions={'ECHO_Idle': [0.0, 60.0], 'ECHO_Walk': [0.0, 31.2]}
+BUDGET {"original_glb_bytes": 32512580, "variant_glb_bytes": 30928156, "delta_bytes": -1584424, "original_tris": 8684, "variant_tris": 8952, "character_tris": 8684, "visor_tris": 268, "textures_2048": 7, "texture_bytes_total": 30380575, "skin_joints": 80, "reference_limits": {"roblox_meshpart_triangles_per_mesh": 20000, "note": "Variant character mesh tris unchanged from approved baseline; visor is a small second skinned mesh. Textures stay at authored 2048x2048 (no reduction)."}}

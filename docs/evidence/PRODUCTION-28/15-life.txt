@@ -1,0 +1,21 @@
+c3101e6c-5fb6-496c-8c36-e0d476fe11ca 85291622942077 10787650062 Edit
+restored
+Game Started
+{"1":"1251, 484","3":false,"2":true}
+READY_PROBE_SEC 8.14
+{"locked":{"1":"LOCKED"},"before":"op_zero","equipped":"op_zero","active":false}
+15-life-locked.jpg 77629
+{"earned":"","operator":"op_nova"}
+15-life-chosen.jpg 67971
+{"phase":1,"materials":{"texture":14},"finishes":0,"assignedTeam":"Lumen","outfit":"op_nova","store":false,"operator":"op_nova"}
+15-life-field.jpg 44599
+{"matchCount":0,"options":{"1":{"1":"Low","3":0,"2":0,"5":0,"4":0,"6":false},"3":{"1":"Medium","3":1,"2":1,"5":22,"4":11,"6":true},"2":{"1":"High","3":1,"2":1,"5":22,"4":11,"6":true}},"mem":3602.73046875,"voice":true,"remaining":84.31840300559998}
+{"cues":{"1":{"1":0.8784000277519226,"3":"TIME EXPIRED","2":true}},"index":0,"matches":0,"result":"TIME EXPIRED","seconds":84.92672699998366}
+15-life-result.jpg 41923
+{"cycle":{"life":100,"index":1,"slot":"Gun","result":"nil","op":"op_nova"},"deploy":"nil","op":"op_nova","pause":false,"lobby":true}
+15-life-back.jpg 87522
+{"restored":"op_zero"}
+Console patterns [('not a valid member', 0), ('attempt to', 0), ('invalid argument', 0), ('ProfileStore', 1), ('403', 0), ('502', 1), ('StudioAccessToApisNotAllowed', 1), ('203785492', 5)]
+Game Stopped
+restored
+Edit

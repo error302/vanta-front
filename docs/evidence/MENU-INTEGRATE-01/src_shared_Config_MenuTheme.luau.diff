@@ -1,0 +1,61 @@
+﻿diff --git "a/C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\src\\shared\\Config\\MenuTheme.luau" "b/C:\\Users\\user\\Desktop\\VANTA_FRONT_DEEPSEEK_PLAYTEST_CANDIDATE\\src\\shared\\Config\\MenuTheme.luau"
+index c774151..19ed84c 100644
+--- "a/C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\src\\shared\\Config\\MenuTheme.luau"
++++ "b/C:\\Users\\user\\Desktop\\VANTA_FRONT_DEEPSEEK_PLAYTEST_CANDIDATE\\src\\shared\\Config\\MenuTheme.luau"
+@@ -39,6 +39,10 @@ MenuTheme.Color = table.freeze({
+ 	Green = "5FE3A1",
+ 	Lumen = "F1B65C",
+ 	Vanta = "40B8C8",
++	-- Translucent charcoal surfaces shared by the lobby cards and overlays.
++	Glass = "10161D",
++	GlassDeep = "121920",
++	Overlay = "0C1117",
+ })
+ 
+ -- Status is never carried by colour alone: every use pairs one of these with a
+@@ -63,6 +67,13 @@ MenuTheme.Font = table.freeze({
+ 	Heading = "GothamBold",
+ 	Body = "Gotham",
+ 	Mono = "Code",
++	Condensed = "RobotoCondensed",
++})
++
++-- One asset path for the condensed display face. Screens and Armory read it via
++-- Components.Face instead of repeating the font path.
++MenuTheme.FontAsset = table.freeze({
++	Condensed = "rbxasset://fonts/families/RobotoCondensed.json",
+ })
+ 
+ MenuTheme.FontSize = table.freeze({
+@@ -93,6 +104,31 @@ function MenuTheme.TextSize(base: number, layoutScale: number, textScale: number
+ 	return math.max(minimum or 11, math.round(base * math.max(0.76, layoutScale) * level))
+ end
+ 
++-- Shared page-title header height in pixels. Grows with the accessibility
++-- text scale so the title and subtitle never clip.
++function MenuTheme.HeaderHeight(titleSize: number, subtitleSize: number, minimum: number?): number
++	return math.max(minimum or 0, titleSize + 10 + subtitleSize + 8 + 4)
++end
++
++-- Pixel height of the main menu content frame for a layout. Mirrors the
++-- applyLayout math in MenuApp so screens can size scroll canvases.
++function MenuTheme.ContentHeight(layout: Layout): number
++	local margin = math.round(layout.width * 0.015)
++	local wide = layout.width >= 760
++	local topBar = math.clamp(math.round(layout.height * 0.094), 44, 88)
++	local y = topBar + math.max(12, margin) + (if wide then 0 else 40)
++	-- Keep footer controls clear of the bottom edge and gesture area.
++	return layout.height - y - math.max(math.round(layout.height * 0.06), 30)
++end
++
++-- Scroll canvas height: never smaller than the viewport, and it grows with the
++-- accessibility text scale so compact pages scroll instead of crushing text.
++function MenuTheme.PageBodyHeight(available: number, base: number, textScale: number?): number
++	local level = math.clamp(textScale or MenuTheme.TextScale.Default, MenuTheme.TextScale.Min, MenuTheme.TextScale.Max)
++		/ 100
++	return math.max(available, math.round(base * level))
++end
++
+ -- Spacing scale in reference pixels.
+ MenuTheme.Space = table.freeze({
+ 	xs = 4,

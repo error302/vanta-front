@@ -1,0 +1,10 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 8.43
+{"lookDelta":0,"moved":43.4029541015625,"data":{"1":{"pace":30.434127807617189,"mode":"Idle","move":0.9999999403953552,"position":"55, 3.590271472930908, 67.36422729492188"},"8":{"pace":30.999998092651368,"mode":"Tactical","move":1,"position":"55, 3.590271472930908, 27.597043991088867"},"3":{"pace":30.999998092651368,"mode":"Tactical","move":1,"position":"55, 3.590271472930908, 56.013553619384766"},"2":{"pace":30.999738693237306,"mode":"Idle","move":1,"position":"55, 3.590271472930908, 61.696842193603516"},"5":{"pace":30.999998092651368,"mode":"Tactical","move":1,"position":"55, 3.590271472930908, 44.646976470947266"},"4":{"pace":30.999998092651368,"mode":"Tactical","move":1,"position":"55, 3.590271472930908, 50.330265045166016"},"7":{"pace":30.999998092651368,"mode":"Tactical","move":1,"position":"55, 3.590271472930908, 33.1512336730957"},"6":{"pace":30.999998092651368,"mode":"Tactical","move":1,"position":"55, 3.590271472930908, 38.963687896728516"}},"nativeSize":"422.800018, 347.333344","start":"87, 250.666687","viewport":"807, 429","orientation":"Enum.ScreenOrientation.LandscapeLeft","destination":"87, 165.666687","release":0,"nativeOrigin":"-100, 123.666672"}
+Game Stopped
+restored
+Edit

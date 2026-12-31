@@ -1,0 +1,19 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 9.07
+Traceback (most recent call last):
+  File "C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\local-work\RELEASE-DAY-36\verify.py", line 19, in <module>
+    exec(script)
+    ~~~~^^^^^^^^
+  File "<string>", line 1, in <module>
+  File "<string>", line 20, in run
+  File "<string>", line 18, in call
+  File "C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\scripts\studio\sync_studio_mcp.py", line 132, in call
+    raise McpError(f"{name} failed: {text[:800]}")
+sync_studio_mcp.McpError: execute_luau failed: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: RenderDrawCalls is not a valid member of Stats "Stats"
+Game Stopped
+restored
+Edit

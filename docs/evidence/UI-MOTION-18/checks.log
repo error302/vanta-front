@@ -1,0 +1,41 @@
+== identity ==
+{"canonical": true, "studioId": "2b2601e8-c520-470d-b8a8-010b0ddfff06", "placeId": 85291622942077, "universeId": 10787650062, "mode": "Edit"}
+exit=0
+== dry run ==
+Studio 2b2601e8-c520-470d-b8a8-010b0ddfff06 - DRY RUN - 144 mapped scripts
+  same=144
+exit=0
+== verify_rojo ==
+VANTA_FRONT Rojo 7.7.1, canonical place 85291622942077, localhost:34872.
+exit=0
+== rojo build ==
+Building project 'VANTA_FRONT'
+Built project to vanta_ui18_final.rbxl
+exit=0
+== selene (changed files) ==
+0 errors
+0 warnings
+0 parse errors
+exit=0
+== lune motion ==
+motion checks 67
+exit=0
+== lune inputs ==
+inputs.spec.luau: 91 checks passed
+exit=0
+== lune controls ==
+controls.spec.luau: 340 checks passed
+exit=0
+== lune camera ==
+camera.spec.luau: 605 checks passed
+Camera framing passed
+exit=0
+== lune menu ==
+menu.spec.luau: 303 checks passed
+exit=0
+== lune mobileLayout ==
+Mobile landscape checks 1656
+exit=0
+== lune loadout ==
+loadout checks 104 passed
+exit=0

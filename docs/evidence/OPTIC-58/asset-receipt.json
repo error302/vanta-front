@@ -1,0 +1,23 @@
+{
+  "source": "local-work\\ASSET-INTAKE-41\\owner-moved-models\\sights_free_kit_v2.0.glb",
+  "source_sha256": "e81b2050e89e4f129202c2f24c16c8c58da051d45b29ae02d59a4bca0dba0b78",
+  "source_author": "Rotten Design (embedded legacy attribution LQC / LowestQualityContent)",
+  "license": "CC-BY-4.0",
+  "source_url": "https://sketchfab.com/3d-models/sights-free-kit-v20-0326088dab924f92b85f7a193c53d497",
+  "modifications": "isolated one visual prop, centered for game art import; no real-world specifications or functional changes",
+  "materials_geometry": [
+    {
+      "name": "Sight 1_Sight1_0",
+      "triangles": 1274,
+      "material_slots": 1,
+      "uv_layers": 3
+    },
+    {
+      "name": "Sight 1 Lens_Lens_0",
+      "triangles": 46,
+      "material_slots": 1,
+      "uv_layers": 1
+    }
+  ],
+  "export_sha256": "0d71e5c589fbf184b8c16df2c5850f8ce3b42e0c0d5a74e860acdbd976b4e37e"
+}

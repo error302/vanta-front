@@ -1,0 +1,270 @@
+STUDIO={"id": "481e3513-22ca-4e86-a1d5-a922282d371d", "mode": "Edit", "name": "vanta front (placeId: 85291622942077)", "persistedToCloud": true, "placeId": 85291622942077, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit\n- Server memory usage: 445MB.", "universeId": 10787650062}
+EDIT_ID=85291622942077|10787650062|301|nil
+ATTR_BEFORE=nil
+ATTR_SET=true
+PLAY_STARTED
+READY=READY gui=Freecam,VF_StudioMotion,VF_TrainingControls,VF_ControlDesk,VF_Range,VF_AimLayer,VF_DeathReview,VF_Relay,VF_Trial,VF_Menu,VF_MenuReady,ui
+STATE_PLAY=place=85291622942077 universe=10787650062 viewport=1251, 484 VFOperator=op_zero VFQueue=idle stage=true echoStatus=nil echoWalk=false
+saved 01_play_before.jpg (199456 bytes)
+clicked OpenPlaylist at 261.0,177.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OpenPlaylist|53.0|107.0|416.0|140.0|)
+BUTTONS_PLAYLIST_BEGIN
+View | TPS | 688,39 | 60x49
+Shoulder | ◀  L | 759,39 | 63x49
+MENU |  | 759,-19 | 63x49
+Evade |  | 634,372 | 63x63
+Roll |  | 552,408 | 60x60
+Reload |  | 643,290 | 60x60
+RUN |  | 159,260 | 63x63
+LOW |  | 649,448 | 63x63
+FOCUS |  | 737,290 | 65x65
+PULSE |  | 737,377 | 86x86
+LeftFire |  | 159,174 | 70x70
+Settings |  | 764,-20 | 40x36
+Settings | Label | 400,242 | 429x341
+ |  | 340,98 | 277x36
+Perspective | Perspective | 420,100 | 99x38
+EDIT KEYS | EDIT KEYS | 539,100 | 120x38
+ |  | 400,134 | 398x21
+RESET | RESET | 258,375 | 113x44
+CANCEL | CANCEL | 382,375 | 119x44
+APPLY | APPLY | 525,375 | 148x44
+Setting1 | Setting1 | 400,167 | 398x38
+− | − | 226,167 | 50x38
++ | + | 574,167 | 50x38
+Setting2 | Setting2 | 400,209 | 398x38
+− | − | 226,209 | 50x38
++ | + | 574,209 | 50x38
+Setting3 | Setting3 | 400,251 | 398x38
+− | − | 226,251 | 50x38
++ | + | 574,251 | 50x38
+Setting4 | Setting4 | 400,293 | 398x38
+− | − | 226,293 | 50x38
++ | + | 574,293 | 50x38
+Setting5 | Setting5 | 400,335 | 398x38
+− | − | 226,335 | 50x38
++ | + | 574,335 | 50x38
+Setting6 | Setting6 | 400,376 | 398x38
+− | − | 226,376 | 50x38
++ | + | 574,376 | 50x38
+Setting7 | Setting7 | 400,418 | 398x38
+− | − | 226,418 | 50x38
++ | + | 574,418 | 50x38
+Setting8 | Setting8 | 400,460 | 398x38
+− | − | 226,460 | 50x38
++ | + | 574,460 | 50x38
+MOVE PANEL | MOVE PANEL | 59,-40 | 106x35
+Orientation |  | 72,60 | 120x120
+Cycle |  | 700,491 | 199x102
+UseFrag |  | 639,491 | 102x102
+UseSmoke |  | 747,491 | 102x102
+Activate1 |  | 203,490 | 188x91
+Activate2 |  | 399,490 | 188x91
+Activate3 |  | 595,490 | 188x91
+Skip | SPACE   SKIP | 534,308 | 125x44
+RankBadge | 0 / 1000 XP | 1110,29 | 189x38
+Nav_play | PLAY | 255,29 | 160x46
+Nav_loadout | LOADOUT | 423,29 | 160x46
+Nav_operators | OPERATORS | 591,29 | 160x46
+Nav_challenges | CHALLENGES | 758,29 | 160x46
+Nav_settings | SETTINGS | 926,29 | 160x46
+ClosePlaylist | BACK | 90,102 | 88x44
+Map_DeadHarbor | DEAD HARBOR | 332,164 | 572x64
+Map_TrainingFacility | PRACTICE | 914,164 | 572x64
+TDM | TEAM DEATHMATCH | 236,253 | 381x54
+RELAY | HARDPOINT RELAY | 624,253 | 381x54
+DOMINATION | DOMINATION | 1010,253 | 381x54
+KILL CONFIRMED | KILL CONFIRMED | 236,313 | 381x54
+SEARCH & DESTROY | SEARCH & DESTROY | 624,313 | 381x54
+FREE FOR ALL | FREE FOR ALL | 1010,313 | 381x54
+BUTTONS_PLAYLIST_END
+CHOOSER_PROBE=
+tile=Players.ronin_716.PlayerGui.VF_Menu.Root.Content.PlaylistOverlay.PlaylistScroll.SelectorRow.Map_DeadHarbor size=572, 64 locationImage=loading
+photo image=rbxassetid://116781062412309 loaded=false visible=true transparency=1.00 pos=412.1,136.0 size=201.9x56.0
+ModeName text='SOLO RELAY' fits=true size=335, 20
+ModeDetail text='DEAD HARBOR' fits=true size=335, 18
+saved 02_mode_chooser_before.jpg (127634 bytes)
+clicked ClosePlaylist at 90.0,102.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.PlaylistOverlay.ClosePlaylist|46.0|80.0|88.0|44.0|BACK)
+clicked OPERATORS at 590.5,29.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_operators|510.6|6.0|159.8|46.0|OPERATORS)
+saved 03_operators_starters.jpg (211606 bytes)
+clicked Group2 at 352.6,106.7 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll.OperatorsBody.Roster.Group2|254.9|92.8|195.5|27.8|)
+BUTTONS_UNLOCKS_BEGIN
+View | TPS | 688,39 | 60x49
+Shoulder | ◀  L | 759,39 | 63x49
+MENU |  | 759,-19 | 63x49
+Evade |  | 634,372 | 63x63
+Roll |  | 552,408 | 60x60
+Reload |  | 643,290 | 60x60
+RUN |  | 159,260 | 63x63
+LOW |  | 649,448 | 63x63
+FOCUS |  | 737,290 | 65x65
+PULSE |  | 737,377 | 86x86
+LeftFire |  | 159,174 | 70x70
+Settings |  | 764,-20 | 40x36
+Settings | Label | 400,242 | 429x341
+ |  | 340,98 | 277x36
+Perspective | Perspective | 420,100 | 99x38
+EDIT KEYS | EDIT KEYS | 539,100 | 120x38
+ |  | 400,134 | 398x21
+RESET | RESET | 258,375 | 113x44
+CANCEL | CANCEL | 382,375 | 119x44
+APPLY | APPLY | 525,375 | 148x44
+Setting1 | Setting1 | 400,167 | 398x38
+− | − | 226,167 | 50x38
++ | + | 574,167 | 50x38
+Setting2 | Setting2 | 400,209 | 398x38
+− | − | 226,209 | 50x38
++ | + | 574,209 | 50x38
+Setting3 | Setting3 | 400,251 | 398x38
+− | − | 226,251 | 50x38
++ | + | 574,251 | 50x38
+Setting4 | Setting4 | 400,293 | 398x38
+− | − | 226,293 | 50x38
++ | + | 574,293 | 50x38
+Setting5 | Setting5 | 400,335 | 398x38
+− | − | 226,335 | 50x38
++ | + | 574,335 | 50x38
+Setting6 | Setting6 | 400,376 | 398x38
+− | − | 226,376 | 50x38
++ | + | 574,376 | 50x38
+Setting7 | Setting7 | 400,418 | 398x38
+− | − | 226,418 | 50x38
++ | + | 574,418 | 50x38
+Setting8 | Setting8 | 400,460 | 398x38
+− | − | 226,460 | 50x38
++ | + | 574,460 | 50x38
+MOVE PANEL | MOVE PANEL | 59,-40 | 106x35
+Orientation |  | 72,60 | 120x120
+Cycle |  | 700,491 | 199x102
+UseFrag |  | 639,491 | 102x102
+UseSmoke |  | 747,491 | 102x102
+Activate1 |  | 203,490 | 188x91
+Activate2 |  | 399,490 | 188x91
+Activate3 |  | 595,490 | 188x91
+Skip | SPACE   SKIP | 534,308 | 125x44
+RankBadge | 0 / 1000 XP | 1110,29 | 189x38
+Nav_play | PLAY | 255,29 | 160x46
+Nav_loadout | LOADOUT | 423,29 | 160x46
+Nav_operators | OPERATORS | 591,29 | 160x46
+Nav_challenges | CHALLENGES | 758,29 | 160x46
+Nav_settings | SETTINGS | 926,29 | 160x46
+Back | BACK | 1143,96 | 96x40
+Group1 | STARTERS | 149,107 | 196x28
+Group2 | UNLOCKS | 353,107 | 196x28
+Op_op_phantom | PHANTOM | 114,167 | 125x76
+Op_op_echo | ECHO | 247,167 | 125x76
+Op_op_ronin | RONIN | 380,167 | 125x76
+Op_op_kifaru | KIFARU | 114,251 | 125x76
+Op_op_protocol09 | PROTOCOL-09 | 247,251 | 125x76
+Op_op_wraith | WRAITH | 380,251 | 125x76
+Back | BACK | 1116,90 | 183x28
+Rotate | ROTATE | 1074,359 | 203x28
+BUTTONS_UNLOCKS_END
+saved 04_operators_unlocks.jpg (230808 bytes)
+clicked Op_op_echo at 246.9,167.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll.OperatorsBody.Roster.OperatorGrid.Op_op_echo|184.4|129.0|125.0|76.0|)
+ECHO_STATUS=geometry
+STATE_AFTER_ECHO_CLICK=place=85291622942077 universe=10787650062 viewport=1251, 484 VFOperator=op_zero VFQueue=idle stage=true echoStatus=geometry echoWalk=false
+ECHO_INFO_IDLE=
+status=geometry walk=false
+Body size=4.040554046630859, 4.766963481903076, 1.0312443971633911 color=0.443137, 0.419608, 0.356863 material=Enum.Material.Plastic bones=80 textureId= surfaceAppearance=false keyBones=Bip01 R Hand,Bip01 L Hand,Bip01 Head,Bip01 R Foot,Bip01 R Toe0,Bip01 L Foot,Bip01 L Toe0
+Head size=0.7529747486114502, 1.1114890575408936, 0.7767956256866455 color=0.615686, 0.431373, 0.333333 material=Enum.Material.Plastic bones=80 textureId= surfaceAppearance=false keyBones=Bip01 R Hand,Bip01 L Hand,Bip01 Head,Bip01 R Foot,Bip01 R Toe0,Bip01 L Foot,Bip01 L Toe0
+Hair size=0.8099127411842346, 0.8147033452987671, 0.8500977158546448 color=0.14902, 0.117647, 0.105882 material=Enum.Material.Plastic bones=80 textureId= surfaceAppearance=false keyBones=Bip01 R Hand,Bip01 L Hand,Bip01 Head,Bip01 R Foot,Bip01 R Toe0,Bip01 L Foot,Bip01 L Toe0
+totalBones=240
+saved 05_echo_idle_front.jpg (224534 bytes)
+MOTION_IDLE=
+samples=24 headSpreadStuds=0.000000
+Body/Bip01 L Foot travel=0.0232 range=0.0266 rangeXYZ=(0.009,0.025,0.004)
+Body/Bip01 L Hand travel=0.1077 range=0.1226 rangeXYZ=(0.049,0.045,0.103)
+Body/Bip01 L Toe0 travel=0.0106 range=0.0159 rangeXYZ=(0.010,0.009,0.008)
+Body/Bip01 R Foot travel=0.0232 range=0.0258 rangeXYZ=(0.010,0.024,0.003)
+Body/Bip01 R Hand travel=0.1277 range=0.1353 rangeXYZ=(0.050,0.042,0.118)
+Body/Bip01 R Toe0 travel=0.0143 range=0.0206 rangeXYZ=(0.014,0.009,0.013)
+Hair/Bip01 L Foot travel=0.0232 range=0.0266 rangeXYZ=(0.009,0.025,0.004)
+Hair/Bip01 L Hand travel=0.1077 range=0.1226 rangeXYZ=(0.049,0.045,0.103)
+Hair/Bip01 L Toe0 travel=0.0106 range=0.0159 rangeXYZ=(0.010,0.009,0.008)
+Hair/Bip01 R Foot travel=0.0232 range=0.0258 rangeXYZ=(0.010,0.024,0.003)
+Hair/Bip01 R Hand travel=0.1277 range=0.1353 rangeXYZ=(0.050,0.042,0.118)
+Hair/Bip01 R Toe0 travel=0.0143 range=0.0206 rangeXYZ=(0.014,0.009,0.013)
+Head/Bip01 L Foot travel=0.0232 range=0.0266 rangeXYZ=(0.009,0.025,0.004)
+Head/Bip01 L Hand travel=0.1077 range=0.1226 rangeXYZ=(0.049,0.045,0.103)
+Head/Bip01 L Toe0 travel=0.0106 range=0.0159 rangeXYZ=(0.010,0.009,0.008)
+Head/Bip01 R Foot travel=0.0232 range=0.0258 rangeXYZ=(0.010,0.024,0.003)
+Head/Bip01 R Hand travel=0.1277 range=0.1353 rangeXYZ=(0.050,0.042,0.118)
+Head/Bip01 R Toe0 travel=0.0143 range=0.0206 rangeXYZ=(0.014,0.009,0.013)
+saved 06_echo_idle_front_second.jpg (223234 bytes)
+clicked Equip at 250.9,353.2 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll.OperatorsBody.Roster.Bio.Equip|63.4|339.7|375.0|27.1|)
+STATE_WALK=place=85291622942077 universe=10787650062 viewport=1251, 484 VFOperator=op_zero VFQueue=idle stage=true echoStatus=geometry echoWalk=true
+saved 07_echo_walk_front.jpg (226763 bytes)
+MOTION_WALK=
+samples=27 headSpreadStuds=0.000000
+Body/Bip01 L Foot travel=1.5050 range=1.9562 rangeXYZ=(0.446,0.606,1.806)
+Body/Bip01 L Hand travel=0.9922 range=1.0989 rangeXYZ=(0.245,0.425,0.983)
+Body/Bip01 L Toe0 travel=1.7581 range=2.2495 rangeXYZ=(0.542,0.480,2.130)
+Body/Bip01 R Foot travel=1.8552 range=1.9916 rangeXYZ=(0.575,0.637,1.797)
+Body/Bip01 R Hand travel=1.0277 range=1.1411 rangeXYZ=(0.330,0.428,1.005)
+Body/Bip01 R Toe0 travel=2.2156 range=2.3033 rangeXYZ=(0.655,0.491,2.153)
+Hair/Bip01 L Foot travel=1.5050 range=1.9562 rangeXYZ=(0.446,0.606,1.806)
+Hair/Bip01 L Hand travel=0.9922 range=1.0989 rangeXYZ=(0.245,0.425,0.983)
+Hair/Bip01 L Toe0 travel=1.7581 range=2.2495 rangeXYZ=(0.542,0.480,2.130)
+Hair/Bip01 R Foot travel=1.8552 range=1.9916 rangeXYZ=(0.575,0.637,1.797)
+Hair/Bip01 R Hand travel=1.0277 range=1.1411 rangeXYZ=(0.330,0.428,1.005)
+Hair/Bip01 R Toe0 travel=2.2156 range=2.3033 rangeXYZ=(0.655,0.491,2.153)
+Head/Bip01 L Foot travel=1.5050 range=1.9562 rangeXYZ=(0.446,0.606,1.806)
+Head/Bip01 L Hand travel=0.9922 range=1.0989 rangeXYZ=(0.245,0.425,0.983)
+Head/Bip01 L Toe0 travel=1.7581 range=2.2495 rangeXYZ=(0.542,0.480,2.130)
+Head/Bip01 R Foot travel=1.8552 range=1.9916 rangeXYZ=(0.575,0.637,1.797)
+Head/Bip01 R Hand travel=1.0277 range=1.1411 rangeXYZ=(0.330,0.428,1.005)
+Head/Bip01 R Toe0 travel=2.2156 range=2.3033 rangeXYZ=(0.655,0.491,2.153)
+saved 08_echo_walk_front_second.jpg (223531 bytes)
+clicked Equip at 250.9,353.2 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll.OperatorsBody.Roster.Bio.Equip|63.4|339.7|375.0|27.1|)
+STATE_IDLE_AGAIN=place=85291622942077 universe=10787650062 viewport=1251, 484 VFOperator=op_zero VFQueue=idle stage=true echoStatus=geometry echoWalk=false
+clicked Rotate at 1073.7,359.1 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll.OperatorsBody.Turntable.Rotate|972.1|345.3|203.1|27.5|)
+clicked Rotate at 1073.7,359.1 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll.OperatorsBody.Turntable.Rotate|972.1|345.3|203.1|27.5|)
+clicked Rotate at 1073.7,359.1 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll.OperatorsBody.Turntable.Rotate|972.1|345.3|203.1|27.5|)
+clicked Rotate at 1073.7,359.1 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll.OperatorsBody.Turntable.Rotate|972.1|345.3|203.1|27.5|)
+saved 09_echo_idle_back.jpg (224753 bytes)
+clicked Equip at 250.9,353.2 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll.OperatorsBody.Roster.Bio.Equip|63.4|339.7|375.0|27.1|)
+STATE_WALK_BACK=place=85291622942077 universe=10787650062 viewport=1251, 484 VFOperator=op_zero VFQueue=idle stage=true echoStatus=geometry echoWalk=true
+saved 10_echo_walk_back.jpg (226506 bytes)
+MOTION_WALK_BACK=
+samples=19 headSpreadStuds=0.000000
+Body/Bip01 L Foot travel=1.0901 range=1.9679 rangeXYZ=(0.452,0.615,1.814)
+Body/Bip01 L Hand travel=0.8091 range=1.0921 rangeXYZ=(0.246,0.386,0.991)
+Body/Bip01 L Toe0 travel=1.3541 range=2.3024 rangeXYZ=(0.552,0.487,2.182)
+Body/Bip01 R Foot travel=1.4154 range=1.9757 rangeXYZ=(0.579,0.646,1.775)
+Body/Bip01 R Hand travel=0.5886 range=1.1193 rangeXYZ=(0.330,0.421,0.983)
+Body/Bip01 R Toe0 travel=1.7998 range=2.2376 rangeXYZ=(0.654,0.496,2.082)
+Hair/Bip01 L Foot travel=1.0901 range=1.9679 rangeXYZ=(0.452,0.615,1.814)
+Hair/Bip01 L Hand travel=0.8091 range=1.0921 rangeXYZ=(0.246,0.386,0.991)
+Hair/Bip01 L Toe0 travel=1.3541 range=2.3024 rangeXYZ=(0.552,0.487,2.182)
+Hair/Bip01 R Foot travel=1.4154 range=1.9757 rangeXYZ=(0.579,0.646,1.775)
+Hair/Bip01 R Hand travel=0.5886 range=1.1193 rangeXYZ=(0.330,0.421,0.983)
+Hair/Bip01 R Toe0 travel=1.7998 range=2.2376 rangeXYZ=(0.654,0.496,2.082)
+Head/Bip01 L Foot travel=1.0901 range=1.9679 rangeXYZ=(0.452,0.615,1.814)
+Head/Bip01 L Hand travel=0.8091 range=1.0921 rangeXYZ=(0.246,0.386,0.991)
+Head/Bip01 L Toe0 travel=1.3541 range=2.3024 rangeXYZ=(0.552,0.487,2.182)
+Head/Bip01 R Foot travel=1.4154 range=1.9757 rangeXYZ=(0.579,0.646,1.775)
+Head/Bip01 R Hand travel=0.5886 range=1.1193 rangeXYZ=(0.330,0.421,0.983)
+Head/Bip01 R Toe0 travel=1.7998 range=2.2376 rangeXYZ=(0.654,0.496,2.082)
+clicked Equip at 250.9,353.2 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll.OperatorsBody.Roster.Bio.Equip|63.4|339.7|375.0|27.1|)
+MATERIAL_TEST_CLIENT=
+bodyFetchStatus=Enum.AssetFetchStatus.None ok=true
+preload=true nil statusAfter=Enum.AssetFetchStatus.Loading
+clientCreateEditableImageAsync=true EditableImage
+clicked Group1 at 149.2,106.7 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll.OperatorsBody.Roster.Group1|51.4|92.8|195.5|27.8|)
+saved 11_operators_starters_after.jpg (207383 bytes)
+STATE_AFTER_STARTERS=place=85291622942077 universe=10787650062 viewport=1251, 484 VFOperator=op_zero VFQueue=idle stage=true echoStatus=geometry echoWalk=false
+clicked PLAY at 254.9,29.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_play|175.0|6.0|159.8|46.0|PLAY)
+saved 12_play_after.jpg (223823 bytes)
+clicked OpenPlaylist at 261.0,177.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OpenPlaylist|53.0|107.0|416.0|140.0|)
+CHOOSER_PROBE_AFTER=
+tile=Players.ronin_716.PlayerGui.VF_Menu.Root.Content.PlaylistOverlay.PlaylistScroll.SelectorRow.Map_DeadHarbor size=572, 64 locationImage=loading
+photo image=rbxassetid://116781062412309 loaded=false visible=true transparency=1.00 pos=412.1,136.0 size=201.9x56.0
+ModeName text='SOLO RELAY' fits=true size=335, 20
+ModeDetail text='DEAD HARBOR' fits=true size=335, 18
+saved 13_mode_chooser_after.jpg (134684 bytes)
+clicked ClosePlaylist at 90.0,102.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.PlaylistOverlay.ClosePlaylist|46.0|80.0|88.0|44.0|BACK)
+STATE_FINAL_PLAY=place=85291622942077 universe=10787650062 viewport=1251, 484 VFOperator=op_zero VFQueue=idle stage=true echoStatus=geometry echoWalk=false
+CONSOLE_LEN=1510
+PLAY_STOPPED
+ATTR_RESTORED=nil
+EDIT_AFTER=85291622942077|85291622942077|301|nil

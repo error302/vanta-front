@@ -1,0 +1,436 @@
+﻿diff --git "a/C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\src\\client\\menu\\Screens.luau" "b/C:\\Users\\user\\Desktop\\VANTA_FRONT_DEEPSEEK_PLAYTEST_CANDIDATE\\src\\client\\menu\\Screens.luau"
+index 496d980..49d718d 100644
+--- "a/C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\src\\client\\menu\\Screens.luau"
++++ "b/C:\\Users\\user\\Desktop\\VANTA_FRONT_DEEPSEEK_PLAYTEST_CANDIDATE\\src\\client\\menu\\Screens.luau"
+@@ -25,6 +25,7 @@ export type Actions = {
+ 	deploy: (string) -> (),
+ 	queue: (string) -> (),
+ 	setting: (string, number) -> (),
++	back: () -> (),
+ 	toast: (string) -> (),
+ }
+ 
+@@ -94,37 +95,25 @@ local function scroll(parent: Instance): ScrollingFrame
+ 	return frame
+ end
+ 
+-local function header(ctx: Context, list: Instance, title: string, subtitle: string, accent: string?)
+-	local box = Components.Frame(list, {
+-		size = UDim2.new(1, -10, 0, px(ctx, 56) + 6),
+-		color = MenuTheme.Color.Panel,
+-		transparency = 1,
+-		name = "Header",
+-	})
+-	Components.Label(box, {
+-		text = string.upper(title),
+-		size = UDim2.new(0.7, 0, 0, px(ctx, 30) + 10),
+-		position = UDim2.fromOffset(0, 0),
+-		color = MenuTheme.Color.Text,
+-		font = MenuTheme.Font.Display,
+-		textSize = fs(ctx, 28),
+-	})
+-	Components.Label(box, {
+-		text = subtitle,
+-		size = UDim2.new(1, 0, 0, px(ctx, 18) + 6),
+-		position = UDim2.fromOffset(0, px(ctx, 32) + 8),
+-		color = MenuTheme.Color.Muted,
+-		font = MenuTheme.Font.Body,
+-		textSize = fs(ctx, 12),
+-	})
+-	local rule = Components.Frame(box, {
+-		size = UDim2.fromOffset(px(ctx, 74), 2),
+-		position = UDim2.fromOffset(0, px(ctx, 54) + 6),
+-		color = accent or MenuTheme.Color.Amber,
+-		name = "Rule",
++local function header(
++	ctx: Context,
++	list: Instance,
++	title: string,
++	subtitle: string,
++	accent: string?,
++	onBack: (() -> ())?
++)
++	return Components.PageHeader(list, {
++		title = title,
++		subtitle = subtitle,
++		titleSize = fs(ctx, 28),
++		subtitleSize = fs(ctx, 12),
++		backSize = fs(ctx, 10),
++		backWidth = px(ctx, 74) + 12,
++		ruleWidth = px(ctx, 74),
++		accent = accent,
++		onBack = onBack,
+ 	})
+-	rule.BackgroundTransparency = 0.1
+-	return box
+ end
+ 
+ local function card(ctx: Context, list: Instance, height: number, color: string?): Frame
+@@ -225,8 +214,9 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 	local operator = MenuData.Operator(profile.operator)
+ 	local operatorName = if operator then operator.name else "ZERO"
+ 	local heading = math.clamp(fs(ctx, 22), 16, 24)
+-	local body = if compact then 11 else fs(ctx, 14)
+-	local small = if compact then 9 else fs(ctx, 11)
++	-- Compact landscape keeps the 11 px readable minimum from MenuTheme.TextSize.
++	local body = if compact then 12 else fs(ctx, 14)
++	local small = if compact then 11 else fs(ctx, 11)
+ 
+ 	local function text(
+ 		host: Instance,
+@@ -247,7 +237,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 			color = tint,
+ 			align = if center then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left,
+ 		})
+-		label.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
++		label.FontFace = Components.Face(Enum.FontWeight.Medium)
+ 		-- Explicit TextSize (not TextScaled) so the accessibility text scale
+ 		-- actually changes lobby text.
+ 		label.TextScaled = false
+@@ -258,18 +248,19 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 
+ 	-- Left briefing card ------------------------------------------------------
+ 	local squad = game.Players:GetPlayers()
+-	local squadCount = math.min(#squad, 4)
++	local squadCount = #squad
++	local squadShown = math.min(squadCount, 4)
+ 	local squadOpen = ctx.state.squadExpanded
+ 	-- Below this width the left card and the right action column would overlap,
+ 	-- so the briefing moves to the top and Deploy becomes a full-width bar.
+ 	local stacked = w < 620
+ 	local briefingW = if stacked then w - 4 else math.clamp(math.round(w * 0.235), 176, 330)
+-	local briefingH = 96 + (if squadOpen then squadCount * 15 + 4 else 0)
++	local briefingH = 96 + (if squadOpen then squadShown * 15 + 4 else 0)
+ 	local briefing = Components.Frame(parent, {
+ 		name = "Briefing",
+ 		size = UDim2.fromOffset(briefingW, briefingH),
+ 		position = UDim2.fromOffset(2, math.round(h * 0.03)),
+-		color = "10161D",
++		color = theme.Glass,
+ 		transparency = 0.12,
+ 		radius = 5,
+ 	})
+@@ -329,7 +320,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 	end
+ 	local challenge = MenuData.Challenges[1]
+ 	local value = MenuData.ChallengeProgress(challenge, profile)
+-	local objectiveY = 73 + (if squadOpen then squadCount * 15 + 4 else 0)
++	local objectiveY = 73 + (if squadOpen then squadShown * 15 + 4 else 0)
+ 	text(
+ 		briefing,
+ 		string.format("OBJECTIVE: %s (%d/%d)", string.upper(challenge.name), value, challenge.target),
+@@ -350,7 +341,9 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 	local deployH = math.clamp(math.round(h * 0.105), 38, 66)
+ 	local kitH = math.clamp(math.round(h * 0.095), 38, 60)
+ 	local marginR = if stacked then 2 else math.round(w * 0.03)
+-	local marginB = math.max(26, math.round(h * 0.065))
++	-- Footer band stays inside the safe area so the launch caption and
++	-- session strip never touch the screen edge.
++	local marginB = math.max(40, math.round(h * 0.075))
+ 	local deploy = Components.Button(parent, {
+ 		name = "Btn_DEPLOY",
+ 		text = if queued then "CANCEL" elseif player:GetAttribute("VFMenuReplay") then "PLAY AGAIN" else "DEPLOY",
+@@ -367,18 +360,21 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 			end
+ 		end,
+ 	})
+-	deploy.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Heavy)
++	deploy.FontFace = Components.Face(Enum.FontWeight.Heavy)
+ 	local deployCorner = deploy:FindFirstChildOfClass("UICorner")
+ 	if deployCorner then
+-		deployCorner.CornerRadius = UDim.new(0, 3)
++		deployCorner.CornerRadius = UDim.new(0, MenuTheme.Radius.Button)
+ 	end
++	-- Gradient is derived from the theme accent so the primary action keeps the
++	-- same restrained orange as every other page.
++	local amber = Color3.fromHex(theme.Amber)
+ 	local gradient = Instance.new("UIGradient")
+-	gradient.Color = ColorSequence.new(Color3.fromHex("F5D4A2"), Color3.fromHex("E89C43"))
++	gradient.Color = ColorSequence.new(amber:Lerp(Color3.new(1, 1, 1), 0.38), amber)
+ 	gradient.Rotation = 90
+ 	gradient.Parent = deploy
+ 	local deployStroke = deploy:FindFirstChildOfClass("UIStroke")
+ 	if deployStroke then
+-		deployStroke.Color = Color3.fromHex("FFD991")
++		deployStroke.Color = amber:Lerp(Color3.new(1, 1, 1), 0.35)
+ 		deployStroke.Transparency = 0.1
+ 	end
+ 	local launch = text(
+@@ -399,7 +395,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 		size = UDim2.fromOffset(rightW, kitH),
+ 		position = UDim2.new(1, -marginR, 1, -marginB - deployH - 8),
+ 		anchor = Vector2.new(1, 1),
+-		color = "121920",
++		color = theme.GlassDeep,
+ 		transparency = 0.18,
+ 		radius = 4,
+ 	})
+@@ -419,7 +415,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 			name = "LastMatch",
+ 			size = UDim2.fromOffset(math.clamp(math.round(w * 0.34), 210, 430), 62),
+ 			position = UDim2.new(0, 2, 1, -66),
+-			color = "151B21",
++			color = theme.GlassDeep,
+ 			transparency = 0.08,
+ 			radius = 5,
+ 		})
+@@ -451,7 +447,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 		local strip = Components.Frame(parent, {
+ 			name = "SessionStrip",
+ 			size = UDim2.fromOffset(math.clamp(math.round(w * 0.3), 180, 360), 22),
+-			position = UDim2.new(0, 2, 1, -24),
++			position = UDim2.new(0, 2, 1, -math.max(30, math.round(marginB * 0.55))),
+ 			color = theme.Void,
+ 			transparency = 0.45,
+ 			radius = 4,
+@@ -480,7 +476,7 @@ local function playScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 			name = "PlaylistOverlay",
+ 			size = if stacked then UDim2.fromScale(0.96, 0.92) else UDim2.fromScale(0.66, 0.92),
+ 			position = UDim2.fromScale(0.015, 0.03),
+-			color = "0C1117",
++			color = theme.Overlay,
+ 			transparency = 0.03,
+ 			radius = 6,
+ 			zIndex = 10,
+@@ -543,7 +539,8 @@ local function careerScreen(ctx: Context, parent: Instance)
+ 		list,
+ 		"Career",
+ 		"Session record. The server profile saves progress when API access is available.",
+-		MenuTheme.Color.Cyan
++		MenuTheme.Color.Cyan,
++		ctx.actions.back
+ 	)
+ 
+ 	local rankProgress = RankData.Progress(profile.xp)
+@@ -579,7 +576,7 @@ local function careerScreen(ctx: Context, parent: Instance)
+ 		textSize = fs(ctx, 10),
+ 	})
+ 	Components.Label(rank, {
+-		text = "XP and level are stored for this session only.",
++		text = "Session values. Level and XP save when server storage is available.",
+ 		size = UDim2.new(1, -32, 0, 14),
+ 		position = UDim2.fromOffset(16, 102),
+ 		color = MenuTheme.Color.Dim,
+@@ -675,7 +672,14 @@ end
+ local function challengesScreen(ctx: Context, parent: Instance)
+ 	local list = scroll(parent)
+ 	local profile = ctx.profile()
+-	header(ctx, list, "Challenges", "Session objectives. Rewards are not active yet.", MenuTheme.Color.Amber)
++	header(
++		ctx,
++		list,
++		"Challenges",
++		"Session objectives. Rewards are not active yet.",
++		MenuTheme.Color.Amber,
++		ctx.actions.back
++	)
+ 	for _, challenge in MenuData.Challenges do
+ 		local value = MenuData.ChallengeProgress(challenge, profile)
+ 		local box = card(ctx, list, 96)
+@@ -733,7 +737,14 @@ end
+ -- STORE --------------------------------------------------------------------
+ local function storeScreen(ctx: Context, parent: Instance)
+ 	local list = scroll(parent)
+-	header(ctx, list, "Store", "Cosmetics only. No pay-to-win and no randomized paid rewards.", MenuTheme.Color.Cyan)
++	header(
++		ctx,
++		list,
++		"Store",
++		"Cosmetics only. No pay-to-win and no randomized paid rewards.",
++		MenuTheme.Color.Cyan,
++		ctx.actions.back
++	)
+ 	local profile = ctx.profile()
+ 	local wallet = card(ctx, list, 92)
+ 	Components.Label(wallet, {
+@@ -1027,11 +1038,30 @@ end
+ 
+ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 	local list = scroll(parent)
+-	header(ctx, list, "Settings", "Settings apply immediately and last for this session.", MenuTheme.Color.Amber)
++	header(
++		ctx,
++		list,
++		"Settings",
++		"Settings apply immediately and last for this session.",
++		MenuTheme.Color.Amber,
++		ctx.actions.back
++	)
+ 	for _, row in SETTING_ROWS do
+ 		local value = ctx.setting(row.id)
+ 		local narrow = ctx.layout.width < 630
+-		local box = card(ctx, list, if narrow then 103 else 64)
++		-- Hint text wraps and the row grows with the text scale, so hints do
++		-- not clip at 115% or 130%.
++		local labelSize = fs(ctx, 13)
++		local hintSize = fs(ctx, 10)
++		local labelHeight = labelSize + 8
++		local hintHeight = math.ceil(hintSize * 1.3) * 2
++		local controlHeight = math.max(36, fs(ctx, 16) + 16)
++		local hintY = 10 + labelHeight + 2
++		local rowHeight = if narrow
++			then hintY + hintHeight + 8 + controlHeight + 10
++			else math.max(64, hintY + hintHeight + 10, controlHeight + 16)
++		local box = card(ctx, list, rowHeight)
++		local actualHeight = math.max(px(ctx, rowHeight), 54)
+ 		-- One control cluster measured from the right edge: [−] gap [value]
+ 		-- gap [+]. The label column stops 12 px before the minus button.
+ 		local buttonWidth = px(ctx, 44) + 16
+@@ -1039,30 +1069,31 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 		local valueWidth = px(ctx, if narrow then 80 else 110) + 20
+ 		local valueX = buttonWidth + 14 + controlGap + valueWidth
+ 		local minusX = valueX + controlGap + buttonWidth
+-		local labelWidth = UDim2.new(1, if narrow then -32 else -(minusX + 28), 0, 22)
+-		local controlY = if narrow then UDim.new(0, 75) else UDim.new(0.5, 0)
++		local labelWidth = UDim2.new(1, if narrow then -32 else -(minusX + 28), 0, labelHeight)
++		local hintWidth = UDim2.new(1, if narrow then -32 else -(minusX + 28), 0, hintHeight)
++		local controlY = if narrow then hintY + hintHeight + 8 + controlHeight / 2 else actualHeight / 2
+ 		Components.Label(box, {
+ 			text = row.label,
+ 			size = labelWidth,
+ 			position = UDim2.fromOffset(16, 10),
+ 			color = MenuTheme.Color.Text,
+ 			font = MenuTheme.Font.Heading,
+-			textSize = fs(ctx, 13),
++			textSize = labelSize,
+ 			truncate = Enum.TextTruncate.AtEnd,
+ 		})
+ 		Components.Label(box, {
+ 			text = row.hint,
+-			size = labelWidth,
+-			position = UDim2.fromOffset(16, 34),
++			size = hintWidth,
++			position = UDim2.fromOffset(16, hintY),
+ 			color = MenuTheme.Color.Dim,
+ 			font = MenuTheme.Font.Body,
+-			textSize = fs(ctx, 10),
+-			truncate = Enum.TextTruncate.AtEnd,
++			textSize = hintSize,
++			wrap = true,
+ 		})
+ 		Components.Label(box, {
+ 			text = settingText(row, value),
+-			size = UDim2.fromOffset(valueWidth, 36),
+-			position = UDim2.new(1, -valueX, controlY.Scale, controlY.Offset),
++			size = UDim2.fromOffset(valueWidth, controlHeight),
++			position = UDim2.new(1, -valueX, 0, controlY),
+ 			anchor = Vector2.new(0, 0.5),
+ 			color = MenuTheme.Color.Amber,
+ 			font = MenuTheme.Font.Mono,
+@@ -1072,8 +1103,8 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 		})
+ 		Components.Button(box, {
+ 			text = "-",
+-			size = UDim2.fromOffset(buttonWidth, 36),
+-			position = UDim2.new(1, -minusX, controlY.Scale, controlY.Offset),
++			size = UDim2.fromOffset(buttonWidth, controlHeight),
++			position = UDim2.new(1, -minusX, 0, controlY),
+ 			anchor = Vector2.new(0, 0.5),
+ 			textSize = fs(ctx, 16),
+ 			accent = MenuTheme.Color.Cyan,
+@@ -1084,8 +1115,8 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 		})
+ 		Components.Button(box, {
+ 			text = "+",
+-			size = UDim2.fromOffset(buttonWidth, 36),
+-			position = UDim2.new(1, -buttonWidth - 14, controlY.Scale, controlY.Offset),
++			size = UDim2.fromOffset(buttonWidth, controlHeight),
++			position = UDim2.new(1, -buttonWidth - 14, 0, controlY),
+ 			anchor = Vector2.new(0, 0.5),
+ 			textSize = fs(ctx, 16),
+ 			accent = MenuTheme.Color.Cyan,
+@@ -1107,48 +1138,64 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 	for _, name in names do
+ 		table.insert(parts, name .. " " .. bindings[name])
+ 	end
+-	local keys = card(ctx, list, 108)
++	local keyTitleSize = fs(ctx, 13)
++	local keyBodySize = fs(ctx, 10)
++	local keyTitleH = keyTitleSize + 8
++	local keyLine = math.ceil(keyBodySize * 1.3)
++	local keyBodyH = keyLine * 2
++	local keys = card(ctx, list, math.max(108, 10 + keyTitleH + 2 + keyBodyH + 4 + keyBodyH + 10))
+ 	Components.Label(keys, {
+ 		text = "KEYBOARD BINDINGS (SESSION)",
+-		size = UDim2.new(1, -32, 0, 20),
++		size = UDim2.new(1, -32, 0, keyTitleH),
+ 		position = UDim2.fromOffset(16, 10),
+ 		color = MenuTheme.Color.Text,
+ 		font = MenuTheme.Font.Heading,
+-		textSize = fs(ctx, 13),
++		textSize = keyTitleSize,
+ 	})
+ 	Components.Label(keys, {
+ 		text = if #parts > 0 then table.concat(parts, "   /   ") else "No bindings loaded.",
+-		size = UDim2.new(1, -32, 0, 42),
+-		position = UDim2.fromOffset(16, 32),
++		size = UDim2.new(1, -32, 0, keyBodyH),
++		position = UDim2.fromOffset(16, 10 + keyTitleH + 2),
+ 		color = MenuTheme.Color.Muted,
+ 		font = MenuTheme.Font.Mono,
+-		textSize = fs(ctx, 10),
++		textSize = keyBodySize,
+ 		wrap = true,
+ 	})
+ 	Components.Label(keys, {
+ 		text = "Remap keys and edit the touch layout in the range Controls panel (F4). Changes last for the session.",
+-		size = UDim2.new(1, -32, 0, 18),
+-		position = UDim2.fromOffset(16, 80),
++		size = UDim2.new(1, -32, 0, keyBodyH),
++		position = UDim2.fromOffset(16, 10 + keyTitleH + 2 + keyBodyH + 4),
+ 		color = MenuTheme.Color.Dim,
+ 		font = MenuTheme.Font.Body,
+-		textSize = fs(ctx, 10),
++		textSize = keyBodySize,
++		wrap = true,
+ 	})
+-	local pad = card(ctx, list, if ctx.layout.width < 630 then 144 else 105)
++	local padTitleSize = fs(ctx, 13)
++	local padBodySize = fs(ctx, 11)
++	local padMonoSize = fs(ctx, 10)
++	local padTitleH = padTitleSize + 8
++	local padTextH = math.ceil(padBodySize * 1.3) * 2
++	local padMonoH = math.ceil(padMonoSize * 1.3) * 2
++	local pad = card(
++		ctx,
++		list,
++		math.max(if ctx.layout.width < 630 then 144 else 105, 10 + padTitleH + 2 + padTextH + 4 + padMonoH + 10)
++	)
+ 	Components.Label(pad, {
+ 		text = "CONTROLLER AND TOUCH",
+-		size = UDim2.new(1, -32, 0, 20),
++		size = UDim2.new(1, -32, 0, padTitleH),
+ 		position = UDim2.fromOffset(16, 10),
+ 		color = MenuTheme.Color.Text,
+ 		font = MenuTheme.Font.Heading,
+-		textSize = fs(ctx, 13),
++		textSize = padTitleSize,
+ 	})
+ 	Components.Label(pad, {
+ 		text = "Left stick · Move     Right stick · Look     A · Jump     Start · Lobby",
+-		size = UDim2.new(1, -32, 0, 28),
+-		position = UDim2.fromOffset(16, 32),
++		size = UDim2.new(1, -32, 0, padTextH),
++		position = UDim2.fromOffset(16, 10 + padTitleH + 2),
+ 		color = MenuTheme.Color.Muted,
+ 		font = MenuTheme.Font.Body,
+-		textSize = fs(ctx, 11),
++		textSize = padBodySize,
+ 		wrap = true,
+ 	})
+ 	local padParts: { string } = {}
+@@ -1165,11 +1212,11 @@ local function settingsScreen(ctx: Context, parent: Instance, rebuild: () -> ())
+ 	end
+ 	Components.Label(pad, {
+ 		text = table.concat(padParts, "    "),
+-		size = UDim2.new(1, -32, 1, -66),
+-		position = UDim2.fromOffset(16, 61),
++		size = UDim2.new(1, -32, 0, padMonoH),
++		position = UDim2.fromOffset(16, 10 + padTitleH + 2 + padTextH + 4),
+ 		color = MenuTheme.Color.Muted,
+ 		font = MenuTheme.Font.Mono,
+-		textSize = fs(ctx, 10),
++		textSize = padMonoSize,
+ 		wrap = true,
+ 	})
+ end

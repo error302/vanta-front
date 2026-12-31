@@ -1,0 +1,58 @@
+STUDIO={"id": "481e3513-22ca-4e86-a1d5-a922282d371d", "mode": "Edit", "name": "vanta front (placeId: 85291622942077)", "persistedToCloud": true, "placeId": 85291622942077, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit\n- Server memory usage: 444MB.", "universeId": 10787650062}
+EDIT_ID=85291622942077|10787650062|301
+device=average_windows res=1344, 777 ori=Enum.ScreenOrientation.LandscapeLeft
+VIEWPORT=1344, 776
+CLICK_PLAY=clicked Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_play at 241.0,221.5 size 342.0x43.0
+CLICK_DEPLOY=clicked Players.ronin_716.PlayerGui.VF_Menu.Root.Content.Btn_DEPLOY at 1118.5,607.0 size 305.0x64.0
+DEPLOYED=deploy=DeadHarbor health=100 mode=Idle menuOpen=false spawn=1798415825.464181
+SAMPLER=sampler on
+start_fps_idle | mode=Idle stayLow=false walk=18.00 camRel=1.50 offY=0.00 vel=0.00 health=100.00 persp=FPS roll=0.00 maxRoll=0.00 maxJump=0.00 state=Enum.HumanoidStateType.Running probe=true
+saved 10_fps_idle_after.jpg (564241 bytes)
+fps_crouch_hold | mode=Crouch stayLow=false walk=11.00 camRel=0.50 offY=-1.00 vel=0.00 health=86.00 persp=FPS roll=0.00 maxRoll=0.00 maxJump=0.39 state=Enum.HumanoidStateType.Running probe=true
+fps_crouch_walk | mode=Crouch stayLow=false walk=11.00 camRel=0.50 offY=-1.00 vel=11.00 health=87.04 persp=FPS roll=-0.00 maxRoll=0.00 maxJump=0.39 state=Enum.HumanoidStateType.Running probe=true
+saved 11_fps_crouch_walk_after.jpg (588610 bytes)
+fps_stand_after_crouch | mode=Idle stayLow=false walk=18.00 camRel=1.50 offY=-0.00 vel=0.00 health=77.10 persp=FPS roll=0.00 maxRoll=0.00 maxJump=0.41 state=Enum.HumanoidStateType.Running probe=true
+fps_prone | mode=Prone stayLow=false walk=6.00 camRel=-1.72 offY=-3.22 vel=0.00 health=64.13 persp=FPS roll=0.00 maxRoll=0.00 maxJump=0.59 state=Enum.HumanoidStateType.Running probe=true
+saved 12_fps_prone_after.jpg (641346 bytes)
+fps_stand_from_prone | mode=Idle stayLow=false walk=18.00 camRel=1.49 offY=-0.00 vel=0.00 health=41.24 persp=FPS roll=0.00 maxRoll=0.00 maxJump=0.74 state=Enum.HumanoidStateType.Running probe=true
+fps_sprint | mode=Tactical stayLow=false walk=31.00 camRel=1.51 offY=-0.00 vel=31.00 health=43.28 persp=FPS roll=0.00 maxRoll=0.07 maxJump=0.74 state=Enum.HumanoidStateType.Running probe=true
+fps_dive_early | mode=Dive stayLow=false walk=29.00 camRel=0.45 offY=-1.04 vel=29.00 health=43.28 persp=FPS roll=-0.00 maxRoll=0.07 maxJump=0.74 state=Enum.HumanoidStateType.Running probe=true
+saved 13_fps_dive_after.jpg (281461 bytes)
+fps_dive_late | mode=Mantle stayLow=false walk=0.51 camRel=1.56 offY=0.00 vel=6.50 health=39.36 persp=FPS roll=-0.33 maxRoll=1.03 maxJump=2.41 state=Enum.HumanoidStateType.Running probe=true
+after_dive_release | mode=Idle stayLow=false walk=18.00 camRel=1.56 offY=-0.00 vel=0.00 health=27.41 persp=FPS roll=-0.00 maxRoll=1.03 maxJump=2.41 state=Enum.HumanoidStateType.Running probe=true
+sprint_before_slide | mode=Tactical stayLow=false walk=31.00 camRel=1.58 offY=0.00 vel=31.00 health=29.43 persp=FPS roll=-0.00 maxRoll=0.00 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+after_slide_tap_0.22 | mode=Slide stayLow=false walk=26.08 camRel=0.20 offY=-1.35 vel=0.44 health=29.43 persp=FPS roll=-0.25 maxRoll=0.26 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+slide_latch_hold_c | mode=Crouch stayLow=false walk=11.00 camRel=0.56 offY=-1.00 vel=5.96 health=30.44 persp=FPS roll=-0.21 maxRoll=0.32 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+saved 14_fps_crouch_after_latch_after.jpg (282916 bytes)
+after_latch_release | mode=Idle stayLow=false walk=18.00 camRel=1.56 offY=-0.00 vel=0.00 health=13.55 persp=FPS roll=0.00 maxRoll=0.32 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+single_tap_stand | mode=Idle stayLow=false walk=18.00 camRel=1.56 offY=-0.00 vel=0.00 health=14.56 persp=FPS roll=-0.00 maxRoll=0.32 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+tps_idle | mode=Idle stayLow=false walk=18.00 camRel=1.98 offY=-0.10 vel=0.00 health=16.62 persp=TPS roll=0.00 maxRoll=0.32 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+saved 15_tps_idle_after.jpg (385613 bytes)
+tps_prone | mode=Prone stayLow=false walk=6.00 camRel=-1.24 offY=-3.32 vel=0.00 health=20.70 persp=TPS roll=0.00 maxRoll=0.32 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+saved 16_tps_prone_after.jpg (479312 bytes)
+view_to_fps_prone | mode=Prone stayLow=false walk=6.00 camRel=-1.66 offY=-3.22 vel=0.00 health=10.79 persp=FPS roll=0.00 maxRoll=0.32 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+saved 17_fps_prone_after_view_after.jpg (446794 bytes)
+view_back_tps_prone | mode=Prone stayLow=false walk=6.00 camRel=-1.27 offY=-3.32 vel=0.00 health=8.91 persp=TPS roll=0.00 maxRoll=0.32 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+tps_stand_from_prone | mode=Idle stayLow=false walk=18.00 camRel=1.82 offY=-0.10 vel=0.00 health=9.92 persp=TPS roll=0.00 maxRoll=0.32 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+tps_crouch_hold | mode=Crouch stayLow=false walk=11.00 camRel=0.82 offY=-1.10 vel=0.00 health=10.97 persp=TPS roll=0.00 maxRoll=0.32 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+saved 18_tps_crouch_after.jpg (349577 bytes)
+tps_stand_after_crouch | mode=Idle stayLow=false walk=18.00 camRel=1.82 offY=-0.10 vel=0.00 health=13.99 persp=TPS roll=0.00 maxRoll=0.32 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+fps_after_tps_roundtrip | mode=Idle stayLow=false walk=18.00 camRel=1.56 offY=-0.00 vel=0.00 health=16.03 persp=FPS roll=0.00 maxRoll=0.32 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+fps_prone_before_respawn | mode=Prone stayLow=false walk=6.00 camRel=-1.66 offY=-3.22 vel=0.00 health=17.04 persp=FPS roll=0.00 maxRoll=0.32 maxJump=2.52 state=Enum.HumanoidStateType.Running probe=true
+RESPAWN=fresh mode=Idle stayLow=false health=100 camRel=33.17 offY=0.00 roll=0.00 state=Enum.HumanoidStateType.Running
+respawn_0.3s | mode=Idle stayLow=false walk=18.00 camRel=8.50 offY=0.00 vel=0.00 health=100.00 persp=FPS roll=0.00 maxRoll=0.32 maxJump=65.24 state=Enum.HumanoidStateType.Running probe=true
+saved 19_respawn_0.3s_after.jpg (434917 bytes)
+respawn_after_drop | mode=Idle stayLow=false walk=18.00 camRel=1.50 offY=0.00 vel=0.00 health=100.00 persp=FPS roll=0.00 maxRoll=0.32 maxJump=65.24 state=Enum.HumanoidStateType.Running probe=true
+saved 20_respawn_settled_after.jpg (420609 bytes)
+post_respawn_walk | mode=Walk stayLow=false walk=18.00 camRel=1.73 offY=0.00 vel=18.00 health=100.00 persp=FPS roll=-0.09 maxRoll=0.09 maxJump=0.04 state=Enum.HumanoidStateType.Running probe=true
+post_respawn_stop | mode=Idle stayLow=false walk=18.00 camRel=1.56 offY=0.00 vel=0.00 health=100.00 persp=FPS roll=-0.00 maxRoll=0.34 maxJump=0.06 state=Enum.HumanoidStateType.Running probe=true
+tps_sprint | mode=Tactical stayLow=false walk=31.00 camRel=1.93 offY=-0.10 vel=31.00 health=100.00 persp=TPS roll=-0.00 maxRoll=0.34 maxJump=0.11 state=Enum.HumanoidStateType.Running probe=true
+tps_dive | mode=Dive stayLow=false walk=29.13 camRel=0.39 offY=-1.64 vel=27.08 health=100.00 persp=TPS roll=-0.76 maxRoll=1.35 maxJump=0.64 state=Enum.HumanoidStateType.Running probe=true
+saved 21_tps_dive_after.jpg (502158 bytes)
+tps_after_dive | mode=Idle stayLow=false walk=18.00 camRel=1.93 offY=-0.10 vel=0.00 health=100.00 persp=TPS roll=-0.00 maxRoll=1.35 maxJump=0.65 state=Enum.HumanoidStateType.Running probe=true
+tps_prone_post_dive | mode=Prone stayLow=false walk=6.00 camRel=-1.29 offY=-3.32 vel=0.00 health=100.00 persp=TPS roll=-0.00 maxRoll=1.35 maxJump=0.65 state=Enum.HumanoidStateType.Running probe=true
+tps_stand_post_dive | mode=Idle stayLow=false walk=18.00 camRel=1.93 offY=-0.10 vel=0.00 health=100.00 persp=TPS roll=-0.00 maxRoll=1.35 maxJump=0.65 state=Enum.HumanoidStateType.Running probe=true
+final_fps_idle | mode=Idle stayLow=false walk=18.00 camRel=1.56 offY=-0.00 vel=0.00 health=100.00 persp=FPS roll=0.00 maxRoll=1.35 maxJump=0.65 state=Enum.HumanoidStateType.Running probe=true
+CONSOLE_LEN=1521
+DEVICE_RESET=reset
+EDIT_AFTER=85291622942077|301

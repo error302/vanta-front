@@ -1,0 +1,9 @@
+IDENTITY=placeId=0 name=RESCUE-01-work.rbxl
+DESKTOP=
+placeId=0 viewport=873, 484 helmetY=425.600 helmetScreenY=114.9 navBottom=47.0 helmetGap=67.9 soleY=420.000 soleScreenY=433.8 footL=420.576 footR=420.576 span=2.107 deploy=644,318 191x38 briefing=15,67 254x96 playback=menu-idle-clip fov=34.0
+saved 04_lobby.png (194889 bytes)
+saved 04_art.png (177666 bytes)
+NARROW=
+placeId=0 viewport=573, 372 helmetY=425.600 helmetScreenY=144.1 navBottom=88.0 helmetGap=56.1 soleY=420.000 soleScreenY=351.5 footL=420.576 footR=420.576 span=2.110 deploy=384,242 176x34 briefing=11,98 233x58 playback=menu-idle-clip fov=34.0
+saved 04_narrow.png (103631 bytes)
+STOPPED_NO_SAVE

@@ -1,0 +1,18 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+restored
+Game Started
+{"1":"1251, 484","3":false,"2":true}
+READY_PROBE_SEC 10.22
+06-before-lobby.jpg 227456
+{"1":"1251, 484","2":true}
+06-before-loadout.jpg 257755
+{"1":"1251, 484","2":true}
+{"1":"ar_01","4":true,"3":"op_zero","2":"Gun"}
+06-before-primary.jpg 390701
+{"1":"ar_01","3":true,"2":"Gun"}
+06-before-secondary.jpg 399092
+{"1":"side_01","3":true,"2":"Gun"}
+06-before-melee.jpg 407402
+Game Stopped
+restored
+Edit

@@ -1,0 +1,12 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeRight","2":"Enum.ScreenOrientation.LandscapeRight"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 10.31
+{"gpu":47.61102525216918,"seconds":8.105876330286265,"cpu":58.46126446680677,"mem":2985.9765625,"preset":"High","frames":124,"fps":15.297544022068847,"before":"Medium","camera":"Enum.CameraType.Custom","health":78.2835922241211,"states":{"Prone":26,"Crouch":30,"Idle":32,"Walk":36},"viewport":"1919, 1079","ms50":61.02510169148445,"distance":73.94804784655571,"ms95":84.70980077981949}
+02-before-high.jpg 800772
+
+Game Stopped
+restored
+Edit

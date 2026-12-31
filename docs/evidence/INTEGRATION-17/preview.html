@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INTEGRATION-17 · local preview</title>
+<style>
+  body { margin: 0; background: #090e14; color: #e8eef2; font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1320px; margin: auto; padding: 28px 24px 60px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: .3px; }
+  h2 { font-size: 19px; margin: 34px 0 8px; color: #e8a656; border-top: 1px solid #2d3b48; padding-top: 18px; }
+  h3 { font-size: 15px; margin: 18px 0 6px; color: #5cdce8; }
+  p { margin: 6px 0; color: #c4d0da; max-width: 1000px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font: 11px/1.6 Consolas, monospace; letter-spacing: .5px; margin-right: 6px; }
+  .blocked { background: #3a2125; color: #ffb5a8; }
+  .ready { background: #143030; color: #8ff2e6; }
+  .ref { background: #2a2740; color: #cbbdff; }
+  .warn { background: #3a2f18; color: #f2c77e; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 10px 0; }
+  figure { margin: 0; background: #141d26; border: 1px solid #2d3b48; border-radius: 5px; padding: 8px; }
+  figure img { width: 100%; display: block; border-radius: 3px; }
+  figcaption { font: 12px/1.4 Consolas, monospace; color: #93a2b0; margin-top: 6px; }
+  img.wide { width: 100%; border: 1px solid #2d3b48; border-radius: 5px; display: block; margin: 10px 0; }
+  code { background: #141d26; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+  a { color: #f0bd7b; }
+  ul { color: #c4d0da; }
+  .note { border-left: 3px solid #e8a656; padding: 8px 12px; background: #141a21; margin: 10px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>INTEGRATION-17 · staged local preview</h1>
+  <p>Local evidence page. Nothing on this page was uploaded, published or saved to the canonical place. Canonical Studio <code>10787650062 / 85291622942077</code> stayed in Edit at place version 301.</p>
+
+  <h2>1 · Menu icons — <span class="tag blocked">BLOCKED</span> upload directory and approval missing</h2>
+  <p><code>get_permissions</code> returned <code>upload_directories: []</code>. Owner inventory search found no uploaded mode/nav icons. No upload was attempted.</p>
+  <p><b>Prepared local art:</b> <code>local-work/INTEGRATION-17/icons_clean/</code> (10 PNGs, 512×512 RGBA). Green matte residue was removed from opaque fills and semi-transparent edges: 37,269 green pixels removed, 0 remain above threshold 40, all outer borders transparent. Originals in <code>local-work/art-sources/ModeIcons/PNG/</code> are untouched.</p>
+  <img class="wide" src="menu_icon_stage_preview.jpg" alt="Staged menu icon preview with selected and unavailable states">
+  <p><b>Exact next action:</b> add an upload directory under Studio Background agents → Permissions, approve 10 private image uploads at zero cost, then set their IDs in a shared asset table and render them on the real pages. The 6 mode icons map to <code>GameModeConfig.Order</code>; <code>loadout</code>/<code>operators</code>/<code>settings</code> map to the existing tabs, and <code>squad</code> belongs on the existing FRIENDS / party control. No new tab is proposed.</p>
+
+  <h2>2 · Existing map visuals in Studio Play — <span class="tag warn">DELIVERY UNVERIFIED</span></h2>
+  <p>The five map images are already wired through <code>BrandAssets.MapImages</code> in the vote gallery and deploy screen. In this Play session the Dead Harbor image <code>116781062412309</code> reported <code>AssetFetchStatus.Success</code> but its <code>ImageLabel.IsLoaded</code> stayed false for 8 s; two other map/body images stayed at <code>None</code>. ECHO's body image behaves the same way. Do not treat image delivery as working until a fresh Studio session decodes them.</p>
+  <div class="grid">
+    <figure><img src="studio_02_mode_chooser.jpg" alt="Choose Mode screen before"><figcaption>Choose Mode — text-only location tiles. Dec 27 Play, 1251×484.</figcaption></figure>
+    <figure><img src="studio_01_play_before.jpg" alt="Lobby Play screen"><figcaption>Lobby with existing ZERO field rig. Unchanged by this pass.</figcaption></figure>
+  </div>
+  <p>A candidate patch that adds the already-verified Dead Harbor image to the Solo Relay tile was staged and reverted: <code>local-work/INTEGRATION-17/backup/Screens.location_image_candidate.luau</code>. It falls back to the existing text tile while the image is unavailable. <code>src/client/menu/Screens.luau</code> is byte-identical to its pre-pass hash <code>3556d6a6…e1a61</code>.</p>
+
+  <h2>3 · ECHO — rig and motion verified; materials <span class="tag blocked">BLOCKED</span></h2>
+  <p>Actual canonical Studio Play, Operators → Unlocks → ECHO, existing three private meshes: 3 parts × 80 joints = 240 Bones, <code>EchoStatus=geometry</code>, Plastic material, empty TextureID, no SurfaceAppearance. The preview still uses temporary swatches and is <b>not</b> an acceptable textured result.</p>
+  <div class="grid">
+    <figure><img src="studio_05_echo_idle_front.jpg" alt="ECHO idle front"><figcaption>ECHO idle, front. VIEW WALK offered; locked, not equipped.</figcaption></figure>
+    <figure><img src="studio_07_echo_walk_front.jpg" alt="ECHO walk front"><figcaption>ECHO walk, front. Right arm/leg swing visible; VIEW IDLE offered.</figcaption></figure>
+    <figure><img src="studio_09_echo_idle_back.jpg" alt="ECHO idle back"><figcaption>ECHO idle, back (four 45° Rotate clicks). Hair, jacket and trousers visible.</figcaption></figure>
+    <figure><img src="studio_10_echo_walk_back.jpg" alt="ECHO walk back"><figcaption>ECHO walk, back. Deformation continues without detachment.</figcaption></figure>
+  </div>
+  <p>Measured joint travel over 2.4 s idle / 2.6 s walk (world position rebuilt from rest CFrame × Transform): left hand 0.108 → 0.992, right hand 0.128 → 1.028, left foot 0.023 → 1.505, right foot 0.023 → 1.855. Shared head joint separation stayed 0.000000. Equipped operator stayed <code>VFOperator=op_zero</code> through the whole run.</p>
+  <img class="wide" src="echo_real_textures_local_preview.jpg" alt="Extracted ECHO body, head and hair textures">
+  <p><b>Recovered real GLB textures</b> (7 PNGs, 1024×1024, extracted to <code>local-work/INTEGRATION-17/echo_textures/</code>): body normal/color/specular, head normal/color/specular, hair RGBA. Hair has 601,987 fully transparent pixels and 294,135 partial-alpha pixels. The embedded body color matches the existing 2048 source resampled to 1024. <a href="../../../local-work/art-sources/OPERATOR-04_ECHO_VARIANT/renders/lobby-neutral/ECHO_lobby_idle.png">Existing textured Blender render (idle)</a> · <a href="../../../local-work/art-sources/OPERATOR-04_ECHO_VARIANT/renders/lobby-neutral/ECHO_lobby_walk16.png">(walk)</a>.</p>
+  <div class="note">
+    <b>Reproduced Studio failure.</b> Body image <code>128982249020689</code> read in Studio returns 1024×1024 RGBA, 4,194,304 bytes, all sampled pixels 255 (white). Owner inventory has only <code>m006_body</code>; no head or hair/opacity image exists there. Client console shows <code>EditableImage is not accessible. Go to the Security Tab in Experience Settings to enable this API.</code> and the pre-existing <code>203785492</code> type mismatch. No security setting changed.<br>
+    <b>Exact next action:</b> owner adds <code>local-work/art-sources/OPERATOR-04_ECHO_VARIANT/candidate</code> under Studio Background agents → Permissions → Upload directories and confirms restricted, zero-cost upload of head image 4 and hair image 6 (already named in ECHO-05); body needs either fixed delivery of <code>128982249020689</code> or separate approval. Then wire the IDs and verify color/alpha on the live meshes.
+  </div>
+
+  <h2>4 · Other existing art — local only, not imported</h2>
+  <div class="grid">
+    <figure><img src="../../../local-work/COSMETIC-CHARACTER-02/portrait/rivet_store_card.png" alt="RIVET store card"><figcaption><span class="tag ready">READY FOR REVIEW</span> RIVET store card, 1200×1500. Source under <code>local-work/COSMETIC-CHARACTER-02</code>.</figcaption></figure>
+    <figure><img src="../../../local-work/COSMETIC-CHARACTER-02/renders/rivet_three_quarter.png" alt="RIVET three-quarter render"><figcaption>RIVET key render. 76,904 triangles, 41,021 vertices, 28 material slots, 22-bone rig. Needs decimation/atlas/LOD and upload approval before Roblox use.</figcaption></figure>
+    <figure><img src="../../../local-work/COSMETIC-ART-01/hero/featured_collection_hero.png" alt="COSMETIC-ART-01 hero"><figcaption><span class="tag ready">READY FOR REVIEW</span> Aurora Relay / Obsidian Violet / Amber Porcelain finish maps. Local only; no uploads.</figcaption></figure>
+    <figure><img src="../../../docs/evidence/FLOW-01/TIDEBREAKER-Concept-2K.jpg" alt="TIDEBREAKER concept sheet"><figcaption><span class="tag ref">REFERENCE ONLY</span> TIDEBREAKER 2720×1530 concept. Not a rig or model; not on the roster.</figcaption></figure>
+    <figure><img src="../../../docs/evidence/FLOW-01/PROTOCOL-09-NACRE-Concept-2K.jpg" alt="NACRE concept sheet"><figcaption><span class="tag ref">REFERENCE ONLY</span> PROTOCOL-09 NACRE cosmetic concept. Not rigged.</figcaption></figure>
+    <figure><img src="../../../docs/evidence/FLOW-01/NOVA-AFTERGLOW-Concept-2K.jpg" alt="AFTERGLOW concept sheet"><figcaption><span class="tag ref">REFERENCE ONLY</span> NOVA AFTERGLOW cosmetic concept. Not rigged; roster unchanged (8 operators).</figcaption></figure>
+  </div>
+  <p>Dead Harbor Flow clip: <a href="../../../docs/evidence/FLOW-01/DeadHarbor-Flow-Preview-Silent.mp4">silent 8 s 480×270 preview</a> and <a href="../../../docs/evidence/FLOW-01/DeadHarbor-Flow-Contact.jpg">contact sheet</a> — promotional concept only, not playable terrain and not a map thumbnail.</p>
+  <p>Full limits, commands and rollback: <a href="README.md">README.md</a>. Machine-readable data: <a href="icons_audit.json">icons_audit.json</a>, <a href="echo_textures_audit.json">echo_textures_audit.json</a>, <a href="play_probe.log">play_probe.log</a>, <a href="checks.log">checks.log</a>.</p>
+</main>
+</body>
+</html>

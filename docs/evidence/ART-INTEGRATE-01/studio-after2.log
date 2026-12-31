@@ -1,0 +1,35 @@
+STUDIOS_BEFORE=[]
+LAUNCH C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\places\ART-INTEGRATE-01-lobby-review.rbxl
+LAUNCH_PID=15068
+LOCAL_STUDIO={"file": "ART-INTEGRATE-01-lobby-review.rbxl", "id": "ba6976cf-104a-4a4a-8793-b34894531cc7", "mode": "Edit", "name": null, "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}
+IDENTITY_EDIT=placeId=0 gameId=0 name=ART-INTEGRATE-01-lobby-review.rbxl isStudio=true VF_Cyber=true curatedAssets=true humanAssets=true viewport=873, 484
+PLAY_STARTED
+PROBE=
+viewport=873, 484
+brightness=0.8999999761581421
+exposure=-0.3199999928474426
+clock=18.700000762939453
+stage=true
+zeroPreview=human-static
+curatedFlag=true
+human=name=HumanZeroPreview asset=117912996699104 idle=static-pose size=3.904395341873169, 5.299983501434326, 1.9521976709365845 pos=5, 422.6499938964844, -1.2000000476837158 meshes=11
+curated=name=CuratedHarbor asset=112379228547797 size=126.00000762939453, 16.905250549316406, 130.21871948242188 pos=5, 428.4599914550781, -23.999996185302734
+fallbackRigVisible=false
+buttons=MessageMode= | TextButton=All | TextButton=All | TextButton= | TextButton=System | TextButton=System | TextButton= | TextButton= | TextButton=Confirm | TextButton=Cancel | Settings= | Settings= | = | Perspective=Perspective | EDIT KEYS=EDIT KEYS | = | RESET=RESET | CANCEL=CANCEL | APPLY=APPLY | Setting1=Setting1 | −=− | +=+ | Setting2=Setting2 | −=− | +=+ | Setting3=Setting3 | −=− | +=+ | Setting4=Setting4 | −=− | +=+ | Setting5=Setting5 | −=− | +=+ | Setting6=Setting6 | −=− | +=+ | Setting7=Setting7 | −=− | +=+ | Setting8=Setting8 | −=− | +=+ | MOVE PANEL=MOVE PANEL | Orientation= | Cycle= | Frag= | Smoke= | Streak= | Skip=SKIP | RankBadge= | Nav_play=PLAY | Nav_loadout=LOADOUT | Nav_operators=OPERATORS | Nav_challenges=CHALLENGES | Nav_store=STORE | Nav_settings=SETTINGS | OpenPlaylist=> | Squad= | Btn_DEPLOY=DEPLOY
+saved image after2_play.png (274500 bytes)
+clicked LOADOUT at 287.1,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_loadout)
+saved image after2_loadout.png (327595 bytes)
+clicked OPERATORS at 377.7,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_operators)
+saved image after2_operators.png (308920 bytes)
+clicked CHALLENGES at 468.4,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_challenges)
+saved image after2_challenges.png (155729 bytes)
+clicked STORE at 559.1,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_store)
+saved image after2_store.png (163588 bytes)
+clicked SETTINGS at 649.6,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_settings)
+saved image after2_settings.png (142732 bytes)
+clicked RankBadge at 776.5,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.TopBar.RankBadge)
+saved image after2_career.png (162137 bytes)
+clicked PLAY at 196.3,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_play)
+saved image after2_return_play.png (268158 bytes)
+CONSOLE_SAVED
+PLAY_STOPPED

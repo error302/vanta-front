@@ -1,0 +1,12 @@
+COPY=C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\places\LOBBY-07-work.rbxl
+STUDIOS=[{"file": "LOBBY-06-review.rbxl", "id": "01485d7b-2706-4de2-938c-c665776c8d8c", "mode": "Play", "name": "LOBBY-06-review.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Play\n- Available DataModels: Client, Server\n- Focused DataModel in the viewport: Client\n- Edit is also available during this playtest to tools whose description says so"}]
+STOP=Game Stopped
+CLOSE={"closed":true}
+GUIS_ERROR=list_plugin_guis failed: The requested `studio_id` is not connected — that Roblox Studio instance may have been closed or its place unloaded. Call `list_roblox_studios` for the current instances, then continue on the one the user confirms (or the one whose `name` matches).
+DONT_SAVE_ERROR 232,78=user_mouse_input failed: The requested `studio_id` is not connected — that Roblox Studio instance may have been closed or its place unloaded. Call `list_roblox_studios` for the current instances, then continue on the one the user confirms (
+DONT_SAVE_ERROR 465,155=user_mouse_input failed: The requested `studio_id` is not connected — that Roblox Studio instance may have been closed or its place unloaded. Call `list_roblox_studios` for the current instances, then continue on the one the user confirms (
+DONT_SAVE_ERROR 466,156=user_mouse_input failed: The requested `studio_id` is not connected — that Roblox Studio instance may have been closed or its place unloaded. Call `list_roblox_studios` for the current instances, then continue on the one the user confirms (
+STUDIOS_AFTER_CLOSE=[{"id": "dbbbe369-2ce6-407f-8dee-9478e5c2fd71", "mode": "Unavailable", "name": null, "state": "Place is not open"}]
+OPEN={"opened":true,"file_path":"C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\places\\LOBBY-07-work.rbxl","note":"Use this reply's studio_id for later calls. If it's new, Studio reconnects with it within a few seconds, so retry a call that fails before then.","studio_id":"dbbbe369-2ce6-407f-8dee-9478e5c2fd71","datamodel_type":"Edit"}
+STUDIOS_AFTER_OPEN=[{"file": "LOBBY-07-work.rbxl", "id": "dbbbe369-2ce6-407f-8dee-9478e5c2fd71", "mode": "Edit", "name": "LOBBY-07-work.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}]
+IDENTITY=placeId=0 name=LOBBY-07-work.rbxl

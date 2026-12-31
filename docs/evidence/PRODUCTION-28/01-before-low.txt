@@ -1,0 +1,12 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeRight","2":"Enum.ScreenOrientation.LandscapeRight"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 10.88
+{"gpu":49.31523666804672,"seconds":8.031283989548684,"cpu":60.67272915672033,"mem":2011.8046875,"preset":"Low","frames":117,"fps":14.568031730948018,"before":"Medium","camera":"Enum.CameraType.Custom","health":89.103759765625,"states":{"Prone":22,"Crouch":30,"Idle":31,"Walk":34},"viewport":"1919, 1079","ms50":66.67140126228333,"distance":68.25400779396296,"ms95":86.50650084018707}
+01-before-low.jpg 385690
+
+Game Stopped
+restored
+Edit

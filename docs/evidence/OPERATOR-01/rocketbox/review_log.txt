@@ -1,0 +1,44 @@
+IMPORT verts=4752 faces=8684 bones=80 vgroups=80 mods=['ARMATURE'] arm_scale=(0.009999999776482582, 0.009999999776482582, 0.009999999776482582)
+KEEP native FBX transforms; transform_apply hid the mesh in review renders
+TEX m006_body_color.tga size=(2048, 2048) cs=sRGB
+TEX m006_body_normal.tga size=(2048, 2048) cs=Non-Color
+TEX m006_body_specular.tga size=(2048, 2048) cs=Non-Color
+MAT m006_body rebuilt
+TEX m006_head_color.tga size=(2048, 2048) cs=sRGB
+TEX m006_head_normal.tga size=(2048, 2048) cs=Non-Color
+TEX m006_head_specular.tga size=(2048, 2048) cs=Non-Color
+MAT m006_head rebuilt
+TEX m006_opacity_color.tga size=(2048, 2048) cs=sRGB
+MAT m006_opacity rebuilt
+REST plantedZ=0.0000 height=1.8686
+CAM forward=(0.000,-1.000) nose=(-0.000,-0.142,1.655)
+RENDER Male_Adult_04_rest_front.png
+RENDER Male_Adult_04_rest_threequarter.png
+RENDER Male_Adult_04_rest_rear.png
+RENDER Male_Adult_04_rest_face.png
+DRIVER bones=66
+SCALE src_h=1.5133 tgt_h=1.4854 scale=0.9816
+BAKED Idle_relaxed.001 frames 0-75 plantedZ -0.0000..0.0000
+BAKED Walk_forwards.001 frames 0-39 plantedZ -0.0000..0.0000
+IDLE_EVAL hand=(-0.053, -0.006, 0.917) foot=(0.255, -0.138, 0.128)
+CAM forward=(-0.001,-1.000) nose=(-0.000,-0.223,1.567)
+RENDER Male_Adult_04_idle_threequarter.png
+RENDER Male_Adult_04_idle_front.png
+RENDER Male_Adult_04_idle_face.png
+WALK_EVAL frame=13 hand=(-0.1, -0.137, 1.009) foot=(0.086, 0.101, 0.141)
+CAM forward=(-0.017,-1.000) nose=(-0.023,-0.271,1.596)
+RENDER Male_Adult_04_walk_threequarter.png
+CAM forward=(-0.001,-1.000) nose=(-0.000,-0.223,1.567)
+RENDER contact_idle_a.png
+CAM forward=(-0.000,-1.000) nose=(-0.000,-0.224,1.566)
+RENDER contact_idle_b.png
+CAM forward=(0.020,-1.000) nose=(0.034,-0.263,1.570)
+RENDER contact_walk_a.png
+CAM forward=(0.000,-1.000) nose=(0.002,-0.281,1.562)
+RENDER contact_walk_b.png
+CAM forward=(-0.038,-0.999) nose=(-0.048,-0.259,1.594)
+RENDER contact_walk_c.png
+CAM forward=(-0.024,-1.000) nose=(-0.018,-0.280,1.572)
+RENDER contact_walk_d.png
+SAVED C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\local-work\art-sources\ROCKETBOX_MIT_REVIEW\local_review\Male_Adult_04_review.blend
+EXPORTED C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\local-work\art-sources\ROCKETBOX_MIT_REVIEW\local_review\Male_Adult_04_review.glb

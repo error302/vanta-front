@@ -1,0 +1,12 @@
+IDENTITY=placeId=0 gameId=0 name=MENU-INTEGRATE-01-after-review.rbxl isStudio=true VF_Cyber=true VF_Maps=true curated=false viewport=896, 484
+LOBBY=menuEnabled=true deployed=false viewport=896, 484
+clicked DEPLOY at 755.0,333.5 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.Btn_DEPLOY)
+DEPLOYED=menuEnabled=false deployed=true viewport=896, 484
+saved image after_deployed.png (371006 bytes)
+saved image after_match_menu.png (135719 bytes)
+clicked LEAVE MATCH at 572.0,267.0 (Players.ronin_716.PlayerGui.VF_Pause.Frame.Frame.Leave)
+saved image after_leave_confirm.png (166040 bytes)
+clicked RETURN TO LOBBY at 572.0,267.0 (Players.ronin_716.PlayerGui.VF_Pause.Frame.Frame.Leave)
+RETURNED=menuEnabled=true deployed=false viewport=896, 484
+saved image after_return_lobby.png (225015 bytes)
+PLAY_STOPPED

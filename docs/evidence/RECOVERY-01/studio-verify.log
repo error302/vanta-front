@@ -1,0 +1,34 @@
+STUDIOS=[]
+LAUNCHED_STUDIO
+STUDIOS_AFTER_LAUNCH=[{"file": "RECOVERY-01-review.rbxl", "id": "bb9256ec-3250-45fb-860d-61f5fd735fea", "mode": "Edit", "name": "RECOVERY-01-review.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}]
+IDENTITY=placeId=0
+DEVICE_ACTIONS=
+- dataModel: Standalone | pluginType: Feature | pluginId: ControlsEmulator | itemId: Toggle | text: Controller Emulator | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: DeviceEmulation | itemId: ShowToolbar | text: Show simulation bar | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: DeviceEmulation | itemId: Toggle | text: Device Simulator | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: PlayerEmulation | itemId: Toggle | text: Player Emulator | open: false
+OPENED Toggle
+OPENED ShowToolbar
+GUIS=
+Use these plugin GUI's to interact with specific plugins. Note the pluginGUI may or may not actually be open. if capturing screenshot fails, it's probably because the plugin is not open
+- plugin_gui_id: edit_builtin_SocialPresence.rbxm_SocialPresence | plugin: SocialPresence | dataModel: Edit | type: Asset
+- plugin_gui_id: edit_cloud_85716018250741_Lemonade | plugin: 85716018250741 | dataModel: Edit | type: Cloud
+- plugin_gui_id: rplg_sabuiltin_DeviceSimulatorToolbar.rbxm_DeviceSimulatorToolbar | plugin: DeviceSimulatorToolbar | dataModel: Standalone | type: Standalone
+- plugin_gui_id: rplg_sabuiltin_ExplorerPlugin.rbxm_ExplorerPlugin | plugin: ExplorerPlugin | dataModel: Standalone | type: Standalone
+- plugin_gui_id: rplg_sabuiltin_Footer.rbxm_FooterStatusBarQueue | plugin: Footer | dataModel: Standalone | type: Standalone
+- plugin_gui_id: rplg_sabuiltin_Ribbon.rbxm_Ribbon | plugin: Ribbon | dataModel: Standalone | type: Standalone
+- plugin_gui_id: rplg_sabuiltin_Ribbon.rbxm_SystemMenu | plugin: Ribbon | dataModel: Standalone | type: Standalone
+GUI_DUMP=
+PluginGui DockWidgetPluginGui PluginGui title=Roblox MCP Pro enabled=false size=0, 0
+PluginGui DockWidgetPluginGui Rojo_soundPlayer title=Rojo Sound Player enabled=false size=0, 0
+PluginGui DockWidgetPluginGui Rojo_soundPlayer title=Rojo Sound Player enabled=false size=0, 0
+PluginGui DockWidgetPluginGui PluginGui title=QuickGUI Menu enabled=false size=0, 0
+PluginGui DockWidgetPluginGui PluginGui title=GapFill enabled=false size=0, 0
+PluginGui DockWidgetPluginGui PluginGui title=UI-Plus enabled=false size=0, 0
+PluginGui DockWidgetPluginGui Lemonade title=Lemonade enabled=true size=298, 176
+PluginGui DockWidgetPluginGui Rojo 7.7.1 title=Rojo 7.7.1 enabled=false size=0, 0
+PluginGui DockWidgetPluginGui Rojo 7.7.1 title=Rojo 7.7.1 enabled=false size=0, 0
+RobloxPluginGui=nil
+OCCUPANCY=viewport=873, 484 fov=30 zeroPx=332.8 occupancy=0.688 topY=82.0 botY=414.8
+saved 15_verify_lobby.png (318338 bytes)
+PLAY_STOPPED

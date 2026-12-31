@@ -1,0 +1,141 @@
+[
+  {
+    "category": "SNIPER",
+    "requested": "sr_01",
+    "selection": {
+      "start": "Gun",
+      "primary": "sr_01",
+      "lobby": true,
+      "secondary": "side_01"
+    },
+    "field": {
+      "held": "sr_01",
+      "deploy": "DeadHarbor",
+      "start": "Gun",
+      "primary": "sr_01",
+      "lobby": false,
+      "secondary": "side_01"
+    },
+    "pass": true
+  },
+  {
+    "category": "SMG",
+    "requested": "smg_01",
+    "selection": {
+      "held": "sr_01",
+      "start": "Gun",
+      "primary": "smg_01",
+      "lobby": true,
+      "secondary": "side_01"
+    },
+    "field": {
+      "held": "smg_01",
+      "deploy": "DeadHarbor",
+      "start": "Gun",
+      "primary": "smg_01",
+      "lobby": false,
+      "secondary": "side_01"
+    },
+    "pass": true
+  },
+  {
+    "category": "LMG",
+    "requested": "lmg_01",
+    "selection": {
+      "held": "smg_01",
+      "start": "Gun",
+      "primary": "lmg_01",
+      "lobby": true,
+      "secondary": "side_01"
+    },
+    "field": {
+      "held": "lmg_01",
+      "deploy": "DeadHarbor",
+      "start": "Gun",
+      "primary": "lmg_01",
+      "lobby": false,
+      "secondary": "side_01"
+    },
+    "pass": true
+  },
+  {
+    "category": "SHOTGUN",
+    "requested": "sg_01",
+    "selection": {
+      "held": "lmg_01",
+      "start": "Gun",
+      "primary": "sg_01",
+      "lobby": true,
+      "secondary": "side_01"
+    },
+    "field": {
+      "held": "sg_01",
+      "deploy": "DeadHarbor",
+      "start": "Gun",
+      "primary": "sg_01",
+      "lobby": false,
+      "secondary": "side_01"
+    },
+    "pass": true
+  },
+  {
+    "category": "MARKSMAN",
+    "requested": "sr_02",
+    "selection": {
+      "held": "sg_01",
+      "start": "Gun",
+      "primary": "sr_02",
+      "lobby": true,
+      "secondary": "side_01"
+    },
+    "field": {
+      "held": "sr_02",
+      "deploy": "DeadHarbor",
+      "start": "Gun",
+      "primary": "sr_02",
+      "lobby": false,
+      "secondary": "side_01"
+    },
+    "pass": true
+  },
+  {
+    "category": "HANDGUN",
+    "requested": "side_02",
+    "selection": {
+      "held": "sr_02",
+      "start": "Secondary",
+      "primary": "sr_02",
+      "lobby": true,
+      "secondary": "side_02"
+    },
+    "field": {
+      "held": "side_02",
+      "deploy": "DeadHarbor",
+      "start": "Secondary",
+      "primary": "sr_02",
+      "lobby": false,
+      "secondary": "side_02"
+    },
+    "pass": true
+  },
+  {
+    "category": "AR",
+    "requested": "ar_01",
+    "selection": {
+      "held": "side_02",
+      "start": "Gun",
+      "primary": "ar_01",
+      "lobby": true,
+      "secondary": "side_02"
+    },
+    "field": {
+      "held": "ar_01",
+      "deploy": "DeadHarbor",
+      "start": "Gun",
+      "primary": "ar_01",
+      "lobby": false,
+      "secondary": "side_02"
+    },
+    "pass": true
+  }
+]

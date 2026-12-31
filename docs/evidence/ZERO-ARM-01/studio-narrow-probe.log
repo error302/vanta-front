@@ -1,0 +1,14 @@
+EDIT=
+briefingW = if tight
+		then math.max(120, w - 4)
+		elseif stacked then math.clamp(math.round(w * 0.50), 200, 300)
+		else math.clamp(math.round(w * 0.30), 188, 360)
+	local briefingH = (if tight then 58 elseif stacked and short then 78 else 96)
+		+ (if squadOpen then squadShown * 15
+PLAY=
+viewport=573, 372
+briefing=551, 58
+briefingPos=11, 98
+deploy=240, 36
+deployPos=322, 242
+hasLeftBrief=true

@@ -1,0 +1,35 @@
+STUDIO={"file": "MENU-INTEGRATE-01-after-review.rbxl", "id": "d8b16186-38f7-4489-8947-bc9ed1170f47", "mode": "Edit", "name": "MENU-INTEGRATE-01-after-review.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}
+IDENTITY=placeId=0 gameId=0 name=MENU-INTEGRATE-01-after-review.rbxl isStudio=true VF_Cyber=true VF_Maps=true curated=false viewport=873, 484
+clicked LOADOUT at 287.1,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_loadout)
+LOADOUT_MEASURE=
+viewport=873, 484
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content vis=true y=57.0 h=339.0 bottom=396.0
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame vis=true y=57.0 h=339.0 bottom=396.0
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll vis=true y=123.0 h=273.0 bottom=396.0
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.Equipment vis=true y=385.1 h=90.0 bottom=475.1
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.Equipment.Primary.Customize vis=true y=443.6 h=31.5 bottom=475.1
+saved image after_loadout_scrolled.png (267748 bytes)
+LOADOUT_AFTER_SCROLL=
+viewport=873, 484
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content vis=true y=57.0 h=339.0 bottom=396.0
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame vis=true y=57.0 h=339.0 bottom=396.0
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll vis=true y=123.0 h=273.0 bottom=396.0
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.Equipment vis=true y=298.1 h=90.0 bottom=388.1
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.Equipment.Primary.Customize vis=true y=356.6 h=31.5 bottom=388.1
+clicked OPERATORS at 377.7,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_operators)
+OPERATORS_MEASURE=
+viewport=873, 484
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content vis=true y=57.0 h=339.0 bottom=396.0
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame vis=true y=57.0 h=339.0 bottom=396.0
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll vis=true y=123.0 h=273.0 bottom=396.0
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll.OperatorsBody.Roster.Bio.Equip vis=true y=420.7 h=31.8 bottom=452.5
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.OperatorsFrame.OperatorsBodyScroll.OperatorsBody.Roster.Bio vis=true y=369.3 h=88.5 bottom=457.8
+saved image after_operators_scrolled.png (225886 bytes)
+clicked PLAY at 196.3,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_play)
+PRE_DEPLOY=menu=true menuEnabled=true training=true deployedAttr=true pos=55, 3.5002853870391846, 71
+clicked DEPLOY at 736.0,333.5 (Players.ronin_716.PlayerGui.VF_Menu.Root.Content.Btn_DEPLOY)
+POST_DEPLOY=menu=true menuEnabled=false training=true deployedAttr=false pos=54.99362564086914, 3.590271472930908, 70.99956512451172
+saved image after_deployed.png (378891 bytes)
+AFTER_F2=menu=true menuEnabled=false training=true deployedAttr=true pos=54.99362564086914, 3.590271472930908, 70.99956512451172
+saved image after_return_lobby.png (139135 bytes)
+PLAY_STOPPED

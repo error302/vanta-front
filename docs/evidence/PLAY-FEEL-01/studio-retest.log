@@ -1,0 +1,76 @@
+STUDIOS_BEFORE=[]
+IDENTITY=placeId=0 name=ART-INTEGRATE-01-lobby-review.rbxl
+SYNC updated game.ReplicatedStorage.shared.MovementConfig
+SYNC updated game.StarterPlayer.StarterPlayerScripts.client.ControlMath
+SYNC updated game.StarterPlayer.StarterPlayerScripts.client.TrainingView
+clicked DEPLOY at 755.0,333.5
+AFTER_DEPLOY=
+placeId=0
+health=100
+walk=14
+mode=Idle
+charge=30
+speed=0.000001450885633857979
+pos=54.994468688964844, 3.590271472930908, 71.0000991821289
+fov=79.99998474121094
+sprintHeld=false
+wHeld=false
+HOLD_W=
+placeId=0
+health=60
+walk=14
+mode=Walk
+charge=30
+speed=13.999999046325684
+pos=54.994468688964844, 3.590271472930908, 59.0196533203125
+fov=79.99998474121094
+sprintHeld=false
+wHeld=true
+saved 10_retest_walk.png (110255 bytes)
+RELEASE_W=
+placeId=0
+health=21.015155792236328
+walk=14
+mode=Walk
+charge=30
+speed=9.6661835868872e-07
+pos=54.994468688964844, 3.590271472930908, 52.98477554321289
+fov=79.99998474121094
+sprintHeld=false
+wHeld=false
+HOLD_SHIFT_W=
+placeId=0
+health=22.01556396484375
+walk=26
+mode=Tactical
+charge=30
+speed=26
+pos=54.994468688964844, 3.590271472930908, 33.9335823059082
+fov=87.99921417236328
+sprintHeld=true
+wHeld=true
+saved 11_retest_sprint.png (68363 bytes)
+RELEASE_SPRINT=
+placeId=0
+health=22.01556396484375
+walk=14
+mode=Idle
+charge=30
+speed=9.223329016094794e-07
+pos=54.994468688964844, 3.590271472930908, 23.877124786376953
+fov=80.10176849365234
+sprintHeld=false
+wHeld=false
+AFTER_FIRE=
+placeId=0
+health=24.032726287841797
+walk=14
+mode=Idle
+charge=29
+speed=9.252270274373586e-07
+pos=54.994468688964844, 3.590271472930908, 23.877124786376953
+fov=79.91423797607422
+sprintHeld=false
+wHeld=false
+saved 12_retest_fire.png (68959 bytes)
+PLAY_STOPPED

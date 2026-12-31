@@ -1,0 +1,69 @@
+--- a/src/client/menu/Components.luau
++++ b/src/client/menu/Components.luau
+@@ -190,6 +190,56 @@
+ 		NumberSequenceKeypoint.new(1, 0.86),
+ 	})
+ 	gradient.Parent = surface
++end
++
++-- Explicit Back controls can use a compact, familiar vector arrow without
++-- reducing their hit area or removing the semantic button text/focus target.
++local function decorateBack(button: TextButton)
++	local restText = button.TextTransparency
++	local restStroke = button.TextStrokeTransparency
++	local icon = Instance.new("Frame")
++	icon.Name = "BackArrowIcon"
++	icon.Size = UDim2.fromOffset(18, 18)
++	icon.Position = UDim2.fromScale(0.5, 0.5)
++	icon.AnchorPoint = Vector2.new(0.5, 0.5)
++	icon.BackgroundTransparency = 1
++	icon.Active = false
++	icon.Selectable = false
++	icon.Interactable = false
++	icon.Parent = button
++	local segments: { Frame } = {}
++	local function segment(x: number, y: number, length: number, rotation: number)
++		local line = Instance.new("Frame")
++		line.AnchorPoint = Vector2.new(0.5, 0.5)
++		line.Position = UDim2.fromOffset(x, y)
++		line.Size = UDim2.fromOffset(length, 1.7)
++		line.Rotation = rotation
++		line.BorderSizePixel = 0
++		line.Active = false
++		line.Selectable = false
++		line.Interactable = false
++		line.Parent = icon
++		table.insert(segments, line)
++	end
++	segment(9.5, 9, 13, 0)
++	segment(5.5, 6.5, 7, -45)
++	segment(5.5, 11.5, 7, 45)
++	local function refresh()
++		local back = string.upper(button.Text) == "BACK"
++		icon.Visible = back
++		button.TextTransparency = if back then 1 else restText
++		button.TextStrokeTransparency = if back then 1 else restStroke
++		icon.ZIndex = button.ZIndex + 1
++		for _, line in segments do
++			line.ZIndex = icon.ZIndex
++			line.BackgroundColor3 = button.TextColor3
++			line.BackgroundTransparency = restText
++		end
++	end
++	button:GetPropertyChangedSignal("Text"):Connect(refresh)
++	button:GetPropertyChangedSignal("TextColor3"):Connect(refresh)
++	button:GetPropertyChangedSignal("ZIndex"):Connect(refresh)
++	refresh()
+ end
+ 
+ -- A TextButton with a consistent accent, focus ring and hover feedback.
+@@ -364,6 +414,9 @@
+ 		Components.Bind(button, opts.onActivate)
+ 	end
+ 	button.Parent = parent
++	if string.upper(opts.text) == "BACK" then
++		decorateBack(button)
++	end
+ 	return button
+ end
+ 

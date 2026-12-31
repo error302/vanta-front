@@ -1,0 +1,24 @@
+STUDIOS_BEFORE=[]
+LAUNCH C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\places\MENU-INTEGRATE-01-after-review.rbxl
+LAUNCH_PID=18180
+LOCAL_STUDIO={"file": "MENU-INTEGRATE-01-after-review.rbxl", "id": "0e638401-a536-4f07-b13b-804b28ea495d", "mode": "Edit", "name": "MENU-INTEGRATE-01-after-review.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}
+IDENTITY_EDIT=placeId=0 gameId=0 name=MENU-INTEGRATE-01-after-review.rbxl isStudio=true VF_Cyber=true curatedAssets=false humanAssets=false viewport=873, 484
+PLAY_STARTED
+PROBE=
+viewport=873, 484
+brightness=0.8999999761581421
+exposure=-0.3199999928474426
+clock=18.700000762939453
+stage=true
+zeroPreview=nil
+curatedFlag=nil
+human=none
+curated=none
+fallbackRigVisible=false
+buttons=MessageMode= | TextButton=All | TextButton=All | TextButton= | TextButton=System | TextButton=System | TextButton= | TextButton= | TextButton=Confirm | TextButton=Cancel | Settings= | Settings= | = | Perspective=Perspective | EDIT KEYS=EDIT KEYS | = | RESET=RESET | CANCEL=CANCEL | APPLY=APPLY | Setting1=Setting1 | −=− | +=+ | Setting2=Setting2 | −=− | +=+ | Setting3=Setting3 | −=− | +=+ | Setting4=Setting4 | −=− | +=+ | Setting5=Setting5 | −=− | +=+ | Setting6=Setting6 | −=− | +=+ | Setting7=Setting7 | −=− | +=+ | Setting8=Setting8 | −=− | +=+ | MOVE PANEL=MOVE PANEL | Orientation= | Cycle= | Frag= | Smoke= | Streak= | Skip=SKIP | RankBadge= | Nav_play=PLAY | Nav_loadout=LOADOUT | Nav_operators=OPERATORS | Nav_challenges=CHALLENGES | Nav_store=STORE | Nav_settings=SETTINGS | OpenPlaylist=> | Squad= | Btn_DEPLOY=DEPLOY
+saved image before_play.png (217490 bytes)
+clicked PLAY at 196.3,25.0 (Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_play)
+saved image before_return_play.png (217035 bytes)
+CONSOLE_SAVED
+PLAY_STOPPED
+ERROR=Timed out waiting for tools/call

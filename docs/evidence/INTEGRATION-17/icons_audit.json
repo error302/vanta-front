@@ -1,0 +1,232 @@
+[
+  {
+    "source": "local-work/art-sources/ModeIcons/PNG/team-deathmatch.png",
+    "source_sha256": "9f7f8a4367807d44803efc4df3222cb68a5772b723688de944df6c4d06724381",
+    "clean": "local-work/INTEGRATION-17/icons_clean/team-deathmatch.png",
+    "clean_sha256": "7222ed96bcdb4b97b0ff775dc0b0dff4b4c0c5149e9466218c9ad26d17932f4e",
+    "size": [
+      512,
+      512
+    ],
+    "green_pixels_removed_gt40": 1575,
+    "green_edge_pixels_removed_gt40": 1265,
+    "green_pixels_after_gt40": 0,
+    "max_green_excess_after": 4,
+    "transparent_border": true,
+    "content_bbox": [
+      39,
+      124,
+      473,
+      389
+    ],
+    "semi_transparent_pixels": 4792,
+    "opaque_pixels": 31958
+  },
+  {
+    "source": "local-work/art-sources/ModeIcons/PNG/hardpoint-relay.png",
+    "source_sha256": "41f344a5d18314c0f97c8a4589c8bb42e6fae5693c97338c4fb19d14628dfdbd",
+    "clean": "local-work/INTEGRATION-17/icons_clean/hardpoint-relay.png",
+    "clean_sha256": "e9a3077c9b872c8bdd9d5f05e4e731988d511343975c52194e9fa60b473cd41d",
+    "size": [
+      512,
+      512
+    ],
+    "green_pixels_removed_gt40": 461,
+    "green_edge_pixels_removed_gt40": 453,
+    "green_pixels_after_gt40": 0,
+    "max_green_excess_after": 4,
+    "transparent_border": true,
+    "content_bbox": [
+      101,
+      47,
+      412,
+      465
+    ],
+    "semi_transparent_pixels": 6021,
+    "opaque_pixels": 41568
+  },
+  {
+    "source": "local-work/art-sources/ModeIcons/PNG/domination.png",
+    "source_sha256": "a77d780babb753ee0cad9341e4b28fd3b47ea7a79e9e8703e050730551502094",
+    "clean": "local-work/INTEGRATION-17/icons_clean/domination.png",
+    "clean_sha256": "5fece8854bd0ec49d97803ab4802fa2d66582439a9ab4aa8ebd39e21bbad1b55",
+    "size": [
+      512,
+      512
+    ],
+    "green_pixels_removed_gt40": 2581,
+    "green_edge_pixels_removed_gt40": 1145,
+    "green_pixels_after_gt40": 0,
+    "max_green_excess_after": 4,
+    "transparent_border": true,
+    "content_bbox": [
+      39,
+      44,
+      430,
+      468
+    ],
+    "semi_transparent_pixels": 7045,
+    "opaque_pixels": 49980
+  },
+  {
+    "source": "local-work/art-sources/ModeIcons/PNG/kill-confirmed.png",
+    "source_sha256": "f1d5d5c6eb34532b37dcb58e16fc1485144308783c3384d3852c64145fe3c080",
+    "clean": "local-work/INTEGRATION-17/icons_clean/kill-confirmed.png",
+    "clean_sha256": "ff87d49eadcf9109168e48a4a1bd82ad8368c48b2dcdd2e49667f3e567982a12",
+    "size": [
+      512,
+      512
+    ],
+    "green_pixels_removed_gt40": 1354,
+    "green_edge_pixels_removed_gt40": 19,
+    "green_pixels_after_gt40": 0,
+    "max_green_excess_after": 4,
+    "transparent_border": true,
+    "content_bbox": [
+      67,
+      66,
+      445,
+      446
+    ],
+    "semi_transparent_pixels": 614,
+    "opaque_pixels": 89364
+  },
+  {
+    "source": "local-work/art-sources/ModeIcons/PNG/search-and-destroy.png",
+    "source_sha256": "1cec247e629459f066990d377119675b3ac86215483a9bede289d3d5089b4a5c",
+    "clean": "local-work/INTEGRATION-17/icons_clean/search-and-destroy.png",
+    "clean_sha256": "746641f9680e1648f0c7af50393bcb31b1ce04c5afb9c9ef576f7ccc861d9d78",
+    "size": [
+      512,
+      512
+    ],
+    "green_pixels_removed_gt40": 409,
+    "green_edge_pixels_removed_gt40": 405,
+    "green_pixels_after_gt40": 0,
+    "max_green_excess_after": 4,
+    "transparent_border": true,
+    "content_bbox": [
+      89,
+      56,
+      424,
+      456
+    ],
+    "semi_transparent_pixels": 4971,
+    "opaque_pixels": 46284
+  },
+  {
+    "source": "local-work/art-sources/ModeIcons/PNG/free-for-all.png",
+    "source_sha256": "696f20d2585c00f3f54d1c660204096cce8a2315f4145edd610a141b6917e087",
+    "clean": "local-work/INTEGRATION-17/icons_clean/free-for-all.png",
+    "clean_sha256": "14d6278b159a1a0a7ef23c936a8b30adc4cd04a71f50bf0d6e2177c2382f3e91",
+    "size": [
+      512,
+      512
+    ],
+    "green_pixels_removed_gt40": 1052,
+    "green_edge_pixels_removed_gt40": 775,
+    "green_pixels_after_gt40": 0,
+    "max_green_excess_after": 4,
+    "transparent_border": true,
+    "content_bbox": [
+      61,
+      49,
+      450,
+      462
+    ],
+    "semi_transparent_pixels": 3626,
+    "opaque_pixels": 55828
+  },
+  {
+    "source": "local-work/art-sources/ModeIcons/PNG/loadout.png",
+    "source_sha256": "55a0ff03ac2dfc61e6e78b953754f31b875d06d3d58d6aa1643c88a12f357796",
+    "clean": "local-work/INTEGRATION-17/icons_clean/loadout.png",
+    "clean_sha256": "778683b0a0d12aae08d6ee4b12d726b5be59be66c99a0c9121c3354026bd2434",
+    "size": [
+      512,
+      512
+    ],
+    "green_pixels_removed_gt40": 3453,
+    "green_edge_pixels_removed_gt40": 1301,
+    "green_pixels_after_gt40": 0,
+    "max_green_excess_after": 4,
+    "transparent_border": true,
+    "content_bbox": [
+      48,
+      92,
+      464,
+      423
+    ],
+    "semi_transparent_pixels": 4776,
+    "opaque_pixels": 98312
+  },
+  {
+    "source": "local-work/art-sources/ModeIcons/PNG/operators.png",
+    "source_sha256": "f715aa4bdc23494ea92bdfd78a67c6ae6e5b5fc76755961363760787396745c9",
+    "clean": "local-work/INTEGRATION-17/icons_clean/operators.png",
+    "clean_sha256": "aa0f35f2b10c1e3cab6e509986eb142e9a903ea8396dabe8a3936d7fb9d88f91",
+    "size": [
+      512,
+      512
+    ],
+    "green_pixels_removed_gt40": 9805,
+    "green_edge_pixels_removed_gt40": 2236,
+    "green_pixels_after_gt40": 0,
+    "max_green_excess_after": 4,
+    "transparent_border": true,
+    "content_bbox": [
+      85,
+      66,
+      427,
+      456
+    ],
+    "semi_transparent_pixels": 8014,
+    "opaque_pixels": 90587
+  },
+  {
+    "source": "local-work/art-sources/ModeIcons/PNG/squad.png",
+    "source_sha256": "b2dcfee2d0aa453d484e4a11b5ad8d1f6543c05697f8c6b35c9a31b0a2974983",
+    "clean": "local-work/INTEGRATION-17/icons_clean/squad.png",
+    "clean_sha256": "ec2f1cc94f758b540f97c0007f73c1c9f94241f54b9920d91b8f7396097f8855",
+    "size": [
+      512,
+      512
+    ],
+    "green_pixels_removed_gt40": 2170,
+    "green_edge_pixels_removed_gt40": 1744,
+    "green_pixels_after_gt40": 0,
+    "max_green_excess_after": 4,
+    "transparent_border": true,
+    "content_bbox": [
+      36,
+      84,
+      475,
+      439
+    ],
+    "semi_transparent_pixels": 4986,
+    "opaque_pixels": 86674
+  },
+  {
+    "source": "local-work/art-sources/ModeIcons/PNG/settings.png",
+    "source_sha256": "563d764849d4f9d69f6ed6a0f9676380fa12e0c30e77cc8dbc43be35b9ae4453",
+    "clean": "local-work/INTEGRATION-17/icons_clean/settings.png",
+    "clean_sha256": "76aaa69518309f469963cff5a2bd24c464f6368beb57239bf43e033d38228c2b",
+    "size": [
+      512,
+      512
+    ],
+    "green_pixels_removed_gt40": 14409,
+    "green_edge_pixels_removed_gt40": 909,
+    "green_pixels_after_gt40": 0,
+    "max_green_excess_after": 4,
+    "transparent_border": true,
+    "content_bbox": [
+      61,
+      69,
+      451,
+      458
+    ],
+    "semi_transparent_pixels": 2941,
+    "opaque_pixels": 93770
+  }
+]

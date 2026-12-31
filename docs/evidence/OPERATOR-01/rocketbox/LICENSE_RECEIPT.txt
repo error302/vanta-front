@@ -1,0 +1,15 @@
+ROCKETBOX Male_Adult_04 local review receipt
+Date: 2026-12-24
+Ticket: OPERATOR-01 fallback validation
+License: MIT, Copyright (c) 2020 Microsoft
+Source: https://github.com/microsoft/Microsoft-Rocketbox
+Original FBX preserved: Export/Male_Adult_04.fbx
+SHA-256 FE0D026BC59E7D7EA8F4049EDF77EE8040E050224B44A10FB4727B9B3D6EFBA0
+Textures relinked by basename from sibling Textures/; originals not overwritten.
+Motion sources: KinemIQ / Quaternius CC0 Idle_relaxed and Walk_forwards only.
+Review outputs (local only, not uploaded):
+- Male_Adult_04_review.blend SHA-256 4764FAFFCE372BE6CD9AC3D61CD8C8492EF56870AB7878E44806A8049FFBE938
+- Male_Adult_04_review.glb SHA-256 53247AE96444AFF222146EBA060F3F02628FE02DEBF4534759C2988487935F34
+- renders/Male_Adult_04_deform_contact.png SHA-256 10E21FDF17C4373A9ABCCB316687D24E82CEF241E44764D6FA66BAA9BE879740
+No Roblox upload, publication, paid tools, or combat clips.
+Lobby ZERO and places/RECOVERY-02-review.rbxl unchanged.

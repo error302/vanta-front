@@ -1,0 +1,36 @@
+c3101e6c-5fb6-496c-8c36-e0d476fe11ca 85291622942077 10787650062 Edit
+restored
+Game Started
+{"1":"1251, 484","3":false,"2":true}
+READY_PROBE_SEC 8.34
+{"viewport":"1251, 484","touch":false}
+{"1":{"1":"rbxassetid://124738684174200","3":"50.4599991, 50.4599991","2":true},"3":{"1":"rbxassetid://72076837913176","3":"50.4599991, 50.4599991","2":true},"2":{"1":"rbxassetid://84903070955224","3":"50.4599991, 50.4599991","2":true}}
+10-input-tile1.jpg 100575
+{"1":{"1":"rbxassetid://124738684174200","3":"50.4599991, 50.4599991","2":true},"3":{"1":"rbxassetid://72076837913176","3":"50.4599991, 50.4599991","2":true},"2":{"1":"rbxassetid://84903070955224","3":"50.4599991, 50.4599991","2":true}}
+10-input-tile2.jpg 100109
+{"1":{"1":"rbxassetid://124738684174200","3":"50.4599991, 50.4599991","2":true},"3":{"1":"rbxassetid://72076837913176","3":"50.4599991, 50.4599991","2":true},"2":{"1":"rbxassetid://84903070955224","3":"50.4599991, 50.4599991","2":true}}
+10-input-tile3.jpg 100793
+{"1":"1251, 484","4":false,"3":1,"2":"DeadHarbor"}
+10-input-locked.jpg 44767
+{"view":"Enum.CameraMode.Classic","score":0,"frag":1,"sweep":false,"smoke":1,"hp":100,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Idle"}
+private client kit test, temporarily seed 850 on server
+{"view":"Enum.CameraMode.Classic","score":850,"frag":1,"sweep":false,"smoke":1,"hp":100,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"}
+10-input-ready.jpg 71437
+{"view":"Enum.CameraMode.Classic","score":850,"frag":0,"sweep":false,"smoke":1,"hp":100,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"}
+{"view":"Enum.CameraMode.Classic","score":850,"frag":0,"sweep":false,"smoke":0,"hp":100,"tier":{"1":"READY","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"}
+{"view":"Enum.CameraMode.Classic","score":850,"frag":0,"sweep":true,"smoke":0,"hp":100,"tier":{"1":"ACTIVE","3":"READY","2":"READY"},"drone":false,"shield":false,"stance":"Idle"}
+{"view":"Enum.CameraMode.Classic","score":850,"frag":1,"sweep":true,"smoke":1,"hp":100,"tier":{"1":"ACTIVE","3":"READY","2":"ACTIVE"},"drone":true,"shield":false,"stance":"Idle"}
+{"view":"Enum.CameraMode.Classic","score":850,"frag":1,"sweep":true,"smoke":1,"hp":100,"tier":{"1":"ACTIVE","3":"ACTIVE","2":"ACTIVE"},"drone":true,"shield":true,"stance":"Idle"}
+10-input-active.jpg 66540
+{"1":{"1":"rbxassetid://76003423880060","3":"21.8063984, 21.8063984","2":true},"3":{"1":"rbxassetid://124738684174200","3":"19.314043, 19.314043","2":true},"2":{"1":"rbxassetid://123621904708042","3":"21.8063984, 21.8063984","2":true},"5":{"1":"rbxassetid://72076837913176","3":"19.314043, 19.314043","2":true},"4":{"1":"rbxassetid://84903070955224","3":"19.314043, 19.314043","2":true}}
+{"1":{"1":"Enum.CameraMode.Classic","3":30,"2":"Crouch","5":26,"4":"Prone","6":"Focus"},"4":{"1":"Enum.CameraMode.Classic","3":18,"2":"Crouch","5":13,"4":"Prone","6":"Focus"},"3":{"1":"Enum.CameraMode.LockFirstPerson","3":22,"2":"Crouch","5":18,"4":"Prone","6":"Focus"},"2":{"1":"Enum.CameraMode.Classic","3":26,"2":"Crouch","5":22,"4":"Prone","6":"Focus"}}
+{"view":"Enum.CameraMode.Classic","score":850,"frag":1,"sweep":true,"smoke":1,"hp":65.63014221191406,"tier":{"1":"USED","3":"USED","2":"USED"},"drone":true,"shield":true,"stance":"Idle"}
+10-input-used.jpg 42361
+private respawn test
+{"view":"Enum.CameraMode.LockFirstPerson","score":0,"frag":1,"sweep":false,"smoke":1,"hp":100,"tier":{"1":"LOCKED","3":"LOCKED","2":"LOCKED"},"drone":false,"shield":false,"stance":"Idle"}
+10-input-respawn.jpg 43017
+{"lobby":true,"pause":false,"deploy":"nil"}
+[]
+Game Stopped
+restored
+Edit

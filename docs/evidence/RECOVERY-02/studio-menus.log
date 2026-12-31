@@ -1,0 +1,19 @@
+STUDIOS=[]
+LAUNCHED
+IDENTITY=placeId=0 name=RECOVERY-02-review.rbxl
+SYNC updated game.StarterPlayer.StarterPlayerScripts.client.menu.HumanZeroPreview
+SYNC same=114 updated=1
+PROBE=viewport=873, 484 idle=menu-idle-clip deckY=419.102520605491 soleY=419.103 handSpan=0.722 shadows=true/true
+saved 01_lobby.png (315943 bytes)
+saved 02_feet_contact.png (663, 503, 1082, 890) from 1746x968
+saved 03_lobby_idle_later.png (315006 bytes)
+TAB_loadout=true
+saved 05_loadout.png (346246 bytes)
+TAB_operators=true
+saved 06_operators.png (337432 bytes)
+TAB_settings=true
+saved 07_settings.png (169997 bytes)
+saved 08_play_after_tabs.png (314181 bytes)
+RETURN_PROBE=viewport=873, 484 idle=menu-idle-clip deckY=419.102520605491 soleY=419.103 handSpan=0.759 shadows=true/true
+SAVE=Saved: Saved to the local place file.
+{"message":"Saved to the local place file.","status":"Saved","filePath":"C:/Users/user/Desktop/VANTA_FRONT_AGENT_PACK/places/RECOVERY-02-review.rbxl","location":"LocalFile"}

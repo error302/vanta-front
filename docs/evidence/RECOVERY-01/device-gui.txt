@@ -1,0 +1,844 @@
+GUI PluginGui title=Roblox MCP Pro enabled=false
+ScrollingFrame PluginGuiService.PluginGui.Root text= pos=0, 0 size=0, 0
+Frame PluginGuiService.PluginGui.Root.Row text= pos=-10, 10 size=20, 32
+Frame PluginGuiService.PluginGui.Root.Row.Logo text= pos=-10, 16 size=20, 20
+Frame PluginGuiService.PluginGui.Root.Row.Logo.Frame text= pos=-4, 22 size=9, 9
+TextLabel PluginGuiService.PluginGui.Root.Row.TextLabel text=Roblox MCP Pro pos=16, 19 size=100, 14
+Frame PluginGuiService.PluginGui.Root.Card text= pos=-10, 52 size=20, 89
+Frame PluginGuiService.PluginGui.Root.Card.Row text= pos=-2, 64 size=4, 24
+Frame PluginGuiService.PluginGui.Root.Card.Row.Dot text= pos=-2, 71 size=10, 10
+TextLabel PluginGuiService.PluginGui.Root.Card.Row.TextLabel text=Disconnected pos=16, 69 size=66, 14
+TextButton PluginGuiService.PluginGui.Root.Card.TextButton text=Connect pos=-2, 97 size=4, 32
+Frame PluginGuiService.PluginGui.Root.Card text= pos=-10, 151 size=20, 216
+TextLabel PluginGuiService.PluginGui.Root.Card.TextLabel text=CONNECTION pos=-2, 163 size=62, 10
+Frame PluginGuiService.PluginGui.Root.Card.Row text= pos=-2, 182 size=4, 24
+TextLabel PluginGuiService.PluginGui.Root.Card.Row.TextLabel text=Auto-connect on startup pos=-2, 188 size=127, 12
+Frame PluginGuiService.PluginGui.Root.Card.Row.Spacer text= pos=133, 182 size=0, 24
+Frame PluginGuiService.PluginGui.Root.Card.Row.Toggle text= pos=141, 183 size=40, 22
+Frame PluginGuiService.PluginGui.Root.Card.Row.Toggle.Knob text= pos=144, 187 size=14, 14
+TextButton PluginGuiService.PluginGui.Root.Card.Row.Toggle.TextButton text= pos=141, 183 size=40, 22
+TextLabel PluginGuiService.PluginGui.Root.Card.TextLabel text=Server URL pos=-2, 215 size=42, 11
+TextBox PluginGuiService.PluginGui.Root.Card.TextBox text=http://127.0.0.1:3690 pos=-2, 235 size=4, 28
+TextLabel PluginGuiService.PluginGui.Root.Card.TextLabel text=Auth Token (optional) pos=-2, 272 size=102, 11
+TextBox PluginGuiService.PluginGui.Root.Card.TextBox text= pos=-2, 292 size=4, 28
+Frame PluginGuiService.PluginGui.Root.Card.Row text= pos=-2, 329 size=4, 26
+Frame PluginGuiService.PluginGui.Root.Card.Row.Spacer text= pos=-2, 329 size=0, 26
+TextButton PluginGuiService.PluginGui.Root.Card.Row.TextButton text=Apply pos=6, 329 size=80, 26
+TextLabel PluginGuiService.PluginGui.Root.TextLabel text=Sync, activity & settings live in the dashboard:
+http://127.0.0.1:3690/ pos=-10, 377 size=20, 11
+GUI Rojo_soundPlayer title=Rojo Sound Player enabled=false
+GUI Rojo_soundPlayer title=Rojo Sound Player enabled=false
+GUI PluginGui title=QuickGUI Menu enabled=false
+ScrollingFrame PluginGuiService.PluginGui.Frame text= pos=0, 0 size=0, 0
+ImageButton PluginGuiService.PluginGui.Frame.Visible text= pos=37, 11 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.Visible.TextLabel text=Visible pos=37, 11.8000002 size=1, 0.200000003
+ImageLabel PluginGuiService.PluginGui.Frame.CornerPosition text= pos=16, 1 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.CornerPosition.TextLabel text=CornerPos pos=16, 1.79999995 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.CornerPosition.Frame text= pos=16, 1 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.CornerPosition.Frame.E text=▢ pos=16, 0 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.CornerPosition.Frame.E.Frame text= pos=16.1666679, 0.333333343 size=0.333333254, 0.333333254
+TextButton PluginGuiService.PluginGui.Frame.CornerPosition.Frame.I text=▢ pos=16, 4 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.CornerPosition.Frame.I.Frame text= pos=16.333334, 4.50000048 size=0.333333254, 0.333333254
+TextButton PluginGuiService.PluginGui.Frame.CornerPosition.Frame.ID text=▢ pos=16, 5 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.CornerPosition.Frame.ID.Frame text= pos=16.5000019, 5.50000048 size=0.333333254, 0.333333254
+TextButton PluginGuiService.PluginGui.Frame.CornerPosition.Frame.IE text=▢ pos=16, 3 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.CornerPosition.Frame.IE.Frame text= pos=16.1666679, 3.5 size=0.333333254, 0.333333254
+TextButton PluginGuiService.PluginGui.Frame.CornerPosition.Frame.M text=▢ pos=16, 1 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.CornerPosition.Frame.M.Frame text= pos=16.333334, 1.33333337 size=0.333333254, 0.333333254
+TextButton PluginGuiService.PluginGui.Frame.CornerPosition.Frame.S text=▢ pos=16, -2 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.CornerPosition.Frame.S.Frame text= pos=16.333334, -1.83333325 size=0.333333254, 0.333333254
+TextButton PluginGuiService.PluginGui.Frame.CornerPosition.Frame.SD text=▢ pos=16, -1 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.CornerPosition.Frame.SD.Frame text= pos=16.5000019, -0.833333254 size=0.333333254, 0.333333254
+TextButton PluginGuiService.PluginGui.Frame.CornerPosition.Frame.SE text=▢ pos=16, -3 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.CornerPosition.Frame.SE.Frame text= pos=16.1666679, -2.83333349 size=0.333333254, 0.333333254
+TextButton PluginGuiService.PluginGui.Frame.CornerPosition.Frame.D text=▢ pos=16, 2 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.CornerPosition.Frame.D.Frame text= pos=16.5000019, 2.33333349 size=0.333333254, 0.333333254
+ImageLabel PluginGuiService.PluginGui.Frame.DoubleSize text= pos=16, 6 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.DoubleSize.TextLabel text=Double Size pos=16, 6.80000019 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.DoubleSize.Frame text= pos=16, 6 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.DoubleSize.Frame.halfX text=x*2 pos=14.5, 6 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.DoubleSize.Frame.thirdX text=x*3 pos=15.5, 6 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.DoubleSize.Frame.halfY text=y*2 pos=16.5, 6 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.DoubleSize.Frame.thirdY text=y*3 pos=17.5, 6 size=1, 1
+ImageLabel PluginGuiService.PluginGui.Frame.Fill text= pos=58, 1 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.Fill.TextLabel text=Fill pos=58, 1.79999995 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.Fill.Frame text= pos=58, 1 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Fill.Frame.X text=X pos=57.5, 1 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Fill.Frame.Y text=Y pos=58.5, 1 size=1, 1
+ImageLabel PluginGuiService.PluginGui.Frame.HalfSize text= pos=37, 6 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.HalfSize.TextLabel text=Half Size pos=37, 6.80000019 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.HalfSize.Frame text= pos=37, 6 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.HalfSize.Frame.halfX text=x/2 pos=35.5, 6 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.HalfSize.Frame.thirdX text=x/3 pos=36.5, 6 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.HalfSize.Frame.halfY text=y/2 pos=37.5, 6 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.HalfSize.Frame.thirdY text=y/3 pos=38.5, 6 size=1, 1
+ImageLabel PluginGuiService.PluginGui.Frame.Margin text= pos=58, 6 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.Margin.TextLabel text=Margin pos=58, 6.80000019 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.Margin.Frame text= pos=58, 6 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Margin.Frame.MinusX text=-X pos=58, 5 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Margin.Frame.MinusY text=-Y pos=58, 9 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Margin.Frame.ID text= pos=58, 10 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Margin.Frame.IE text= pos=58, 8 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Margin.Frame.M text= pos=58, 6 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.Margin.Frame.M.Frame text= pos=58, 5 size=1, 3
+Frame PluginGuiService.PluginGui.Frame.Margin.Frame.M.Frame text= pos=57, 6 size=3, 1
+TextButton PluginGuiService.PluginGui.Frame.Margin.Frame.PlusY text=+Y pos=58, 3 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Margin.Frame.SD text= pos=58, 4 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Margin.Frame.SE text= pos=58, 2 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Margin.Frame.PlusX text=+X pos=58, 7 size=1, 1
+ImageLabel PluginGuiService.PluginGui.Frame.Corner text= pos=37, 16 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.Corner.TextLabel text=Corner pos=37, 16.7999992 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.Corner.Frame text= pos=37, 16 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Corner.Frame.add text=+ pos=37, 16 size=1, 0.5
+TextButton PluginGuiService.PluginGui.Frame.Corner.Frame.less text=- pos=37, 16.5 size=1, 0.5
+ImageLabel PluginGuiService.PluginGui.Frame.SetOrigin text= pos=37, 1 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.SetOrigin.TextLabel text=AnchorPoint pos=37, 1.79999995 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.SetOrigin.Frame text= pos=37, 1 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.SetOrigin.Frame.E text=▢ pos=37, 0 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.SetOrigin.Frame.E.Frame text= pos=36.8333321, -2.98023224e-08 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.SetOrigin.Frame.I text=▢ pos=37, 4 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.SetOrigin.Frame.I.Frame text= pos=37, 4.16666698 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.SetOrigin.Frame.ID text=▢ pos=37, 5 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.SetOrigin.Frame.ID.Frame text= pos=37.1666641, 5.16666698 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.SetOrigin.Frame.IE text=▢ pos=37, 3 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.SetOrigin.Frame.IE.Frame text= pos=36.8333321, 3.16666651 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.SetOrigin.Frame.M text=▢ pos=37, 1 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.SetOrigin.Frame.M.Frame text= pos=37, 1 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.SetOrigin.Frame.S text=▢ pos=37, -2 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.SetOrigin.Frame.S.Frame text= pos=37, -2.16666651 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.SetOrigin.Frame.SD text=▢ pos=37, -1 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.SetOrigin.Frame.SD.Frame text= pos=37.1666641, -1.16666663 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.SetOrigin.Frame.SE text=▢ pos=37, -3 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.SetOrigin.Frame.SE.Frame text= pos=36.8333321, -3.16666675 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.SetOrigin.Frame.D text=▢ pos=37, 2 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.SetOrigin.Frame.D.Frame text= pos=37.1666641, 2 size=1, 1
+ImageLabel PluginGuiService.PluginGui.Frame.ToOffset text= pos=37, 21 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.ToOffset.TextLabel text=ToOffset pos=37, 21.7999992 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.ToOffset.Frame text= pos=37, 21 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.ToOffset.Frame.posX text=<font size="8">pos</font>X pos=35.5, 21 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.ToOffset.Frame.sizeX text=<font size="8">size</font>X pos=36.5, 21 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.ToOffset.Frame.posY text=<font size="8">pos</font>Y pos=37.5, 21 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.ToOffset.Frame.sizeY text=<font size="8">size</font>Y pos=38.5, 21 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.ToOffset.all text=<font size="8">pos+size</font>XY pos=37, 21 size=1, 1
+ImageLabel PluginGuiService.PluginGui.Frame.ToScale text= pos=16, 21 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.ToScale.TextLabel text=ToScale pos=16, 21.7999992 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.ToScale.Frame text= pos=16, 21 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.ToScale.Frame.posX text=<font size="8">pos</font>X pos=14.5, 21 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.ToScale.Frame.sizeX text=<font size="8">size</font>X pos=15.5, 21 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.ToScale.Frame.posY text=<font size="8">pos</font>Y pos=16.5, 21 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.ToScale.Frame.sizeY text=<font size="8">size</font>Y pos=17.5, 21 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.ToScale.all text=<font size="8">pos+size</font>XY pos=16, 21 size=1, 1
+ImageLabel PluginGuiService.PluginGui.Frame.Transparency text= pos=58, 11 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.Transparency.TextLabel text=Transparent pos=58, 11.8000002 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.Transparency.Frame text= pos=58, 11 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Transparency.Frame.none text=none pos=58, 10 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Transparency.Frame.half text=half pos=58, 11 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Transparency.Frame.full text=full pos=58, 12 size=1, 1
+ImageLabel PluginGuiService.PluginGui.Frame.Offset text= pos=16, 11 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.Offset.TextLabel text=Offset pos=16, 11.8000002 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.Offset.Frame text= pos=16, 11 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Offset.Frame.MinusX text=-X pos=16, 10 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Offset.Frame.PlusY text=+Y pos=16, 14 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Offset.Frame.ID text= pos=16, 15 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Offset.Frame.IE text= pos=16, 13 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Offset.Frame.M text= pos=16, 11 size=1, 1
+Frame PluginGuiService.PluginGui.Frame.Offset.Frame.M.Frame text= pos=16, 10 size=1, 3
+Frame PluginGuiService.PluginGui.Frame.Offset.Frame.M.Frame text= pos=15, 11 size=3, 1
+TextButton PluginGuiService.PluginGui.Frame.Offset.Frame.MinusY text=-Y pos=16, 8 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Offset.Frame.SD text= pos=16, 9 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Offset.Frame.SE text= pos=16, 7 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Offset.Frame.PlusX text=+X pos=16, 12 size=1, 1
+ImageLabel PluginGuiService.PluginGui.Frame.Stroke text= pos=58, 16 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.Stroke.TextLabel text=Stroke pos=58, 16.7999992 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.Stroke.Frame text= pos=58, 16 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Stroke.Frame.add text=+ pos=58, 16 size=1, 0.5
+TextButton PluginGuiService.PluginGui.Frame.Stroke.Frame.less text=- pos=58, 16.5 size=1, 0.5
+ImageLabel PluginGuiService.PluginGui.Frame.LockRatio text= pos=16, 16 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.LockRatio.TextLabel text=LockRatio pos=16, 16.7999992 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.LockRatio.Frame text= pos=16, 16 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.LockRatio.Frame.square text=square pos=16, 16 size=1, 0.5
+TextButton PluginGuiService.PluginGui.Frame.LockRatio.Frame.current text=current pos=16, 16.5 size=1, 0.5
+ImageLabel PluginGuiService.PluginGui.Frame.Wrap text= pos=58, 21 size=1, 1
+TextLabel PluginGuiService.PluginGui.Frame.Wrap.TextLabel text=Wrap pos=58, 21.7999992 size=1, 0.200000003
+Frame PluginGuiService.PluginGui.Frame.Wrap.Frame text= pos=58, 21 size=1, 1
+TextButton PluginGuiService.PluginGui.Frame.Wrap.Frame.wrap text=wrap pos=58, 21 size=1, 0.5
+TextButton PluginGuiService.PluginGui.Frame.Wrap.Frame.unwrap text=unwrap pos=58, 21.5 size=1, 0.5
+TextLabel PluginGuiService.PluginGui.DescriptionLabel text= pos=0, 0 size=0, 0
+GUI PluginGui title=GapFill enabled=false
+GUI PluginGui title=UI-Plus enabled=false
+Frame PluginGuiService.PluginGui.UI text= pos=0, 0 size=0, 0
+Frame PluginGuiService.PluginGui.UI.Top text= pos=0, 0 size=0, 47
+Frame PluginGuiService.PluginGui.UI.Top.UX text= pos=0, 0 size=0, 46
+Frame PluginGuiService.PluginGui.UI.Top.UX.Buttons text= pos=41, 10 size=0, 26
+TextButton PluginGuiService.PluginGui.UI.Top.UX.Buttons.Mode text=Mode: SelectedOnly pos=-149, 10 size=152, 26
+TextButton PluginGuiService.PluginGui.UI.Top.UX.Buttons.Settings text= pos=15, 10 size=26, 26
+ImageLabel PluginGuiService.PluginGui.UI.Top.UX.Buttons.Settings.ImageLabel text= pos=20, 15 size=16, 16
+TextLabel PluginGuiService.PluginGui.UI.Top.UX.TextLabel text=UI Plus pos=-41, 10 size=70, 26
+Frame PluginGuiService.PluginGui.UI.Top.Divider text= pos=0, 46 size=0, 1
+Frame PluginGuiService.PluginGui.UI.Bottom text= pos=0, 47 size=0, 86
+Frame PluginGuiService.PluginGui.UI.Bottom.Divider text= pos=0, 47 size=0, 1
+Frame PluginGuiService.PluginGui.UI.Bottom.UX text= pos=0, 48 size=0, 85
+TextButton PluginGuiService.PluginGui.UI.Bottom.UX.Reclass text=Reclass pos=-10, 97 size=20, 26
+Frame PluginGuiService.PluginGui.UI.Bottom.UX.InputHolder text= pos=-10, 58 size=20, 27
+TextBox PluginGuiService.PluginGui.UI.Bottom.UX.InputHolder.Frame text= pos=-9.81319237, 59 size=20, 27
+Frame PluginGuiService.PluginGui.UI.Bottom.UX.InputHolder.Modal text= pos=-10, 27 size=20, 20
+Frame PluginGuiService.PluginGui.UI.Bottom.UX.InputHolder.Modal.Group text= pos=0, 37 size=0, 0
+TextButton PluginGuiService.PluginGui.UI.Bottom.UX.InputHolder.Modal.Group.ReclassObject text=Reclass pos=0, 37 size=0, 23
+TextButton PluginGuiService.PluginGui.UI.Bottom.UX.InputHolder.Modal.Group.ReclassObject text=Reclass pos=10, 37 size=0, 23
+Frame PluginGuiService.PluginGui.UI.UX text= pos=0, 47 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.ModalHolder text= pos=0, 47 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.ModalHolder.Frame text= pos=-115, -84.5 size=230, 263
+Frame PluginGuiService.PluginGui.UI.UX.ModalHolder.Frame.Sectiontitle text= pos=-115, -84.5 size=230, 31
+Frame PluginGuiService.PluginGui.UI.UX.ModalHolder.Frame.Sectiontitle.Divider text= pos=-115, -55.5 size=230, 2
+Frame PluginGuiService.PluginGui.UI.UX.ModalHolder.Frame.Sectiontitle.UX text= pos=-115, -84.5 size=230, 29
+TextLabel PluginGuiService.PluginGui.UI.UX.ModalHolder.Frame.Sectiontitle.UX.Title text=(Title) pos=-115, -84.5 size=201, 29
+TextButton PluginGuiService.PluginGui.UI.UX.ModalHolder.Frame.Sectiontitle.UX.Close text=X pos=86, -84.5 size=29, 29
+ScrollingFrame PluginGuiService.PluginGui.UI.UX.ModalHolder.Frame.Info text= pos=-115, -53.5 size=230, 232
+TextLabel PluginGuiService.PluginGui.UI.UX.ModalHolder.Frame.Info.Infoblock text={Desc} pos=-105, -47.5 size=210, 14
+ScrollingFrame PluginGuiService.PluginGui.UI.UX.Main text= pos=0, 47 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools text= pos=-12, 3055 size=24, 427
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.Top text= pos=-12, 3055 size=24, 37
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.MiscTools.Top.TextLabel text=Misc tools pos=0, 3062 size=72, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.Top.Right text= pos=72, 3062 size=0, 23
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MiscTools.Top.Right.SortUp text=Button pos=14, 3062 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.MiscTools.Top.Right.SortUp.Icon text= pos=20, 3068 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MiscTools.Top.Right.SortDown text=Button pos=49, 3062 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.MiscTools.Top.Right.SortDown.Icon text= pos=55, 3068 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MiscTools.Top.Right.ExpandCollapse text=Button pos=-21, 3062 size=23, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.Top.Right.ExpandCollapse.Iconholder text= pos=-15, 3068 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.Top.Right.ExpandCollapse.Iconholder.VerticalPart text= pos=-9.5, 3068 size=2, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.Top.Right.ExpandCollapse.Iconholder.HorizontalPart text= pos=-9.5, 3069 size=2, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MiscTools.Top.Right.Info text=Button pos=-56, 3062 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.MiscTools.Top.Right.Info.Icon text= pos=-50, 3068 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX text= pos=-12, 3092 size=24, 390
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.Divider text= pos=-12, 3250 size=24, 2
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.OtherTools text= pos=-12, 3411 size=24, 71
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.OtherTools.TextLabel text=Other Tools pos=-2, 3421 size=4, 8
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.OtherTools.ToggleBackground text=Toggle background pos=-2, 3441 size=4, 31
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.FittingTools text= pos=-12, 3093 size=24, 157
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.FittingTools.TextLabel text=Fitting tools pos=-2, 3103 size=4, 8
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.FittingTools.Items text= pos=-2, 3123 size=4, 117
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.FittingTools.Items.SetFITIMAGE text=Set Image to FIT pos=-2, 3209 size=4, 31
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.FittingTools.Items.Fit text= pos=-2, 3123 size=4, 74
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.FittingTools.Items.Fit.FillX text=Fill screen X pos=-2, 3084 size=4, 31
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.FittingTools.Items.Fit.FilLY text=Fill screen Y pos=-2, 3127 size=4, 31
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.Top-Divider text= pos=-12, 3092 size=24, 1
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.Zindex text= pos=-12, 3252 size=24, 157
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.Zindex.TextLabel text=Zindex Tool pos=-2, 3262 size=4, 8
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.Zindex.Buttons text= pos=-2, 3282 size=4, 117
+TextBox PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.Zindex.Buttons.Input text= pos=-2, 3282 size=4, 31
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.Zindex.Buttons.Buttons text= pos=-2, 3325 size=4, 74
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.Zindex.Buttons.Buttons.MoveUp text=Move up pos=6, 2864 size=0, 31
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.Zindex.Buttons.Buttons.MoveDown text=Move Down pos=-2, 3329 size=4, 31
+Frame PluginGuiService.PluginGui.UI.UX.Main.MiscTools.UX.Divider text= pos=-12, 3409 size=24, 2
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing text= pos=-12, 2549 size=24, 342
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.Top text= pos=-12, 2549 size=24, 37
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.Top.TextLabel text=Image Editing pos=0, 2556 size=104, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.Top.Right text= pos=104, 2556 size=0, 23
+TextButton PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.Top.Right.SortUp text=Button pos=46, 2556 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.Top.Right.SortUp.Icon text= pos=52, 2562 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.Top.Right.SortDown text=Button pos=81, 2556 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.Top.Right.SortDown.Icon text= pos=87, 2562 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.Top.Right.ExpandCollapse text=Button pos=11, 2556 size=23, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.Top.Right.ExpandCollapse.Iconholder text= pos=17, 2562 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.Top.Right.ExpandCollapse.Iconholder.VerticalPart text= pos=22.5, 2562 size=2, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.Top.Right.ExpandCollapse.Iconholder.HorizontalPart text= pos=22.5, 2563 size=2, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.Top.Right.Info text=Button pos=-24, 2556 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.Top.Right.Info.Icon text= pos=-18, 2562 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX text= pos=-12, 2586 size=24, 305
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.ImageTitleEditing text= pos=-12, 2587 size=24, 190
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.ImageTitleEditing.TextLabel text=Image Tile Editing pos=-2, 2597 size=4, 8
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.ImageTitleEditing.Items text= pos=-2, 2617 size=4, 150
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.ImageTitleEditing.Items.SizeOffset text= pos=-2, 2617 size=4, 30
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.ImageTitleEditing.Items.SizeOffset.Input text= pos=-49, 2625 size=98, 14
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.ImageTitleEditing.Items.SizeOffset.TextLabel text=Size (X) pos=-49, 2625 size=0, 14
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.ImageTitleEditing.Items.PositionOffset text= pos=-2, 2659 size=4, 30
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.ImageTitleEditing.Items.PositionOffset.Input text= pos=-49, 2667 size=98, 14
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.ImageTitleEditing.Items.PositionOffset.TextLabel text=Size (Y) pos=-49, 2667 size=0, 14
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.ImageTitleEditing.Items.Group text= pos=-2, 2701 size=4, 66
+TextButton PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.ImageTitleEditing.Items.Group.OffsetImageTitle text=Offset ImageTile pos=-2, 2701 size=4, 27
+TextButton PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.ImageTitleEditing.Items.Group.ScaleImageTitle text=Scale ImageTile pos=-2, 2659 size=4, 27
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.Top-Divider text= pos=-12, 2586 size=24, 1
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.imagerescaling text= pos=-12, 2779 size=24, 112
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.imagerescaling.TextLabel text=Image rescaling pos=-2, 2789 size=4, 8
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.imagerescaling.Items text= pos=-2, 2809 size=4, 72
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.imagerescaling.Items.scale text= pos=-2, 2809 size=4, 30
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.imagerescaling.Items.scale.Input text=1 pos=-32, 2817 size=64, 14
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.imagerescaling.Items.scale.TextLabel text=Scale pos=-32, 2817 size=0, 14
+TextButton PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.imagerescaling.Items.InputImages text=Rescale pos=-2, 2851 size=4, 30
+Frame PluginGuiService.PluginGui.UI.UX.Main.ImageEditing.UX.Divider text= pos=-12, 2777 size=24, 2
+Frame PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor text= pos=-12, 2906 size=24, 134
+Frame PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.Top text= pos=-12, 2906 size=24, 37
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.Top.TextLabel text=Live Scale Editor pos=0, 2913 size=120, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.Top.Right text= pos=120, 2913 size=0, 23
+TextButton PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.Top.Right.SortUp text=Button pos=62, 2913 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.Top.Right.SortUp.Icon text= pos=68, 2919 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.Top.Right.SortDown text=Button pos=97, 2913 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.Top.Right.SortDown.Icon text= pos=103, 2919 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.Top.Right.ExpandCollapse text=Button pos=27, 2913 size=23, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.Top.Right.ExpandCollapse.Iconholder text= pos=33, 2919 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.Top.Right.ExpandCollapse.Iconholder.VerticalPart text= pos=38.5, 2919 size=2, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.Top.Right.ExpandCollapse.Iconholder.HorizontalPart text= pos=38.5, 2920 size=2, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.Top.Right.Info text=Button pos=-8, 2913 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.Top.Right.Info.Icon text= pos=-2, 2919 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.UX text= pos=-12, 2943 size=24, 97
+Frame PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.UX.Top-Divider text= pos=-12, 2943 size=24, 1
+Frame PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.UX.Inputs text= pos=-12, 2944 size=24, 96
+Frame PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.UX.Inputs.SizeOffset text= pos=-2, 2954 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.UX.Inputs.SizeOffset.Input text= pos=-49, 2962 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.UX.Inputs.SizeOffset.TextLabel text=Size Offset (X,Y) pos=-49, 2962 size=0, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.UX.Inputs.PositionOffset text= pos=-2, 2998 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.UX.Inputs.PositionOffset.Input text= pos=-49, 3006 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.LiveScaleEditor.UX.Inputs.PositionOffset.TextLabel text=Position Offset (X,Y) pos=-49, 3006 size=0, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools text= pos=-12, 1645 size=24, 889
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.Top text= pos=-12, 1645 size=24, 37
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.Top.TextLabel text=UI Layout Tools pos=0, 1652 size=110, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.Top.Right text= pos=110, 1652 size=0, 23
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.Top.Right.SortUp text=Button pos=52, 1652 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.Top.Right.SortUp.Icon text= pos=58, 1658 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.Top.Right.SortDown text=Button pos=87, 1652 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.Top.Right.SortDown.Icon text= pos=93, 1658 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.Top.Right.ExpandCollapse text=Button pos=17, 1652 size=23, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.Top.Right.ExpandCollapse.Iconholder text= pos=23, 1658 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.Top.Right.ExpandCollapse.Iconholder.VerticalPart text= pos=28.5, 1658 size=2, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.Top.Right.ExpandCollapse.Iconholder.HorizontalPart text= pos=28.5, 1659 size=2, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.Top.Right.Info text=Button pos=-18, 1652 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.Top.Right.Info.Icon text= pos=-12, 1658 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX text= pos=-12, 1682 size=24, 852
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.TabButtons text= pos=-12, 1683 size=24, 38
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.TabButtons.UIList text=UIList pos=-6, 1693 size=0, 23
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.TabButtons.UIGrid text=UIGrid pos=6, 1693 size=0, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Top-Divider text= pos=-12, 1682 size=24, 1
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs text= pos=-12, 1721 size=24, 696
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid text= pos=-12, 1721 size=24, 696
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.Padding text= pos=-2, 2243 size=4, 164
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.Padding.PaddingTop text= pos=-2, 2243 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.Padding.PaddingTop.Input text= pos=76, 2251 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.Padding.PaddingTop.TextLabel text=Padding Top pos=-6, 2251 size=82, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.Padding.PaddingBottom text= pos=-2, 2287 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.Padding.PaddingBottom.Input text= pos=102, 2295 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.Padding.PaddingBottom.TextLabel text=Padding Bottom pos=-6, 2295 size=108, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.Padding.PaddingLeft text= pos=-2, 2331 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.Padding.PaddingLeft.Input text= pos=78, 2339 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.Padding.PaddingLeft.TextLabel text=Padding Left pos=-6, 2339 size=84, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.Padding.PaddingRight text= pos=-2, 2375 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.Padding.PaddingRight.Input text= pos=88, 2383 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.Padding.PaddingRight.TextLabel text=Padding Right pos=-6, 2383 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.MainCellTools text= pos=-2, 1728 size=4, 164
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.MainCellTools.CellX text= pos=-2, 1728 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.MainCellTools.CellX.Input text= pos=30, 1736 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.MainCellTools.CellX.TextLabel text=Cell X pos=-6, 1736 size=36, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.MainCellTools.CellY text= pos=-2, 1772 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.MainCellTools.CellY.Input text= pos=30, 1780 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.MainCellTools.CellY.TextLabel text=Cell Y pos=-6, 1780 size=36, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.MainCellTools.CellPaddingX text= pos=-2, 1816 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.MainCellTools.CellPaddingX.Input text= pos=88, 1824 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.MainCellTools.CellPaddingX.TextLabel text=Cell Padding X pos=-6, 1824 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.MainCellTools.CellPaddingY text= pos=-2, 1860 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.MainCellTools.CellPaddingY.Input text= pos=88, 1868 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.MainCellTools.CellPaddingY.TextLabel text=Cell Padding Y pos=-6, 1868 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools text= pos=-2, 1929 size=4, 277
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.FillDirection text= pos=-2, 1929 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.FillDirection.TextLabel text=Fill direction pos=-6, 1937 size=80, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.FillDirection.Button text=Horizontal pos=74, 1937 size=98, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.FillDirectionMax text= pos=-2, 1973 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.FillDirectionMax.Input text= pos=115, 1981 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.FillDirectionMax.TextLabel text=max items per row pos=-6, 1981 size=121, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.SortOrder text= pos=-2, 2017 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.SortOrder.TextLabel text=Sort Order pos=-6, 2025 size=68, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.SortOrder.Button text=LayoutOrder pos=62, 2025 size=98, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.StartCorner text= pos=-2, 2061 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.StartCorner.TextLabel text=Start Corner pos=-6, 2069 size=79, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.StartCorner.Button text=Left pos=73, 2069 size=98, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.HorizontalAlignment text= pos=-2, 2130 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.HorizontalAlignment.TextLabel text=Horizontal Align pos=-6, 2138 size=104, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.HorizontalAlignment.Button text=Left pos=98, 2138 size=98, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.VerticalAlignment text= pos=-2, 2174 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.VerticalAlignment.TextLabel text=Vertical Align pos=-6, 2182 size=86, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.VerticalAlignment.Button text=Top pos=80, 2182 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.OtherTools.SortTab text=Alignment pos=-2, 2105 size=4, 13
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.SortTab text=behaviour pos=-2, 1904 size=4, 13
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIGrid.SortTab text=Padding pos=-2, 2218 size=4, 13
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList text= pos=-12, 1721 size=24, 652
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.Padding text= pos=-2, 2199 size=4, 164
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.Padding.PaddingRight text= pos=-2, 2331 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.Padding.PaddingRight.Input text= pos=88, 2339 size=130, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.Padding.PaddingRight.TextLabel text=Padding Right pos=-6, 2339 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.Padding.PaddingLeft text= pos=-2, 2287 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.Padding.PaddingLeft.Input text= pos=78, 2295 size=130, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.Padding.PaddingLeft.TextLabel text=Padding Left pos=-6, 2295 size=84, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.Padding.PaddingBottom text= pos=-2, 2243 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.Padding.PaddingBottom.Input text= pos=102, 2251 size=130, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.Padding.PaddingBottom.TextLabel text=Padding Bottom pos=-6, 2251 size=108, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.Padding.PaddingTop text= pos=-2, 2199 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.Padding.PaddingTop.Input text= pos=76, 2207 size=130, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.Padding.PaddingTop.TextLabel text=Padding Top pos=-6, 2207 size=82, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.MainCellTools text= pos=-2, 1728 size=4, 32
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.MainCellTools.CellPaddingX text= pos=-2, 1728 size=4, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.MainCellTools.CellPaddingX.Input text= pos=49, 1736 size=130, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.MainCellTools.CellPaddingX.TextLabel text=Padding pos=-6, 1736 size=55, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools text= pos=-2, 1797 size=4, 365
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.FillDirection text= pos=-2, 1797 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.FillDirection.TextLabel text=Fill direction pos=-6, 1805 size=80, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.FillDirection.Button text=Vertical pos=74, 1805 size=130, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.SortOrder text= pos=-2, 1841 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.SortOrder.TextLabel text=Sort Order pos=-6, 1849 size=68, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.SortOrder.Button text=LayoutOrder pos=62, 1849 size=130, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.HorizontalAlignment text= pos=-2, 1954 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.HorizontalAlignment.TextLabel text=Horizontal Align pos=-6, 1962 size=104, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.HorizontalAlignment.Button text=Left pos=98, 1962 size=130, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.VerticalAlignment text= pos=-2, 1998 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.VerticalAlignment.TextLabel text=Vertical Align pos=-6, 2006 size=86, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.VerticalAlignment.Button text=Top pos=80, 2006 size=130, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.ItemLineAlignment text= pos=-2, 2042 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.ItemLineAlignment.TextLabel text=ItemLineAlignment pos=-6, 2050 size=127, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.ItemLineAlignment.Button text=Automatic pos=121, 2050 size=130, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.Wraps text= pos=-2, 1885 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.Wraps.TextLabel text=Wraps pos=-6, 1893 size=41, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.Wraps.Button text=false pos=35, 1893 size=130, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.HorizontalFlex text= pos=-2, 2086 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.HorizontalFlex.TextLabel text=Horizontal flex pos=-6, 2094 size=93, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.HorizontalFlex.Button text=None pos=87, 2094 size=130, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.VerticalFlex text= pos=-2, 2130 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.VerticalFlex.TextLabel text=Vertical flex pos=-6, 2138 size=75, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.VerticalFlex.Button text=None pos=69, 2138 size=130, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.OtherTools.SortTab text=Alignment pos=-2, 1929 size=4, 13
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.SortTab text=behaviour pos=-2, 1772 size=4, 13
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Inputs.UIList.SortTab text=Padding pos=-2, 2174 size=4, 13
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Buttons text= pos=-12, 2417 size=24, 117
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Buttons.Top text= pos=-12, 2417 size=24, 79
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Buttons.Top.Apply text=Apply Layout pos=-2, 2418 size=4, 28
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Buttons.Top.Scale text=Scale Layout obj pos=-2, 2458 size=4, 28
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Buttons.Middle text= pos=-12, 2496 size=24, 38
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UX.Buttons.Middle.GetChildrenSize text=Get Children Size pos=-2, 2497 size=4, 27
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew text= pos=-12, 1645 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Top-Divider text= pos=-12, 1378 size=0, 1
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.selector text= pos=-12, 1646 size=0, 26
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.selector.UIList text=UIList pos=-22, 1646 size=4, 26
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.selector.UIGrid text=UIGrid pos=-6, 1646 size=4, 26
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled text= pos=-12, 1694 size=0, 328
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Ites text= pos=-22, 1696 size=20, 156
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Ites.Top text= pos=-22, 1696 size=20, 44
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Ites.Top.TL text=TL pos=-24, 1696 size=0, 44
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Ites.Top.T text=T pos=-12, 1696 size=0, 44
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Ites.Top.TR text=R pos=0, 1696 size=0, 44
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Ites.Middle text= pos=-22, 1752 size=20, 44
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Ites.Middle.CL text=CL pos=-24, 1752 size=0, 44
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Ites.Middle.C text=C pos=-12, 1752 size=0, 44
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Ites.Middle.CR text=CR pos=0, 1752 size=0, 44
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Ites.Bottom text= pos=-22, 1808 size=20, 44
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Ites.Bottom.BL text=BL pos=-24, 1808 size=0, 44
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Ites.Bottom.B text=B pos=-12, 1808 size=0, 44
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Ites.Bottom.BR text=BR pos=0, 1808 size=0, 44
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Group text= pos=-22, 1864 size=20, 156
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Group.Direction text= pos=-22, 1906 size=20, 30
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Group.Direction.TextLabel text=Direction pos=-14, 1914 size=56, 14
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Group.Direction.ButtonClick text=Vertical pos=42, 1914 size=108, 14
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Group.Wrap text= pos=-22, 1948 size=20, 30
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Group.Wrap.TextLabel text=Wrap pos=-14, 1956 size=33, 14
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Group.Wrap.ButtonClick text=On pos=19, 1956 size=108, 14
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Group.Gap text=Gap pos=-22, 1864 size=20, 30
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Group.Gap.TextBox text= pos=-46, 1864 size=34, 30
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Group.Wrap text= pos=-22, 1990 size=20, 30
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Group.Wrap.TextLabel text=Wrap pos=-14, 1998 size=33, 14
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.UIListtoggled.Group.Wrap.ButtonClick text=On pos=19, 1998 size=108, 14
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Padding text= pos=-12, 2075 size=0, 76
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Padding.Bottom text= pos=-12, 2075 size=0, 33
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Padding.Bottom.LPadding text=(L) Padding pos=-22, 2075 size=4, 33
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Padding.Bottom.LPadding.TextBox text= pos=-46, 2075 size=34, 33
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Padding.Bottom.BPadding text=(B) Padding pos=-6, 2075 size=4, 33
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Padding.Bottom.BPadding.TextBox text= pos=-30, 2075 size=34, 33
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Padding.Top text= pos=-12, 2118 size=0, 33
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Padding.Top.RPadding text=(R) Padding pos=-22, 2120 size=4, 31
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Padding.Top.RPadding.TextBox text= pos=-46, 2120 size=34, 31
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Padding.Top.TPadding text=(T) Padding pos=-6, 2120 size=4, 31
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Padding.Top.TPadding.TextBox text= pos=-30, 2120 size=34, 31
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Divider text= pos=-12, 1682 size=0, 2
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Dims text= pos=-12, 2032 size=0, 33
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Dims.Height text= pos=-22, 2032 size=4, 31
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Dims.Height.TextLabel text=Height pos=-26, 2040 size=45, 15
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Dims.Height.ButtonClick text=Fixed pos=19, 2040 size=83, 15
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Dims.Width text= pos=-6, 2032 size=4, 31
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Dims.Width.TextLabel text=Width pos=-10, 2040 size=41, 15
+TextButton PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.Dims.Width.ButtonClick text=Fixed pos=31, 2040 size=83, 15
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.uigridtoggled text= pos=-12, 1378 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.uigridtoggled.Top text= pos=-12, 1376 size=0, 33
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.uigridtoggled.Top.RPadding text=(Y) Padding pos=-22, 1378 size=4, 31
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.uigridtoggled.Top.RPadding.TextBox text= pos=-46, 1378 size=34, 31
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.uigridtoggled.Top.TPadding text=(X) Gap pos=-6, 1378 size=4, 31
+TextBox PluginGuiService.PluginGui.UI.UX.Main.UILayoutTools.UXnew.uigridtoggled.Top.TPadding.TextBox text= pos=-30, 1378 size=34, 31
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool text= pos=-12, 1253 size=24, 377
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.Top text= pos=-12, 1253 size=24, 37
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.Top.TextLabel text=Nudge tool pos=0, 1260 size=82, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.Top.Right text= pos=82, 1260 size=0, 23
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.Top.Right.SortUp text=Button pos=24, 1260 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.Top.Right.SortUp.Icon text= pos=30, 1266 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.Top.Right.SortDown text=Button pos=59, 1260 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.Top.Right.SortDown.Icon text= pos=65, 1266 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.Top.Right.ExpandCollapse text=Button pos=-11, 1260 size=23, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.Top.Right.ExpandCollapse.Iconholder text= pos=-5, 1266 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.Top.Right.ExpandCollapse.Iconholder.VerticalPart text= pos=0.5, 1266 size=2, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.Top.Right.ExpandCollapse.Iconholder.HorizontalPart text= pos=0.5, 1267 size=2, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.Top.Right.Info text=Button pos=-46, 1260 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.Top.Right.Info.Icon text= pos=-40, 1266 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX text= pos=-12, 1290 size=24, 340
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Top-Divider text= pos=-12, 1290 size=24, 1
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools text= pos=-12, 1291 size=24, 339
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Buttons text= pos=-2, 1301 size=4, 27
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Buttons.Mode text=Mode: Offset pos=-63, 1301 size=138, 27
+TextBox PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Buttons.Input text=5 pos=-75, 1301 size=0, 27
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid text= pos=-2, 1340 size=4, 196
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Top text= pos=-2, 1340 size=4, 57.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Top.TL text= pos=-12, 1340 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Top.TL.Item text= pos=-25.6666679, 1355 size=27.3333359, 27.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Top.T text= pos=0, 1340 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Top.T.Item text= pos=-13.6666679, 1355 size=27.3333359, 27.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Top.TR text= pos=12, 1340 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Top.TR.Item text= pos=-1.66666794, 1355 size=27.3333359, 27.3333359
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Middle text= pos=-2, 1409.33337 size=4, 57.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Middle.CL text= pos=-12, 1409.33337 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Middle.CL.Item text= pos=-25.6666679, 1424.33337 size=27.3333359, 27.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Middle.CR text= pos=12, 1409.33337 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Middle.CR.Item text= pos=-1.66666794, 1424.33337 size=27.3333359, 27.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Middle.C text= pos=0, 1409.33337 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Middle.C.Item text= pos=-5.66666794, 1432.33337 size=11.3333359, 11.3333359
+Frame PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Bottom text= pos=-2, 1478.66663 size=4, 57.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Bottom.BL text= pos=-12, 1478.66663 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Bottom.BL.Item text= pos=-25.6666679, 1493.66663 size=27.3333359, 27.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Bottom.B text= pos=0, 1478.66663 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Bottom.B.Item text= pos=-13.6666679, 1493.66663 size=27.3333359, 27.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Bottom.BR text= pos=12, 1478.66663 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Grid.Bottom.BR.Item text= pos=-1.66666794, 1493.66663 size=27.3333359, 27.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.AffectChildren text=Affect Children: On pos=-2, 1548 size=4, 30
+TextButton PluginGuiService.PluginGui.UI.UX.Main.NudgeTool.UX.Tools.Property text=Property: Position pos=-2, 1590 size=4, 30
+Frame PluginGuiService.PluginGui.UI.UX.Main.StickerTool text= pos=-12, 1108 size=24, 130
+Frame PluginGuiService.PluginGui.UI.UX.Main.StickerTool.Top text= pos=-12, 1108 size=24, 37
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.StickerTool.Top.TextLabel text=Sticker pos=0, 1115 size=65, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.StickerTool.Top.Right text= pos=65, 1115 size=0, 23
+TextButton PluginGuiService.PluginGui.UI.UX.Main.StickerTool.Top.Right.SortUp text=Button pos=7, 1115 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.StickerTool.Top.Right.SortUp.Icon text= pos=13, 1121 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.StickerTool.Top.Right.SortDown text=Button pos=42, 1115 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.StickerTool.Top.Right.SortDown.Icon text= pos=48, 1121 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.StickerTool.Top.Right.ExpandCollapse text=Button pos=-28, 1115 size=23, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.StickerTool.Top.Right.ExpandCollapse.Iconholder text= pos=-22, 1121 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.StickerTool.Top.Right.ExpandCollapse.Iconholder.VerticalPart text= pos=-16.5, 1121 size=2, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.StickerTool.Top.Right.ExpandCollapse.Iconholder.HorizontalPart text= pos=-16.5, 1122 size=2, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.StickerTool.Top.Right.Info text=Button pos=-63, 1115 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.StickerTool.Top.Right.Info.Icon text= pos=-57, 1121 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.StickerTool.UX text= pos=-12, 1145 size=24, 93
+Frame PluginGuiService.PluginGui.UI.UX.Main.StickerTool.UX.Top-Divider text= pos=-12, 1145 size=24, 1
+Frame PluginGuiService.PluginGui.UI.UX.Main.StickerTool.UX.Tools text= pos=-12, 1146 size=24, 92
+TextButton PluginGuiService.PluginGui.UI.UX.Main.StickerTool.UX.Tools.SetRoot text=Select Root (N/A) pos=-2, 1156 size=4, 30
+TextButton PluginGuiService.PluginGui.UI.UX.Main.StickerTool.UX.Tools.Stick text=Stick pos=-2, 1198 size=4, 30
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools text= pos=-12, 621 size=24, 472
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.Top text= pos=-12, 621 size=24, 37
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.Top.TextLabel text=Alignment Tools pos=0, 628 size=119, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.Top.Right text= pos=119, 628 size=0, 23
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.Top.Right.SortUp text=Button pos=61, 628 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.Top.Right.SortUp.Icon text= pos=67, 634 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.Top.Right.SortDown text=Button pos=96, 628 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.Top.Right.SortDown.Icon text= pos=102, 634 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.Top.Right.ExpandCollapse text=Button pos=26, 628 size=23, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.Top.Right.ExpandCollapse.Iconholder text= pos=32, 634 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.Top.Right.ExpandCollapse.Iconholder.VerticalPart text= pos=37.5, 634 size=2, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.Top.Right.ExpandCollapse.Iconholder.HorizontalPart text= pos=37.5, 635 size=2, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.Top.Right.Info text=Button pos=-9, 628 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.Top.Right.Info.Icon text= pos=-3, 634 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX text= pos=-12, 658 size=24, 435
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools text= pos=-12, 757 size=24, 336
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Buttons text= pos=-2, 767 size=4, 66
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Buttons.PositionTool text=Position Tool pos=-2, 767 size=4, 27
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Buttons.AnchorTool text=Anchor Tool pos=-2, 806 size=4, 27
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid text= pos=-2, 845 size=4, 196
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Top text= pos=-2, 845 size=4, 57.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Top.TL text= pos=-12, 845 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Top.TL.Item text= pos=-25.6666679, 860 size=27.3333359, 27.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Top.T text= pos=0, 845 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Top.T.Item text= pos=-13.6666679, 860 size=27.3333359, 27.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Top.TR text= pos=12, 845 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Top.TR.Item text= pos=-1.66666794, 860 size=27.3333359, 27.3333359
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Middle text= pos=-2, 914.333313 size=4, 57.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Middle.CL text= pos=-12, 914.333313 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Middle.CL.Item text= pos=-25.6666679, 929.333313 size=27.3333359, 27.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Middle.C text= pos=0, 914.333313 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Middle.C.Item text= pos=-5.66666794, 937.333313 size=11.3333359, 11.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Middle.CR text= pos=12, 914.333313 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Middle.CR.Item text= pos=-1.66666794, 929.333313 size=27.3333359, 27.3333359
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Bottom text= pos=-2, 983.666687 size=4, 57.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Bottom.BL text= pos=-12, 983.666687 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Bottom.BL.Item text= pos=-25.6666679, 998.666687 size=27.3333359, 27.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Bottom.B text= pos=0, 983.666687 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Bottom.B.Item text= pos=-13.6666679, 998.666687 size=27.3333359, 27.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Bottom.BR text= pos=12, 983.666687 size=0, 57.3333359
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Grid.Bottom.BR.Item text= pos=-1.66666794, 998.666687 size=27.3333359, 27.3333359
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Tools.Compensate text=Compensate: ON pos=-2, 1053 size=4, 30
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING text= pos=-12, 659 size=24, 96
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons text= pos=-2, 669 size=4, 76
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.Divider text= pos=-2, 706 size=4, 2
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.1 text= pos=-2, 669 size=4, 27
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.1.Left text= pos=-12, 669 size=0, 27
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.1.Left.ImageLabel text= pos=-17, 674 size=10, 17
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.1.Center text= pos=0, 669 size=0, 27
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.1.Center.ImageLabel text= pos=-5, 674 size=10, 17
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.1.Right text= pos=12, 669 size=0, 27
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.1.Right.ImageLabel text= pos=7, 674 size=10, 17
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.2 text= pos=-2, 718 size=4, 27
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.2.Top text= pos=-12, 718 size=0, 27
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.2.Top.ImageLabel text= pos=-17, 723 size=10, 17
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.2.Center text= pos=0, 718 size=0, 27
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.2.Center.ImageLabel text= pos=-5, 723 size=10, 17
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.2.Bottom text= pos=12, 718 size=0, 27
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Buttons.2.Bottom.ImageLabel text= pos=7, 723 size=10, 17
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.TextLabel text=Extra Positioning pos=-2, 669 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Mirroring text= pos=-2, 669 size=0, 0
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Mirroring.Flipvertically text=Flip Vertical pos=-2, 669 size=0, 0
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Mirroring.Fliphorizontally text=Flip Horizontal pos=10, 669 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.Divider text= pos=-2, 669 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.AnchorpointSnap text= pos=-2, 669 size=0, 0
+TextButton PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.pOSITIONING.AnchorpointSnap.Button text=ON pos=-2, 669 size=176, 18
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Top-Divider text= pos=-12, 658 size=24, 1
+Frame PluginGuiService.PluginGui.UI.UX.Main.AlignmentTools.UX.Divider text= pos=-12, 755 size=24, 2
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools text= pos=-12, 145 size=24, 461
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.Top text= pos=-12, 145 size=24, 37
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.MainTools.Top.TextLabel text=Main Tools pos=0, 152 size=77, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.Top.Right text= pos=77, 152 size=0, 23
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.Top.Right.SortUp text=Button pos=19, 152 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.MainTools.Top.Right.SortUp.Icon text= pos=25, 158 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.Top.Right.SortDown text=Button pos=54, 152 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.MainTools.Top.Right.SortDown.Icon text= pos=60, 158 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.Top.Right.ExpandCollapse text=Button pos=-16, 152 size=23, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.Top.Right.ExpandCollapse.Iconholder text= pos=-10, 158 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.Top.Right.ExpandCollapse.Iconholder.VerticalPart text= pos=-4.5, 158 size=2, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.Top.Right.ExpandCollapse.Iconholder.HorizontalPart text= pos=-4.5, 159 size=2, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.Top.Right.Info text=Button pos=-51, 152 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.MainTools.Top.Right.Info.Icon text= pos=-45, 158 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX text= pos=-12, 182 size=24, 424
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.ScalingTools text= pos=-12, 183 size=24, 168
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.ScalingTools.TextLabel text=Scaling Tools pos=-2, 193 size=4, 8
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.ScalingTools.Buttons text= pos=-2, 213 size=4, 128
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.ScalingTools.Buttons.Top text= pos=-2, 213 size=4, 30
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.ScalingTools.Buttons.Top.ScaletoOffset text=To Offset pos=-6, 213 size=0, 30
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.ScalingTools.Buttons.Top.OffsettoScale text=To Scale pos=6, 213 size=0, 30
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.ScalingTools.Buttons.Top.Settings text= pos=-2, 213 size=0, 0
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.ScalingTools.Buttons.Top.Settings.ImageLabel text= pos=-9, 206 size=14, 14
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.ScalingTools.Buttons.AspectRatioadd text=add AspectRatioContraint pos=-2, 269 size=4, 30
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.ScalingTools.Buttons.AspectRatioremove text=remove AspectRatioContraint pos=-2, 311 size=4, 30
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.ScalingTools.Buttons.Divider text= pos=-2, 255 size=4, 2
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.Divider text= pos=-12, 351 size=24, 2
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.Top-Divider text= pos=-12, 182 size=24, 1
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools text= pos=-12, 353 size=24, 253
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools.TextLabel text=Other tools pos=-2, 363 size=4, 8
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools.Buttons text= pos=-2, 383 size=4, 213
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools.Buttons.Top text= pos=-2, 383 size=4, 74
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools.Buttons.Top.RemoveAllTags text=Remove all tags pos=-2, 383 size=4, 31
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools.Buttons.Top.RemoveAllAttributes text=Remove all attributes pos=-2, 426 size=4, 31
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools.Buttons.SwapUIGridUIList text=Swap UIGrid/UIList pos=-2, 469 size=4, 31
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools.Buttons.Bottom text= pos=-2, 526 size=4, 70
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools.Buttons.Bottom.Ungroup text=Ungroup layers pos=-2, 526 size=4, 29
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools.Buttons.Bottom.GroupLayers text=Group layers pos=-2, 567 size=4, 29
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools.Buttons.Divider text= pos=-2, 512 size=4, 2
+Frame PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools.Buttons.Apply text= pos=-2, 383 size=0, 0
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools.Buttons.Apply.applyflex text=Apply flex pos=-2, 340 size=0, 31
+TextButton PluginGuiService.PluginGui.UI.UX.Main.MainTools.UX.OtherTools.Buttons.Apply.applyautomaticsize text=Apply automaticsize pos=-2, 426 size=0, 31
+Frame PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties text= pos=-12, 59 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.Top text= pos=-12, 59 size=0, 37
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.Top.TextLabel text=Default Properties pos=-19, 66 size=134, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.Top.Right text= pos=115, 66 size=0, 23
+TextButton PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.Top.Right.SortUp text=Button pos=57, 66 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.Top.Right.SortUp.Icon text= pos=63, 72 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.Top.Right.SortDown text=Button pos=92, 66 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.Top.Right.SortDown.Icon text= pos=98, 72 size=11, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.Top.Right.ExpandCollapse text=Button pos=22, 66 size=23, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.Top.Right.ExpandCollapse.Iconholder text= pos=28, 72 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.Top.Right.ExpandCollapse.Iconholder.VerticalPart text= pos=33.5, 72 size=2, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.Top.Right.ExpandCollapse.Iconholder.HorizontalPart text= pos=33.5, 73 size=2, 11
+TextButton PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.Top.Right.Info text=Button pos=-13, 66 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.Top.Right.Info.Icon text= pos=-7, 72 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.UX text= pos=-12, 96 size=0, 138
+Frame PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.UX.Top-Divider text= pos=-12, 96 size=0, 1
+Frame PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.UX.Inputs text= pos=-12, 97 size=0, 137
+Frame PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.UX.Inputs.SelectProperty text= pos=-22, 107 size=20, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.UX.Inputs.SelectProperty.TextLabel text=Select Instance pos=-20, 115 size=0, 16
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.UX.Inputs.SelectProperty.Icon text= pos=-20, 115 size=16, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.UX.Inputs.Properties text= pos=-22, 151 size=20, 32
+Frame PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.UX.Inputs.Properties.PositionOffset text= pos=-22, 151 size=20, 32
+TextBox PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.UX.Inputs.Properties.PositionOffset.Input text={Y}, {X} pos=-61, 159 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.UX.Inputs.Properties.PositionOffset.TextLabel text=Position Offset (X,Y) pos=-61, 159 size=0, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Main.DefaultProperties.UX.Inputs.FilLY text=Reset pos=-22, 195 size=20, 29
+Frame PluginGuiService.PluginGui.UI.UX.Main.TopButtonss text= pos=-12, 59 size=24, 71
+TextButton PluginGuiService.PluginGui.UI.UX.Main.TopButtonss.ZoomToolActivation text=Zoom tool: Off pos=-12, 59 size=24, 28
+TextButton PluginGuiService.PluginGui.UI.UX.Main.TopButtonss.KeybindsActivation text=Keybinds: Off pos=-12, 102 size=24, 28
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps text= pos=-12, 59 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.Top text= pos=-12, 59 size=0, 37
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.Top.TextLabel text=Zoom tool props pos=-19, 66 size=120, 23
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.Top.Right text= pos=101, 66 size=0, 23
+TextButton PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.Top.Right.SortUp text=Button pos=101, 66 size=0, 0
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.Top.Right.SortUp.Icon text= pos=95, 60 size=12, 12
+TextButton PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.Top.Right.SortDown text=Button pos=101, 66 size=0, 0
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.Top.Right.SortDown.Icon text= pos=95, 60 size=12, 12
+TextButton PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.Top.Right.ExpandCollapse text=Button pos=101, 66 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.Top.Right.ExpandCollapse.Iconholder text= pos=95, 60 size=12, 12
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.Top.Right.ExpandCollapse.Iconholder.VerticalPart text= pos=100.909088, 60 size=2.18181825, 12
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.Top.Right.ExpandCollapse.Iconholder.HorizontalPart text= pos=100.909088, 61 size=2.18181825, 12
+TextButton PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.Top.Right.Info text=Button pos=78, 66 size=23, 23
+ImageLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.Top.Right.Info.Icon text= pos=84, 72 size=11, 11
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX text= pos=-12, 96 size=0, 47
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Top-Divider text= pos=-12, 96 size=0, 1
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs text= pos=-12, 97 size=0, 46
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Size text= pos=-22, 107 size=0, 0
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Size.TextLabel text=Size pos=-22, 107 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Size.SizeY text= pos=-22, 119 size=0, 0
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Size.SizeY.Input text=0 pos=-71, 111 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Size.SizeY.TextLabel text=Size Y pos=-71, 111 size=0, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Size.SizeX text= pos=-22, 131 size=0, 0
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Size.SizeX.Input text=0 pos=-71, 123 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Size.SizeX.TextLabel text=Size X pos=-71, 123 size=0, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Position text= pos=-22, 107 size=0, 0
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Position.TextLabel text=Position pos=-22, 107 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Position.PositionX text= pos=-22, 119 size=0, 0
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Position.PositionX.Input text=0 pos=-71, 111 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Position.PositionX.TextLabel text=Position X pos=-71, 111 size=0, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Position.PositionY text= pos=-22, 131 size=0, 0
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Position.PositionY.Input text=0 pos=-71, 123 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Position.PositionY.TextLabel text=Position Y pos=-71, 123 size=0, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.TextLabel text=This can be toggled off in settings at the top right of the plugin pos=-22, 107 size=20, 26
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid text= pos=-22, 107 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.GridPaddingX text= pos=-22, 131 size=0, 0
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.GridPaddingX.Input text=0 pos=-71, 123 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.GridPaddingX.TextLabel text=GridPadding X pos=-71, 123 size=0, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.GridPaddingY text= pos=-22, 143 size=0, 0
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.GridPaddingY.Input text=0 pos=-71, 135 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.GridPaddingY.TextLabel text=GridPadding Y pos=-71, 135 size=0, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.TextLabel text=Grid pos=-22, 107 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.GridSize text= pos=-22, 119 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.GridSize.GridY text= pos=-22, 119 size=0, 0
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.GridSize.GridY.Input text=0 pos=-71, 111 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.GridSize.GridY.TextLabel text=Grid Y pos=-71, 111 size=0, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.GridSize.GridX text= pos=-22, 131 size=0, 0
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.GridSize.GridX.Input text=0 pos=-71, 123 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Grid.GridSize.GridX.TextLabel text=Grid X pos=-71, 123 size=0, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.List text= pos=-22, 107 size=0, 0
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.List.TextLabel text=List pos=-22, 107 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.List.UIlistpadding text= pos=-22, 119 size=0, 0
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.List.UIlistpadding.Input text=0 pos=-71, 111 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.List.UIlistpadding.TextLabel text=UIlist padding pos=-71, 111 size=0, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding text= pos=-22, 107 size=0, 0
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding.TextLabel text=UIPadding pos=-22, 107 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding.TopPadd text= pos=-22, 119 size=0, 0
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding.TopPadd.Input text=0 pos=-71, 111 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding.TopPadd.TextLabel text=Padding Top pos=-71, 111 size=0, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding.RightPad text= pos=-22, 131 size=0, 0
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding.RightPad.Input text=0 pos=-71, 123 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding.RightPad.TextLabel text=Padding Right pos=-71, 123 size=0, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding.PadLeft text= pos=-22, 143 size=0, 0
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding.PadLeft.Input text=0 pos=-71, 135 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding.PadLeft.TextLabel text=Padding Left pos=-71, 135 size=0, 16
+Frame PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding.PadBottom text= pos=-22, 155 size=0, 0
+TextBox PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding.PadBottom.Input text=0 pos=-71, 147 size=98, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Main.ZoomToolProps.UX.Inputs.Padding.PadBottom.TextLabel text=Padding Bottom pos=-71, 147 size=0, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings text= pos=0, 47 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Settings.Background text= pos=0, 47 size=0, 0
+ScrollingFrame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll text= pos=0, 47 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections text= pos=-12, 59 size=24, 536
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.Top text= pos=-12, 59 size=24, 37
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.Top.TextLabel text=Preferences pos=0, 66 size=87, 23
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX text= pos=-12, 96 size=24, 499
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles text= pos=-12, 215 size=24, 380
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.MainToolsToggle text= pos=-2, 245 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.MainToolsToggle.TextLabel text=Main tools  pos=-6, 253 size=70, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.MainToolsToggle.Button text=On pos=64, 253 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.AlignmentToolsToggle text= pos=-2, 289 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.AlignmentToolsToggle.TextLabel text=Alignment Tools pos=-6, 297 size=105, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.AlignmentToolsToggle.Button text=On pos=99, 297 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.StickerToolToggle text= pos=-2, 333 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.StickerToolToggle.TextLabel text=Sticker pos=-6, 341 size=45, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.StickerToolToggle.Button text=On pos=39, 341 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.MiscToolsToggle text= pos=-2, 377 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.MiscToolsToggle.TextLabel text=MiscTools pos=-6, 385 size=61, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.MiscToolsToggle.Button text=On pos=55, 385 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.NudgeToolToggle text= pos=-2, 421 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.NudgeToolToggle.TextLabel text=Nudge Tool pos=-6, 429 size=74, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.NudgeToolToggle.Button text=On pos=68, 429 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.UILayoutToolsToggle text= pos=-2, 465 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.UILayoutToolsToggle.TextLabel text=UILayoutTools pos=-6, 473 size=91, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.UILayoutToolsToggle.Button text=On pos=85, 473 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.LiveScaleEditorToggle text= pos=-2, 509 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.LiveScaleEditorToggle.TextLabel text=LiveScaleEditor pos=-6, 517 size=99, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.LiveScaleEditorToggle.Button text=On pos=93, 517 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.ImageEditingToggle text= pos=-2, 553 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.ImageEditingToggle.TextLabel text=ImageEditing pos=-6, 561 size=89, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.ImageEditingToggle.Button text=On pos=83, 561 size=94, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Toggles.TextLabel text=Visible tools pos=-2, 225 size=4, 8
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Top-Divider text= pos=-12, 96 size=24, 1
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Divider text= pos=-12, 213 size=24, 2
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor text= pos=-12, 96 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor.SectionHandles text= pos=-22, 106 size=20, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor.SectionHandles.TextLabel text=Selection Handles pos=-14, 114 size=117, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor.SectionHandles.Button text=On pos=103, 114 size=94, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor.TextLabel text=Studio's UI pos=-22, 86 size=20, 8
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor.Distances text= pos=-22, 150 size=20, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor.Distances.TextLabel text=Distances pos=-14, 158 size=63, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor.Distances.Button text=On pos=49, 158 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor.Alignments text= pos=-22, 194 size=20, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor.Alignments.TextLabel text=Alignments pos=-14, 202 size=76, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor.Alignments.Button text=On pos=62, 202 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor.Values text= pos=-22, 238 size=20, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor.Values.TextLabel text=Values pos=-14, 246 size=43, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.StudioUIEditor.Values.Button text=On pos=29, 246 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Other text= pos=-12, 97 size=24, 116
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Other.TextLabel text=Main pos=-2, 107 size=4, 8
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Other.LiveParenting text= pos=-2, 127 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Other.LiveParenting.TextLabel text=Live-Parenting pos=-6, 135 size=95, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Other.LiveParenting.Button text=Off pos=89, 135 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Other.EasyUISelect text= pos=-2, 107 size=0, 0
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Other.EasyUISelect.TextLabel text=Easy ui select pos=-10, 99 size=87, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Other.EasyUISelect.Button text=Off pos=77, 99 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Other.ZoomToolProperties text= pos=-2, 171 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Other.ZoomToolProperties.TextLabel text=ZoomTool properties pos=-6, 179 size=135, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Sections.UX.Other.ZoomToolProperties.Button text=On pos=129, 179 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds text= pos=-12, 610 size=24, 648
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.Top text= pos=-12, 610 size=24, 37
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.Top.TextLabel text=Shortcuts pos=0, 617 size=71, 23
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX text= pos=-12, 647 size=24, 611
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Main text= pos=-12, 648 size=24, 96
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Main.Ungroup text= pos=-2, 658 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Main.Ungroup.TextLabel text=Ungroup Layers pos=-6, 666 size=103, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Main.Ungroup.Button text=Ctrl+Shift+U pos=97, 666 size=114, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Main.ScaleToOffset text= pos=-2, 658 size=0, 0
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Main.ScaleToOffset.TextLabel text=ScaleToOffset pos=-10, 650 size=87, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Main.ScaleToOffset.Button text=N/A pos=77, 650 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Main.OffsetToScale text= pos=-2, 658 size=0, 0
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Main.OffsetToScale.TextLabel text=OffsetToScale pos=-10, 650 size=88, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Main.OffsetToScale.Button text=N/A pos=78, 650 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Main.GroupLayers text= pos=-2, 702 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Main.GroupLayers.TextLabel text=Group layers pos=-6, 710 size=81, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Main.GroupLayers.Button text=Ctrl+Shift+G pos=75, 710 size=114, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Top-Divider text= pos=-12, 647 size=24, 1
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.Divider text= pos=-12, 744 size=24, 2
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools text= pos=-12, 746 size=24, 306
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignLeft text= pos=-2, 776 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignLeft.TextLabel text=Align Left pos=-6, 784 size=63, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignLeft.Button text=Alt+A pos=57, 784 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignHorizCenter text= pos=-2, 820 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignHorizCenter.TextLabel text=Align Horiz. Center pos=-6, 828 size=121, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignHorizCenter.Button text=Alt+H pos=115, 828 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignRight text= pos=-2, 864 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignRight.TextLabel text=Align Right pos=-6, 872 size=73, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignRight.Button text=Alt+Z pos=67, 872 size=94, 16
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.TextLabel text=Allignment tools pos=-2, 756 size=4, 8
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignVertCenter text= pos=-2, 966 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignVertCenter.TextLabel text=Align Vert. Center pos=-6, 974 size=114, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignVertCenter.Button text=Alt+U pos=108, 974 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignTop text= pos=-2, 922 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignTop.TextLabel text=AlignTop pos=-6, 930 size=58, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignTop.Button text=Alt+V pos=52, 930 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignBottom text= pos=-2, 1010 size=4, 32
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignBottom.TextLabel text=AlignBottom pos=-6, 1018 size=83, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.AlignBottom.Button text=Alt+L pos=77, 1018 size=94, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.Divider text= pos=-2, 908 size=4, 2
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.Divider text= pos=-2, 756 size=0, 0
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.FlipHorizontal text= pos=-2, 756 size=0, 0
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.FlipHorizontal.TextLabel text=Flip Horizontal pos=-10, 748 size=94, 16
+TextButton PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.FlipHorizontal.Button text=Shift + H pos=84, 748 size=142, 16
+Frame PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.FlipVertical text= pos=-2, 756 size=0, 0
+TextLabel PluginGuiService.PluginGui.UI.UX.Settings.SettingsScroll.Keybinds.UX.AlignmentTools.FlipVertic... (truncated)

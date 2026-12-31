@@ -1,0 +1,233 @@
+{
+  "applied": false,
+  "counts": {
+    "same": 45
+  },
+  "scripts": [
+    {
+      "path": "game.ReplicatedStorage.shared.ArenaLayout",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.ReplicatedStorage.shared.ArenaScenery",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.ReplicatedStorage.shared.MantleProbe",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.ReplicatedStorage.shared.MobileLayout",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.ReplicatedStorage.shared.RewardSelection",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.ServerScriptService.server.MatchArena",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.ServerScriptService.server.TrainingSession",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.AssaultArt",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.AssaultPixels",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.ControlDesk",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.DeathReview",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.FinalShot",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.GameAudio",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.HudArt",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.HudEvents",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.Inputs",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.KitDisplay",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.Pulse",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RangeMap",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardImages",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.aegis_wing",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.arc_trio",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.dart_ray",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.echo_pack",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.flux_drive",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.forge_tread",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.glint_cloud",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.halo_wisp",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.nova_prism",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.null_star",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.quake_core",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.relay_drone",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.rift_seed",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.shield_relay",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.signal_sweep",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.sky_lens",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.static_fin",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.surge_rail",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.tide_bastion",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.veil_kite",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.volt_bug",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.RewardPixels.watch_spire",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.TrainingTouch",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.TrainingView",
+      "status": "same",
+      "detail": ""
+    },
+    {
+      "path": "game.StarterPlayer.StarterPlayerScripts.client.menu.RewardGallery",
+      "status": "same",
+      "detail": ""
+    }
+  ]
+}

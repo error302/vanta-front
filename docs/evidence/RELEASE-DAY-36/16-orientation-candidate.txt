@@ -1,0 +1,10 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"429, 835","3":"Enum.ScreenOrientation.Portrait","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 9.31
+{"touch":true,"requested":"Enum.ScreenOrientation.LandscapeSensor","place":85291622942077,"viewport":"807, 429","actual":"Enum.ScreenOrientation.LandscapeRight"}
+Game Stopped
+restored
+Edit

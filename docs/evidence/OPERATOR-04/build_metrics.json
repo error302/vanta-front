@@ -1,0 +1,54 @@
+{
+  "original_hashes_before": {
+    "ECHO_candidate.blend": "d4254546365f68af60c9a463c0999c660a316d8d129a0383772f43e55525ce11",
+    "ECHO_candidate.glb": "02613842c94f8a2899d185eb946b2d5f04822c7f2e63175af708aaf9a6638945"
+  },
+  "mesh_before": {
+    "vertices": 4752,
+    "polygons": 8684,
+    "vertex_groups": 80,
+    "materials": [
+      "m006_body",
+      "m006_head",
+      "m006_opacity"
+    ]
+  },
+  "visor": {
+    "vertices": 150,
+    "polygons": 136,
+    "materials": [
+      "ECHO_Visor_Black",
+      "ECHO_Visor_Cream"
+    ],
+    "vertex_group": "Bip01 Head",
+    "rest_bbox": [
+      -0.142,
+      0.142,
+      -0.1985,
+      -0.0698,
+      1.7831,
+      1.839
+    ],
+    "note": "decorative brow visor above the eyes; does not cover the face"
+  },
+  "material_links_ok": true,
+  "material_link_count": 7,
+  "original_unchanged": true,
+  "outputs": {
+    "blend": {
+      "path": "C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\local-work\\art-sources\\OPERATOR-04_ECHO_VARIANT\\candidate\\ECHO_variant_cream_black.blend",
+      "bytes": 612159,
+      "sha256": "7a918087717b3549b684dbc91afd8116a846de32e8a9aaaabda61fc13ae9d6d4"
+    },
+    "glb": {
+      "path": "C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\local-work\\art-sources\\OPERATOR-04_ECHO_VARIANT\\candidate\\ECHO_variant_cream_black.glb",
+      "bytes": 30928156,
+      "sha256": "771682c1ea2aaaba275a0c98dcb9e53f3345fafed11286d2e19ef398d3f864a2"
+    },
+    "body_atlas": {
+      "path": "C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\local-work\\art-sources\\OPERATOR-04_ECHO_VARIANT\\textures\\ECHO_body_color.png",
+      "bytes": 3844653,
+      "sha256": "827c2ffb773c940f84974ccf8b13bef6963395c38d44e3eabe36661f1a16bb25"
+    }
+  }
+}

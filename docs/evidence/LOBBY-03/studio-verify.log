@@ -1,0 +1,81 @@
+STUDIOS=[{"file": "RECOVERY-02-review.rbxl", "id": "ef7e2327-ca60-4167-a6c2-6c7e9e46b5b6", "mode": "Edit", "name": "RECOVERY-02-review.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}]
+IDENTITY=placeId=0 name=RECOVERY-02-review.rbxl
+LOBBY_PROBE=
+viewport=873, 484
+menuOpen=true
+deploy=nil
+mouseIcon=true behavior=Enum.MouseBehavior.Default
+guiInset=0, 58
+brand content=Content{SourceType=Object, Object=EditableImage} children=0
+studioCredit vis=true deck=true procedural=false
+navBottomGui=47.0 navBottomView=105.0
+helmTop screen=451.7,137.0 gap=32.0
+sole screen=464.4,419.5 worldY=419.103
+zeroLook=-0.3709205090999603, -0, 0.9286646246910095
+deckY=419.102520605491
+saved 01_lobby.png (324129 bytes)
+OPERATORS=Success
+OPERATORS_PROBE=
+viewport=873, 484
+menuOpen=true
+deploy=nil
+mouseIcon=true behavior=Enum.MouseBehavior.Default
+guiInset=0, 58
+brand content=Content{SourceType=Object, Object=EditableImage} children=0
+studioCredit vis=true deck=true procedural=false
+navBottomGui=47.0 navBottomView=105.0
+helmTop screen=453.2,156.9 gap=51.9
+sole screen=469.0,403.1 worldY=419.103
+zeroLook=-0.3709205090999603, -0, 0.9286646246910095
+deckY=419.102520605491
+back vis=true abs=750.824951, 57 size=88, 36
+saved 02_operators.png (351691 bytes)
+SETTINGS=Success
+SETTINGS_PROBE=
+viewport=873, 484
+menuOpen=true
+deploy=nil
+mouseIcon=true behavior=Enum.MouseBehavior.Default
+guiInset=0, 58
+brand content=Content{SourceType=Object, Object=EditableImage} children=0
+studioCredit vis=true deck=true procedural=false
+navBottomGui=47.0 navBottomView=105.0
+helmTop screen=448.7,139.2 gap=34.2
+sole screen=461.3,421.8 worldY=419.103
+zeroLook=-0.3709205090999603, -0, 0.9286646246910095
+deckY=419.102520605491
+back vis=true abs=730.824951, 57 size=88, 36
+saved 03_settings.png (174198 bytes)
+BACK=Success
+PLAYTAB=Success
+saved 04_play_after_tabs.png (326344 bytes)
+DEPLOY=Success
+DEPLOYED_PROBE=
+viewport=873, 484
+menuOpen=false
+deploy=DeadHarbor
+mouseIcon=false behavior=Enum.MouseBehavior.LockCenter
+guiInset=0, 58
+brand content=Content{SourceType=Object, Object=EditableImage} children=0
+studioCredit vis=true deck=true procedural=false
+navBottomGui=47.0 navBottomView=105.0
+saved 05_deployed.png (376052 bytes)
+saved 06_pause.png (133218 bytes)
+LEAVE_TRY LocalPlayer.PlayerGui.VF_Pause.Frame.Frame.Leave=Success
+saved 07_leave_confirm.png (151905 bytes)
+RETURN=Success
+RETURN_PROBE=
+viewport=873, 484
+menuOpen=true
+deploy=nil
+mouseIcon=true behavior=Enum.MouseBehavior.Default
+guiInset=0, 58
+brand content=Content{SourceType=Object, Object=EditableImage} children=0
+studioCredit vis=true deck=true procedural=false
+navBottomGui=47.0 navBottomView=105.0
+helmTop screen=445.6,138.1 gap=33.1
+sole screen=458.2,420.7 worldY=419.103
+zeroLook=-0.3709205090999603, -0, 0.9286646246910095
+deckY=419.102520605491
+saved 08_return_lobby.png (334045 bytes)
+PLAY_STOPPED_NO_SAVE

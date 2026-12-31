@@ -1,0 +1,26 @@
+STUDIOS_BEFORE=[]
+IDENTITY=placeId=0 name=RECOVERY-01-review.rbxl
+SYNC updated game.ReplicatedStorage.shared.HarborPatrol
+SYNC updated game.ReplicatedStorage.shared.MovementConfig
+SYNC updated game.StarterPlayer.StarterPlayerScripts.client.ControlMath
+SYNC updated game.StarterPlayer.StarterPlayerScripts.client.TrainingView
+SYNC same=110 updated=4
+PLUGIN_ACTIONS_SAVED
+BASELINE=
+placeId=0
+viewport=873, 484
+fov=32
+cam=4.956815719604492, 422.6867370605469, 20.200042724609375
+zero=true
+zeroPreview=human-static
+idle=static-pose
+bones=19
+zeroSize=3.904395341873169, 5.299983501434326, 1.9521976709365845
+zeroPos=5, 422.6499938964844, -1.2000000476837158
+harbor=true
+curated=true
+menu=true
+saved 00_baseline_lobby.png (274929 bytes)
+BONES=Chest,Clavicle.L,Clavicle.R,Foot.L,Foot.R,Forearm.L,Forearm.R,Hand.L,Hand.R,Head,Neck,Pelvis,Shin.L,Shin.R,Spine,Thigh.L,Thigh.R,UpperArm.L,UpperArm.R
+FPS=n=112 avgFps=57.82 p95LowFps=35.23 avgMs=17.29
+PLAY_STOPPED

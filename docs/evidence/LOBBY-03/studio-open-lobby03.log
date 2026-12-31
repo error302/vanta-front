@@ -1,0 +1,4 @@
+STUDIOS={"studios":[{"id":"2d3e42ab-a55a-4015-ae9f-3db4fea23496","mode":"Unavailable","name":null,"state":"Place is not open"}]}
+OPEN={"opened":true,"file_path":"C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\places\\LOBBY-03-review.rbxl","note":"Use this reply's studio_id for later calls. If it's new, Studio reconnects with it within a few seconds, so retry a call that fails before then.","studio_id":"2d3e42ab-a55a-4015-ae9f-3db4fea23496","datamodel_type":"Edit"}
+STUDIOS_AFTER={"studios":[{"file":"LOBBY-03-review.rbxl","id":"2d3e42ab-a55a-4015-ae9f-3db4fea23496","mode":"Edit","name":"LOBBY-03-review.rbxl","persistedToCloud":false,"state":"- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}]}
+IDENTITY=placeId=0 name=LOBBY-03-review.rbxl

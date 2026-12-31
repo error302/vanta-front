@@ -1,0 +1,119 @@
+Toggle actions: plugin windows, Studio settings and tools. Match a row by its text -- a Feature row's pluginId is a legacy name unrelated to any plugin id (the Animation Clip Editor is the Feature AnimationEditor), while any other pluginType matches the dataModel, type and plugin that the plugin GUI list reports. Pass dataModel, pluginType, pluginId and itemId to the open tool.
+- dataModel: Edit | pluginType: Asset | pluginId: AudioDiscovery | itemId: Toggle | text: Audio Discovery | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: 3DGrid | itemId: Toggle | text: Show Grid | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AccessoryFittingTool | itemId: Create | text: Layered | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AccessoryFittingTool | itemId: Toggle | text: Accessory | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: ActivityFeed | itemId: Toggle | text: Activity History | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AdaptiveAnimationSupport | itemId: Toggle | text: Adaptive Animation | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AmbientOcclusionVisualization | itemId: Toggle | text: Show Ambient Occlusion | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Analysis | itemId: Toggle | text: Analysis | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AnimationEditor | itemId: Toggle | text: Clip Editor | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AnimationGraphEditor | itemId: Toggle | text: Graph Editor | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AppConfiguration | itemId: ToggleAudio | text: Mute | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AssetManager | itemId: Toggle | text: Asset Manager | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AssetQualityValidation | itemId: Toggle | text: UGC Validation | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AssistantPlugin | itemId: Toggle | text: AI Assistant | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AudioActivityMonitor | itemId: Toggle | text: Audio Activity Monitor | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AudioViewportVisualizations | itemId: Toggle | text: Show sources | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AudioViewportVisualizations | itemId: ToggleShowInactiveSources | text: Show inactive sources | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: AvatarSettings | itemId: Toggle | text: Avatar Settings | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: AvatarSetup | itemId: Toggle | text: Setup | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Breakpoints | itemId: Toggle | text: Breakpoints | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Align | text: Align | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Anchor | text: Anchor Selection | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: AnchorTool | text: Anchor Tool | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: ColorFillTool | text: Color Action as Tool | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: EditPivot | text: Pivot | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/Bone | text: Bone | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintAlignOrientation | text: Align Orientation | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintAlignPosition | text: Align Position | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintAngularVelocity | text: Angular Velocity | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintAttachment | text: Attachment | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintBallInSocket | text: Ball in Socket | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintCylindrical | text: Cylindrical | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintHinge | text: Hinge | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintLineForce | text: Line Force | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintLinearVelocity | text: Linear Velocity | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintNoCollision | text: No Collision | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintPlane | text: Plane | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintPrismatic | text: Prismatic | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintRigid | text: Rigid Constraint | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintRod | text: Rod | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintRope | text: Rope | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintSpring | text: Spring | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintTorque | text: Torque | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintTorsionSpring | text: Torsion Spring | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintUniversal | text: Universal | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintVectorForce | text: Vector Force | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Insert/ConstraintWeld | text: Weld | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Lock | text: Lock Selection | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: LockTool | text: Lock Tool | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: MaterialFillTool | text: Material Action as Tool | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Move | text: Move | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Rotate | text: Rotate | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Scale | text: Scale | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Select | text: Select | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: SelectColor | text: Color | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: ToggleAlignDraggedObjects | text: Align Dragged Objects | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: ToggleCollisionCheck | text: Collision Check | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: TogglePivotSnap | text: Snap | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: ToggleSnapToParts | text: Snap to Parts - Toggle | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: ToggleUseBoundingBoxes | text: Toggle - Dragger Snapping Use Bounding Boxes | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: BuilderTools | itemId: Transform | text: Transform | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: CallStack | itemId: Toggle | text: Call Stack | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Character | itemId: Toggle | text: Character | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: CodeSnippets | itemId: Toggle | text: Snippets | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: CollectionDebugger | itemId: Toggle | text: Collection Debugger | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: CollisionGroupsEditor | itemId: Toggle | text: Collision Groups | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: CommandBar | itemId: Toggle | text: Command Bar | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: Constraints | itemId: ShowDetails | text: Show Constraint Details | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Constraints | itemId: ShowWelds | text: Show Welds | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Constraints | itemId: ToggleCheck | text: Constraint Check | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: ControlsEmulator | itemId: Toggle | text: Controller Emulator | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: DeviceEmulation | itemId: ShowToolbar | text: Show simulation bar | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: DeviceEmulation | itemId: Toggle | text: Device Simulator | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: Diagnostics | itemId: Toggle | text: Performance Diagnostics | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Explorer | itemId: Toggle | text: Explorer | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: GameSettings | itemId: Toggle | text: Experience Settings | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: GridMaterial | itemId: Toggle | text: Show Grid Material | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: InputActionManager | itemId: Toggle | text: Input Action Manager | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: InsertObject | itemId: Toggle | text: Insert Object | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: LiveCollaborators | itemId: Toggle | text: Live Collaborators | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: LocalizationTools | itemId: Toggle | text: Localization Tools | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: MaterialGenerator | itemId: Toggle | text: Material Generator | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: MaterialManager | itemId: Toggle | text: Material | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: MaterialPicker | itemId: MaterialPickerButton | text: Material | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: MeshImporter | itemId: Toggle | text: Import | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: MicroProfiler | itemId: Toggle | text: MicroProfiler | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: ObjectBrowser | itemId: Toggle | text: Object Browser | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Output | itemId: Toggle | text: Output | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Performance | itemId: Toggle | text: Script Activity | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: PlayerEmulation | itemId: Toggle | text: Player Emulator | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: PluginManagement | itemId: ManageCloudPlugins | text: Manage Plugins | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Properties | itemId: Toggle | text: Properties | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: SceneAnalysis | itemId: Toggle | text: Scene Analysis | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: ScriptTools | itemId: FindAll | text: Find in Place | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Statistics | itemId: General | text: Stats | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Statistics | itemId: Network | text: Network Summary | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Statistics | itemId: Physics | text: Physics | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Statistics | itemId: Render | text: Render | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Statistics | itemId: Summary | text: Performance Summary | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: StyleEditor | itemId: Toggle | text: Style Editor | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: TagEditor | itemId: Toggle | text: Tag Editor | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: TaskScheduler | itemId: Toggle | text: Task Scheduler | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: TerrainTools | itemId: Toggle | text: Terrain | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: TerrainTools | itemId: ToggleAlias | text: Terrain | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Toolbox | itemId: Toggle | text: Toolbox | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: UIEditor | itemId: Toggle | text: UI Editor | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: UIMenu | itemId: Toggle | text: UI | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: UIVisibility | itemId: Toggle | text: Show UI | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: VideoRecord | itemId: Toggle | text: Video Record | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: ViewSelector | itemId: Toggle | text: Show View Selector | open: true
+- dataModel: Standalone | pluginType: Feature | pluginId: Visualization | itemId: Modes | text: Visualization Modes | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: Watch | itemId: Toggle | text: Watch | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: WindControl | itemId: Toggle | text: Show Wind Direction | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: WindowManagement | itemId: FullScreen | text: Full Screen | open: false
+- dataModel: Standalone | pluginType: Feature | pluginId: WireframeRendering | itemId: Toggle | text: Show Wireframe Rendering | open: false
+- dataModel: Standalone | pluginType: Standalone | pluginId: Ribbon | itemId: CompactDensity | text: Compact toolbar | open: true
+- dataModel: Standalone | pluginType: Standalone | pluginId: Ribbon | itemId: DockUndockRibbon | text: Collapse toolbar | open: false
+- dataModel: Standalone | pluginType: Standalone | pluginId: Ribbon | itemId: ShowHideLabels | text: Show labels | open: true

@@ -1,0 +1,31 @@
+ src/client/menu/RewardGallery.luau        |   88 +++++++++++++++++++++++------
+ src/client/HudArt.luau                    |   18 ++++--
+ src/client/HudEvents.luau                 |    1 
+ src/client/KitDisplay.luau                |    6 +-
+ src/shared/RewardSelection.luau           |   47 ++++++++-------
+ src/client/RangeMap.luau                  |    4 +
+ src/client/RewardImages.luau              |   63 +++++++++++++++++++++
+ scripts/art/pack_streaks.py               |   45 +++++++++++++++
+ src/client/RewardPixels/aegis_wing.luau   |    2 +
+ src/client/RewardPixels/arc_trio.luau     |    2 +
+ src/client/RewardPixels/dart_ray.luau     |    2 +
+ src/client/RewardPixels/echo_pack.luau    |    2 +
+ src/client/RewardPixels/flux_drive.luau   |    2 +
+ src/client/RewardPixels/forge_tread.luau  |    2 +
+ src/client/RewardPixels/glint_cloud.luau  |    2 +
+ src/client/RewardPixels/halo_wisp.luau    |    2 +
+ src/client/RewardPixels/nova_prism.luau   |    2 +
+ src/client/RewardPixels/null_star.luau    |    2 +
+ src/client/RewardPixels/quake_core.luau   |    2 +
+ src/client/RewardPixels/relay_drone.luau  |    2 +
+ src/client/RewardPixels/rift_seed.luau    |    2 +
+ src/client/RewardPixels/shield_relay.luau |    2 +
+ src/client/RewardPixels/signal_sweep.luau |    2 +
+ src/client/RewardPixels/sky_lens.luau     |    2 +
+ src/client/RewardPixels/static_fin.luau   |    2 +
+ src/client/RewardPixels/surge_rail.luau   |    2 +
+ src/client/RewardPixels/tide_bastion.luau |    2 +
+ src/client/RewardPixels/veil_kite.luau    |    2 +
+ src/client/RewardPixels/volt_bug.luau     |    2 +
+ src/client/RewardPixels/watch_spire.luau  |    2 +
+ 30 files changed, 263 insertions(+), 53 deletions(-)

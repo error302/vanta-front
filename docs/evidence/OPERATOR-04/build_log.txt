@@ -1,0 +1,25 @@
+ORIGINAL input sha256={'ECHO_candidate.blend': 'd4254546365f68af60c9a463c0999c660a316d8d129a0383772f43e55525ce11', 'ECHO_candidate.glb': '02613842c94f8a2899d185eb946b2d5f04822c7f2e63175af708aaf9a6638945'}
+OPENED C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\local-work\art-sources\OPERATOR-03_ECHO_CANDIDATE\candidate\ECHO_candidate.blend objects=[('Bip01', 'ARMATURE'), ('m006_hipoly_81_bones_opacity', 'MESH')]
+RELINE m006_body colour: m006_body_color.tga -> ECHO_body_color.png size=(2048, 2048)
+VISOR verts=150 polys=136 materials=['ECHO_Visor_Black', 'ECHO_Visor_Cream'] mods=[('Armature', 'ARMATURE')]
+VISOR rest bbox x=-0.1420..0.1420 y=-0.1985..-0.0698 z=1.7831..1.8390
+MATLINK m006_body image=ECHO_body_color.png cs=sRGB size=(2048, 2048) linked=True
+MATLINK m006_body image=m006_body_normal.tga cs=Non-Color size=(2048, 2048) linked=True
+MATLINK m006_body image=m006_body_specular.tga cs=Non-Color size=(2048, 2048) linked=True
+MATNODE m006_body principled_to_output=True basecolor=True normal=True alpha=False
+MATLINK m006_head image=m006_head_color.tga cs=sRGB size=(2048, 2048) linked=True
+MATLINK m006_head image=m006_head_normal.tga cs=Non-Color size=(2048, 2048) linked=True
+MATLINK m006_head image=m006_head_specular.tga cs=Non-Color size=(2048, 2048) linked=True
+MATNODE m006_head principled_to_output=True basecolor=True normal=True alpha=False
+MATLINK m006_opacity image=m006_opacity_color.tga cs=sRGB size=(2048, 2048) linked=True
+MATNODE m006_opacity principled_to_output=True basecolor=True normal=False alpha=True
+SAVED C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\local-work\art-sources\OPERATOR-04_ECHO_VARIANT\candidate\ECHO_variant_cream_black.blend
+IMG ECHO_body_color.png filepath=//..\textures\ECHO_body_color.png exists=True
+IMG m006_body_normal.tga filepath=//..\..\ROCKETBOX_MIT_REVIEW\Textures\m006_body_normal.tga exists=True
+IMG m006_body_specular.tga filepath=//..\..\ROCKETBOX_MIT_REVIEW\Textures\m006_body_specular.tga exists=True
+IMG m006_head_color.tga filepath=//..\..\ROCKETBOX_MIT_REVIEW\Textures\m006_head_color.tga exists=True
+IMG m006_head_normal.tga filepath=//..\..\ROCKETBOX_MIT_REVIEW\Textures\m006_head_normal.tga exists=True
+IMG m006_head_specular.tga filepath=//..\..\ROCKETBOX_MIT_REVIEW\Textures\m006_head_specular.tga exists=True
+IMG m006_opacity_color.tga filepath=//..\..\ROCKETBOX_MIT_REVIEW\Textures\m006_opacity_color.tga exists=True
+EXPORTED C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\local-work\art-sources\OPERATOR-04_ECHO_VARIANT\candidate\ECHO_variant_cream_black.glb bytes=30928156 sha256=771682c1ea2aaaba275a0c98dcb9e53f3345fafed11286d2e19ef398d3f864a2
+ORIGINAL after sha256={'ECHO_candidate.blend': 'd4254546365f68af60c9a463c0999c660a316d8d129a0383772f43e55525ce11', 'ECHO_candidate.glb': '02613842c94f8a2899d185eb946b2d5f04822c7f2e63175af708aaf9a6638945'} unchanged=True

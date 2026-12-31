@@ -1,0 +1,22 @@
+OPERATOR-02 source check — edu ape monkey character
+Date: 2026-12-24
+Publisher page: https://sketchfab.com/3d-models/ape-monkey-character-98dc70b13e1546b392e17aebdca9a169
+API: https://api.sketchfab.com/v3/models/98dc70b13e1546b392e17aebdca9a169
+Author: edu (@edovvsky) https://sketchfab.com/edovvsky
+Title: ape monkey character
+Published: 2022-12-25
+License on publisher page and API: CC Attribution / CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+API facts: isDownloadable=true, faceCount=23912, vertexCount=11958, animationCount=0,
+tags include rigged-character. Description: "gameready rigged character".
+Publisher thumbnail shows a realistic chimpanzee in A-pose.
+
+Download result: BLOCKED
+- GET https://api.sketchfab.com/v3/models/98dc70b13e1546b392e17aebdca9a169/download
+  returned HTTP 401 {"detail":"Authentication credentials were not provided."}
+- Browser Download 3D Model opened a Sketchfab login wall.
+- No account credentials were used. No model file was obtained.
+- Suitability of the actual mesh/rig was therefore not validated in Blender.
+
+Director fallback activated: original ceramic-and-carbon android explorer.
+No further source searching. Attribution preserved for the verified listing only.

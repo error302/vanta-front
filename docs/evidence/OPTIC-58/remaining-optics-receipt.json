@@ -1,0 +1,103 @@
+{
+  "source_sha256": "e81b2050e89e4f129202c2f24c16c8c58da051d45b29ae02d59a4bca0dba0b78",
+  "source": "https://sketchfab.com/3d-models/sights-free-kit-v20-0326088dab924f92b85f7a193c53d497",
+  "creator": "Rotten Design (LQC / LowestQualityContent)",
+  "license": "CC-BY-4.0",
+  "candidates": [
+    {
+      "file": "VF_Optic_Art_02.glb",
+      "sha256": "8a16ab86c77a58a9b6b37c6507398b3ddb33630f886cbc7660475b64d6f0ca03",
+      "meshes": [
+        {
+          "name": "Sight 2_Sight2_0",
+          "triangles": 1184,
+          "uv_layers": 3,
+          "materials": 1
+        },
+        {
+          "name": "Sight 2 Lens_Lens_0",
+          "triangles": 24,
+          "uv_layers": 1,
+          "materials": 1
+        }
+      ],
+      "status": "LOCAL_AUDITION_ONLY"
+    },
+    {
+      "file": "VF_Optic_Art_03.glb",
+      "sha256": "dad4ff6448200c3caff717d0b0e260751edceecaaa23ac906e918617dc6d77c2",
+      "meshes": [
+        {
+          "name": "Sight 3_Sight3_0",
+          "triangles": 2077,
+          "uv_layers": 3,
+          "materials": 1
+        },
+        {
+          "name": "Sight 3.001_Lens_0",
+          "triangles": 508,
+          "uv_layers": 1,
+          "materials": 1
+        }
+      ],
+      "status": "LOCAL_AUDITION_ONLY"
+    },
+    {
+      "file": "VF_Optic_Art_04.glb",
+      "sha256": "e3c40cc20b0f65aa7ccb5fee4b85f6338315103595d04c3619b73aef28cdb0ad",
+      "meshes": [
+        {
+          "name": "Sight 4_Sight4_0",
+          "triangles": 4194,
+          "uv_layers": 3,
+          "materials": 1
+        },
+        {
+          "name": "Sight 3 Lens_Lens_0",
+          "triangles": 36,
+          "uv_layers": 1,
+          "materials": 1
+        }
+      ],
+      "status": "LOCAL_AUDITION_ONLY"
+    },
+    {
+      "file": "VF_Optic_Art_05.glb",
+      "sha256": "dd36fbeb546100728ac13447eb971dfd65d0ec71ce62fbc4bd86f01f3c88472a",
+      "meshes": [
+        {
+          "name": "Sight 5_Sight5_0",
+          "triangles": 7024,
+          "uv_layers": 3,
+          "materials": 1
+        },
+        {
+          "name": "Scope 5 Lens_Lens_0",
+          "triangles": 120,
+          "uv_layers": 1,
+          "materials": 1
+        }
+      ],
+      "status": "LOCAL_AUDITION_ONLY"
+    },
+    {
+      "file": "VF_Optic_Art_06.glb",
+      "sha256": "809626e02246b8f5e427939c991b008e993d6a0eebd8c6b651d661548f94769b",
+      "meshes": [
+        {
+          "name": "Sight 6_Sight6_0",
+          "triangles": 3098,
+          "uv_layers": 3,
+          "materials": 1
+        },
+        {
+          "name": "Sight 2 Lens.001_Lens_0",
+          "triangles": 444,
+          "uv_layers": 1,
+          "materials": 1
+        }
+      ],
+      "status": "LOCAL_AUDITION_ONLY"
+    }
+  ]
+}

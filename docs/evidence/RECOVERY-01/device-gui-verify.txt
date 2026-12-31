@@ -1,0 +1,10 @@
+PluginGui DockWidgetPluginGui PluginGui title=Roblox MCP Pro enabled=false size=0, 0
+PluginGui DockWidgetPluginGui Rojo_soundPlayer title=Rojo Sound Player enabled=false size=0, 0
+PluginGui DockWidgetPluginGui Rojo_soundPlayer title=Rojo Sound Player enabled=false size=0, 0
+PluginGui DockWidgetPluginGui PluginGui title=QuickGUI Menu enabled=false size=0, 0
+PluginGui DockWidgetPluginGui PluginGui title=GapFill enabled=false size=0, 0
+PluginGui DockWidgetPluginGui PluginGui title=UI-Plus enabled=false size=0, 0
+PluginGui DockWidgetPluginGui Lemonade title=Lemonade enabled=true size=298, 176
+PluginGui DockWidgetPluginGui Rojo 7.7.1 title=Rojo 7.7.1 enabled=false size=0, 0
+PluginGui DockWidgetPluginGui Rojo 7.7.1 title=Rojo 7.7.1 enabled=false size=0, 0
+RobloxPluginGui=nil

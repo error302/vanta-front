@@ -1,0 +1,20 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 9.05
+807, 429
+{"caption1":"VANTA!","caption2":"V 45%","viewport":"807, 429","mode":"DOMINATION","caption3":"LUMEN","synthetic":true}
+30-mode-hud-domination.jpg 288768
+{"caption1":"VANTA!","caption2":"V 45%","viewport":"807, 429","mode":"TDM","caption3":"LUMEN","synthetic":true}
+30-mode-hud-tdm.jpg 286881
+{"caption1":"VANTA!","caption2":"V 45%","viewport":"807, 429","mode":"RELAY","caption3":"LUMEN","synthetic":true}
+30-mode-hud-relay.jpg 287038
+{"caption1":"VANTA!","caption2":"V 45%","viewport":"807, 429","mode":"KILL CONFIRMED","caption3":"LUMEN","synthetic":true}
+{"caption1":"VANTA!","caption2":"V 45%","viewport":"807, 429","mode":"SEARCH & DESTROY","caption3":"LUMEN","synthetic":true}
+{"caption1":"VANTA!","caption2":"V 45%","viewport":"807, 429","mode":"FREE FOR ALL","caption3":"LUMEN","synthetic":true}
+local fixture cleared; stop play
+Game Stopped
+restored
+Edit

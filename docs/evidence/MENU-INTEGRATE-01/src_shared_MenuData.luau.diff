@@ -1,0 +1,29 @@
+﻿diff --git "a/C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\src\\shared\\MenuData.luau" "b/C:\\Users\\user\\Desktop\\VANTA_FRONT_DEEPSEEK_PLAYTEST_CANDIDATE\\src\\shared\\MenuData.luau"
+index d8e7ac3..6e66795 100644
+--- "a/C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\src\\shared\\MenuData.luau"
++++ "b/C:\\Users\\user\\Desktop\\VANTA_FRONT_DEEPSEEK_PLAYTEST_CANDIDATE\\src\\shared\\MenuData.luau"
+@@ -480,6 +480,24 @@ function MenuData.Map(id: string): MapInfo?
+ 	return MenuData.Find(MenuData.Maps, id)
+ end
+ 
++-- Short tab labels for narrow headers. One source so the tab strip, the page
++-- title and the tests cannot drift apart.
++local SHORT_NAV: { [string]: string } = {
++	loadout = "GEAR",
++	operators = "OPS",
++	challenges = "TASKS",
++	settings = "SETUP",
++}
++
++function MenuData.NavLabel(id: string): string
++	local destination = MenuData.Find(MenuData.Destinations, id)
++	return if destination then destination.label else string.upper(id)
++end
++
++function MenuData.ShortNavLabel(id: string): string
++	return SHORT_NAV[id] or MenuData.NavLabel(id)
++end
++
+ function MenuData.Weapon(id: string): Weapon?
+ 	return MenuData.Find(MenuData.Weapons, id)
+ end

@@ -1,0 +1,68 @@
+RESTORE=resized 1280x752
+DESKTOP_PLAY
+viewport=873, 484
+inset=0, 58
+root=873x426 abs=0,0
+content=847x339 abs=13,57
+briefing=205x96 abs=15,70
+kit=196x40 abs=638,263
+deploy=196x45 abs=638,311
+ops=nil
+header=nil
+scroll=nil
+body=nil
+roster=nil
+bio=nil
+equip=nil
+canvas=nil
+DESKTOP_OPS
+viewport=873, 484
+inset=0, 58
+root=873x426 abs=0,0
+content=847x339 abs=13,57
+briefing=nil
+kit=nil
+deploy=nil
+ops=847x339 abs=13,57
+header=805x54 abs=34,57
+scroll=847x273 abs=13,123
+body=847x273 abs=13,123
+roster=335x248 abs=28,128
+bio=335x67 abs=28,310
+equip=314x24 abs=38,349
+canvas={0, 0}, {0, 273}
+RESIZE=resized 980x640
+NARROW_PLAY
+viewport=573, 372
+inset=0, 58
+root=573x314 abs=0,0
+content=555x188 abs=9,96
+briefing=569x96 abs=11,105
+kit=569x38 abs=-7,178
+deploy=569x38 abs=-7,224
+ops=nil
+header=nil
+scroll=nil
+body=nil
+roster=nil
+bio=nil
+equip=nil
+canvas=nil
+NARROW_OPS
+viewport=573, 372
+inset=0, 58
+root=573x314 abs=0,0
+content=555x188 abs=9,96
+briefing=nil
+kit=nil
+deploy=nil
+ops=555x188 abs=9,96
+header=527x54 abs=23,96
+scroll=555x122 abs=9,162
+body=555x160 abs=9,162
+roster=219x146 abs=19,165
+bio=219x39 abs=19,271
+equip=206x14 abs=26,294
+canvas={0, 0}, {0, 160}
+RESTORE=resized 1280x752
+STOPPED_NO_SAVE

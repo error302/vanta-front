@@ -1,0 +1,11 @@
+INSPECT=
+placeId=0
+name=LOBBY-03-review.rbxl
+assets=ReplicatedStorage.VF_CuratedHarborAssets_DEV_ONLY
+source=Model
+child VF Curated Harbor Lobby Candidate Model parts=8
+parts=8
+Cube.001_Industrial_0,Cube.001_Material.001_0,Object_0.001,Object_0.0012,Plane,WoodenPalet_Wood_0,WoodenPalet_Wood_02,WoodenPalet_Wood_03
+VIEWPORT=873, 484
+saved 00_before_lobby03.png (324527 bytes)
+STOPPED_NO_SAVE

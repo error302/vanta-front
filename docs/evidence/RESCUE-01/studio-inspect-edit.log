@@ -1,0 +1,15 @@
+STUDIOS=[{"file": "RESCUE-01-work.rbxl", "id": "9209d89b-ae05-41f2-a838-cf9165971f4a", "mode": "Edit", "name": "RESCUE-01-work.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}]
+IDENTITY=
+placeId=0
+name=RESCUE-01-work.rbxl
+LobbyStage=33691
+HumanZeroPreview=5459
+LobbyGallery=11323
+MenuApp=44928
+Screens=40034
+LobbyEnvironment=1049
+galleryOn=true
+walkModule=false
+humanAssets=true
+harborAssets=true
+hangArms=false

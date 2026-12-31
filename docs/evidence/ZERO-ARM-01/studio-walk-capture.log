@@ -1,0 +1,29 @@
+IDENTITY=placeId=0 name=ZERO-ARM-01-work.rbxl walk=true
+WAIT=startup=true menu=true zero=true playback=menu-walk-hold
+WAIT=startup=true menu=true zero=true playback=menu-walk-hold
+WAIT=startup=true menu=true zero=true playback=menu-walk-hold
+WAIT=startup=true menu=true zero=true playback=menu-walk-hold
+WAIT=startup=false menu=true zero=true playback=menu-walk-in
+START=playback=menu-walk-in pivot=5.772175312042236, 421.15655517578125, -3.13327693939209 span=2.089 FootL=6.283,420.642,-2.900 FootR=5.475,420.707,-4.078
+T0.00=playback=menu-walk-in pivot=5.752413272857666, 421.15655517578125, -3.083798408508301 span=2.086 FootL=6.305,420.603,-2.930 FootR=5.383,420.632,-3.801
+saved walk_00_0.00.png (56794 bytes)
+T0.35=playback=menu-walk-in pivot=5.581658840179443, 421.15655517578125, -2.656284809112549 span=2.080 FootL=6.254,420.592,-2.742 FootR=5.098,420.583,-2.998
+saved walk_01_0.35.png (57935 bytes)
+T0.70=playback=menu-walk-in pivot=5.371396064758301, 421.15655517578125, -2.129855155944824 span=2.081 FootL=5.964,420.580,-2.058 FootR=4.932,420.586,-2.616
+saved walk_02_0.70.png (56884 bytes)
+T1.05=playback=menu-walk-in pivot=5.120317459106445, 421.15655517578125, -1.5012364387512207 span=2.084 FootL=5.655,420.618,-1.313 FootR=4.782,420.662,-2.319
+saved walk_03_1.05.png (168624 bytes)
+T1.40=playback=menu-walk-in pivot=5, 421.15655517578125, -1.2000000476837158 span=2.114 FootL=5.594,420.580,-1.130 FootR=4.558,420.586,-1.680
+saved walk_04_1.40.png (170638 bytes)
+T1.75=playback=menu-idle-clip pivot=5, 421.15655517578125, -1.2000000476837158 span=2.119 FootL=5.609,420.576,-1.161 FootR=4.532,420.576,-1.591
+saved walk_05_1.75.png (170795 bytes)
+T2.10=playback=menu-idle-clip pivot=5, 421.15655517578125, -1.2000000476837158 span=2.109 FootL=5.609,420.576,-1.161 FootR=4.532,420.576,-1.591
+saved walk_06_2.10.png (170109 bytes)
+T2.45=playback=menu-idle-clip pivot=5, 421.15655517578125, -1.2000000476837158 span=2.086 FootL=5.609,420.576,-1.161 FootR=4.532,420.576,-1.591
+saved walk_07_2.45.png (169623 bytes)
+T2.80=playback=menu-idle-clip pivot=5, 421.15655517578125, -1.2000000476837158 span=2.106 FootL=5.609,420.576,-1.161 FootR=4.532,420.576,-1.591
+saved walk_08_2.80.png (170088 bytes)
+T3.40=playback=menu-idle-clip pivot=5, 421.15655517578125, -1.2000000476837158 span=2.122 FootL=5.609,420.576,-1.161 FootR=4.532,420.576,-1.591
+saved walk_09_3.40.png (171522 bytes)
+saved 07_settled_lobby.png (193844 bytes)
+STOPPED_NO_SAVE

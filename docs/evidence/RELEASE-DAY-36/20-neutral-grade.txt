@@ -1,0 +1,13 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 8.95
+{"gpu":7.246240042150021,"saturation":-0.11999999731779099,"position":"55, 5.090271472930908, 71.5","cpu":14.169800095260144,"look":"-0, -0, -1","contrast":0.061000000685453418,"exposure":0.1899999976158142}
+20-neutral-grade-before.jpg 294185
+{"saturation":-0.3199999928474426,"position":"55, 5.090271472930908, 71.5","contrast":0.08500000089406967,"look":"-0, -0, -1","previewOnly":true,"exposure":0.03999999910593033}
+20-neutral-grade-neutral.jpg 285600
+Game Stopped
+restored
+Edit

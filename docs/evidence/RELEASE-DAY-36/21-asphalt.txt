@@ -1,0 +1,17 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 9.38
+{"view":"807, 429","physical":"2.3599999, 0.800000012, 0.200000003, 0.300000012, 1, 0.400000006","variant":"","visible":0,"preset":"Medium","deck":"Enum.Material.Asphalt","size":"200, 3, 170"}
+21-asphalt-medium-before.jpg 294250
+{"visible":0,"assets":{"rbxassetid://104655600639738":"Enum.AssetFetchStatus.Failure","rbxassetid://102323940109177":"Enum.AssetFetchStatus.Failure","rbxassetid://87551549335768":"Enum.AssetFetchStatus.Failure"},"samePhysics":true,"material":"Enum.Material.Asphalt","variant":"VF_TrialAsphalt","cam":"55, 5.090000152587891, 71.5"}
+21-asphalt-medium-after.jpg 267895
+{"apron":"Enum.Material.SmoothPlastic","cam":"55, 5.090000152587891, 71.5","apronTrans":0,"preset":"Low","deckHidden":1}
+21-asphalt-low-before.jpg 242558
+{"visible":0,"cam":"55, 5.090000152587891, 71.5","canCollide":false,"variant":"VF_TrialAsphaltLow"}
+21-asphalt-low-after.jpg 255939
+Game Stopped
+restored
+Edit

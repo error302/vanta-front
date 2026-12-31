@@ -1,0 +1,19 @@
+TOOLS=upload_image,capture_plugin_gui,search_game_tree,script_search,request_permission_change,get_roblox_skill,multi_edit,close_place,submit_feedback,get_console_output,user_mouse_input,auto_setup_avatar,screen_capture,execute_luau,inspect_instance,list_place,store_image,open_place,get_best_practices,http_get,character_navigation,list_plugin_actions,list_roblox_studios,list_plugin_guis,save_place,script_read,generate_animation_from_video,start_stop_play,create_skill,subagent,list_roblox_skills,get_studio_state,generate_texture,generate_scene,open_plugin,script_grep,wait_job_finished,generate_procedural_model,generate_animation,segment_mesh,get_permissions,generate_material,generate_avatar,open_cloud_invoke,user_keyboard_input,video_capture,generate_mesh,search_asset,edit_skill,insert_asset
+STUDIOS=[{"file": "RECOVERY-02-review.rbxl", "id": "ef7e2327-ca60-4167-a6c2-6c7e9e46b5b6", "mode": "Edit", "name": "RECOVERY-02-review.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}]
+IDENTITY=placeId=0 name=RECOVERY-02-review.rbxl
+NOT_PLAYING=execute_luau failed: Client datamodel is not available in Edit mode
+PROBE=
+placeId=0
+viewport=873, 484
+menuOpen=true
+deploy=nil
+mouseIcon=true behavior=Enum.MouseBehavior.Default
+topBar pos=13, 3 size=847, 44 abs=847, 44
+nav pos=153, 3 size=544, 44
+brand image= content=Content{SourceType=Object, Object=EditableImage} children=0
+editableImage=ok
+headBone screen=439.7,133.8 world=5.020761489868164, 423.8654479980469, -1.1025923490524292
+helmTop worldY=424.703 screen=472.2,87.7
+guiInset=0, 58 navBottom=47.0 helmMinusNav=40.7
+zeroLook=0.2084597945213318, -0, 0.9780309200286865 camLook=-0.00861232541501522, 0.0017223939066752791, -0.9999614953994751
+saved 00_baseline_lobby.png (103121 bytes)

@@ -1,0 +1,43 @@
+DESKTOP=viewport=873, 484 menu=true pause=false deployed=nil mouse=Enum.MouseBehavior.Default/true cam=Enum.CameraType.Scriptable mode=Enum.CameraMode.Classic fov=34.0 pos=54.69847869873047, 3.590271472930908, 70.23060607910156 speed=0.00 clock=20.15 bright=0.78 fogEnd=72.0
+saved 05_lobby.png (195879 bytes)
+SETTINGS=Success
+saved 06_settings.png (135848 bytes)
+BACK=Success
+OPERATORS=Success
+saved 07_operators.png (224657 bytes)
+PLAY=Success
+saved 08_play_return.png (197148 bytes)
+RESIZE_NARROW
+NARROW=viewport=573, 372 menu=true pause=false deployed=nil mouse=Enum.MouseBehavior.Default/true cam=Enum.CameraType.Scriptable mode=Enum.CameraMode.Classic fov=34.0 pos=54.69847869873047, 3.590271472930908, 70.23060607910156 speed=0.00 clock=20.15 bright=0.78 fogEnd=72.0
+saved 09_narrow_play.png (105840 bytes)
+NARROW_SETTINGS=Success
+saved 10_narrow_settings.png (76732 bytes)
+NARROW_BACK=Success
+NARROW_OPS=Success
+saved 11_narrow_operators.png (143392 bytes)
+NARROW_PLAY=Success
+saved 12_narrow_return.png (105981 bytes)
+WALK_START
+DEPLOY_XY=740,337
+DEPLOY=Success
+DEPLOYED=viewport=873, 484 menu=false pause=false deployed=nil mouse=Enum.MouseBehavior.LockCenter/false cam=Enum.CameraType.Custom mode=Enum.CameraMode.LockFirstPerson fov=80.0 pos=54.99374008178711, 3.590271472930908, 70.9997329711914 speed=14.00 clock=18.48 bright=1.85 fogEnd=100000.0
+saved 13_harbor_fps.png (388469 bytes)
+VIEW=Success
+TPS=viewport=873, 484 menu=false pause=false deployed=nil mouse=Enum.MouseBehavior.LockCenter/false cam=Enum.CameraType.Custom mode=Enum.CameraMode.Classic fov=75.0 pos=54.99374008178711, 3.590271472930908, 70.9997329711914 speed=14.00 clock=18.48 bright=1.85 fogEnd=100000.0
+saved 14_harbor_tps.png (421057 bytes)
+W_DOWN=Success
+W_UP=Success
+WALKED=viewport=873, 484 menu=false pause=false deployed=nil mouse=Enum.MouseBehavior.LockCenter/false cam=Enum.CameraType.Custom mode=Enum.CameraMode.Classic fov=75.0 pos=54.99374008178711, 3.590271472930908, -2.914517879486084 speed=14.00 clock=18.48 bright=1.85 fogEnd=100000.0
+FRAME_MS=18.44
+saved 15_harbor_walk.png (429205 bytes)
+F2=Success
+saved 16_pause.png (134163 bytes)
+LEAVE_XY=560,267
+LEAVE=Success
+saved 17_leave_confirm.png (149334 bytes)
+RETURN_XY=560,267
+RETURN=Success
+RETURNED=viewport=873, 484 menu=true pause=false deployed=nil mouse=Enum.MouseBehavior.Default/true cam=Enum.CameraType.Scriptable mode=Enum.CameraMode.Classic fov=34.0 pos=54.99374008178711, 3.590271472930908, -2.914517879486084 speed=0.00 clock=20.15 bright=0.78 fogEnd=72.0
+saved 18_return_lobby.png (207051 bytes)
+FRAMES=13
+STOPPED_NO_SAVE

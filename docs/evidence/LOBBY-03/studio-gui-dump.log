@@ -1,0 +1,51 @@
+viewport=873, 484
+exposure=-0.07999999821186066 brightness=1.350000023841858
+HARBOR Plane class=MeshPart trans=0.00 size=139.5, 0.001550000044517219, 139.5 pos=5, 419.10174560546875, -3.664634943008423 mesh=rbxassetid://77328233712387
+HARBOR Object_0.0012 class=MeshPart trans=0.00 size=3.8130013942718506, 8.122000694274902, 39.26893997192383 pos=-5.075000762939453, 423.1627197265625, -18.389629364013672 mesh=rbxassetid://93390290593393
+HARBOR Object_0.001 class=MeshPart trans=0.00 size=3.8130035400390625, 8.122000694274902, 39.26893997192383 pos=15.074999809265137, 423.1627197265625, -10.639633178710938 mesh=rbxassetid://134465403956652
+HARBOR Cube.001_Material.001_0 class=MeshPart trans=0.00 size=37.4444465637207, 18.716514587402344, 19.752548217773438 pos=3.247206449508667, 428.4599914550781, -68.20909118652344 mesh=rbxassetid://137370831671472
+HARBOR WoodenPalet_Wood_03 class=MeshPart trans=0.00 size=5.0428924560546875, 1.4234843254089355, 2.812335729598999 pos=11.093790054321289, 419.8134765625, -0.4281468391418457 mesh=rbxassetid://133698901003714
+HARBOR WoodenPalet_Wood_02 class=MeshPart trans=0.00 size=1.6550230979919434, 0.9151291847229004, 1.3590995073318481 pos=9.34000015258789, 419.5687561035156, 1.9153637886047363 mesh=rbxassetid://72677433694159
+HARBOR WoodenPalet_Wood_0 class=MeshPart trans=0.00 size=2.046380043029785, 0.20150014758110046, 2.1333045959472656 pos=10.580663681030273, 419.2024841308594, 0.9849658012390137 mesh=rbxassetid://104481841526617
+HARBOR Cube.001_Industrial_0 class=MeshPart trans=0.00 size=5.209480285644531, 4.464473247528076, 13.548213958740234 pos=9.649995803833008, 421.333984375, -47.064632415771484 mesh=rbxassetid://139826562260396
+GUI BubbleChat enabled=true order=0
+GUI Chat enabled=true order=6
+  Frame Frame vis=false trans=1.00 abs=0, -7.62939453e-06 size=349.200012, 151.800003 z=1
+GUI VF_StudioMotion enabled=true order=0
+  TextLabel TextLabel vis=false trans=0.16 abs=8, -50 size=207, 60 z=1
+GUI VF_ControlDesk enabled=false order=30
+  TextButton Settings vis=true trans=1.00 abs=680, -40 size=44, 40 z=1
+  TextButton Overlay vis=false trans=0.00 abs=0, -58 size=800, 600 z=1
+GUI VF_Range enabled=false order=-1
+  ViewportFrame RangeMap vis=true trans=0.32 abs=9, 20 size=126, 126 z=1
+  TextLabel MapTitle vis=true trans=1.00 abs=19.5, 3 size=105, 14 z=1
+  Frame Bearing vis=true trans=1.00 abs=294, -52 size=212, 32 z=1
+  Frame FieldStatus vis=true trans=1.00 abs=20.0499878, 478.099976 size=759.900024, 45.9000015 z=1
+  TextLabel TextLabel vis=true trans=1.00 abs=267, 278.399994 size=266, 22 z=1
+  Frame Match vis=false trans=1.00 abs=225, -50 size=350, 54 z=1
+  Frame ScorestreakProgress vis=false trans=1.00 abs=661, 438 size=114, 23 z=1
+  Frame Frame vis=true trans=0.00 abs=0, -58 size=800, 3 z=1
+  Frame DamageTop vis=true trans=1.00 abs=0, -58 size=800, 96 z=0
+  Frame DamageBottom vis=true trans=1.00 abs=0, 446 size=800, 96 z=0
+  Frame DamageLeft vis=true trans=1.00 abs=0, -58 size=84, 600 z=0
+  Frame DamageRight vis=true trans=1.00 abs=716, -58 size=84, 600 z=0
+GUI VF_AimLayer enabled=false order=-1
+  TextLabel TrainingReticle vis=true trans=1.00 abs=384, 226 size=32, 32 z=1
+  TextLabel AudioNote vis=true trans=1.00 abs=220, 521 size=360, 14 z=1
+GUI Freecam enabled=true order=0
+GUI VF_DeathReview enabled=false order=2
+  Frame Backdrop vis=true trans=0.28 abs=0, 0 size=873, 426 z=1
+GUI VF_Relay enabled=false order=0
+  TextLabel TextLabel vis=true trans=1.00 abs=344, -52 size=185, 16 z=1
+  TextLabel TextLabel vis=true trans=1.00 abs=344, -36 size=185, 24 z=1
+  TextLabel TextLabel vis=true trans=1.00 abs=344, -11 size=185, 15 z=1
+  Frame Frame vis=true trans=0.00 abs=436.5, 8 size=0, 0 z=1
+  TextLabel TextLabel vis=true trans=1.00 abs=344, 15 size=185, 17 z=1
+GUI VF_Trial enabled=true order=0
+  Frame TrialProgress vis=false trans=0.54 abs=330.712952, -19 size=211.574127, 49.2988243 z=1
+GUI VF_Menu enabled=true order=60
+  Frame TopMatte vis=true trans=0.00 abs=-120, -220 size=1113, 220 z=1
+  Frame Root vis=true trans=1.00 abs=0, 0 size=873, 426 z=1
+GUI VF_MenuReady enabled=false order=false
+GUI ui enabled=false order=false
+WINDOW_CAPTURE=WINDOW 0x1 title=2

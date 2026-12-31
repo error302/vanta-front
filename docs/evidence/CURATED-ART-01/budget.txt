@@ -1,0 +1,23 @@
+{
+  "HarborFloor_Asphalt": {
+    "triangles": 2,
+    "materials": 1
+  },
+  "Warehouse_Derived": {
+    "triangles": 1924,
+    "materials": 1
+  },
+  "Containers_Derived": {
+    "triangles": 30096,
+    "materials": 2
+  },
+  "Crane_Derived": {
+    "triangles": 9771,
+    "materials": 1
+  },
+  "Props_Derived": {
+    "triangles": 1678,
+    "materials": 3
+  },
+  "TOTAL_TRIANGLES": 43471
+}

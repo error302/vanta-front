@@ -1,0 +1,14 @@
+ACTION - dataModel: Standalone | pluginType: Feature | pluginId: ControlsEmulator | itemId: Toggle | text: Controller Emulator | open: false
+ACTION - dataModel: Standalone | pluginType: Feature | pluginId: DeviceEmulation | itemId: ShowToolbar | text: Show simulation bar | open: true
+ACTION - dataModel: Standalone | pluginType: Feature | pluginId: DeviceEmulation | itemId: Toggle | text: Device Simulator | open: true
+ACTION - dataModel: Standalone | pluginType: Feature | pluginId: PlayerEmulation | itemId: Toggle | text: Player Emulator | open: false
+EDIT_DEVICE_SIM_OPEN
+VIEW_DEFAULT=873, 484
+RESIZE=resized 1100x700
+VIEW_mid=693, 432
+saved 09_narrow_mid.png (251336 bytes)
+RESIZE=resized 980x640
+VIEW_narrowish=573, 372
+saved 09_narrow_narrowish.png (166228 bytes)
+RESTORE=resized 1280x752
+STOPPED_NO_SAVE

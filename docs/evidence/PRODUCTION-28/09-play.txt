@@ -1,0 +1,32 @@
+c3101e6c-5fb6-496c-8c36-e0d476fe11ca 85291622942077 10787650062 Edit
+restored
+Game Started
+{"1":"1251, 484","3":false,"2":true}
+READY_PROBE_SEC 8.58
+09-play-lobby.jpg 87010
+{"earned":"","cues":{"1":{"1":"VF_Cue_hover","2":true},"4":{"1":"VF_Cue_confirm","2":true},"3":{"1":"VF_Cue_hover","2":true},"2":{"1":"VF_Cue_hover","2":true}},"equipped":"op_zero","btn":{"20":"RewardTile_3","19":"RewardTile_2","18":"RewardTile_1","9":"Class2","1":"RankBadge","15":"Tab_Secondary","3":"Nav_loadout","2":"Nav_play","5":"Nav_challenges","4":"Nav_operators","7":"Back","6":"Nav_settings","14":"Tab_Gun","8":"Class1","16":"Tab_Melee","17":"Tab_Rewards","13":"Back","12":"Class5","11":"Class4","10":"Class3"}}
+09-play-rewards.jpg 100580
+{"1":true,"2":true}
+{"1":"DeadHarbor","3":"Gun","2":"ar_01","5":"1251, 484","4":false,"6":0.0006532599800266326}
+09-play-primary.jpg 44767
+{"1":"side_01","4":100,"3":true,"2":"Gun"}
+09-play-secondary.jpg 43985
+{"1":"Knife","4":100,"3":true,"2":"Knife"}
+09-play-melee.jpg 39112
+{"1":"ar_01","4":100,"3":false,"2":"Gun"}
+09-play-restored.jpg 42565
+{"1":"Enum.CameraMode.Classic","3":true,"2":"Enum.CameraType.Custom"}
+{"1":"op_nova","4":87.01618194580078,"3":83,"2":"op_nova"}
+09-play-op_nova.jpg 42473
+{"1":"op_echo","4":88.03228759765625,"3":53,"2":"op_echo"}
+09-play-op_echo.jpg 42533
+{"1":"op_phantom","4":89.04943084716797,"3":43,"2":"op_phantom"}
+09-play-op_phantom.jpg 42467
+{"1":"op_zero","4":89.04943084716797,"3":113,"2":"op_zero"}
+09-play-op_zero.jpg 42324
+{"lobby":true,"pause":false,"deploy":"nil"}
+09-play-return.jpg 87446
+[]
+Game Stopped
+restored
+Edit

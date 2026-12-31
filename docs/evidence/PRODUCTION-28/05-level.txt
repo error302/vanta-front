@@ -1,0 +1,11 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeRight","2":"Enum.ScreenOrientation.LandscapeRight"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 9.69
+[true,"nil",[["A","Enum.QualityLevel.Level17",14.1,57.1,66.4,100,32],[4,"Enum.QualityLevel.Level04",25.5,25.8,34.9,88,57],[8,"Enum.QualityLevel.Level08",20.5,34.9,44.3,77,46],[12,"Enum.QualityLevel.Level12",20.9,33.1,43.1,80,46],[17,"Enum.QualityLevel.Level17",11.3,66.1,80.4,69,25]],{"memory-mode":"Not simulated","graphics-play-quality":"17","memory-load":"Low","graphics-mode":"Selected device","graphics-quality":"17","memory-tier":"4 GB"}]
+
+Game Stopped
+restored
+Edit

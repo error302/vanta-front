@@ -1,0 +1,48 @@
+45718c80373e4e1da930e97c351250afac71adb5
+lune run local-work/pending-patches/STREAK-43/icons/tests/rewardGallery.spec.luau
+RewardGallery candidate: 134624 checks passed
+lune run local-work/pending-patches/STREAK-43/icons/tests/rewardImages.spec.luau
+RewardImages: 22 labels + real zstd payloads, two passes, 2 pages, 22 writes, 3 fallback cases passed
+lune run local-work/pending-patches/STREAK-43/icons/tests/rewardSelection.spec.luau
+RewardSelection: 87 checks passed
+All 9240 ordered loadouts, 22 thresholds and 66 slot assignments passed
+lune run tests/rewardSelection.spec.luau
+RewardSelection: 87 checks passed
+All 9240 ordered loadouts, 22 thresholds and 66 slot assignments passed
+lune run tests/releaseKit.spec.luau
+22 production dispatches in each of PvP and solo, effect outcomes, one-use, no chain and 9 cancellation/protection checks passed
+Release kit (non-Studio simulation): standard slots, melee, both items, health, squad, three rewards, respawn and restrictions passed
+lune run tests/controls.spec.luau
+controls.spec.luau: 382 checks passed
+lune run tests/inputs.spec.luau
+inputs.spec.luau: 121 checks passed
+lune run tests/menu.spec.luau
+menu.spec.luau: 337 checks passed
+lune run tests/mobileLayout.spec.luau
+Mobile landscape checks 1656
+Mobile portrait checks 390
+Idle thumb hint checked on 10 layouts
+Measured native thumb exclusion checked
+1 signal_sweep a112166f9450b14f0ebdad9917c083fca751b9c895f22d321fbf018d464bdf8d
+2 relay_drone 43afc070a669b28bdd0d0387d86fa9f6a385a54fb0ad09dfe85b34f1089b3307
+3 shield_relay 3cd74bb5161e308269bc343e58251ccdebb66b671239439ab25e338d05bf6836
+4 volt_bug b920315841bcb12fa46f342afff31aad233c84977578e1b899d2c985a2e083e4
+5 dart_ray 83e92b0563c157a922ce45d2ee2f1a73acf8a03c489d476ef716c76d71b16df7
+6 static_fin c3aa76650f2317a769e0f0b4aa860ab219ae6d0ced687da01cfe7b0130ff96e6
+7 rift_seed 84f5bbaa4ac99a8e9f513e70c5fd0acdf3946c44d131f2ffdc6e1ff6869191c5
+8 arc_trio d2ba278ec2b7257d80516bf06a2916de6393bd73236347e4332cce0ba4f3b534
+9 flux_drive 2f7afcf853a37dac007295ad8d03e53f31f1a27871a4e2624a58019bd4b738ee
+10 watch_spire 9652c6df6de379540e846e306fa7856317f418c83e3441d7db42895fb599e41a
+11 quake_core c2ca6a7b4fd710e4e1b08d2d1c0f200ba2e9f17a7bebf99a82d8d651cb07dcbc
+12 halo_wisp ad914c28c3bb0ff9a95672c62af5bd650404e17c4a2d4c1ad5ad903c36857b17
+13 forge_tread d0937deef18ec7bf38fa8f87f0e0849c2ea58adeb5b76b1cec4f06ec7e4e6f6f
+14 veil_kite d1ce67798d05bf0ae69a2316b740d8e3202ff5e41814fb94eeabe1a2261abb12
+15 sky_lens 0d5e6cf5fb6aaf590c8d10ff7861f5ad39fef35c486fbae90410bf5a6ccdd5e7
+16 aegis_wing ee9586c25e36e7410f569c85dc8030bc220066e74c32ff1e30ffff71866f17b7
+17 surge_rail 8339d6124f02991efa1cef5bfa8dd937ed2a24322cbd1d3230200465c484eb76
+18 null_star 91bc9d52a2e1015adeebe76635ab4b526c558be39a7e8fa5a95323d89b701c09
+19 nova_prism 2d88c4b0e28a9021e9a566e456603267ce3a0ef88987307ee252bbabb75f5bdb
+20 tide_bastion dd524f97eb959cda68d0b23caf7345b1bc59a4d326a5326cf002ef015791a11d
+21 echo_pack 17fecd06f8c4b0793645e52a1c5082401186af764a3ebaad7f78dea5984240e8
+22 glint_cloud 9821803a8a82447886549411d64b9ba2c85d0a835a25f7919642d4d2e23c3420
+22 independent renders, 1555460 source bytes, lossless RGBA round trip

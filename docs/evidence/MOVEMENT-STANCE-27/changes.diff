@@ -1,0 +1,810 @@
+--- a/src/client/ArenaPresentation.luau
++++ b/src/client/ArenaPresentation.luau
+@@ -4,6 +4,7 @@
+ local player = game:GetService("Players").LocalPlayer
+ local lighting = game:GetService("Lighting")
+ local defaultSoftness = lighting.ShadowSoftness
++local defaultSun = lighting.ColorShift_Top
+ local quality = require(script.Parent.HarborQuality)
+ local build = require(shared.ArenaScenery)
+ local layout = require(shared.ArenaLayout)
+@@ -31,7 +32,7 @@
+ 	end
+ end
+ local presets: any = {
+-	DeadHarbor = { 17.73, "758796", "96ACC1", "A5B8CE", 0.08 },
++	DeadHarbor = { 17.14, "7E838B", "A8AAB2", "FFDBAF", 0.19 },
+ 	Default = { 17.58, "607289", "849EB4", "D0E2EC", 0.085 },
+ 	Gridshift = { 1.3, "566D88", "5D7891", "ACDCFA", 0.20 },
+ 	SectorZero = { 17.68, "7A8B9B", "99B4CA", "BFDAE1", 0.22 },
+@@ -120,21 +121,24 @@
+ 			local practice = deployed == "TrainingFacility"
+ 			lighting.ClockTime = if practice then 15.4 else p[1]
+ 			local quay = key ~= "" and id == "DeadHarbor"
+-			lighting.ShadowSoftness = if quay then 0.32 else defaultSoftness
++			-- A low warm sun and cool open shade. Only the existing map
++			-- grade changes, with no extra lights or render passes.
++			lighting.ShadowSoftness = if quay then 0.23 else defaultSoftness
++			lighting.ColorShift_Top = if quay then Color3.fromHex("462208") else defaultSun
+ 			local unlit = quay and tier == 1
+ 			if unlit then
+ 				-- Low omits the floodlights, so keep the sun above the rail.
+-				lighting.ClockTime = 17.68
++				lighting.ClockTime = 16.92
+ 			end
+-			lighting.Brightness = if unlit then 1.75 elseif quay then 1.69 else 1.85
++			lighting.Brightness = if unlit then 1.94 elseif quay then 2.14 else 1.85
+ 			lighting.EnvironmentDiffuseScale = if unlit then 0.58 elseif quay then 0.48 else 0.5
+ 			lighting.EnvironmentSpecularScale = if quay then 0.86 else 1
+ 			grade.Contrast = if unlit then 0.042 elseif quay then 0.061 else 0.045
+ 			if quay then
+ 				air.Density = if tier == 1 then 0.32 else 0.345
+-				air.Haze = 2.3
+-				air.Decay = Color3.fromHex("566D86")
+-				grade.Saturation = if tier == 1 then -0.22 else -0.23
++				air.Haze = 1.65
++				air.Decay = Color3.fromHex("715D59")
++				grade.Saturation = if tier == 1 then -0.095 else -0.12
+ 			else
+ 				air.Density = if tier == 1 then 0.34 else 0.46
+ 				air.Haze = if tier == 1 then 2.4 else 3.25
+@@ -158,7 +162,7 @@
+ 			end
+ 			air.Color = Color3.fromHex(p[4])
+ 			grade.TintColor = if quay
+-				then Color3.fromHex("F6F9FF")
++				then Color3.fromHex("FFF6EA")
+ 				elseif key ~= "" and id == "Gridshift" then Color3.fromHex("DAF4FF")
+ 				else Color3.new(1, 1, 1)
+ 		end
+--- a/src/client/ControlMath.luau
++++ b/src/client/ControlMath.luau
+@@ -39,6 +39,18 @@
+ 		return magnitude >= limits.release and forward >= limits.forwardRelease
+ 	end
+ 	return magnitude >= limits.enter and forward >= limits.forwardEnter
++end
++
++-- Round only a moving keyboard corner. Keep the first step, stop and
++-- reversal native. A unit-length turn never changes the server speed cap.
++function M.keyboardTurn(x: number, z: number, dx: number, dz: number, dt: number): (number, number)
++	local dot = x * dx + z * dz
++	if dot < -0.35 or dot > 0.9999 or x * x + z * z < 0.98 or dx * dx + dz * dz < 0.98 then
++		return dx, dz
++	end
++	local remaining = math.atan2(dx * z - dz * x, dot) * math.exp(-32 * dt)
++	local c, s = math.cos(remaining), math.sin(remaining)
++	return dx * c - dz * s, dz * c + dx * s
+ end
+ 
+ -- A deliberate reversal can shed part of the old velocity. Never accelerate
+@@ -169,6 +181,9 @@
+ 	if mode == action or mode == "Mantle" or mode == "Airborne" then
+ 		return mode
+ 	end
++	if action == "Crouch" and (mode == "Idle" or mode == "Walk" or mode == "Focus" or mode == "Prone") then
++		return "Crouch"
++	end
+ 	if action == "Slide" or action == "Dive" or action == "Roll" then
+ 		return action
+ 	end
+--- a/src/client/Footwork.luau
++++ b/src/client/Footwork.luau
+@@ -58,7 +58,11 @@
+ 		if mode ~= "Prone" or depth == 1 then
+ 			slideSink = slide
+ 		end
+-		crouch += ((if mode == "Crouch" then 1 else 0) - crouch) * (1 - math.exp(-16 * dt))
++		-- Retain the bent knees through the descent. Unfolding them first
++		-- would pull the pelvis back up at the start of a crawl.
++		if mode ~= "Prone" or depth == 1 then
++			crouch += ((if mode == "Crouch" then 1 else 0) - crouch) * (1 - math.exp(-16 * dt))
++		end
+ 		if mode == "Airborne" then
+ 			fall = math.max(fall, -(vertical or 0))
+ 			elapsed = 0
+@@ -176,7 +180,7 @@
+ 			* facing
+ 			* CFrame.Angles(
+ 				-1.39 * low + (0.07 * localDir.Z - 0.12 * run) * (1 - low) * (1 - skid) + 0.29 * skid,
+-				0.065 * sway - bias * 0.46,
++				(0.065 + 0.055 * ground) * sway - bias * 0.46,
+ 				-(0.13 + 0.29 * flight) * localDir.X + 0.19 * bias + 0.16 * corner
+ 			)
+ 			* CFrame.new(-hip)
+@@ -233,7 +237,7 @@
+ 			local u = math.clamp((t - stance) / (1 - stance), 0, 1)
+ 			local shoeLift, shoePitch = clips.foot(u, run, bendWeight)
+ 			local lift = shoeLift * amount * 3.2
+-			local reach = stride * stance * 0.5 * amount * (1 - 0.26 * lateral)
++			local reach = stride * stance * 0.5 * amount
+ 			local home = floor + facing.RightVector * (0.43 * s)
+ 			home += (facing.RightVector * 0.105 - facing.LookVector * 0.32) * s * hold * (1 - amount)
+ 			local lane = home + (facing.RightVector * 0.24 + facing.LookVector * 0.34) * s * lateral
+@@ -246,14 +250,19 @@
+ 			local lock = plants[side]
+ 			if t >= stance or speed < 0.7 or skid > 0 or low > 0.02 then
+ 				plants[side] = nil
+-			elseif not lock or ((lock - goal) * flat).Magnitude > 0.5 then
++			elseif not lock or ((lock - goal) * flat).Magnitude > 0.5
++				or (lock - floor):Dot(facing.RightVector) * s < 0.14 then
+ 				plants[side] = goal
+ 			else
+ 				goal = lock
+ 			end
++			-- Pull one knee up along the direction of travel while the
++			-- opposite leg extends. Remain inside the two-link reach.
++			local pull = 0.5 * (amount + sway * s)
+ 			local crawl = home
+-				+ facing.RightVector * s * (0.33 + 0.16 * sway * s)
+-				- facing.LookVector * (2.24 - 0.22 * sway * s)
++				+ facing.RightVector * s * (0.28 + 0.12 * pull)
++				- facing.LookVector * (2.18 - 0.32 * amount)
++				+ travel * (0.32 * sway * s)
+ 			local forward = if travel.Magnitude > 0 then travel else facing.LookVector
+ 			local acrossSlide = forward:Cross(up)
+ 			local shoe = home + forward * (if s == lead then 1.72 else 0.60)
+--- a/src/client/HudArt.luau
++++ b/src/client/HudArt.luau
+@@ -1,5 +1,5 @@
+ --!strict
+--- 1672 x 941 design units. All shapes are local GUI primitives.
++-- 1672 x 941 design units. Shared item imagery for the field kit, rewards and the match HUD.
+ local A = {}
+ A.white = Color3.fromHex("F7FAFF")
+ A.ink = Color3.fromHex("090F17")
+@@ -29,9 +29,9 @@
+ end
+ -- Soft contrast only under the glyphs. The surrounding sky and scene stay
+ -- visible instead of outlining each piece of transient information.
+-function A.wash(p: Instance, x: number, y: number, w: number, h: number)
++function A.wash(p: Instance, x: number, y: number, w: number, h: number, transparency: number?)
+ 	local f = frame(p, x, y, w, h)
+-	local shade = frame(f, -w * 0.12, 0, w * 1.24, h, A.ink, 0.45)
++	local shade = frame(f, -w * 0.12, 0, w * 1.24, h, A.ink, transparency or 0.45)
+ 	local ramp = Instance.new("UIGradient")
+ 	ramp.Transparency = NumberSequence.new({
+ 		NumberSequenceKeypoint.new(0, 1),
+@@ -175,6 +175,16 @@
+ 	end
+ 	return f
+ end
++-- One transparent render per item across all surfaces. Fit preserves the
++-- silhouette, and the original material colors are independent of tier state.
++local itemImages: { [string]: string } = table.freeze({
++	["SIGNAL SWEEP"] = "rbxassetid://124738684174200",
++	["RELAY DRONE"] = "rbxassetid://84903070955224",
++	["SHIELD RELAY"] = "rbxassetid://72076837913176",
++	Frag = "rbxassetid://76003423880060",
++	Smoke = "rbxassetid://123621904708042",
++})
++
+ function A.icon(p: Instance, id: string, x: number, y: number, c: Color3, factor: number?)
+ 	local f = frame(p, x - 21, y - 21, 42, 42)
+ 	f.Name = id
+@@ -183,6 +193,20 @@
+ 		f.Position = UDim2.fromOffset(x, y)
+ 		Instance.new("UIScale", f).Scale = factor
+ 	end
++	local source = itemImages[id]
++	if source then
++		local art = Instance.new("ImageLabel")
++		art.Name = "ItemArt"
++		art.BackgroundTransparency = 1
++		art.Size = UDim2.fromScale(1, 1)
++		art.ScaleType = Enum.ScaleType.Fit
++		art.Image = source
++		art.Parent = f
++		-- Keep the state tint on the adjacent count and status text.
++		return function(col: Color3)
++			art.ImageTransparency = if col == A.edge then 0.47 elseif col == A.muted then 0.18 else 0
++		end
++	end
+ 	local function path(points: { number }, width: number)
+ 		for i = 1, #points - 2, 2 do
+ 			line(f, points[i], points[i + 1], points[i + 2], points[i + 3], width, c)
+@@ -192,7 +216,7 @@
+ 		for _, t in { 0, 11 } do
+ 			path({ 8, 21 + t, 21, 10 + t, 34, 21 + t }, 6)
+ 		end
+-	elseif id == "RELAY" or id == "RELAY DRONE" then
++	elseif id == "RELAY" then
+ 		for _, a in { -1, 1 } do
+ 			for _, b in { -1, 1 } do
+ 				circle(f, 21 + a * 13, 21 + b * 13, 6, c, 2.5)
+@@ -202,40 +226,9 @@
+ 		circle(f, 21, 21, 5, c)
+ 	elseif id == "CAPACITOR" then
+ 		path({ 30, 4, 13, 23, 26, 21, 13, 38 }, 5)
+-	elseif id == "SIGNAL SWEEP" then
+-		circle(f, 21, 21, 5, c)
+-		for _, a in { -1, 1 } do
+-			for _, r in { 10, 18 } do
+-				local t = 21 + a * r
+-				path({
+-					21 + a * r * 0.68,
+-					21 - r * 0.9,
+-					t,
+-					21 - r * 0.45,
+-					t + a * 1.4,
+-					21,
+-					t,
+-					21 + r * 0.45,
+-					21 + a * r * 0.68,
+-					21 + r * 0.9,
+-				}, 2.7)
+-			end
+-		end
+-	elseif id == "SHIELD RELAY" then
+-		path({ 21, 4, 36, 10, 34, 26, 29, 33, 21, 39, 13, 33, 8, 26, 6, 10, 21, 4 }, 3)
+ 	elseif id == "HP" then
+ 		frame(f, 2, 15, 38, 12, c)
+ 		frame(f, 15, 2, 12, 38, c)
+-	elseif id == "Frag" or id == "Smoke" then
+-		if id == "Frag" then
+-			circle(f, 19, 26, 14, c)
+-		else
+-			frame(f, 9, 10, 21, 29, c)
+-			frame(f, 13, 14, 13, 21, A.ink)
+-			frame(f, 16, 17, 7, 14, c)
+-		end
+-		frame(f, 14, 4, 11, 8, c)
+-		path({ 11, 3, 29, 3, 35, 13 }, 3)
+ 	else
+ 		circle(f, 21, 21, 14, c, 3)
+ 		for _, s in { -1, 1 } do
+--- a/src/client/KitDisplay.luau
++++ b/src/client/KitDisplay.luau
+@@ -145,6 +145,7 @@
+ 		local card = readout(streak, (i - 1) * 196, 67, 188, 66)
+ 		local line = A.box(card, 8, 63, 172, 3, A.edge)
+ 		card.Name = name
++		A.wash(card, 0, 1, 185, 61, 0.25)
+ 		local icon = A.icon(card, name, 30, 33, M, 0.93)
+ 		local title = A.label(card, 55, 7, 130, 27, 19, name)
+ 		local state = A.label(card, 55, 34, 130, 25, 19, "", M)
+@@ -253,9 +254,9 @@
+ 			card.title.Visible = not touch
+ 			local glyph = card.frame:FindFirstChild(kit.names[i])
+ 			glyph.Position = UDim2.fromOffset(if touch then 37 else 30, 33)
+-			glyph.UIScale.Scale = if touch then 1.16 else 0.93
+-			card.state.Position = if touch then UDim2.fromOffset(65, 0) else UDim2.fromOffset(55, 34)
+-			card.state.Size = if touch then UDim2.fromOffset(118, 66) else UDim2.fromOffset(130, 25)
++			glyph.UIScale.Scale = if touch then 1.36 else 0.93
++			card.state.Position = if touch then UDim2.fromOffset(70, 0) else UDim2.fromOffset(55, 34)
++			card.state.Size = if touch then UDim2.fromOffset(114, 66) else UDim2.fromOffset(130, 25)
+ 			card.key.Visible = not touch
+ 			card.title.TextSize = 19
+ 			card.state.TextSize = if touch then 34 else 19
+@@ -480,7 +481,7 @@
+ 				card.line.Visible = active or ready
+ 				card.icon(col)
+ 				card.title.TextColor3 = if status == "USED" then A.edge elseif status == "LOCKED" then M else W
+-				card.state.TextColor3 = col
++				card.state.TextColor3 = if active then Color3.fromHex("96F4FF") else col
+ 			end
+ 			card.state.Text = if touch
+ 				then (if active
+--- a/src/client/menu/Armory.luau
++++ b/src/client/menu/Armory.luau
+@@ -810,7 +810,9 @@
+ 				for i, id in items do
+ 					local row = flat(g, id, 0, (if compact then 0 else 0.24) + rowHeight * (i - 1), 1, rowHeight)
+ 					local icon = flat(row, "Mark", 0.10, 0.5, 0, 0)
+-					Art.icon(icon, id, 0, 0, rgb(white), size)
++					-- Keep the rendered objects legible at small sizes while respecting the actual row height.
++					local itemSize = if compact and items ~= FieldKit.perks then math.min(0.46, math.max(size, row.AbsoluteSize.Y * 0.9 / 42)) else size
++					Art.icon(icon, id, 0, 0, rgb(white), itemSize)
+ 					local t = label(
+ 						ctx,
+ 						row,
+@@ -1315,7 +1317,7 @@
+ 						local mark = flat(row, "Selected", 0, 0.07, 0, 0.86, gold)
+ 						mark.Size = UDim2.new(0, 3, 0.86, 0)
+ 					end
+-					local px = math.min(tilePixels * 0.18, rowHpx * 0.68, 62)
++					local px = math.min(tilePixels * 0.214, rowHpx * 0.87, 92)
+ 					rewardGlyph(row, names[i], rgb(tone), tilePixels * 0.139, rowHpx/2, px)
+ 					label(ctx, row, names[i], 0.27, 0.035, 0.72, 0.51, tone, if roomy then 21 else 17)
+ 					label(ctx, row, slotState[i], 0.27, 0.53, 0.72, 0.42, stateTone, 14)
+@@ -1328,6 +1330,14 @@
+ 				))
+ 
+ 				local detail = flat(body, "RewardPreview", detailX, detailY / pageH, detailW, detailH / pageH)
++				-- Keep the inspect render above the existing detail text. Small
++				-- screens keep the large thumbnails and the full operator lane.
++				if roomy then
++					local size = math.min(212, detailY - headerH - 32, bodyPxW * detailW * 0.72)
++					if size >= 76 then
++						rewardGlyph(detail, names[chosen], rgb(white), size / 2, -size / 2 - 14, size)
++					end
++				end
+ 				local points = string.format("%d PTS", FieldKit.tiers[chosen])
+ 				local progress = if live then string.format("%d / %d PTS", score, FieldKit.tiers[chosen]) else points .. "  /  LIFE"
+ 				if roomy then
+--- a/src/client/menu/LobbyStage.luau
++++ b/src/client/menu/LobbyStage.luau
+@@ -567,8 +567,8 @@
+ 			local flatLighting = folder:GetAttribute("LowGraphics") == true
+ 			Lighting.Ambient = hex(if flatLighting then "C7D0D6" else "92979A")
+ 			Lighting.OutdoorAmbient = hex(if flatLighting then "B7C7D4" else "9DADB9")
+-			Lighting.Brightness = 2.1
+-			Lighting.ClockTime = 17.12
++			Lighting.Brightness = 2.25
++			Lighting.ClockTime = 17.2
+ 			Lighting.FogColor = hex("16232F")
+ 			Lighting.FogStart = 30
+ 			Lighting.FogEnd = 92
+@@ -605,10 +605,10 @@
+ 		end
+ 		local grade = Instance.new("ColorCorrectionEffect")
+ 		grade.Name = "VF_LobbyGrade"
+-		grade.TintColor = Color3.fromRGB(240, 244, 249)
++		grade.TintColor = Color3.fromRGB(255, 245, 230)
+ 		grade.Saturation = -0.03
+ 		grade.Contrast = 0.035
+-		grade.Brightness = 0.025
++		grade.Brightness = 0.036
+ 		grade.Parent = Lighting
+ 	end
+ 	local deckY = if typeof(folder:GetAttribute("DeckY")) == "number"
+--- a/src/client/MovementFX.luau
++++ b/src/client/MovementFX.luau
+@@ -118,10 +118,13 @@
+ 		fallSpeed = math.min(fallSpeed, root.AssemblyLinearVelocity.Y)
+ 	end
+ 	local step = if walking and ground then math.min(speed / 26, 1) else 0
+-	local nextPhase, contact = clips.advance(phase, if walking and ground then speed else 0, dt)
++	-- Crawling still drives the alternating knees and shoulders. It must
++	-- never generate upright footstep sounds, camera bob or a running bank.
++	local stride = (walking or mode == "Prone") and ground
++	local nextPhase, contact = clips.advance(phase, if stride then speed else 0, dt)
+ 	phase = nextPhase
+ 	feet.sync(phase, mode)
+-	if contact and os.clock() >= nextContact then
++	if walking and contact and os.clock() >= nextContact then
+ 		-- Subtract half a frame of quantization from the next deadline so
+ 		-- near-180 ms alternating contacts don't routinely lose one foot.
+ 		nextContact = os.clock() + mixer.StepInterval(speed) - math.min(dt / 2, 0.025)
+@@ -142,8 +145,9 @@
+ 		elseif walking then 0.032
+ 		else 0
+ 	local amount = (player:GetAttribute("VFCameraMotion") or 100) / 100
+-	local rise = if floorY then root.Position.Y - floorY else 0
+-	floorY = if ground and walking then root.Position.Y else nil
++	local groundY = root.Position.Y - h.HipHeight
++	local rise = if floorY then groundY - floorY else 0
++	floorY = if ground and walking then groundY else nil
+ 	if floorY and math.abs(rise) < 1.1 then
+ 		stepOffset = math.clamp(stepOffset - rise, -0.65, 0.65) * math.exp(-dt * 13)
+ 	else
+--- a/src/client/TrainingView.luau
++++ b/src/client/TrainingView.luau
+@@ -62,6 +62,10 @@
+ end
+ local function previewMode(h: Humanoid)
+ 	local mode = h:GetAttribute("VFMode") or "Idle"
++	if h:GetAttribute("VFBlockedRise") then
++		previewLow, actionPreview = nil, nil
++		return mode
++	end
+ 	local now = os.clock()
+ 	local ack = h:GetAttribute("VFStanceAck") == ticket
+ 	if ack or now >= deadline then
+@@ -203,6 +207,7 @@
+ 		end
+ 		if name == "Prone" and body then
+ 			local mode = previewMode(body)
++			setActionPreview(nil)
+ 			ticket = ticket % 2147483647 + 1
+ 			previewLow = nil
+ 			if
+@@ -236,7 +241,7 @@
+ 	elseif name == "Stow" and pressed and body then
+ 		request:FireServer("Cycle")
+ 	elseif name == "Aim" then
+-		if pressed and actionPreview ~= "Slide" then
++		if pressed and actionPreview ~= "Slide" and actionPreview ~= "Crouch" then
+ 			setActionPreview(nil)
+ 		end
+ 		if not pressed or not aimBlocked then
+@@ -261,12 +266,14 @@
+ 					and live ~= "Prone" and live ~= "Dive" and live ~= "Roll" and live ~= "Mantle"
+ 				then
+ 					setActionPreview("Slide", 0.30)
++				else
++					setActionPreview("Crouch", 0.25)
+ 				end
+ 			elseif name == "Sprint" and body and body.MoveDirection.Magnitude > 0.1 and not Inputs.isHeld("Aim") then
+ 				setActionPreview("Sprint", 0.20)
+ 			end
+ 		elseif
+-			(name == "Crouch" and actionPreview == "Slide")
++			(name == "Crouch" and (actionPreview == "Slide" or actionPreview == "Crouch"))
+ 			or (name == "Sprint" and (actionPreview == "Sprint" or actionPreview == "Tactical"))
+ 		then
+ 			setActionPreview(nil)
+@@ -517,9 +524,17 @@
+ 			direction = Vector3.zero
+ 		end
+ 		h:Move(direction, false)
++	elseif userInput.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
++		and (state == "Walk" or state == "Idle" or state == "Sprint" or state == "Tactical"
++			or state == "Focus" or state == "Crouch" or state == "Prone")
++		and not h.Jump and not h:GetAttribute("VFMantle") and h.FloorMaterial ~= Enum.Material.Air
++	then
++		local x, z = controls.keyboardTurn(direction.X, direction.Z, desired.X, desired.Z, dt)
++		direction = Vector3.new(x, 0, z)
++		if (direction - desired).Magnitude > 0.001 then
++			h:Move(direction, false)
++		end
+ 	else
+-		-- Native controls already applied grounded keyboard movement.
+-		-- Keep the next slide heading without lerping reversals through zero.
+ 		direction = desired
+ 	end
+ end)
+@@ -537,10 +552,13 @@
+ 	dof.Parent = lighting
+ 	adsDof = dof
+ end
+-local cameraDepth, slideDepth = 3.22, 0
++local cameraDepth, entryDepth = 3.22, 0
+ local lastRoot = CFrame.identity
+ local lastFirst: boolean? = nil
+ local params = RaycastParams.new()
++params.RespectCanCollide = true
++local previousDrop = 0
++local stanceOwner: Humanoid? = nil
+ local function focusActive(h: Humanoid, mode: string): boolean
+ 	return Inputs.isHeld("Aim")
+ 		and controls.canFocus(
+@@ -562,6 +580,13 @@
+ 			and (userInput.PreferredInput == Enum.PreferredInput.Touch or desk.active())
+ 	end
+ 	if not visible then
++		if stanceOwner then
++			stanceOwner.CameraOffset = Vector3.zero
++			stanceOwner = nil
++			previewLow, actionPreview = nil, nil
++			verticalRate, previousDrop, entryDepth = 0, 0, 0
++			lastFirst = nil
++		end
+ 		feet.advance("Idle", 1)
+ 		Pulse.hideHands()
+ 		Pulse.suit.Parent = nil
+@@ -585,6 +610,11 @@
+ 			first = true
+ 			apply(true)
+ 		end
++	end
++	if stanceOwner ~= h then
++		stanceOwner = h
++		verticalRate, previousDrop, entryDepth = 0, 0, 0
++		lastFirst = nil
+ 	end
+ 	local mode = previewMode(h)
+ 	effects.before(cam)
+@@ -604,13 +634,13 @@
+ 		local amp = if player:GetAttribute("VFReducedMotion") then 0 else 0.72
+ 		low = math.sin(math.pi * t) ^ 2 * amp * (if first then 0.65 else 1)
+ 	end
+-	if mode == "Slide" then
+-		slideDepth = low
++	if mode == "Slide" or mode == "Crouch" then
++		entryDepth = low
+ 	elseif mode ~= "Prone" or depth >= 1 then
+-		slideDepth = 0
++		entryDepth = 0
+ 	end
+ 	if mode == "Prone" then
+-		low = slideDepth
++		low = entryDepth
+ 	end
+ 	if mode == "Dive" or mode == "Prone" or depth == 0 then
+ 		cameraDepth = if mode == "Dive" and not h:GetAttribute("VFStayLow")
+@@ -675,6 +705,17 @@
+ 		right = right.Unit
+ 		offset = root.CFrame:VectorToObjectSpace(right * offset.X + Vector3.yAxis * offset.Y)
+ 	end
++	-- Smooth in standing space. A replicated hip change already moves the
++	-- physical root, so apply its compensation outside the camera spring.
++	local standHip = h:GetAttribute("VFStandHip")
++	local dropY = if standHip then standHip - h.HipHeight else 0
++	if standHip and root and h.Parent and h.FloorMaterial ~= Enum.Material.Air then
++		params.FilterDescendantsInstances = { h.Parent }
++		local floor = workspace:Raycast(root.Position, -Vector3.yAxis * (h.HipHeight + root.Size.Y/2 + 0.7), params)
++		if floor and floor.Normal.Y > 0.95 then
++			dropY = standHip + root.Size.Y / 2 - floor.Distance
++		end
++	end
+ 	local previous = if root
+ 		then root.CFrame:VectorToObjectSpace(lastRoot:VectorToWorldSpace(h.CameraOffset))
+ 		else h.CameraOffset
+@@ -694,11 +735,13 @@
+ 		verticalRate = 0
+ 	else
+ 		local rate = if mode == "Slide" then 34 elseif mode == "Dive" or mode == "Roll" then 44 else 30
+-		local y, dy = spring(previous.Y, verticalRate, offset.Y, dt, rate)
++		local y, dy = spring(previous.Y - previousDrop, verticalRate, offset.Y, dt, rate)
+ 		verticalRate = dy
+ 		nextOffset = Vector3.new(nextOffset.X, y, nextOffset.Z)
+ 	end
+ 	lastFirst = first
++	previousDrop = dropY
++	nextOffset += Vector3.yAxis * dropY
+ 	-- Only the shoulder offset needs wall clearance. Casting the full offset
+ 	-- let the vertical stance drop hit the floor and shortened it, so crouch
+ 	-- and prone never reached their camera depth and popped near walls.
+@@ -706,7 +749,7 @@
+ 	if root and h.Parent and horizontal.Magnitude > 0.05 then
+ 		params.FilterDescendantsInstances = { h.Parent }
+ 		local world = root.CFrame:VectorToWorldSpace(horizontal)
+-		local wall = workspace:Raycast(root.Position + Vector3.yAxis * 1.5, world, params)
++		local wall = workspace:Raycast(root.Position + Vector3.yAxis * (1.5 + nextOffset.Y), world, params)
+ 		if wall then
+ 			local x, y, z = controls.clearance(horizontal.X, horizontal.Z, nextOffset.Y, wall.Distance)
+ 			nextOffset = Vector3.new(x, y, z)
+--- a/src/server/Motion.luau
++++ b/src/server/Motion.luau
+@@ -307,6 +307,24 @@
+ 	end
+ 	return if moving then "Walk" else "Idle", cfg.Walk
+ end
++-- Use the actual Humanoid scale. Keep the root above the floor even on
++-- the smallest rigs, and bound each update on slow servers.
++function Motion.stanceHeight(base: number, mode: string): number
++	local drop = if mode == "Prone" then 2.24 elseif mode == "Crouch" or mode == "Slide" then 1 else 0
++	return math.min(base, math.max(0.25, base - drop))
++end
++
++-- A changing HipHeight can briefly lose FloorMaterial while the character's
++-- owner is still applying the descent. Never bridge a drop, jump or steep face.
++function Motion.onSameFloor(vertical: number, normalY: number, heightDelta: number): boolean
++	return vertical <= 1.5 and vertical >= -16 and normalY >= 0.7 and math.abs(heightDelta) <= 0.26
++end
++
++function Motion.stepHeight(current: number, target: number, dt: number): number
++	local step = 6 * math.clamp(dt, 0, 0.06)
++	return current + math.clamp(target - current, -step, step)
++end
++
+ -- Keep scheduling credit separate from the real elapsed time used by
+ -- movement and reconciliation. A slow frame gets one solve, never a burst.
+ function Motion.due(credit: number, dt: number): (boolean, number)
+--- a/src/server/TrainingSession.luau
++++ b/src/server/TrainingSession.luau
+@@ -39,6 +39,11 @@
+ 	facing: number?,
+ 	lastPos: Vector3?,
+ 	stanceAck: number?,
++	standHip: number?,
++	lowMode: string?,
++	settleUntil: number?,
++	supportY: number?,
++	clearance: RaycastParams?,
+ 	hits: number,
+ 	untilReset: number,
+ 	count: number,
+@@ -51,6 +56,97 @@
+ local sessions: { [Player]: Session } = {}
+ local channels: { RemoteEvent } = {}
+ local connections: { RBXScriptConnection } = {}
++local function restoreHeight(s: Session)
++	if s.standHip and s.body.Parent then
++		s.body.HipHeight = s.standHip
++		s.body:SetAttribute("VFStandHip", nil)
++		s.body:SetAttribute("VFBlockedRise", nil)
++	end
++	s.standHip, s.lowMode = nil, nil
++	s.settleUntil, s.supportY = nil, nil
++end
++
++local function stanceFilter(s: Session, root: BasePart): RaycastParams
++	if s.clearance then
++		return s.clearance
++	end
++	local filter = RaycastParams.new()
++	filter.FilterDescendantsInstances = { s.body.Parent :: Instance }
++	filter.RespectCanCollide = true
++	filter.CollisionGroup = root.CollisionGroup
++	s.clearance = filter
++	return filter
++end
++
++-- Preserve only an already accepted prone descent. Native contact is still
++-- required to start new actions. Check the actual solid floor on the server.
++local function supportedDescent(s: Session, now: number): boolean
++	local h = s.body
++	local root = h.RootPart
++	if not s.state.prone or not s.settleUntil or now > s.settleUntil or not s.supportY
++		or not s.standHip or not root or h.Jump or h:GetState() ~= Enum.HumanoidStateType.Running
++	then
++		return false
++	end
++	local depth = s.standHip + root.Size.Y / 2 + 0.26
++	local floor = workspace:Raycast(root.Position, -Vector3.yAxis * depth, stanceFilter(s, root))
++	return floor ~= nil and motion.onSameFloor(root.AssemblyLinearVelocity.Y, floor.Normal.Y, floor.Position.Y - s.supportY)
++end
++
++-- Resolve the requested stance against the space above the actual collider.
++-- Preserve input intent across a blocked release and retry as the player exits.
++local function fitStance(s: Session, mode: string, speed: number, dt: number): (string, number)
++	local h = s.body
++	local root = h.RootPart
++	if not root or not h.Parent then
++		return mode, speed
++	end
++	if not s.standHip then
++		if mode ~= "Prone" and mode ~= "Crouch" and mode ~= "Slide" then
++			return mode, speed
++		end
++		s.standHip = h.HipHeight
++		h:SetAttribute("VFStandHip", h.HipHeight)
++	end
++	local base = s.standHip :: number
++	local target = motion.stanceHeight(base, mode)
++	local blocked = false
++	if target > h.HipHeight + 0.001 and s.lowMode then
++		local filter = stanceFilter(s, root)
++		local up = Vector3.yAxis
++		local size = Vector3.new(root.Size.X - 0.04, 0.1, root.Size.Z - 0.04)
++		local from = root.CFrame + up * (root.Size.Y / 2 - 0.12)
++		local rise = target - h.HipHeight + 1.15
++		if workspace:Blockcast(from, size, up * rise, filter) then
++			blocked = true
++			mode = s.lowMode
++			speed = if mode == "Prone" then movementConfig.Prone else movementConfig.Crouch
++			target = motion.stanceHeight(base, mode)
++		end
++	end
++	if (h:GetAttribute("VFBlockedRise") == true) ~= blocked then
++		h:SetAttribute("VFBlockedRise", if blocked then true else nil)
++	end
++	if mode == "Prone" and s.lowMode ~= "Prone" then
++		local depth = base + root.Size.Y / 2 + 0.26
++		local floor = workspace:Raycast(root.Position, -Vector3.yAxis * depth, stanceFilter(s, root))
++		s.supportY = if floor then floor.Position.Y else nil
++		s.settleUntil = os.clock() + 0.62
++	elseif mode ~= "Prone" then
++		s.supportY, s.settleUntil = nil, nil
++	end
++	if mode == "Crouch" or mode == "Slide" or mode == "Prone" then
++		s.lowMode = if mode == "Prone" then "Prone" else "Crouch"
++	end
++	local height = motion.stepHeight(h.HipHeight, target, dt)
++	if math.abs(height - base) < 0.001 and target == base then
++		restoreHeight(s)
++	elseif math.abs(height - h.HipHeight) > 0.0001 then
++		h.HipHeight = height
++	end
++	return mode, speed
++end
++
+ local function session(p: Player): Session?
+ 	local character = p.Character
+ 	local body = character and character:FindFirstChildOfClass("Humanoid")
+@@ -66,6 +162,8 @@
+ 		end
+ 		local paused = sessions[p]
+ 		if paused and not paused.paused then
++			restoreHeight(paused)
++			paused.body:SetAttribute("VFMode", nil)
+ 			paused.state = motion.new()
+ 			paused.paused = true
+ 		end
+@@ -94,6 +192,11 @@
+ 		local spawnAt = if inHarbor
+ 			then MatchService.Spawn(p) or CFrame.new(harborMap.spawn[1], 4, harborMap.spawn[2])
+ 			else CFrame.new((practiceOrigin :: Vector3) + Vector3.new(0, 4, 0))
++		if s and s.body == body then
++			restoreHeight(s)
++		end
++		body:SetAttribute("VFStanceAck", nil)
++		body:SetAttribute("VFMode", "Idle")
+ 		root.CFrame = spawnAt
+ 		root.AssemblyLinearVelocity = Vector3.zero
+ 		root.AssemblyAngularVelocity = Vector3.zero
+@@ -267,6 +370,7 @@
+ 				and not s.state.aim
+ 				and not s.state.crouch
+ 				and not s.state.prone
++				and not s.standHip
+ 			then
+ 				local function active()
+ 					return sessions[p] == s and p.Character == s.body.Parent
+@@ -603,7 +707,7 @@
+ 							end
+ 						end
+ 					end
+-					local grounded = h.FloorMaterial ~= Enum.Material.Air
++					local grounded = h.FloorMaterial ~= Enum.Material.Air or supportedDescent(s, now)
+ 					local pending = s.state.buffered > 0
+ 						and now <= s.state.buffered
+ 						and now >= s.state.ready
+@@ -612,6 +716,7 @@
+ 						then contact(h, pending)
+ 						else nil
+ 					local mode, speed = motion.sample(s.state, now, grounded, moving(h), sample)
++					mode, speed = fitStance(s, mode, speed, interval)
+ 					if h:GetAttribute("VFMantle") then
+ 						mode = "Mantle"
+ 						speed = 0
+@@ -656,6 +761,9 @@
+ 		end
+ 		table.clear(connections)
+ 		table.clear(channels)
++		for _, activeSession in sessions do
++			restoreHeight(activeSession)
++		end
+ 		table.clear(sessions)
+ 	end,
+ }
+--- a/tests/controls.spec.luau
++++ b/tests/controls.spec.luau
+@@ -217,4 +217,20 @@
+ check(m.previewAction("Airborne", "Slide", 10, 9.8) == "Airborne", "airborne not overridden")
+ check(m.previewAction("Walk", "Tactical", 10, 9.8) == "Tactical", "tactical preview")
+ check(m.previewAction("Crouch", "Sprint", 10, 9.8) == "Crouch", "sprint preview respects crouch")
++check(m.previewAction("Focus", "Crouch", 10, 9.8) == "Crouch", "ADS does not delay a crouch")
++check(m.previewAction("Slide", "Crouch", 10, 9.8) == "Slide", "do not override slide")
++check(m.previewAction("Walk", "Crouch", 10, 10) == "Walk", "authoritative correction")
++for _, hz in { 20, 30, 60, 120 } do
++	local x, z = m.keyboardTurn(0, 0, 0, -1, 1 / hz)
++	check(x == 0 and z == -1, "first step")
++	for _ = 1, hz / 10 do
++		x, z = m.keyboardTurn(x, z, 1, 0, 1 / hz)
++		check(math.abs(x * x + z * z - 1) < 1e-6, "no diagonal boost")
++	end
++	check(math.abs(z + math.sin(math.pi / 2 * math.exp(-3.2))) < 1e-5, "same heading after 100 ms")
++	x, z = m.keyboardTurn(x, z, -1, 0, 1 / hz)
++	check(x == -1 and z == 0, "instant reversal")
++	x, z = m.keyboardTurn(x, z, 0, 0, 1 / hz)
++	check(x == 0 and z == 0, "no drift")
++end
+ print(`controls.spec.luau: {count} checks passed`)
+--- a/tests/motion.spec.luau
++++ b/tests/motion.spec.luau
+@@ -172,4 +172,30 @@
+ local one = motion.ease(18, 26, 0.1)
+ local two = motion.ease(motion.ease(18, 26, 0.05), 26, 0.05)
+ assert(one > 18 and one < 26 and math.abs(one - two) < 0.001, "Frame dependent speed")
+-print("motion checks", count + 1)
++for _, base in { 1.8, 2.59, 3 } do
++	for _, mode in { "Crouch", "Prone", "Slide" } do
++		local target = motion.stanceHeight(base, mode)
++		assert(target >= 0.25 and target < base, mode .. " lowered safely")
++		for _, hz in { 20, 30, 60, 120 } do
++			local hip = base
++			for _ = 1, hz do
++				local nextHip = motion.stepHeight(hip, target, 1 / hz)
++				assert(nextHip <= hip and nextHip >= target - 1e-6, mode .. " descends without overshoot")
++				hip = nextHip
++			end
++			assert(math.abs(hip - target) < 1e-6, mode .. " reached target height")
++			for _ = 1, hz do
++				hip = motion.stepHeight(hip, motion.stanceHeight(base, "Idle"), 1 / hz)
++			end
++			assert(math.abs(hip - base) < 1e-6, mode .. " returned to standing height")
++			count += 1
++		end
++	end
++end
++assert(motion.onSameFloor(-8.4, 1, 0), "support while lowering on level deck")
++assert(motion.onSameFloor(0, 1, -0.01), "stationary replicated root")
++assert(not motion.onSameFloor(12, 1, 0), "jump must clear the stance")
++assert(not motion.onSameFloor(-21, 1, 0), "free fall must clear the stance")
++assert(not motion.onSameFloor(0, 1, -1.5), "do not bridge a step off the deck")
++assert(not motion.onSameFloor(0, 0.4, 0), "steep wall is not support")
++print("motion checks", count + 7)
+--- a/tests/zero.spec.luau
++++ b/tests/zero.spec.luau
+@@ -7,7 +7,7 @@
+ end
+ check(clips.sprint(14) == 0)
+ -- The camera, local contact sound and suit consume one stride clock.
+-for _, speed in { 11, 18, 26, 31 } do
++for _, speed in { 6, 11, 18, 26, 31 } do
+ 	for _, fps in { 20, 30, 60, 120, 144 } do
+ 		local phase, contacts = 0, 0
+ 		for _ = 1, fps * 2 do

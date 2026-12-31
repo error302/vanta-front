@@ -1,0 +1,27 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+restored
+Game Started
+{"1":"1251, 484","3":false,"2":true}
+READY_PROBE_SEC 8.28
+07-before-lobby.jpg 226340
+{"1":"1251, 484","2":true}
+07-before-loadout.jpg 258430
+{"1":"1251, 484","2":true}
+{"1":"ar_01","4":true,"3":"op_zero","2":"Gun"}
+07-before-primary.jpg 390303
+{"1":"side_01","3":true,"2":"Gun"}
+07-before-secondary.jpg 409546
+{"1":"Knife","3":true,"2":"Knife"}
+07-before-melee.jpg 419078
+{"1":"op_zero","4":89.04752349853516,"3":"56.713932037353516, 4.99027156829834, 75.65059661865234","2":"Enum.CameraType.Custom"}
+{"1":"op_nova","3":125,"2":"op_nova","5":90.05404663085938,"4":"0.364706, 0.470588, 0.615686"}
+07-before-op_nova.jpg 440125
+{"1":"op_echo","3":234,"2":"op_zero","5":78.07527160644531,"4":"0.643137, 0.709804, 0.741176"}
+07-before-op_echo.jpg 440299
+{"1":"op_phantom","3":234,"2":"op_zero","5":81.11923217773438,"4":"0.643137, 0.709804, 0.741176"}
+{"1":"op_zero","3":234,"2":"op_zero","5":81.11923217773438,"4":"0.643137, 0.709804, 0.741176"}
+07-before-op_zero.jpg 470987
+
+Game Stopped
+restored
+Edit

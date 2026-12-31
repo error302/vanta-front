@@ -1,0 +1,158 @@
+﻿diff --git "a/C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\src\\client\\menu\\MenuApp.luau" "b/C:\\Users\\user\\Desktop\\VANTA_FRONT_DEEPSEEK_PLAYTEST_CANDIDATE\\src\\client\\menu\\MenuApp.luau"
+index a69e9c5..225e5fd 100644
+--- "a/C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\src\\client\\menu\\MenuApp.luau"
++++ "b/C:\\Users\\user\\Desktop\\VANTA_FRONT_DEEPSEEK_PLAYTEST_CANDIDATE\\src\\client\\menu\\MenuApp.luau"
+@@ -194,8 +194,9 @@ local cap = Instance.new("Frame")
+ cap.Name = "TopMatte"
+ cap.BorderSizePixel = 0
+ cap.BackgroundColor3 = hex(MenuTheme.Color.Void)
+-cap.Size = UDim2.new(1, 240, 0, 140)
+-cap.Position = UDim2.fromOffset(-120, -140)
++-- Tall enough to cover the full 134 px Roblox top bar inset at 1744x936.
++cap.Size = UDim2.new(1, 240, 0, 220)
++cap.Position = UDim2.fromOffset(-120, -220)
+ cap.Parent = gui
+ 
+ local root = Components.Frame(gui, {
+@@ -221,7 +222,6 @@ shade.Transparency = NumberSequence.new({
+ 	NumberSequenceKeypoint.new(1, 0.82),
+ })
+ shade.Parent = backdrop
+-local lobbyFade = shade.Transparency
+ 
+ local topBar = Components.Frame(root, {
+ 	size = UDim2.fromOffset(100, 40),
+@@ -363,19 +363,21 @@ local function applyLayout()
+ 	brandMark.Size = UDim2.fromOffset(h - 10, h - 10)
+ 	brandMark.Position = UDim2.fromOffset(6, 5)
+ 	local brandLabel = topBar:FindFirstChild("Brand") :: TextLabel
+-	brandLabel.Text = "VANTA\nFRONT"
++	-- The emblem always stays; the wordmark shortens or hides via BrandText.
+ 	brandLabel.Font = Enum.Font.GothamBlack
+ 	brandLabel.TextSize = math.clamp(math.round(h * 0.30), 12, 25)
+-	brandLabel.Visible = safeW >= 420
+-	brandMark.Visible = safeW < 420 or safeW >= 1300
++	brandMark.Visible = true
+ 	local brandWidth = math.clamp(math.round(h * 1.9), 72, 148)
+-	local logoWidth = if brandMark.Visible then h + 4 else 10
++	local logoWidth = h + 4
+ 	brandLabel.Position = UDim2.fromOffset(logoWidth, 0)
+ 	brandLabel.Size = UDim2.fromOffset(brandWidth, h)
+ 	local badge = rankBadge.layout(layout)
+ 	local left = if wide then logoWidth + brandWidth + 8 else 0
+ 	local right = if wide then badge + 28 else 0
+ 	local room = safeW - 2 * margin - left - right
++	local wordmark = MenuState.BrandText(safeW, room)
++	brandLabel.Visible = wordmark ~= nil
++	brandLabel.Text = if wordmark then string.gsub(wordmark, " ", "\n") else ""
+ 	local profileWidth = math.clamp(room - 860 * s, 0, 180 * s)
+ 	if not wide then
+ 		profileWidth = math.max(0, safeW - 2 * margin - badge - h - 158)
+@@ -402,8 +404,9 @@ local function applyLayout()
+ 		button.TextSize = math.clamp(math.round(16 * s), 11, 20)
+ 	end
+ 	local y = h + math.max(12, margin) + (if wide then 0 else navH)
++	local bottomSafe = math.max(math.round(safeH * 0.06), 30)
+ 	content.Position = UDim2.fromOffset(margin, y)
+-	content.Size = UDim2.new(1, -2 * margin, 1, -y - math.round(safeH * 0.03))
++	content.Size = UDim2.new(1, -2 * margin, 1, -y - bottomSafe)
+ 	toast.Position = UDim2.new(0.5, 0, 1, -16)
+ 	toast.Size = UDim2.new(math.min(0.9, 0.6), 0, 0, 26)
+ 	toast.TextSize = MenuTheme.TextSize(11, s, textScale())
+@@ -414,6 +417,30 @@ local function clearToasts()
+ 	toastUntil = 0
+ end
+ 
++local function focusDestination(id: string)
++	local target: GuiObject? = navButtons[id]
++	if not target and id == "career" then
++		local badgeButton = topBar:FindFirstChild("RankBadge", true)
++		if badgeButton and badgeButton:IsA("TextButton") then
++			target = badgeButton
++		end
++	end
++	if target and target.Visible and target.Selectable then
++		GuiService.SelectedObject = target
++	end
++end
++
++local function goBack()
++	if state.destination == "play" then
++		return
++	end
++	MenuState.Back(state)
++	sound("back")
++	rebuild()
++	-- Returning from a page restores focus to the tab that owns the screen.
++	focusDestination(state.destination)
++end
++
+ navigate = function(id: string)
+ 	if not MenuState.Select(state, id) then
+ 		return
+@@ -466,7 +493,8 @@ local function setSetting(id: string, direction: number)
+ 		return
+ 	end
+ 	if id == "VFReducedMotion" or id == "VFColorblind" then
+-		player:SetAttribute(id, not (current == true))
++		-- Minus sets OFF and plus sets ON, so the stepper never flips backwards.
++		player:SetAttribute(id, direction > 0)
+ 		sound("confirm")
+ 		persistSetting(id)
+ 		return
+@@ -660,14 +688,9 @@ rebuild = function()
+ 			stroke.Transparency = if GuiService.SelectedObject == button then 0.15 else 1
+ 			stroke.Thickness = 1
+ 		end
+-		local destination = MenuData.Find(MenuData.Destinations, id)
+-		local label = if id == "challenges" then "TRIALS" elseif destination then destination.label else string.upper(id)
+-		do
+-			local short: { [string]: string } =
+-				{ operators = "OPS", challenges = "TRIALS", settings = "SETUP", loadout = "GEAR" }
+-			button.Text = if layout.width < 650 then short[id] or label else label
+-			button.TextXAlignment = Enum.TextXAlignment.Center
+-		end
++		local label = MenuData.NavLabel(id)
++		button.Text = if layout.width < 650 then MenuData.ShortNavLabel(id) else label
++		button.TextXAlignment = Enum.TextXAlignment.Center
+ 	end
+ 	shade.Transparency = if (
+ 			state.destination == "operators"
+@@ -679,7 +702,6 @@ rebuild = function()
+ 			NumberSequenceKeypoint.new(0.42, 1),
+ 			NumberSequenceKeypoint.new(1, 0.98),
+ 		})
+-		elseif state.destination == "play" then lobbyFade
+ 		else NumberSequence.new(0.05, 0.17)
+ 	if state.destination ~= "operators" then
+ 		ctx.actions.preview(readProfile().operator)
+@@ -741,8 +763,7 @@ do
+ 	local navLayout = Components.List(nav, 8, Enum.FillDirection.Vertical)
+ 	navLayout.Parent = nav
+ 	for index, id in MenuData.PrimaryTabs do
+-		local destination = MenuData.Find(MenuData.Destinations, id)
+-		local label = if id == "challenges" then "TRIALS" elseif destination then destination.label else string.upper(id)
++		local label = MenuData.NavLabel(id)
+ 		navOrder[index] = id
+ 		local button = Components.Button(nav, {
+ 			text = "  " .. label,
+@@ -805,6 +826,7 @@ ctx = setmetatable({
+ 	end,
+ 	actions = {
+ 		navigate = navigate,
++		back = goBack,
+ 		turn = function(delta: number)
+ 			if stage then
+ 				stage.turn(delta)
+@@ -1184,10 +1206,7 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
+ 		-- CAREER has no tab; keep a keyboard route to it.
+ 		navigate("career")
+ 	elseif key == Enum.KeyCode.Backspace then
+-		if state.destination ~= "play" then
+-			MenuState.Back(state)
+-			rebuild()
+-		end
++		goBack()
+ 	elseif key == Enum.KeyCode.Return or key == Enum.KeyCode.KeypadEnter then
+ 		local selected = GuiService.SelectedObject
+ 		if selected and selected.Visible and selected:IsDescendantOf(gui) then

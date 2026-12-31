@@ -1,0 +1,33 @@
+STUDIOS=[{"file": "RECOVERY-02-review.rbxl", "id": "ef7e2327-ca60-4167-a6c2-6c7e9e46b5b6", "mode": "Play", "name": "RECOVERY-02-review.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Play\n- Available DataModels: Client, Server\n- Focused DataModel in the viewport: Client\n- Edit is also available during this playtest to tools whose description says so"}]
+STATE=- Current Studio Mode: Play
+- Available DataModels: Client, Server
+- Focused DataModel in the viewport: Client
+- Edit is also available during this playtest to tools whose description says so
+PROBE=
+camType=Enum.CameraType.Scriptable
+fov=30
+camCF=5.12068415, 421.822449, 16.2165756, 0.999962926, 1.48338377e-05, 0.00861232542, 0, 0.999998569, -0.00172239391, -0.00861233752, 0.00172232999, 0.999961495
+clock=18.350000381469727 bright=1.350000023841858 ambient=0.227451, 0.27451, 0.329412 outdoor=0.27451, 0.329412, 0.384314
+fog=42-190 fogColor=0.141176, 0.192157, 0.25098
+stageChildren=377
+harbor=true parent=VF_LobbyStage
+harborParts=8
+plane y=419.102 trans=0.00 size=139.5, 0.001550000044517219, 139.5
+zero=true parent=VF_LobbyStage
+zeroMeshes=11 visible=11 pivot=5, 420.259064, -1.20000005, -0.97803092, 0, -0.208459795, 0, 1, 0, 0.208459795, 0, -0.97803092
+menuEnabled=true
+CONSOLE=
+[ProfileStore] DataStore unavailable, running session-only: You must publish this place to the web to access DataStore.
+[DEV_ONLY] VANTA_FRONT server bootstrap started
+[DEV_ONLY] features combat=false matchmaking=false gridshift=false store=false ranked=false extraction=false remotes=2 registryVersion=1
+[VANTA_FRONT] server running (services: DevDiagnostics, MenuService, MatchService, Training, TrainingSession)
+[DEV_ONLY] VANTA_FRONT client bootstrap loaded (combat=false)
+[roblox-mcp-pro] loaded 29 tools.
+[roblox-mcp-pro] click the 'MCP' button on the toolbar or open the panel to connect.
+[roblox-mcp-pro] loaded 29 tools.
+[roblox-mcp-pro] click the 'MCP' button on the toolbar or open the panel to connect.
+ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type
+ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type
+ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type
+ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type
+saved 00_baseline_retry.png (103121 bytes)

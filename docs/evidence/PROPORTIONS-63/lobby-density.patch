@@ -1,0 +1,65 @@
+--- a/src/client/menu/MenuApp.luau
++++ b/src/client/menu/MenuApp.luau
+@@ -408,7 +408,7 @@
+ 	local logoWidth = h + 4
+ 	brandLabel.Position = UDim2.fromOffset(logoWidth, 0)
+ 	brandLabel.Size = UDim2.fromOffset(brandWidth, h)
+-	brandLabel.TextSize = math.floor(brandWidth / 5.94)
++	brandLabel.TextSize = math.clamp(math.floor(brandWidth / 6.8), 12, 20)
+ 	local badge = rankBadge.layout(layout)
+ 	local left = if wide then logoWidth + brandWidth + 8 else 0
+ 	local right = if wide then badge + 28 else 0
+@@ -472,15 +472,15 @@
+ 			then (if id == "settings" then UDim2.fromOffset(rowH, rowH) else UDim2.new(1, 0, 0, rowH))
+ 			else UDim2.new(0, if id == "settings" then settingsWidth else tabWidth, 1, 0)
+ 		button.TextSize = if sideNav
+-			then math.floor(rowH * 0.66)
++			then math.clamp(math.floor(rowH * 0.52), 20, 29)
+ 			else math.clamp(
+-				math.round(18 * s),
+-				if safeW < 580 then 12 elseif safeW >= 1080 and safeH >= 605 then 17 else 13,
+-				20
++				math.round(17 * s),
++				if safeW < 580 then 12 elseif safeW >= 1080 and safeH >= 605 then 16 else 13,
++				18
+ 			)
+ 	end
+ 	if gearIcon then
+-		local iconSize = math.clamp(math.round((if sideNav then rowH else navH) * 0.49), 18, 32)
++		local iconSize = math.clamp(math.round((if sideNav then rowH else navH) * 0.43), 18, 26)
+ 		gearIcon.Size = UDim2.fromOffset(iconSize, iconSize)
+ 		if gearStroke then
+ 			gearStroke.Thickness = math.max(2, math.round(iconSize * 0.10))
+--- a/src/client/menu/Screens.luau
++++ b/src/client/menu/Screens.luau
+@@ -830,6 +830,10 @@
+ 	local rosterHeaderH = 20
+ 	local reserveRoster = if h >= 245 then rosterHeaderH + rowH + inviteH + 3 else inviteH
+ 	local briefingW = math.min(dock.width, math.floor(w * 0.46) - marginR)
++	-- Desktop rails stay subordinate to the operator; compact layouts retain their existing geometry.
++	if w >= 900 and h >= 245 and not stacked then
++		briefingW = math.min(briefingW, math.max(238, math.floor(w * 0.23)))
++	end
+ 	local briefingH = math.min(dock.height, math.max(44, h - panelTop - reserveRoster - marginB - deployH - 16))
+ 	local briefingY = math.max(0, h - marginB - deployH - 6 - briefingH)
+ 	local briefingPhoto = math.max(0, math.min(dock.photo, briefingH - (dock.line * 3 + 18)))
+@@ -974,7 +978,7 @@
+ 		size = UDim2.fromOffset(launchW, deployH),
+ 		position = UDim2.new(1, -marginR, 1, -marginB),
+ 		anchor = Vector2.one,
+-		textSize = math.clamp(fs(ctx, 25), if sideNav then 24 else 18, 34),
++		textSize = math.clamp(fs(ctx, 23), if sideNav then 22 else 18, 28),
+ 		onActivate = function()
+ 			if pendingMode then
+ 				ctx.actions.queue("queue", pendingMode)
+@@ -1018,7 +1022,9 @@
+ 	end
+ 	-- Live session challenges, sourced from the same profile and definitions
+ 	-- as Challenges. No invented daily timer, XP bonus or progress values.
+-	local leftW = briefingW
++	local leftW = if w >= 900 and h >= 245 and not stacked
++		then math.min(briefingW, math.max(224, math.floor(w * 0.21)))
++		else briefingW
+ 	local receiptH = if replay then 68 else 0
+ 	local challengeHeaderH = if tight then 20 else 27
+ 	local challengeRowH = if tight then 32 else math.max(48, small * 2 + 18)

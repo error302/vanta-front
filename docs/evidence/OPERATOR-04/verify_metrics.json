@@ -1,0 +1,686 @@
+{
+  "originals_unchanged": true,
+  "original_hashes": {
+    "operator03_blend": "d4254546365f68af60c9a463c0999c660a316d8d129a0383772f43e55525ce11",
+    "operator03_glb": "02613842c94f8a2899d185eb946b2d5f04822c7f2e63175af708aaf9a6638945",
+    "mit_body_color": "8dd7a0a1de383bd295f9f6f42b4ab484b2afa4ab920521a161bd18b18c3aae0f",
+    "mit_body_normal": "1d5062e2c5012bca62c2090cf064c8e2d335daafb0ab62b431e47c628ad781a7",
+    "mit_body_specular": "f3b693a9e7a6090f01a6e6f199eb9d53ba0b3f236ca596074fcb915d5bcfbc1f",
+    "mit_head_color": "e889edd96192a396efec0bf0baed370fdff4a8d3b2efdc3809722eb19cd21941",
+    "mit_head_normal": "ca51b8fd271751dd5b58493038c0ac4496c3c51a986d69541723a680ccbcf91b",
+    "mit_head_specular": "dd4ca495955bab36c599030b880f78e8bb6f20d4112353298cdd8800d15a50ff",
+    "mit_opacity_color": "3c5656dbad4872676c9469f6da09690c0e891148394165dda11b265cb2b014c0"
+  },
+  "variant_actions": [
+    "ECHO_Idle",
+    "ECHO_Walk"
+  ],
+  "rig": {
+    "bones": 80,
+    "vertices": 4752,
+    "polygons": 8684,
+    "vertex_groups": 80,
+    "unweighted": 0,
+    "max_influences": 4,
+    "uv_layers": 1,
+    "modifiers": [
+      [
+        "Bip01",
+        "ARMATURE",
+        "Bip01"
+      ]
+    ],
+    "binding_ok": true
+  },
+  "mesh_unchanged": true,
+  "materials": [
+    {
+      "material": "m006_body",
+      "textures": [
+        {
+          "image": "ECHO_body_color.png",
+          "rel": "//..\\textures\\ECHO_body_color.png",
+          "exists": true,
+          "cs": "sRGB",
+          "size": [
+            2048,
+            2048
+          ],
+          "linked": true
+        },
+        {
+          "image": "m006_body_normal.tga",
+          "rel": "//..\\..\\ROCKETBOX_MIT_REVIEW\\Textures\\m006_body_normal.tga",
+          "exists": true,
+          "cs": "Non-Color",
+          "size": [
+            2048,
+            2048
+          ],
+          "linked": true
+        },
+        {
+          "image": "m006_body_specular.tga",
+          "rel": "//..\\..\\ROCKETBOX_MIT_REVIEW\\Textures\\m006_body_specular.tga",
+          "exists": true,
+          "cs": "Non-Color",
+          "size": [
+            2048,
+            2048
+          ],
+          "linked": true
+        }
+      ],
+      "principled_to_output": true,
+      "basecolor": true,
+      "normal": true,
+      "alpha": false
+    },
+    {
+      "material": "m006_head",
+      "textures": [
+        {
+          "image": "m006_head_color.tga",
+          "rel": "//..\\..\\ROCKETBOX_MIT_REVIEW\\Textures\\m006_head_color.tga",
+          "exists": true,
+          "cs": "sRGB",
+          "size": [
+            2048,
+            2048
+          ],
+          "linked": true
+        },
+        {
+          "image": "m006_head_normal.tga",
+          "rel": "//..\\..\\ROCKETBOX_MIT_REVIEW\\Textures\\m006_head_normal.tga",
+          "exists": true,
+          "cs": "Non-Color",
+          "size": [
+            2048,
+            2048
+          ],
+          "linked": true
+        },
+        {
+          "image": "m006_head_specular.tga",
+          "rel": "//..\\..\\ROCKETBOX_MIT_REVIEW\\Textures\\m006_head_specular.tga",
+          "exists": true,
+          "cs": "Non-Color",
+          "size": [
+            2048,
+            2048
+          ],
+          "linked": true
+        }
+      ],
+      "principled_to_output": true,
+      "basecolor": true,
+      "normal": true,
+      "alpha": false
+    },
+    {
+      "material": "m006_opacity",
+      "textures": [
+        {
+          "image": "m006_opacity_color.tga",
+          "rel": "//..\\..\\ROCKETBOX_MIT_REVIEW\\Textures\\m006_opacity_color.tga",
+          "exists": true,
+          "cs": "sRGB",
+          "size": [
+            2048,
+            2048
+          ],
+          "linked": true
+        }
+      ],
+      "principled_to_output": true,
+      "basecolor": true,
+      "normal": false,
+      "alpha": true
+    }
+  ],
+  "material_links_ok": true,
+  "visor": {
+    "vertices": 150,
+    "polygons": 136,
+    "vertex_groups": [
+      [
+        "Bip01 Head",
+        150
+      ]
+    ],
+    "modifiers": [
+      [
+        "Armature",
+        "ARMATURE",
+        "Bip01"
+      ]
+    ],
+    "rest_z_range": [
+      1.7831,
+      1.839
+    ],
+    "materials": [
+      "ECHO_Visor_Black",
+      "ECHO_Visor_Cream"
+    ],
+    "fully_weighted_to_head": true,
+    "above_eye_line": true,
+    "walk_centroids": [
+      [
+        0,
+        [
+          0.0492,
+          -0.3335,
+          1.7449
+        ]
+      ],
+      [
+        16,
+        [
+          -0.0515,
+          -0.333,
+          1.7672
+        ]
+      ],
+      [
+        31,
+        [
+          0.0008,
+          -0.353,
+          1.76
+        ]
+      ]
+    ]
+  },
+  "hands": {
+    "hand_dominant_verts": 818,
+    "hand_groups": [
+      "Bip01 L Finger0",
+      "Bip01 L Finger01",
+      "Bip01 L Finger02",
+      "Bip01 L Finger1",
+      "Bip01 L Finger11",
+      "Bip01 L Finger12",
+      "Bip01 L Finger2",
+      "Bip01 L Finger21",
+      "Bip01 L Finger22",
+      "Bip01 L Finger3",
+      "Bip01 L Finger31",
+      "Bip01 L Finger32",
+      "Bip01 L Finger4",
+      "Bip01 L Finger41",
+      "Bip01 L Finger42",
+      "Bip01 L Hand",
+      "Bip01 R Finger0",
+      "Bip01 R Finger01",
+      "Bip01 R Finger02",
+      "Bip01 R Finger1",
+      "Bip01 R Finger11",
+      "Bip01 R Finger12",
+      "Bip01 R Finger2",
+      "Bip01 R Finger21",
+      "Bip01 R Finger22",
+      "Bip01 R Finger3",
+      "Bip01 R Finger31",
+      "Bip01 R Finger32",
+      "Bip01 R Finger4",
+      "Bip01 R Finger41",
+      "Bip01 R Finger42",
+      "Bip01 R Hand"
+    ],
+    "complete": true
+  },
+  "scan": {
+    "ECHO_Idle": {
+      "range": [
+        0,
+        75
+      ],
+      "frames": 76,
+      "worst_hand_verts_inside_torso": 0,
+      "worst_frame": 0,
+      "nearest_torso_hand_mm": 84.469,
+      "ground_min_z": -0.0,
+      "top_z": 1.86064,
+      "bbox": [
+        -0.3879,
+        0.42,
+        -0.3479,
+        0.2586,
+        -0.0,
+        1.8606
+      ],
+      "loop_seam": {
+        "compared_frames": [
+          75,
+          0
+        ],
+        "max_joint_position_delta_mm": 4.622,
+        "worst_bone": "Bip01 L Finger22",
+        "max_joint_rotation_delta_deg": 0.508,
+        "max_per_frame_joint_step_mm": 4.59,
+        "max_per_frame_joint_rotation_deg": 0.59
+      },
+      "feet": {
+        "fps": 30,
+        "foot_z_min": {
+          "L": 0.1492,
+          "R": 0.1475
+        },
+        "foot_y_range": {
+          "L": 0.0017,
+          "R": 0.0015
+        },
+        "toe_y_range": {
+          "L": 0.0032,
+          "R": 0.0051
+        },
+        "stance_samples": 150,
+        "contacts_lr": [
+          75,
+          75
+        ],
+        "mean_stance_speed_y_m_s": -0.0,
+        "min_stance_speed_y_m_s": -0.006,
+        "max_stance_speed_y_m_s": 0.006
+      }
+    },
+    "ECHO_Walk": {
+      "range": [
+        0,
+        39
+      ],
+      "frames": 40,
+      "worst_hand_verts_inside_torso": 0,
+      "worst_frame": 0,
+      "nearest_torso_hand_mm": 81.274,
+      "ground_min_z": -0.0,
+      "top_z": 1.86688,
+      "bbox": [
+        -0.3829,
+        0.3764,
+        -0.4952,
+        0.4856,
+        -0.0,
+        1.8669
+      ],
+      "loop_seam": {
+        "compared_frames": [
+          39,
+          0
+        ],
+        "max_joint_position_delta_mm": 23.2,
+        "worst_bone": "Bip01 R Toe0",
+        "max_joint_rotation_delta_deg": 2.487,
+        "max_per_frame_joint_step_mm": 109.23,
+        "max_per_frame_joint_rotation_deg": 12.42
+      },
+      "feet": {
+        "fps": 30,
+        "foot_z_min": {
+          "L": 0.1241,
+          "R": 0.1262
+        },
+        "foot_y_range": {
+          "L": 0.6467,
+          "R": 0.632
+        },
+        "toe_y_range": {
+          "L": 0.7649,
+          "R": 0.7665
+        },
+        "stance_samples": 16,
+        "contacts_lr": [
+          9,
+          7
+        ],
+        "mean_stance_speed_y_m_s": 0.984,
+        "min_stance_speed_y_m_s": 0.711,
+        "max_stance_speed_y_m_s": 1.386
+      }
+    }
+  },
+  "inclusive_bbox": [
+    -0.3879,
+    0.42,
+    -0.4952,
+    0.4856,
+    -0.0,
+    1.8669
+  ],
+  "glb_variant": {
+    "file_bytes": 30928156,
+    "generator": "Khronos glTF Blender I/O v5.3.43",
+    "scenes": 1,
+    "nodes": 83,
+    "meshes": [
+      {
+        "name": "ECHO_Visor_Mesh",
+        "primitives": [
+          {
+            "triangles": 244,
+            "verts": 492,
+            "material": "ECHO_Visor_Black"
+          },
+          {
+            "triangles": 24,
+            "verts": 48,
+            "material": "ECHO_Visor_Cream"
+          }
+        ],
+        "skinned": true
+      },
+      {
+        "name": "Mesh",
+        "primitives": [
+          {
+            "triangles": 4760,
+            "verts": 3135,
+            "material": "m006_body"
+          },
+          {
+            "triangles": 3236,
+            "verts": 1789,
+            "material": "m006_head"
+          },
+          {
+            "triangles": 688,
+            "verts": 744,
+            "material": "m006_opacity"
+          }
+        ],
+        "skinned": true
+      }
+    ],
+    "mesh_count": 2,
+    "total_triangles": 8952,
+    "total_vert_positions": 6208,
+    "skins": [
+      {
+        "name": "Bip01",
+        "joints": 80
+      }
+    ],
+    "materials": [
+      "ECHO_Visor_Black",
+      "ECHO_Visor_Cream",
+      "m006_body",
+      "m006_head",
+      "m006_opacity"
+    ],
+    "images": [
+      {
+        "name": "m006_body_normal.tga",
+        "mime": "image/png",
+        "bytes": 6491859,
+        "dims": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "ECHO_body_color",
+        "mime": "image/png",
+        "bytes": 3844653,
+        "dims": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "m006_body_specular.tga",
+        "mime": "image/png",
+        "bytes": 1668939,
+        "dims": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "m006_head_normal.tga",
+        "mime": "image/png",
+        "bytes": 4181032,
+        "dims": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "m006_head_color.tga",
+        "mime": "image/png",
+        "bytes": 5373707,
+        "dims": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "m006_head_specular.tga",
+        "mime": "image/png",
+        "bytes": 2819633,
+        "dims": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "m006_opacity_color.tga",
+        "mime": "image/png",
+        "bytes": 6000752,
+        "dims": [
+          2048,
+          2048
+        ]
+      }
+    ],
+    "image_count": 7,
+    "animations": [
+      {
+        "name": "ECHO_Idle",
+        "channels": 241,
+        "duration_s": 2.5
+      },
+      {
+        "name": "ECHO_Walk",
+        "channels": 241,
+        "duration_s": 1.3
+      }
+    ],
+    "animation_count": 2,
+    "extensions_used": [
+      "KHR_materials_specular"
+    ]
+  },
+  "glb_original": {
+    "file_bytes": 32512580,
+    "generator": "Khronos glTF Blender I/O v5.3.43",
+    "scenes": 1,
+    "nodes": 82,
+    "meshes": [
+      {
+        "name": "Mesh",
+        "primitives": [
+          {
+            "triangles": 4760,
+            "verts": 3135,
+            "material": "m006_body"
+          },
+          {
+            "triangles": 3236,
+            "verts": 1789,
+            "material": "m006_head"
+          },
+          {
+            "triangles": 688,
+            "verts": 744,
+            "material": "m006_opacity"
+          }
+        ],
+        "skinned": true
+      }
+    ],
+    "mesh_count": 1,
+    "total_triangles": 8684,
+    "total_vert_positions": 5668,
+    "skins": [
+      {
+        "name": "Bip01",
+        "joints": 80
+      }
+    ],
+    "materials": [
+      "m006_body",
+      "m006_head",
+      "m006_opacity"
+    ],
+    "images": [
+      {
+        "name": "m006_body_normal.tga",
+        "mime": "image/png",
+        "bytes": 6491859,
+        "dims": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "m006_body_color.tga",
+        "mime": "image/png",
+        "bytes": 5456834,
+        "dims": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "m006_body_specular.tga",
+        "mime": "image/png",
+        "bytes": 1668939,
+        "dims": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "m006_head_normal.tga",
+        "mime": "image/png",
+        "bytes": 4181032,
+        "dims": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "m006_head_color.tga",
+        "mime": "image/png",
+        "bytes": 5373707,
+        "dims": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "m006_head_specular.tga",
+        "mime": "image/png",
+        "bytes": 2819633,
+        "dims": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "m006_opacity_color.tga",
+        "mime": "image/png",
+        "bytes": 6000752,
+        "dims": [
+          2048,
+          2048
+        ]
+      }
+    ],
+    "image_count": 7,
+    "animations": [
+      {
+        "name": "ECHO_Idle",
+        "channels": 241,
+        "duration_s": 2.5
+      },
+      {
+        "name": "ECHO_Walk",
+        "channels": 241,
+        "duration_s": 1.3
+      }
+    ],
+    "animation_count": 2,
+    "extensions_used": [
+      "KHR_materials_specular"
+    ]
+  },
+  "glb_reimport": {
+    "objects": [
+      [
+        "Bip01",
+        "ARMATURE"
+      ],
+      [
+        "ECHO_Visor",
+        "MESH"
+      ],
+      [
+        "Icosphere",
+        "MESH"
+      ],
+      [
+        "m006_hipoly_81_bones_opacity",
+        "MESH"
+      ]
+    ],
+    "meshes": {
+      "ECHO_Visor": [
+        540,
+        268,
+        2
+      ],
+      "Icosphere": [
+        42,
+        80,
+        0
+      ],
+      "m006_hipoly_81_bones_opacity": [
+        5668,
+        8684,
+        3
+      ]
+    },
+    "armatures": {
+      "Bip01": 80
+    },
+    "actions": {
+      "ECHO_Idle": [
+        0.0,
+        60.0
+      ],
+      "ECHO_Walk": [
+        0.0,
+        31.2
+      ]
+    }
+  },
+  "budget": {
+    "original_glb_bytes": 32512580,
+    "variant_glb_bytes": 30928156,
+    "delta_bytes": -1584424,
+    "original_tris": 8684,
+    "variant_tris": 8952,
+    "character_tris": 8684,
+    "visor_tris": 268,
+    "textures_2048": 7,
+    "texture_bytes_total": 30380575,
+    "skin_joints": 80,
+    "reference_limits": {
+      "roblox_meshpart_triangles_per_mesh": 20000,
+      "note": "Variant character mesh tris unchanged from approved baseline; visor is a small second skinned mesh. Textures stay at authored 2048x2048 (no reduction)."
+    }
+  }
+}

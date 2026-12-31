@@ -1,0 +1,8 @@
+STUDIOS=[]
+LAUNCHED
+IDENTITY=placeId=0
+SYNC LobbyStage
+saved 01_lobby.png
+saved 06_operators.png
+SAVE=Saved: Saved to the local place file.
+{"message":"Saved to the local place file.","status":"Saved","filePath":"C:/Users/user/Desktop/VANTA_FRONT_AGENT_PACK/places/RECOVERY-02-review.rbxl","location":"LocalFile"}

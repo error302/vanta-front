@@ -1,0 +1,60 @@
+﻿diff --git "a/C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\tests\\menu.spec.luau" "b/C:\\Users\\user\\Desktop\\VANTA_FRONT_DEEPSEEK_PLAYTEST_CANDIDATE\\tests\\menu.spec.luau"
+index f9b2c8c..2bdcc38 100644
+--- "a/C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\tests\\menu.spec.luau"
++++ "b/C:\\Users\\user\\Desktop\\VANTA_FRONT_DEEPSEEK_PLAYTEST_CANDIDATE\\tests\\menu.spec.luau"
+@@ -284,4 +284,55 @@ check(state.BrandText(399, 182) == nil, "tiny header hides the wordmark")
+ check(state.BrandText(900, 80) == "VANTA", "tight room shortens the wordmark")
+ check(state.BrandText(900, 60) == nil, "no room hides the wordmark")
+ 
++-- Shared navigation labels, surface tokens and header wordmark (UI polish pass).
++check(theme.Font.Condensed == "RobotoCondensed", "condensed font token")
++check(theme.FontAsset.Condensed == "rbxasset://fonts/families/RobotoCondensed.json", "condensed font asset path")
++check(
++	theme.Color.Glass == "10161D" and theme.Color.GlassDeep == "121920" and theme.Color.Overlay == "0C1117",
++	"surface tokens for lobby cards"
++)
++check(
++	theme.Color.Glass ~= theme.Color.Panel and theme.Color.Overlay ~= theme.Color.Void,
++	"surface tokens stay distinct from existing panels"
++)
++local navSeen: { [string]: boolean } = {}
++for _, id in data.PrimaryTabs do
++	local label = data.NavLabel(id)
++	local destination = data.Find(data.Destinations, id)
++	check(destination ~= nil and label == destination.label, "tab label matches destination " .. id)
++	check(label ~= "" and not navSeen[label], "unique tab label " .. label)
++	navSeen[label] = true
++	local short = data.ShortNavLabel(id)
++	check(#short >= 3 and #short <= 6, "short tab label fits narrow header " .. id)
++	check(label ~= "TRIALS", "challenges tab is named CHALLENGES, not weapon TRIALS")
++end
++check(data.NavLabel("challenges") == "CHALLENGES", "challenges tab label")
++check(data.ShortNavLabel("challenges") == "TASKS", "challenges short label")
++check(
++	data.NavLabel("unknown") == "UNKNOWN" and data.ShortNavLabel("unknown") == "UNKNOWN",
++	"unknown nav label fallback"
++)
++check(state.BrandText(750, 728) == "VANTA FRONT", "compact landscape keeps the full wordmark")
++check(state.BrandText(1344, 900) == "VANTA FRONT", "1344x756 header keeps the full wordmark")
++check(state.BrandText(480, 460) == "VANTA", "narrow header shortens the wordmark")
++
++-- Page header and scroll canvas (LOADOUT/OPERATORS + SETTINGS pass).
++local header100 = theme.HeaderHeight(theme.TextSize(28, 0.84, 100), theme.TextSize(12, 0.84, 100))
++local header115 = theme.HeaderHeight(theme.TextSize(28, 0.84, 115), theme.TextSize(12, 0.84, 115))
++local header130 = theme.HeaderHeight(theme.TextSize(28, 0.84, 130), theme.TextSize(12, 0.84, 130))
++check(header115 > header100 and header130 > header115, "page header grows with text scale")
++check(theme.HeaderHeight(24, 11) == 57, "header height from title and subtitle")
++check(theme.HeaderHeight(24, 11, 70) == 70, "header minimum height is honoured")
++local laptopLayout = theme.Layout(1344, 756, nil)
++local compactLayout = theme.Layout(750, 381, nil)
++check(theme.ContentHeight(laptopLayout) == 620, "1344x756 content height")
++check(theme.ContentHeight(compactLayout) == 255, "compact landscape content height")
++check(theme.PageBodyHeight(208, 360, 100) == 360, "compact armory canvas keeps readable minimum")
++check(theme.PageBodyHeight(208, 360, 130) == 468, "armory canvas grows at 130 percent")
++check(theme.PageBodyHeight(573, 360, 130) == 573, "desktop armory canvas fills without scrolling")
++check(
++	theme.PageBodyHeight(208, 360, 500) == theme.PageBodyHeight(208, 360, 130),
++	"page body scale clamps above 130 percent"
++)
++
+ print(`menu.spec.luau: {count} checks passed`)

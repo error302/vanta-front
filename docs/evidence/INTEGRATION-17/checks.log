@@ -1,0 +1,30 @@
+{"canonical": true, "studioId": "481e3513-22ca-4e86-a1d5-a922282d371d", "placeId": 85291622942077, "universeId": 10787650062, "mode": "Edit"}
+== full dry run
+Studio 481e3513-22ca-4e86-a1d5-a922282d371d - DRY RUN - 144 mapped scripts
+  same=144
+== rojo check
+VANTA_FRONT Rojo 7.7.1, canonical place 85291622942077, localhost:34872.
+== canonical guards
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
+== lune menu
+menu.spec.luau: 303 checks passed
+== lune loadout
+loadout checks 104 passed
+== lune ProfileSchema
+58 profile schema checks passed
+== lune MapBallot
+Map ballot membership, votes, tie, disconnects, deadlines and rotation passed
+== selene
+
+Results:
+0 errors
+7 warnings
+0 parse errors
+== rojo build
+Building project 'VANTA_FRONT'
+Built project to int17_rojo_check.rbxl
+== hash Screens
+3556d6a6eff943b3884327cb3e5991eda6c1f9fce4382df5c73b2f93111e8a61 *src/client/menu/Screens.luau

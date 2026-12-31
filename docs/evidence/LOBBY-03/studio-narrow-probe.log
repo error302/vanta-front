@@ -1,0 +1,10 @@
+viewport=573, 372
+inset=0, 58
+content=abs=9,96 size=555x188 vis=true
+briefing=abs=11,98 size=551x58 vis=true
+squad=abs=17,138 size=539x18 vis=true
+kit=abs=11,212 size=551x22 vis=true
+deploy=abs=11,242 size=551x36 vis=true
+squadExpanded=
+helmY=235.3 soleY=343.0 heightPx=107.7
+STOPPED_NO_SAVE

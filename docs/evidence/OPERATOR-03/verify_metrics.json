@@ -1,0 +1,174 @@
+{
+  "baseline": [
+    {
+      "action": "Idle_relaxed.001",
+      "range": [
+        0,
+        75
+      ],
+      "frames_checked": 19,
+      "worst_hand_verts_inside_torso": 687,
+      "worst_frame": 0,
+      "nearest_torso_hand_mm": 0.003,
+      "ground_min_z": -0.0,
+      "top_z": 1.81025,
+      "bbox": [
+        -0.3884,
+        0.3654,
+        -0.3334,
+        0.24,
+        -0.0,
+        1.8103
+      ]
+    },
+    {
+      "action": "Walk_forwards.001",
+      "range": [
+        0,
+        39
+      ],
+      "frames_checked": 10,
+      "worst_hand_verts_inside_torso": 303,
+      "worst_frame": 28,
+      "nearest_torso_hand_mm": 0.003,
+      "ground_min_z": -0.0,
+      "top_z": 1.84947,
+      "bbox": [
+        -0.2751,
+        0.272,
+        -0.5138,
+        0.4685,
+        -0.0,
+        1.8495
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "action": "ECHO_Idle",
+      "range": [
+        0,
+        75
+      ],
+      "frames_checked": 76,
+      "worst_hand_verts_inside_torso": 0,
+      "worst_frame": 0,
+      "nearest_torso_hand_mm": 84.469,
+      "ground_min_z": -0.0,
+      "top_z": 1.86064,
+      "bbox": [
+        -0.3879,
+        0.42,
+        -0.3479,
+        0.2586,
+        -0.0,
+        1.8606
+      ]
+    },
+    {
+      "action": "ECHO_Walk",
+      "range": [
+        0,
+        39
+      ],
+      "frames_checked": 40,
+      "worst_hand_verts_inside_torso": 0,
+      "worst_frame": 0,
+      "nearest_torso_hand_mm": 81.274,
+      "ground_min_z": -0.0,
+      "top_z": 1.86688,
+      "bbox": [
+        -0.3829,
+        0.3764,
+        -0.4952,
+        0.4856,
+        -0.0,
+        1.8669
+      ]
+    }
+  ],
+  "candidate_inclusive_bbox": [
+    -0.3879,
+    0.42,
+    -0.4952,
+    0.4856,
+    -0.0,
+    1.8669
+  ],
+  "glb": {
+    "objects": [
+      [
+        "Bip01",
+        "ARMATURE"
+      ],
+      [
+        "Icosphere",
+        "MESH"
+      ],
+      [
+        "m006_hipoly_81_bones_opacity",
+        "MESH"
+      ]
+    ],
+    "armature_bones": {
+      "Bip01": 80
+    },
+    "meshes": {
+      "Icosphere": {
+        "verts": 42,
+        "polys": 80,
+        "materials": 0
+      },
+      "m006_hipoly_81_bones_opacity": {
+        "verts": 5668,
+        "polys": 8684,
+        "materials": 3
+      }
+    },
+    "actions": {
+      "ECHO_Idle": [
+        0.0,
+        60.0
+      ],
+      "ECHO_Walk": [
+        0.0,
+        31.2
+      ]
+    },
+    "materials": [
+      "m006_body",
+      "m006_head",
+      "m006_opacity"
+    ],
+    "images": {
+      "m006_body_color.tga": [
+        2048,
+        2048
+      ],
+      "m006_body_normal.tga": [
+        2048,
+        2048
+      ],
+      "m006_body_specular.tga": [
+        2048,
+        2048
+      ],
+      "m006_head_color.tga": [
+        2048,
+        2048
+      ],
+      "m006_head_normal.tga": [
+        2048,
+        2048
+      ],
+      "m006_head_specular.tga": [
+        2048,
+        2048
+      ],
+      "m006_opacity_color.tga": [
+        2048,
+        2048
+      ]
+    }
+  }
+}

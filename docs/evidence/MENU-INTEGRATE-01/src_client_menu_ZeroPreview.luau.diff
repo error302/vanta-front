@@ -1,0 +1,19 @@
+﻿diff --git "a/C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\src\\client\\menu\\ZeroPreview.luau" "b/C:\\Users\\user\\Desktop\\VANTA_FRONT_DEEPSEEK_PLAYTEST_CANDIDATE\\src\\client\\menu\\ZeroPreview.luau"
+index 82e5eb7..bca882b 100644
+--- "a/C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\src\\client\\menu\\ZeroPreview.luau"
++++ "b/C:\\Users\\user\\Desktop\\VANTA_FRONT_DEEPSEEK_PLAYTEST_CANDIDATE\\src\\client\\menu\\ZeroPreview.luau"
+@@ -59,6 +59,14 @@ return function(folder: Folder, base: CFrame, operatorId: string, portrait: bool
+ 	else
+ 		require(client.HarborKit)(operatorId, model, parts, offsets, bones)
+ 	end
++	-- Lobby-only neon damp: keep the silhouette readable without hot emissive
++	-- edges competing with the harbor backdrop. Field visuals stay untouched.
++	for _, item in model:GetDescendants() do
++		if item:IsA("BasePart") and item.Material == Enum.Material.Neon then
++			item.Material = Enum.Material.SmoothPlastic
++			item.Color = item.Color:Lerp(Color3.fromRGB(26, 32, 40), 0.3)
++		end
++	end
+ 	-- One owner for the preview lifetime: the folder removes every cloned part.
+ 	folder.Destroying:Connect(function()
+ 		model:Destroy()

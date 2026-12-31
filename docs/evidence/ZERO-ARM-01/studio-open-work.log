@@ -1,0 +1,6 @@
+STUDIOS=[{"file": "LOBBY-04-work.rbxl", "id": "d3c691ed-de79-40a4-b28e-d1ab175f1b14", "mode": "Edit", "name": "LOBBY-04-work.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}]
+CLOSE={"closed":true}
+STUDIOS_AFTER_CLOSE=[{"id": "2e603ece-cdbb-444a-b06f-26d34387d75d", "mode": "Unavailable", "name": null, "state": "Place is not open"}]
+OPEN={"opened":true,"file_path":"C:\\Users\\user\\Desktop\\VANTA_FRONT_AGENT_PACK\\places\\ZERO-ARM-01-work.rbxl","note":"Use this reply's studio_id for later calls. If it's new, Studio reconnects with it within a few seconds, so retry a call that fails before then.","studio_id":"2e603ece-cdbb-444a-b06f-26d34387d75d","datamodel_type":"Edit"}
+STUDIOS_AFTER_OPEN=[{"file": "ZERO-ARM-01-work.rbxl", "id": "2e603ece-cdbb-444a-b06f-26d34387d75d", "mode": "Edit", "name": "ZERO-ARM-01-work.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}]
+IDENTITY=placeId=0 name=ZERO-ARM-01-work.rbxl

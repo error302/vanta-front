@@ -1,0 +1,255 @@
+{
+  "initial": {
+    "cards": [
+      {
+        "name": "OpticArt_1",
+        "meshes": 2
+      },
+      {
+        "name": "OpticArt_2",
+        "meshes": 2
+      },
+      {
+        "name": "OpticArt_3",
+        "meshes": 2
+      },
+      {
+        "name": "OpticArt_4",
+        "meshes": 2
+      },
+      {
+        "name": "OpticArt_5",
+        "meshes": 2
+      },
+      {
+        "name": "OpticArt_6",
+        "meshes": 2
+      }
+    ],
+    "models": [
+      {
+        "variant": 1,
+        "path": "Workspace.VF_LobbyStage.SteelBench.PrimaryPreview.ArcSockets.LicensedPrismArtwork"
+      }
+    ],
+    "build": 1
+  },
+  "results": [
+    {
+      "cards": [
+        {
+          "name": "OpticArt_1",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_2",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_3",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_4",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_5",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_6",
+          "meshes": 2
+        }
+      ],
+      "selected": 1,
+      "models": [
+        {
+          "variant": 1,
+          "path": "Workspace.VF_LobbyStage.SteelBench.PrimaryPreview.ArcSockets.LicensedPrismArtwork"
+        }
+      ],
+      "build": 1
+    },
+    {
+      "cards": [
+        {
+          "name": "OpticArt_1",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_2",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_3",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_4",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_5",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_6",
+          "meshes": 2
+        }
+      ],
+      "selected": 2,
+      "models": [
+        {
+          "variant": 1,
+          "path": "Workspace.VF_LobbyStage.SteelBench.PrimaryPreview.ArcSockets.LicensedPrismArtwork"
+        }
+      ],
+      "build": 1
+    },
+    {
+      "cards": [
+        {
+          "name": "OpticArt_1",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_2",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_3",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_4",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_5",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_6",
+          "meshes": 2
+        }
+      ],
+      "selected": 3,
+      "models": [
+        {
+          "variant": 1,
+          "path": "Workspace.VF_LobbyStage.SteelBench.PrimaryPreview.ArcSockets.LicensedPrismArtwork"
+        }
+      ],
+      "build": 1
+    },
+    {
+      "cards": [
+        {
+          "name": "OpticArt_1",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_2",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_3",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_4",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_5",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_6",
+          "meshes": 2
+        }
+      ],
+      "selected": 4,
+      "models": [
+        {
+          "variant": 1,
+          "path": "Workspace.VF_LobbyStage.SteelBench.PrimaryPreview.ArcSockets.LicensedPrismArtwork"
+        }
+      ],
+      "build": 1
+    },
+    {
+      "cards": [
+        {
+          "name": "OpticArt_1",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_2",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_3",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_4",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_5",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_6",
+          "meshes": 2
+        }
+      ],
+      "selected": 5,
+      "models": [
+        {
+          "variant": 1,
+          "path": "Workspace.VF_LobbyStage.SteelBench.PrimaryPreview.ArcSockets.LicensedPrismArtwork"
+        }
+      ],
+      "build": 1
+    },
+    {
+      "cards": [
+        {
+          "name": "OpticArt_1",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_2",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_3",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_4",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_5",
+          "meshes": 2
+        },
+        {
+          "name": "OpticArt_6",
+          "meshes": 2
+        }
+      ],
+      "selected": 6,
+      "models": [
+        {
+          "variant": 1,
+          "path": "Workspace.VF_LobbyStage.SteelBench.PrimaryPreview.ArcSockets.LicensedPrismArtwork"
+        }
+      ],
+      "build": 1
+    }
+  ]
+}

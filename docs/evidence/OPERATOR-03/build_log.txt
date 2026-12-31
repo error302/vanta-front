@@ -1,0 +1,44 @@
+IMPORT FBX=Male_Adult_04.fbx arm_scale=(0.01, 0.01, 0.01) arm_loc=(0.0, 0.0, 0.8952)
+IMPORT actions=['Bip01 Footsteps|Take 001|BaseLayer', 'Bip01|Take 001|BaseLayer']
+TEX m006_body_color.tga size=(2048, 2048) cs=sRGB file=m006_body_color.tga
+TEX m006_body_normal.tga size=(2048, 2048) cs=Non-Color file=m006_body_normal.tga
+TEX m006_body_specular.tga size=(2048, 2048) cs=Non-Color file=m006_body_specular.tga
+MAT_REBUILT m006_body
+TEX m006_head_color.tga size=(2048, 2048) cs=sRGB file=m006_head_color.tga
+TEX m006_head_normal.tga size=(2048, 2048) cs=Non-Color file=m006_head_normal.tga
+TEX m006_head_specular.tga size=(2048, 2048) cs=Non-Color file=m006_head_specular.tga
+MAT_REBUILT m006_head
+TEX m006_opacity_color.tga size=(2048, 2048) cs=sRGB file=m006_opacity_color.tga
+MAT_REBUILT m006_opacity
+MATLINK m006_body image=m006_body_color.tga exists=True cs=sRGB size=(2048, 2048) link=LINKED
+MATLINK m006_body image=m006_body_normal.tga exists=True cs=Non-Color size=(2048, 2048) link=LINKED
+MATLINK m006_body image=m006_body_specular.tga exists=True cs=Non-Color size=(2048, 2048) link=LINKED
+MATNODE m006_body principled_to_output=True basecolor_linked=True normal_linked=True alpha_linked=False
+MATLINK m006_head image=m006_head_color.tga exists=True cs=sRGB size=(2048, 2048) link=LINKED
+MATLINK m006_head image=m006_head_normal.tga exists=True cs=Non-Color size=(2048, 2048) link=LINKED
+MATLINK m006_head image=m006_head_specular.tga exists=True cs=Non-Color size=(2048, 2048) link=LINKED
+MATNODE m006_head principled_to_output=True basecolor_linked=True normal_linked=True alpha_linked=False
+MATLINK m006_opacity image=m006_opacity_color.tga exists=True cs=sRGB size=(2048, 2048) link=LINKED
+MATNODE m006_opacity principled_to_output=True basecolor_linked=True normal_linked=False alpha_linked=True
+RIG arm=Bip01 bones=80 mesh=m006_hipoly_81_bones_opacity verts=4752 polys=8684
+RIG modifiers=[('Bip01', 'ARMATURE', 'Bip01')]
+RIG vgroups=80 matched_bones=80 unmatched=[]
+RIG unweighted_verts=0 max_influences=4 uv_layers=1
+RIG_BINDING_OK True
+CLASSIFY hand_verts=818 torso_verts=984
+REST BBOX x=-0.6741..0.6741 y=-0.1912..0.1529 z=-0.0007..1.8679
+REST CLEARANCE nearest_torso_hand_mm=150.00 hand_verts_inside_torso=0
+CLIP ECHO_Idle source=Idle_relaxed.glb empties=69 frames=0..75 new_actions=['Idle_relaxed']
+CLIP ECHO_Idle BAKED frames=0..75 fcurves=slotted
+CLIP ECHO_Idle CLEARANCE nearest_torso_hand_mm=84.47 worst_hand_verts_inside_torso=0 worst_frame=58 cap_mm=150 inside_test=ray_parity_6dirs_majority
+CLIP ECHO_Idle LAST_HAND_POS l=(+0.385,-0.001,+0.958) r=(-0.354,+0.037,+0.979)
+CLIP ECHO_Idle BBOX x=-0.3879..0.4200 y=-0.3479..0.2586 z=-0.0000..1.8606
+CLIP ECHO_Walk source=Walk_forwards.glb empties=69 frames=0..39 new_actions=['Walk_forwards']
+CLIP ECHO_Walk BAKED frames=0..39 fcurves=slotted
+CLIP ECHO_Walk CLEARANCE nearest_torso_hand_mm=81.27 worst_hand_verts_inside_torso=0 worst_frame=15 cap_mm=150 inside_test=ray_parity_6dirs_majority
+CLIP ECHO_Walk LAST_HAND_POS l=(+0.314,+0.035,+0.930) r=(-0.336,-0.268,+1.039)
+CLIP ECHO_Walk BBOX x=-0.3829..0.3764 y=-0.4952..0.4856 z=-0.0000..1.8669
+INCLUSIVE_BBOX x=-0.3879..0.4200 y=-0.4952..0.4856 z=-0.0000..1.8669
+INCLUSIVE_DIMS width=0.8079 depth=0.9808 height=1.8669
+SAVED C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\local-work\art-sources\OPERATOR-03_ECHO_CANDIDATE\candidate\ECHO_candidate.blend
+EXPORTED C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\local-work\art-sources\OPERATOR-03_ECHO_CANDIDATE\candidate\ECHO_candidate.glb

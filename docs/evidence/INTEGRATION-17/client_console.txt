@@ -1,0 +1,17 @@
+[DEV_ONLY] VANTA_FRONT server bootstrap started
+[DEV_ONLY] features combat=false matchmaking=false gridshift=false store=false ranked=false extraction=false remotes=2 registryVersion=1
+[VANTA_FRONT] server running (services: DevDiagnostics, MenuService, MatchService, Training, TrainingSession)
+[roblox-mcp-pro] loaded 29 tools.
+[roblox-mcp-pro] click the 'MCP' button on the toolbar or open the panel to connect.
+[DEV_ONLY] VANTA_FRONT client bootstrap loaded (combat=false)
+[roblox-mcp-pro] loaded 29 tools.
+[roblox-mcp-pro] click the 'MCP' button on the toolbar or open the panel to connect.
+DataStoreService: StudioAccessToApisNotAllowed: Studio access to APIs is not allowed. API: GetAsync, Data Store: VF_Profiles_v2
+[ProfileStore] load failed for ronin_716: 502: API Services rejected request with error. Error code: 7 Reason: Studio access to APIs is not allowed.
+ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type
+ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type
+ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type
+ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type
+ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type
+ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type
+EditableImage is not accessible. Go to the Security Tab in Experience Settings to enable this API.

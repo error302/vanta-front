@@ -1,0 +1,9 @@
+ECHO_CC0_Idle origin 0.033333 seconds 2.5
+raw seam peak degrees 0.56
+Idle 26891
+Idle 15 tracks loop gap 0.0
+ECHO_CC0_Walk origin 0.033333 seconds 1.3
+raw seam peak degrees 3.677
+Walk 14019
+Walk 15 tracks loop gap 0.0
+Rig 9030

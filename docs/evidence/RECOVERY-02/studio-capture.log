@@ -1,0 +1,26 @@
+STUDIOS=[]
+LAUNCHED
+STUDIOS_POLL=[]
+STUDIOS_POLL=[{"file": "RECOVERY-02-review.rbxl", "id": "6dd4385e-321c-48e3-a791-a203746aa194", "mode": "Edit", "name": "RECOVERY-02-review.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}]
+IDENTITY=placeId=0 name=RECOVERY-02-review.rbxl
+SYNC updated game.StarterPlayer.StarterPlayerScripts.client.menu.HumanZeroPreview
+SYNC same=114 updated=1
+PROBE=
+viewport=873, 484
+fov=30
+deckY=419.102520605491
+idle=menu-idle-clip
+Foot.L worldY=419.678 screen=465.5,349.8
+Foot.R worldY=419.678 screen=407.2,351.2
+Head worldY=423.865 screen=439.6,133.9
+visibleY=419.103..424.703 height=5.600
+soleScreen=381.5 helmScreen=91.1 occupancy=0.600
+FootShadowL y=419.122 screen=465.5,378.1
+FootShadowR y=419.122 screen=407.2,379.9
+HeroContact=absent
+floorY=419.102
+saved 01_lobby.png (315808 bytes)
+saved 02_feet_contact.png (663, 503, 1082, 890) from 1746x968
+saved 03_lobby_idle_later.png (315204 bytes)
+SAVE=Saved: Saved to the local place file.
+{"message":"Saved to the local place file.","status":"Saved","filePath":"C:/Users/user/Desktop/VANTA_FRONT_AGENT_PACK/places/RECOVERY-02-review.rbxl","location":"LocalFile"}

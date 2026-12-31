@@ -1,0 +1,8 @@
+Use these plugin GUI's to interact with specific plugins. Note the pluginGUI may or may not actually be open. if capturing screenshot fails, it's probably because the plugin is not open
+- plugin_gui_id: edit_builtin_SocialPresence.rbxm_SocialPresence | plugin: SocialPresence | dataModel: Edit | type: Asset
+- plugin_gui_id: edit_cloud_85716018250741_Lemonade | plugin: 85716018250741 | dataModel: Edit | type: Cloud
+- plugin_gui_id: rplg_sabuiltin_DeviceSimulatorToolbar.rbxm_DeviceSimulatorToolbar | plugin: DeviceSimulatorToolbar | dataModel: Standalone | type: Standalone
+- plugin_gui_id: rplg_sabuiltin_ExplorerPlugin.rbxm_ExplorerPlugin | plugin: ExplorerPlugin | dataModel: Standalone | type: Standalone
+- plugin_gui_id: rplg_sabuiltin_Footer.rbxm_FooterStatusBarQueue | plugin: Footer | dataModel: Standalone | type: Standalone
+- plugin_gui_id: rplg_sabuiltin_Ribbon.rbxm_Ribbon | plugin: Ribbon | dataModel: Standalone | type: Standalone
+- plugin_gui_id: rplg_sabuiltin_Ribbon.rbxm_SystemMenu | plugin: Ribbon | dataModel: Standalone | type: Standalone

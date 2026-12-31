@@ -1,0 +1,10 @@
+STUDIOS=[{"file": "RESCUE-01-work.rbxl", "id": "9209d89b-ae05-41f2-a838-cf9165971f4a", "mode": "Edit", "name": "RESCUE-01-work.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}]
+IDENTITY=placeId=0 name=RESCUE-01-work.rbxl
+DESKTOP=
+placeId=0 viewport=873, 484 inset=0, 58 headY=156.5 headX=517.4 headOn=true navBottom=47.0 helmetGap=109.5 footLY=546.4 footL=420.576 footR=420.576 span=2.111 deploy=644,318 191x38 briefing=15,67 254x96 playback=menu-idle-clip gui=true
+saved 00_before_lobby.png (194127 bytes)
+saved 00_before_art.png (167971 bytes)
+NARROW=
+placeId=0 viewport=573, 372 inset=0, 58 headY=170.0 headX=345.5 headOn=true navBottom=88.0 helmetGap=82.0 footLY=433.1 footL=420.576 footR=420.576 span=2.094 deploy=322,242 240x36 briefing=11,98 266x58 playback=menu-idle-clip gui=true
+saved 00_before_narrow.png (100861 bytes)
+STOPPED_NO_SAVE

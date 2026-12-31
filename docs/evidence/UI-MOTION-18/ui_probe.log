@@ -1,0 +1,75 @@
+STUDIO={"id": "481e3513-22ca-4e86-a1d5-a922282d371d", "mode": "Edit", "name": "vanta front (placeId: 85291622942077)", "persistedToCloud": true, "placeId": 85291622942077, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit\n- Server memory usage: 444MB.", "universeId": 10787650062}
+EDIT_ID=85291622942077|10787650062|301
+DEVICE_DESKTOP=device=average_windows res=1344, 777 ori=Enum.ScreenOrientation.LandscapeLeft
+PLAY_STARTED desktop-ui
+READY=READY gui=Freecam,VF_StudioMotion,VF_TrainingControls,VF_ControlDesk,VF_Range,VF_AimLayer,VF_DeathReview,VF_Relay,VF_Trial,VF_Menu,VF_MenuReady,ui
+VIEWPORT=1344, 776
+TAP_LOADOUT=clicked Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_loadout at 241.0,272.5 size 342.0x43.0
+PAGE_PRIMARY=
+buttons=RankBadge@1095,10 201x64; PLAY@253,6 130x72; LOADOUT@391,6 130x72; OPERATORS@528,6 130x72; CHALLENGES@666,6 130x72; SETTINGS@803,6 130x72; BACK@1184,104 96x40; Class1@60,123 47x30; Class2@113,123 47x30; Class3@165,123 47x30; Class4@218,123 47x30; Class5@270,123 47x30; Back@1181,123 102x30; Tab_Gun@60,173 224x47; Tab_Secondary@294,173 262x47; Tab_Melee@567,173 147x47; Tab_Rewards@724,173 243x47; Customize@60,577 186x35; InspectWeapon@253,577 108x35; Tile_ar_01@387,234 169x200; Tile_sr_01@569,234 169x200; Tile_sr_02@751,234 169x200; Tile_lmg_01@933,234 169x200; Tile_lmg_02@1115,234 169x200; Tile_smg_01@387,442 169x200; Tile_smg_02@569,442 169x200; Tile_sg_01@751,442 169x200; Tile_sg_02@933,442 169x200
+loadoutFrame=true gunsmith=false
+VF_Menu=true
+VF_ControlDesk=false
+TRIAL0=primary=nil secondary=nil melee=nil start=nil charGun=nil
+saved 01_primary_desktop_after.jpg (255892 bytes)
+TAP_SECONDARY=clicked Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.Tab_Secondary at 425.6,196.2 size 262.4x47.3
+saved 02_secondary_desktop_after.jpg (323782 bytes)
+TAP_MELEE=clicked Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.Tab_Melee at 640.6,196.2 size 147.2x47.3
+saved 03_melee_desktop_after.jpg (312574 bytes)
+TAP_REWARDS=clicked Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.Tab_Rewards at 846.1,196.2 size 243.2x47.3
+REWARDS_PAGE=
+buttons=RankBadge@1095,10 201x64; PLAY@253,6 130x72; LOADOUT@391,6 130x72; OPERATORS@528,6 130x72; CHALLENGES@666,6 130x72; SETTINGS@803,6 130x72; BACK@1184,104 96x40; Class1@60,123 47x30; Class2@113,123 47x30; Class3@165,123 47x30; Class4@218,123 47x30; Class5@270,123 47x30; Back@1181,123 102x30; Tab_Gun@60,173 224x47; Tab_Secondary@294,173 262x47; Tab_Melee@567,173 147x47; Tab_Rewards@724,173 243x47; RewardSlot_1@259,234 333x63; RewardSlot_2@605,234 333x63; RewardSlot_3@951,234 333x63; RewardTile_1@60,525 393x131; RewardTile_2@476,525 393x131; RewardTile_3@891,525 393x131
+loadoutFrame=true gunsmith=false
+VF_Menu=true
+VF_ControlDesk=false
+saved 04_rewards_desktop_after.jpg (297119 bytes)
+TAP_RELAY=clicked Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.RewardTile_2 at 672.0,590.1 size 392.5x130.7
+saved 05_rewards_relay_desktop_after.jpg (301089 bytes)
+TAP_PRIMARY_TAB=clicked Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.Tab_Gun at 172.2,196.2 size 224.0x47.3
+TAP_SR01=clicked Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.Tile_sr_01 at 653.2,333.6 size 169.2x199.7
+TRIAL_SR=primary=sr_01 secondary=side_01 melee=Knife start=Gun charGun=nil
+AFTER_SR_PAGE=
+buttons=RankBadge@1095,10 201x64; PLAY@253,6 130x72; LOADOUT@391,6 130x72; OPERATORS@528,6 130x72; CHALLENGES@666,6 130x72; SETTINGS@803,6 130x72; BACK@1184,104 96x40; Class1@60,123 47x30; Class2@113,123 47x30; Class3@165,123 47x30; Class4@218,123 47x30; Class5@270,123 47x30; Back@1181,123 102x30; Tab_Gun@60,173 224x47; Tab_Secondary@294,173 262x47; Tab_Melee@567,173 147x47; Tab_Rewards@724,173 243x47; InspectWeapon@60,577 156x35; Tile_ar_01@387,234 169x200; Tile_sr_01@569,234 169x200; Tile_sr_02@751,234 169x200; Tile_lmg_01@933,234 169x200; Tile_lmg_02@1115,234 169x200; Tile_smg_01@387,442 169x200; Tile_smg_02@569,442 169x200; Tile_sg_01@751,442 169x200; Tile_sg_02@933,442 169x200
+loadoutFrame=true gunsmith=false
+VF_Menu=true
+VF_ControlDesk=false
+saved 06_equipped_zenith_desktop_after.jpg (292381 bytes)
+TAP_AR01=clicked Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.Tile_ar_01 at 471.2,333.6 size 169.2x199.7
+TRIAL_AR=primary=ar_01 secondary=side_01 melee=Knife start=Gun charGun=nil
+TAP_GUNSMITH=clicked Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.Customize at 153.4,594.7 size 186.5x34.6
+GUNSMITH_PAGE=
+buttons=RankBadge@1095,10 201x64; PLAY@253,6 130x72; LOADOUT@391,6 130x72; OPERATORS@528,6 130x72; CHALLENGES@666,6 130x72; SETTINGS@803,6 130x72; BACK@1184,104 96x40; Option1@69,192 210x87; Option2@69,285 210x87; Option3@69,379 210x87; Node1@316,146 109x62; Node2@430,146 109x62; Node3@544,146 109x62; Node4@659,146 109x62; Node5@773,146 109x62; Node6@887,146 109x62; InspectPrimary@228,494 235x95; Customize@228,592 235x53; Secondary@472,494 182x150
+loadoutFrame=true gunsmith=true
+VF_Menu=true
+VF_ControlDesk=false
+saved 07_gunsmith_desktop_after.jpg (332737 bytes)
+TAP_GS_DONE=clicked Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.Equipment.Primary.Customize at 345.1,618.0 size 234.5x52.6
+AFTER_GS=
+buttons=RankBadge@1095,10 201x64; PLAY@253,6 130x72; LOADOUT@391,6 130x72; OPERATORS@528,6 130x72; CHALLENGES@666,6 130x72; SETTINGS@803,6 130x72; BACK@1184,104 96x40; Class1@60,123 47x30; Class2@113,123 47x30; Class3@165,123 47x30; Class4@218,123 47x30; Class5@270,123 47x30; Back@1181,123 102x30; Tab_Gun@60,173 224x47; Tab_Secondary@294,173 262x47; Tab_Melee@567,173 147x47; Tab_Rewards@724,173 243x47; Customize@60,577 186x35; InspectWeapon@253,577 108x35; Tile_ar_01@387,234 169x200; Tile_sr_01@569,234 169x200; Tile_sr_02@751,234 169x200; Tile_lmg_01@933,234 169x200; Tile_lmg_02@1115,234 169x200; Tile_smg_01@387,442 169x200; Tile_smg_02@569,442 169x200; Tile_sg_01@751,442 169x200; Tile_sg_02@933,442 169x200
+loadoutFrame=true gunsmith=false
+VF_Menu=true
+VF_ControlDesk=false
+TAP_BACK=clicked Players.ronin_716.PlayerGui.VF_Menu.Root.Content.LoadoutFrame.LoadoutBodyScroll.LoadoutBody.Back at 1232.6,137.7 size 102.4x30.3
+BACK_PAGE=
+buttons=RankBadge@1095,10 201x64; PLAY@70,200 342x43; LOADOUT@70,251 342x43; OPERATORS@70,302 342x43; CHALLENGES@70,353 342x43; SETTINGS@70,404 342x43; OpenPlaylist@966,428 305x131; SQUAD 1  /  + FRIENDS@966,160 305x40; DEPLOY@966,575 305x64
+loadoutFrame=false gunsmith=nil
+VF_Menu=true
+VF_ControlDesk=false
+PLAY_STOPPED
+DEVICE_PHONE=device=iphone_16_pro_max res=932, 430 ori=Enum.ScreenOrientation.LandscapeLeft
+PLAY_STARTED phone-ui
+READY=READY gui=Freecam,VF_StudioMotion,VF_TrainingControls,VF_ControlDesk,VF_Range,VF_AimLayer,VF_DeathReview,VF_Relay,VF_Trial,VF_Menu,VF_MenuReady,ui
+VIEWPORT_PHONE=807, 429
+TAP_LOADOUT_PHONE=touched Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_loadout at 363.8,87.5 (abs 301.3,29.0 + inset 62.5,58.5) size 86.2x46.0
+PAGE_PHONE=
+buttons=RankBadge@637,10 135x38; PLAY@164,6 86x46; LOADOUT@258,6 86x46; OPERATORS@352,6 86x46; CHALLENGES@447,6 86x46; SETTINGS@541,6 86x46; BACK@673,61 96x40; Class1@33,73 37x22; Class2@73,73 37x22; Class3@113,73 37x22; Class4@153,73 37x22; Class5@193,73 37x22; Back@705,73 69x22; Tab_Gun@33,106 138x38; Tab_Secondary@177,106 181x38; Tab_Melee@364,106 119x38; Tab_Rewards@490,106 135x38; Customize@33,318 122x31; InspectWeapon@158,318 71x31; Tile_ar_01@241,149 100x102; Tile_sr_01@349,149 100x102; Tile_sr_02@457,149 100x102; Tile_lmg_01@566,149 100x102; Tile_lmg_02@674,149 100x102; Tile_smg_01@241,256 100x102; Tile_smg_02@349,256 100x102; Tile_sg_01@457,256 100x102; Tile_sg_02@566,256 100x102
+loadoutFrame=true gunsmith=false
+VF_Menu=true
+VF_ControlDesk=false
+saved 08_primary_phone_after.jpg (157424 bytes)
+TAP_REWARDS_PHONE=touched Tab_Rewards at 619.4,182.9 (abs 556.9,124.4 + inset 62.5,58.5) size 0.0x0.0
+saved 09_rewards_phone_after.jpg (163913 bytes)
+PLAY_STOPPED
+DEVICE_RESET=reset
+EDIT_AFTER=85291622942077|301
+DEVICE_RESET_FINAL=reset

@@ -1,0 +1,43 @@
+[
+  {
+    "map": "Gridshift",
+    "inside": true,
+    "preview": "GRIDSHIFT|SOLO EXPLORE",
+    "pause": "GRIDSHIFT|SOLO EXPLORE / EXPLORING",
+    "returned": true
+  },
+  {
+    "map": "SectorZero",
+    "inside": true,
+    "pos": "400, 3.590271472930908, 90",
+    "explore": "SectorZero",
+    "ready": "DeadHarbor",
+    "pause": "SECTOR ZERO|SOLO EXPLORE    /    EXPLORING",
+    "returned": true
+  },
+  {
+    "map": "TheGrid",
+    "inside": true,
+    "pos": "400, 3.590271472930908, 98",
+    "explore": "TheGrid",
+    "ready": "DeadHarbor",
+    "pause": "THE GRID|SOLO EXPLORE    /    EXPLORING",
+    "returned": true
+  },
+  {
+    "map": "BlackoutPier",
+    "inside": true,
+    "pos": "417.5, 3.590271472930908, 45",
+    "explore": "BlackoutPier",
+    "ready": "DeadHarbor",
+    "pause": "BLACKOUT PIER|SOLO EXPLORE    /    EXPLORING",
+    "returned": true
+  },
+  {
+    "pos": "55, 3.590271472930908, 71",
+    "arena": false,
+    "ready": "DeadHarbor",
+    "returned": true,
+    "map": "DeadHarbor"
+  }
+]

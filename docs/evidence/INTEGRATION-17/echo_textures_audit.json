@@ -1,0 +1,255 @@
+{
+  "source_glb": "local-work/art-sources/OPERATOR-04_ECHO_VARIANT/candidate/ECHO_lobby_roblox_compact.glb",
+  "source_sha256": "05d4850e225b1ed042a7541dc49a50783e76eece43fdaf3aa3fd51975ee90f0c",
+  "images": [
+    {
+      "index": 0,
+      "source_name": "m006_body_normal.tga",
+      "glb_material": "m006_body normal",
+      "file": "local-work/INTEGRATION-17/echo_textures/00_m006_body_normal.png",
+      "bytes": 1303947,
+      "sha256": "55002f324e59b9ec491eafcca883abc0aac2a772a662c0392aecf4394b4f4841",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "rgb_min": [
+        0,
+        0,
+        239
+      ],
+      "rgb_max": [
+        255,
+        255,
+        255
+      ],
+      "rgb_mean": [
+        126.9,
+        125.8,
+        255.0
+      ],
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "fully_transparent_pixels": 0,
+      "partial_alpha_pixels": 0,
+      "opaque_pixels": 1048576
+    },
+    {
+      "index": 1,
+      "source_name": "ECHO_body_color",
+      "glb_material": "m006_body base colour",
+      "file": "local-work/INTEGRATION-17/echo_textures/01_ECHO_body_color.png",
+      "bytes": 1164853,
+      "sha256": "fa894a85d354e134a4f461532afd37320d504f85feee0d9d8863bb032968b773",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "rgb_min": [
+        0,
+        0,
+        0
+      ],
+      "rgb_max": [
+        255,
+        254,
+        231
+      ],
+      "rgb_mean": [
+        67.0,
+        63.1,
+        61.0
+      ],
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "fully_transparent_pixels": 0,
+      "partial_alpha_pixels": 0,
+      "opaque_pixels": 1048576
+    },
+    {
+      "index": 2,
+      "source_name": "m006_body_specular.tga",
+      "glb_material": "m006_body specular",
+      "file": "local-work/INTEGRATION-17/echo_textures/02_m006_body_specular.png",
+      "bytes": 242772,
+      "sha256": "183a0cbfaa29514db63d793604cd55c1eee5a74f3f0b713bc947de7e9751f883",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "rgb_min": [
+        255,
+        0,
+        255
+      ],
+      "rgb_max": [
+        255,
+        90,
+        255
+      ],
+      "rgb_mean": [
+        255.0,
+        9.6,
+        255.0
+      ],
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "fully_transparent_pixels": 0,
+      "partial_alpha_pixels": 0,
+      "opaque_pixels": 1048576
+    },
+    {
+      "index": 3,
+      "source_name": "m006_head_normal.tga",
+      "glb_material": "m006_head normal",
+      "file": "local-work/INTEGRATION-17/echo_textures/03_m006_head_normal.png",
+      "bytes": 940737,
+      "sha256": "ba6ba77c51f21c763a31de0c10545c4ab23c74fe45d0cb3f7c54871d9fe072e3",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "rgb_min": [
+        25,
+        18,
+        216
+      ],
+      "rgb_max": [
+        255,
+        246,
+        255
+      ],
+      "rgb_mean": [
+        128.1,
+        127.5,
+        254.7
+      ],
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "fully_transparent_pixels": 0,
+      "partial_alpha_pixels": 0,
+      "opaque_pixels": 1048576
+    },
+    {
+      "index": 4,
+      "source_name": "m006_head_color.tga",
+      "glb_material": "m006_head base colour",
+      "file": "local-work/INTEGRATION-17/echo_textures/04_m006_head_color.png",
+      "bytes": 1175133,
+      "sha256": "bf959c46d0ae6400e5b033b21bcdad1b3f1b1e34bf25bc8228d24ba41cd823b8",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "rgb_min": [
+        0,
+        0,
+        0
+      ],
+      "rgb_max": [
+        221,
+        195,
+        185
+      ],
+      "rgb_mean": [
+        60.4,
+        40.3,
+        29.2
+      ],
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "fully_transparent_pixels": 0,
+      "partial_alpha_pixels": 0,
+      "opaque_pixels": 1048576
+    },
+    {
+      "index": 5,
+      "source_name": "m006_head_specular.tga",
+      "glb_material": "m006_head specular",
+      "file": "local-work/INTEGRATION-17/echo_textures/05_m006_head_specular.png",
+      "bytes": 492681,
+      "sha256": "c5e54338ae32ec1d823f50f8d2bfe77a74cf43adad947c11c7f7a7dae121a5ce",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "rgb_min": [
+        255,
+        0,
+        255
+      ],
+      "rgb_max": [
+        255,
+        155,
+        255
+      ],
+      "rgb_mean": [
+        255.0,
+        11.7,
+        255.0
+      ],
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "fully_transparent_pixels": 0,
+      "partial_alpha_pixels": 0,
+      "opaque_pixels": 1048576
+    },
+    {
+      "index": 6,
+      "source_name": "m006_opacity_color.tga",
+      "glb_material": "m006_opacity base colour + alpha",
+      "file": "local-work/INTEGRATION-17/echo_textures/06_m006_opacity_color.png",
+      "bytes": 1109530,
+      "sha256": "e5bc89ccb6f2f9d7f65413cd72a4c073537771c3aa8c7cdd780a8182c6120bc5",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "rgb_min": [
+        0,
+        0,
+        0
+      ],
+      "rgb_max": [
+        255,
+        255,
+        255
+      ],
+      "rgb_mean": [
+        12.6,
+        9.1,
+        7.0
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "fully_transparent_pixels": 601987,
+      "partial_alpha_pixels": 294135,
+      "opaque_pixels": 152454
+    }
+  ],
+  "original_comparison": {
+    "original_body_color_2048": {
+      "path": "local-work/art-sources/OPERATOR-04_ECHO_VARIANT/textures/ECHO_body_color.png",
+      "sha256": "827c2ffb773c940f84974ccf8b13bef6963395c38d44e3eabe36661f1a16bb25",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "glb_body_color_1024": {
+      "sha256": "fa894a85d354e134a4f461532afd37320d504f85feee0d9d8863bb032968b773",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "same_pixels_after_2048_to_1024_resample": true
+  }
+}

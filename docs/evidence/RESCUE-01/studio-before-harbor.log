@@ -1,0 +1,9 @@
+WAIT=menu=true stage=true deployed=nil
+DEPLOY_XY=740,337
+HARBOR=
+deployed=nil menu=false fov=80.0 cam=Enum.CameraType.Custom pos=54.99394226074219, 3.590271472930908, 70.99944305419922 speed=14.00 viewport=873, 484
+saved 00_before_harbor.png (359910 bytes)
+WALK=
+deployed=nil menu=false fov=80.0 cam=Enum.CameraType.Custom pos=54.99394226074219, 3.590271472930908, 53.213375091552734 speed=14.00 viewport=873, 484
+saved 00_before_harbor_walk.png (423622 bytes)
+STOPPED_NO_SAVE

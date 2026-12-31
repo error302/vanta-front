@@ -1,0 +1,12 @@
+9ae6cf8f-dd74-4d77-b7ca-3d04daac24f7 canonical Edit
+{"1":"average_windows","4":"1919, 1079","3":"Enum.ScreenOrientation.LandscapeRight","2":"Enum.ScreenOrientation.LandscapeRight"}
+[]
+Game Started
+{"1":"1919, 1079","3":false,"2":true}
+READY_PROBE_SEC 12.04
+{"RenderShadowsDrawcallCount":"-","RenderUI2DTriangleCount":"-","RenderSceneDrawcallCount":"-","InstanceCount":"70674","state":"{\"memory-mode\":\"Not simulated\",\"graphics-play-quality\":\"17\",\"memory-load\":\"Low\",\"graphics-mode\":\"Selected device\",\"graphics-quality\":\"17\",\"memory-tier\":\"4 GB\"}","guis":{"VF_StudioMotion":[true,1],"VF_Menu":[false,80],"VF_Trial":[true,10],"VF_DeathReview":[false,14],"VF_ControlDesk":[true,133],"VF_Relay":[true,18],"Freecam":[true,1],"VF_TrainingControls":[false,128],"VF_Range":[true,467],"VF_AimLayer":[true,39]},"RenderGPUFrameTime":"0.05344200134277344","saved":"Enum.SavedQualitySetting.QualityLevel8","RenderUI2DDrawcallCount":"-","RenderSceneTriangleCount":"-","RenderCPUFrameTime":"0.06616649776697159","quality":"Enum.QualityLevel.Level17"}
+{"gpu":[["Scene",42.07],["Id_Opaque",14.33],["ResolveColor",5.07],["ColorCorrection",4.57],["Linearize Depth to color target",3.6],["Glow",3.46],["MSAA",3.14],["Id_Transparent",2.36],["UpSample",2.16],["SunRays",1.32],["DownSample",1.29],["Shadows",1.08],["Id_Screen",0.94],["CopyTexture::Skylight",0.91],["SunRaysDownSample",0.73],["EVSM VBlur",0.68],["UI",0.65],["AdvSky",0.61],["SunRaysCompute",0.4],["Convert into EVSM and HBlur",0.34]],"to":14,"from":1,"cpu":[["Sleep",593.82],["$Event",55.7],["Perform",50.35],["Present",46.4],["Thread (FG)",13.63],["TS::JobStep",9.58],["TS::ArbiterStep",8.98],["PrepareBound",5.98],["PreRender",4.66],["deferredThreads",2.99],["$namecall",2.75],["fireBindToRenderStepCallbacks",2.61],["Heartbeat(Heartbeat;Game)",2.39],["Heartbeat",2.38],["VisibleQuery",2.36],["CullJob",2.23],["Script_TrainingView",2.21],["Scene",2.15],["queryOcclusion",2.13],["PrepareStandalone",2.02],["Thread (BG)",1.89],["Script_SchedulerHostConfig.default",1.66],["GC",1.64],["LuaGc(Default;Game)",1.54],["Simulation(Simulation;Game)",1.5],["Simulation",1.49],["Prepare2dWindow",1.49],["Sched",1.44],["Prepare",1.43],["Script_HarborOpponents",1.22],["fillGuiVertices",1.17],["SceneUpdater::computeLightingPerform",1.07],["ShadowMapSystem::updatePerform",0.94],["TS::Reschedule",0.93],["FMOD::Output::mix",0.93]],"prior":false}
+
+Game Stopped
+restored
+Edit

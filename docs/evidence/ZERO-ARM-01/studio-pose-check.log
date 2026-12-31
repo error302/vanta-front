@@ -1,0 +1,13 @@
+STUDIOS=[{"file": "ZERO-ARM-01-work.rbxl", "id": "2e603ece-cdbb-444a-b06f-26d34387d75d", "mode": "Edit", "name": "ZERO-ARM-01-work.rbxl", "persistedToCloud": false, "state": "- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit"}]
+IDENTITY=placeId=0 name=ZERO-ARM-01-work.rbxl
+DESKTOP=
+placeId=0 hangArms=false span=2.100 HandL=5.902,422.851,-0.627 HandR=3.952,422.851,-1.406 pelvisY=422.573 headY=424.764 footL=420.576 footR=420.576 deck=420 cam=2.83952618, 423.801331, 7.64858818, 0.990932107, -0.000301186432, -0.134363368, 0, 0.999997497, -0.00224157562, 0.134363711, 0.00222124928, 0.990929604 fov=32 viewport=873, 484 gui=true
+saved 01_lobby.png (193176 bytes)
+saved 02_art_only.png (165897 bytes)
+saved 03_front.png (157784 bytes)
+saved 04_side.png (114785 bytes)
+saved 05_rear.png (127350 bytes)
+NARROW=
+placeId=0 hangArms=false span=2.112 HandL=5.903,422.857,-0.613 HandR=3.942,422.857,-1.397 pelvisY=422.573 headY=424.766 footL=420.576 footR=420.576 deck=420 cam=2.81148553, 424.278992, 8.99560928, 0.993150532, -0.00250228471, -0.116814487, 0, 0.999770641, -0.0214161035, 0.116841264, 0.0212694146, 0.992922902 fov=32 viewport=573, 372 gui=true
+saved 06_narrow_play.png (101032 bytes)
+STOPPED_NO_SAVE

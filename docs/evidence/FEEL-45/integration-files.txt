@@ -1,0 +1,24 @@
+FEEL-45/candidate.patch
+44	3	src/client/TrainingTouch.luau
+8	3	src/client/TrainingView.luau
+52	7	src/client/Inputs.luau
+1	1	src/client/ControlDesk.luau
+60	0	src/shared/MobileLayout.luau
+41	3	tests/inputs.spec.luau
+29	2	src/client/Pulse.luau
+1	0	src/client/GameAudio.luau
+77	43	src/client/DeathReview.luau
+6	2	src/server/TrainingSession.luau
+26	1	src/shared/ArenaLayout.luau
+2	1	src/server/MatchArena.luau
+1	1	src/shared/MantleProbe.luau
+24	0	src/shared/ArenaScenery.luau
+5	0	src/client/KitDisplay.luau
+123	0	tests/finalShot.spec.luau
+174	0	src/client/FinalShot.luau
+41	0	src/client/AssaultArt.luau
+2	0	src/client/AssaultPixels.luau
+
+FEEL-45/touch.patch
+59	0	src/client/TrainingTouch.luau
+2	0	src/client/TouchPixels.luau

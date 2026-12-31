@@ -1,0 +1,10 @@
+f3fe7fed-8789-4279-81d6-d539f75c2675 85291622942077 10787650062 Edit
+{"1":"iphone_16_pro_max","4":"807, 429","3":"Enum.ScreenOrientation.LandscapeLeft","2":"Enum.ScreenOrientation.LandscapeLeft"}
+[]
+Game Started
+{"1":"807, 429","3":false,"2":true}
+READY_PROBE_SEC 10.38
+{"normal":{"status":"Enum.AssetFetchStatus.Success","id":"rbxassetid://87551549335768","loaded":false},"rough":{"status":"Enum.AssetFetchStatus.Success","id":"rbxassetid://104655600639738","loaded":true},"diff":{"status":"Enum.AssetFetchStatus.Success","id":"rbxassetid://102323940109177","loaded":true},"known":{"status":"Enum.AssetFetchStatus.Success","id":"rbxassetid://123621904708042","loaded":true}}
+Game Stopped
+restored
+Edit

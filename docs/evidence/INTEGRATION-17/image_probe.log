@@ -1,0 +1,20 @@
+STUDIOS={"studios":[{"id":"481e3513-22ca-4e86-a1d5-a922282d371d","mode":"Edit","name":"vanta front (placeId: 85291622942077)","persistedToCloud":true,"placeId":85291622942077,"state":"- Current Studio Mode: Edit\n- Available DataModels: Edit\n- Focused DataModel in the viewport: Edit\n- Server memory usage: 443MB.","universeId":10787650062}]}
+READY=READY
+PROBE=
+116781062412309=Enum.AssetFetchStatus.Success
+116781062412309_t2=false/Enum.AssetFetchStatus.Success
+116781062412309_t4=false/Enum.AssetFetchStatus.Success
+116781062412309_t6=false/Enum.AssetFetchStatus.Success
+116781062412309_t8=false/Enum.AssetFetchStatus.Success
+128982249020689=Enum.AssetFetchStatus.None
+128982249020689_t2=false/Enum.AssetFetchStatus.None
+128982249020689_t4=false/Enum.AssetFetchStatus.None
+128982249020689_t6=false/Enum.AssetFetchStatus.None
+128982249020689_t8=false/Enum.AssetFetchStatus.None
+84858732551078=Enum.AssetFetchStatus.None
+84858732551078_t2=false/Enum.AssetFetchStatus.None
+84858732551078_t4=false/Enum.AssetFetchStatus.None
+84858732551078_t6=false/Enum.AssetFetchStatus.None
+84858732551078_t8=false/Enum.AssetFetchStatus.None
+preload=true:nil
+STOPPED

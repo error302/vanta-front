@@ -1,0 +1,7 @@
+PLANT before=0.0050 after=0.0000
+PARTS 58 plantedZ=0.0000
+RENDER NACRE_rest_front.png
+RENDER NACRE_rest_threequarter.png
+RENDER NACRE_rest_rear.png
+RENDER NACRE_rest_face.png
+SAVED C:\Users\user\Desktop\VANTA_FRONT_AGENT_PACK\local-work\art-sources\VANTA_FRONT_OPERATOR_NACRE\NACRE_review.blend

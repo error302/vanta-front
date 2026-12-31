@@ -1,0 +1,81 @@
+VANTA FRONT — OPERATOR-03 / ECHO legacy operator candidate
+License receipt and build record
+Date: 2026-12-25 (local build clock)
+Ticket: OPERATOR-03
+Candidate name: ECHO (legacy Rocketbox Male_Adult_04 repair)
+Local only: no Roblox upload, no publish, no new experience, no paid service, no codebase or menu change.
+
+=== SOURCE 1 — Microsoft Rocketbox Male_Adult_04 (mesh, rig, authored surfaces, motion) ===
+Source folder (preserved, untouched): local-work/art-sources/ROCKETBOX_MIT_REVIEW/
+License: MIT, Copyright (c) 2020 Microsoft (SOURCE_LICENSE_MIT.md copy)
+Original URL:
+  https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Avatars/Adults/Male_Adult_04
+  https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md
+Original files read-only; SHA-256 verified equal to SHA256SUMS.txt:
+  Export/Male_Adult_04.fbx
+    fe0d026bc59e7d7ea8f4049edf77ee8040e050224b44a10fb4727b9b3d6efba0
+  Textures/m006_body_color.tga
+    8dd7a0a1de383bd295f9f6f42b4ab484b2afa4ab920521a161bd18b18c3aae0f
+  Textures/m006_body_normal.tga
+    1d5062e2c5012bca62c2090cf064c8e2d335daafb0ab62b431e47c628ad781a7
+  Textures/m006_body_specular.tga
+    f3b693a9e7a6090f01a6e6f199eb9d53ba0b3f236ca596074fcb915d5bcfbc1f
+  Textures/m006_head_color.tga
+    e889edd96192a396efec0bf0baed370fdff4a8d3b2efdc3809722eb19cd21941
+  Textures/m006_head_normal.tga
+    ca51b8fd271751dd5b58493038c0ac4496c3c51a986d69541723a680ccbcf91b
+  Textures/m006_head_specular.tga
+    dd4ca495955bab36c599030b880f78e8bb6f20d4112353298cdd8800d15a50ff
+  Textures/m006_opacity_color.tga
+    3c5656dbad4872676c9469f6da09690c0e891148394165dda11b265cb2b014c0
+Original LICENSE.md SHA-256: 17474e386e0b9e1a700cc3d06b2b0882a2c376d9c6b49c7f8274409b8f8d2352
+
+=== SOURCE 2 — KinemIQ / Quaternius motion (idle + walk only) ===
+Source folder (preserved, untouched): local-work/art-sources/KINEMIQ_CC0_NEUTRAL_LOCmotion/
+License: CC0 1.0 (Universal Animation Library by Quaternius; retarget/export by KinemIQ)
+Original URLs: https://huggingface.co/datasets/Kinemiq/free-game-animations
+  https://quaternius.com/packs/universalanimationlibrary.html
+Files used (SHA-256):
+  Idle_relaxed.glb   b17c79cd81730ac55c99d8adb53ad37d32bc270a9b7e4dd248f0d02d81add7cb
+  Walk_forwards.glb  24413d093c5affdfd60706282bcfcace7a4aa6446f8d2ccc4513d1e7e2bacc45
+No mannequin mesh used. No combat/run/crouch clips used.
+
+=== CANDIDATE OUTPUTS (local, not uploaded) ===
+candidate/ECHO_candidate.blend  (604,260 bytes)
+  SHA-256 d4254546365f68af60c9a463c0999c660a316d8d129a0383772f43e55525ce11
+  Actions: ECHO_Idle (frames 0..75 @ 30 fps), ECHO_Walk (frames 0..39 @ 30 fps)
+  Textures link by relative path to preserved ROCKETBOX_MIT_REVIEW/Textures/ (7 files, all resolved)
+candidate/ECHO_candidate.glb  (32,512,580 bytes)
+  SHA-256 02613842c94f8a2899d185eb946b2d5f04822c7f2e63175af708aaf9a6638945
+  1 skin (80 joints), 1 character mesh (3 primitives), 3 materials, 7 embedded PNG 2048x2048,
+  animations ECHO_Idle and ECHO_Walk.
+
+Renders (Blender 5.3 EEVEE, real renders, local only):
+  renders/ECHO_rest_front.png           e50be717d5a7bdfaf9509f73b9875c1501d7faef37e9990eb1ce13be2bcea1f6
+  renders/ECHO_rest_threequarter.png    85cd340ee55613831952edea3ec2c0a238fbaaf241f7d13f3274f28b38f9ff0c
+  renders/ECHO_idle_front.png           b6f7feffdfc478d2cccb8018586be79790986ea5a738c701eb36f835fda9510e
+  renders/ECHO_idle_threequarter.png    b5d5990fa95b474b058e614c161fb6d6123923ab8cea41db5a5472b1f02aa0ff
+  renders/ECHO_idle_frame43.png         df71ee8a610c7deaaed4c4dae7c327ec9c10792826545e1eb9a1369bf0f2d1d2
+  renders/ECHO_walk_frame16.png         36c6e7000a906027523ce765fe3a4549846cd75c588b57c67c7ac19e09aedacb
+  renders/ECHO_walk_frame31.png         0d60886926d2ead832821e7ac65f32d49b11228b2f3b2398e46a6067d5e887f0
+  renders/ECHO_deform_contact.png       993d6bdc91ec1853d715f0303fb0fb800e9f0e8fef5cea42f8efc2bdf10f0550
+
+Scripts (local-work/art-sources/OPERATOR-03_ECHO_CANDIDATE/scripts/):
+  build_echo_candidate.py  121879b8bfa89adb72c84a88ce2c0de8a1c58c5269f2328488332d5d37c10dfe
+  verify_echo.py           cdbfd7e3d363fe3d08f49934f25b09b8112b1192e741ea7bcce6f7d81fea5ebf
+  render_echo.py           4ab7c5fa6fb891b32281c2d3cc08abe4b1c8bcbaeb4923daa1b9f57533abeab3
+  compose_contact.py       da7d5e0f31806c8553d29ac929f574ae31ea144775b16970290a3ceb3220309a
+  inspect_source.py        e06e6b8d84330166ed0988dedb4f9a0bc14cc3c7e4c49d941a3d83fb33c3889c
+  inspect_clips.py         87b9a9f18e7d4c9a619ecf64c36385dec391aaea8557a2ff36bf7c69004c26e2
+
+Repair parameters: upper-arm abduction 4.0 deg, elbow flexion 6.0 deg,
+per-frame ground planting to Z=0, all 80 native Rocketbox bones retained.
+Measured: 0 hand vertices inside torso in all 76 idle + 40 walk frames;
+nearest hand-to-torso 84.47 mm (idle) and 81.27 mm (walk);
+baseline OPERATOR-01 blend had 687 (idle) and 303 (walk) hand vertices inside torso.
+Inclusive bbox: x -0.3879..0.4200, y -0.4952..0.4856, z -0.0000..1.8669 m.
+
+No Roblox upload, no publish, no new experience or sibling folder, no paid service,
+no codebase/menu/asset-original changes. No weapons. Lobby ZERO unchanged.
+Limitations: no Studio import or runtime verification; no visor or texture repaint
+(authored MIT surfaces kept); source palette keeps brown cargo trousers and accent tee.

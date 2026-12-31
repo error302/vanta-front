@@ -1,0 +1,1877 @@
+diff --git a/src/client/menu/Screens.luau b/src/client/menu/Screens.luau
+--- a/src/client/menu/Screens.luau
++++ b/src/client/menu/Screens.luau
+@@ -6,6 +6,7 @@
+ local ContentProvider = game:GetService("ContentProvider")
+ local shared = ReplicatedStorage:WaitForChild("shared")
+ local MenuTheme = require(shared:WaitForChild("Config"):WaitForChild("MenuTheme"))
++local mapImages: { [string]: number } = require(shared:WaitForChild("Config"):WaitForChild("BrandAssets")).MapImages
+ local MenuData = require(shared:WaitForChild("MenuData"))
+ local MenuState = require(shared:WaitForChild("MenuState"))
+ local RankData = require(shared:WaitForChild("RankData"))
+@@ -234,10 +235,16 @@
+ 		return
+ 	end
+ 	local harbor = selected == "DeadHarbor"
+-	local rotation = require(shared.MapRotationConfig).Get(ReplicatedStorage:GetAttribute("VFRotationMap"))
+-	local spec = require(shared.GameModeConfig).Get(Armory.mode())
+-	local title = if harbor and rotation then rotation.name else map.name
++	local versus = harbor and ReplicatedStorage:GetAttribute("VFPvP") == true
+ 	local queued = profile.queue == "queued"
++	local rotationMap = if versus then ReplicatedStorage:GetAttribute("VFRotationMap") or "DeadHarbor" else "DeadHarbor"
++	local rotation = require(shared.MapRotationConfig).Get(rotationMap)
++	local title = if not harbor then "Foundry" elseif rotation then rotation.name else map.name
++	local mode = if versus then ReplicatedStorage:GetAttribute("VFMatchMode") else Armory.mode()
++	local spec = require(shared.GameModeConfig).Get(mode)
++	local briefingMode = if not harbor then "PRACTICE"
++		elseif versus or queued then string.upper(spec.label)
++		else "SOLO RELAY"
+ 	local expanded = ctx.state.playlistExpanded
+ 	local catalog = require(shared.TrialArsenal)
+ 	local primary = catalog.get(player:GetAttribute("VFTrialPrimary") or profile.primary)
+@@ -277,15 +284,10 @@
+ 		return label
+ 	end
+ 
+-	-- Dedicated full-content playlist selection view -------------------------
+-	-- Expanded state replaces the whole home composition: opaque slate scrim,
+-	-- a fixed BACK control, a compact location/mode selector and a map gallery
+-	-- that shows every original rotation map on the first screen. Rotation
+-	-- cards stay passive. Selection still applies immediately through the
+-	-- existing state callbacks. Image slots stay empty until a verified asset
+-	-- ID exists; no placeholder render is drawn.
++	-- Keep deployment destinations separate from the server's rotation previews.
+ 	if expanded then
+-		local fit = MenuTheme.PlaylistLayout(w, h)
++		local rotationList = require(shared.MapRotationConfig).List()
++		local fit = MenuTheme.PlaylistLayout(w, h, #rotationList)
+ 		local view = Components.Frame(parent, {
+ 			name = "PlaylistOverlay",
+ 			size = UDim2.fromScale(1, 1),
+@@ -309,16 +311,34 @@
+ 				rebuild()
+ 			end,
+ 		})
++		local actionW = if w < 540 then 88 else 156
++		Components.Button(view, {
++			name = "DeploySelected",
++			text = if queued then "CANCEL" else "DEPLOY",
++			size = UDim2.fromOffset(actionW, fit.backHeight),
++			position = UDim2.new(1, -fit.pad - actionW, 0, 4),
++			primary = true,
++			textSize = math.max(13, body),
++			onActivate = function()
++				if queued then
++					ctx.actions.queue("cancel")
++				else
++					ctx.state.playlistExpanded = false
++					ctx.actions.deploy(selected)
++				end
++			end,
++		})
+ 		local titleLabel = Components.Label(view, {
+ 			name = "PlaylistTitle",
+-			text = "PLAYLIST   //   " .. string.upper(title),
+-			size = UDim2.new(1, -(fit.pad * 2 + fit.backWidth + 12), 0, fit.backHeight),
++			text = if w < 420 then "MAPS" else "DESTINATION",
++			size = UDim2.new(1, -(fit.pad * 2 + fit.backWidth + actionW + 20), 0, fit.backHeight),
+ 			position = UDim2.fromOffset(fit.pad + fit.backWidth + 12, 4),
+ 			color = theme.Text,
+ 			font = MenuTheme.Font.Display,
+ 			textSize = math.clamp(fs(ctx, if compact then 18 else 24), 14, 28),
+ 			truncate = Enum.TextTruncate.AtEnd,
+ 		})
++		titleLabel.Visible = w >= 288
+ 		titleLabel.FontFace = Components.Face(Enum.FontWeight.Heavy)
+ 		local bodyScroll = Instance.new("ScrollingFrame")
+ 		bodyScroll.Name = "PlaylistScroll"
+@@ -348,23 +368,24 @@
+ 		})
+ 		selector.LayoutOrder = 1
+ 		local locationKeys: { string } = { "DeadHarbor", "TrainingFacility" }
+-		local locationLabels: { string } = { "HARBOR", "PRACTICE" }
++		local locationLabels = { if versus and rotation then string.upper(rotation.name) else "DEAD HARBOR", "FOUNDRY" }
+ 		for i, key in locationKeys do
+ 			local chosen = key == selected
+ 			local available = not queued and MenuData.InBuild(key, active, practice)
+-			local statusText = if chosen
+-				then "SELECTED"
+-				elseif queued then "LOCKED"
++			local statusText = if queued then "LOCKED"
+ 				elseif not available then "UNAVAILABLE"
+-				else ""
++				elseif key == "TrainingFacility" then "PRACTICE"
++				elseif versus then "MULTIPLAYER"
++				elseif w < 460 then "SOLO / PVP"
++				else "SOLO RELAY   /   MULTIPLAYER"
+ 			local tile = Components.Button(selector, {
+ 				name = "Map_" .. key,
+ 				text = "",
+ 				size = UDim2.fromOffset(fit.locationWidth, fit.locationHeight),
+ 				position = UDim2.fromOffset((i - 1) * (fit.locationWidth + fit.locationGap), 0),
+-				disabled = queued or not MenuData.InBuild(key, active, practice),
++				disabled = not available,
+ 				textSize = small,
+-				primary = chosen,
++				primary = false,
+ 				accent = if chosen then theme.Amber else theme.Line,
+ 				onActivate = function()
+ 					ctx.state.deployMap = key
+@@ -376,32 +397,52 @@
+ 				name = "LocationName",
+ 				text = locationLabels[i],
+ 				size = UDim2.new(1, -16, 0, 20),
+-				position = UDim2.fromOffset(8, 3),
+-				color = if chosen then theme.Ink else theme.Text,
++				position = UDim2.fromOffset(12, if w < 700 then 6 else 10),
++				color = if chosen then theme.Amber else theme.Text,
+ 				font = MenuTheme.Font.Heading,
+-				textSize = math.max(12, small),
++				textSize = if w < 460 then 13 else 17,
+ 				truncate = Enum.TextTruncate.AtEnd,
+ 			})
+ 			nameLabel.FontFace = Components.Face(Enum.FontWeight.Bold)
+-			if statusText ~= "" then
+-				Components.Label(tile, {
+-					name = "LocationStatus",
+-					text = statusText,
+-					size = UDim2.new(1, -16, 0, 14),
+-					position = UDim2.fromOffset(8, 23),
+-					color = if chosen then theme.Ink else theme.Dim,
+-					font = MenuTheme.Font.Mono,
+-					textSize = 11,
+-					truncate = Enum.TextTruncate.AtEnd,
++			Components.Label(tile, {
++				name = "LocationStatus",
++				text = statusText,
++				size = UDim2.new(1, -18, 0, 16),
++				position = UDim2.fromOffset(12, if w < 700 then 26 else 34),
++				color = theme.Muted,
++				font = MenuTheme.Font.Mono,
++				textSize = 11,
++			})
++			if chosen then
++				Components.Frame(tile, {
++					name = "Selected",
++					size = UDim2.new(0, 3, 1, -12),
++					position = UDim2.fromOffset(1, 6),
++					color = theme.Amber,
+ 				})
+ 			end
+ 		end
+ 
++		local showModes = harbor and not versus and not queued
++		if not showModes then
++			selector.Size = UDim2.new(1, 0, 0, fit.locationHeight)
++		end
++		local modeHeading = Components.Label(selector, {
++			name = "ModeHeading",
++			text = "MULTIPLAYER PREFERENCE",
++			position = UDim2.fromOffset(0, fit.locationHeight + 7),
++			size = UDim2.new(1, 0, 0, 18),
++			color = theme.Muted,
++			font = MenuTheme.Font.Mono,
++			textSize = 11,
++		})
++		modeHeading.Visible = showModes
+ 		local modeGrid = Instance.new("Frame")
+ 		modeGrid.Name = "ModeGridHost"
+ 		modeGrid.BackgroundTransparency = 1
+ 		modeGrid.BorderSizePixel = 0
+-		modeGrid.Position = UDim2.fromOffset(fit.modeStartX, if fit.selectorSingle then 0 else fit.locationHeight + 6)
++		modeGrid.Visible = showModes
++		modeGrid.Position = UDim2.fromOffset(0, fit.locationHeight + 30)
+ 		local modeRows = math.ceil(6 / fit.modeColumns)
+ 		modeGrid.Size = UDim2.fromOffset(
+ 			fit.modeColumns * fit.modeWidth + (fit.modeColumns - 1) * fit.modeGap,
+@@ -441,48 +482,13 @@
+ 
+ 		local galleryLabel = Components.Label(bodyScroll, {
+ 			name = "GalleryTitle",
+-			text = "MAP GALLERY",
+-			size = UDim2.new(1, 0, 0, 14),
++			text = if w < 410 then "PVP ROTATION  /  SERVER PICK" else "MULTIPLAYER ROTATION   /   SERVER SELECTS MAP",
++			size = UDim2.new(1, 0, 0, 22),
+ 			color = theme.Muted,
+ 			font = MenuTheme.Font.Mono,
+ 			textSize = 11,
+ 		})
+ 		galleryLabel.LayoutOrder = 2
+-		local rotationMap = ReplicatedStorage:GetAttribute("VFRotationMap") or "DeadHarbor"
+-		local rotationList: { any } = require(shared.MapRotationConfig).List()
+-		type GalleryEntry = {
+-			id: string,
+-			name: string,
+-			slot: string,
+-			caption: string,
+-			practice: boolean,
+-		}
+-		local galleryEntries: { GalleryEntry } = {}
+-		for _, entry in rotationList do
+-			galleryEntries[#galleryEntries + 1] = {
+-				id = entry.id,
+-				name = entry.name,
+-				slot = string.upper(entry.environment),
+-				caption = string.upper(entry.atmosphere),
+-				practice = false,
+-			}
+-		end
+-		galleryEntries[#galleryEntries + 1] = {
+-			id = "TrainingFacility",
+-			name = "Foundry",
+-			slot = "TRAINING FACILITY",
+-			caption = "PRACTICE",
+-			practice = true,
+-		}
+-		-- Exact approved private map photographs; loaded successfully using
+-		-- ImageLabel instances in the canonical Studio place.
+-		local GALLERY_IMAGES: { [string]: string } = {
+-			DeadHarbor = "rbxassetid://116781062412309",
+-			Gridshift = "rbxassetid://84858732551078",
+-			SectorZero = "rbxassetid://113045935845677",
+-			TheGrid = "rbxassetid://83607953473635",
+-			BlackoutPier = "rbxassetid://122632237433175",
+-		}
+ 		local function addImageSlot(host: Instance, id: string, slotText: string, visualHeight: number)
+ 			local slot = Components.Frame(host, {
+ 				name = "Visual",
+@@ -492,7 +498,8 @@
+ 				transparency = 0,
+ 			})
+ 			slot.ClipsDescendants = true
+-			local verified = GALLERY_IMAGES[id]
++			local assetId = mapImages[id]
++			local verified = if assetId and assetId > 0 then "rbxassetid://" .. tostring(assetId) else nil
+ 			local image = Instance.new("ImageLabel")
+ 			image.Name = "ImageSlot"
+ 			image.BackgroundTransparency = 1
+@@ -500,23 +507,23 @@
+ 			image.Size = UDim2.fromScale(1, 1)
+ 			image.ScaleType = Enum.ScaleType.Crop
+ 			image.Image = verified or ""
+-			image.Visible = false
++			image.Visible = verified ~= nil
++			image.ZIndex = 5 -- keep decoding above the fallback, even on a slow connection
+ 			image.Parent = slot
+ 			slot:SetAttribute("ImageDelivery", if verified then "loading" else "text-fallback")
+ 			-- A deliberately designed typographic fallback, not a misleading
+ 			-- screenshot. Retain the actual asset slot for verified images.
+-			local palettes: { [string]: { Color3 } } = {
+-				DeadHarbor = { Color3.fromHex("263D44"), Color3.fromHex("BB9670") },
+-				Gridshift = { Color3.fromHex("2A344D"), Color3.fromHex("84A4D2") },
+-				SectorZero = { Color3.fromHex("303C36"), Color3.fromHex("9BB9A5") },
+-				TheGrid = { Color3.fromHex("423A4A"), Color3.fromHex("C5AECF") },
+-				BlackoutPier = { Color3.fromHex("402C32"), Color3.fromHex("D1A593") },
+-				TrainingFacility = { Color3.fromHex("163B40"), theme.Cyan },
++			local palettes: { [string]: { string } } = {
++				DeadHarbor = { "263D44", "BB9670" },
++				Gridshift = { "2A344D", "84A4D2" },
++				SectorZero = { "303C36", "9BB9A5" },
++				TheGrid = { "423A4A", "C5AECF" },
++				BlackoutPier = { "402C32", "D1A593" },
+ 			}
+ 			local palette = palettes[id] or { theme.Raised, theme.Muted }
+ 			slot.BackgroundColor3 = Color3.new(1, 1, 1)
+ 			local gradient = Instance.new("UIGradient")
+-			gradient.Color = ColorSequence.new(palette[1], theme.Ink)
++			gradient.Color = ColorSequence.new(Color3.fromHex(palette[1]), Color3.fromHex(theme.Ink))
+ 			gradient.Rotation = 28
+ 			gradient.Parent = slot
+ 			local eyebrow = Components.Label(slot, {
+@@ -544,34 +551,38 @@
+ 			plaque.TextYAlignment = Enum.TextYAlignment.Center
+ 			local marker = Instance.new("Frame")
+ 			marker.Name = "LocationAccent"
+-			marker.BackgroundColor3 = palette[2]
++			marker.BackgroundColor3 = Color3.fromHex(palette[2])
+ 			marker.BorderSizePixel = 0
+ 			marker.Size = UDim2.fromOffset(24, 2)
+ 			marker.Position = UDim2.new(0, 10, 1, -7)
+ 			marker.Parent = slot
+ 			if verified then
++				-- A successful fetch alone can precede decoding. Leave the card
++				-- readable through failures and also accept late image delivery.
++				local function display()
++					local loaded = image.IsLoaded
++					eyebrow.Visible = not loaded
++					plaque.Visible = not loaded
++					marker.Visible = not loaded
++					slot:SetAttribute("ImageDelivery", if loaded then "loaded" else "text-fallback")
++				end
++				image:GetPropertyChangedSignal("IsLoaded"):Connect(display)
+ 				task.spawn(function()
+-					local ready = false
+-					local ok = pcall(function()
+-						-- Instance input preserves the image's content type; raw
+-						-- strings falsely failed in the canonical Studio probe.
+-						ContentProvider:PreloadAsync({ image }, function(uri, status)
+-							if uri == verified and status == Enum.AssetFetchStatus.Success then
+-								ready = true
+-							end
+-						end)
++					pcall(function()
++						ContentProvider:PreloadAsync({ image })
+ 					end)
+-					if not image.Parent or slot.Parent ~= host then
+-						return
++					-- Some clients do not signal IsLoaded when decoding finishes.
++					for _ = 1, 40 do
++						if not image.Parent or slot.Parent ~= host then
++							return
++						end
++						if image.IsLoaded then
++							break
++						end
++						task.wait(0.1)
+ 					end
+-					if ok and (ready or image.IsLoaded) then
+-						image.Visible = true
+-						eyebrow.Visible = false
+-						plaque.Visible = false
+-						marker.Visible = false
+-						slot:SetAttribute("ImageDelivery", "loaded")
+-					else
+-						slot:SetAttribute("ImageDelivery", "text-fallback")
++					if image.Parent then
++						display()
+ 					end
+ 				end)
+ 			end
+@@ -589,25 +600,25 @@
+ 		galleryLayout.FillDirectionMaxCells = fit.galleryColumns
+ 		galleryLayout.SortOrder = Enum.SortOrder.LayoutOrder
+ 		galleryLayout.Parent = galleryGrid
+-		for i, entry in galleryEntries do
+-			local picked = not entry.practice and entry.id == rotationMap
+-			local accent = if picked then theme.Amber elseif entry.practice then theme.Cyan else theme.Line
++		for i, entry in rotationList do
++			local picked = versus and entry.id == rotationMap
++			local accent = if picked then theme.Amber else theme.Line
+ 			local cardFrame = Components.Frame(galleryGrid, {
+ 				name = "Gallery_" .. entry.id,
+ 				size = UDim2.fromOffset(fit.cardWidth, fit.cardHeight),
+ 				color = theme.Raised,
+-				transparency = if entry.practice then 0 else 0.08,
++				transparency = 0.08,
+ 				radius = MenuTheme.Radius.Tile,
+ 			})
+ 			cardFrame.LayoutOrder = i
+-			Components.Stroke(cardFrame, accent, if picked or entry.practice then 0.2 else 0.6, 1)
+-			addImageSlot(cardFrame, entry.id, entry.slot, fit.visualHeight)
++			Components.Stroke(cardFrame, accent, if picked then 0.2 else 0.6, 1)
++			addImageSlot(cardFrame, entry.id, string.upper(entry.environment), fit.visualHeight)
+ 			local nameLabel = Components.Label(cardFrame, {
+ 				name = "MapName",
+ 				text = string.upper(entry.name),
+ 				size = UDim2.new(1, -16, 0, 20),
+ 				position = UDim2.fromOffset(8, fit.visualHeight + 4),
+-				color = if picked then theme.Amber elseif entry.practice then theme.Cyan else theme.Text,
++				color = if picked then theme.Amber else theme.Text,
+ 				font = MenuTheme.Font.Heading,
+ 				textSize = math.clamp(fs(ctx, if compact then 12 else 14), 11, 14),
+ 				truncate = Enum.TextTruncate.AtEnd,
+@@ -615,10 +626,10 @@
+ 			nameLabel.FontFace = Components.Face(Enum.FontWeight.Bold)
+ 			Components.Label(cardFrame, {
+ 				name = "MapCaption",
+-				text = entry.caption,
++				text = if picked then "IN PROGRESS" else string.upper(entry.atmosphere),
+ 				size = UDim2.new(1, -16, 0, 14),
+ 				position = UDim2.fromOffset(8, fit.visualHeight + 25),
+-				color = if entry.practice then theme.Cyan else theme.Dim,
++				color = theme.Muted,
+ 				font = MenuTheme.Font.Mono,
+ 				textSize = 11,
+ 				truncate = Enum.TextTruncate.AtEnd,
+@@ -650,11 +661,13 @@
+ 	-- Keep the briefing on the left at every stacked size so the hero face
+ 	-- stays in the right band instead of sitting under a full-width strip.
+ 	local stacked = w < 620
++	local portrait = w < h and stacked
+ 	local tight = stacked and h < 160
+-	local briefingW = if stacked
+-		then math.clamp(math.round(w * 0.42), 168, 236)
++	local briefingW = if portrait
++		then math.floor(w * 0.59)
++		elseif stacked then math.clamp(math.round(w * 0.42), 168, 236)
+ 		else math.clamp(math.round(w * 0.30), 188, 360)
+-	local panelTop = if tight then 2 else math.round(h * 0.035)
++	local panelTop = if portrait or tight then 2 else math.round(h * 0.035)
+ 	local briefingH = if tight then 52 else 69
+ 	local briefing = Components.Frame(parent, {
+ 		name = "Briefing",
+@@ -665,14 +678,24 @@
+ 		radius = MenuTheme.Chrome.Radius,
+ 	})
+ 	local changeW = if stacked then 56 else 68
+-	local titleWidth = 0.93 - (changeW + 14) / briefingW
+-	text(briefing, string.upper(title), 0.07, if tight then 6 else 12, titleWidth, heading + 6, heading + 2, theme.Text)
++	local shortTitle = briefingW < 248
++	local titleWidth = 0.93 - (changeW + 10) / briefingW
++	text(
++		briefing,
++		string.upper(title),
++		0.07,
++		if tight then 6 else 12,
++		titleWidth,
++		heading + 6,
++		if shortTitle then 14 else heading + 2,
++		theme.Text
++	)
+ 	local accent = Instance.new("Frame")
+ 	accent.Name = "BriefingRule"
+ 	accent.BorderSizePixel = 0
+ 	accent.BackgroundColor3 = Color3.fromHex(theme.Amber)
+ 	accent.Size = UDim2.fromOffset(32, 2)
+-	accent.Position = UDim2.fromOffset(14, if tight then 28 else 40)
++	accent.Position = UDim2.new(0.07, 0, 0, if tight then 28 else 40)
+ 	accent.Parent = briefing
+ 	Components.Button(briefing, {
+ 		name = "OpenPlaylist",
+@@ -689,7 +712,7 @@
+ 	})
+ 	text(
+ 		briefing,
+-		"MODE: " .. string.upper(if harbor then spec.label else "PRACTICE"),
++		"MODE: " .. briefingMode,
+ 		0.07,
+ 		if tight then 32 else 48,
+ 		0.86,
+@@ -702,8 +725,9 @@
+ 	-- in the centre band instead of sitting behind a full-width action bar.
+ 	-- Narrow PLAY keeps DEPLOY on the right, but the previous 240 px bar
+ 	-- covered the operator. Cap the action column so the hero stays readable.
+-	local rightW = if tight
+-		then math.clamp(math.round(w * 0.34), 148, 176)
++	local rightW = if portrait
++		then math.floor(w * 0.48)
++		elseif tight then math.clamp(math.round(w * 0.34), 148, 176)
+ 		elseif stacked then math.clamp(math.round(w * 0.34), 164, 200)
+ 		else math.clamp(math.round(w * 0.225), 168, 320)
+ 	local deployH = if tight
+@@ -711,20 +735,22 @@
+ 		elseif stacked then math.clamp(math.round(h * 0.12), 36, 46)
+ 		else math.clamp(math.round(h * 0.115), 42, 68)
+ 	-- Two compact rows need 50px; three 16px rows need 58px with padding.
+-	local kitH = if tight
++	local kitH = if portrait
+ 		then 54
++		elseif tight then 54
+ 		elseif stacked then math.max(58, math.round(h * 0.20))
+ 		else math.clamp(math.round(h * 0.12), 58, 72)
+-	local marginR = if stacked then 6 else math.round(w * 0.032)
++	local marginR = if portrait then 2 elseif stacked then 6 else math.round(w * 0.032)
+ 	-- Footer band stays inside the safe area so the launch caption and
+ 	-- session strip never touch the screen edge.
+-	local marginB = if tight
+-		then 10
++	local marginB = if portrait
++		then 38
++		elseif tight then 10
+ 		elseif stacked then math.max(28, math.round(h * 0.075))
+ 		else math.max(44, math.round(h * 0.085))
+ 	-- Social is independent of the map card, aligned with its top edge.
+ 	-- A compact closed state protects the hero and avoids eager presence calls.
+-	local socialW = math.min(rightW + (if stacked then 0 else 24), math.max(126, w - briefingW - marginR - 16))
++	local socialW = math.min(rightW, math.max(88, w - briefingW - marginR - 12))
+ 	local socialH = if tight then 30 else 40
+ 	local social = Components.Frame(parent, {
+ 		name = "TopRightSocial",
+@@ -738,20 +764,22 @@
+ 	local friendsButton: TextButton
+ 	friendsButton = Components.Button(social, {
+ 		name = "FriendsInvite",
+-		text = if partyKnown then string.format("SQUAD %d  /  + FRIENDS", squadCount) else "PARTY --  /  + FRIENDS",
+-		size = UDim2.new(1, -8, 1, -6),
+-		position = UDim2.fromOffset(4, 3),
++		text = if portrait
++			then "+ FRIENDS"
++			elseif partyKnown then string.format("SQUAD %d  /  + FRIENDS", squadCount)
++			else "PARTY --  /  + FRIENDS",
++		size = UDim2.fromScale(1, 1),
+ 		transparent = true,
+ 		textSize = small,
+ 		onActivate = function()
+ 			local room = h - panelTop - marginB - deployH - kitH - 24
+ 			-- Very short viewports use a transient right-aligned overlay instead
+ 			-- of squeezing the online list into an unreadable few pixels.
+-			local available = if room >= 110 then room else h - panelTop - 6
++			local available = if room >= 132 then room else h - panelTop - 6
+ 			FriendsPanel.Open(
+ 				parent,
+ 				friendsButton,
+-				socialW,
++				math.min(w - marginR, math.max(230, socialW)),
+ 				ctx.actions.toast,
+ 				marginR,
+ 				panelTop,
+@@ -801,11 +829,13 @@
+ 	)
+ 	launch.Position = UDim2.new(1, -marginR - rightW, 1, -marginB + 3)
+ 	launch.Size = UDim2.fromOffset(rightW, 12)
+-	launch.Visible = not tight
++	launch.Visible = queued and not tight and not portrait
+ 	local kit = Components.Frame(parent, {
+ 		name = "EquippedKit",
+ 		size = UDim2.fromOffset(rightW, kitH),
+-		position = UDim2.new(1, -marginR, 1, -marginB - deployH - 12),
++		position = if portrait
++			then UDim2.new(0, rightW + 2, 1, -marginB)
++			else UDim2.new(1, -marginR, 1, -marginB - deployH - 12),
+ 		anchor = Vector2.new(1, 1),
+ 		color = theme.Ink,
+ 		transparency = 0.16,
+@@ -813,7 +843,7 @@
+ 	})
+ 	if tight or stacked then
+ 		text(kit, primary.kind, 0.08, 8, 0.84, 18, small, theme.Muted)
+-		text(kit, primary.name .. "   Ã‚Â·   " .. secondary.name, 0.08, 30, 0.84, 20, small, theme.Text)
++		text(kit, primary.name .. "   ·   " .. secondary.name, 0.08, 30, 0.84, 20, small, theme.Text)
+ 	else
+ 		for index, row in { { "CLASS", primary.kind }, { "PRIMARY", primary.name }, { "SECONDARY", secondary.name } } do
+ 			local rowH = math.max(16, math.floor((kitH - 10) / 3))
+@@ -830,8 +860,8 @@
+ 		local last = ctx.lastResult()
+ 		local panel = Components.Frame(parent, {
+ 			name = "LastMatch",
+-			size = UDim2.fromOffset(math.clamp(math.round(w * 0.34), 210, 430), 62),
+-			position = UDim2.new(0, 2, 1, -66),
++			size = UDim2.fromOffset(if portrait then w - 4 else math.clamp(math.round(w * 0.34), 210, 430), 62),
++			position = UDim2.new(0, 2, 1, if portrait then -marginB - math.max(kitH, deployH) - 68 else -66),
+ 			color = theme.GlassDeep,
+ 			transparency = MenuTheme.Chrome.DeepTransparency,
+ 			radius = MenuTheme.Chrome.Radius,
+@@ -911,7 +941,7 @@
+ 	local rankProgress = RankData.Progress(profile.xp)
+ 	local form = MenuTheme.Form(ctx.layout.width, ctx.layout.height)
+ 	local compact = form.compact
+-	local rank = card(ctx, list, if compact then 58 else 126)
++	local rank = card(ctx, list, if compact then 80 else 126)
+ 	Components.Label(rank, {
+ 		text = string.format("LEVEL %d   /   %s", progress.level, string.upper(progress.tier)),
+ 		size = UDim2.new(1, -32, 0, if compact then 22 else 28),
+@@ -929,7 +959,7 @@
+ 		textSize = fs(ctx, 11),
+ 	})
+ 	local rail, fill = Components.Bar(rank, 300, math.max(5, px(ctx, 6)), MenuTheme.Color.Cyan)
+-	rail.Position = UDim2.fromOffset(16, if compact then 42 else 68)
++	rail.Position = UDim2.fromOffset(16, if compact then 48 else 68)
+ 	rail.Size = UDim2.new(1, -32, 0, math.max(5, px(ctx, 6)))
+ 	fill.Size = UDim2.fromScale(progress.fraction, 1)
+ 	Components.Label(rank, {
+@@ -937,7 +967,7 @@
+ 			then string.format("NEXT   %s   //   %d XP remaining", rankProgress.next.name, rankProgress.xpToNext)
+ 			else "MAXIMUM RANK REACHED",
+ 		size = UDim2.new(1, -32, 0, 16),
+-		position = UDim2.fromOffset(16, if compact then 48 else 82),
++		position = UDim2.fromOffset(16, if compact then 56 else 82),
+ 		color = MenuTheme.Color.Amber,
+ 		font = MenuTheme.Font.Mono,
+ 		textSize = fs(ctx, 10),
+@@ -956,8 +986,8 @@
+ 	-- The full ladder, so a player can read what each level band means.
+ 	local ladderCols = if compact and form.wide then 2 else 1
+ 	local ladderRows = math.ceil(#RankData.Ladder / ladderCols)
+-	local ladderStep = if compact then 16 else 30
+-	local ladder = card(ctx, list, 32 + ladderRows * ladderStep)
++	local ladderStep = if compact then 23 else 30
++	local ladder = card(ctx, list, 40 + ladderRows * ladderStep)
+ 	Components.Label(ladder, {
+ 		text = "RANK LADDER",
+ 		size = UDim2.new(1, -32, 0, 20),
+@@ -982,13 +1012,13 @@
+ 		})
+ 		Components.Label(ladder, {
+ 			text = string.format("%s   /   LV %d+", band.name, band.minLevel),
+-			size = UDim2.new(if ladderCols == 2 then 0.28 else 0.4, -32, 0, 20),
++			size = if compact then UDim2.new(1 / ladderCols, -112, 0, 20) else UDim2.new(0.4, -32, 0, 20),
+ 			position = UDim2.new(x0, 32, 0, rowY),
+ 			color = if active then MenuTheme.Color.Text else MenuTheme.Color.Muted,
+ 			font = MenuTheme.Font.Heading,
+ 			textSize = fs(ctx, 12),
+ 		})
+-		if ladderCols == 1 then
++		if not compact then
+ 			Components.Label(ladder, {
+ 				text = band.motto,
+ 				size = UDim2.new(0.4, 0, 0, 22),
+@@ -1001,7 +1031,7 @@
+ 		end
+ 		Components.Label(ladder, {
+ 			text = if active then "CURRENT" elseif passed then "PASSED" else "LOCKED",
+-			size = UDim2.fromOffset(90, 20),
++			size = UDim2.fromOffset(64, 20),
+ 			position = UDim2.new(x0 + (if ladderCols == 2 then 0.5 else 1), -16, 0, rowY),
+ 			anchor = Vector2.new(1, 0),
+ 			color = if active
+@@ -1017,7 +1047,17 @@
+ 	local accuracy = if profile.shots > 0
+ 		then string.format("%d%%", math.floor(profile.hits / profile.shots * 100 + 0.5))
+ 		else "--"
+-	local stats = card(ctx, list, if compact then 52 else 96)
++	if ctx.layout.width < 620 then
++		local first = card(ctx, list, 82)
++		statTile(ctx, first, 0, 0.32, "Shots", tostring(profile.shots))
++		statTile(ctx, first, 0.34, 0.32, "Hits", tostring(profile.hits), MenuTheme.Color.Amber)
++		statTile(ctx, first, 0.68, 0.32, "Accuracy", accuracy, MenuTheme.Color.Cyan)
++		local second = card(ctx, list, 82)
++		statTile(ctx, second, 0, 0.49, "Matches", tostring(profile.matches))
++		statTile(ctx, second, 0.51, 0.49, "Credits", tostring(profile.credits))
++		return
++	end
++	local stats = card(ctx, list, if compact then 82 else 96)
+ 	local cols = { 0, 0.2, 0.4, 0.6, 0.8 }
+ 	statTile(ctx, stats, cols[1], 0.19, "Shots", tostring(profile.shots))
+ 	statTile(ctx, stats, cols[2], 0.19, "Hits", tostring(profile.hits), MenuTheme.Color.Amber)
+@@ -1394,7 +1434,7 @@
+ 	{
+ 		id = "VFColorblind",
+ 		label = "Color-blind palette",
+-		hint = "Status uses cyan and white instead of green and red. Labels stay.",
++		hint = "Cyan and white status labels.",
+ 		min = 0,
+ 		max = 1,
+ 		step = 1,
+@@ -1415,7 +1455,7 @@
+ 		min = 65,
+ 		max = 90,
+ 		step = 5,
+-		suffix = "Ã‚Â°",
++		suffix = "°",
+ 	},
+ 	{
+ 		id = "VFMenuPerspective",
+@@ -1519,7 +1559,7 @@
+ 			else card(ctx, host, rowHeight)
+ 		box.LayoutOrder = index
+ 		local actualHeight = if columns > 1 then gridRow else math.max(px(ctx, rowHeight), 54)
+-		-- One control cluster measured from the right edge: [Ã¢Ë†â€™] gap [value]
++		-- One control cluster measured from the right edge: [−] gap [value]
+ 		-- gap [+]. The label column stops 12 px before the minus button.
+ 		local stackedControls = columns == 4
+ 		local buttonWidth = if stackedControls then 32 else px(ctx, 44) + 16
+@@ -1672,7 +1712,7 @@
+ 		textSize = padTitleSize,
+ 	})
+ 	Components.Label(pad, {
+-		text = "Left stick Ã‚Â· Move     Right stick Ã‚Â· Look     A Ã‚Â· Jump     Start Ã‚Â· Lobby",
++		text = "Left stick · Move     Right stick · Look     A · Jump     Start · Lobby",
+ 		size = UDim2.new(1, -32, 0, padTextH),
+ 		position = UDim2.fromOffset(16, 10 + padTitleH + 2),
+ 		color = MenuTheme.Color.Muted,
+@@ -1689,7 +1729,7 @@
+ 			local short = string.gsub(key.Name, "^Button", "")
+ 			short = string.gsub(short, "^DPad", "D-Pad ")
+ 			local name = if action == "Pulse" then "Fire" elseif action == "Evade" then "Dive" else action
+-			table.insert(padParts, short .. " Ã‚Â· " .. name)
++			table.insert(padParts, short .. " · " .. name)
+ 		end
+ 	end
+ 	Components.Label(pad, {
+diff --git a/src/client/menu/LobbyStage.luau b/src/client/menu/LobbyStage.luau
+--- a/src/client/menu/LobbyStage.luau
++++ b/src/client/menu/LobbyStage.luau
+@@ -541,12 +541,9 @@
+ 		galleryLights = gallery.lights
+ 		folder:SetAttribute("DeckY", gallery.deckY)
+ 		folder:SetAttribute("InteriorGallery", true)
+-		-- Interior lighting: hold ambient down so amber practicals and the
+-		-- cool dock window shape the character instead of washing the room.
+-		-- Cooler fill so the authored ColorMaps read without a warm olive crush.
+-		-- The atlas itself stays olive-leaning; this only lifts the maps.
+-		Lighting.Ambient = hex("3C4A58")
+-		Lighting.OutdoorAmbient = hex("4A5C6C")
++		-- Keep the fabric legible even when Low disables all local lamps.
++		Lighting.Ambient = hex("606976")
++		Lighting.OutdoorAmbient = hex("798796")
+ 		Lighting.Brightness = 1.28
+ 		Lighting.ClockTime = 19.55
+ 		Lighting.FogColor = hex("1C2A38")
+@@ -554,7 +551,7 @@
+ 		Lighting.FogEnd = 84
+ 		Lighting.EnvironmentDiffuseScale = 0.58
+ 		Lighting.EnvironmentSpecularScale = 0.62
+-		Lighting.ExposureCompensation = 0.14
++		Lighting.ExposureCompensation = 0
+ 		local existingGrade = Lighting:FindFirstChild("VF_LobbyGrade")
+ 		if existingGrade then
+ 			existingGrade:Destroy()
+@@ -563,7 +560,7 @@
+ 		grade.Name = "VF_LobbyGrade"
+ 		grade.TintColor = Color3.fromRGB(232, 240, 248)
+ 		grade.Saturation = -0.06
+-		grade.Contrast = 0.08
++		grade.Contrast = 0.14
+ 		grade.Brightness = 0.02
+ 		grade.Parent = Lighting
+ 	end
+@@ -769,7 +766,7 @@
+ 				rotation = 0
+ 			end
+ 			poseRig(elapsed, not low and not reduced, dt)
+-			blur.Enabled = gear and not low
++			blur.Enabled = (galleryOn or gear) and not low
+ 			rain.Enabled = not galleryOn and not low and not reduced and key == "play"
+ 			lamp.Enabled = not low
+ 			if rim then
+@@ -816,8 +813,22 @@
+ 					local groupCount = if key == "play" then partyPreview.count() else 1
+ 					local groupScale = 1 + 0.22 * (groupCount - 1)
+ 					local camZ = halfHeight / playSlope
++					-- Fit to the physical projection, including phone cutouts outside ViewportSize.
++					if key == "play" and (narrow or viewport.Y < 550) then
++						camera.FieldOfView = 34
++						local safeInset = GuiService:GetGuiInset()
++						local safeHeight = viewport.Y - safeInset.Y
++						local chrome = MenuTheme.ChromeLayout(viewport.X, safeHeight)
++						local top = safeInset.Y + chrome.contentY + (if narrow then 102 else 24)
++						local bottom = viewport.Y - (if narrow then chrome.bottomSafe + 102 else 16)
++						local span = math.max(86, bottom - top)
++						local focal = viewport.Y / 2
++							- camera:WorldToViewportPoint(camera.CFrame * Vector3.new(0, 1, -1)).Y
++						camZ = focal * 5.6 / span
++						lookY = 2.8 + ((top + bottom - viewport.Y) / 2) * 5.6 / span
++					end
+ 					local camX = if stackedPlay then 3.35 elseif narrow then 3.15 else 2.95
+-					local lookX = if stackedPlay then 5.22 else 4.88
++					local lookX = if narrow then 5 elseif stackedPlay then 5.22 else 4.88
+ 					anchors.operators.Value = CFrame.lookAt(
+ 						deck + Vector3.new(camX, lookY + 0.06, -1.2 + camZ + 0.35),
+ 						deck + Vector3.new(lookX - 0.18, lookY, -1.2)
+@@ -844,7 +855,11 @@
+ 				anchors.loadout.Value = (center + origin)
+ 					* CFrame.Angles(-0.075, 0, 0)
+ 					* CFrame.new(0, (y - 0.5) * 2 * slope * depth, depth)
+-				blur.FocusDistance = depth
++				-- One camera effect follows the active subject, including wider squad shots.
++				local portrait = galleryOn and not gear
++				blur.FocusDistance = if portrait then (anchors[key].Value.Position - base.Position).Magnitude else depth
++				blur.InFocusRadius = if portrait then 2.8 else 1.5
++				blur.FarIntensity = if portrait then 0.55 else 0.32
+ 				bench.Parent = if gear then folder else nil
+ 				gearScenery.Parent = if gear then folder else nil
+ 				camera.FieldOfView = if galleryOn
+diff --git a/src/client/menu/MenuApp.luau b/src/client/menu/MenuApp.luau
+--- a/src/client/menu/MenuApp.luau
++++ b/src/client/menu/MenuApp.luau
+@@ -8,7 +8,6 @@
+ local StarterGui = game:GetService("StarterGui")
+ local UserInputService = game:GetService("UserInputService")
+ local GuiService = game:GetService("GuiService")
+-local Lighting = game:GetService("Lighting")
+ local TweenService = game:GetService("TweenService")
+ 
+ local shared = ReplicatedStorage:WaitForChild("shared")
+@@ -216,16 +215,10 @@
+ backdrop.BackgroundTransparency = 0
+ backdrop.Size = UDim2.fromScale(1, 1)
+ backdrop.Parent = root
+--- A soft left-to-right gradient keeps the 3D lobby readable behind the UI.
++-- A soft edge gradient keeps the 3D lobby readable behind the UI.
+ local shade = Instance.new("UIGradient")
+ shade.Rotation = 0
+ shade.Color = ColorSequence.new(hex(MenuTheme.Color.Void), hex(MenuTheme.Color.Backdrop))
+-shade.Transparency = NumberSequence.new({
+-	NumberSequenceKeypoint.new(0, 0.08),
+-	NumberSequenceKeypoint.new(0.34, 0.22),
+-	NumberSequenceKeypoint.new(0.52, 0.78),
+-	NumberSequenceKeypoint.new(1, 0.96),
+-})
+ shade.Parent = backdrop
+ 
+ local topBar = Components.Frame(root, {
+@@ -235,25 +228,28 @@
+ 	transparency = MenuTheme.Chrome.HeaderTransparency,
+ 	name = "TopBar",
+ })
+-topBar.BackgroundColor3 = Color3.fromHex(MenuTheme.Color.Glass)
+-topBar.BackgroundTransparency = 0.12
++-- Blend the dark background of the official shield and lettering into the header.
++topBar.BackgroundColor3 = Color3.new(1, 1, 1)
++topBar.BackgroundTransparency = 0
++local headerTint = Instance.new("UIGradient")
++headerTint.Color = ColorSequence.new({
++	ColorSequenceKeypoint.new(0, hex("050607")),
++	ColorSequenceKeypoint.new(0.15, hex("080A0D")),
++	ColorSequenceKeypoint.new(0.35, hex(MenuTheme.Color.Glass)),
++	ColorSequenceKeypoint.new(1, hex(MenuTheme.Color.Glass)),
++})
++headerTint.Parent = topBar
+ Components.Corner(topBar, 2)
+ local topBarStroke = Instance.new("UIStroke")
+ topBarStroke.Color = Color3.fromRGB(70, 78, 88)
+ topBarStroke.Transparency = 0.82
+ topBarStroke.Thickness = 1
+ topBarStroke.Parent = topBar
+-local brandMark = require(shared:WaitForChild("VantaLogo"))(topBar, { iconOnly = true })
++local logo = require(shared:WaitForChild("VantaLogo"))
++local brandMark = logo(topBar, { iconOnly = true })
+ brandMark.Name = "BrandMark"
+-Components.Label(topBar, {
+-	text = "VANTA FRONT",
+-	size = UDim2.fromOffset(220, 22),
+-	position = UDim2.fromOffset(40, 13),
+-	color = MenuTheme.Color.Text,
+-	font = MenuTheme.Font.Display,
+-	textSize = 15,
+-	name = "Brand",
+-})
++local brandLabel = logo(topBar, { wordmark = true })
++brandLabel.Name = "Brand"
+ 
+ local profileLabel = Components.Label(topBar, {
+ 	text = "",
+@@ -331,8 +327,6 @@
+ fadePush.Visible = false
+ fadePush.ZIndex = 20
+ fadePush.Parent = root
+-local lobbyDof: DepthOfFieldEffect? = nil
+-local lobbyDofSaved: { enabled: boolean, focusDistance: number, inFocusRadius: number, farIntensity: number }? = nil
+ local lobbyTime = 0
+ local content = Components.Frame(root, {
+ 	size = UDim2.fromScale(0.6, 0.6),
+@@ -388,11 +382,6 @@
+ 	topBar.Position = UDim2.fromOffset(margin, 6)
+ 	brandMark.Size = UDim2.fromOffset(h - 10, h - 10)
+ 	brandMark.Position = UDim2.fromOffset(6, 5)
+-	local brandLabel = topBar:FindFirstChild("Brand") :: TextLabel
+-	-- The emblem always stays; the wordmark shortens or hides via BrandText.
+-	brandLabel.Font = Enum.Font.GothamBlack
+-	brandLabel.TextSize = math.clamp(math.round(h * 0.32), 13, 26)
+-	brandMark.Visible = true
+ 	local brandWidth = math.clamp(math.round(h * 1.9), 72, 148)
+ 	local logoWidth = h + 4
+ 	brandLabel.Position = UDim2.fromOffset(logoWidth, 0)
+@@ -402,8 +391,7 @@
+ 	local right = if wide then badge + 28 else 0
+ 	local room = safeW - 2 * margin - left - right
+ 	local wordmark = MenuState.BrandText(safeW, room)
+-	brandLabel.Visible = wordmark ~= nil
+-	brandLabel.Text = if wordmark then string.gsub(wordmark, " ", "\n") else ""
++	brandLabel.Visible = wordmark ~= nil and (wide or safeW >= logoWidth + brandWidth + badge + margin * 2 + 24)
+ 	local profileWidth = math.clamp(room - 860 * s, 0, 180 * s)
+ 	if not wide then
+ 		profileWidth = math.max(0, safeW - 2 * margin - badge - h - 158)
+@@ -461,6 +449,10 @@
+ 
+ local function goBack()
+ 	if state.destination == "play" then
++		local close = content:FindFirstChild("CloseFriends", true) or content:FindFirstChild("ClosePlaylist", true)
++		if close and close:IsA("GuiButton") then
++			Components.Invoke(close)
++		end
+ 		return
+ 	end
+ 	MenuState.Back(state)
+@@ -477,9 +469,14 @@
+ end
+ 
+ navigate = function(id: string)
++	if state.destination == "play" and id == "play" then
++		goBack()
++		return
++	end
+ 	if state.destination == id or not MenuState.Select(state, id) then
+ 		return
+ 	end
++	state.playlistExpanded = false
+ 	GameAudio.Play("RelayLink", { speed = 1.65, volume = 0.38 })
+ 	sound(if id == "play" then "back" else "hover")
+ 	rebuild()
+@@ -609,9 +606,11 @@
+ 	local handle = DeployScreen.Show(
+ 		{
+ 			id = if rotation then rotation.id else map.id,
+-			name = if rotation then rotation.name else map.name,
+-			mode = if versus then spec.label elseif harbor then "SOLO" else map.mode,
+-			objective = if versus then spec.objective else map.objective,
++			name = if rotation then rotation.name elseif harbor then map.name else "Foundry",
++			mode = if versus then spec.label elseif harbor then "SOLO RELAY" else "PRACTICE",
++			objective = if versus then spec.objective
++				elseif harbor then "Capture three relays. Hold each pad for two seconds."
++				else map.objective,
+ 			tip = map.tip,
+ 			status = map.status,
+ 			accent = map.accent,
+@@ -738,10 +737,11 @@
+ 			or state.destination == "loadout"
+ 		)
+ 		then NumberSequence.new({
+-			NumberSequenceKeypoint.new(0, 0.04),
+-			NumberSequenceKeypoint.new(0.32, 0.18),
+-			NumberSequenceKeypoint.new(0.5, 0.82),
+-			NumberSequenceKeypoint.new(1, 0.97),
++			NumberSequenceKeypoint.new(0, 0.25),
++			NumberSequenceKeypoint.new(0.32, 0.78),
++			NumberSequenceKeypoint.new(0.5, 1),
++			NumberSequenceKeypoint.new(0.72, 0.82),
++			NumberSequenceKeypoint.new(1, 0.22),
+ 		})
+ 		else NumberSequence.new(0.04, 0.14)
+ 	if state.destination ~= "operators" then
+@@ -1110,30 +1110,6 @@
+ 		stage.setOperator(operator.id, operator.accent)
+ 	end
+ 	stage.setLow(player:GetAttribute("VFGraphicsPreset") == "Low")
+-	if not lobbyDof then
+-		local existing = Lighting:FindFirstChild("VF_LobbyDepthOfField")
+-		if existing and existing:IsA("DepthOfFieldEffect") then
+-			lobbyDof = existing
+-		else
+-			local created = Instance.new("DepthOfFieldEffect")
+-			created.Name = "VF_LobbyDepthOfField"
+-			created.Parent = Lighting
+-			lobbyDof = created
+-		end
+-	end
+-	if lobbyDof then
+-		lobbyDofSaved = {
+-			enabled = lobbyDof.Enabled,
+-			focusDistance = lobbyDof.FocusDistance,
+-			inFocusRadius = lobbyDof.InFocusRadius,
+-			farIntensity = lobbyDof.FarIntensity,
+-		}
+-		lobbyDof.FocusDistance = 14
+-		lobbyDof.InFocusRadius = 22
+-		lobbyDof.FarIntensity = 0.22
+-		lobbyDof.NearIntensity = 0
+-		lobbyDof.Enabled = player:GetAttribute("VFGraphicsPreset") ~= "Low"
+-	end
+ 	fadePush.Visible = false
+ 	fadePush.BackgroundTransparency = 1
+ 	lobbyTime = 0
+@@ -1177,17 +1153,6 @@
+ 			camera.Focus = cameraSave.focus
+ 		end
+ 		cameraSave = nil
+-	end
+-	if lobbyDof then
+-		if lobbyDofSaved then
+-			lobbyDof.Enabled = lobbyDofSaved.enabled
+-			lobbyDof.FocusDistance = lobbyDofSaved.focusDistance
+-			lobbyDof.InFocusRadius = lobbyDofSaved.inFocusRadius
+-			lobbyDof.FarIntensity = lobbyDofSaved.farIntensity
+-			lobbyDofSaved = nil
+-		else
+-			lobbyDof.Enabled = false
+-		end
+ 	end
+ 	fadePush.Visible = false
+ 	fadePush.BackgroundTransparency = 1
+@@ -1254,6 +1219,8 @@
+ 			moveFocus(-1)
+ 		elseif input.KeyCode == Enum.KeyCode.ButtonR1 then
+ 			moveFocus(1)
++		elseif input.KeyCode == Enum.KeyCode.ButtonB and not processed then
++			goBack()
+ 		end
+ 		return
+ 	end
+@@ -1279,10 +1246,8 @@
+ 		moveFocus(-1)
+ 	elseif key == Enum.KeyCode.Down or key == Enum.KeyCode.S then
+ 		moveFocus(1)
+-	elseif index then
+-		if navOrder[index] then
+-			navigate(navOrder[index])
+-		end
++	elseif index and navOrder[index] then
++		navigate(navOrder[index])
+ 	elseif key == Enum.KeyCode.Seven then
+ 		-- CAREER has no tab; keep a keyboard route to it.
+ 		navigate("career")
+diff --git a/src/client/menu/RankBadge.luau b/src/client/menu/RankBadge.luau
+--- a/src/client/menu/RankBadge.luau
++++ b/src/client/menu/RankBadge.luau
+@@ -109,6 +109,14 @@
+ 		truncate = Enum.TextTruncate.AtEnd,
+ 		name = "Rank",
+ 	})
++	local career = Components.Label(button, {
++		text = "CAREER",
++		name = "CareerLink",
++		color = MenuTheme.Color.Amber,
++		font = MenuTheme.Font.Heading,
++		textSize = 10,
++		size = UDim2.fromOffset(48, 12),
++	})
+ 	local xpLabel = Components.Label(button, {
+ 		text = "0 / 1000 XP",
+ 		size = UDim2.fromOffset(80, 10),
+@@ -196,9 +204,13 @@
+ 		rankLabel.Size = UDim2.fromOffset(math.max(10, columnWidth - levelWidth - 4), rowHeight)
+ 
+ 		xpLabel.TextSize = xpSize
+-		xpLabel.Visible = xpVisible()
+-		xpLabel.Size = UDim2.fromOffset(columnWidth, xpSize + 2)
+-		xpLabel.Position = UDim2.fromOffset(columnX, math.max(rowY + rowHeight, railY - xpSize - 3))
++		local linkWidth = math.min(columnWidth, 49)
++		local showXP = xpVisible() and columnWidth >= 132
++		career.Position = UDim2.fromOffset(columnX, math.max(rowY + rowHeight, railY - xpSize - 3))
++		career.Size = UDim2.fromOffset(linkWidth, xpSize + 2)
++		xpLabel.Size = UDim2.fromOffset(math.max(0, columnWidth - linkWidth), xpSize + 2)
++		xpLabel.Visible = showXP
++		xpLabel.Position = UDim2.fromOffset(columnX + linkWidth, math.max(rowY + rowHeight, railY - xpSize - 3))
+ 
+ 		rail.Position = UDim2.fromOffset(columnX, railY)
+ 		rail.Size = UDim2.fromOffset(columnWidth, barHeight)
+@@ -282,10 +294,9 @@
+ 	end)
+ 	-- Touch, mouse and keyboard/gamepad activation pin the XP readout.
+ 	Components.Bind(button, function()
+-		if handle.detail == "minimal" then
+-			return
++		if handle.detail ~= "minimal" then
++			pinned = not pinned
+ 		end
+-		pinned = not pinned
+ 		applyLayout(lastLayout)
+ 		if onActivate then
+ 			onActivate()
+diff --git a/src/client/menu/LobbyGallery.luau b/src/client/menu/LobbyGallery.luau
+--- a/src/client/menu/LobbyGallery.luau
++++ b/src/client/menu/LobbyGallery.luau
+@@ -80,8 +80,8 @@
+ 		if crane and crane:IsA("BasePart") then
+ 			-- Imported crane is a large untextured mass. Pull it outside the
+ 			-- dock window, darken it, and keep it as a silhouette only.
+-			crane.Size = Vector3.new(15.6, 10.2, 7.8)
+-			crane.CFrame = CFrame.new(origin + Vector3.new(5.4, 6.1, -22.4)) * CFrame.Angles(0, math.rad(8), 0)
++			crane.Size = Vector3.new(10.2, 8, 6)
++			crane.CFrame = CFrame.new(origin + Vector3.new(0.35, 4.2, -22.4)) * CFrame.Angles(0, math.rad(8), 0)
+ 			crane.Color = hex("07090C")
+ 			crane.Material = Enum.Material.Metal
+ 			crane.Reflectance = 0.02
+@@ -136,7 +136,7 @@
+ 		"SteelInlay",
+ 		Vector3.new(5.6, 0.03, 4.4),
+ 		CFrame.new(5.05, 0.02, -1.15),
+-		hex("2A323A"),
++		hex("171E26"),
+ 		Enum.Material.Metal,
+ 		origin
+ 	)
+@@ -275,7 +275,7 @@
+ 		folder,
+ 		"WindowMullion",
+ 		Vector3.new(0.16, 8.4, 0.22),
+-		CFrame.new(6.1, 5.35, -14.4),
++		CFrame.new(9.6, 5.35, -14.4),
+ 		steel,
+ 		Enum.Material.Metal,
+ 		origin
+@@ -284,7 +284,7 @@
+ 		folder,
+ 		"WindowTransom",
+ 		Vector3.new(12.1, 0.16, 0.22),
+-		CFrame.new(6.1, 6.55, -14.4),
++		CFrame.new(6.1, 8.85, -14.4),
+ 		steel,
+ 		Enum.Material.Metal,
+ 		origin
+@@ -309,7 +309,7 @@
+ 		"DockSky",
+ 		Vector3.new(42, 20, 0.4),
+ 		CFrame.new(6, 8.2, -26.2),
+-		hex("3A5A74"),
++		hex("34546A"),
+ 		Enum.Material.SmoothPlastic,
+ 		origin
+ 	)
+@@ -334,67 +334,72 @@
+ 		Enum.Material.Concrete,
+ 		origin
+ 	)
+-	-- The imported crane mesh is a compact untextured mass and does not read
+-	-- as a dock crane through the window. Keep the licensed mesh in the
+-	-- exterior, and add a readable silhouette so the gallery still shows
+-	-- cranes against the cool dock sky.
+-	local ink = hex("07090C")
+-	slab(
+-		folder,
+-		"CraneMast",
+-		Vector3.new(0.72, 9.6, 0.72),
+-		CFrame.new(8.6, 5.4, -20.6),
+-		ink,
+-		Enum.Material.Metal,
+-		origin
+-	)
+-	slab(
+-		folder,
+-		"CraneBoom",
+-		Vector3.new(11.4, 0.42, 0.48),
+-		CFrame.new(4.2, 9.7, -20.6),
+-		ink,
+-		Enum.Material.Metal,
+-		origin
+-	)
+-	slab(
+-		folder,
+-		"CraneCounter",
+-		Vector3.new(2.4, 0.7, 0.7),
+-		CFrame.new(10.2, 9.55, -20.6),
+-		ink,
+-		Enum.Material.Metal,
+-		origin
+-	)
+-	slab(
+-		folder,
+-		"CraneLegL",
+-		Vector3.new(0.38, 6.8, 0.38),
+-		CFrame.new(7.3, 3.5, -20.6),
+-		ink,
+-		Enum.Material.Metal,
+-		origin
+-	)
+-	slab(
+-		folder,
+-		"CraneLegR",
+-		Vector3.new(0.38, 6.8, 0.38),
+-		CFrame.new(9.9, 3.5, -20.6),
+-		ink,
+-		Enum.Material.Metal,
+-		origin
+-	)
+-	slab(folder, "CraneCab", Vector3.new(1.3, 1.1, 1.1), CFrame.new(8.6, 8.7, -20.6), ink, Enum.Material.Metal, origin)
+-	slab(
+-		folder,
+-		"CraneHook",
+-		Vector3.new(0.12, 2.4, 0.12),
+-		CFrame.new(1.4, 8.3, -20.6),
+-		ink,
+-		Enum.Material.Metal,
+-		origin
+-	)
++	-- Only build the blockout when the imported dock crane is absent.
+ 	if not craneReused then
++		local ink = hex("07090C")
++		slab(
++			folder,
++			"CraneMast",
++			Vector3.new(0.72, 9.6, 0.72),
++			CFrame.new(8.6, 5.4, -20.6),
++			ink,
++			Enum.Material.Metal,
++			origin
++		)
++		slab(
++			folder,
++			"CraneBoom",
++			Vector3.new(11.4, 0.42, 0.48),
++			CFrame.new(4.2, 9.7, -20.6),
++			ink,
++			Enum.Material.Metal,
++			origin
++		)
++		slab(
++			folder,
++			"CraneCounter",
++			Vector3.new(2.4, 0.7, 0.7),
++			CFrame.new(10.2, 9.55, -20.6),
++			ink,
++			Enum.Material.Metal,
++			origin
++		)
++		slab(
++			folder,
++			"CraneLegL",
++			Vector3.new(0.38, 6.8, 0.38),
++			CFrame.new(7.3, 3.5, -20.6),
++			ink,
++			Enum.Material.Metal,
++			origin
++		)
++		slab(
++			folder,
++			"CraneLegR",
++			Vector3.new(0.38, 6.8, 0.38),
++			CFrame.new(9.9, 3.5, -20.6),
++			ink,
++			Enum.Material.Metal,
++			origin
++		)
++		slab(
++			folder,
++			"CraneCab",
++			Vector3.new(1.3, 1.1, 1.1),
++			CFrame.new(8.6, 8.7, -20.6),
++			ink,
++			Enum.Material.Metal,
++			origin
++		)
++		slab(
++			folder,
++			"CraneHook",
++			Vector3.new(0.12, 2.4, 0.12),
++			CFrame.new(1.4, 8.3, -20.6),
++			ink,
++			Enum.Material.Metal,
++			origin
++		)
+ 		folder:SetAttribute("CraneFallback", true)
+ 	end
+ 	if not warehouseReused then
+@@ -409,26 +414,6 @@
+ 		)
+ 	end
+ 
+-	-- Steel column and a single low plinth keep the right side composed
+-	-- without filling the room with props.
+-	slab(
+-		folder,
+-		"RightCabinet",
+-		Vector3.new(1.6, 3.4, 4.8),
+-		CFrame.new(12.9, 1.7, -3.4),
+-		steelDark,
+-		Enum.Material.Metal,
+-		origin
+-	)
+-	slab(
+-		folder,
+-		"CabinetTop",
+-		Vector3.new(1.72, 0.1, 4.92),
+-		CFrame.new(12.9, 3.45, -3.4),
+-		brushed,
+-		Enum.Material.Metal,
+-		origin
+-	)
+ 	-- Extra architecture so the room reads as a terminal, not a sparse box.
+ 	slab(
+ 		folder,
+@@ -457,18 +442,20 @@
+ 		Enum.Material.Metal,
+ 		origin
+ 	)
++	-- Reuse the four strip fixtures as paired lights on the two window jambs.
+ 	for i = 0, 3 do
+-		local trough = slab(
+-			folder,
+-			"CeilingTrough",
+-			Vector3.new(3.4, 0.08, 0.22),
+-			CFrame.new(-1.2 + i * 4.4, 10.28, -0.6),
+-			hex("F0C27A"),
++		local right = i >= 2
++		local strip = slab(
++			folder,
++			"DockStrip",
++			Vector3.new(0.055, 2.8, 0.07),
++			CFrame.new(if right then 13.82 else -0.4, 2.15 + (i % 2) * 2.98, -14.18),
++			hex(if right then "96DDF6" else "FFB567"),
+ 			Enum.Material.Neon,
+ 			origin
+ 		)
+-		trough.CastShadow = false
+-		trough.Transparency = 0.18
++		strip.CastShadow = false
++		strip.Transparency = 0.29
+ 	end
+ 	slab(
+ 		folder,
+@@ -545,14 +532,12 @@
+ 	plinth.Reflectance = 0.06
+ 	plinth.CastShadow = false
+ 
+-	-- Pieces that sit in the PLAY camera: bay paint, pendant, window column,
+-	-- and a crate stack so the room has depth behind the hero.
+ 	slab(
+ 		folder,
+ 		"BayPaint",
+ 		Vector3.new(4.8, 0.02, 3.6),
+ 		CFrame.new(5.05, 0.035, -1.2),
+-		hex("3A4652"),
++		hex("1F2931"),
+ 		Enum.Material.Metal,
+ 		origin
+ 	).CastShadow =
+@@ -562,7 +547,7 @@
+ 		"WindowColumn",
+ 		Vector3.new(0.42, 9.4, 0.42),
+ 		CFrame.new(0.55, 4.7, -13.6),
+-		steel,
++		steelDark,
+ 		Enum.Material.Metal,
+ 		origin
+ 	)
+@@ -589,51 +574,10 @@
+ 	local pendantLight = Instance.new("PointLight")
+ 	pendantLight.Name = "HeroPendantLight"
+ 	pendantLight.Color = hex("F4EDE2")
+-	pendantLight.Brightness = 1.35
++	pendantLight.Brightness = 0.62
+ 	pendantLight.Range = 12
+ 	pendantLight.Parent = pendant
+ 	table.insert(lights, pendantLight)
+-	slab(
+-		folder,
+-		"CrateA",
+-		Vector3.new(1.35, 1.05, 1.15),
+-		CFrame.new(9.35, 0.55, -7.4),
+-		hex("2A333C"),
+-		Enum.Material.Metal,
+-		origin
+-	)
+-	slab(
+-		folder,
+-		"CrateB",
+-		Vector3.new(1.15, 0.85, 0.95),
+-		CFrame.new(9.55, 1.5, -7.35),
+-		hex("343E48"),
+-		Enum.Material.Metal,
+-		origin
+-	)
+-	slab(
+-		folder,
+-		"CrateBand",
+-		Vector3.new(1.38, 0.08, 1.18),
+-		CFrame.new(9.35, 0.72, -7.4),
+-		hex("C9A15A"),
+-		Enum.Material.Metal,
+-		origin
+-	)
+-
+-	-- Soft contact under the placeholder so the boots meet the deck.
+-	local contact = slab(
+-		folder,
+-		"GalleryContact",
+-		Vector3.new(0.04, 1.85, 1.15),
+-		CFrame.new(5.05, 0.03, -1.2) * CFrame.Angles(0, 0, math.pi / 2),
+-		hex("05070A"),
+-		Enum.Material.SmoothPlastic,
+-		origin
+-	)
+-	contact.Shape = Enum.PartType.Cylinder
+-	contact.Transparency = 0.38
+-	contact.CastShadow = false
+ 
+ 	local function practical(
+ 		name: string,
+@@ -657,7 +601,7 @@
+ 		return light
+ 	end
+ 
+-	practical("SconceLeft", Vector3.new(-8.6, 4.6, 1.4), hex("E8A24A"), 1.65, 16)
++	practical("SconceLeft", Vector3.new(-0.7, 3, -12.8), hex("E8A24A"), 2.4, 9)
+ 	practical("SconceWindow", Vector3.new(13.4, 4.8, -13.6), hex("D7E6F2"), 1.45, 14)
+ 	practical("CeilingPractical", Vector3.new(5.1, 9.6, -0.4), hex("F4E6D0"), 1.22, 16)
+ 
+@@ -676,10 +620,10 @@
+ 	local key = Instance.new("SpotLight")
+ 	key.Name = "GalleryKeyLight"
+ 	key.Face = Enum.NormalId.Front
+-	key.Angle = 48
++	key.Angle = 68
+ 	key.Range = 16
+-	key.Brightness = 3.15
+-	key.Color = hex("F6F1E8")
++	key.Brightness = 4.6
++	key.Color = hex("FFC585")
+ 	key.Shadows = true
+ 	key.Parent = keyPart
+ 	keyPart.CFrame = CFrame.lookAt(origin + Vector3.new(2.15, 5.55, 2.35), origin + Vector3.new(5.05, 4.15, -1.2))
+@@ -689,7 +633,7 @@
+ 		folder,
+ 		"GalleryRim",
+ 		Vector3.new(0.08, 0.08, 0.08),
+-		CFrame.new(8.4, 5.8, -13.2),
++		CFrame.new(8, 5, -5.9),
+ 		hex("9FCBE8"),
+ 		Enum.Material.SmoothPlastic,
+ 		origin
+@@ -701,11 +645,11 @@
+ 	rim.Face = Enum.NormalId.Front
+ 	rim.Angle = 56
+ 	rim.Range = 18
+-	rim.Brightness = 6.2
+-	rim.Color = hex("9FCBE8")
++	rim.Brightness = 8
++	rim.Color = hex("81D3FF")
+ 	rim.Shadows = true
+ 	rim.Parent = rimPart
+-	rimPart.CFrame = CFrame.lookAt(origin + Vector3.new(8.4, 5.8, -13.2), origin + Vector3.new(5.15, 4.05, -1.2))
++	rimPart.CFrame = CFrame.lookAt(origin + Vector3.new(8, 5, -5.9), origin + Vector3.new(5, 3, -1.2))
+ 	table.insert(lights, rim)
+ 
+ 	local fillPart = slab(
+@@ -722,7 +666,7 @@
+ 	local fill = Instance.new("PointLight")
+ 	fill.Name = "GalleryFillLight"
+ 	fill.Color = hex("D5E2EC")
+-	fill.Brightness = 1.72
++	fill.Brightness = 0.28
+ 	fill.Range = 14
+ 	fill.Parent = fillPart
+ 	table.insert(lights, fill)
+@@ -733,7 +677,7 @@
+ 	return {
+ 		folder = folder,
+ 		lights = lights,
+-		deckY = origin.Y,
++		deckY = origin.Y + 0.08, -- top of HeroPlinth, above the steel inlay
+ 		craneReused = craneReused,
+ 		warehouseReused = warehouseReused,
+ 	}
+diff --git a/src/replicatedFirst/Startup.client.luau b/src/replicatedFirst/Startup.client.luau
+--- a/src/replicatedFirst/Startup.client.luau
++++ b/src/replicatedFirst/Startup.client.luau
+@@ -154,7 +154,7 @@
+ skip.BackgroundColor3 = hex(MenuTheme.Color.Panel)
+ skip.BackgroundTransparency = 0.25
+ skip.BorderSizePixel = 0
+-skip.Text = "SKIP   ▸"
++skip.Text = "SKIP"
+ skip.Font = Enum.Font.GothamBold
+ skip.TextSize = 12
+ skip.TextColor3 = hex(MenuTheme.Color.Muted)
+@@ -264,18 +264,18 @@
+ 	sky.Name = "Atmosphere"
+ 	sky.BorderSizePixel = 0
+ 	sky.Size = UDim2.fromScale(1, 1)
+-	sky.BackgroundColor3 = hex(MenuTheme.Color.Backdrop)
+ 	sky.Parent = frame
+ 	local skyGradient = Instance.new("UIGradient")
+ 	skyGradient.Rotation = 90
+ 	sky.BackgroundColor3 = Color3.new(1, 1, 1)
+ 	skyGradient.Color = ColorSequence.new({
+ 		ColorSequenceKeypoint.new(0, hex("090E17")),
+-		ColorSequenceKeypoint.new(0.47, hex("23384A")),
+-		ColorSequenceKeypoint.new(0.71, hex("49535D")),
++		ColorSequenceKeypoint.new(0.47, hex("111D28")),
++		ColorSequenceKeypoint.new(0.71, hex("294052")),
+ 		ColorSequenceKeypoint.new(0.72, hex("162431")),
+ 		ColorSequenceKeypoint.new(1, hex(MenuTheme.Color.Void)),
+ 	})
++	skyGradient.Parent = sky
+ 	-- Dock cranes and stacked freight in silhouette. No image download during boot.
+ 	local function shape(x: number, y: number, w: number, h: number, color: string, fade: number?)
+ 		local part = Instance.new("Frame")
+@@ -310,34 +310,23 @@
+ 			shape(col + 0.006, 0.729 + j % 2 * 0.005, 0.012, 0.002, MenuTheme.Color.Amber, 0.65)
+ 		end
+ 	end
+-	-- Emblem crop: the "VANTA FRONT" title below is the wordmark half of the
+-	-- lockup, so the deck must not repeat it.
+-	local image = require(shared:WaitForChild("VantaLogo"))(frame, { iconOnly = true })
++	-- Full owner lockup already includes the title and red underline.
++	local image = require(shared:WaitForChild("VantaLogo"))(frame)
+ 	image.AnchorPoint = Vector2.new(0.5, 0.5)
+-	image.Position = UDim2.fromScale(0.5, 0.26)
+-	image.Size = UDim2.fromScale(0.74, 0.38)
+-	local square = Instance.new("UIAspectRatioConstraint")
+-	square.AspectRatio = 1
+-	square.Parent = image
+-	local title = Instance.new("TextLabel")
+-	title.AnchorPoint = Vector2.new(0.5, 0.5)
+-	title.Position = UDim2.fromScale(0.5, 0.498)
+-	title.Size = UDim2.fromScale(0.83, 0.087)
+-	title.BackgroundTransparency = 1
+-	title.Font = Enum.Font.GothamBlack
+-	title.TextColor3 = hex(MenuTheme.Color.Text)
+-	title.Text = "VANTA FRONT"
+-	title.TextScaled = true
+-	title.Parent = frame
++	image.Position = UDim2.fromScale(0.5, 0.32)
++	image.Size = UDim2.fromScale(0.80, 0.46)
++	local limit = Instance.new("UISizeConstraint")
++	limit.MaxSize = Vector2.new(280, 280)
++	limit.Parent = image
+ 	local tagline = Instance.new("TextLabel")
+ 	tagline.Name = "Tagline"
+ 	tagline.AnchorPoint = Vector2.new(0.5, 0.5)
+-	tagline.Position = UDim2.fromScale(0.5, 0.58)
++	tagline.Position = UDim2.fromScale(0.5, 0.60)
+ 	tagline.Size = UDim2.new(0.9, 0, 0, 22)
+ 	tagline.BackgroundTransparency = 1
+ 	tagline.Font = Enum.Font.GothamBold
+ 	tagline.Text = "WHEN THE GRID FALLS, THE FIGHT BEGINS"
+-	tagline.TextColor3 = hex(MenuTheme.Color.Muted)
++	tagline.TextColor3 = hex(MenuTheme.Color.Text)
+ 	tagline.TextSize = math.clamp(math.floor(root.AbsoluteSize.Y * 0.025), 10, 15)
+ 	tagline.Parent = frame
+ 	local stageLabel = Instance.new("TextLabel")
+diff --git a/src/shared/VantaLogo.luau b/src/shared/VantaLogo.luau
+--- a/src/shared/VantaLogo.luau
++++ b/src/shared/VantaLogo.luau
+@@ -1,200 +1,21 @@
+ --!strict
+--- Provisional concept 02 from the project's vanta front logo.png.
+--- Reuse one local texture across all menus. An approved cloud asset supersedes it.
+--- The pixel deck is the full 288 px lockup (emblem + wordmark). Small icon slots
+--- such as the 16-40 px menu header request the emblem-only crop instead, so the
+--- wordmark never turns into an illegible smear beside the "VANTA FRONT" label.
+-local assets = require(script.Parent.Config.BrandAssets)
++-- The canonical experience icon is the owner's vanta front logo.png.
++-- Use the same Roblox thumbnail for all three views, even without EditableImage.
++local source = require(script.Parent:WaitForChild("Config"):WaitForChild("BrandAssets")).LogoVanta
+ 
+--- Emblem-only window inside the 288 px deck, measured from the source art.
+--- It excludes the wordmark band (source rows ~208+) and keeps the hexagon.
+-local ICON_X, ICON_Y, ICON_SIDE = 49, 15, 190
+-
+-local textures: { [string]: EditableImage? } = {}
+-local attempted: { [string]: boolean } = {}
+-
+-local palette: { [number]: number }? = nil
+-local function colorPalette(): { [number]: number }
+-	if palette then
+-		return palette
+-	end
+-	local colors: { [number]: number } = {}
+-	for i = 0, 91 do
+-		local code = 35 + i
+-		if code >= 92 then
+-			code += 1
+-		end
+-		local red = if i >= 72 then math.round((i - 72) * 255 / 19) else math.round((i / 71) ^ 2 * 255)
+-		local green = if i >= 72 then math.round(red * 0.12) else red
+-		local blue = if i >= 72 then math.round(red * 0.08) else red
+-		colors[code] = 0xFF000000 + blue * 65536 + green * 256 + red
+-	end
+-	palette = colors
+-	return colors
+-end
+-
+--- variant "full" keeps the whole lockup; "icon" crops to the emblem.
+-local function localTexture(variant: string): EditableImage?
+-	if attempted[variant] then
+-		return textures[variant]
+-	end
+-	attempted[variant] = true
+-	local rows = require(script.Parent.VantaLogoPixels)
+-	local offsetX, offsetY, side = 1, 1, #rows
+-	if variant == "icon" then
+-		offsetX, offsetY, side = ICON_X, ICON_Y, ICON_SIDE
+-	end
+-	local colors = colorPalette()
+-	local bytes = buffer.create(side * side * 4)
+-	for y = 1, side do
+-		local row = rows[offsetY + y - 1]
+-		if not row then
+-			return nil
+-		end
+-		for x = 1, side do
+-			local code = string.byte(row, offsetX + x - 1)
+-			local color = if code then colors[code] else nil
+-			if color then
+-				buffer.writeu32(bytes, ((y - 1) * side + x - 1) * 4, color)
+-			end
+-		end
+-	end
+-	local image = game:GetService("AssetService"):CreateEditableImage({ Size = Vector2.new(side, side) })
+-	if image then
+-		image:WritePixelsBuffer(Vector2.zero, Vector2.new(side, side), bytes)
+-		textures[variant] = image
+-	end
+-	return textures[variant]
+-end
+-
+--- Concept 02 reduced to its emblem: hexagonal shield, red reticle, operator
+--- profile and the linked VF monogram. Coordinates use a 100-unit square so the
+--- same art fits the 16 px header, the splash and the large stage.
+-local function shield(tile: ImageLabel)
+-	local graphite, steel, silver = Color3.fromHex("11151B"), Color3.fromHex("77818B"), Color3.fromHex("E1DFDF")
+-	local red = Color3.fromHex("DD3728")
+-	local dark = Color3.fromHex("0B0E12")
+-	local helmet = Color3.fromHex("3A424B")
+-	local function bar(x: number, y: number, w: number, h: number, angle: number, color: Color3): Frame
+-		local part = Instance.new("Frame")
+-		part.Name = "Shield"
+-		part.BorderSizePixel = 0
+-		part.AnchorPoint = Vector2.new(0.5, 0.5)
+-		part.Position = UDim2.fromScale(x / 100, y / 100)
+-		part.Size = UDim2.fromScale(w / 100, h / 100)
+-		part.Rotation = angle
+-		part.BackgroundColor3 = color
+-		part.Parent = tile
+-		return part
+-	end
+-	local function line(x: number, y: number, u: number, v: number, width: number, color: Color3): Frame
+-		local dx, dy = u - x, v - y
+-		return bar(
+-			(x + u) / 2,
+-			(y + v) / 2,
+-			math.sqrt(dx * dx + dy * dy) + 1,
+-			width,
+-			math.deg(math.atan2(dy, dx)),
+-			color
+-		)
+-	end
+-
+-	-- Hexagonal shield: heavy steel ring with a silver top highlight.
+-	local outer = { { 50, 5 }, { 86, 26 }, { 86, 60 }, { 50, 94 }, { 14, 60 }, { 14, 26 } }
+-	for index = 1, #outer do
+-		local a, b = outer[index], outer[index % #outer + 1]
+-		line(a[1], a[2], b[1], b[2], 4.2, steel)
+-	end
+-	line(14, 26, 50, 5, 2.4, silver)
+-	line(50, 5, 86, 26, 2.4, silver)
+-
+-	-- Red reticle: circle plus the three crosshair ticks.
+-	local ring = bar(52, 42, 48, 48, 0, red)
+-	ring.BackgroundTransparency = 1
+-	local ringStroke = Instance.new("UIStroke")
+-	ringStroke.Color = red
+-	ringStroke.Thickness = 1.5
+-	ringStroke.Transparency = 0.15
+-	ringStroke.Parent = ring
+-	local round = Instance.new("UICorner")
+-	round.CornerRadius = UDim.new(0.5, 0)
+-	round.Parent = ring
+-	bar(52, 16, 2, 7, 0, red)
+-	bar(28, 42, 7, 2, 0, red)
+-	bar(76, 42, 7, 2, 0, red)
+-
+-	-- Operator profile: shoulders, torso, helmet, brim, NVG pod and antenna.
+-	bar(34, 63, 28, 13, -16, dark)
+-	bar(70, 63, 28, 13, 16, dark)
+-	bar(52, 66, 30, 20, 0, dark)
+-	bar(52, 56, 12, 8, 0, graphite)
+-	line(39, 58, 34, 40, 1.8, steel)
+-	local head = bar(52, 42, 16, 15, 0, helmet)
+-	local headRound = Instance.new("UICorner")
+-	headRound.CornerRadius = UDim.new(0.5, 0)
+-	headRound.Parent = head
+-	bar(54, 48, 18, 4, 4, graphite)
+-	bar(59, 36, 8, 5, 14, helmet)
+-	local lens = bar(64, 36, 5, 5, 0, silver)
+-	local lensRound = Instance.new("UICorner")
+-	lensRound.CornerRadius = UDim.new(0.5, 0)
+-	lensRound.Parent = lens
+-
+-	-- Linked VF monogram with a steel shadow behind the silver face.
+-	line(18, 57, 42, 86, 8, steel)
+-	line(42, 86, 55, 57, 8, steel)
+-	line(19, 57, 42, 85, 4.6, silver)
+-	line(42, 85, 54, 57, 4.6, silver)
+-	bar(60, 70, 6, 28, 0, steel)
+-	bar(60, 70, 3.6, 26, 0, silver)
+-	bar(69, 58, 16, 6, 0, steel)
+-	bar(69, 58, 14, 3.6, 0, silver)
+-	bar(68, 68, 13, 5, 0, steel)
+-	bar(68, 68, 11, 3, 0, silver)
+-
+-	-- Signal spine down the centre to the bottom point.
+-	bar(50, 62, 2, 30, 0, red)
+-end
+-
+-local function wantsIconOnly(parent: Instance, options: { iconOnly: boolean? }?): boolean
+-	if options and options.iconOnly ~= nil then
+-		return options.iconOnly
+-	end
+-	if parent:IsA("GuiObject") then
+-		local height = parent.AbsoluteSize.Y
+-		if height <= 0 then
+-			-- Before the first layout pass, fall back to the declared offset height.
+-			height = parent.Size.Y.Offset
+-		end
+-		if height > 0 and height < 96 then
+-			return true
+-		end
+-	end
+-	return false
+-end
+-
+-return function(parent: Instance, options: { iconOnly: boolean? }?): ImageLabel
++return function(parent: Instance, options: { iconOnly: boolean?, wordmark: boolean? }?): ImageLabel
+ 	local tile = Instance.new("ImageLabel")
+ 	tile.Name = "VantaLogo"
+ 	tile.BackgroundTransparency = 1
+ 	tile.ScaleType = Enum.ScaleType.Fit
+ 	tile.Size = UDim2.fromOffset(48, 48)
+-	if assets.LogoVanta > 0 then
+-		tile.Image = "rbxassetid://" .. tostring(assets.LogoVanta)
+-	else
+-		-- The owner's real lockup is the local pixel deck. Only fall back to the
+-		-- procedural shield when EditableImage is unavailable or over budget.
+-		local variant = if wantsIconOnly(parent, options) then "icon" else "full"
+-		local ready = pcall(function()
+-			local image = localTexture(variant)
+-			if image then
+-				tile.ImageContent = Content.fromObject(image)
+-			end
+-		end)
+-		if not ready or not textures[variant] then
+-			-- Editable images may be unavailable or the device may have exhausted its budget.
+-			shield(tile)
+-		end
++	tile.Image = source
++	if options and options.wordmark then
++		tile.ImageRectOffset = Vector2.new(6, 108)
++		tile.ImageRectSize = Vector2.new(138, 21)
++	elseif options and options.iconOnly then
++		tile.ImageRectOffset = Vector2.new(26, 9)
++		tile.ImageRectSize = Vector2.new(98, 98)
+ 	end
+ 	tile.Parent = parent
+ 	return tile
+diff --git a/src/shared/Config/BrandAssets.luau b/src/shared/Config/BrandAssets.luau
+--- a/src/shared/Config/BrandAssets.luau
++++ b/src/shared/Config/BrandAssets.luau
+@@ -1,16 +1,17 @@
+ --!strict
+--- Replaceable brand and audio placeholders. Zero means "not uploaded yet";
+--- the client then draws an original procedural placeholder instead of an
+--- image or plays no sound. Add approved Roblox asset IDs here only after the
+--- files are uploaded under the production owner and listed in ASSET_REGISTER.csv.
++-- The game icon already hosts the owner-supplied VANTA FRONT logo.
++-- Map photographs verified in Studio are listed in MAP-09. Zero keeps the
++-- fallback for unavailable artwork, studio branding or sound.
+ local BrandAssets = {
+ 	LogoStudio = 0,
+-	LogoVanta = 0,
++	LogoVanta = "rbxthumb://type=GameIcon&id=10787650062&w=150&h=150",
+ 	MapImages = {
+ 		TrainingFacility = 0,
+-		DeadHarbor = 0,
+-		SectorZero = 0,
+-		TheGrid = 0,
++		DeadHarbor = 116781062412309,
++		Gridshift = 84858732551078,
++		SectorZero = 113045935845677,
++		TheGrid = 83607953473635,
++		BlackoutPier = 122632237433175,
+ 	},
+ 	Audio = {
+ 		intro = 0,
+diff --git a/src/client/menu/DeployScreen.luau b/src/client/menu/DeployScreen.luau
+--- a/src/client/menu/DeployScreen.luau
++++ b/src/client/menu/DeployScreen.luau
+@@ -100,7 +100,7 @@
+ 		img.Size = UDim2.fromScale(1, 1)
+ 		img.Image = "rbxassetid://" .. tostring(mapImage)
+ 		img.ScaleType = Enum.ScaleType.Crop
+-		img.ImageTransparency = 0.15
++		img.ImageTransparency = 0.63
+ 		img.Parent = art
+ 	end
+ 
+@@ -124,7 +124,7 @@
+ 	local harbor = map.id == "DeadHarbor"
+ 	Components.Label(safe, {
+ 		text = "VANTA FRONT   /   DEPLOYMENT",
+-		size = UDim2.fromScale(0.4, 0.04),
++		size = UDim2.fromScale(if compact then 0.72 else 0.4, 0.04),
+ 		position = UDim2.fromScale(dx, top),
+ 		color = accent,
+ 		font = MenuTheme.Font.Heading,
+diff --git a/src/shared/Config/MenuTheme.luau b/src/shared/Config/MenuTheme.luau
+--- a/src/shared/Config/MenuTheme.luau
++++ b/src/shared/Config/MenuTheme.luau
+@@ -286,12 +286,10 @@
+ 	backWidth: number,
+ 	backHeight: number,
+ 	bodyHeight: number,
+-	selectorSingle: boolean,
+ 	selectorHeight: number,
+ 	locationWidth: number,
+ 	locationHeight: number,
+ 	locationGap: number,
+-	modeStartX: number,
+ 	modeColumns: number,
+ 	modeWidth: number,
+ 	modeHeight: number,
+@@ -310,7 +308,7 @@
+ -- Compact selector + map gallery fit inside the persistent navbar content
+ -- frame. Pure math so the first screen shows every original map without
+ -- scrolling at 1251x484 and 873x484, and narrow viewports can scroll.
+-function MenuTheme.PlaylistLayout(width: number, height: number): PlaylistFit
++function MenuTheme.PlaylistLayout(width: number, height: number, mapCount: number?): PlaylistFit
+ 	local w = math.max(1, math.floor(width))
+ 	local h = math.max(1, math.floor(height))
+ 	local pad = if w < 700 then 12 else 16
+@@ -319,39 +317,24 @@
+ 	local headerHeight = 50
+ 	local innerW = math.max(1, w - 2 * pad - 4)
+ 	local gap = 8
+-	local selectorSingle = innerW >= 760
+-	local locationGap = 6
++	local locationGap = 10
+ 	local modeGap = 6
+-	local locationHeight = 44
++	local locationHeight = if w < 700 then 52 else 64
+ 	local modeHeight = 44
+-	local locationWidth: number
+-	local modeStartX: number
+-	local modeColumns: number
+-	local modeWidth: number
+-	local selectorHeight: number
+-	if selectorSingle then
+-		locationWidth = math.clamp(math.floor(innerW * 0.11), 92, 132)
+-		modeStartX = locationWidth * 2 + locationGap + 10
+-		modeColumns = 6
+-		local modeArea = innerW - modeStartX
+-		modeWidth = math.clamp(math.floor((modeArea - modeGap * (modeColumns - 1)) / modeColumns), 72, 180)
+-		selectorHeight = modeHeight
+-	else
+-		locationWidth = math.max(84, math.floor((innerW - locationGap) / 2))
+-		modeStartX = 0
+-		modeColumns = if innerW >= 420 then 3 elseif innerW >= 260 then 2 else 1
+-		modeWidth = math.max(84, math.floor((innerW - modeGap * (modeColumns - 1)) / modeColumns))
+-		local modeRows = math.ceil(6 / modeColumns)
+-		selectorHeight = locationHeight + 6 + modeRows * modeHeight + (modeRows - 1) * modeGap
+-	end
+-	local galleryGap = 8
+-	local galleryColumns = if innerW >= 720 then 6 elseif innerW >= 480 then 3 elseif innerW >= 300 then 2 else 1
++	local locationWidth = math.floor((innerW - locationGap) / 2)
++	local modeColumns = if innerW >= 540 then 6 elseif innerW >= 270 then 3 else 2
++	local modeWidth = math.floor((innerW - modeGap * (modeColumns - 1)) / modeColumns)
++	local modeRows = math.ceil(6 / modeColumns)
++	local selectorHeight = locationHeight + 30 + modeRows * modeHeight + (modeRows - 1) * modeGap
++	local galleryGap = 10
++	local count = math.max(1, mapCount or 5)
++	local galleryColumns = math.min(count, if innerW >= 720 then 5 elseif innerW >= 480 then 3 elseif innerW >= 280 then 2 else 1)
+ 	local cardWidth = math.max(96, math.floor((innerW - galleryGap * (galleryColumns - 1)) / galleryColumns))
+ 	local visualHeight = math.max(48, math.floor((cardWidth - 2) * 9 / 16))
+ 	local cardHeight = visualHeight + 46
+-	local galleryRows = math.ceil(6 / galleryColumns)
++	local galleryRows = math.ceil(count / galleryColumns)
+ 	local galleryHeight = galleryRows * cardHeight + (galleryRows - 1) * galleryGap
+-	local sectionHeight = 14
++	local sectionHeight = 22
+ 	local totalHeight = selectorHeight + gap + sectionHeight + gap + galleryHeight
+ 	local bodyHeight = h - headerHeight
+ 	return {
+@@ -362,12 +345,10 @@
+ 		backWidth = backWidth,
+ 		backHeight = backHeight,
+ 		bodyHeight = bodyHeight,
+-		selectorSingle = selectorSingle,
+ 		selectorHeight = selectorHeight,
+ 		locationWidth = locationWidth,
+ 		locationHeight = locationHeight,
+ 		locationGap = locationGap,
+-		modeStartX = modeStartX,
+ 		modeColumns = modeColumns,
+ 		modeWidth = modeWidth,
+ 		modeHeight = modeHeight,
+diff --git a/tests/recoveryPicker.spec.luau b/tests/recoveryPicker.spec.luau
+new file mode 100644
+--- /dev/null
++++ b/tests/recoveryPicker.spec.luau
+@@ -0,0 +1,27 @@
++--!strict
++local theme = require("../src/shared/Config/MenuTheme")
++local brand = require("../src/shared/Config/BrandAssets")
++local maps = require("../src/shared/MapRotationConfig").List()
++
++local seen = {}
++for _, map in maps do
++	local id = brand.MapImages[map.id]
++	assert(id and id > 0 and not seen[id], map.id)
++	seen[id] = true
++end
++assert(brand.MapImages.TrainingFacility == 0, "Practice requires its own verified image")
++assert(brand.LogoVanta:find("GameIcon&id=10787650062&", 1, true))
++for _, size in { { 280, 420 }, { 352, 560 }, { 560, 144 }, { 873, 484 }, { 1251, 484 }, { 1302, 552 } } do
++	local w, h = size[1], size[2]
++	local fit = theme.PlaylistLayout(w, h, #maps)
++	local inner = w - 2 * fit.pad - 4
++	assert(2 * fit.locationWidth + fit.locationGap <= inner)
++	assert(fit.modeColumns * (fit.modeWidth + fit.modeGap) - fit.modeGap <= inner)
++	assert(fit.galleryColumns * (fit.cardWidth + fit.galleryGap) - fit.galleryGap <= inner)
++	assert(fit.locationHeight >= 44 and fit.modeHeight >= 44 and fit.backHeight >= 44)
++	assert(fit.scrolls or fit.totalHeight + 16 <= fit.bodyHeight)
++	if w >= 873 then
++		assert(fit.galleryColumns == #maps and not fit.scrolls)
++	end
++end
++print("Map picker layout, gallery IDs and icon passed")

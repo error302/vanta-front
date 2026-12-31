@@ -1,0 +1,201 @@
+STUDIOS_BEFORE=[]
+LAUNCHED_STUDIO
+IDENTITY=placeId=0 name=RECOVERY-01-review.rbxl
+SYNC updated game.StarterPlayer.StarterPlayerScripts.client.menu.HumanZeroPreview
+SYNC updated game.StarterPlayer.StarterPlayerScripts.client.menu.LobbyStage
+SYNC same=112 updated=2
+DEVICE_SIM_OPENED
+PLUGIN_GUIS=Use these plugin GUI's to interact with specific plugins. Note the pluginGUI may or may not actually be open. if capturing screenshot fails, it's probably because the plugin is not open
+- plugin_gui_id: edit_builtin_SocialPresence.rbxm_SocialPresence | plugin: SocialPresence | dataModel: Edit | type: Asset
+- plugin_gui_id: edit_cloud_85716018250741_Lemonade | plugin: 85716018250741 | dataModel: Edit | type: Cloud
+- plugin_gui_id: rplg_sabuiltin_DeviceSimulatorToolbar.rbxm_DeviceSimulatorToolbar | plugin: DeviceSimulatorToolbar | dataModel: Standalone | type: Standalone
+- plugin_gui_id: rplg_sabuiltin_ExplorerPlugin.rbxm_ExplorerPlugin | plugin: ExplorerPlugin | dataModel: Standalone | type: Standalone
+- plugin_gui_id: rplg_sabuiltin_Footer.rbxm_FooterStatusBarQueue | plugin: Footer | dataModel: Standalone | type: Standalone
+- plugin_gui_id: rplg_sabuiltin_Ribbon.rbxm_Ribbon | plugin: Ribbon | dataModel: Standalone | type: Standalone
+- plugin_gui_id: rplg_sabuiltin_Ribbon.rbxm_SystemMenu | plugin: Ribbon | dataModel: Standalone | type: Standalone
+DEVICE_GUI_DUMPED
+DEVICE_TOOLBAR_CAPTURE_ERROR=capture_plugin_gui failed: Plugin GUI capture failed: No visible PluginGui found with id 'rplg_sabuiltin_DeviceSimulatorToolbar.rbxm_DeviceSimulatorToolbar'
+AFTER_STATE=
+placeId=0
+viewport=873, 484
+fov=30
+cam=5.124803066253662, 422.99627685546875, 13.995039939880371
+zero=true
+zeroPreview=human-posed
+idle=posed-static
+bones=19
+zeroSize=4.125398635864258, 5.600017547607422, 2.062699317932129
+zeroPos=5, 422.8000183105469, -1.2000000476837158
+harbor=true
+curated=true
+menu=true
+menuOpen=true
+mouseIcon=true
+mouseBehavior=Enum.MouseBehavior.Default
+saved 10_after_lobby.png (318665 bytes)
+BONES=
+Chest t=-1.0,2.0,-0.0 w=4.99,424.43,-1.25
+Clavicle.L t=-0.0,0.0,0.0 w=5.04,424.82,-1.26
+Clavicle.R t=-0.0,0.0,0.0 w=4.94,424.82,-1.24
+Foot.L t=-0.0,0.0,0.0 w=5.33,422.44,-1.46
+Foot.R t=-0.0,0.0,0.0 w=4.63,422.43,-1.19
+Forearm.L t=-8.0,0.0,0.0 w=5.57,424.34,-1.36
+Forearm.R t=-8.0,0.0,0.0 w=4.41,424.34,-1.13
+Hand.L t=-0.0,0.0,0.0 w=5.80,423.91,-1.32
+Hand.R t=-0.0,0.0,0.0 w=4.22,423.90,-1.01
+Head t=2.0,-2.0,-0.1 w=5.00,425.07,-1.17
+Neck t=-2.0,3.0,-0.1 w=4.99,424.87,-1.23
+Pelvis t=-0.0,0.0,0.0 w=5.00,423.69,-1.22
+Shin.L t=-0.0,0.0,0.0 w=5.26,423.07,-1.30
+Shin.R t=-0.0,0.0,0.0 w=4.74,423.07,-1.13
+Spine t=2.0,-3.0,-0.1 w=5.00,424.00,-1.22
+Thigh.L t=-3.0,3.0,-0.2 w=5.19,423.75,-1.27
+Thigh.R t=2.0,-2.0,-0.1 w=4.80,423.75,-1.18
+UpperArm.L t=-0.0,0.0,0.0 w=5.32,424.82,-1.31
+UpperArm.R t=-0.0,0.0,0.0 w=4.65,424.81,-1.18
+GUI=
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.Briefing.OpenPlaylist text=>
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.Briefing.Squad text=
+Players.ronin_716.PlayerGui.VF_Menu.Root.Content.Btn_DEPLOY text=DEPLOY
+Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_challenges text=CHALLENGES
+Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_loadout text=LOADOUT
+Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_operators text=OPERATORS
+Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_play text=PLAY
+Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_settings text=SETTINGS
+Players.ronin_716.PlayerGui.VF_Menu.Root.Nav.Nav_store text=STORE
+Players.ronin_716.PlayerGui.VF_Menu.Root.TopBar.RankBadge text=
+FPS_LOBBY=n=121 avgFps=60.27 p95LowFps=54.69 avgMs=16.59
+TAB_loadout=true
+saved 11_loadout.png (349913 bytes)
+TAB_operators=true
+saved 12_operators.png (326915 bytes)
+TAB_settings=true
+saved 13_settings.png (169082 bytes)
+SETTINGS_BACK_PATH=LocalPlayer.PlayerGui.VF_Menu.Root.Content.ScreenScroll.Header.Back
+saved 14_play_after_tabs.png (315892 bytes)
+LOOP_1_START
+LOOP_1_PRACTICE=PRACTICE health=100 ready=TrainingFacility
+LOOP_1_CURSOR=placeId=0
+viewport=873, 484
+fov=79.99998474121094
+cam=1023.9940185546875, 6.090270042419434, 0.5000151991844177
+zero=false
+zeroPreview=nil
+idle=nil
+bones=0
+zeroSize=nil
+zeroPos=nil
+harbor=false
+curated=nil
+menu=false
+menuOpen=false
+mouseIcon=false
+mouseBehavior=Enum.MouseBehavior.LockCenter
+saved 21_practice.png (315488 bytes)
+LOOP_1_MOVE start=1023.994,4.590,0.000 end=1023.994,3.790,-7.244
+saved 21_pause.png (178810 bytes)
+LOOP_1_LEAVE_PATH=LocalPlayer.PlayerGui.VF_Pause.Frame.Frame.Leave
+LOOP_1_LOBBY=LOBBY
+LOOP_1_LOBBY_STATE=
+placeId=0
+viewport=873, 484
+fov=30
+cam=5.215536117553711, 423.03668212890625, 13.994010925292969
+zero=true
+zeroPreview=human-posed
+idle=posed-static
+bones=19
+zeroSize=4.125398635864258, 5.600017547607422, 2.062699317932129
+zeroPos=5, 422.8000183105469, -1.2000000476837158
+harbor=true
+curated=true
+menu=true
+menuOpen=true
+mouseIcon=true
+mouseBehavior=Enum.MouseBehavior.Default
+saved 21_return.png (326337 bytes)
+LOOP_2_START
+LOOP_2_PRACTICE=PRACTICE health=100 ready=TrainingFacility
+LOOP_2_CURSOR=placeId=0
+viewport=873, 484
+fov=79.99998474121094
+cam=1023.994384765625, 6.090270042419434, 0.49989306926727295
+zero=false
+zeroPreview=nil
+idle=nil
+bones=0
+zeroSize=nil
+zeroPos=nil
+harbor=false
+curated=nil
+menu=false
+menuOpen=false
+mouseIcon=false
+mouseBehavior=Enum.MouseBehavior.LockCenter
+saved 22_practice.png (271278 bytes)
+LOOP_2_MOVE start=1023.994,4.590,-0.000 end=1023.994,3.790,-7.364
+saved 22_pause.png (179372 bytes)
+LOOP_2_LEAVE_PATH=LocalPlayer.PlayerGui.VF_Pause.Frame.Frame.Leave
+LOOP_2_LOBBY=LOBBY
+LOOP_2_LOBBY_STATE=
+placeId=0
+viewport=873, 484
+fov=30
+cam=5.2163777351379395, 423.03619384765625, 13.994004249572754
+zero=true
+zeroPreview=human-posed
+idle=posed-static
+bones=19
+zeroSize=4.125398635864258, 5.600017547607422, 2.062699317932129
+zeroPos=5, 422.8000183105469, -1.2000000476837158
+harbor=true
+curated=true
+menu=true
+menuOpen=true
+mouseIcon=true
+mouseBehavior=Enum.MouseBehavior.Default
+saved 22_return.png (323474 bytes)
+LOOP_3_START
+LOOP_3_PRACTICE=PRACTICE health=100 ready=TrainingFacility
+LOOP_3_CURSOR=placeId=0
+viewport=873, 484
+fov=79.99998474121094
+cam=1023.9940795898438, 6.090270042419434, 0.500035285949707
+zero=false
+zeroPreview=nil
+idle=nil
+bones=0
+zeroSize=nil
+zeroPos=nil
+harbor=false
+curated=nil
+menu=false
+menuOpen=false
+mouseIcon=false
+mouseBehavior=Enum.MouseBehavior.LockCenter
+saved 23_practice.png (329534 bytes)
+LOOP_3_MOVE start=1023.994,4.590,0.000 end=1023.994,3.790,-7.206
+saved 23_pause.png (181122 bytes)
+LOOP_3_LEAVE_PATH=LocalPlayer.PlayerGui.VF_Pause.Frame.Frame.Leave
+LOOP_3_LOBBY=LOBBY
+LOOP_3_LOBBY_STATE=
+placeId=0
+viewport=873, 484
+fov=30
+cam=5.215520858764648, 423.0367126464844, 13.994010925292969
+zero=true
+zeroPreview=human-posed
+idle=posed-static
+bones=19
+zeroSize=4.125398635864258, 5.600017547607422, 2.062699317932129
+zeroPos=5, 422.8000183105469, -1.2000000476837158
+harbor=true
+curated=true
+menu=true
+menuOpen=true
+mouseIcon=true
+mouseBehavior=Enum.MouseBehavior.Default
+saved 23_return.png (325637 bytes)
+PLAY_STOPPED
+SAVE=Saved: Saved to the local place file.
+{"message":"Saved to the local place file.","status":"Saved","filePath":"C:/Users/user/Desktop/VANTA_FRONT_AGENT_PACK/places/RECOVERY-01-review.rbxl","location":"LocalFile"}
