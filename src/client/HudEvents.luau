@@ -160,6 +160,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 	local lastHurtAt: any = nil
 	-- Highlights earn a short amber underline, with the same points as before.
 	local pennant = A.box(score, 92, 33, 53, 2, G)
+	local medals = require(script.Parent.FieldMedals)(gui)
 	local lastDown = -10
 	local tally = 0
 	local lastStamp = nil
@@ -238,15 +239,10 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 					mobile.portraitBands(size.X, size.Y, gui.AbsolutePosition.Y, guiService:GetGuiInset().Y, match)
 				noticeCenter, noticeY, noticeScale = bands.noticeCenter, bands.noticeTop, bands.noticeScale
 			else
-				local short = size.Y < 510 or size.X < 580
-				local soloScale = math.clamp(math.min(size.X / 1340, size.Y / 770), 0.58, 1.04)
-				local matchScale = math.clamp(math.min(size.X / 1610, size.Y / 870), 0.48, 1.04)
-				local below = if match
-					then (if short then 27 else 41) + 99 * matchScale
-					else (if short then 23 else 37) + math.ceil(48 * soloScale) + 1 + 24 * math.max(
-						0.72,
-						soloScale
-					)
+				local hud = mobile.hud(size.X, size.Y)
+				local below = hud.header + (if match
+					then 4 + 99 * hud.match
+					else math.ceil(48 * hud.solo) + 1 + 24 * math.max(0.72, hud.solo))
 				noticeCenter = size.X / 2
 				noticeY = math.ceil(below) + 5
 				noticeScale = math.max(0.45, base)
@@ -265,12 +261,13 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 		end
 		if stamp ~= lastStamp then
 			lastStamp = stamp
+			medals.reset()
 			table.clear(queue)
 			for _, r in rows do
 				r.expires = 0
 			end
 			for i = 1, 5 do
-				prev[i] = 0
+				prev[i] = c:GetAttribute(kit.counters[i]) or 0
 			end
 			oldHealth = h.Health
 			lastDown = -10
@@ -342,6 +339,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 		end
 		area.Visible = now - arrival < 2.1 and size.X >= 900 and now - start > 1.2
 		local delta, caption = 0, ""
+		local downs, heads, captures = 0, 0, 0
 		local headshot = false
 		local highlight = nil
 		for i, key in kit.counters do
@@ -351,16 +349,20 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 			if diff > 0 then
 				delta += diff * kit.weights[i]
 				if i == 1 then
+					downs = diff
 					push(operator(p), "ELIMINATION")
 					caption = "ELIMINATION"
 					highlight = kit.highlight(v, diff, now - lastDown, h.Health / math.max(1, h.MaxHealth))
 					lastDown = now
 					sound("Score")
 				elseif i == 2 then
+					heads = diff
 					headshot = true
 				elseif i == 3 then
+					captures += diff
 					caption = "RELAY CAPTURE"
 				elseif i == 4 then
+					captures += diff
 					caption = "CAPTURE"
 					sound("Score")
 				else
@@ -369,6 +371,9 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 			end
 		end
 		if delta > 0 then
+			if downs + heads + captures > 0 then
+				medals.record(now, downs, heads, captures, highlight == "BREAKWATER")
+			end
 			-- Combine attribute packets that arrive on adjacent frames.
 			local merge = now - start < 0.16
 			tally = if merge then tally + delta else delta
@@ -420,6 +425,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 			notice = now
 			local active = item.status == "ACTIVE"
 			name.Text = Rewards.names[i] .. " " .. item.status
+			name.TextSize = math.min(29, math.floor(520 / #name.Text))
 			detail.Text = Rewards.cost[i] .. " POINTS"
 			detail.TextColor3 = if active then C else G
 			signal.BackgroundColor3 = detail.TextColor3
@@ -432,6 +438,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 		end
 		local ageB = now - notice
 		banner.Visible = ageB < 1.43 and lastTier > 0 and noticeScale > 0
+		medals.step(now, noticeCenter, noticeY, size.Y, reduced, banner.Visible or noticeScale <= 0)
 		if banner.Visible then
 			bs.Scale = noticeScale
 			-- Enter inside the reserved lane, never slide over the objective text.

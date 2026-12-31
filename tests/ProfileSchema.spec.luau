@@ -18,7 +18,14 @@ for id, value in schema.DefaultSettings do
 	check(profile.settings[id] == value, "default setting " .. id)
 	settingCount += 1
 end
-check(settingCount == 19, "nineteen persisted settings")
+check(settingCount == 20, "twenty persisted settings")
+check(schema.Settings({}).VFQuickModes == 63, "existing profiles default to every available mode")
+for _, mask in {0, 7, 39, 63} do
+	check(schema.Settings({VFQuickModes = mask}).VFQuickModes == mask, "playlist filter round trip")
+end
+for _, invalid in {-1, 0.5, 64} do
+	check(not schema.SetSetting(profile, "VFQuickModes", invalid), "reject invalid saved mode mask")
+end
 local other = schema.New()
 other.settings.VFTextScale = 130
 other.owned.op_phantom = true
@@ -96,4 +103,38 @@ check(schema.Award(award, "match-2", -50, -5), "negative award is accepted as ze
 check(award.xp == 120 and award.credits == 10 and award.matches == 2, "negative values never subtract")
 check(not schema.Award(award, "", 1, 1), "empty key rejected")
 
+-- Match progression: real participation, objective contribution, bounded win
+-- bonuses, no rewards for idle players/unsupported modes, preserved legacy XP.
+local loss = schema.MatchBreakdown("TDM", "Loss", 1, 0, 0)
+check(loss.total == 63 and loss.outcome == 0, "participating loss earns XP")
+check(schema.MatchBreakdown("TDM", "Win", 0, 0, 0).total == 0, "idle win no XP")
+check(schema.MatchBreakdown("DOMINATION", "Win", 0, 0, 3).total == 115, "objective-only participation earns XP")
+check(schema.MatchBreakdown("RELAY", "Win", 999999, 999999, 999999).total == 325, "bounded award")
+check(schema.MatchBreakdown("SOLO RELAY", "Complete", 0, 0, 3).total == 160, "complete solo run")
+check(schema.MatchBreakdown("SOLO RELAY", "Expired", 0, 0, 1).total == 65, "partial solo run")
+check(schema.MatchBreakdown("SOLO RELAY", "Expired", 0, 0, 0).total == 0, "idle solo timeout")
+for _, args in {
+	{ "EXPLORE", "Complete", 0, 0, 3 }, { "TDM", "Complete", 0, 0, 0 },
+	{ "SOLO RELAY", "Complete", 0, 0, 1 }, { "SOLO RELAY", "Expired", 0, 0, 3 },
+	{ "TDM", "Loss", 0 / 0, 0, 1 }, { "TDM", "Loss", -2, 0, 1 }, { "TDM", "Win", 0, math.huge, 0 },
+} do
+	check(schema.MatchBreakdown(table.unpack(args)) == nil, "invalid match evidence rejected")
+end
+local legacy = schema.Migrate({ version = 2, xp = 990, matches = 5, credits = 17, awarded = { old = true } })
+local one, two = schema.Sanitize(legacy), schema.Sanitize(legacy)
+check(schema.ApplyMatchAward(one, "match_server-1", loss.total), "new valid receipt")
+check(not schema.ApplyMatchAward(one, "match_server-1", 325), "receipt replay rejected")
+check(not schema.ApplyMatchAward(one, "wrong", 50) and not schema.ApplyMatchAward(one, "match_invalid", 9999), "invalid receipt rejected")
+check(one.xp == 1053 and one.matches == 6 and one.credits == 17, "XP crosses rank threshold while preserving credits")
+check(schema.ApplyMatchAward(two, "match_server-2", 160), "independent server receipt")
+check(schema.ApplyMatchAward(two, "match_server-1", 63), "same receipt arrives from another session")
+schema.MergeMatchProgress(one, two)
+check(one.xp == 1213 and one.matches == 7 and one.awarded.old and one.credits == 17, "merge receipts once across servers")
+schema.MergeMatchProgress(one, two)
+check(one.xp == 1213 and one.matches == 7, "merge idempotence")
+local corrupt = schema.Migrate({ xp = 9, matches = 0, matchAwards = { match_corrupt = 160 } })
+check(not next(corrupt.matchAwards) and corrupt.xp == 9 and corrupt.matches == 0, "malformed stored receipt cannot fabricate progression")
+local loaded = schema.Migrate(schema.Sanitize(one))
+check(not schema.ApplyMatchAward(loaded, "match_server-1", 63) and loaded.xp == 1213, "persisted replay rejected")
+check(schema.ApplyMatchAward(loaded, "match_idle", 0) and loaded.matches == 8 and loaded.xp == 1213, "zero-XP receipt preserves completed-match count")
 print(string.format("%d profile schema checks passed", count))

@@ -6,9 +6,9 @@
 -- unavailable (Studio without API access, outage) the game runs session-only
 -- and leaves the stored profile untouched.
 --
--- Known limitation: this is last-write-wins across servers, not a full
--- ProfileStore-style session lock. A player who hops servers while an old
--- session is still saving can lose the later write. Fix before public release.
+-- Match XP and match counts use a monotonic receipt union across servers.
+-- Other profile fields still use last-write-wins; a full session lock is a
+-- separate public release gate.
 local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -21,6 +21,8 @@ type Session = {
 	attempted: number,
 	persisted: number,
 	saving: boolean,
+	persistedAwards: { [string]: number },
+	failed: boolean,
 }
 
 local ProfileStore = {}
@@ -85,8 +87,22 @@ function ProfileStore.Load(player: Player): Schema.Profile
 		attempted = 0,
 		persisted = 0,
 		saving = false,
+		persistedAwards = table.clone(profile.matchAwards),
+		failed = false,
 	}
 	return profile
+end
+
+-- Last result receipt state: data load failures never become writes.
+function ProfileStore.AwardState(player: Player, receipt: string): string
+	local session = sessions[player]
+	if not session or not session.loaded or not store then
+		return "SessionOnly"
+	end
+	if session.persistedAwards[receipt] ~= nil then
+		return "Saved"
+	end
+	return if session.failed then "Unconfirmed" else "Pending"
 end
 
 function ProfileStore.MarkDirty(player: Player)
@@ -107,10 +123,14 @@ function ProfileStore.Save(player: Player): boolean
 	session.attempted = session.revision
 	session.saving = true
 	local saved = false
+	local confirmed: Schema.Profile? = nil
 	for attempt = 1, 3 do
 		local ok, err = pcall(function()
-			store:UpdateAsync(key(player), function()
-				return snapshot
+			store:UpdateAsync(key(player), function(previous)
+				local merged = Schema.Sanitize(snapshot)
+				Schema.MergeMatchProgress(merged, previous)
+				confirmed = merged
+				return merged
 			end)
 		end)
 		if ok then
@@ -121,8 +141,13 @@ function ProfileStore.Save(player: Player): boolean
 		task.wait(attempt)
 	end
 	session.saving = false
-	if saved then
+	session.failed = not saved
+	if saved and confirmed then
 		session.persisted = session.attempted
+		session.persistedAwards = table.clone(confirmed.matchAwards)
+		-- Preserve awards earned during the yielding write. Only confirmed
+		-- receipts enter persistedAwards; a later revision remains dirty.
+		Schema.MergeMatchProgress(session.profile, confirmed)
 	end
 	return saved
 end

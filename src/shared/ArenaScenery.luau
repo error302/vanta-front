@@ -886,6 +886,30 @@ local function build(
 				shell,
 				if plaza or (not pier and not data) then "Concrete" else "Metal"
 			)
+			if thumb then
+				return
+			end
+			-- A continuous bright cap identifies vaultable shoulders from either
+			-- approach. Use a simpler treatment outside the original center.
+			local outer = math.abs(x) > 56 or math.abs(z) > 49 or (data and math.abs(x) >= 43) or (id == "SectorZero" and math.abs(x) >= 36) or (plaza and (math.abs(x) >= 34 or math.abs(z) > 40))
+			if outer then
+				local color = if h <= 6 then amber else accent
+				box("LaneCap", center * cf(0, h - 0.16, 0), span + 0.1, 0.32, thick + 0.1, color)
+				if not detail then return end
+				for _, side in sides do
+					local face = center * rot(0, if side == 1 then 0 else math.pi, 0) * cf(0, 0, thick * 0.5)
+					box("Base", face * cf(0, 0.48, 0.04), span, 0.8, 0.12, dark)
+					if fine then
+						for _, edge in sides do
+							box("Trim", face * cf(edge * (span / 2 - 0.36), h/2, 0.07), 0.46, h - 0.4, 0.16, steel)
+						end
+						for i = 0, 2 do
+							box("RouteStripe", face * cf(i * 0.75 - 0.75, h * 0.55, 0.08) * rot(0,0,0.42), 0.32, 1.35, 0.1, color)
+						end
+					end
+				end
+				return
+			end
 			box("Lip", center * cf(0, h - 0.24, 0), span + 0.18, 0.49, thick + 0.18, if plaza then "9D9788" else steel)
 			for _, s in sides do
 				local face = center * rot(0, if s == 1 then 0 else math.pi, 0) * cf(0, 0, thick * 0.5)

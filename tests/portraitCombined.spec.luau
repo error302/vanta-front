@@ -38,7 +38,7 @@ local function evaluate(w, h, originY, insetY, solo)
 	end
 	-- RangeMap.luau: actual viewport/conditional footer footprint, not fit.radar.
 	local top = math.max(58, -originY, insetY) -- ControlMath.mapTop
-	local d = math.floor(math.clamp(math.min(h * 0.201, w * 0.213), 76, 218))
+	local d = layout.hud(w, h).radar
 	local mapX = math.floor(math.max(8, d * 0.104))
 	local footerScale = math.max(0.44, d / 224)
 	add("radar", mapX, top, d, d, 0, 0)
@@ -110,7 +110,7 @@ local function evaluate(w, h, originY, insetY, solo)
 			(if x < 0 then w else 0) + x * s,
 			(if y < 0 then h else 0) + y * s,
 			diameter * s,
-			(if wide then 42 else diameter) * s,
+			(if wide then layout.wideHeight(h, fit.scale) else diameter) * s,
 			0.5,
 			0.5
 		)
@@ -158,7 +158,7 @@ for _, device in { { 542, 374, 70 }, { 807, 429, 70 }, { 961, 600, 120 } } do
 	place("sight", w * 0.39, h * 0.4, w * 0.22, h * 0.2)
 	for name, c in fit.controls do
 		local xPos, yPos, diameter, wide = table.unpack(c)
-		local width, height = diameter * fit.scale, (if wide then 42 else diameter) * fit.scale
+		local width, height = diameter * fit.scale, (if wide then layout.wideHeight(h, fit.scale) else diameter) * fit.scale
 		place(
 			name,
 			(if xPos < 0 then w else 0) + xPos * fit.scale - width / 2,

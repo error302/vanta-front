@@ -102,8 +102,9 @@ local function walk(x, z)
 		tick(from:Lerp(goal, j / frames))
 	end
 end
-attrs.VFRelayGunKill = true
 for i, site in cfg.relays do
+	-- The accepted combat flag belongs to the active run, never a prior runner.
+	if i == 2 then attrs.VFRelayGunKill = true end
 	if i == 2 then
 		-- Turn south of cargo 2, then cut in east of the landing crate.
 		walk(55, 22)

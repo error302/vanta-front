@@ -41,14 +41,14 @@ local fallbacks: { [string]: Fallback } = {
 	hover = { file = tap, pitch = 1.44, volume = 0.17 },
 	confirm = { file = tap, pitch = 1, volume = 0.46 },
 	back = { file = tap, pitch = 0.74, volume = 0.33 },
-	queue = { file = tone, pitch = 1.122, volume = 0.38 },
-	deploy = { file = land, pitch = 0.86, volume = 1.75 },
+	queue = { file = tap, pitch = 0.82, volume = 0.49 },
+	deploy = { file = land, pitch = 0.69, volume = 1.36 },
 }
 local accent: { [string]: { pitch: number, gain: number } } = {
 	confirm = { pitch = 1.498, gain = 0.23 },
 	back = { pitch = 0.75, gain = 0.14 },
-	queue = { pitch = 1.682, gain = 0.16 },
-	deploy = { pitch = 0.375, gain = 0.58 },
+	queue = { pitch = 0.94, gain = 0.19 },
+	deploy = { pitch = 0.375, gain = 0.34 },
 }
 local duckUntil = 0
 local function oneShot(name: string, group: SoundGroup, file: string, pitch: number, gain: number)

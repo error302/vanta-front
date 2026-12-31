@@ -1,9 +1,9 @@
 --!strict
--- MENU-04 lobby session service. Keeps truthful session-only profile state on
--- the player as attributes and validates menu requests. No persistence yet
--- (profile save/load arrives with M7-01). No purchases, no fabricated stats.
+-- Lobby and persistent profile service. Published rank and match receipt
+-- attributes are server-owned; menu requests cannot award progression.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
 local shared = ReplicatedStorage:WaitForChild("shared")
 local FeatureFlags = require(shared:WaitForChild("Config"):WaitForChild("FeatureFlags"))
 local Arc = require(shared.ArcBuild)
@@ -33,12 +33,29 @@ local flags = FeatureFlags.new()
 
 -- Publishes the sanitized profile to the client. Level is always derived from
 -- XP, and an unknown attachment code falls back to the factory build.
-local function publish(player: Player, session: Session)
+local function publishProgress(player: Player, session: Session)
 	local profile = session.profile
 	player:SetAttribute("VFLevel", MenuData.Progress(profile.xp).level)
 	player:SetAttribute("VFXP", profile.xp)
 	player:SetAttribute("VFCredits", profile.credits)
 	player:SetAttribute("VFMatches", profile.matches)
+end
+
+local function saveProfile(player: Player)
+	ProfileStore.Save(player)
+	local session = sessions[player]
+	if session then
+		publishProgress(player, session)
+		local receipt = player:GetAttribute("VFLastAwardId")
+		if type(receipt) == "string" then
+			player:SetAttribute("VFLastAwardSaveState", ProfileStore.AwardState(player, receipt))
+		end
+	end
+end
+
+local function publish(player: Player, session: Session)
+	local profile = session.profile
+	publishProgress(player, session)
 	player:SetAttribute("VFShots", profile.shots)
 	player:SetAttribute("VFHits", profile.hits)
 	local equipped, earned = MenuData.OperatorSnapshot(profile.operator, profile.owned)
@@ -112,7 +129,7 @@ end
 local function leave(player: Player)
 	releaseCamera(player)
 	-- Save before dropping the session copy. A failed load stays unsaved.
-	ProfileStore.Save(player)
+	saveProfile(player)
 	ProfileStore.Release(player)
 	sessions[player] = nil
 end
@@ -161,11 +178,64 @@ local rotation = require(ReplicatedStorage.shared.MapRotationConfig)
 local modes = require(ReplicatedStorage.shared.GameModeConfig)
 local Ballot = require(script.Parent.MapBallot)
 local ballot = Ballot.new()
+local recent: { [string]: number } = {}
+local played = 0
+local options: { string } = {}
+local function commonMask(): number
+	local mask = modes.All
+	for _, peer in Players:GetPlayers() do
+		if ballot.members[peer.UserId] then
+			mask = bit32.band(mask, peer:GetAttribute("VFQuickActive") or modes.Bits[ballot.mode])
+		end
+	end
+	return mask
+end
+
+local function partyId(peer: Player): string?
+	local ok, id = pcall(function()
+		return peer.PartyId
+	end)
+	return if ok and id ~= "" then id else nil
+end
+local function partyReady(): boolean
+	local pending = {}
+	for _, peer in Players:GetPlayers() do
+		local id = partyId(peer)
+		if id and id ~= "" and ballot.members[peer.UserId] and peer:GetAttribute("VFQuickActive") then
+			pending[id] = true
+		end
+	end
+	for _, peer in Players:GetPlayers() do
+		local id = partyId(peer)
+		if id and pending[id] and not ballot.members[peer.UserId] then
+			return false
+		end
+	end
+	return true
+end
+
+local function refreshParty(now: number)
+	if #options == 0 or ballot.count < 2 then
+		return
+	end
+	if not partyReady() then
+		ballot.ends = nil
+		ballot.expires = ballot.expires or now + 90
+	elseif not ballot.ends then
+		ballot.ends = now + 12
+		ballot.expires = nil
+	end
+end
+
 local function publishBallot()
+	ReplicatedStorage:SetAttribute("VFVoteA", options[1])
+	ReplicatedStorage:SetAttribute("VFVoteB", options[2])
+	ReplicatedStorage:SetAttribute("VFVoteMask", if ballot.count > 0 then commonMask() else nil)
 	ReplicatedStorage:SetAttribute("VFVoteMode", ballot.mode)
 	ReplicatedStorage:SetAttribute("VFVoteEnd", ballot.ends)
 	ReplicatedStorage:SetAttribute("VFVotePlayers", ballot.count)
 	local counts = Ballot.tally(ballot)
+	ReplicatedStorage:SetAttribute("VFVotes_Random", counts.Random or 0)
 	for _, entry in rotation.List() do
 		ReplicatedStorage:SetAttribute("VFVotes_" .. entry.id, counts[entry.id] or 0)
 	end
@@ -176,20 +246,105 @@ local function unqueue(p: Player)
 		return
 	end
 	Ballot.leave(ballot, p.UserId, workspace:GetServerTimeNow())
+	if ballot.count == 0 then
+		table.clear(options)
+	end
 	p:SetAttribute("VFVoteChoice", nil)
 	p:SetAttribute("VFVoteId", nil)
 	p:SetAttribute("VFQueue", "idle")
 	publishBallot()
 end
 
+local function enqueue(p: Player, mask: number, now: number, agreed: number?): boolean
+	if not modes.ValidFilter(mask) or ballot.members[p.UserId] or ballot.count >= 12 then
+		return false
+	end
+	local sharedMask = bit32.band(mask, commonMask(), agreed or modes.All)
+	if sharedMask == 0 or (ballot.count > 0 and not options[1]) then
+		return false
+	end
+	local selected = ballot.mode
+	if ballot.count < 2 or (not ballot.ends and not partyReady()) then
+		selected = modes.Draw(sharedMask, recent)
+	end
+	if not selected or not bit32.btest(sharedMask, modes.Bits[selected]) then
+		return false
+	end
+	local previous = ballot.mode
+	ballot.mode = selected
+	if not Ballot.join(ballot, p.UserId, selected, now) then
+		ballot.mode = previous
+		return false
+	end
+	if ballot.count == 1 then
+		local current = ReplicatedStorage:GetAttribute("VFRotationMap")
+		local pool = {}
+		for _, entry in rotation.List() do
+			if entry.id ~= current or played == 0 then
+				table.insert(pool, entry.id)
+			end
+		end
+		options[1] = table.remove(pool, math.random(#pool))
+		options[2] = table.remove(pool, math.random(#pool))
+	end
+	p:SetAttribute("VFQuickActive", mask)
+	p:SetAttribute("VFVoteId", ballot.id)
+	p:SetAttribute("VFQueue", "queued")
+	refreshParty(now)
+	publishBallot()
+	return true
+end
+
+-- Called only by MatchService after the server has settled the result.
+function MenuService.Continue(roster: { Player }, completed: string)
+	played += 1
+	recent[completed] = played
+	local now = workspace:GetServerTimeNow()
+	local agreed = modes.All
+	for _, p in roster do
+		if sessions[p] and p.Parent == Players then
+			agreed = bit32.band(agreed, p:GetAttribute("VFQuickActive") or modes.All)
+		end
+	end
+	for _, p in roster do
+		local mask = p:GetAttribute("VFQuickActive")
+		if mask and sessions[p] and p.Parent == Players and not p:GetAttribute("VFDeployReady") then
+			if not enqueue(p, mask, now, agreed) then
+				p:SetAttribute("VFQuickActive", nil)
+			end
+		end
+	end
+end
+
 local function admit(p: Player, mapId: string, explore: string?)
+	p:SetAttribute("VFLoadedId", nil)
+	-- Do not show an older result during the next deployment.
+	for _, key in
+		{ "Id", "XP", "CompletionXP", "ParticipationXP", "ObjectiveXP", "OutcomeXP", "Mode", "Result", "SaveState" }
+	do
+		p:SetAttribute("VFLastAward" .. key, nil)
+	end
 	p:SetAttribute("VFExploreMap", explore)
+	-- Admission identity survives avatar respawns. VFDeployedAt is also used
+	-- by TrainingSession as a spawn-grace timestamp and changes on respawn.
+	p:SetAttribute("VFDeploymentId", HttpService:GenerateGUID(false))
 	p:SetAttribute("VFDeployedAt", workspace:GetServerTimeNow())
 	p:SetAttribute("VFDeployReady", mapId)
 end
 
 local function finishBallot(now: number)
-	local winner = Ballot.winner(ballot, now, rotation, ReplicatedStorage:GetAttribute("VFRotationMap"), ReplicatedStorage:GetAttribute("VFNextMap"))
+	local prior = ballot.ends
+	refreshParty(now)
+	if prior ~= ballot.ends then
+		publishBallot()
+	end
+	local winner = Ballot.winner(
+		ballot,
+		now,
+		rotation,
+		ReplicatedStorage:GetAttribute("VFRotationMap"),
+		ReplicatedStorage:GetAttribute("VFNextMap")
+	)
 	local expired = ballot.expires and now >= ballot.expires
 	if not winner and not expired then
 		return
@@ -203,16 +358,39 @@ local function finishBallot(now: number)
 			busy = true
 		end
 	end
-	local start = winner and not busy and #participants == ballot.count and allowedMap("DeadHarbor")
+	local start = winner
+		and not busy
+		and #participants == ballot.count
+		and allowedMap("DeadHarbor")
 		and ReplicatedStorage:GetAttribute("VFMatchPhase") ~= "Results"
 	if start then
+		if options[1] then
+			local totals = Ballot.tally(ballot)
+			local high, tied = 0, {}
+			for _, id in { options[1], options[2], "Random" } do
+				local votes = totals[id] or 0
+				if votes > high then
+					table.clear(tied)
+					high = votes
+				end
+				if votes == high then
+					table.insert(tied, id)
+				end
+			end
+			local chosen = tied[math.random(#tied)]
+			winner = if chosen == "Random" then options[math.random(2)] else chosen
+		end
 		ReplicatedStorage:SetAttribute("VFRotationMap", winner)
+		for _, p in participants do
+			p:SetAttribute("VFPlaylist", ballot.mode)
+		end
 	end
 	for _, p in participants do
 		unqueue(p)
 		if start then
 			admit(p, "DeadHarbor")
 		elseif remote then
+			p:SetAttribute("VFQuickActive", nil)
 			remote:FireClient(p, if expired then "VoteTimeout" else "Unavailable")
 		end
 	end
@@ -236,10 +414,13 @@ function MenuService.Start()
 	r.Parent = ReplicatedStorage
 	remote = r
 	table.insert(connections, Players.PlayerAdded:Connect(join))
-	table.insert(connections, Players.PlayerRemoving:Connect(function(p)
-		unqueue(p)
-		leave(p)
-	end))
+	table.insert(
+		connections,
+		Players.PlayerRemoving:Connect(function(p)
+			unqueue(p)
+			leave(p)
+		end)
+	)
 	publishBallot()
 	if localQueue then
 		task.spawn(function()
@@ -256,7 +437,7 @@ function MenuService.Start()
 		while generation == token do
 			task.wait(120)
 			for player in sessions do
-				ProfileStore.Save(player)
+				saveProfile(player)
 			end
 		end
 	end)
@@ -367,6 +548,24 @@ function MenuService.Start()
 					ok = allowed,
 					selected = Utilities.Sanitize(session.profile.equipped.Utility),
 				})
+			elseif action == "SetOpticArt" then
+				-- Game cosmetic selection only. No change to ArcBuild or game statistics.
+				local valid = type(value) == "number" and value >= 1 and value <= 6 and value % 1 == 0
+				local asset = if valid
+					then ReplicatedStorage:FindFirstChild(string.format("VF_Optic_Art_%02d", value))
+					else nil
+				local allowed = asset ~= nil
+					and asset:IsA("Model")
+					and asset:GetAttribute("ArtOnly") == true
+					and not player:GetAttribute("VFDeployReady")
+				if allowed then
+					player:SetAttribute("VFOpticArtVariant", value)
+				end
+				r:FireClient(
+					player,
+					"OpticArtSelection",
+					{ ok = allowed, selected = player:GetAttribute("VFOpticArtVariant") }
+				)
 			elseif action == "SetArcBuild" then
 				if not player:GetAttribute("VFDeployReady") and Arc.valid(value) then
 					session.profile.arcBuild = value
@@ -393,14 +592,30 @@ function MenuService.Start()
 					session.activeSlot = value
 				end
 			elseif action == "MapVote" then
-				if localQueue and ballot.members[player.UserId] and type(value) == "table"
-					and type(value.map) == "string" and #value.map <= 32 and rotation.Get(value.map)
+				if
+					localQueue
+					and ballot.members[player.UserId]
+					and type(value) == "table"
+					and type(value.map) == "string"
+					and #value.map <= 32
+					and (if options[1] then value.map == "Random" or table.find(options, value.map) else rotation.Get(value.map))
 					and type(value.id) == "number"
-					and Ballot.cast(ballot, player.UserId, value.id, value.map, workspace:GetServerTimeNow()) then
+					and Ballot.cast(ballot, player.UserId, value.id, value.map, workspace:GetServerTimeNow())
+				then
 					player:SetAttribute("VFVoteChoice", value.map)
 					publishBallot()
 				end
 			elseif action == "CancelQueue" or action == "ReturnLobby" then
+				-- A delayed Leave from a previous ballot must not withdraw the
+				-- player from an automatic intermission or cancel a live spawn.
+				if action == "CancelQueue" then
+					if not ballot.members[player.UserId] or (options[1] and value ~= ballot.id) then
+						return
+					end
+				elseif not player:GetAttribute("VFDeployReady") then
+					return
+				end
+				player:SetAttribute("VFQuickActive", nil)
 				unqueue(player)
 				if action == "ReturnLobby" then
 					player:SetAttribute("VFDeployReady", nil)
@@ -409,9 +624,16 @@ function MenuService.Start()
 			elseif action == "ExploreMap" then
 				-- Existing alternate layouts are available as solo exploration, not
 				-- the harbor's mission. Reserve the same one-arena deployment slot.
-				if type(value) ~= "string" or #value > 32 or value == "DeadHarbor" or not rotation.Get(value)
-					or not allowedMap("DeadHarbor") or player:GetAttribute("VFDeployReady")
-					or ballot.count > 0 or ReplicatedStorage:GetAttribute("VFMatchPhase") == "Results" then
+				if
+					type(value) ~= "string"
+					or #value > 32
+					or value == "DeadHarbor"
+					or not rotation.Get(value)
+					or not allowedMap("DeadHarbor")
+					or player:GetAttribute("VFDeployReady")
+					or ballot.count > 0
+					or ReplicatedStorage:GetAttribute("VFMatchPhase") == "Results"
+				then
 					r:FireClient(player, "Unavailable")
 					return
 				end
@@ -422,12 +644,28 @@ function MenuService.Start()
 					end
 				end
 				admit(player, "DeadHarbor", value)
-			elseif action == "Deploy" or action == "Queue" then
+			elseif action == "Loaded" then
+				if type(value) == "string" and value == player:GetAttribute("VFDeploymentId")
+					and player:GetAttribute("VFQuickActive") and player:GetAttribute("VFDeployReady") == "DeadHarbor"
+				then
+					player:SetAttribute("VFLoadedId", value)
+				end
+			elseif action == "Deploy" or action == "Queue" or action == "JoinLive" then
+				local late = action == "JoinLive"
+				if late and (type(value) ~= "number" or value ~= ReplicatedStorage:GetAttribute("VFSession")
+					or ReplicatedStorage:GetAttribute("VFMatchPhase") ~= "Active") then
+					r:FireClient(player, "Unavailable")
+					return
+				end
 				local joining = action == "Queue"
-				local mapId = if joining then "DeadHarbor" else value
-				if typeof(mapId) ~= "string" or not allowedMap(mapId)
-					or player:GetAttribute("VFDeployReady") or ballot.members[player.UserId]
-					or (joining and not localQueue) then
+				local mapId = if joining or late then "DeadHarbor" else value
+				if
+					typeof(mapId) ~= "string"
+					or not allowedMap(mapId)
+					or player:GetAttribute("VFDeployReady")
+					or ballot.members[player.UserId]
+					or (joining and not localQueue)
+				then
 					return
 				end
 				if mapId == "DeadHarbor" then
@@ -441,16 +679,26 @@ function MenuService.Start()
 							n += 1
 						end
 					end
-					if n >= 12 or ReplicatedStorage:GetAttribute("VFMatchPhase") == "Results" then
+					if (late and n < 2) or n >= 12 or ReplicatedStorage:GetAttribute("VFMatchPhase") == "Results"
+						or (n >= 2 and ReplicatedStorage:GetAttribute("VFMatchPhase") ~= "Active") then
 						r:FireClient(player, "Unavailable")
 						return
 					end
 					if joining then
+						if type(value) == "number" then
+							if n > 0 or not enqueue(player, value, workspace:GetServerTimeNow()) then
+								r:FireClient(player, "VoteBusy")
+							elseif Schema.SetSetting(session.profile, "VFQuickModes", value) then
+								player:SetAttribute("VFQuickModes", value)
+								ProfileStore.MarkDirty(player)
+							end
+							return
+						end
 						local mode = value or player:GetAttribute("VFPlaylist") or "TDM"
 						if type(mode) ~= "string" or not table.find(modes.Order, mode) then
 							return
 						end
-						if n > 0 or not Ballot.join(ballot, player.UserId, mode, workspace:GetServerTimeNow()) then
+						if n > 0 or options[1] or not Ballot.join(ballot, player.UserId, mode, workspace:GetServerTimeNow()) then
 							r:FireClient(player, "VoteBusy")
 							return
 						end
@@ -479,6 +727,9 @@ end
 
 function MenuService.Stop()
 	ballot = Ballot.new()
+	table.clear(options)
+	table.clear(recent)
+	played = 0
 	publishBallot()
 	generation += 1
 	for _, connection in connections do
@@ -500,16 +751,45 @@ end
 return {
 	Name = "MenuService",
 	Rotate = rotate,
+	Continue = MenuService.Continue,
 	Start = MenuService.Start,
 	Stop = MenuService.Stop,
-	-- A completed PvP match is a career statistic. No reward rate is implied.
-	RecordMatch = function(player: Player)
+	-- Match IDs and evidence are exclusively internal server calls, not VF_Menu actions.
+	NewMatchKey = function(): string
+		return "match_" .. HttpService:GenerateGUID(false)
+	end,
+	CareerHits = function(player: Player): number
 		local session = sessions[player]
-		if session then
-			session.profile.matches += 1
-			ProfileStore.MarkDirty(player)
-			player:SetAttribute("VFMatches", session.profile.matches)
+		return if session then session.profile.hits else 0
+	end,
+	RecordMatch = function(
+		player: Player,
+		key: string,
+		mode: string,
+		outcome: string,
+		hits: number,
+		eliminations: number,
+		objectives: number
+	): boolean
+		local session = sessions[player]
+		local award = Schema.MatchBreakdown(mode, outcome, hits, eliminations, objectives)
+		if not session or not award or not Schema.ApplyMatchAward(session.profile, key, award.total) then
+			return false
 		end
+		ProfileStore.MarkDirty(player)
+		publishProgress(player, session)
+		player:SetAttribute("VFLastAwardXP", award.total)
+		player:SetAttribute("VFLastAwardCompletionXP", award.completion)
+		player:SetAttribute("VFLastAwardParticipationXP", award.participation)
+		player:SetAttribute("VFLastAwardObjectiveXP", award.objective)
+		player:SetAttribute("VFLastAwardOutcomeXP", award.outcome)
+		player:SetAttribute("VFLastAwardMode", mode)
+		player:SetAttribute("VFLastAwardResult", outcome)
+		player:SetAttribute("VFLastAwardSaveState", ProfileStore.AwardState(player, key))
+		player:SetAttribute("VFLastAwardId", key) -- publish commit marker last
+		-- Persist outside the gameplay heartbeat. Autosave/leave can retry.
+		task.defer(saveProfile, player)
+		return true
 	end,
 	RecordShot = function(player: Player, hit: boolean)
 		MenuService.RecordShot(player, hit)

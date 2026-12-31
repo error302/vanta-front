@@ -10,6 +10,7 @@ local root = workspace:WaitForChild("VF_Opponents")
 local rig = require(script.Parent.CyberRig)
 local cyber = require(script.Parent.CyberView)
 local geometry = require(script.Parent.HarborMath)
+local beginFall = require(script.Parent.HarborFall)
 local quality = require(script.Parent.HarborQuality)
 local fieldKit = require(storage.shared.FieldKit)
 local nameplateStyle = require(storage.shared.NameplateStyle)
@@ -54,6 +55,7 @@ local SIDES: { Side } = {
 	},
 }
 type Solver = {
+	park: () -> (),
 	step: (dt: number, cam: Camera, now: number) -> (),
 	interval: number,
 	elapsed: number,
@@ -72,11 +74,25 @@ local function behindWall(eye: Vector3, point: Vector3): boolean
 	return hit ~= nil and hit.Distance + 5 < line.Magnitude
 		and hit.Instance.Anchored and hit.Instance.Transparency == 0
 end
+local player = game.Players.LocalPlayer
+local drawing = false
 run.RenderStepped:Connect(function(dt)
+	local active = quality.showGuards(player:GetAttribute("VFDeployReady"), player:GetAttribute("VFMenuOpen"), storage:GetAttribute("VFPvP"))
+	if not active then
+		if drawing then
+			for solver in solvers do
+				solver.park()
+			end
+			drawing = false
+		end
+		return
+	end
 	local cam = workspace.CurrentCamera
 	if not cam then
 		return
 	end
+	drawing = true
+	debug.profilebegin("VF_SoloGuards")
 	local now = workspace:GetServerTimeNow()
 	for solver in solvers do
 		solver.step(dt, cam, now)
@@ -86,6 +102,7 @@ run.RenderStepped:Connect(function(dt)
 		table.clear(batch)
 		table.clear(poses)
 	end
+	debug.profileend()
 end)
 local function attach(proxy: Instance)
 	if not proxy:IsA("Model") or attached[proxy] then
@@ -130,18 +147,18 @@ local function attach(proxy: Instance)
 	local head = require(script.Parent.HarborKit)(data.id, model, parts, offsets, bones)
 	local plate = Instance.new("BillboardGui")
 	plate.Name = "OpponentNameplate"
-	plate.Size = UDim2.fromOffset(126, 24)
+	plate.Size = UDim2.fromOffset(126, nameplateStyle.HeightPixels)
 	plate.AlwaysOnTop = false
 	plate.StudsOffsetWorldSpace = Vector3.new(0, 1.05, 0)
 	plate.MaxDistance = 76
 	plate.Parent = head
 	local name = Instance.new("TextLabel")
-	name.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
-	name.TextStrokeTransparency = 0.12
-	name.TextStrokeColor3 = Color3.fromHex("0C1016")
+	name.FontFace = Font.new(nameplateStyle.FontFamily, Enum.FontWeight.Bold)
+	name.TextStrokeTransparency = nameplateStyle.StrokeAlpha
+	name.TextStrokeColor3 = Color3.fromHex(nameplateStyle.StrokeHex)
 	name.BackgroundTransparency = 1
 	name.Size = UDim2.fromScale(1, 1)
-	name.TextSize = 16
+	name.TextSize = nameplateStyle.TextPixels
 	name.TextTruncate = Enum.TextTruncate.AtEnd
 	name.Parent = plate
 	-- Text-only opponent identity: health is handled by confirmed feedback, not overhead bars.
@@ -173,16 +190,62 @@ local function attach(proxy: Instance)
 	local floor = torso.CFrame * torso.PivotOffset
 	local travel = Vector3.xAxis
 	local shown = false
+	local collapse: ((number)->())? = nil
+	local fallAt, lastFall = 0, 0
+	local function submit()
+		local base = #batch
+		table.move(parts, 1, #parts, base + 1, batch)
+		for i, bone in bones do
+			poses[base + i] = frames[bone] * offsets[i]
+		end
+	end
 	local credit = 0
 	sequence += 1
 	local solver: Solver
+	local parked = true
 	solver = {
+		park = function()
+			if shown then
+				model.Parent = nil
+			end
+			shown, parked, collapse = false, true, nil
+			credit, speed, solver.elapsed = 0, 0, 0
+		end,
 		interval = 0,
 		elapsed = 0,
 		phase = (sequence * 0.61803398875) % 1,
 		step = function(dt: number, cam: Camera, now: number)
 			local target = torso.CFrame * torso.PivotOffset
-			if storage:GetAttribute("VFPvP") or hp <= 0 or not select(2, cam:WorldToViewportPoint(torso.Position)) then
+			if parked then
+				parked, floor, priorHP = false, target, hp
+				flinch, hitFlash = 0, 0
+				for _, part in parts do
+					part.Color = baseColors[part]
+				end
+			end
+			local _, active = cam:WorldToViewportPoint(torso.Position)
+			if hp <= 0 and shown and active and not quality.low() and not quality.constrained()
+				and not quality.reduced() and not game:GetService("GuiService").ReducedMotionEnabled then
+				if priorHP > 0 and (cam.CFrame.Position - floor.Position).Magnitude < 65 then
+					priorHP = hp
+					plate.Enabled = false
+					fallAt, lastFall = now, now
+					for _, part in parts do
+						part.Color = baseColors[part]
+					end
+					collapse = beginFall(frames, floor, rig.links, geometry.swing, walls)
+				end
+				if collapse and now - fallAt < 1.12 then
+					if now - lastFall >= 1/30 and now - fallAt < .90 then
+						collapse(now - lastFall)
+						lastFall = now
+						submit()
+					end
+					return
+				end
+			end
+			collapse = nil
+			if not active or hp <= 0 then
 				if shown then
 					model.Parent = nil
 					shown = false
@@ -300,11 +363,7 @@ local function attach(proxy: Instance)
 				model.Parent = workspace
 				shown = true
 			end
-			local base = #batch
-			table.move(parts, 1, #parts, base + 1, batch)
-			for i, bone in bones do
-				poses[base + i] = frames[bone] * offsets[i]
-			end
+			submit()
 		end,
 	}
 	solvers[solver] = true

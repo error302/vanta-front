@@ -44,6 +44,10 @@ return function(gui: ScreenGui, events: any)
 	local progress = A.box(track, 0, 0, 0, 4, C)
 	capture.Visible = false
 	local status = A.label(pane, 0, 56, 620, 33, 22, "")
+	local briefing = A.box(pane, 0, 92, 620, 88)
+	local intro = A.label(briefing,0,80,620,34,24,"",W)
+	local introMode = ""
+	briefing.Visible=false
 	local receipt = mountReceipt(gui, function()
 		local arena = workspace:FindFirstChild("VF_Arena")
 		return {
@@ -145,7 +149,8 @@ return function(gui: ScreenGui, events: any)
 		local size = gui.AbsoluteSize
 		if size ~= lastSize then
 			lastSize = size
-			zoom.Scale = math.clamp(math.min(size.X / 1610, size.Y / 870), 0.48, 1.04)
+			local hud = mobile.hud(size.X, size.Y)
+			zoom.Scale = hud.match
 			zoomBase = zoom.Scale
 			captureScale.Scale = math.max(0.56, zoom.Scale)
 			capture.Position = UDim2.fromScale(0.5, 0.342)
@@ -157,7 +162,7 @@ return function(gui: ScreenGui, events: any)
 				zoomBase = bands.matchScale
 				pane.Position = UDim2.fromOffset(bands.headerX, bands.headerY)
 			else
-				local lift = if size.X < 342 then 4 elseif size.Y < 510 or size.X < 580 then 27 else 41
+				local lift = hud.header + 4
 				pane.Position = UDim2.new(0.5, 0, 0, lift)
 			end
 		end
@@ -224,6 +229,19 @@ return function(gui: ScreenGui, events: any)
 				info = ""
 			elseif mode == "FREE FOR ALL" then
 				info = "LAST OPERATOR STANDING"
+			end
+			briefing.Visible = phase=="LobbyCountdown"
+			if briefing.Visible then
+				if introMode ~= mode then
+					introMode=mode
+					require(script.Parent.ModeEmblem)(briefing,mode,78).Position=UDim2.fromOffset(271,0)
+				end
+				local map = require(rs.shared.MapRotationConfig).Get(attr("RotationMap"))
+				intro.Text = require(rs.shared.GameModeConfig).Get(mode).label .. "   /   " .. string.upper(if map then map.name else "")
+				local deadline = attr("StartsAt")
+				if deadline then
+					clock.Text = tostring(math.max(0, math.ceil(deadline - workspace:GetServerTimeNow())))
+				end
 			end
 			status.Text = if phase == "LobbyCountdown"
 				then string.upper(team or "") .. "   /   GET READY"

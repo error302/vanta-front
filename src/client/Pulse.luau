@@ -118,6 +118,21 @@ for _, tick in crosshair:GetChildren() do
 	end
 end
 local confirm = ticks("ConfirmedHit", 45, 10, 9, 2, Color3.fromHex("FF634E"))
+-- A second, color-independent channel for confirmed precision hits.
+local headUntil = 0
+local headCue = Instance.new("TextLabel")
+headCue.Name = "ConfirmedHeadshot"
+headCue.AnchorPoint = Vector2.new(0.5, 1)
+headCue.Position = UDim2.new(0.5, 0, 0.5, -24)
+headCue.Size = UDim2.fromOffset(132, 20)
+headCue.BackgroundTransparency = 1
+headCue.Font = Enum.Font.GothamBold
+headCue.TextSize = 13
+headCue.TextColor3 = Color3.fromHex("FFD181")
+headCue.TextStrokeTransparency = 0.16
+headCue.Text = "HEADSHOT"
+headCue.Visible = false
+headCue.Parent = reticle
 local confirmScale = Instance.new("UIScale")
 confirmScale.Scale = 1
 confirmScale.Parent = confirm
@@ -810,6 +825,13 @@ local function render(cam: Camera, h: Humanoid, first: boolean, _side: number, m
 	else
 		reloadTrack.Visible = false
 	end
+	headCue.Visible = now < headUntil
+	if headCue.Visible then
+		local fade = 1 - math.clamp((headUntil - now) / 0.14, 0, 1)
+		headCue.TextTransparency = fade
+		headCue.TextStrokeTransparency = 0.16 + 0.84 * fade
+		headCue.Position = UDim2.new(0.5, 0, 0.5, -24 - (if reduced then 0 else 4 * fade))
+	end
 	local charNow = h.Parent
 	local downs = if charNow then charNow:GetAttribute("VFPracticeDowns") or 0 else 0
 	local roundKills = player:GetAttribute("VFRoundKills") or 0
@@ -1103,7 +1125,9 @@ local function pulse(remote: RemoteEvent)
 	absorbYaw += yawKick
 	bloomCharge = math.min(WeaponFeel.Spread.MaxBloom, bloomCharge + WeaponFeel.Spread.PerShot)
 	-- Local trigger feedback follows the viewmodel. Only server replies confirm hits.
-	GameAudio.Play("Arc7FireLocal", { speed = w.tone, volume = if w.quiet then 0.36 else 1 })
+	-- Keep rapid fire from repeating a single identical sample.
+	local pitch = 1 + ((shotCount * 7) % 11 - 5) * 0.005
+	GameAudio.Play("Arc7FireLocal", { speed = w.tone * pitch, volume = if w.quiet then 0.36 elseif shotCount == 1 then 1 else 0.92 })
 	-- Short camera punch scaled by Reduce camera shake. It restores itself
 	-- and never rotates the aim point.
 	motionFX.punch(impulse * 1.25)
@@ -1142,7 +1166,8 @@ local function response(character: Model, pos: Vector3, hit: boolean, total: num
 		hitUntil = os.clock() + 0.16
 		hitColor = if head then Color3.fromHex("FFAF29") else Color3.new(1, 1, 1)
 		if head then
-			GameAudio.Play("ConfirmHeadshot", { speed = 1.48, volume = 1.15 })
+			headUntil = os.clock() + 0.48
+			GameAudio.Play("ConfirmHeadshot", { speed = 1.32, volume = 1.04 })
 		else
 			GameAudio.Play("ConfirmHit", { speed = 1.04, volume = 1.1 })
 		end
@@ -1160,6 +1185,8 @@ end
 player.CharacterAdded:Connect(function()
 	fadeTrace(math.huge)
 	hits = 0
+	headUntil = 0
+	headCue.Visible = false
 	hitUntil = 0
 	killFlashUntil = 0
 	lastDowns = 0

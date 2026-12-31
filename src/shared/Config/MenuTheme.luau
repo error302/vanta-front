@@ -171,8 +171,8 @@ function MenuTheme.ChromeLayout(width: number, height: number): Chrome
 	-- still have a usable content band after the Roblox inset.
 	local short = form.short
 	local topBar = math.clamp(math.round(height * 0.10), 46, 88)
-	local navH = if wide then topBar elseif short then 38 else 44
-	local stackGap = if short then 10 else math.max(16, margin)
+	local navH = if wide then math.min(topBar, 56) else 44
+	local stackGap = if short and not wide then 6 elseif short then 10 else math.max(16, margin)
 	local contentY = topBar + stackGap + (if wide then 0 else navH)
 	local bottomSafe = if short
 		then math.max(math.round(height * 0.06), 28)
@@ -186,6 +186,29 @@ function MenuTheme.ChromeLayout(width: number, height: number): Chrome
 		wide = wide,
 		short = short,
 		stackGap = stackGap,
+	}
+end
+
+-- Keep the category strip and primary action usable even on short screens.
+-- Extra room goes to the model. Only very narrow screens need a second row.
+function MenuTheme.SelectionLayout(width: number, height: number)
+	local columns = if width >= 520 then 8 else 4
+	local rows = 8 / columns
+	local canvas = math.max(height, 250 + 48 * (rows - 1))
+	local gap = math.clamp(math.round(canvas * 0.012), 4, 10)
+	local target = math.clamp(math.round(canvas * 0.08), 44, 60)
+	local listTop = (target + gap) * (rows + 1)
+	local footer = canvas - target - gap
+	local status = footer - math.max(20, math.round(canvas * 0.055))
+	return {
+		columns = columns,
+		canvas = canvas,
+		gap = gap / canvas,
+		target = target / canvas,
+		listTop = listTop / canvas,
+		tile = math.clamp(math.round(canvas * 0.15), 44, 92) / canvas,
+		footer = footer / canvas,
+		status = status / canvas,
 	}
 end
 

@@ -150,7 +150,7 @@ end
 config.Audio.menuMusic = require("../src/shared/Config/BrandAssets").Audio.menuMusic
 local created, plays = #made, #events
 local master = bus.Music()
-assert(master.SoundId == "rbxassetid://106387592230229" and master.Looped, "wrong Breakwater master")
+assert(master.SoundId == "rbxassetid://95697479932853" and master.Looped, "wrong Undertow master")
 assert(master.SoundGroup.Name == "VF_Music" and master.Parent == services.SoundService, "wrong output")
 assert(bus.Music() == master and #made == created + 1 and #events == plays + 1, "stacked music")
 change("VFVolumeMusic", 0)

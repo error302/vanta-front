@@ -111,10 +111,10 @@ local parent = {
 		return touch
 	end,
 }
-local timers = {}
+local timers, holds = {}, {}
 local scheduler = {
-	delay = function(_, f)
-		table.insert(timers, f)
+	delay = function(delay, f)
+		table.insert(if delay == 0.43 then holds else timers, f)
 	end,
 	defer = function(f)
 		f()
@@ -178,6 +178,26 @@ local function finger()
 	return { UserInputType = "touch", Position = vector.zero }
 end
 local left, right = finger(), finger()
+do
+	local trigger, low = finger(), finger()
+	local previousMode = humanoid.GetAttribute
+	humanoid.GetAttribute = function() return "Walk" end
+	touch.Pulse.InputBegan:Fire(trigger)
+	touch.Sprint.Activated:Fire()
+	touch.Crouch.InputBegan:Fire(low)
+	holds[#holds]()
+	check(events[#events] == "Pronetrue" and not inputs.isHeld("Crouch"), "one stance hold goes prone")
+	check(inputs.isHeld("Pulse") and not inputs.isHeld("Sprint") and not locked, "prone keeps fire and releases run lock")
+	input.InputEnded:Fire(low)
+	check(events[#events] == "Pronetrue", "stale crouch release cannot cancel prone")
+	input.InputEnded:Fire(trigger)
+	input.WindowFocusReleased:Fire()
+	local before = #events
+	touch.Crouch.InputBegan:Fire(low)
+	check(#events == before, "ignore background stance presses")
+	input.WindowFocused:Fire()
+	humanoid.GetAttribute = previousMode
+end
 local function move(i, x, y)
 	i.Position = vector.new(x, y, 0)
 	input.InputChanged:Fire(i)
@@ -292,6 +312,25 @@ local mode = "Walk"
 humanoid.GetAttribute = function()
 	return mode
 end
+do
+	humanoid.MoveDirection = vector.zero
+	action("Crouch").Pressed:Fire()
+	local hold = holds[#holds]
+	action("Crouch").Released:Fire()
+	local n = #events
+	hold()
+	check(n == #events, "early release cancels prone timer")
+	action("Crouch").Pressed:Fire()
+	holds[#holds]()
+	check(events[#events] == "Pronetrue" and not inputs.isHeld("Crouch"), "stationary C or B hold goes prone")
+	action("Crouch").Released:Fire()
+	local f = finger()
+	touch.Crouch.InputBegan:Fire(f)
+	holds[#holds]()
+	check(events[#events] == "Pronetrue" and not inputs.isHeld("Crouch"), "stationary LOW hold goes prone")
+	input.InputEnded:Fire(f)
+	humanoid.MoveDirection = vector.zAxis
+end
 local low = finger()
 touch.Crouch.InputBegan:Fire(low)
 local other = finger()
@@ -314,6 +353,65 @@ for _, current in { "Prone", "Dive" } do
 	input.InputEnded:Fire(low)
 	check(#events == before + 1 and events[#events] == "Pronetrue", "stance tap during " .. current)
 end
+-- A single button in normal travel can toggle crouch, hold from crouch
+-- into prone, and rise. No stale timer can accidentally lie down again.
+mode = "Walk"
+humanoid.MoveDirection = vector.zero
+local f = finger()
+touch.Crouch.InputBegan:Fire(f)
+local abandonedHold = holds[#holds]
+input.InputEnded:Fire(f)
+check(inputs.isHeld("Crouch"), "tap latches crouch after lift")
+mode = "Crouch"
+local secondTap = finger()
+touch.Crouch.InputBegan:Fire(secondTap)
+local beforeHold = #events
+abandonedHold()
+check(inputs.isHeld("Crouch") and #events == beforeHold, "old timer cannot affect second tap")
+input.InputEnded:Fire(secondTap)
+check(not inputs.isHeld("Crouch"), "second tap stands")
+mode = "Walk"
+touch.Crouch.InputBegan:Fire(f)
+input.InputEnded:Fire(f)
+mode = "Crouch"
+humanoid.MoveDirection = vector.zAxis
+local holdFromCrouch = finger()
+touch.Crouch.InputBegan:Fire(holdFromCrouch)
+check(inputs.isHeld("Crouch"), "hold from crouched never stands before deadline")
+holds[#holds]()
+check(events[#events] == "Pronetrue" and not inputs.isHeld("Crouch"), "moving crouch hold lies prone")
+local proneEvent = #events
+input.InputEnded:Fire(holdFromCrouch)
+check(#events == proneEvent, "prone hold release sends no duplicate")
+mode = "Prone"
+touch.Crouch.InputBegan:Fire(f)
+input.InputEnded:Fire(f)
+check(#events == proneEvent + 1 and events[#events] == "Pronetrue", "same stance tap rises")
+mode = "Walk"
+touch.Crouch.InputBegan:Fire(f)
+input.InputEnded:Fire(f)
+check(inputs.isHeld("Crouch"), "moving tap latches")
+touch.screen.Enabled = false
+screenChanged:Fire()
+check(not inputs.isHeld("Crouch"), "hidden touch UI cancels stance latch")
+touch.screen.Enabled = true
+mode = "Sprint"
+local coast = finger()
+touch.Crouch.InputBegan:Fire(coast)
+input.InputEnded:Fire(coast)
+check(inputs.isHeld("Crouch"), "sprint tap still sends slide")
+local oldCoast = timers[#timers]
+local cancelCoast = finger()
+touch.Crouch.InputBegan:Fire(cancelCoast)
+input.InputEnded:Fire(cancelCoast)
+check(not inputs.isHeld("Crouch"), "second tap cancels slide coast")
+mode = "Walk"
+touch.Crouch.InputBegan:Fire(f)
+input.InputEnded:Fire(f)
+oldCoast()
+check(inputs.isHeld("Crouch"), "stale slide timer never releases fresh crouch")
+preferred:Fire()
+check(not inputs.isHeld("Crouch"), "device change clears stance")
 local oldCharacter = player.Character
 local oldBody = humanoid
 oldCharacter.FindFirstChildOfClass = function()

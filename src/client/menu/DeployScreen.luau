@@ -16,6 +16,7 @@ export type MapView = {
 	id: string,
 	name: string,
 	mode: string,
+	modeId: string?,
 	objective: string,
 	tip: string,
 	status: string,
@@ -80,6 +81,9 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 		return view
 	end
 	local mode = label(string.upper(map.mode), color.Amber, Enum.FontWeight.Bold)
+	local badge = if map.modeId then require(script.Parent.Parent.ModeEmblem)(safe,map.modeId,54) else nil
+	local tip = label(map.tip or "", color.Muted, Enum.FontWeight.Medium)
+	tip.TextTruncate = Enum.TextTruncate.AtEnd
 	local title = label(string.upper(map.name), color.Text, Enum.FontWeight.Heavy)
 	local objective = label(map.objective, color.Text, Enum.FontWeight.Medium)
 	objective.TextWrapped = true
@@ -138,6 +142,14 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 			view.TextSize = size
 		end
 		line(mode, pos - base - 5, width, base + 4, base)
+		if badge then
+			local side = math.clamp(math.floor(height*.15),40,92)
+			badge.Size=UDim2.fromOffset(side,side)
+			badge.Position=UDim2.fromOffset(0,pos-base-side-12)
+			badge.Visible=not failed
+		end
+		tip.Visible = not failed and height>=300
+		line(tip,height-bottom-2*base-28,width,base+4,base)
 		line(title, pos, width, large + 6, large)
 		line(objective, pos + large + 10, math.min(width, base * 34), base * 3 + 4, base + 1)
 		objective.TextYAlignment = Enum.TextYAlignment.Top
@@ -155,6 +167,13 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 	local fraction: number? = nil
 	local function reveal()
 		art.Visible, safe.Visible = true, true
+	end
+	if map.modeId then
+		reveal()
+		local image = art:FindFirstChild("MapImage")
+		if image and image:IsA("ImageLabel") and not reduced then
+			game:GetService("TweenService"):Create(image,TweenInfo.new(12,Enum.EasingStyle.Sine),{Size=UDim2.fromScale(1.04,1.04),Position=UDim2.fromScale(-.02,-.02)}):Play()
+		end
 	end
 	local function close()
 		closed = true
@@ -192,7 +211,7 @@ function DeployScreen.Show(map: MapView, layout: MenuTheme.Layout, onReturn: () 
 			return
 		end
 		local elapsed = os.clock() - created
-		if elapsed < 0.18 then
+		if not map.modeId and elapsed < 0.18 then
 			return
 		end
 		if not art.Visible then

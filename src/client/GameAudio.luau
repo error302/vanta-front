@@ -349,6 +349,7 @@ local trialAudio: { [string]: number } = {
 	Arc7FireLocal = 110802701963125, -- Mixkit SFX
 	Arc7FireWorld = 110802701963125, -- same cue, positional playback
 	ConfirmHit = 96138907052121, -- Mixkit SFX
+	ConfirmHeadshot = 96138907052121, -- same approved transient, higher pitched with a separate visual cue
 	HudReady = 98427749629930, -- Mixkit SFX
 }
 for name, id in trialAudio do
@@ -442,16 +443,44 @@ wind.SoundId = "rbxasset://sounds/action_falling.ogg"
 wind.Looped = true
 wind.PlaybackSpeed = 0.88
 wind.SoundGroup = groups.ENVIRONMENT
-wind.Volume = 1.4
+wind.Volume = 0
 wind.Parent = SoundService
+local windTween: Tween? = nil
 local function updateWind()
-	local enabled = player:GetAttribute("VFDeployReady") == "DeadHarbor" and not player:GetAttribute("VFMenuOpen")
+	local arena = workspace:FindFirstChild("VF_Arena")
+	local map = if arena then arena:GetAttribute("MapId") else "DeadHarbor"
+	local exposed = map == "DeadHarbor" or map == "BlackoutPier" or map == "SectorZero"
+	local enabled = exposed and player:GetAttribute("VFDeployReady") == "DeadHarbor" and not player:GetAttribute("VFMenuOpen")
+	if windTween then
+		windTween:Cancel()
+	end
 	if enabled and not wind.IsPlaying then
 		wind:Play()
-	elseif not enabled then
-		wind:Stop()
+	elseif not enabled and not wind.IsPlaying then
+		return
+	end
+	local level = if map == "SectorZero" then 1.05 elseif map == "BlackoutPier" then 1.2 else 1.4
+	local fade = game:GetService("TweenService"):Create(wind, TweenInfo.new(if enabled then 0.64 else 0.22), {
+		Volume = if enabled then level else 0,
+	})
+	windTween = fade
+	fade.Completed:Once(function(state)
+		if state == Enum.PlaybackState.Completed and windTween == fade then
+			windTween = nil
+			if not enabled then
+				wind:Stop()
+			end
+		end
+	end)
+	fade:Play()
+end
+local function updateArena(child: Instance)
+	if child.Name == "VF_Arena" then
+		task.defer(updateWind)
 	end
 end
+workspace.ChildAdded:Connect(updateArena)
+workspace.ChildRemoved:Connect(updateArena)
 player:GetAttributeChangedSignal("VFMenuOpen"):Connect(updateWind)
 player:GetAttributeChangedSignal("VFDeployReady"):Connect(updateWind)
 updateWind()

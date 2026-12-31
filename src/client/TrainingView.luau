@@ -56,6 +56,15 @@ local stickSprintLimits: controls.StickSprintLimits = {
 	forwardEnter = cfg.StickForwardEnter,
 	forwardRelease = cfg.StickForwardRelease,
 }
+-- Touch uses its measured drag, not the normalized Humanoid.MoveDirection.
+-- Half-stick forward travel enters tactical sprint; a lower release gate
+-- keeps the run stable as the thumb eases, without losing precise walking.
+local touchForwardLimits: controls.StickSprintLimits = {
+	enter = 0.50,
+	release = 0.35,
+	forwardEnter = cfg.StickForwardEnter,
+	forwardRelease = cfg.StickForwardRelease,
+}
 local ticket, deadline = 0, 0
 local previewLow: boolean? = nil
 local actionPreview: string? = nil
@@ -427,6 +436,11 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		elseif padRun then cfg.StickSprintRelease
 		elseif touchStick then 0.82
 		else 0.72
+	local touchForwardRun = touchStick and stick ~= nil
+		and controls.stickSprint(tactical, desired.Magnitude, forwardInput, touchForwardLimits)
+	if touchForwardRun then
+		strength = touchForwardLimits.release
+	end
 	-- Manual sprint also works with a partially extended mobile stick.
 	if Inputs.isHeld("Sprint") then
 		strength = math.min(strength, 0.32)
@@ -535,7 +549,16 @@ run:BindToRenderStep("VF_SlideSteer", Enum.RenderPriority.Input.Value + 1, funct
 		end
 		h:Move(direction, false)
 	elseif touchStick and state ~= "Airborne" and state ~= "Mantle" then
-		local x, z = controls.stick(direction.X, direction.Z, desired.X, desired.Z, dt)
+		-- Use full travel for the latched forward sprint, but keep the raw drag
+		-- above for release/aim/stance decisions. Earlier partial travel is walk.
+		local intent = desired
+		if touchForwardRun and tactical and desired.Magnitude > 0.01
+			and (state == "Idle" or state == "Walk" or state == "Sprint" or state == "Tactical")
+			and not Inputs.isHeld("Crouch") and not Inputs.isHeld("Aim")
+		then
+			intent = desired.Unit
+		end
+		local x, z = controls.stick(direction.X, direction.Z, intent.X, intent.Z, dt)
 		direction = Vector3.new(x, 0, z)
 		h:Move(direction, false)
 	elseif state == "Airborne" or (
@@ -632,6 +655,14 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	if not cam or not h then
 		return
 	end
+	-- Deployment can leave a Scriptable camera behind after the original
+	-- perspective callback. Reclaim it before native camera update, but
+	-- never while an overlay or spectating owns the camera.
+	if cam.CameraType == Enum.CameraType.Scriptable and Inputs.enabled() and not desk.active()
+		and not player:GetAttribute("VFOut") and not player:GetAttribute("VFMenuOpen") then
+		cam.CameraSubject = h
+		cam.CameraType = Enum.CameraType.Custom
+	end
 	-- Keep the native camera's collision and rotation controls throughout a
 	-- short shoulder transition. Keep the close end clear of the helmet.
 	if not first then
@@ -692,7 +723,7 @@ run:BindToRenderStep("VF_TrainingView", Enum.RenderPriority.Camera.Value - 1, fu
 	aimBlocked = blocked
 	if Inputs.touch and Inputs.touch.screen.Enabled then
 		Inputs.touch.Pulse.Visible = not stowed or h:GetAttribute("VFFrag") ~= nil
-		Inputs.touch.LeftFire.Visible = not stowed
+		Inputs.touch.LeftFire.Visible = false
 		Inputs.touch.Aim.Visible = not stowed
 		Inputs.touch.motion(mode, tactical, Inputs.isHeld("Sprint"), h:GetAttribute("VFStayLow") == true,
 			h.MoveDirection.Magnitude > 0.12, Inputs.isHeld("Aim"), desk.editing(),

@@ -1,15 +1,24 @@
 --!strict
--- DEV_ONLY. Solo objective clock. No currency, persistence or client score messages.
+-- Solo objective clock. Completed runs may send a server-only progression receipt.
 local players = game:GetService("Players")
 local storage = game:GetService("ReplicatedStorage")
 local run = game:GetService("RunService")
 local config = require(storage.shared.DeadHarbor)
 
-return function(map: Instance, linkState: (number, Model, Vector3) -> string, rotate: ((string) -> ())?)
+return function(
+	map: Instance,
+	linkState: (number, Model, Vector3) -> string,
+	rotate: ((string) -> ())?,
+	newMatchKey: (() -> string)?,
+	recordMatch: ((Player, string, string, string, number, number, number) -> boolean)?
+)
 	local index, hold, elapsed = 1, 0, 0
 	local deadline = 0
 	local status = "CLEAR"
 	local finishTime: number? = nil
+	local runner: Player? = nil
+	local deployment: string? = nil
+	local runId: string? = nil
 	local function publish()
 		if deadline == 0 then
 			storage:SetAttribute("VFRelayGunKill", false)
@@ -43,7 +52,18 @@ return function(map: Instance, linkState: (number, Model, Vector3) -> string, ro
 				storage:SetAttribute("RelayResult", nil)
 				publish()
 			end
+			runner, deployment, runId = nil, nil, nil
 			return
+		end
+		-- Only a new menu admission resets a run. TrainingSession updates the
+		-- spawn-grace VFDeployedAt timestamp on every avatar respawn.
+		local rawId = deployed[1]:GetAttribute("VFDeploymentId")
+		local admission = if type(rawId) == "string" then rawId else nil
+		if runner ~= deployed[1] or deployment ~= admission then
+			runner, deployment, runId = deployed[1], admission, nil
+			index, deadline, hold = 1, 0, 0
+			storage:SetAttribute("RelayResult", nil)
+			publish()
 		end
 		if index == 0 then
 			if now < deadline then
@@ -55,6 +75,7 @@ return function(map: Instance, linkState: (number, Model, Vector3) -> string, ro
 				end
 			end
 			index, deadline = 1, 0
+			runner, deployment, runId = nil, nil, nil
 			storage:SetAttribute("RelayResult", nil)
 			publish()
 			return
@@ -72,6 +93,7 @@ return function(map: Instance, linkState: (number, Model, Vector3) -> string, ro
 				local offset = root.Position - pad.Position
 				if deadline == 0 then
 					deadline = now + config.seconds
+					runId = if newMatchKey then newMatchKey() else nil
 				end
 				if offset.Y > 0 and offset.Y < 6 and Vector2.new(offset.X, offset.Z).Magnitude <= config.radius then
 					occupied = true
@@ -110,6 +132,10 @@ return function(map: Instance, linkState: (number, Model, Vector3) -> string, ro
 		end
 		if expired or index > #config.relays then
 			finishTime = if expired then nil else math.max(0, config.seconds - (deadline - now))
+			if runner and runId and recordMatch then
+				recordMatch(runner, runId, "SOLO RELAY", if expired then "Expired" else "Complete", 0, 0, index - 1)
+			end
+			runId = nil
 			storage:SetAttribute("RelayResult", if expired then "TIME EXPIRED" else "ALL RELAYS ONLINE")
 			if rotate then
 				rotate("DeadHarbor")

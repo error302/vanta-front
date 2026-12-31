@@ -177,11 +177,12 @@ local function circle(p: Instance, x: number, y: number, r: number, c: Color3, s
 end
 -- One transparent render per item across all surfaces. Fit preserves the
 -- silhouette, and the original material colors are independent of tier state.
+local rewardImage = require(script.Parent.RewardImages)
 local RewardArt = require(script.Parent.RewardArt)
 local itemImages: { [string]: string } = table.freeze({
-	["SIGNAL SWEEP"] = "rbxassetid://124738684174200",
-	["RELAY DRONE"] = "rbxassetid://84903070955224",
-	["SHIELD RELAY"] = "rbxassetid://72076837913176",
+	["UAV"] = "rbxassetid://124738684174200",
+	["Care Package"] = "rbxassetid://84903070955224",
+	["Guardian"] = "rbxassetid://72076837913176",
 	Frag = "rbxassetid://76003423880060",
 	Smoke = "rbxassetid://123621904708042",
 })
@@ -194,18 +195,21 @@ function A.icon(p: Instance, id: string, x: number, y: number, c: Color3, factor
 		f.Position = UDim2.fromOffset(x, y)
 		Instance.new("UIScale", f).Scale = factor
 	end
+	local art = rewardImage(f, id)
 	local source = itemImages[id]
-	if source then
-		local art = Instance.new("ImageLabel")
+	if not art and source then
+		art = Instance.new("ImageLabel")
 		art.Name = "ItemArt"
 		art.BackgroundTransparency = 1
 		art.Size = UDim2.fromScale(1, 1)
 		art.ScaleType = Enum.ScaleType.Fit
 		art.Image = source
 		art.Parent = f
-		-- Keep the state tint on the adjacent count and status text.
+	end
+	if art then
+		local cutout = art
 		return function(col: Color3)
-			art.ImageTransparency = if col == A.edge then 0.47 elseif col == A.muted then 0.18 else 0
+			cutout.ImageTransparency = if col == A.edge then 0.47 elseif col == A.muted then 0.18 else 0
 		end
 	end
 	local view = RewardArt.draw(f, id)

@@ -5,14 +5,15 @@ local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local GuiService = game:GetService("GuiService")
 
+local replay = require(script.Parent.FinalShot)
 local DeathReview = {}
-local duration = 1.45
+local duration = 1.65
 
 function DeathReview.start(event: RemoteEvent, owner: Instance)
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "VF_DeathReview"
-	gui.DisplayOrder = 2
+	gui.DisplayOrder = 12
 	gui.ResetOnSpawn = false
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.Enabled = false
@@ -45,32 +46,32 @@ function DeathReview.start(event: RemoteEvent, owner: Instance)
 		return node
 	end
 
-	local veil = block(gui, "Backdrop", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), ink)
-	veil.BackgroundTransparency = 0.28
-	local card = block(veil, "Killcam", UDim2.new(1, -32, 0, 196), UDim2.fromScale(0.5, 0.5), ink)
-	card.AnchorPoint = Vector2.new(0.5, 0.5)
+	local stage = block(gui, "HistoricalView", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), ink)
+	stage.BackgroundTransparency = 0.35
+	local card = block(gui, "Killcam", UDim2.new(1, -24, 0, 82), UDim2.new(0.5, 0, 1, -12), ink)
+	card.AnchorPoint = Vector2.new(0.5, 1)
+	card.BackgroundTransparency = 0.08
 	local bounds = Instance.new("UISizeConstraint")
-	bounds.MaxSize = Vector2.new(430, 196)
+	bounds.MaxSize = Vector2.new(720, 82)
 	bounds.Parent = card
-	block(card, "Accent", UDim2.fromOffset(52, 3), UDim2.fromOffset(18, 0), warm)
-	caption(card, "KILLCAM  /  FINAL SHOT", 12, 12, warm)
-	local attacker = caption(card, "", 35, 24, white)
-	local detail = caption(card, "", 68, 12, muted)
-	local trace = block(card, "ShotTrace", UDim2.new(1, -42, 0, 2), UDim2.fromOffset(21, 113), Color3.fromHex("455566"))
-	local beam = block(trace, "Path", UDim2.fromScale(0, 1), UDim2.fromScale(0, 0), warm)
-	local start = block(trace, "Origin", UDim2.fromOffset(9, 9), UDim2.fromScale(0, 0.5), warm)
-	local finish = block(trace, "Impact", UDim2.fromOffset(9, 9), UDim2.fromScale(1, 0.5), cool)
-	start.AnchorPoint, finish.AnchorPoint = Vector2.new(0.5, 0.5), Vector2.new(0.5, 0.5)
-	start.Rotation, finish.Rotation = 45, 45
-	caption(card, "ATTACKER", 119, 10, warm)
-	local you = caption(card, "YOU", 119, 10, cool)
-	you.TextXAlignment = Enum.TextXAlignment.Right
-
+	local beam = block(card, "ReplayProgress", UDim2.new(1, 0, 0, 3), UDim2.fromOffset(0, 0), warm)
+	local badge = block(card, "AssaultProfile", UDim2.fromOffset(124, 45), UDim2.new(1, -246, 0, 18), ink)
+	badge.BackgroundTransparency = 1
+	local hasBadge = require(script.Parent.AssaultArt)(badge)
+	local title = caption(card, "FINAL SHOT", 5, 11, warm)
+	local attacker = caption(card, "", 22, 20, white)
+	local detail = caption(card, "", 49, 12, muted)
+	local mark = block(gui, "ReplayAim", UDim2.fromOffset(4, 4), UDim2.fromScale(0.5, 0.5), cool)
+	mark.AnchorPoint = Vector2.new(0.5, 0.5)
+	local stopReplay: (() -> ())? = nil
+	for _, label in { title, attacker, detail } do
+		label.Size = UDim2.new(1, -122, 0, label.TextSize + 8)
+	end
 	local skip = Instance.new("TextButton")
 	skip.Name = "Skip"
 	skip.AnchorPoint = Vector2.new(1, 1)
 	skip.Position = UDim2.new(1, -18, 1, -10)
-	skip.Size = UDim2.fromOffset(125, 44)
+	skip.Size = UDim2.fromOffset(85, 44)
 	skip.BackgroundColor3 = Color3.fromHex("203043")
 	skip.BorderSizePixel = 0
 	skip.Font = Enum.Font.GothamBold
@@ -82,6 +83,10 @@ function DeathReview.start(event: RemoteEvent, owner: Instance)
 	local animation: Tween? = nil
 	local function close()
 		gui.Enabled = false
+		if stopReplay then
+			stopReplay()
+			stopReplay = nil
+		end
 		if timeout then
 			task.cancel(timeout)
 			timeout = nil
@@ -101,28 +106,56 @@ function DeathReview.start(event: RemoteEvent, owner: Instance)
 	end
 
 	local connections = {
-		event.OnClientEvent:Connect(function(character: Model, name: string, distance: number)
-			if character ~= player.Character or player:GetAttribute("VFMenuOpen") then
-				return
-			end
-			close()
-			attacker.Text = name
-			detail.Text = string.format("ARC-7   /   %d STUDS", math.round(distance))
-			gui.Enabled = true
-			updatePrompt()
-			beam.Size = UDim2.fromScale(1, 1)
-			if not GuiService.ReducedMotionEnabled and player:GetAttribute("VFReducedMotion") ~= true then
-				beam.Size = UDim2.fromScale(0, 1)
-				animation = TweenService:Create(beam, TweenInfo.new(0.45, Enum.EasingStyle.Quart), {
-					Size = UDim2.fromScale(1, 1),
-				})
-				animation:Play()
-			end
-			timeout = task.delay(duration, function()
-				timeout = nil
+		replay.listen(),
+		event.OnClientEvent:Connect(
+			function(
+				character: Model,
+				name: string,
+				distance: number,
+				id: number?,
+				weapon: string?,
+				origin: Vector3?,
+				impact: Vector3?,
+				head: boolean?,
+				kind: string?
+			)
+				if character ~= player.Character or player:GetAttribute("VFMenuOpen") then
+					return
+				end
 				close()
-			end)
-		end),
+				attacker.Text = name
+				badge.Visible = hasBadge and kind == "ASSAULT" and card.AbsoluteSize.X >= 500
+				for _, label in { title, attacker, detail } do
+					label.Size = UDim2.new(1, if badge.Visible then -275 else -122, 0, label.TextSize + 8)
+				end
+				local reduced = GuiService.ReducedMotionEnabled or player:GetAttribute("VFReducedMotion") == true
+				if id and origin and impact then
+					stopReplay = replay.show(stage, character, id, origin, impact, reduced)
+				end
+				mark.Visible = stopReplay ~= nil
+				title.Text = (
+					if not stopReplay
+						then "ELIMINATED BY"
+						elseif reduced then "FINAL FRAME"
+						else "KILLCAM  /  RECONSTRUCTION"
+				) .. (if head then "  +  HEADSHOT" else "")
+				detail.Text = string.format("%s   /   %d STUDS", weapon or "IMPACT", math.round(distance))
+				gui.Enabled = true
+				updatePrompt()
+				beam.Size = UDim2.new(1, 0, 0, 3)
+				if not reduced then
+					beam.Size = UDim2.fromOffset(0, 3)
+					animation = TweenService:Create(beam, TweenInfo.new(duration, Enum.EasingStyle.Linear), {
+						Size = UDim2.new(1, 0, 0, 3),
+					})
+					animation:Play()
+				end
+				timeout = task.delay(duration, function()
+					timeout = nil
+					close()
+				end)
+			end
+		),
 		skip.Activated:Connect(close),
 		UserInputService.InputBegan:Connect(function(input)
 			if
@@ -135,6 +168,7 @@ function DeathReview.start(event: RemoteEvent, owner: Instance)
 		end),
 		UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updatePrompt),
 		player.CharacterRemoving:Connect(close),
+		player.CharacterAdded:Connect(close),
 		player:GetAttributeChangedSignal("VFMenuOpen"):Connect(close),
 	}
 	owner.Destroying:Once(function()

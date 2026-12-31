@@ -26,15 +26,42 @@ function M.nextTarget(score: number, tiers: { number }): number?
 	end
 	return nil
 end
+-- One safe-area reference for the compass, mode panel and event callouts.
+-- A short desktop window and a phone can share artwork without sharing input.
+function M.hud(w: number, h: number)
+	local unit = math.min(w / 1672, h / 941)
+	local compass = math.clamp(unit * 1.06, 0.69, 1.12)
+	local top = math.clamp(math.round(h * 0.009), 3, 10)
+	local header = top + math.ceil(25 * compass) + 3
+	local solo = math.clamp(unit * 1.07, 0.58, 1.04)
+	local match = math.clamp(unit, 0.48, 1.04)
+	return {
+		compass = compass,
+		top = top,
+		header = header,
+		solo = solo,
+		match = match,
+		readout = math.clamp(unit * 0.84, 0.64, 1.02),
+		margin = math.clamp(math.round(h * 0.023), 9, 28),
+		radar = math.floor(math.clamp(math.min(h * 0.198, w * 0.16), 76, 218)),
+	}
+end
+
+-- Button height before UIScale. Layout, hit detection and rendering must agree.
+function M.wideHeight(height: number, scale: number): number
+	return if height >= 305 then math.max(42, math.ceil(44 / scale)) else 42
+end
+
 function M.fit(x: number, y: number, largeJump: boolean?, topInset: number?)
 	local scale = math.clamp(math.min(y / 375, x / 690), 0.76, 1.20)
 	local h = y / scale
+	local wideHeight = M.wideHeight(y, scale) * scale
 	local tight = scale < 0.88
 	local bar = math.min(x / 1672, 0.65)
 	local kitScale = math.min(bar * 1.12, y / 660)
 	local radar = math.clamp(math.min(y * 0.217, x * 0.134), 70, 278)
 	-- Match RangeMap's lens and minimum footer, including small landscapes.
-	local d = math.floor(math.clamp(math.min(y * 0.201, x * 0.213), 76, 218))
+	local d = M.hud(x, y).radar
 	local footerScale = math.max(0.44, d / 224)
 	local mapRight = math.floor(math.max(8, d * 0.104)) + 224 * footerScale
 	local column = math.max(8 + 249 * bar * 0.93, radar * 1.11) + 35 * scale
@@ -64,11 +91,29 @@ function M.fit(x: number, y: number, largeJump: boolean?, topInset: number?)
 			LeftFire = { math.max(column, mapRight + 5 + 30 * scale) / scale, fire / scale, 60 },
 		} :: { [string]: { any } },
 	}
+	if x >= y and y >= 305 then
+		local c = fit.controls
+		local height = wideHeight
+		local right = math.max(30, 36 * scale)
+		local row = math.max(27, 34 * scale)
+		local second = row + height + 5
+		c.MENU = { -right / scale, row / scale, math.max(54, 44 / scale), true }
+		c.View = { -(right + math.max(50, 61 * scale)) / scale, second / scale, math.max(52, 44 / scale), true }
+		c.Shoulder = { -right / scale, second / scale, math.max(54, 44 / scale), true }
+		if tight and not largeJump then
+			-- Keep both actions clear of View when its 44 px minimum takes effect.
+			local viewLeft = -c.View[1] + c.View[3] / 2
+			local shift = math.max(0, viewLeft + 3 / scale + c.FOCUS[3] / 2 + c.FOCUS[1])
+			c.FOCUS[1] -= shift
+			c.Reload[1] -= shift
+		end
+	end
 	if x < y then
 		-- Keep camera actions together on the open side of the compass.
 		local c = fit.controls
 		local top = topInset or 58
-		local row = top + 3 + 21 * scale
+		-- Grow the right-hand buttons upward, keeping the score and sight lanes clear.
+		local row = top + 3 + 42 * scale - wideHeight / 2
 		c.View = { -26 - 5 / scale, row / scale, 52, true }
 		c.Shoulder = { -79 - 10 / scale, row / scale, 54, true }
 		c.FOCUS = { -40 / scale, (top + (if x < 360 then 160 else 127)) / scale, 56 }
@@ -89,6 +134,66 @@ function M.fit(x: number, y: number, largeJump: boolean?, topInset: number?)
 		c.Roll = { -289 / scale, -132 / scale, 52 }
 		if x >= y then
 			c.FOCUS = { -58 / scale, -358 / scale, 56 }
+		end
+	end
+	-- Pick a free stance target beside the action cluster. Never take over
+	-- the native thumbstick, center sight, jump button or equipment rail.
+	local diameter = math.clamp(54 * scale, 44, 60)
+	local function free(px: number, py: number): boolean
+		local radius = diameter / 2 + 2
+		if px - radius < x * 0.5 or py - radius < 0 or px + radius > x or py + radius > y then
+			return false
+		end
+		if px - radius < x * 0.61 and math.abs(py - y / 2) < radius + y * 0.1 then
+			return false
+		end
+		if x < y and py + radius > y - 6 - 102 * math.min(0.56, x / 941) then
+			return false
+		end
+		if px - radius < x * 0.77 and py + radius > y - 5 - 102 * kitScale then
+			return false
+		end
+		local jumpX, jumpY, half =
+			if largeJump then 110 else 60, if largeJump then 150 else 55, if largeJump then 60 else 35
+		if math.abs(px - x + jumpX) < radius + half and math.abs(py - y + jumpY) < radius + half then
+			return false
+		end
+		for _, c in fit.controls do
+			local cx = (if c[1] < 0 then x else 0) + c[1] * scale
+			local cy = (if c[2] < 0 then y else 0) + c[2] * scale
+			if
+				math.abs(px - cx) < radius + c[3] * scale / 2
+				and math.abs(py - cy) < radius + (if c[4] then wideHeight else c[3] * scale) / 2
+			then
+				return false
+			end
+		end
+		return true
+	end
+	local low = fit.controls.LOW
+	local targetX, targetY = x + low[1] * scale, y + low[2] * scale
+	local gap = math.ceil((diameter + low[3] * scale) / 2) + 5
+	local function place(px: number, py: number)
+		if not free(px, py) then
+			return false
+		end
+		fit.controls.Prone = { (px - x) / scale, (py - y) / scale, diameter / scale }
+		return true
+	end
+	if not place(targetX - gap, targetY) and not place(targetX, targetY - gap) then
+		local best = math.huge
+		local px, py = targetX - gap, targetY
+		for right = diameter / 2 + 4, math.min(x * 0.5, 360), 6 do
+			for bottom = diameter / 2 + 4, math.min(y, 380), 6 do
+				local cx, cy = x - right, y - bottom
+				local cost = (cx - targetX) ^ 2 + (cy - targetY) ^ 2
+				if cost < best and free(cx, cy) then
+					best, px, py = cost, cx, cy
+				end
+			end
+		end
+		if best < math.huge then
+			place(px, py)
 		end
 	end
 	return fit

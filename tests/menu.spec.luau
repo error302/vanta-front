@@ -276,8 +276,20 @@ local s = state.New()
 check(s.destination == "play" and s.operator == "op_zero", "state starts on PLAY with ZERO")
 check(s.playlistExpanded == false, "playlist starts collapsed on PLAY")
 check(s.squadExpanded == false, "squad starts collapsed on PLAY")
-check(table.concat(state.VisibleTabs(0), " ") == "play loadout operators challenges settings", "empty store stays out of navigation")
-check(table.concat(state.VisibleTabs(1), " ") == table.concat(data.PrimaryTabs, " "), "approved catalog restores its tab")
+check(
+	table.concat(state.VisibleTabs(0), " ") == "play loadout operators challenges store settings",
+	"empty store retains a discoverable tab"
+)
+check(
+	table.concat(state.VisibleTabs(1), " ") == table.concat(data.PrimaryTabs, " "),
+	"approved catalog keeps stable navigation"
+)
+for _, dims in { { 286, 44 }, { 360, 38 }, { 800, 44 }, { 1260, 74 } } do
+	local width, height = table.unpack(dims)
+	local tab, gear = state.NavWidths(width, height, 8, 6)
+	check(gear <= tab and gear >= 36, "gear is compact with usable hit area")
+	check(math.abs(tab * 5 + gear + 40 - width) < 0.001, "six tabs fit the available width")
+end
 check(state.IsDestination("play") and not state.IsDestination("nope"), "destination validation")
 local s2 = state.New("op_nova")
 s2.owned.op_nova = false
@@ -373,6 +385,19 @@ for _, id in data.PrimaryTabs do
 	check(#short >= 3 and #short <= 6, "short tab label fits narrow header " .. id)
 	check(label ~= "TRIALS", "challenges tab is named CHALLENGES, not weapon TRIALS")
 end
+local categoryRoster = {}
+local arsenal = require("../src/shared/TrialArsenal")
+for _, category in data.WeaponCategories do
+	for _, id in category.items do
+		check(arsenal.valid(id) and not categoryRoster[id], "unique valid category item " .. id)
+		categoryRoster[id] = true
+		check(data.CategoryFor(id) == category.id, "category reverse lookup " .. id)
+	end
+end
+for _, id in arsenal.order do
+	check(categoryRoster[id] == true, "every available weapon has a browser category " .. id)
+end
+check(data.CategoryFor("sr_02") == "MARKSMAN", "existing Parallax is in marksman presentation group")
 check(data.NavLabel("challenges") == "CHALLENGES", "challenges tab label")
 check(data.ShortNavLabel("challenges") == "TASKS", "challenges short label")
 check(
@@ -393,7 +418,21 @@ check(theme.HeaderHeight(24, 11, 70) == 70, "header minimum height is honoured")
 local laptopLayout = theme.Layout(1344, 756, nil)
 local compactLayout = theme.Layout(750, 381, nil)
 check(theme.ContentHeight(laptopLayout) == 588, "1344x756 content height")
-check(theme.ContentHeight(compactLayout) == 259, "compact landscape content height")
+check(theme.ContentHeight(compactLayout) == 257, "compact landscape reserves the full 44px tab row")
+for _, viewport in { { 573, 314 }, { 677, 280 }, { 1080, 752 }, { 1251, 426 }, { 1919, 1021 } } do
+	local w, h = table.unpack(viewport)
+	local bar = theme.ChromeLayout(w, h)
+	local navTop = if bar.wide then 6 + math.floor((bar.topBar - bar.navH) / 2) else bar.topBar + bar.stackGap
+	check(bar.navH >= 44 and bar.navH <= 56, "landscape navigation has a consistent hit height")
+	check(navTop + bar.navH <= bar.contentY, "tabs end before the challenge rail")
+	local tab, gear = state.NavWidths(w - 2 * bar.margin, bar.navH, 8, 6)
+	check(tab >= 44 and gear >= 44, "landscape tabs and settings remain tappable")
+	local fit = theme.SelectionLayout(w - 2 * bar.margin, h - 18)
+	check(fit.target * fit.canvas >= 43.99, "selection header, tabs and actions keep touch height")
+	check(fit.tile * fit.canvas >= 43.99, "selection tiles keep touch height")
+	check(fit.listTop + 3 * fit.tile + 2 * fit.gap <= 1, "all three melee choices fit")
+	check(fit.status > fit.listTop + 0.18 and fit.footer + fit.target <= 1, "preview and equip fit between rows")
+end
 check(theme.FontSize.Body >= 14 and theme.FontSize.Caption >= 13, "LOBBY-06 type scale stays readable")
 check(theme.Space.md >= 16 and theme.ChromeLayout(873, 484).margin >= 16, "LOBBY-06 chrome keeps open margins")
 check(theme.ChromeLayout(873, 484).bottomSafe >= 44, "desktop footer keeps a clear credit band")

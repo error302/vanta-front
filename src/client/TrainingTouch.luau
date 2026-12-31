@@ -122,10 +122,13 @@ for _, sign in { -1, 1 } do
 	shape(reload, -sign * 8, sign * 3, 2, 6, 0)
 end
 local sprint = button("RUN", 54, 70, -169)
+sprint.Visible = false
 local crouch = button("LOW", 56, -125, -53)
 local aim = button("FOCUS", 52, -130, -180)
 local pulse = button("PULSE", 72, -58, -137)
 local leftFire = button("LeftFire", 60, 145, 106)
+leftFire.Visible = false
+leftFire.Active = false
 local cyan = Color3.fromHex("76E7FD")
 local function trigger(b: TextButton, diameter: number, accent: Color3)
 	dial(b, diameter, accent)
@@ -151,6 +154,236 @@ shape(crouch, 4, -3, 14, 3, 16)
 shape(crouch, 2, 5, 17, 5, -19)
 shape(crouch, 6, 9, 13, 4, -49)
 shape(crouch, -9, 9, 12, 4, -37)
+for _, limb in crouch:GetChildren() do
+	if limb:IsA("Frame") then
+		limb.Position -= UDim2.fromOffset(0, 4)
+	end
+end
+-- Right-thumb artwork is native, so the polished silhouettes work even when
+-- Roblox disables the EditableImage API. Keep the established button bounds.
+local rightArt: { [TextButton]: boolean } = {}
+local function vectorArt(b: TextButton, name: string, alternate: boolean?): Frame
+	if not alternate then
+		for _, child in b:GetChildren() do
+			if child:IsA("Frame") then child:Destroy() end
+		end
+		local border = b:FindFirstChildOfClass("UIStroke")
+		if border then
+			border.Thickness = if name == "Fire" then 1.5 else 1
+			border.Transparency = if name == "Fire" then 0.38 else 0.70
+		end
+		rightArt[b] = true
+	end
+	local g = Instance.new("Frame")
+	g.Name = if alternate then (if name == "Prone" then "VectorProne" else "VectorSlide") else "VectorGlyph"
+	g.AnchorPoint = Vector2.new(0.5, 0.5)
+	g.Position = UDim2.fromScale(0.5, 0.5)
+	g.Size = UDim2.fromScale(0.76, 0.76)
+	g.BackgroundTransparency = 1
+	g.BorderSizePixel = 0
+	g.Active = false
+	g.ZIndex = b.ZIndex + 1
+	g.Parent = b
+	local function part(x: number, y: number, w: number, h: number, angle: number, alpha: number?): Frame
+		local q = Instance.new("Frame")
+		q.AnchorPoint = Vector2.new(0.5, 0.5)
+		q.Position = UDim2.fromScale(x / 96, y / 96)
+		q.Size = UDim2.fromScale(w / 96, h / 96)
+		q.Rotation = angle
+		q.BackgroundColor3 = snow
+		q.BackgroundTransparency = alpha or 0.02
+		q.BorderSizePixel = 0
+		q.Active = false
+		q.ZIndex = g.ZIndex
+		round(q, 0)
+		q.Parent = g
+		return q
+	end
+	local function segment(x: number, y: number, xx: number, yy: number, w: number, alpha: number?)
+		local dx, dy = xx - x, yy - y
+		part((x + xx) / 2, (y + yy) / 2, math.sqrt(dx * dx + dy * dy) + w * 0.7, w, math.deg(math.atan2(dy, dx)), alpha)
+	end
+	local function path(w: number, points: { number })
+		for i = 1, #points - 3, 2 do segment(points[i], points[i + 1], points[i + 2], points[i + 3], w) end
+	end
+	local function arc(start: number, finish: number, r: number, width: number)
+		for i = 0, 7 do
+			local a, z = math.rad(start + (finish - start) * i / 8), math.rad(start + (finish - start) * (i + 1) / 8)
+			segment(48 + math.cos(a) * r, 48 + math.sin(a) * r, 48 + math.cos(z) * r, 48 + math.sin(z) * r, width)
+		end
+	end
+	if name == "Low" then
+		part(67, 25, 18, 18, 0)
+		segment(54, 35, 37, 58, 18)
+		path(9, { 52, 38, 61, 49, 79, 44 })
+		path(8, { 44, 43, 49, 54, 64, 49 })
+		path(10, { 37, 58, 59, 59, 70, 77, 81, 77 })
+		path(10, { 34, 58, 47, 74, 22, 74, 17, 69 })
+	elseif name == "Prone" then
+		part(73, 39, 18, 18, 0)
+		segment(32, 56, 60, 48, 17)
+		path(9, { 39, 55, 21, 53, 7, 59 })
+		path(8, { 37, 59, 21, 65, 10, 65 })
+		path(9, { 59, 49, 69, 63, 88, 51 })
+		path(8, { 58, 45, 66, 55, 81, 49 })
+	elseif name == "Slide" then
+		part(34, 26, 18, 18, 0)
+		segment(35, 39, 47, 61, 17)
+		path(8, { 31, 40, 24, 54, 12, 62 })
+		path(8, { 38, 38, 51, 46, 68, 39 })
+		path(10, { 46, 61, 61, 50, 80, 64, 86, 60 })
+		path(10, { 47, 64, 64, 70, 83, 70 })
+	elseif name == "Dive" then
+		part(67, 26, 18, 18, 0)
+		segment(37, 53, 56, 35, 17)
+		path(9, { 38, 53, 22, 50, 10, 64 })
+		path(9, { 40, 56, 27, 68, 8, 71 })
+		path(9, { 56, 36, 72, 42, 88, 28 })
+		path(8, { 55, 42, 68, 51, 83, 43 })
+	elseif name == "Roll" then
+		part(59, 35, 16, 16, 0)
+		segment(39, 39, 46, 60, 17)
+		path(9, { 42, 63, 62, 54, 55, 47 })
+		path(8, { 45, 39, 54, 49, 70, 44 })
+		arc(155, 425, 33, 5)
+		path(6, { 10, 48, 17, 62, 32, 57 })
+	elseif name == "Fire" then
+		segment(32, 64, 65, 28, 19)
+		segment(65, 28, 76, 17, 10)
+		segment(23, 74, 34, 63, 12)
+		segment(11, 49, 27, 31, 4, 0.22)
+		segment(52, 82, 69, 62, 4, 0.22)
+	elseif name == "Aim" then
+		local r = part(48, 48, 55, 55, 0, 1)
+		rim(r, snow, 2).Transparency = 0.10
+		for _, sign in { -1, 1 } do
+			segment(48 + sign * 17, 48, 48 + sign * 36, 48, 5)
+			segment(48, 48 + sign * 17, 48, 48 + sign * 36, 5)
+		end
+		part(48, 48, 5, 5, 0)
+	elseif name == "Reload" then
+		segment(50, 31, 43, 65, 16)
+		arc(180, 322, 32, 5)
+		arc(0, 142, 32, 5)
+		path(6, { 78, 15, 74, 29, 60, 30 })
+		path(6, { 19, 81, 23, 67, 37, 66 })
+	end
+	return g
+end
+vectorArt(pulse, "Fire")
+vectorArt(aim, "Aim")
+local nativeLow = vectorArt(crouch, "Low")
+local nativeSlide = vectorArt(crouch, "Slide", true)
+nativeSlide.Visible = false
+local nativeProne = vectorArt(crouch, "Prone", true)
+nativeProne.Visible = false
+vectorArt(evade, "Dive")
+vectorArt(roll, "Roll")
+vectorArt(reload, "Reload")
+local function legend(b: TextButton, text: string)
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.AnchorPoint = Vector2.new(0.5, 1)
+	t.Position = UDim2.fromScale(0.5, 0.96)
+	t.Size = UDim2.new(1, 0, 0, 12)
+	t.FontFace = b.FontFace
+	t.TextStrokeTransparency = 0.12
+	t.TextSize = 11
+	t.TextColor3 = snow
+	t.Text = text
+	t.Parent = b
+	return t
+end
+local runText = legend(sprint, "RUN")
+local lowText = legend(crouch, "CROUCH")
+local reloadText = legend(reload, "RELOAD")
+-- Keep the original hit region and accessibility fallback. The glyphs share
+-- one 288 px sheet. If the device refuses memory the original drawings stay.
+local lowIcon: ImageLabel? = nil
+-- The idle HUD uses centered pictograms, but active states and the editor
+-- retain their labels. The original drawn silhouettes also qualify as art;
+-- keep the idle label only if neither artwork nor a visible drawing exists.
+local function presentLegend(b: TextButton, title: TextLabel, text: string, showState: boolean, editing: boolean)
+	local glyph = b:FindFirstChild("ActionGlyph")
+	local image = if glyph and glyph:IsA("ImageLabel") then glyph else nil
+	local drawing = b:FindFirstChild("VectorGlyph") or b:FindFirstChildWhichIsA("Frame")
+	local hasDrawing = drawing and drawing:IsA("Frame") and drawing.Visible
+	local show = editing or showState or (image == nil and not hasDrawing)
+	if title.Text ~= text then
+		title.Text = text
+	end
+	if title.Visible ~= show then
+		title.Visible = show
+	end
+	for _, name in { "VectorGlyph", "VectorSlide", "VectorProne" } do
+		local native = b:FindFirstChild(name)
+		if native and native:IsA("Frame") then
+			local position = UDim2.fromScale(0.5, if show then 0.39 else 0.5)
+			local size = UDim2.fromScale(if show then 0.65 else 0.76, if show then 0.65 else 0.76)
+			if native.Position ~= position then native.Position = position end
+			if native.Size ~= size then native.Size = size end
+		end
+	end
+	if image then
+		local position = UDim2.fromScale(0.5, if show then 0.39 else 0.5)
+		local size = UDim2.fromScale(if show then 0.66 else 0.72, if show then 0.66 else 0.72)
+		if image.Position ~= position then
+			image.Position = position
+		end
+		if image.Size ~= size then
+			image.Size = size
+		end
+	end
+end
+local function installArt()
+	local encoding = game:GetService("EncodingService")
+	local bytes = encoding:DecompressBuffer(
+		encoding:Base64Decode(buffer.fromstring(require(script.Parent.TouchPixels))),
+		Enum.CompressionAlgorithm.Zstd
+	)
+	assert(buffer.len(bytes) == 288 * 288 * 4, "Invalid touch art")
+	local sheet = game:GetService("AssetService"):CreateEditableImage({ Size = Vector2.new(288, 288) })
+	if not sheet then
+		return
+	end
+	sheet:WritePixelsBuffer(Vector2.zero, Vector2.new(288, 288), bytes)
+	local source = Content.fromObject(sheet)
+	local function glyph(b: TextButton, index: number, titled: boolean?)
+		local image = Instance.new("ImageLabel")
+		image.Name = "ActionGlyph"
+		image.ImageContent = source
+		image.ImageRectSize = Vector2.new(96, 96)
+		image.ImageRectOffset = Vector2.new(index % 3, math.floor(index / 3)) * 96
+		image.AnchorPoint = Vector2.new(0.5, 0.5)
+		image.Position = UDim2.fromScale(0.5, if titled then 0.39 else 0.5)
+		image.Size = if titled then UDim2.fromScale(0.66, 0.66) else UDim2.fromScale(0.64, 0.64)
+		image.BackgroundTransparency = 1
+		for _, child in b:GetChildren() do
+			if child:IsA("Frame") then
+				child.Visible = false
+			end
+		end
+		image.Parent = b
+		return image
+	end
+	glyph(sprint, 0, true)
+	lowIcon = glyph(crouch, 1, true)
+	glyph(evade, 4)
+	glyph(roll, 5)
+	glyph(pulse, 6)
+	glyph(leftFire, 6)
+	glyph(aim, 7)
+	glyph(reload, 8)
+end
+local artConnection: RBXScriptConnection?
+artConnection = screen:GetPropertyChangedSignal("Enabled"):Connect(function()
+	if screen.Enabled then
+		if artConnection then
+			artConnection:Disconnect()
+		end
+		pcall(installArt)
+	end
+end)
 local custom = {}
 local firstPerson = true
 local function update(first: boolean, side: number)
@@ -180,8 +413,29 @@ local function motion(
 	shoulder.Visible = editing or not firstPerson
 	roll.Visible = editing or canDodge or prone or mode == "Roll" or custom.Roll ~= nil
 	evade.Visible = editing or canDodge or dive or custom.Evade ~= nil
-	sprint.Visible = editing or manual or (moving and not aiming and not prone) or custom.RUN ~= nil
-	reload.Visible = editing or (aim.Visible and (canReload or custom.Reload ~= nil))
+	-- Forward auto-sprint is the default. A player can opt into the manual
+	-- sprint shortcut by customizing it in the HUD editor.
+	sprint.Visible = editing or custom.RUN ~= nil
+	presentLegend(sprint, runText, if tac then "TAC" elseif manual then "ON" else "RUN", tac or manual, editing)
+	local showProne = prone or (dive and queued == true)
+	local showSlide = not showProne and (slide or tac or mode == "Sprint")
+	if not lowIcon then
+		local showLow = not showSlide and not showProne
+		if nativeLow.Visible ~= showLow then nativeLow.Visible = showLow end
+		if nativeSlide.Visible ~= showSlide then nativeSlide.Visible = showSlide end
+		if nativeProne.Visible ~= showProne then nativeProne.Visible = showProne end
+	end
+	if lowIcon then
+		local offset = if showProne then Vector2.new(192, 0) elseif showSlide then Vector2.new(0, 96) else Vector2.new(96, 0)
+		if lowIcon.ImageRectOffset ~= offset then
+			lowIcon.ImageRectOffset = offset
+		end
+	end
+	local text = if prone then "RISE" elseif dive and queued then "QUEUED" elseif slide then "EXIT" elseif showSlide then "SLIDE" elseif mode == "Crouch" then "CROUCH" elseif editing then "STANCE" else "CROUCH"
+	presentLegend(crouch, lowText, text, true, editing)
+	-- Keep the action discoverable even at full ammo; existing reload logic handles no-op.
+	reload.Visible = true
+	presentLegend(reload, reloadText, "RELOAD", true, editing)
 	lock(tac or manual)
 	crouch.BackgroundColor3 = if slide or prone or (dive and queued) then Color3.fromHex("805317") else ink
 	evade.BackgroundColor3 = if dive then Color3.fromHex("805317") else ink
@@ -299,11 +553,21 @@ layout = function()
 
 		zoom.Scale = scale * (if spec then spec.size else 1)
 		zoom.Parent = b
-		b.Size = UDim2.fromOffset(d, if wide then 42 else d)
+		local height = if wide then mobile.wideHeight(size.Y, scale) else d
+		b.Size = UDim2.fromOffset(d, height)
+		local textSize = math.clamp(math.round(11 / scale), 11, 14)
+		b.TextSize = if wide then math.max(14, math.round(14 / scale)) else textSize
+		local title = b:FindFirstChildOfClass("TextLabel")
+		if title then
+			title.TextSize = textSize
+			title.Size = UDim2.new(1, 0, 0, textSize + 1)
+		end
 		b.Position = UDim2.new(if x < 0 then 1 else 0, x * scale, if y < 0 then 1 else 0, y * scale)
 		local opacity = if spec
 			then spec.opacity
-			elseif b == pulse or b == leftFire then 0.36
+			elseif b == pulse then 0.28
+			elseif rightArt[b] then 0.21
+			elseif b == leftFire then 0.36
 			elseif b == view or b == shoulder then 0.54
 			elseif wide then 0.34
 			else 0.33
@@ -322,7 +586,9 @@ layout = function()
 	end
 	for _, b in { menu, view, shoulder, reload, aim, pulse, leftFire, evade, roll, crouch, sprint } do
 		local p = fit.controls[b.Name]
-		place(b, p[1], p[2], p[3], p[4])
+		if p then
+			place(b, p[1], p[2], p[3], p[4])
+		end
 	end
 end
 playerGui.ChildAdded:Connect(watchNative)

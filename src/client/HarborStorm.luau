@@ -286,7 +286,7 @@ return function()
 			v(extent - halfX, 1, 2 * halfZ), rgb("214753")))
 	end
 	local isTouchDevice = game:GetService("UserInputService").TouchEnabled
-	local lights: { PointLight } = {}
+	local lights: { [PointLight]: { position: Vector3, peak: number } } = {}
 	if not workspace:FindFirstChild("DH_Static") then
 		local horizon = Instance.new("Model")
 		horizon.Name = "Wharf"
@@ -349,7 +349,7 @@ return function()
 				else
 					light.Parent = lamp
 				end
-				table.insert(lights, light)
+				lights[light] = { position = center, peak = light.Brightness }
 			end
 		end
 	end
@@ -480,6 +480,21 @@ return function()
 	local deckPart: BasePart? = nil
 	local finishDeck: ((boolean) -> ())? = nil
 	local releaseDeck: (() -> ())? = nil
+	-- Range-aware fade for the cosmetic spill only. The visible lamp, mast,
+	-- authored local reflections and structural shadow geometry stay intact.
+	local function updateSpill(eye: Vector3)
+		for light, info in lights do
+			local distance = (info.position - eye).Magnitude - light.Range
+			local gain = math.clamp((88 - distance) / 38, 0, 1)
+			local brightness = info.peak * gain
+			if math.abs(light.Brightness - brightness) > 0.02 then
+				light.Brightness = brightness
+			end
+			if light.Enabled ~= (gain > 0) then
+				light.Enabled = gain > 0
+			end
+		end
+	end
 	local function syncLights()
 		activeMap = updateMap()
 		local simpleWater = weather(activeMap == "DeadHarbor")
@@ -518,8 +533,12 @@ return function()
 		for glow in halos do
 			glow.Enabled = lit
 		end
-		for _, light in lights do
-			light.Enabled = lit
+		if lit and workspace.CurrentCamera then
+			updateSpill(workspace.CurrentCamera.CFrame.Position)
+		else
+			for light in lights do
+				light.Enabled = false
+			end
 		end
 	end
 	-- The collision floor stays Asphalt for footstep audio and movement.
@@ -694,6 +713,9 @@ return function()
 	rain.Parent = source
 	while source.Parent do
 		local cam = workspace.CurrentCamera
+		if cam and activeMap == "DeadHarbor" and quality.lights() then
+			updateSpill(cam.CFrame.Position)
+		end
 		-- Fade the squall instead of popping it off when the menu opens.
 		rain.Rate += (quality.rate(base) - rain.Rate) * 0.3
 		-- A disabled emitter costs nothing: no particles are simulated or drawn.

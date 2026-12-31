@@ -1,6 +1,15 @@
 --!strict
 -- Visual presentation only: the established game mode/team decides the badge.
 local M = {}
+-- One visual contract for simulated opponents and real player nameplates.
+-- A compact condensed typeset label, small relationship marker, and subtle
+-- outline provide readable identity without an opaque plate.
+M.FontFamily = "rbxasset://fonts/families/RobotoCondensed.json"
+M.TextPixels = 15
+M.StrokeAlpha = 0.32
+M.StrokeHex = "0C1016"
+M.HeightPixels = 20
+M.Dot = utf8.char(0x2022) .. " "
 function M.relation(pvp: boolean, own: string?, other: string?, mode: string?): string
 	if not pvp then
 		return "friendly"
@@ -17,6 +26,7 @@ function M.describe(displayName: string, relation: string, accessible: boolean, 
 			elseif relation == "friendly" then utf8.char(0x25C6) .. " "
 			else "")
 		elseif incoming and relation == "enemy" then utf8.char(0x25B2) .. " "
+		elseif relation == "enemy" or relation == "friendly" then M.Dot
 		else ""
 	local tone = if relation == "neutral"
 		then "D7DEE5"

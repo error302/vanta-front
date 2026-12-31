@@ -112,6 +112,9 @@ local zoom = { Scale = 1 }
 local layer = { AbsoluteSize = gui.AbsoluteSize, GetPropertyChangedSignal = gui.GetPropertyChangedSignal }
 p.GetAttributeChangedSignal = gui.GetPropertyChangedSignal
 rs.shared.Config = { BrandAssets = { MapImages = {} } }
+rs.shared.MobileLayout = require("../src/shared/MobileLayout")
+rs.shared.GameModeConfig = require("../src/shared/GameModeConfig")
+mockEnv.script.Parent.ModeEmblem = make
 rs.shared.MapRotationConfig = require("../src/shared/MapRotationConfig")
 local roster = {}
 game.Players.GetPlayers = function()

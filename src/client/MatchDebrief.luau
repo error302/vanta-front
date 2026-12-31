@@ -30,9 +30,8 @@ return function(owner: ScreenGui, readBoard: () -> Board)
 	local player = game.Players.LocalPlayer
 	local screen, root, vista, canvas, scale, caps, label = style.create(owner, "VF_MatchDebrief", "RoundResults")
 	local summary = frame(canvas, "Summary", 0, 0, 400, 330)
-	for i = 0, 2 do
-		frame(summary, "Slash", 5 + i * 11, 6, 7, 20, gold).Rotation = 23
-	end
+	local emblem = require(script.Parent.ModeEmblem)
+	local displayMode = ""
 	local modeLabel = label(summary, "Mode", "", 49, 0, 355, 32, 22, gold)
 	local verdict = label(summary, "Outcome", "RESULTS", 0, 33, 385, 85, 75, white)
 	local earned = label(summary, "EarnedXP", "", 0, 117, 385, 78, 65, ice)
@@ -181,6 +180,10 @@ return function(owner: ScreenGui, readBoard: () -> Board)
 		local map = maps.Get(board.map)
 		local photo = map and photographs[map.id]
 		vista.Image = if photo and photo > 0 then "rbxassetid://" .. photo else ""
+		if displayMode ~= mode then
+			displayMode=mode
+			emblem(summary,mode,38)
+		end
 		modeLabel.Text = mode .. (if map then "    /    " .. string.upper(map.name) else "")
 		verdict.Text = if outcome == "Win"
 			then "VICTORY"
@@ -189,7 +192,7 @@ return function(owner: ScreenGui, readBoard: () -> Board)
 			else "RESULTS"
 		local clock = board.clock
 		timer.Text = if type(clock) == "number"
-			then string.format("RETURNING TO LOBBY     %02d", math.max(0, clock))
+			then string.format(if player:GetAttribute("VFQuickActive") then "NEXT MAP VOTE     %02d" else "RETURNING TO LOBBY     %02d", math.max(0, clock))
 			else ""
 		local roster = board.roster
 		table.sort(roster, higher)

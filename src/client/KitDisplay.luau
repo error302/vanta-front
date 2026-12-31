@@ -55,7 +55,7 @@ local function readout(parent: Instance, x: number, y: number, w: number, h: num
 end
 return function(gui: ScreenGui, events: any)
 	local hp, hs = A.anchor(gui, "Vitals", 0, 1, 232, 34)
-	A.wash(hp, -33, -5, 321, 44, 0.08)
+	local healthWash = A.wash(hp, -33, -5, 321, 44, 0.08)
 	local plus = A.icon(hp, "HP", 17, 17, C, 0.8)
 	local barRoot = readout(hp, 40, 11, 192, 12)
 	barRoot.Name = "HealthBar"
@@ -90,6 +90,8 @@ return function(gui: ScreenGui, events: any)
 	local iconRoot = A.box(mag, -139, 19, 132, 48)
 	iconRoot.Name = "HeldClass"
 	local symbols: { [string]: Frame } = {}
+	-- Keep the detailed render for the replay. The always-visible class icon
+	-- shares the same flat drawing pass as the other weapon silhouettes.
 	local function symbol(id: string, strokes: { { number } })
 		local shape = A.box(iconRoot, 0, 0, 132, 48)
 		shape.Name, shape.Visible = id, false
@@ -102,14 +104,22 @@ return function(gui: ScreenGui, events: any)
 		symbols[id] = shape
 	end
 	symbol("ASSAULT", {
-		{ 4, 18, 27, 18, 4 },
-		{ 20, 17, 98, 17, 10 },
-		{ 48, 18, 87, 18, 14 },
-		{ 64, 8, 77, 8, 5 },
-		{ 51, 21, 46, 37, 8 },
-		{ 75, 21, 83, 35, 6 },
-		{ 92, 16, 121, 21, 7 },
-		{ 120, 17, 121, 30, 5 },
+		{ 3, 18, 13, 18, 6 },
+		{ 13, 18, 29, 18, 3 },
+		{ 25, 17, 97, 17, 9 },
+		{ 37, 21, 49, 21, 7 },
+		{ 51, 20, 83, 20, 11 },
+		{ 53, 11, 89, 11, 3 },
+		{ 62, 8, 77, 8, 5 },
+		{ 71, 8, 71, 12, 6 },
+		{ 52, 24, 47, 36, 8 },
+		{ 74, 24, 80, 37, 6 },
+		{ 60, 24, 63, 30, 2 },
+		{ 63, 30, 76, 30, 2 },
+		{ 91, 17, 121, 20, 6 },
+		{ 96, 19, 104, 25, 3 },
+		{ 104, 25, 120, 29, 3 },
+		{ 121, 16, 121, 31, 5 },
 	})
 	symbol("HANDGUN", {
 		{ 45, 13, 109, 13, 11 },
@@ -217,6 +227,16 @@ return function(gui: ScreenGui, events: any)
 		end)
 		slots[i] = { frame = f, tap = tap, id = id, count = n, name = name, key = key, icon = icon, visualId = id }
 	end
+	-- A single passive strip under the equipped-item readout on landscape touch.
+	-- It never changes the ammo/equipment hit regions or their bindings.
+	local miniVitals, vs = A.anchor(gui, "KitVitals", 0, 1, 199, 20)
+	miniVitals.Visible = false
+	local miniPlus = A.icon(miniVitals, "HP", 11, 10, W, 0.6)
+	local miniTrack = A.box(miniVitals, 25, 6, 167, 8, A.ink, 0.32)
+	miniTrack.Name = "HealthTrack"
+	local miniFill = A.box(miniTrack, 0, 0, 167, 8, W)
+	miniFill.Size = UDim2.fromScale(1, 1)
+	miniFill.Name = "HealthFill"
 	local streak, ss = A.anchor(gui, "ScorestreakProgress", 0.5, 1, 582, 139)
 	local meter = A.label(streak, 45, 0, 490, 29, 22, "", W, "l")
 	local track = A.box(streak, 46, 32, 490, 9, Color3.fromHex("59636F"))
@@ -224,7 +244,8 @@ return function(gui: ScreenGui, events: any)
 	local cards = {}
 	local order: string? = nil
 	local bySlot, byReward = Rewards.Indices(nil)
-	for i, name in kit.names do
+	for i = 1, 3 do
+		local name = Rewards.names[i]
 		local card = readout(streak, (i - 1) * 196, 67, 188, 66)
 		local line = A.box(card, 8, 63, 172, 3, A.edge)
 		card.Name = name
@@ -257,6 +278,7 @@ return function(gui: ScreenGui, events: any)
 	local lastSize = Vector2.zero
 	local lastInput: Enum.PreferredInput? = nil
 	local compact = false
+	local compactVitals = false
 	local function invalidate()
 		lastSize = Vector2.zero
 	end
@@ -270,22 +292,38 @@ return function(gui: ScreenGui, events: any)
 	local function layout(size: Vector2, touch: boolean)
 		local x, y = size.X, size.Y
 		compact = touch or x < 900
-		local s = math.min(x / 1740, y / 832, 1.5)
+		compactVitals = touch and x >= y
+		miniVitals.Visible = compactVitals
+		healthWash.Visible = not compactVitals
+		barRoot.Visible = not compactVitals
+		local originalPlus = hp:FindFirstChild("HP") :: Frame
+		originalPlus.Visible = not compactVitals
+		-- Keep the original positions of every parent and touch button; only
+		-- compact the magazine typography to make a separate lower health rail.
+		chargeText.Size = UDim2.fromOffset(82, if compactVitals then 42 else 56)
+		chargeText.TextSize = if compactVitals then 48 else 53
+		reserveText.Position = UDim2.fromOffset(88, if compactVitals then 4 else 9)
+		reserveText.Size = UDim2.fromOffset(108, if compactVitals then 37 else 49)
+		local railY = if compactVitals then 65 else 83
+		railTrack.Position = UDim2.fromOffset(14, railY)
+		rail.Position = railTrack.Position
+		swap.Position = UDim2.fromOffset(156, if compactVitals then 51 else 67)
 		zoom.Scale = math.clamp(y / 670, 0.66, 1.25)
 		warning.Position = UDim2.fromScale(0.5, 0.64)
 		if not compact then
 			perks.AnchorPoint = Vector2.new(0, 1)
-			local readScale = math.max(0.59, 0.78 * s)
+			local hud = mobile.hud(x, y)
+			local readScale = hud.readout
 			hs.Scale = readScale
 			ps.Scale = readScale
 			gs.Scale = readScale
 			ms.Scale = readScale
-			ss.Scale = s * 0.85
-			hp.Position = UDim2.new(0, 17 * s, 1, -30 * s)
-			perks.Position = UDim2.new(0, 249 * readScale, 1, -31 * s)
-			gear.Position = UDim2.new(1, -17 * s, 1, -29 * s)
-			ammo.Position = UDim2.new(1, -17 * s, 1, -29 * s)
-			streak.Position = UDim2.new(0.5, 0, 1, -24 * s)
+			ss.Scale = math.min(readScale, x / 1920)
+			hp.Position = UDim2.new(0, hud.margin, 1, -hud.margin)
+			perks.Position = UDim2.new(0, hud.margin + 240 * readScale, 1, -hud.margin)
+			gear.Position = UDim2.new(1, -hud.margin, 1, -hud.margin)
+			ammo.Position = UDim2.new(1, -hud.margin, 1, -hud.margin)
+			streak.Position = UDim2.new(0.5, 0, 1, -hud.margin)
 		else
 			local fit = mobile.fit(x, y)
 			local bar = fit.bar
@@ -341,7 +379,7 @@ return function(gui: ScreenGui, events: any)
 			card.state.Position = if touch then UDim2.fromOffset(70, 0) else UDim2.fromOffset(55, 34)
 			card.state.Size = if touch then UDim2.fromOffset(114, 66) else UDim2.fromOffset(130, 25)
 			card.key.Visible = not touch
-			card.title.TextSize = 19
+			card.title.TextSize = math.min(19, math.floor(221 / #card.title.Text))
 			card.state.TextSize = if touch then 34 else 19
 		end
 		for _, slot in slots do
@@ -349,10 +387,10 @@ return function(gui: ScreenGui, events: any)
 			-- swapped in. Look it up by its current identity, never assume slot.id.
 			local glyph = slot.count.Parent:FindFirstChild("GearIcon") or slot.count.Parent:FindFirstChild(slot.id)
 			if glyph then
-				glyph.Position = UDim2.fromOffset(33, if touch then 44 else 32)
+				glyph.Position = UDim2.fromOffset(33, if compactVitals then 35 elseif touch then 44 else 32)
 				glyph.UIScale.Scale = if touch then 1.35 else 0.88
 			end
-			slot.count.Position = UDim2.fromOffset(55, if touch then 22 else 10)
+			slot.count.Position = UDim2.fromOffset(55, if compactVitals then 13 elseif touch then 22 else 10)
 			slot.count.TextSize = if touch then 43 else 35
 			slot.name.Visible = false
 			slot.key.Position = UDim2.fromOffset(2, 54)
@@ -372,6 +410,7 @@ return function(gui: ScreenGui, events: any)
 	local spawnStamp: number? = nil
 	local score = 0
 	local nextUpdate = 0
+	local railWidth, lastHealth = -1, -1
 	return function(
 		h: Humanoid,
 		c: Model,
@@ -409,25 +448,35 @@ return function(gui: ScreenGui, events: any)
 			oldScore = -1
 			nextUpdate = 0
 		end
-		rail.Size = UDim2.fromOffset(
+		local width = math.round(
 			168
 				* math.clamp(
 					if reloading then phase else charge / math.max(1, h:GetAttribute("VFCapacity") or 24),
 					0,
 					1
-				),
-			4
+				)
 		)
+		if width ~= railWidth then
+			railWidth = width
+			rail.Size = UDim2.fromOffset(width, 4)
+		end
 		if now < nextUpdate then
 			return
 		end
 		nextUpdate = now + 0.045
 		local fraction = math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1)
 		local color = if fraction < 0.31 then Color3.fromHex("FF765C") else C
-		plus(color)
-		for i, seg in segments do
-			seg.Size = UDim2.fromScale(math.clamp(fraction * 5 - i + 1, 0, 1), 1)
-			seg.BackgroundColor3 = color
+		if lastHealth ~= fraction then
+			lastHealth = fraction
+			plus(color)
+			local compactColor = if fraction < 0.31 then color else W
+			miniPlus(compactColor)
+			miniFill.Size = UDim2.fromScale(fraction, 1)
+			miniFill.BackgroundColor3 = compactColor
+			for i, seg in segments do
+				seg.Size = UDim2.fromScale(math.clamp(fraction * 5 - i + 1, 0, 1), 1)
+				seg.BackgroundColor3 = color
+			end
 		end
 		local stamp = workspace:GetServerTimeNow()
 		local shield = (c:GetAttribute("VFShield") or 0) - stamp
@@ -461,8 +510,8 @@ return function(gui: ScreenGui, events: any)
 		end
 		local playable = h:GetAttribute("VFFrag") ~= nil
 		swap.Visible = touch and playable and not reloading
-		weapon.Size = UDim2.fromOffset(if swap.Visible then 138 else 171, 27)
-		weapon.TextSize = if compact and not reloading then 26 else 22
+		weapon.Size = UDim2.fromOffset(if swap.Visible then 138 else 171, if compactVitals then 23 else 27)
+		weapon.TextSize = if compactVitals then 23 elseif compact and not reloading then 26 else 22
 		local kind = catalog.get(id).kind
 		local glyph = symbols[if kind == "MELEE" then id else kind]
 		if displayed ~= glyph then
@@ -490,7 +539,7 @@ return function(gui: ScreenGui, events: any)
 			elseif charge == 0 then (if reserve == 0 then "EMPTY" else "RELOAD")
 			else string.upper(catalog.get(id).name)
 		weapon.TextColor3 = if low or reloading then G else W
-		weapon.Position = UDim2.fromOffset(14, if stowed then 30 else 54)
+		weapon.Position = UDim2.fromOffset(14, if compactVitals then (if stowed then 24 else 39) elseif stowed then 30 else 54)
 		-- The server owns counts. Keep a spent item under the same thumb,
 		-- dim it until resupply and remove its invisible hit target.
 		gear.Visible = playable
@@ -504,7 +553,7 @@ return function(gui: ScreenGui, events: any)
 				if oldIcon then
 					oldIcon:Destroy()
 				end
-				s.icon = A.icon(s.frame, visualId, 33, 32, W, 0.88)
+				s.icon = A.icon(s.frame, visualId, 33, if compactVitals then 35 elseif touch then 44 else 32, W, if touch then 1.35 else 0.88)
 				local iconFrame = s.frame:FindFirstChild(visualId)
 				if iconFrame then
 					iconFrame.Name = "GearIcon"
@@ -537,6 +586,16 @@ return function(gui: ScreenGui, events: any)
 		else
 			ammo.Position = UDim2.new(if playable then 0.618 else 0.5, if playable then 0 else 99 * ms.Scale, 1, -5)
 		end
+		if compactVitals then
+			-- magazine and equipment are anchored on their right edges. The
+			-- health strip follows the actual equipped layout, including practice.
+			local k = ms.Scale
+			vs.Scale = k
+			local span = if playable then math.round(199 + (0.770 - 0.618) * lastSize.X / k) else 199
+			miniVitals.Size = UDim2.fromOffset(span, 20)
+			miniVitals.Position = ammo.Position - UDim2.fromOffset(199 * k, 0)
+			miniTrack.Size = UDim2.fromOffset(span - 32, 8)
+		end
 		local encoded = h:GetAttribute("VFRewardSlots")
 		if encoded ~= order then
 			order = encoded
@@ -548,6 +607,7 @@ return function(gui: ScreenGui, events: any)
 					card.frame:FindFirstChild(card.frame.Name):Destroy()
 					card.frame.Name = name
 					card.title.Text = name
+					card.title.TextSize = math.min(19, math.floor(221 / #name))
 					card.icon = A.icon(card.frame, name, if touch then 37 else 30, 33, M, if touch then 1.36 else 0.93)
 				end
 				spentUntil[binding] = 0

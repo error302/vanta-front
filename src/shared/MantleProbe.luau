@@ -2,7 +2,7 @@
 -- Both ends cast against solid geometry. A request is only a direction.
 local ledge = {}
 local up = Vector3.yAxis
-local reach = 3.45
+local reach = 3.7
 local maxRise = 6.08
 
 function ledge.approved(world: Workspace, part: BasePart): boolean

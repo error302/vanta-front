@@ -17,7 +17,7 @@ local receipt = require(script.Parent.SoloDebrief)(gui, #config.relays)
 local mobile = require(storage.shared.MobileLayout)
 local guiService = game:GetService("GuiService")
 local ring = require(script.Parent.ObjectiveRing)
-local card = Art.box(gui, 0, 0, 412, 48)
+local card = Art.box(gui, 0, 0, 366, 42)
 card.Name = "ObjectiveCard"
 card.AnchorPoint = Vector2.new(0.5, 0)
 card.Position = UDim2.new(0.5, 0, 0, 5)
@@ -36,31 +36,40 @@ local function line(y: number, size: number, color: Color3, parent: Instance?)
 	t.Parent = parent or gui
 	return t
 end
--- Crane lights pass behind the clock in either camera view.
-Art.wash(card, -28, 5, 468, 41, 0.05)
-Art.box(card, 151, 5, 110, 39, Art.ink, 0.16)
-for _, x in { 150, 261 } do
-	Art.box(card, x, 12, 2, 25, Art.edge, 0.18)
+-- One feathered contrast field, no boxed timer or hard partitions.
+-- Objective and directional copy remain readable against the scene.
+Art.wash(card, 10, 0, 346, 30, 0.48)
+local heading = Art.label(card, 0, 0, 116, 34, 21, "", white)
+heading.Name = "ObjectiveName"
+local clock = Art.label(card, 120, 0, 126, 34, 32, "", white)
+clock.Name = "ObjectiveTime"
+local hint = Art.label(card, 250, 0, 116, 34, 19, "", amber)
+hint.Name = "ObjectiveHint"
+local function fitText(label: TextLabel, maximum: number, minimum: number): UITextSizeConstraint
+	label.TextStrokeTransparency = 0.10
+	label.TextScaled = true
+	label.TextWrapped = false
+	local constraint = Instance.new("UITextSizeConstraint")
+	constraint.MinTextSize = minimum
+	constraint.MaxTextSize = maximum
+	constraint.Parent = label
+	return constraint
 end
-local heading = Art.label(card, 0, 0, 147, 48, 21, "", white)
-heading.TextStrokeTransparency = 0.08
-local clock = Art.label(card, 151, 0, 110, 48, 30, "", white)
-local hint = Art.label(card, 267, 0, 145, 48, 19, "", amber)
-hint.TextStrokeTransparency = 0.06
-clock.TextStrokeTransparency = 0.06
-hint.TextScaled = true
-hint.TextWrapped = false
-local limit = Instance.new("UITextSizeConstraint")
-limit.MaxTextSize = 20
-limit.Parent = hint
+local headingLimit = fitText(heading, 21, 12)
+local clockLimit = fitText(clock, 32, 18)
+local limit = fitText(hint, 19, 12)
 local steps = {}
-local stepWidth = 396 / #config.relays
+-- Compact objective pips under the timer, not a full-width dashboard rail.
+local stepSpan = 150
+local stepStart = (366 - stepSpan) / 2
+local stepWidth = stepSpan / #config.relays
+local stepY, stepHeight = 35, 4
 for i = 1, #config.relays do
-	local bar = Art.box(card, 10 + (i - 1) * stepWidth, 44, stepWidth - 4, 4, Art.edge, 0.15)
+	local bar = Art.box(card, stepStart + (i - 1) * stepWidth, stepY, stepWidth - 4, stepHeight, Art.edge, 0.15)
 	bar.Name = "RelayStep" .. i
 	steps[i] = bar
 end
-local progress = Art.box(card, 0, 0, 0, 4, amber)
+local progress = Art.box(card, 0, stepY, 0, stepHeight, amber)
 progress.Name = "LinkProgress"
 -- Distant relay parts can stream out while the player is in the lobby.
 -- Keep directions available from the same coordinates used by HarborLayout.
@@ -77,33 +86,43 @@ pillScale.Parent = linkedPill
 local function layout()
 	local size = gui.AbsoluteSize
 	local portrait = size.X < size.Y
-	limit.MaxTextSize = if portrait then 23 else 20
-	clock.TextSize = if portrait then 34 else 30
+	limit.MaxTextSize = if portrait then 21 else 19
+	headingLimit.MaxTextSize = if portrait then 22 else 21
+	clockLimit.MaxTextSize = if portrait then 34 else 32
 	if portrait then
 		local bands = mobile.portraitBands(size.X, size.Y, gui.AbsolutePosition.Y, guiService:GetGuiInset().Y)
 		card.Position = UDim2.fromOffset(bands.headerX, bands.headerY)
 		scale.Scale = bands.soloScale
 		pillScale.Scale = bands.soloPillScale
-		linkedPill.Position = UDim2.fromOffset(bands.headerX, bands.headerY + 48 * scale.Scale)
+		linkedPill.Position = UDim2.fromOffset(bands.headerX, bands.headerY + card.Size.Y.Offset * scale.Scale)
 		return
 	end
-	local lift = if size.X < 342 then 0 elseif size.Y < 510 or size.X < 580 then 23 else 37
+	local hud = mobile.hud(size.X, size.Y)
+	local lift = hud.header
 	card.Position = UDim2.new(0.5, 0, 0, lift)
-	scale.Scale = math.clamp(math.min(size.X / 1340, size.Y / 770), 0.58, 1.04)
+	scale.Scale = hud.solo
 	pillScale.Scale = math.max(0.72, scale.Scale)
-	linkedPill.Position = UDim2.new(0.5, 0, 0, lift + math.ceil(48 * scale.Scale) + 1)
+	linkedPill.Position = UDim2.new(0.5, 0, 0, lift + math.ceil(card.Size.Y.Offset * scale.Scale) + 1)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(layout)
 guiService:GetPropertyChangedSignal("TopbarInset"):Connect(layout)
 layout()
 linkedPill.BackgroundColor3 = Color3.fromHex("0A111A")
-linkedPill.BackgroundTransparency = 0.22
+linkedPill.BackgroundTransparency = 1
+Art.wash(linkedPill, 6, 1, 192, 20, 0.45)
 linkedPill.BorderSizePixel = 0
 linkedPill.Visible = false
 linkedPill.Parent = gui
 local linked = line(2, 14, white, linkedPill)
 linked.TextStrokeTransparency = 0.18
+linked.Name = "NoticeText"
+linked.TextScaled = true
+linked.TextWrapped = false
+local noticeLimit = Instance.new("UITextSizeConstraint")
+noticeLimit.MinTextSize = 9
+noticeLimit.MaxTextSize = 14
+noticeLimit.Parent = linked
 -- One reusable deck marker. Its actual diameter matches the server radius.
 local circle = Instance.new("Part")
 circle.Name = "VF_LinkRadius"
@@ -268,8 +287,8 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 	end
 	progress.Visible = running and percent > 0
 	if progress.Visible then
-		progress.Position = UDim2.fromOffset(10 + (stage - 1) * stepWidth, 43)
-		progress.Size = UDim2.fromOffset((stepWidth - 4) * math.clamp(percent / 100, 0, 1), 6)
+		progress.Position = UDim2.fromOffset(stepStart + (stage - 1) * stepWidth, stepY)
+		progress.Size = UDim2.fromOffset((stepWidth - 4) * math.clamp(percent / 100, 0, 1), stepHeight)
 		steps[stage].BackgroundColor3 = Art.edge
 	end
 	if stage == 0 and (complete or result == "TIME EXPIRED") then

@@ -1,4 +1,5 @@
 local layout = require("../src/shared/MobileLayout")
+local landscapeOnly = require("@lune/process").args[1] == "landscape"
 assert(layout.lobbyLift(479, 191, 58, 315) == 52, "compact uses safe header")
 assert(layout.lobbyLift(677, 280, 58, 513) == 52, "phone shares top bar")
 assert(layout.lobbyLift(677, 280, 58, 241) == 0, "avoid native actions")
@@ -75,7 +76,7 @@ for _, size in screens do
 			(if x < 0 then w else 0) + x * scale,
 			(if y < 0 then h else 0) + y * scale,
 			d * scale,
-			(if wide then 42 else d) * scale
+			(if wide then layout.wideHeight(h, scale) else d) * scale
 		)
 	end
 end
@@ -84,6 +85,9 @@ print("Mobile landscape checks", count)
 -- Native jump footprint is conservative and must still be measured in Studio.
 local portraitChecks = 0
 for _, size in { { 320, 568 }, { 360, 740 }, { 390, 760 }, { 429, 835 }, { 600, 960 } } do
+	if landscapeOnly then
+		break
+	end
 	local w, h = size[1], size[2]
 	local fit = layout.fit(w, h)
 	local s = fit.scale
@@ -109,11 +113,13 @@ for _, size in { { 320, 568 }, { 360, 740 }, { 390, 760 }, { 429, 835 }, { 600, 
 			(if x < 0 then w else 0) + x * s,
 			(if y < 0 then h else 0) + y * s,
 			d * s,
-			(if wide then 42 else d) * s
+			(if wide then layout.wideHeight(h, s) else d) * s
 		)
 	end
 end
-print("Mobile portrait checks", portraitChecks)
+if not landscapeOnly then
+	print("Mobile portrait checks", portraitChecks)
+end
 -- Native mobile movement tutorial observed at 74 px in Studio. The
 -- touch region itself stays with PlayerModule, including its overscan.
 for _, size in
@@ -137,6 +143,9 @@ for _, size in
 	}
 do
 	local w, h = size[1], size[2]
+	if landscapeOnly and w < h then
+		continue
+	end
 	local fit = layout.fit(w, h)
 	local r = 37
 	local x, y = layout.stickHint(w, h, r)
@@ -160,12 +169,12 @@ do
 		local cy = (if dy < 0 then h else 0) + dy * fit.scale
 		check(
 			math.abs(cx - x) >= r + d * fit.scale / 2
-				or math.abs(cy - y) >= r + (if wide then 42 else d) * fit.scale / 2,
+				or math.abs(cy - y) >= r + (if wide then layout.wideHeight(h, fit.scale) else d) * fit.scale / 2,
 			name
 		)
 	end
 end
-print("Idle thumb hint checked on 10 layouts")
+print(if landscapeOnly then "Idle thumb hint checked on six landscape layouts" else "Idle thumb hint checked on 10 layouts")
 
 -- Real Studio landscape native thumb frame starts at y=123.67, not
 -- at the idle ring center. Move both default shortcuts outside that band.
@@ -185,6 +194,9 @@ for _, size in { { 807, 429, 123.67 }, { 844, 390, 130 }, { 960, 432, 142 }, { 1
 end
 for _, size in { { 479, 249, 94 }, { 677, 338, 102 }, { 390, 760, 400 } } do
 	local w, h, nativeTop = table.unpack(size)
+	if landscapeOnly and w < h then
+		continue
+	end
 	local fit = layout.fit(w, h)
 	local original = fit.controls.RUN
 	assert(not layout.leftRail(fit, w, h, 58, nativeTop), "fallback when no safe strip")

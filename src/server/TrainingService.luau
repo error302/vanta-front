@@ -5,18 +5,26 @@ local relay: RBXScriptConnection? = nil
 local lab: Model? = nil
 local active: Model? = nil
 local art: Model? = nil
+local stopCladding: (() -> ())? = nil
 return {
 	Name = "Training",
 	Start = function()
 		if game.ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor" then
 			local harbor = workspace:FindFirstChild("VF_Training")
 			assert(harbor and harbor:GetAttribute("MapId") == "DeadHarbor", "Missing local harbor layout")
-			relay = require(script.Parent.HarborRelay)(harbor, require(script.Parent.HarborOpponents).LinkState, require(script.Parent.MenuService).Rotate)
+			local menu = require(script.Parent.MenuService)
+			relay = require(script.Parent.HarborRelay)(
+				harbor,
+				require(script.Parent.HarborOpponents).LinkState,
+				menu.Rotate,
+				menu.NewMatchKey,
+				menu.RecordMatch
+			)
 			game.ReplicatedStorage:SetAttribute("VFPracticeAvailable", false)
 			local ok, message = pcall(function()
 				assert(not workspace:FindFirstChild("VF_Practice"), "Unexpected practice root")
 				local parked = game:GetService("ServerStorage"):FindFirstChild("VF_ParkedPractice")
-				local arena = require(script.Parent.PracticeArena)(
+				local arena, bindCladding = require(script.Parent.PracticeArena)(
 					parked,
 					Training,
 					require(script.Parent.Foundry),
@@ -24,6 +32,7 @@ return {
 				)
 				trial = require(script.Parent.TimeTrial)(arena:GetAttribute("Origin"))
 				active = arena
+				stopCladding = bindCladding()
 				arena.Parent = workspace
 				game.ReplicatedStorage:SetAttribute("VFPracticeAvailable", true)
 			end)
@@ -64,6 +73,10 @@ return {
 		trial = require(script.Parent.TimeTrial)()
 	end,
 	Stop = function()
+		if stopCladding then
+			stopCladding()
+			stopCladding = nil
+		end
 		if relay then
 			relay:Disconnect()
 			relay = nil

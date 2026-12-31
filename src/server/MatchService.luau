@@ -14,10 +14,21 @@ local watchers: { [Player]: RBXScriptConnection } = {}
 local connections: { RBXScriptConnection } = {}
 local active, pvp, returning = false, false, false
 local round, elapsed = 0, 0
+local loadingUntil: number? = nil
+local startsAt: number? = nil
 local roster: { Player } = {}
 local spawned: { [number]: number } = {}
 -- Survives a halftime or round transition, but never a new match.
-local participants: { [Player]: boolean } = {}
+type Contribution = { startingHits: number, eliminations: number, objectives: number }
+local participants: { [Player]: Contribution } = {}
+local matchKey: string? = nil
+local generation = 0
+local function objective(player: Player, units: number)
+	local progress = participants[player]
+	if progress then
+		progress.objectives = math.clamp(progress.objectives + units, 0, 12)
+	end
+end
 local function send(key: string, value: any)
 	if rs:GetAttribute(key) ~= value then
 		rs:SetAttribute(key, value)
@@ -52,10 +63,25 @@ local function publish()
 	end
 	-- Both score-limit and clock paths publish here. Consume the roster once
 	-- before the results screen opens, even if a player leaves immediately.
-	if pvp and s.Phase == "Results" and s.Result and next(participants) then
+	if pvp and s.Phase == "Results" and s.Result and matchKey and next(participants) then
+		local receipt = matchKey
 		for _, player in roster do
-			if participants[player] and player:GetAttribute("VFDeployReady") == "DeadHarbor" then
-				menu.RecordMatch(player)
+			local progress = participants[player]
+			local team = s.Players[player.UserId]
+			if progress and team and player:GetAttribute("VFDeployReady") == "DeadHarbor" then
+				local outcome = if s.Result.Winner == "Draw"
+					then "Draw"
+					elseif s.Result.Winner == team then "Win"
+					else "Loss"
+				menu.RecordMatch(
+					player,
+					receipt,
+					s.mode.id,
+					outcome,
+					math.max(0, menu.CareerHits(player) - progress.startingHits),
+					progress.eliminations,
+					progress.objectives
+				)
 			end
 		end
 		table.clear(participants)
@@ -72,7 +98,13 @@ local function invalidate()
 	end
 end
 local function startMatch()
+	loadingUntil, startsAt = nil, nil
+	send("VFStartsAt", nil)
+	send("VFWaitingForLoads", nil)
 	table.clear(participants)
+	matchKey = if pvp then menu.NewMatchKey() else nil
+	generation += 1
+	send("VFSession", if pvp then generation else nil)
 	invalidate()
 	elapsed = 0
 	arena.clear()
@@ -80,6 +112,11 @@ local function startMatch()
 	if pvp then
 		local id = roster[1]:GetAttribute("VFPlaylist") or "TDM"
 		engine.start(s, config, id)
+		if roster[1]:GetAttribute("VFQuickActive") then
+			loadingUntil = workspace:GetServerTimeNow() + 30
+			s.Clock = 7
+			send("VFWaitingForLoads", #roster)
+		end
 		arena.build(rs:GetAttribute("VFRotationMap") or "DeadHarbor", s.mode.id)
 	elseif #roster == 1 then
 		s.Phase = "Active"
@@ -143,6 +180,19 @@ local function sync(leaving: Player?)
 	if pvp and s.Phase == "Results" then
 		return
 	end
+	-- A departing opponent must never turn the last playlist player into
+	-- a solo mission. Return the survivor to matchmaking without a receipt.
+	if pvp and #roster == 1 and roster[1]:GetAttribute("VFQuickActive") then
+		local survivor = roster[1]
+		returning = true
+		survivor:SetAttribute("VFDeployReady", nil)
+		returning = false
+		rules.RemovePlayer(s, survivor.UserId)
+		survivor:SetAttribute("VFTeam", nil)
+		roster = {}
+		send("VFHarborPlayers", 0)
+		menu.Continue({ survivor }, s.mode.id)
+	end
 	local multi = #roster >= 2
 	if multi ~= pvp or rebalance or #roster == 0 or s.Phase == "Waiting" or (not multi and previous ~= roster[1]) then
 		pvp = multi
@@ -188,8 +238,8 @@ function MatchService.Spawn(p: Player): CFrame?
 	)
 	p:SetAttribute("VFEntry", sector)
 	spawned[p.UserId] = round
-	if pvp and s.Phase == "Active" then
-		participants[p] = true
+	if pvp and s.Phase == "Active" and not participants[p] then
+		participants[p] = { startingHits = menu.CareerHits(p), eliminations = 0, objectives = 0 }
 	end
 	return cf
 end
@@ -223,6 +273,10 @@ function MatchService.Elimination(shooter: Player, victim: Player, pos: Vector3)
 	if not MatchService.CanDamage(shooter, victim) then
 		return
 	end
+	local progress = participants[shooter]
+	if progress then
+		progress.eliminations = math.min(40, progress.eliminations + 1)
+	end
 	shooter:SetAttribute("VFRoundKills", (shooter:GetAttribute("VFRoundKills") or 0) + 1)
 	victim:SetAttribute("VFRoundDeaths", (victim:GetAttribute("VFRoundDeaths") or 0) + 1)
 	local team = s.Players[shooter.UserId]
@@ -245,7 +299,15 @@ function MatchService.Elimination(shooter: Player, victim: Player, pos: Vector3)
 				return false
 			end
 			local confirm = side ~= lost
+			-- The score-limit point can publish Results immediately.
+			-- Credit the validated tag before that publication.
+			local claimProgress = participants[p]
+			local oldObjectives = if claimProgress then claimProgress.objectives else 0
+			objective(p, 1)
 			if confirm and not MatchService.AddScore(side, m.tagConfirmPoints) then
+				if claimProgress then
+					claimProgress.objectives = oldObjectives
+				end
 				return false
 			end
 			c:SetAttribute(
@@ -268,6 +330,37 @@ local function heartbeat(dt: number)
 	end
 	local step = elapsed
 	elapsed = 0
+	if s.Phase == "LobbyCountdown" and (loadingUntil or startsAt) then
+		local now = workspace:GetServerTimeNow()
+		if loadingUntil then
+			local missing = {}
+			for _, p in roster do
+				if p:GetAttribute("VFLoadedId") ~= p:GetAttribute("VFDeploymentId") or spawned[p.UserId] ~= round then
+					table.insert(missing, p)
+				end
+			end
+			send("VFWaitingForLoads", #missing)
+			if #missing > 0 then
+				if now >= loadingUntil then
+					returning = true
+					for _, p in missing do
+						p:SetAttribute("VFQuickActive", nil)
+						p:SetAttribute("VFDeployReady", nil)
+					end
+					returning = false
+					sync(nil)
+				end
+				return
+			end
+			loadingUntil = nil
+			startsAt = now + 7
+			send("VFStartsAt", startsAt)
+		end
+		step = math.max(0, s.Clock - math.max(0, (startsAt :: number) - now))
+		if step <= 0 then
+			return
+		end
+	end
 	local epoch = s.epoch
 	local o = nil
 	if s.Phase == "Active" then
@@ -286,7 +379,32 @@ local function heartbeat(dt: number)
 	local owners = if o and s.mode.id == "DOMINATION"
 		then { s.flags[1].owner, s.flags[2].owner, s.flags[3].owner }
 		else nil
+	local relayZone = if o and s.mode.id == "RELAY" then o[s.zone] else nil
+	local scoreL, scoreV = s.Scores.Lumen, s.Scores.Vanta
+	local searchActor = if o and s.mode.id == "SEARCH & DESTROY" then s.actor else nil
+	local searchSite, searchStatus = s.site, s.status
 	engine.tick(s, step, o)
+	-- Credit only score-bearing objective occupancy, not merely spawn time.
+	if relayZone and relayZone.members then
+		local gain = if relayZone.team == "Lumen"
+			then s.Scores.Lumen - scoreL
+			elseif relayZone.team == "Vanta" then s.Scores.Vanta - scoreV
+			else 0
+		if gain > 0 then
+			for _, p in roster do
+				if relayZone.members[p.UserId] and s.Players[p.UserId] == relayZone.team then
+					objective(p, gain)
+				end
+			end
+		end
+	end
+	if searchActor and ((searchSite == 0 and s.site > 0) or (searchStatus ~= "DEFUSED" and s.status == "DEFUSED")) then
+		for _, p in roster do
+			if p.UserId == searchActor then
+				objective(p, 3)
+			end
+		end
+	end
 	if owners and o and s.epoch == epoch then
 		for i, prev in owners do
 			local current = s.flags[i].owner
@@ -294,6 +412,7 @@ local function heartbeat(dt: number)
 				for _, p in roster do
 					local c = p.Character
 					if c and o[i].members[p.UserId] and s.Players[p.UserId] == current then
+						objective(p, 3)
 						c:SetAttribute("VFFlagCaptures", (c:GetAttribute("VFFlagCaptures") or 0) + 1)
 					end
 				end
@@ -305,6 +424,8 @@ local function heartbeat(dt: number)
 	end
 	publish()
 	if s.Phase == "ReturnLobby" then
+		local completed = s.mode.id
+		local previous = table.clone(roster)
 		returning = true
 		menu.Rotate()
 		for _, p in roster do
@@ -312,6 +433,7 @@ local function heartbeat(dt: number)
 		end
 		returning = false
 		sync(nil)
+		menu.Continue(previous, completed)
 	end
 end
 function MatchService.Start(_kernel)
@@ -354,6 +476,7 @@ function MatchService.Stop(_kernel)
 	table.clear(connections)
 	table.clear(watchers)
 	table.clear(participants)
+	matchKey = nil
 	table.clear(roster)
 	send("VFHarborPlayers", 0)
 	active = false

@@ -211,6 +211,7 @@ local function session(p: Player): Session?
 		body:SetAttribute("VFFacing", nil)
 		body:SetAttribute("VFStayLow", false)
 		body:SetAttribute("VFSpawnLook", spawnAt.LookVector)
+		body:SetAttribute("VFSpawnAdmission", p:GetAttribute("VFDeploymentId"))
 		body:SetAttribute("VFSpawnAt", workspace:GetServerTimeNow())
 		character:SetAttribute("VFPracticeDowns", 0)
 		character:SetAttribute("VFRelayCaptures", 0)
@@ -423,7 +424,10 @@ local function start()
 						applied, victim =
 							duelDamage(players, MatchService, sessions, p, ray.Instance, os.clock(), damage, melee)
 						if victim then
-							deathReview:FireClient(victim, ray.Instance.Parent, p.DisplayName, ray.Distance)
+							local root = s.body.RootPart
+							local tool = if melee then (if s.weapon.kind == "MELEE" then s.weapon.name else "MELEE") else "EQUIPMENT"
+							deathReview:FireClient(victim, ray.Instance.Parent, p.DisplayName, ray.Distance,
+								p.UserId, tool, root and root.Position, ray.Position, false)
 						end
 					elseif s.inHarbor and HarborOpponents.IsTarget(ray.Instance) then
 						local killed: boolean
@@ -638,7 +642,8 @@ local function start()
 					local victim: Player?
 					hit, victim = duelDamage(players, MatchService, sessions, p, ray.Instance, now, power)
 					if victim then
-						deathReview:FireClient(victim, ray.Instance.Parent, p.DisplayName, ray.Distance)
+						deathReview:FireClient(victim, ray.Instance.Parent, p.DisplayName, ray.Distance,
+							p.UserId, s.weapon.name, head.Position, ray.Position, isHead, s.weapon.kind)
 					end
 				elseif s.inHarbor then
 					if HarborOpponents.IsTarget(ray.Instance) then

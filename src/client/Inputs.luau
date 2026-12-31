@@ -72,6 +72,8 @@ local actionCrouch = false
 local actionTap = false
 local actionStart = -1
 local touchCrouch = false
+local touchSequence = 0
+local touchSlideCoast = false
 local fireTouches: { [InputObject]: boolean } = {}
 local physicalFire = false
 -- Roblox's camera ignores touches consumed by buttons. Only the finger that
@@ -103,6 +105,8 @@ local function release(name: string)
 		actionTap = false
 		actionStart = -1
 		touchCrouch = false
+		touchSequence += 1
+		touchSlideCoast = false
 	end
 	if name == "Sprint" and touch then
 		touch.lock(false)
@@ -127,6 +131,27 @@ end
 -- Keyboard and pad share the touch gesture. Tap to coast; a second tap
 -- cancels on release, while keeping the key down holds the crouch instead of
 -- swallowing the press. Holding past the tap window and lifting cancels.
+local function holdForProne(fromTouch: boolean)
+	local token = slideSequence
+	local touchToken = touchSequence
+	local startingFinger = crouchFinger
+	task.delay(0.43, function()
+		if token ~= slideSequence or (fromTouch and (touchToken ~= touchSequence or crouchFinger ~= startingFinger)) or not context.Enabled or not held.Crouch then
+			return
+		end
+		if fromTouch and not crouchFinger or not fromTouch and not actionCrouch then
+			return
+		end
+		local character = player.Character
+		local h = character and character:FindFirstChildOfClass("Humanoid")
+		if not h or (not fromTouch and h.MoveDirection.Magnitude > 0.1) or h:GetAttribute("VFMode") == "Prone" then
+			return
+		end
+		release("Crouch")
+		release("Sprint")
+		changed:Fire("Prone", true)
+	end)
+end
 local function crouchEdge(pressed: boolean)
 	if pressed and actionTap then
 		actionTap = false
@@ -144,6 +169,9 @@ local function crouchEdge(pressed: boolean)
 		local h = character and character:FindFirstChildOfClass("Humanoid")
 		local modeNow = h and h:GetAttribute("VFMode")
 		local running = held.Sprint or modeNow == "Sprint" or modeNow == "Tactical"
+		if h and h.MoveDirection.Magnitude <= 0.1 and modeNow ~= "Prone" then
+			holdForProne(false)
+		end
 		actionStart = if running
 				and not held.Aim
 				and not touchCrouch
@@ -468,6 +496,13 @@ if touch then
 	touch.screen:GetPropertyChangedSignal("Enabled"):Connect(function()
 		if not touch.screen.Enabled then
 			clearLook()
+			if crouchFinger or touchCrouch then
+				crouchFinger = nil
+				touchSequence += 1
+				touchCrouch = false
+				touchSlideCoast = false
+				setCrouch()
+			end
 		end
 		if not touch.screen.Enabled and next(fireTouches) then
 			table.clear(fireTouches)
@@ -475,13 +510,17 @@ if touch then
 		end
 	end)
 	local lowOrigin = Vector3.zero
-	-- A brief tap completes a slide. Hold and lift, or tap again, to cancel early.
-	local pressedAt = 0
+	local pressedAt = -1
+	local startedCrouched = false
+	-- One mobile stance control: tap toggles crouch, hold or downward
+	-- swipe lies prone. Tap from prone rises. Running retains slide timing.
 	touch.Crouch.InputBegan:Connect(function(i)
 		if i.UserInputType ~= Enum.UserInputType.Touch or crouchFinger or not context.Enabled then
 			return
 		end
-		if touchCrouch then
+		touchSequence += 1
+		if touchSlideCoast then
+			touchSlideCoast = false
 			touchCrouch = false
 			setCrouch()
 			return
@@ -490,14 +529,22 @@ if touch then
 		local h = c and c:FindFirstChildOfClass("Humanoid")
 		local movement = h and h:GetAttribute("VFMode")
 		if movement == "Prone" or movement == "Dive" then
+			release("Crouch")
 			changed:Fire("Prone", true)
 			return
 		end
+		startedCrouched = touchCrouch
 		lowOrigin = i.Position
 		crouchFinger = i
-		pressedAt = if movement == "Sprint" or movement == "Tactical" then os.clock() else -1
+		local running = not startedCrouched and (movement == "Sprint"
+			or movement == "Tactical"
+			or (held.Sprint and h and h.MoveDirection.Magnitude > 0.1))
+		pressedAt = if running then os.clock() else -1
 		touchCrouch = true
 		setCrouch()
+		if not running and h then
+			holdForProne(true)
+		end
 	end)
 	input.InputChanged:Connect(function(i)
 		if crouchFinger ~= i or pressedAt >= 0 or not context.Enabled then
@@ -505,9 +552,8 @@ if touch then
 		end
 		local delta = i.Position - lowOrigin
 		if controls.proneSwipe(delta.X, delta.Y) then
-			crouchFinger = nil
-			touchCrouch = false
-			setCrouch()
+			release("Crouch")
+			release("Sprint")
 			changed:Fire("Prone", true)
 		end
 	end)
@@ -516,19 +562,28 @@ if touch then
 			return
 		end
 		crouchFinger = nil
-		local token = slideSequence
+		touchSequence += 1
+		local token = touchSequence
 		local elapsed = os.clock() - pressedAt
-		if elapsed < tapWindow then
-			if not actionCrouch then
-				changed:Fire("SlideTap", true)
-			end
-			task.delay(slideTime - elapsed, function()
-				if token == slideSequence and touchCrouch then
-					touchCrouch = false
-					setCrouch()
+		if pressedAt >= 0 then
+			if elapsed < tapWindow then
+				if not actionCrouch then
+					changed:Fire("SlideTap", true)
 				end
-			end)
-		else
+				touchSlideCoast = true
+				task.delay(slideTime - elapsed, function()
+					if token == touchSequence and touchSlideCoast then
+						touchSlideCoast = false
+						touchCrouch = false
+						setCrouch()
+					end
+				end)
+			else
+				touchCrouch = false
+				setCrouch()
+			end
+		elseif startedCrouched then
+			-- Do not stand on press: the same press may become a prone hold.
 			touchCrouch = false
 			setCrouch()
 		end
@@ -537,13 +592,19 @@ if touch then
 		if not context.Enabled then
 			return
 		end
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local low = humanoid and humanoid:GetAttribute("VFMode") == "Prone"
 		if held.Sprint then
 			release("Sprint")
-		else
-			held.Sprint = true
-			touch.lock(true)
-			changed:Fire("Sprint", true)
+			if not low then
+				return
+			end
 		end
+		release("Crouch")
+		held.Sprint = true
+		touch.lock(true)
+		changed:Fire("Sprint", true)
 	end)
 end
 context.Parent = game:GetService("ReplicatedStorage")

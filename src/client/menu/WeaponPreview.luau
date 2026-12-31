@@ -323,7 +323,7 @@ function WeaponPreview.primary(parent: Instance, id: string, code: number): Mode
 		local mount = cf(v(0, 0.02, 0.1627) * 1.32)
 		body.WorldPivot = mount
 		require(script.Parent.Parent.ArcFinish)(body, mount, 1.32)
-		sockets(body, mount, 1.32, code)
+		sockets(body, mount, 1.32, code, true)
 	end
 	return body
 end

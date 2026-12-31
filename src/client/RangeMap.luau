@@ -2,6 +2,7 @@
 local players = game:GetService("Players")
 local player = players.LocalPlayer
 local controls = require(script.Parent.ControlMath)
+local mobile = require(game.ReplicatedStorage.shared.MobileLayout)
 local quality = require(script.Parent.HarborQuality)
 local harbor = game.ReplicatedStorage:GetAttribute("VFMap") == "DeadHarbor"
 local guiService = game:GetService("GuiService")
@@ -173,7 +174,7 @@ return function(gui: ScreenGui)
 	local mapDiameter = 0
 	local function layout()
 		local top = controls.mapTop(gui.AbsolutePosition.Y, guiService:GetGuiInset().Y)
-		local d = math.floor(math.clamp(math.min(gui.AbsoluteSize.Y * 0.201, gui.AbsoluteSize.X * 0.213), 76, 218))
+		local d = mobile.hud(gui.AbsoluteSize.X, gui.AbsoluteSize.Y).radar
 		mapDiameter = d
 		map.Size = UDim2.fromOffset(d, d)
 		local x = math.floor(math.max(8, d * 0.104))
@@ -368,8 +369,8 @@ return function(gui: ScreenGui)
 		map.ImageTransparency = if jam then 0.88 else 0.19
 		title.Text = if jam
 			then "BLACKOUT"
-			elseif lensActive then "SKY LENS"
-			elseif scan then "SIGNAL SWEEP"
+			elseif lensActive then "Orbital VSAT"
+			elseif scan then "UAV"
 			elseif text == "DEADHARBOR" then "DEAD HARBOR"
 			else text
 		for _, p in players:GetPlayers() do

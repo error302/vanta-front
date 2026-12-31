@@ -322,10 +322,12 @@ local nav = Components.Frame(root, {
 	name = "Nav",
 })
 local navButtons: { [string]: TextButton } = {}
+local gearParts: { Frame } = {}
+local gearStroke: UIStroke? = nil
+local gearIcon: Frame? = nil
 local TAB_GAP = 8
 local navOrder = MenuState.VisibleTabs(#MenuData.Products)
-local navList = Components.List(nav, TAB_GAP, Enum.FillDirection.Horizontal)
-local sideNav = false
+Components.List(nav, TAB_GAP, Enum.FillDirection.Horizontal)
 local tabUnderline = Instance.new("Frame")
 tabUnderline.Name = "ActiveTabUnderline"
 tabUnderline.BackgroundColor3 = Color3.fromRGB(255, 165, 45)
@@ -405,7 +407,7 @@ local function applyLayout()
 	local logoWidth = h + 4
 	brandLabel.Position = UDim2.fromOffset(logoWidth, 0)
 	brandLabel.Size = UDim2.fromOffset(brandWidth, h)
-	brandLabel.TextSize = math.floor(brandWidth / 5.94)
+	brandLabel.TextSize = math.clamp(math.floor(brandWidth / 6.8), 12, 20)
 	local badge = rankBadge.layout(layout)
 	local left = if wide then logoWidth + brandWidth + 8 else 0
 	local right = if wide then badge + 28 else 0
@@ -425,9 +427,15 @@ local function applyLayout()
 	profileLabel.TextXAlignment = Enum.TextXAlignment.Right
 	profileLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	local navH = chrome.navH
-	nav.Position = UDim2.fromOffset(margin + left, if wide then 6 else h + chrome.stackGap)
+	nav.Position = UDim2.fromOffset(margin + left, if wide then 6 + math.floor((h - navH) / 2) else h + chrome.stackGap)
 	nav.Size = UDim2.fromOffset(room - (if wide and profileLabel.Visible then profileWidth + 8 else 0), navH)
 	local lobby = state.destination == "play"
+	local playlist = lobby and (state.playlistExpanded or player:GetAttribute("VFQueue") == "queued")
+	local dedicated = state.destination == "loadout" or state.destination == "settings" or playlist
+	content.ZIndex = if dedicated then 4 else 1
+	topBar.Visible = not dedicated
+	nav.Visible = not dedicated
+	headerShade.Visible = not dedicated
 	local topSpace = GuiService.TopbarInset
 	local safeTop = GuiService:GetGuiInset().Y
 	local rightBound = math.min(topSpace.Max.X, safeW)
@@ -444,38 +452,43 @@ local function applyLayout()
 		nav.Position = UDim2.fromOffset(margin, h + chrome.stackGap - lift)
 	end
 	headerShade.Size = UDim2.new(1, 240, 0, chrome.contentY - lift + 114)
-	-- Play is an entry point into the harbor. Deeper pages use the same
-	-- buttons in a short top row to free up both equipment lanes.
-	sideNav = lobby
-		and safeW >= 1080
-		and safeH >= 605
-		and not state.playlistExpanded
-		and readProfile().queue ~= "queued"
-	navList.FillDirection = if sideNav then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
-	local rowH = math.clamp(math.round(safeH * 0.057), 43, 64)
-	if sideNav then
-		local total = (rowH + TAB_GAP) * #navOrder - TAB_GAP
-		nav.Position = UDim2.fromOffset(margin + math.floor(safeW * 0.029), math.round(safeH * 0.45 - total * 0.5))
-		nav.Size = UDim2.fromOffset(math.floor(safeW * 0.255), total)
-	end
+	-- Reserve the left rail for session goals on every landscape screen.
+	-- Keep the same tab order and left/right focus when changing destinations.
+	local tabWidth, settingsWidth = MenuState.NavWidths(nav.Size.X.Offset, navH, TAB_GAP, #navOrder)
 	for _, id in navOrder do
 		local button = navButtons[id]
-		button.Size = if sideNav
-			then UDim2.new(1, 0, 0, rowH)
-			else UDim2.new(1 / #navOrder, -TAB_GAP * (#navOrder - 1) / #navOrder, 1, 0)
-		button.TextSize = if sideNav
-			then math.floor(rowH * 0.66)
-			else math.clamp(
-				math.round(18 * s),
-				if safeW < 580 then 12 elseif safeW >= 1080 and safeH >= 605 then 17 else 13,
-				20
-			)
+		button.Size = UDim2.new(0, if id == "settings" then settingsWidth else tabWidth, 1, 0)
+		button.TextSize = math.clamp(
+			math.round(17 * s),
+			if safeW < 580 then 12 elseif safeW >= 1080 and safeH >= 605 then 16 else 13,
+			18
+		)
+	end
+	if gearIcon then
+		local iconSize = math.clamp(math.round(navH * 0.43), 18, 26)
+		gearIcon.Size = UDim2.fromOffset(iconSize, iconSize)
+		if gearStroke then
+			gearStroke.Thickness = math.max(2, math.round(iconSize * 0.10))
+		end
 	end
 	local y = chrome.contentY - lift
 	local bottomSafe = chrome.bottomSafe
+	-- Root already excludes the device safe area. On phone PLAY use the
+	-- remaining safe content instead of reserving a large empty footer.
+	if lobby and (safeH < 450 or safeW < safeH
+		or (UserInputService.TouchEnabled and safeW / math.max(safeH, 1) > 1.85)) then
+		bottomSafe = 8
+	end
 	if not lobby then
 		local top, bottom = MenuTheme.PageBand(safeW, safeH, lift)
 		y, bottomSafe = top, safeH - bottom
+	end
+	if dedicated then
+		y = 8
+		bottomSafe = 10
+	end
+	if playlist or state.destination == "settings" then
+		margin, y, bottomSafe = 0, 0, 0
 	end
 	content.Position = UDim2.fromOffset(margin, y)
 	content.Size = UDim2.new(1, -2 * margin, 1, -y - bottomSafe)
@@ -490,7 +503,17 @@ local function clearToasts()
 end
 
 local function focusDestination(id: string)
+	-- Settings owns focus after layout. Its top navigation is hidden.
+	if id == "settings" then
+		return
+	end
 	local target: GuiObject? = navButtons[id]
+	if id == "loadout" then
+		local entry = content:FindFirstChild("Class1", true)
+		if entry and entry:IsA("GuiButton") then
+			target = entry
+		end
+	end
 	if not target and id == "career" then
 		local badgeButton = topBar:FindFirstChild("RankBadge", true)
 		if badgeButton and badgeButton:IsA("TextButton") then
@@ -503,6 +526,27 @@ local function focusDestination(id: string)
 end
 
 local function goBack()
+	-- Reuse the same action as a tap, innermost first. Overview Back calls
+	-- this function itself, so only invoke the body button while browsing.
+	if state.destination == "loadout" then
+		local page = content:FindFirstChild("LoadoutFrame")
+		if page then
+			for _, name in { "OpticVisuals", "UtilityChoices", "Inspect", "Trials" } do
+				local sheet = page:FindFirstChild(name)
+				local close = sheet and sheet:FindFirstChild(if name == "OpticVisuals" then "CloseOpticGallery" else "Close", true)
+				if close and close:IsA("TextButton") and Components.Invoke(close) then
+					return
+				end
+			end
+			local body = page:FindFirstChild("LoadoutBody", true)
+			local target = if page:GetAttribute("Gunsmith") then "Customize"
+				elseif page:GetAttribute("VFBrowsing") then "Back" else nil
+			local action = body and target and body:FindFirstChild(target, true)
+			if action and action:IsA("TextButton") and Components.Invoke(action) then
+				return
+			end
+		end
+	end
 	if state.destination == "play" then
 		local close = content:FindFirstChild("CloseFriends", true) or content:FindFirstChild("ClosePlaylist", true)
 		if close and close:IsA("GuiButton") then
@@ -534,6 +578,11 @@ navigate = function(id: string)
 	state.playlistExpanded = false
 	sound(if id == "play" then "back" else "hover")
 	rebuild()
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad or gui:GetAttribute("VFFocusRing") == true then
+		focusDestination(id)
+	else
+		GuiService.SelectedObject = nil
+	end
 end
 
 local function selectOperator(id: string)
@@ -621,6 +670,10 @@ local function deploy(mapId: string, explore: string?)
 	if deployHandle then
 		return
 	end
+	if trialSelection.phase == "pending" and not player:GetAttribute("VFDeployReady") then
+		say("Wait for the loadout selection to be confirmed.")
+		return
+	end
 	if not MenuState.BeginDeploy(state, mapId) then
 		say("This map is not playable yet.")
 		return
@@ -657,12 +710,13 @@ local function deploy(mapId: string, explore: string?)
 		end
 	end
 	local harbor = mapId == "DeadHarbor"
-	local versus = harbor and ReplicatedStorage:GetAttribute("VFPvP") == true
+	local quick = harbor and player:GetAttribute("VFQuickActive") ~= nil
+	local versus = harbor and (quick or ReplicatedStorage:GetAttribute("VFPvP") == true)
 	local rotation = if explore
 		then require(shared.MapRotationConfig).Get(explore)
 		elseif versus then require(shared.MapRotationConfig).Get(ReplicatedStorage:GetAttribute("VFRotationMap"))
 		else nil
-	local spec = require(shared.GameModeConfig).Get(ReplicatedStorage:GetAttribute("VFMatchMode"))
+	local spec = require(shared.GameModeConfig).Get(if quick then player:GetAttribute("VFPlaylist") else ReplicatedStorage:GetAttribute("VFMatchMode"))
 	local handle = DeployScreen.Show(
 		{
 			id = if rotation then rotation.id else map.id,
@@ -677,7 +731,10 @@ local function deploy(mapId: string, explore: string?)
 				elseif versus then spec.objective
 				elseif harbor then "Link all three relays and eliminate a guard with a firearm."
 				else map.objective,
-			tip = if explore then "Return to the lobby from the menu when you finish exploring." else map.tip,
+			modeId = if versus then spec.id else nil,
+			tip = if explore then "Return to the lobby from the menu when you finish exploring."
+				elseif versus then (if spec.livesPerRound then "One life per round. Watch your teammates after elimination." else "Open the match menu to change your loadout.")
+				else map.tip,
 			status = if explore then "Exploration" else map.status,
 			accent = map.accent,
 		},
@@ -701,7 +758,12 @@ local function deploy(mapId: string, explore: string?)
 				deployHandle = nil
 			end
 			MenuState.EndDeploy(state)
-			deploy(mapId, explore)
+			if quick and not player:GetAttribute("VFDeployReady") then
+				state.playlistExpanded = true
+				rebuild()
+			else
+				deploy(mapId, explore)
+			end
 		end
 	)
 	deployHandle = handle
@@ -715,9 +777,37 @@ local function deploy(mapId: string, explore: string?)
 		if not valid() then
 			return
 		end
-		local sent = false
+		local sent = quick
+		local liveId = if versus and not quick then ReplicatedStorage:GetAttribute("VFSession") else nil
 		local started = os.clock()
 		local ready = false
+		local function arenaReady(): boolean
+			local arena = workspace:FindFirstChild("VF_Arena")
+			if not arena or not rotation or arena:GetAttribute("MapId") ~= rotation.id then
+				return false
+			end
+			local floorRoot = if rotation.id == "DeadHarbor" then workspace:FindFirstChild("VF_Training") else arena
+			local floor = floorRoot and floorRoot:FindFirstChild("Deck")
+			return floor ~= nil and floor:IsA("BasePart") and floor.CanCollide
+		end
+		if liveId then
+			handle.setStage("PREPARING LIVE MATCH")
+			if workspace.StreamingEnabled and rotation and rotation.id ~= "DeadHarbor" then
+				pcall(function()
+					player:RequestStreamAroundAsync(Vector3.new(450, 4, 0), 3)
+				end)
+			end
+			while valid() and not arenaReady() and os.clock() - started < 6 do
+				task.wait(0.05)
+			end
+			if not valid() then
+				return
+			end
+			if not arenaReady() or liveId ~= ReplicatedStorage:GetAttribute("VFSession") then
+				handle.fail("This arena is unavailable. Retry or return to the lobby.")
+				return
+			end
+		end
 		while os.clock() - started < MenuTheme.Timeout.Deploy and valid() do
 			if rejected then
 				handle.fail(rejected)
@@ -733,6 +823,8 @@ local function deploy(mapId: string, explore: string?)
 				handle.setStage(if explore then "OPENING ARENA" else "JOINING MATCH")
 				if explore then
 					send("ExploreMap", explore)
+				elseif liveId then
+					send("JoinLive", liveId)
 				else
 					send("Deploy", mapId)
 				end
@@ -747,7 +839,7 @@ local function deploy(mapId: string, explore: string?)
 			return
 		end
 		-- Resolve again once the server has admitted a second player and chosen the arena.
-		if harbor and not explore and ReplicatedStorage:GetAttribute("VFPvP") then
+		if harbor and not quick and not explore and ReplicatedStorage:GetAttribute("VFPvP") then
 			local assigned = require(shared.MapRotationConfig).Get(ReplicatedStorage:GetAttribute("VFRotationMap"))
 			local current = require(shared.GameModeConfig).Get(ReplicatedStorage:GetAttribute("VFMatchMode"))
 			if assigned and (not rotation or rotation.id ~= assigned.id or current.id ~= spec.id) then
@@ -755,6 +847,73 @@ local function deploy(mapId: string, explore: string?)
 				deployHandle = nil
 				MenuState.EndDeploy(state)
 				deploy(mapId)
+				return
+			end
+		end
+		if quick then
+			local admission = player:GetAttribute("VFDeploymentId")
+			local function preparing(): boolean
+				return valid() and player:GetAttribute("VFDeploymentId") == admission
+					and player:GetAttribute("VFDeployReady") == "DeadHarbor"
+			end
+			handle.setStage("PREPARING ARENA")
+			local function isPrepared()
+				local avatar = player.Character
+				local h = avatar and avatar:FindFirstChildOfClass("Humanoid")
+				local placed = h and h:GetAttribute("VFSpawnAdmission")
+				return arenaReady()
+					and ReplicatedStorage:GetAttribute("VFMatchMode") == spec.id
+					and placed and placed == admission
+			end
+			while preparing() and not isPrepared() and os.clock() - started < 12 do
+				task.wait(0.05)
+			end
+			if not valid() then
+				return
+			end
+			if not preparing() or not isPrepared() then
+				handle.fail("Arena unavailable. Retry or return to the lobby.")
+				return
+			end
+			handle.setStage("LOADING FIELD KIT")
+			local essential: { any } = { "rbxasset://sounds/volume_slider.ogg" }
+			local image = playerGui:FindFirstChild("VF_Deploy")
+			local photo = image and image:FindFirstChild("MapImage", true)
+			if photo then
+				table.insert(essential, photo)
+			end
+			for _, part in (player.Character :: Model):GetChildren() do
+				if part:IsA("MeshPart") and #essential < 10 then
+					table.insert(essential, part)
+				end
+			end
+			local loaded = false
+			task.spawn(function()
+				loaded = pcall(function()
+					game:GetService("ContentProvider"):PreloadAsync(essential)
+				end)
+			end)
+			while preparing() and not loaded and os.clock() - started < 16 do
+				task.wait(0.05)
+			end
+			if not valid() then
+				return
+			end
+			if not preparing() or not loaded then
+				handle.fail("Loading timed out. Retry or return to the lobby.")
+				return
+			end
+			send("Loaded", admission)
+			handle.setStage("WAITING FOR PLAYERS")
+			while preparing() and ReplicatedStorage:GetAttribute("VFWaitingForLoads") ~= 0
+				and ReplicatedStorage:GetAttribute("VFMatchPhase") ~= "Active" and os.clock() - started < 32 do
+				task.wait(0.1)
+			end
+			if not valid() then
+				return
+			end
+			if not preparing() or (ReplicatedStorage:GetAttribute("VFWaitingForLoads") or 0) > 0 then
+				handle.fail("The roster changed. Return to matchmaking.")
 				return
 			end
 		end
@@ -802,17 +961,24 @@ rebuild = function()
 			stroke.Thickness = 1
 		end
 		local label = MenuData.NavLabel(id)
-		button.Text = if layout.width < 650 then MenuData.ShortNavLabel(id) else label
-		if sideNav then
-			button.Text = "  " .. button.Text
+		button.Text = if layout.width < 650 or button.Size.X.Offset < button.TextSize * 5.5
+			then MenuData.ShortNavLabel(id)
+			else label
+		button.TextXAlignment = Enum.TextXAlignment.Center
+		if id == "settings" then
+			-- Keep the semantic button label; the graphic is its visible face.
+			button.Text = "Settings"
+			button.TextTransparency = 1
+			button.TextStrokeTransparency = 1
+			for _, part in gearParts do
+				part.BackgroundColor3 = button.TextColor3
+			end
+			if gearStroke then
+				gearStroke.Color = button.TextColor3
+			end
 		end
-		button.TextXAlignment = if sideNav then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 	end
-	shade.Transparency = if (
-			state.destination == "operators"
-			or state.destination == "play"
-			or state.destination == "loadout"
-		)
+	shade.Transparency = if (state.destination == "operators" or state.destination == "play")
 		then NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0.03),
 			NumberSequenceKeypoint.new(0.23, 0.16),
@@ -822,6 +988,7 @@ rebuild = function()
 			NumberSequenceKeypoint.new(0.79, 0.23),
 			NumberSequenceKeypoint.new(1, 0.06),
 		})
+		elseif state.destination == "loadout" or state.destination == "settings" then NumberSequence.new(0)
 		elseif state.destination == "challenges" then (if layout.width < layout.height
 			then portraitShade
 			else NumberSequence.new({
@@ -847,19 +1014,22 @@ rebuild = function()
 	Screens.Build(state.destination, content, ctx, rebuild)
 	local activeBtn = navButtons[state.destination]
 	-- CAREER is reached from the rank badge, so no tab is active there.
-	tabUnderline.Visible = activeBtn ~= nil
-	if activeBtn and #navOrder > 0 then
+	tabUnderline.Visible = activeBtn ~= nil and nav.Visible
+	if activeBtn and nav.Visible and #navOrder > 0 then
 		local idx = table.find(navOrder, state.destination) or 1
-		local width = (nav.Size.X.Offset - TAB_GAP * (#navOrder - 1)) / #navOrder
-		local targetPos = if sideNav
-			then nav.Position + UDim2.fromOffset(-8, 0)
-			else nav.Position + UDim2.fromOffset((idx - 1) * (width + TAB_GAP), nav.Size.Y.Offset - 2)
-		local targetSize = if sideNav then UDim2.fromOffset(4, activeBtn.Size.Y.Offset) else UDim2.fromOffset(width, 2)
+		local width = activeBtn.Size.X.Offset
+		local start = 0
+		for i = 1, idx - 1 do
+			local preceding = navButtons[navOrder[i]]
+			start += preceding.Size.X.Offset + TAB_GAP
+		end
+		local targetPos = nav.Position + UDim2.fromOffset(start, nav.Size.Y.Offset - 2)
+		local targetSize = UDim2.fromOffset(width, 2)
 		if tabUnderlineTween then
 			tabUnderlineTween:Cancel()
 			tabUnderlineTween = nil
 		end
-		if sideNav or tabUnderline.Size.Y.Offset > 2 or player:GetAttribute("VFReducedMotion") == true then
+		if player:GetAttribute("VFReducedMotion") == true then
 			tabUnderline.Position = targetPos
 			tabUnderline.Size = targetSize
 		else
@@ -871,15 +1041,26 @@ rebuild = function()
 			tabUnderlineTween:Play()
 		end
 	end
-	local destinationButton = navButtons[state.destination]
+	local destinationButton: GuiObject? = navButtons[state.destination]
+	local picker = content:FindFirstChild("PlaylistOverlay", true)
+	if picker then
+		local entry = picker:FindFirstChild("Filter_TDM",true) or picker:FindFirstChild("VoteRandom",true) or picker:FindFirstChild("ClosePlaylist")
+		if entry and entry:IsA("GuiButton") then
+			destinationButton = entry
+		end
+	end
+	if state.destination == "loadout" then
+		local entry = content:FindFirstChild("Class1", true) or content:FindFirstChild("Back", true)
+		destinationButton = if entry and entry:IsA("GuiButton") then entry else nil
+	elseif state.destination == "settings" then
+		destinationButton = nil
+	end
 	for i, id in navOrder do
 		local button = navButtons[id]
 		local previous = navButtons[navOrder[i - 1]]
 		local nextButton = navButtons[navOrder[i + 1]]
-		button.NextSelectionLeft = if sideNav then nil else previous
-		button.NextSelectionRight = if sideNav then nil else nextButton
-		button.NextSelectionUp = if sideNav then previous else nil
-		button.NextSelectionDown = if sideNav then nextButton else nil
+		button.NextSelectionLeft = previous
+		button.NextSelectionRight = nextButton
 	end
 	local selected = GuiService.SelectedObject
 	local hasValidSelection = selected ~= nil
@@ -894,7 +1075,7 @@ rebuild = function()
 		and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 		and destinationButton.Visible
 		and destinationButton.Selectable
-		and not hasValidSelection
+		and (not hasValidSelection or (picker and selected and not selected:IsDescendantOf(picker)))
 	then
 		GuiService.SelectedObject = destinationButton
 	end
@@ -925,6 +1106,47 @@ do
 			corner:Destroy()
 		end
 		button.AutoButtonColor = false
+		if id == "settings" then
+			-- Lightweight vector gear: a ring and eight teeth, no external
+			-- asset or unsupported font glyph. All children are non-interactive.
+			local icon = Instance.new("Frame")
+			icon.Name = "SettingsGear"
+			icon.AnchorPoint = Vector2.new(0.5, 0.5)
+			icon.Position = UDim2.fromScale(0.5, 0.5)
+			icon.Size = UDim2.fromOffset(24, 24)
+			icon.BackgroundTransparency = 1
+			icon.ZIndex = button.ZIndex + 1
+			icon.Parent = button
+			gearIcon = icon
+			local ring = Instance.new("Frame")
+			ring.AnchorPoint = Vector2.new(0.5, 0.5)
+			ring.Position = UDim2.fromScale(0.5, 0.5)
+			ring.Size = UDim2.fromScale(0.53, 0.53)
+			ring.BackgroundTransparency = 1
+			ring.ZIndex = icon.ZIndex
+			ring.Parent = icon
+			local rounded = Instance.new("UICorner")
+			rounded.CornerRadius = UDim.new(0.5, 0)
+			rounded.Parent = ring
+			local outline = Instance.new("UIStroke")
+			outline.Thickness = 2
+			outline.Color = button.TextColor3
+			outline.Parent = ring
+			gearStroke = outline
+			for i = 0, 7 do
+				local angle = i * math.pi / 4
+				local tooth = Instance.new("Frame")
+				tooth.AnchorPoint = Vector2.new(0.5, 0.5)
+				tooth.Position = UDim2.fromScale(0.5 + math.sin(angle) * 0.37, 0.5 - math.cos(angle) * 0.37)
+				tooth.Size = UDim2.fromScale(0.17, 0.24)
+				tooth.Rotation = i * 45
+				tooth.BorderSizePixel = 0
+				tooth.BackgroundColor3 = button.TextColor3
+				tooth.ZIndex = icon.ZIndex
+				tooth.Parent = icon
+				table.insert(gearParts, tooth)
+			end
+		end
 		navButtons[id] = button
 	end
 end
@@ -1025,6 +1247,9 @@ ctx = setmetatable({
 				send("SetArcBuild", code)
 			end
 		end,
+		opticArt = function(id: number)
+			send("SetOpticArt", id)
+		end,
 		selectOperator = selectOperator,
 		selectWeapon = function(weaponId: string)
 			local weapon = MenuData.Weapon(weaponId)
@@ -1041,15 +1266,31 @@ ctx = setmetatable({
 		vote = function(id: number, map: string)
 			send("MapVote", { id = id, map = map })
 		end,
-		queue = function(action: string, modeId: string?)
+		queue = function(action: string, modeId: any)
 			if not queueEnabled() then
 				say("Matchmaking is not active yet.")
 				return
 			end
+			if action == "filter" then
+				send("SaveSetting", { id = "VFQuickModes", value = modeId })
+				return
+			end
+			state.playlistExpanded = false
 			send(if action == "cancel" then "CancelQueue" else "Queue", modeId)
 			sound("queue")
 		end,
 		setting = setSetting,
+		resetSettings = function(ids: {string})
+			for _, id in ids do
+				local value = DEFAULTS[id]
+				if value ~= nil and player:GetAttribute(id) ~= value and ProfileSchema.Setting(id, value) ~= nil then
+					player:SetAttribute(id,value)
+					persistSetting(id)
+				end
+			end
+			sound("confirm")
+			say("Settings tab restored to defaults.")
+		end,
 		toast = say,
 	},
 }, {
@@ -1171,7 +1412,12 @@ local function startRender()
 		if stage then
 			local armory = content:FindFirstChild("LoadoutFrame")
 			local view = state.destination
-			if view == "loadout" and armory and not armory:GetAttribute("Gunsmith") then
+			if
+				view == "loadout"
+				and armory
+				and not armory:GetAttribute("Gunsmith")
+				and not armory:GetAttribute("VFLoadoutOverview")
+			then
 				view = if armory:GetAttribute("VFRewardView") == true then "rewards" else "kit"
 			end
 			local rewards = view == "rewards"
@@ -1233,7 +1479,11 @@ local function openMenu()
 	end
 	menuOpen = true
 	player:SetAttribute("VFMenuOpen", true)
-	send("ReturnLobby", nil)
+	-- A server-directed intermission already cleared deployment. An echo
+	-- here would remove the player from their next ballot.
+	if player:GetAttribute("VFDeployReady") then
+		send("ReturnLobby", nil)
+	end
 	-- Reset the existing table so ctx.state and the UI keep the same reference.
 	state.destination = "play"
 	state.playlistExpanded = false
@@ -1342,8 +1592,33 @@ end
 local function moveFocus(step: number)
 	local current = GuiService.SelectedObject
 	local list: { GuiObject } = {}
-	for _, id in navOrder do
-		table.insert(list, navButtons[id])
+	if state.destination == "loadout" or state.destination == "settings" or content:FindFirstChild("PlaylistOverlay", true) then
+		for _, candidate in content:GetDescendants() do
+			if candidate:IsA("GuiButton") and candidate.Selectable and candidate.Visible then
+				local parent = candidate.Parent
+				local visible = true
+				while parent and parent ~= content do
+					if parent:IsA("GuiObject") and not parent.Visible then
+						visible = false
+						break
+					end
+					parent = parent.Parent
+				end
+				if visible then
+					table.insert(list, candidate)
+				end
+			end
+		end
+		table.sort(list, function(a, b)
+			if math.abs(a.AbsolutePosition.Y - b.AbsolutePosition.Y) > 8 then
+				return a.AbsolutePosition.Y < b.AbsolutePosition.Y
+			end
+			return a.AbsolutePosition.X < b.AbsolutePosition.X
+		end)
+	else
+		for _, id in navOrder do
+			table.insert(list, navButtons[id])
+		end
 	end
 	local index = 0
 	for i, button in list do
@@ -1396,6 +1671,14 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
 		return
 	end
 	local key = input.KeyCode
+	if state.destination == "settings" and (key == Enum.KeyCode.Q or key == Enum.KeyCode.E or key == Enum.KeyCode.R) then
+		local action = if key == Enum.KeyCode.Q then "PreviousCategory" elseif key == Enum.KeyCode.E then "NextCategory" else "SettingsReset"
+		local target = content:FindFirstChild(action, true)
+		if target and target:IsA("TextButton") and target.Visible then
+			Components.Invoke(target)
+		end
+		return
+	end
 	local index = table.find(shortcuts, key)
 	if
 		key == Enum.KeyCode.Up
@@ -1416,13 +1699,10 @@ UserInputService.InputBegan:Connect(function(input: InputObject, processed: bool
 		moveFocus(1)
 	elseif index and navOrder[index] then
 		navigate(navOrder[index])
-	elseif key == Enum.KeyCode.Six then
-		-- Preserve the settings shortcut when the store is absent.
-		navigate("settings")
 	elseif key == Enum.KeyCode.Seven then
 		-- CAREER has no tab; keep a keyboard route to it.
 		navigate("career")
-	elseif key == Enum.KeyCode.Backspace then
+	elseif key == Enum.KeyCode.Backspace or key == Enum.KeyCode.Escape then
 		goBack()
 	elseif key == Enum.KeyCode.Return or key == Enum.KeyCode.KeypadEnter then
 		local selected = GuiService.SelectedObject
@@ -1466,8 +1746,16 @@ task.spawn(function()
 				end
 				return
 			end
+			if reason == "OpticArtSelection" and type(detail) == "table" then
+				say(if detail.ok then "Optic appearance selected." else "Optic appearance unchanged.")
+				return
+			end
 			if reason == "RewardSelection" and type(detail) == "table" then
-				say(if detail.ok then "Scorestreak slots updated." else "Slots unchanged. Edit from the lobby before queuing.")
+				say(
+					if detail.ok
+						then "Scorestreak slots updated."
+						else "Slots unchanged. Edit from the lobby before queuing."
+				)
 				return
 			end
 			if reason == "UtilitySelection" and type(detail) == "table" then
@@ -1610,6 +1898,9 @@ for _, key in
 		"VFMap",
 		"VFPracticeAvailable",
 		"VFVoteMode",
+		"VFVoteA",
+		"VFVoteB",
+		"VFVoteMask",
 		"VFRotationMap",
 		"VFNextMap",
 		"VFMatchMode",
@@ -1744,7 +2035,7 @@ local function watchCharacter(character: Model)
 		if destroyed or deployHandle or player:GetAttribute("VFDeployReady") ~= nil then
 			return
 		end
-		-- openMenu also asks the server to clear the deployment.
+		-- This path runs after server release, including intermission.
 		openMenu()
 	end)
 end

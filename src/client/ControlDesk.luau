@@ -217,7 +217,7 @@ local function redraw()
 			then "R3 Gear    LT + R3 Smoke    LT + Right Streak"
 			elseif editing then "A Apply   B Cancel   Y Tab   X Reset"
 			else "D-pad Select   A Apply   B Cancel   Y Tab   X Reset")
-		elseif editing then "Drag a control to move it"
+		elseif editing then (if chosen == "LOW" then "Drag / tap crouch, hold prone" else "Drag a control to move it")
 		elseif keyMode then (if feedback
 			then feedback
 			else if capturing
@@ -435,7 +435,7 @@ local function changeTab()
 end
 if touch then
 	for _, b in touch.screen:GetChildren() do
-		if not b:IsA("TextButton") then
+		if not b:IsA("TextButton") or b.Name == "LeftFire" then
 			continue
 		end
 		local proxy = box(layer, "", 0, 0, 1, 1, gold)
@@ -830,7 +830,7 @@ input.InputBegan:Connect(function(i, processed)
 	elseif editing and k == key.L then
 		nudge(6, 0)
 	elseif editing and k == key.N then
-		local list = { "LOW", "Roll", "Evade", "RUN", "FOCUS", "PULSE", "LeftFire", "Reload", "Shoulder", "View" }
+		local list = { "LOW", "Roll", "Evade", "RUN", "FOCUS", "PULSE", "Reload", "Shoulder", "View" }
 		chosen = list[(table.find(list, chosen) or 0) % #list + 1]
 		redraw()
 	elseif k == key.Delete or k == key.ButtonX then

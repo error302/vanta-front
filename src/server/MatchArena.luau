@@ -42,7 +42,8 @@ function arena.build(id: string, mode: string)
 	folder.Name = "VF_Arena"
 	root = folder
 	local d = layout.get(id)
-	depth = if d.compact then 51 else 72
+	local _, halfDepth = layout.dimensions(id)
+	depth = halfDepth
 	origin = if id == "DeadHarbor" then Vector3.zero else Vector3.new(450, 0, 0)
 	folder:SetAttribute("MapId", id)
 	folder:SetAttribute("ArenaOrigin", origin)

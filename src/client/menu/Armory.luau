@@ -139,21 +139,36 @@ local function label(
 	t.Parent = parent
 	return t
 end
+local function backIcon(button: TextButton)
+	button.Text = "BACK"
+	button.TextColor3 = rgb(white)
+	ui.DecorateBack(button)
+end
 local function caption(ctx: any, b: Instance, text: string, color: string?)
 	return label(ctx, b, text, 0.04, 0.1, 0.92, 0.8, color, 16, true)
 end
 local function focus(root: Instance, name: string)
 	local target = root:FindFirstChild(name, true)
-	if not target or not target:IsA("TextButton") then return end
+	if not target or not target:IsA("TextButton") then
+		return
+	end
 	local screen = target:FindFirstAncestorOfClass("ScreenGui")
-	if not screen or not screen.Enabled then return end
+	if not screen or not screen.Enabled then
+		return
+	end
 	local uis = game:GetService("UserInputService")
-	if uis.PreferredInput ~= Enum.PreferredInput.Gamepad and not screen:GetAttribute("VFFocusRing") then return end
+	if uis.PreferredInput ~= Enum.PreferredInput.Gamepad and not screen:GetAttribute("VFFocusRing") then
+		return
+	end
 	task.defer(function()
-		if not target:IsDescendantOf(screen) or not target.Selectable or not screen.Enabled then return end
+		if not target:IsDescendantOf(screen) or not target.Selectable or not screen.Enabled then
+			return
+		end
 		local parent: Instance? = target
 		while parent and parent ~= screen do
-			if parent:IsA("GuiObject") and (not parent.Visible or not parent.Interactable) then return end
+			if parent:IsA("GuiObject") and (not parent.Visible or not parent.Interactable) then
+				return
+			end
 			parent = parent.Parent
 		end
 		gui.SelectedObject = target
@@ -228,6 +243,17 @@ local function modal(
 	local available = math.max(120, math.round(MenuTheme.ContentHeight(ctx.layout) * 0.98))
 	local canvas = MenuTheme.PageBodyHeight(available, minBase, ctx.textScale())
 	local sheet = Instance.new("ScrollingFrame")
+	local opener = gui.SelectedObject
+	if opener and opener:IsDescendantOf(parent) then
+		local previousName = opener.Name
+		sheet.Destroying:Once(function()
+			task.defer(function()
+				if parent.Parent then
+					focus(parent, previousName)
+				end
+			end)
+		end)
+	end
 	sheet.Name = name
 	sheet.Position = scale(0.01, 0.01)
 	sheet.Size = scale(0.98, 0.98)
@@ -255,7 +281,10 @@ end
 local catalog = require(shared.TrialArsenal)
 local TrialSelection = require(shared.TrialSelection)
 local trial = catalog.available(
-	game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId, workspace:GetAttribute("VFStandardKitOnly") == true
+	game:GetService("RunService"):IsStudio(),
+	game.PlaceId,
+	game.GameId,
+	workspace:GetAttribute("VFStandardKitOnly") == true
 )
 local fieldKitAvailable = FieldKit.available(game:GetService("RunService"):IsStudio(), game.PlaceId, game.GameId)
 local presets = {}
@@ -276,6 +305,8 @@ local savedBuild = game.Players.LocalPlayer:GetAttribute("VFArcBuild")
 local classes = { if arc.valid(savedBuild) then savedBuild else 0, 1, 3, 9, 0 }
 local current = 1
 local loadoutTab = "Gun"
+local loadoutCategory = "AR"
+local browserViewed: string? = nil
 local loadoutRewards = false
 local loadoutReward = 1
 local loadoutView: { [string]: string } = {}
@@ -350,7 +381,9 @@ function Armory.loadout(ctx: any, parent: Instance)
 		local owner = game.Players.LocalPlayer
 		local deployed = owner:GetAttribute("VFDeployReady") ~= nil
 		local actor = owner.Character and owner.Character:FindFirstChildOfClass("Humanoid")
-		local order = if deployed and actor then actor:GetAttribute("VFRewardSlots") else owner:GetAttribute("VFRewardSlots")
+		local order = if deployed and actor
+			then actor:GetAttribute("VFRewardSlots")
+			else owner:GetAttribute("VFRewardSlots")
 		local bySlot = Rewards.Indices(order)
 		body:ClearAllChildren()
 		local code = classes[current]
@@ -450,7 +483,8 @@ function Armory.loadout(ctx: any, parent: Instance)
 				root.Inspect:Destroy()
 			end
 			ctx.actions.selectWeapon(id)
-			local sheet, content = modal(ctx, root, "Inspect", 0.08, if portrait then 500 elseif compact then 375 else 435)
+			local sheet, content =
+				modal(ctx, root, "Inspect", 0.08, if portrait then 500 elseif compact then 375 else 435)
 			body.Visible = false
 			sheet.Destroying:Once(function()
 				if body.Parent then
@@ -588,6 +622,8 @@ function Armory.loadout(ctx: any, parent: Instance)
 			end
 		end
 		root:SetAttribute("Gunsmith", node > 0)
+		root:SetAttribute("VFBrowsing", browsing)
+		root:SetAttribute("VFLoadoutOverview", node == 0 and not browsing and not portrait)
 		local rewardView = browsing and loadoutRewards and node == 0
 		root:SetAttribute("VFRewardView", rewardView)
 		-- Rewards pin the header and preview. Only the tiers may scroll.
@@ -607,11 +643,11 @@ function Armory.loadout(ctx: any, parent: Instance)
 			if not loadoutRewards then
 				loadoutTab = which
 				loadoutView[which] = preset[which]
+				loadoutCategory = data.CategoryFor(preset[which])
+				browserViewed = preset[which]
 			end
 			draw()
-			if restore then
-				focus(root, "Tab_" .. which)
-			end
+			focus(root, if loadoutRewards then "Tab_Rewards" else "Category_" .. loadoutCategory)
 		end
 		-- Transparent targets keep navigation and focus at full size. The
 		-- selected operator stays on the deck until a socket is opened.
@@ -630,83 +666,165 @@ function Armory.loadout(ctx: any, parent: Instance)
 			return b
 		end
 		if node == 0 and not browsing then
+			local itemGrid = not portrait and ctx.layout.width >= 800
 			local tabWidth =
 				math.min(0.135, math.max(46, ctx.layout.width * 0.032) / math.max(1, ctx.layout.width * 0.94))
-			local tabs =
-				flat(body, "Classes", 0.023, 0, tabWidth * 5, if compact then 0.2 elseif portrait then 0.08 else 0.075)
-			ui.Fade(tabs, "0D1927")
-			for i = 1, 5 do
-				local tab = target(tabs, "Class" .. i, (i - 1) * 0.2, 0, 0.2, 1, function()
-					previous = classes[current]
-					current = i
-					if trial then
-						ctx.actions.trial(presets[i], catalog.get(presets[i].Gun).name)
-					end
-					draw()
-					if restore or gui.SelectedObject then
-						focus(root, "Class" .. i)
-					end
-				end)
-				if current == i then
-					tab.BackgroundColor3 = rgb("513B23")
-					tab.BackgroundTransparency = 0.16
-				end
-				label(
-					ctx,
-					tab,
-					string.format("%02d", i),
+			local tabs = if itemGrid
+				then flat(body, "Classes", 0.025, 0.14, 0.195, 0.65)
+				else flat(
+					body,
+					"Classes",
+					0.023,
 					0,
-					0,
-					1,
-					1,
-					if current == i then gold else white,
-					if small then 15 else 19,
-					true
+					tabWidth * 5,
+					if compact then 0.2 elseif portrait then 0.08 else 0.075
 				)
-				if current == i then
-					local mark = flat(tab, "Equipped", 0.24, 0.9, 0.52, 0.03, gold)
-					mark.Size = UDim2.new(0.52, 0, 0, 2)
+			if itemGrid then
+				label(ctx, body, "CUSTOM LOADOUTS", 0.025, 0.015, 0.32, 0.10, white, 22)
+			else
+				ui.Fade(tabs, "0D1927")
+			end
+			for i = 1, 5 do
+				local tab = target(
+					tabs,
+					"Class" .. i,
+					if itemGrid then 0 else (i - 1) * 0.2,
+					if itemGrid then (i - 1) * 0.2 else 0,
+					if itemGrid then 1 else 0.2,
+					if itemGrid then 0.18 else 1,
+					function()
+						previous = classes[current]
+						current = i
+						if trial then
+							ctx.actions.trial(presets[i], catalog.get(presets[i].Gun).name)
+						end
+						draw()
+						if restore or gui.SelectedObject then
+							focus(root, "Class" .. i)
+						end
+					end
+				)
+				if itemGrid then
+					tab.BackgroundColor3 = rgb(if current == i then "FFBD51" else "132230")
+					tab.BackgroundTransparency = if current == i then 0.04 else 0.22
+					label(
+						ctx,
+						tab,
+						string.format("CUSTOM %02d", i),
+						0.055,
+						0,
+						0.83,
+						0.68,
+						if current == i then "101820" else white,
+						17
+					).TextStrokeTransparency =
+						1
+					label(
+						ctx,
+						tab,
+						if i == 1 then "SAVED" else "SESSION",
+						0.055,
+						0.67,
+						0.88,
+						0.30,
+						if current == i then "35404B" else muted,
+						10
+					).TextStrokeTransparency =
+						1
+					if current == i then
+						label(ctx, tab, ">", 0.86, 0.05, 0.12, 0.90, "101820", 19, true).TextStrokeTransparency = 1
+					end
+				else
+					if current == i then
+						tab.BackgroundColor3 = rgb("513B23")
+						tab.BackgroundTransparency = 0.16
+					end
+					label(
+						ctx,
+						tab,
+						string.format("%02d", i),
+						0,
+						0,
+						1,
+						1,
+						if current == i then gold else white,
+						if small then 15 else 19,
+						true
+					)
+					if current == i then
+						local mark = flat(tab, "Equipped", 0.24, 0.9, 0.52, 0.03, gold)
+						mark.Size = UDim2.new(0.52, 0, 0, 2)
+					end
 				end
 			end
 			local back = target(
 				body,
 				"Back",
-				if portrait then 0.77 else 0.87,
-				0,
-				if portrait then 0.21 else 0.11,
-				tabs.Size.Y.Scale,
+				if itemGrid then 0.025 elseif portrait then 0.77 else 0.87,
+				if itemGrid then 0.84 else 0,
+				if itemGrid then 0.195 elseif portrait then 0.21 else 0.11,
+				if itemGrid then math.max(0.105, 44 / pageHeight) else tabs.Size.Y.Scale,
 				ctx.actions.back
 			)
 			ui.Fade(back, "142638", true)
-			label(ctx, back, "BACK", 0, 0, 1, 1, white, 14, true)
+			backIcon(back)
 			local wide = if portrait then 0.285 elseif small then 0.245 else 0.22
 			local edge = if portrait then 0.016 else 0.036
-			local left =
-				flat(body, "Equipment", edge, if compact then 0.23 else 0.14, wide, if compact then 0.76 else 0.84)
-			local right = flat(
-				body,
-				"FieldKit",
-				1 - edge - wide,
-				if compact then 0.23 else 0.14,
-				wide,
-				if compact then 0.76 else 0.84
+			local left = if itemGrid
+				then flat(body, "Equipment", 0.25, 0.10, 0.34, 0.43)
+				else flat(
+					body,
+					"Equipment",
+					edge,
+					if compact then 0.23 else 0.14,
+					wide,
+					if compact then 0.76 else 0.84
+				)
+			local right = if itemGrid
+				then flat(body, "FieldKit", 0.25, 0.55, 0.34, 0.43)
+				else flat(
+					body,
+					"FieldKit",
+					1 - edge - wide,
+					if compact then 0.23 else 0.14,
+					wide,
+					if compact then 0.76 else 0.84
+				)
+			if itemGrid then
+				label(ctx, body, string.format("CUSTOM LOADOUT %02d", current), 0.25, 0, 0.34, 0.085, white, 20)
+			end
+			local function slot(
+				keyName: string,
+				id: string,
+				title: string,
+				y: number,
+				height: number,
+				x: number?,
+				width: number?
 			)
-			local function slot(keyName: string, id: string, title: string, y: number, height: number)
 				local item = catalog.get(id)
-				local supported = id == "ar_01" or id == "sr_01" or id == "sr_02" or id == "side_01" or id == "side_02"
-				local b = target(left, "Tab_" .. keyName, 0, y, 1, height, function()
+				local supported = catalog.valid(id) and item.kind ~= "MELEE"
+				local b = target(left, "Tab_" .. keyName, x or 0, y, width or 1, height, function()
 					browse(keyName)
 				end)
 				local chosen = keyName == preset.start
-				ui.Fade(b, if chosen then "51371E" else "122131", false, chosen)
+				if itemGrid then
+					b.BackgroundColor3 = rgb(if chosen then "33404A" else "18242E")
+					b.BackgroundTransparency = 0.02
+					local border = b:FindFirstChildOfClass("UIStroke")
+					border.Color = rgb(if chosen then gold else "57646D")
+					border.Transparency = if chosen then 0 else 0.70
+				else
+					ui.Fade(b, if chosen then "51371E" else "122131", false, chosen)
+				end
 				local stripe = flat(b, "Slot", 0, 0.07, 0, 0.86, if chosen then gold else "586D7A")
 				stripe.Size = UDim2.new(0, 3, 0.86, 0)
-				if compact and not portrait and wide * ctx.layout.width > 145 then
+				if not itemGrid and compact and not portrait and wide * ctx.layout.width > 145 then
 					local index = if keyName == "Gun" then "01" elseif keyName == "Secondary" then "02" else "03"
 					label(ctx, b, index, 0.81, 0, 0.16, 1, if chosen then gold else muted, 14, true)
 				end
 				local color = if chosen then gold else "C1D1DF"
-				if not compact then
+				if itemGrid or not compact then
 					label(
 						ctx,
 						b,
@@ -716,7 +834,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 						0.94,
 						0.2,
 						color,
-						if small then 13 else 18
+						if itemGrid then 12 elseif small then 13 else 18
 					)
 					if supported then
 						local v = weapon.New(b, scale(0.99, 0.59))
@@ -727,7 +845,12 @@ function Armory.loadout(ctx: any, parent: Instance)
 						v.frame.Ambient = rgb("E0E9F1")
 						v.frame.LightColor = rgb("FFEECA")
 						v.rotate(25, 12)
-						v.setZoom(if item.kind == "HANDGUN" then -95 elseif small then -108 else -166)
+						if itemGrid and v.frame.CurrentCamera then
+							v.frame.CurrentCamera.FieldOfView = 20
+						end
+						v.setZoom(
+							if itemGrid then -170 elseif item.kind == "HANDGUN" then -95 elseif small then -108 else -166
+						)
 					elseif item.kind == "MELEE" and (id == "Knife" or id == "Baton") then
 						local vp = Instance.new("ViewportFrame")
 						vp.Size = scale(0.96, 0.56)
@@ -750,23 +873,31 @@ function Armory.loadout(ctx: any, parent: Instance)
 					b,
 					item.name,
 					0.04,
-					if compact then 0 else 0.77,
-					if compact and not portrait and wide * ctx.layout.width > 145 then 0.76 else 0.95,
-					if compact then 1 else 0.23,
+					if itemGrid then 0.73 elseif compact then 0 else 0.77,
+					if not itemGrid and compact and not portrait and wide * ctx.layout.width > 145 then 0.76 else 0.95,
+					if itemGrid then 0.25 elseif compact then 1 else 0.23,
 					if chosen then gold else white,
-					if portrait then 16 elseif small then 18 else 28
+					if itemGrid then 16 elseif portrait then 16 elseif small then 18 else 28
 				)
 				itemName.TextTruncate = Enum.TextTruncate.AtEnd
 			end
-			slot("Gun", preset.Gun, "PRIMARY", 0, if compact then 0.2 else 0.25)
+			slot(
+				"Gun",
+				preset.Gun,
+				"PRIMARY",
+				0,
+				if itemGrid then 0.52 elseif compact then 0.2 else 0.25,
+				0,
+				if itemGrid and preset.Gun == "ar_01" then 0.76 else 1
+			)
 			if preset.Gun == "ar_01" then
 				local mod = target(
 					left,
 					"Customize",
-					0,
-					if compact then 0.2 else 0.25,
-					1,
-					if compact then 0.2 else 0.09,
+					if itemGrid then 0.775 else 0,
+					if itemGrid then 0 else (if compact then 0.2 else 0.25),
+					if itemGrid then 0.225 else 1,
+					if itemGrid then 0.52 else (if compact then 0.2 else 0.09),
 					function()
 						node = 1
 						previous = code
@@ -777,23 +908,51 @@ function Armory.loadout(ctx: any, parent: Instance)
 					end
 				)
 				ui.Fade(mod, "103745")
-				label(ctx, mod, "GUNSMITH  >", 0.04, 0, 0.94, 1, "7CE6F3", if small then 13 else 16)
+				label(
+					ctx,
+					mod,
+					"GUNSMITH  >",
+					0.04,
+					0,
+					0.94,
+					1,
+					"7CE6F3",
+					if small or itemGrid then 13 else 16,
+					itemGrid
+				)
 			end
 			slot(
 				"Secondary",
 				preset.Secondary,
 				"SECONDARY",
-				if compact then 0.4 else 0.365,
-				if compact then 0.2 else 0.22
+				if itemGrid then 0.55 elseif compact then 0.4 else 0.365,
+				if itemGrid then 0.45 elseif compact then 0.2 else 0.22,
+				0,
+				if itemGrid and fieldKitAvailable then 0.49 else 1
 			)
 			if fieldKitAvailable then
-				slot("Melee", preset.Melee, "MELEE", if compact then 0.6 else 0.64, 0.2)
+				slot(
+					"Melee",
+					preset.Melee,
+					"MELEE",
+					if itemGrid then 0.55 elseif compact then 0.6 else 0.64,
+					if itemGrid then 0.45 else 0.2,
+					if itemGrid then 0.51 else 0,
+					if itemGrid then 0.49 else 1
+				)
 			end
-			if trial then
-				local choose =
-					target(left, "Choose", 0, if compact then 0.8 else 0.875, 1, if compact then 0.2 else 0.12, function()
+			if trial and not itemGrid then
+				local choose = target(
+					left,
+					"Choose",
+					0,
+					if compact then 0.8 else 0.875,
+					1,
+					if compact then 0.2 else 0.12,
+					function()
 						browse("Gun")
-					end)
+					end
+				)
 				ui.Fade(choose, "48311C")
 				label(
 					ctx,
@@ -834,9 +993,14 @@ function Armory.loadout(ctx: any, parent: Instance)
 				sheet.BackgroundTransparency = 0.08
 				sheet.SelectionGroup = true
 				label(ctx, content, "SELECT UTILITY", 0.045, 0.025, 0.68, 0.10, gold, 21)
-				caption(ctx, box(content, "Close", 0.75, 0.025, 0.21, 0.11, function()
-					sheet:Destroy()
-				end, false, true), "BACK", white)
+				caption(
+					ctx,
+					box(content, "Close", 0.75, 0.025, 0.21, 0.11, function()
+						sheet:Destroy()
+					end, false, true),
+					"BACK",
+					white
+				)
 				label(ctx, content, "ONE CHOICE  /  SAME FIELD CONTROL", 0.045, 0.135, 0.91, 0.08, muted, 13)
 				for i, id in Utilities.order do
 					local item = Utilities.Get(id)
@@ -848,10 +1012,30 @@ function Armory.loadout(ctx: any, parent: Instance)
 						end, chosen)
 						local mark = flat(card, "UtilityArt", 0.12, 0.5, 0, 0)
 						Art.icon(mark, item.icon, 0, 0, rgb(white), 1)
-						label(ctx, card, string.upper(item.name), 0.24, 0.06, 0.73, 0.26, if chosen then gold else white, 18)
+						label(
+							ctx,
+							card,
+							string.upper(item.name),
+							0.24,
+							0.06,
+							0.73,
+							0.26,
+							if chosen then gold else white,
+							18
+						)
 						local desc = label(ctx, card, item.description, 0.24, 0.35, 0.71, 0.38, muted, 14)
 						desc.TextWrapped = true
-						label(ctx, card, if chosen then "EQUIPPED" else "SELECT", 0.24, 0.77, 0.70, 0.18, if chosen then gold else "9EE0E7", 12)
+						label(
+							ctx,
+							card,
+							if chosen then "EQUIPPED" else "SELECT",
+							0.24,
+							0.77,
+							0.70,
+							0.18,
+							if chosen then gold else "9EE0E7",
+							12
+						)
 					end
 				end
 				if gui.SelectedObject then
@@ -859,10 +1043,41 @@ function Armory.loadout(ctx: any, parent: Instance)
 				end
 			end
 			local function group(title: string, items: { string }, y: number)
+				if itemGrid then
+					local g = flat(right, title, 0, y, 1, 0.30)
+					label(ctx, g, title, 0, 0, 0.145, 1, "9EE0E7", 11)
+					local tileWidth = 0.845 / #items
+					for i, id in items do
+						local utility = title == "EQUIPMENT" and i == 2
+						local rowX = 0.155 + tileWidth * (i - 1)
+						local row = if utility
+							then target(g, "ChangeUtility", rowX, 0, tileWidth - 0.006, 1, utilityPicker)
+							else flat(g, id, rowX, 0, tileWidth - 0.006, 1)
+						row.BackgroundColor3 = rgb(if utility then "49331E" else "18242E")
+						row.BackgroundTransparency = 0.14
+						local icon = flat(row, "Mark", 0.14, 0.5, 0, 0)
+						Art.icon(icon, id, 0, 0, rgb(white), math.clamp(ctx.layout.height / 1100, 0.35, 0.62))
+						local t = label(
+							ctx,
+							row,
+							if utility then (Utilities.Get(id) :: any).short .. "  >" else string.upper(id),
+							0.29,
+							0,
+							0.69,
+							1,
+							if utility then gold else white,
+							12
+						)
+						t.TextTruncate = Enum.TextTruncate.AtEnd
+					end
+					return
+				end
 				local g = flat(right, title, 0, y, 1, if compact then 0.31 else 0.295)
 				ui.Fade(g, "0B1826", false, true)
 				flat(g, "Rule", 0, 0, 0.74, 0, "6DA2B8").Size = UDim2.new(0.74, 0, 0, 1)
-				local size = if compact then 0.38 elseif portrait then 0.47
+				local size = if compact
+					then 0.38
+					elseif portrait then 0.47
 					else math.clamp(ctx.layout.height / 1280, 0.44, 0.86)
 				local rowHeight = if compact then 0.32 else 0.24
 				if not compact then
@@ -871,14 +1086,17 @@ function Armory.loadout(ctx: any, parent: Instance)
 				for i, id in items do
 					local rowY = (if compact then 0 else 0.24) + rowHeight * (i - 1)
 					local utility = title == "EQUIPMENT" and i == 2
-					local row = if utility then target(g, "ChangeUtility", 0, rowY, 1, rowHeight, utilityPicker)
+					local row = if utility
+						then target(g, "ChangeUtility", 0, rowY, 1, rowHeight, utilityPicker)
 						else flat(g, id, 0, rowY, 1, rowHeight)
 					if utility then
 						ui.Fade(row, "49331E")
 					end
 					local icon = flat(row, "Mark", 0.10, 0.5, 0, 0)
 					-- Keep the rendered objects legible at small sizes while respecting the actual row height.
-					local itemSize = if compact and items ~= FieldKit.perks then math.min(0.46, math.max(size, row.AbsoluteSize.Y * 0.9 / 42)) else size
+					local itemSize = if compact and items ~= FieldKit.perks
+						then math.min(0.46, math.max(size, row.AbsoluteSize.Y * 0.9 / 42))
+						else size
 					Art.icon(icon, id, 0, 0, rgb(white), itemSize)
 					local t = label(
 						ctx,
@@ -897,7 +1115,11 @@ function Armory.loadout(ctx: any, parent: Instance)
 			if fieldKitAvailable then
 				group("EQUIPMENT", { "Frag", utilityId }, 0)
 				group("PERKS", FieldKit.perks, 0.315)
-				group("REWARDS", { Rewards.names[bySlot[1]], Rewards.names[bySlot[2]], Rewards.names[bySlot[3]] }, 0.665)
+				group(
+					"REWARDS",
+					{ Rewards.names[bySlot[1]], Rewards.names[bySlot[2]], Rewards.names[bySlot[3]] },
+					0.665
+				)
 				target(right, "Tab_Rewards", 0, 0.665, 1, 0.31, function()
 					browse("Rewards")
 				end)
@@ -907,6 +1129,224 @@ function Armory.loadout(ctx: any, parent: Instance)
 				end)
 				label(ctx, rewards, "SCORE REWARDS", 0, 0, 1, 1, muted, 15)
 			end
+			if not portrait then
+				-- The full-screen armory masks the lobby. Draw the confirmed
+				-- model in the clear space between the two compact rails.
+				local x = if itemGrid then 0.605 else edge + wide + 0.018
+				local span = if itemGrid then 0.39 else 1 - 2 * x
+				local top = if itemGrid then 0.075 else 0.235
+				local hero = weapon.New(body, scale(span, 0.70 - top))
+				hero.frame.Position = scale(x, top + 0.135)
+				hero.frame.BackgroundTransparency = 1
+				hero.setWeapon(preset.Gun, code)
+				hero.setLow(true)
+				hero.frame.Ambient = rgb("D7E3ED")
+				hero.frame.LightColor = rgb("FFE5C5")
+				hero.rotate(15, 0)
+				hero.setZoom(-70)
+				local info = data.Weapon(preset.Gun)
+				local inset, width = x + 0.015, span - 0.03
+				label(ctx, body, if info then string.upper(info.classId) else "PRIMARY", inset, top, width, 0.06, muted, 13)
+				label(ctx, body, string.upper(catalog.get(preset.Gun).name), inset, top + 0.06, width, 0.075, white, 30)
+				label(ctx, body, if info then info.role else "", inset, 0.85, width, 0.065, muted, 15)
+				label(ctx, body, "SPAWN WITH  /  " .. catalog.get(preset[preset.start]).name, inset, 0.92, width, 0.06, gold, 15)
+			end
+			if restore then
+				focus(root, key)
+			end
+			return
+		end
+		if node == 0 and browsing and not loadoutRewards then
+			local W = body.AbsoluteSize.X
+			local fit = MenuTheme.SelectionLayout(W, pageHeight)
+			if fit.canvas > pageHeight then
+				body.Size = UDim2.new(1, 0, 0, fit.canvas)
+				bodyScroll.CanvasSize = UDim2.fromOffset(0, fit.canvas)
+				bodyScroll.ScrollingEnabled = true
+			end
+			local short = fit.canvas < 365
+			local category = data.WeaponCategories[1]
+			for _, c in data.WeaponCategories do
+				if c.id == loadoutCategory then
+					category = c
+					break
+				end
+			end
+			loadoutTab = category.slot
+			local ids = category.items
+			local confirmedId = preset[loadoutTab]
+			local viewId = browserViewed
+			if not viewId or not table.find(ids, viewId) then
+				viewId = if table.find(ids, confirmedId) then confirmedId else ids[1]
+				browserViewed = viewId
+			end
+			local selectedId = viewId :: string
+			local item = catalog.get(selectedId)
+			local info = data.Weapon(selectedId)
+			local function available(id: string): boolean
+				return trial or id == "ar_01" or id == "side_01" or id == "Knife"
+			end
+			local function request(id: string)
+				browserViewed = id
+				loadoutView[loadoutTab] = id
+				if available(id) and (id ~= confirmedId or preset.start ~= loadoutTab) then
+					local chosen = selectionPreset(ctx.trialSelection().confirmed)
+					chosen.Gun, chosen.Secondary, chosen.Melee, chosen.start =
+						catalog.select(id, chosen.Gun, chosen.Secondary, chosen.Melee)
+					ctx.actions.trial(chosen, catalog.get(id).name)
+				end
+				draw()
+				if restore or gui.SelectedObject then
+					focus(root, "Tile_" .. id)
+				end
+			end
+			label(ctx, body, "WEAPON SELECTION", 0.025, 0, 0.70, fit.target, white, 25).TextStrokeTransparency = 1
+			local back = box(body, "Back", 0.81, 0, 0.165, fit.target, function()
+				browsing = false
+				parent:SetAttribute("VFLoadoutDetail", nil)
+				draw()
+				focus(root, "Tab_" .. loadoutTab)
+			end)
+			backIcon(back)
+			local cols = fit.columns
+			local tabHeight = fit.target
+			local cell = 0.95 / cols
+			local tabButtons = {}
+			for i, c in data.WeaponCategories do
+				local x = 0.025 + ((i - 1) % cols) * cell
+				local y = (1 + math.floor((i - 1) / cols)) * (tabHeight + fit.gap)
+				local active = c.id == loadoutCategory
+				local tab = box(body, "Category_" .. c.id, x, y, cell - 0.004, tabHeight, function()
+					loadoutCategory = c.id
+					loadoutTab = c.slot
+					browserViewed = nil
+					draw()
+					if restore or gui.SelectedObject then
+						focus(root, "Category_" .. c.id)
+					end
+				end, active)
+				tab.BackgroundTransparency = 0.05
+				tab.BackgroundColor3 = rgb(if active then gold else "17232E")
+				local t = caption(
+					ctx,
+					tab,
+					if W < 1000 then c.short else c.label,
+					if active then "101820" else white
+				)
+				t.TextSize = fs(ctx, if W < 700 then 12 else 14)
+				t.TextTruncate = Enum.TextTruncate.AtEnd
+				t.TextStrokeTransparency = 1
+				table.insert(tabButtons, tab)
+			end
+			local listTop, listW, listHeight = fit.listTop, 0.30, fit.tile
+			local listButtons = {}
+			for i, id in ids do
+				local w = catalog.get(id)
+				local equipped = id == confirmedId
+				local starting = equipped and preset.start == loadoutTab and phase ~= "pending"
+				local tile = box(
+					body,
+					"Tile_" .. id,
+					0.025,
+					listTop + (i - 1) * (listHeight + fit.gap),
+					listW,
+					listHeight,
+					function()
+						request(id)
+					end,
+					id == selectedId
+				)
+				tile.BackgroundColor3 = rgb(if id == selectedId then "34404B" else "18242E")
+				tile.BackgroundTransparency = 0.03
+				label(ctx, tile, string.upper(w.name), 0.05, 0.05, 0.90, 0.54, white, if short then 16 else 21).TextTruncate =
+					Enum.TextTruncate.AtEnd
+				local detail = if not available(id)
+					then "UNAVAILABLE"
+					elseif starting then "EQUIPPED  /  SPAWN"
+					elseif equipped then "IN KIT"
+					else "SELECT"
+				label(ctx, tile, detail, 0.05, 0.58, 0.90, 0.36, if starting then gold else muted, 11).TextTruncate =
+					Enum.TextTruncate.AtEnd
+				table.insert(listButtons, tile)
+			end
+			local hx, hw = 0.355, 0.62
+			local hy = listTop
+			if not short or item.kind == "MELEE" then
+				label(ctx, body, category.label, hx, hy, hw, 0.04, gold, 13)
+				label(ctx, body, string.upper(item.name), hx, hy + 0.044, hw, 0.08, white, 32)
+				label(ctx, body, if info then info.role else "Melee slot", hx, hy + 0.13, hw, 0.05, muted, 14)
+				hy += 0.18
+			elseif info then
+				local below = listTop + #ids * (listHeight + fit.gap)
+				label(ctx, body, info.role, 0.025, below, listW, 0.08, muted, 14).TextTruncate = Enum.TextTruncate.AtEnd
+			end
+			if item.kind ~= "MELEE" then
+				local hero = weapon.New(body, scale(hw, fit.status - hy))
+				hero.frame.Position = scale(hx, hy)
+				hero.frame.BackgroundTransparency = 1
+				hero.setWeapon(selectedId, if selectedId == "ar_01" then code else 0)
+				hero.setLow(true)
+				hero.frame.Ambient = rgb("D7E3ED")
+				hero.frame.LightColor = rgb("FFE5C5")
+				hero.rotate(20, 0)
+				hero.setZoom(-70)
+			end
+			local stateText = if phase == "pending"
+				then "CONFIRMING SELECTION..."
+				elseif phase == "rejected" then TrialSelection.ReasonText(trialState.reason)
+				elseif selectedId == confirmedId and preset.start == loadoutTab then "EQUIPPED  /  READY TO SPAWN"
+				elseif selectedId == confirmedId then "IN KIT  /  SELECT TO START"
+				elseif available(selectedId) then "AVAILABLE"
+				else "UNAVAILABLE"
+			label(ctx, body, stateText, hx, fit.status, hw, fit.footer - fit.status, if phase == "rejected" then "FF887F" else gold, 14)
+			local equip = box(
+				body,
+				"EquipSelected",
+				hx,
+				fit.footer,
+				if selectedId == "ar_01" then hw * 0.58 else hw,
+				fit.target,
+				function()
+					request(selectedId)
+				end,
+				false,
+				true
+			)
+			caption(
+				ctx,
+				equip,
+				if phase == "pending"
+					then "CONFIRMING..."
+					elseif selectedId == confirmedId and preset.start == loadoutTab then "EQUIPPED"
+					elseif available(selectedId) then "EQUIP & SPAWN"
+					else "UNAVAILABLE",
+				"101820"
+			).TextStrokeTransparency =
+				1
+			if selectedId == "ar_01" then
+				local customize = box(body, "Customize", hx + hw * 0.60, fit.footer, hw * 0.40, fit.target, function()
+					node = 1
+					previous = code
+					draw()
+					if restore or gui.SelectedObject then
+						focus(root, "Node1")
+					end
+				end)
+				caption(ctx, customize, "GUNSMITH", white)
+			end
+			for i, button in tabButtons do
+				button.NextSelectionLeft = tabButtons[i - 1]
+				button.NextSelectionRight = tabButtons[i + 1]
+				button.NextSelectionUp = tabButtons[i - cols] or back
+				button.NextSelectionDown = tabButtons[i + cols] or listButtons[1]
+			end
+			for i, button in listButtons do
+				button.NextSelectionUp = listButtons[i - 1] or tabButtons[1]
+				button.NextSelectionDown = listButtons[i + 1] or equip
+				button.NextSelectionRight = equip
+			end
+			equip.NextSelectionLeft = listButtons[1]
+			equip.NextSelectionUp = listButtons[1]
 			if restore then
 				focus(root, key)
 			end
@@ -927,17 +1367,80 @@ function Armory.loadout(ctx: any, parent: Instance)
 			-- Compact vector silhouettes. All shapes use the same 132 x 48 grid
 			-- as the held-class HUD glyph, so every tile reads as one family.
 			local shapes: { [string]: { { number } } } = {
-				ASSAULT = { { 4, 18, 27, 18, 4 }, { 20, 17, 98, 17, 10 }, { 48, 18, 87, 18, 14 }, { 64, 8, 77, 8, 5 }, { 51, 21, 46, 37, 8 }, { 75, 21, 83, 35, 6 }, { 92, 16, 121, 21, 7 }, { 120, 17, 121, 30, 5 } },
-				HANDGUN = { { 45, 13, 109, 13, 11 }, { 57, 20, 98, 20, 5 }, { 91, 20, 99, 40, 12 }, { 72, 22, 75, 30, 3 }, { 74, 30, 96, 30, 3 }, { 102, 7, 108, 7, 3 } },
-				Knife = { { 7, 20, 81, 20, 6 }, { 11, 22, 39, 28, 3 }, { 37, 26, 80, 26, 5 }, { 80, 13, 80, 33, 4 }, { 84, 22, 121, 22, 8 } },
+				ASSAULT = {
+					{ 4, 18, 27, 18, 4 },
+					{ 20, 17, 98, 17, 10 },
+					{ 48, 18, 87, 18, 14 },
+					{ 64, 8, 77, 8, 5 },
+					{ 51, 21, 46, 37, 8 },
+					{ 75, 21, 83, 35, 6 },
+					{ 92, 16, 121, 21, 7 },
+					{ 120, 17, 121, 30, 5 },
+				},
+				HANDGUN = {
+					{ 45, 13, 109, 13, 11 },
+					{ 57, 20, 98, 20, 5 },
+					{ 91, 20, 99, 40, 12 },
+					{ 72, 22, 75, 30, 3 },
+					{ 74, 30, 96, 30, 3 },
+					{ 102, 7, 108, 7, 3 },
+				},
+				Knife = {
+					{ 7, 20, 81, 20, 6 },
+					{ 11, 22, 39, 28, 3 },
+					{ 37, 26, 80, 26, 5 },
+					{ 80, 13, 80, 33, 4 },
+					{ 84, 22, 121, 22, 8 },
+				},
 				Baton = { { 7, 22, 85, 22, 6 }, { 85, 21, 121, 21, 10 }, { 119, 14, 119, 29, 4 } },
-				Fists = { { 26, 22, 104, 22, 12 }, { 30, 12, 30, 23, 7 }, { 48, 9, 48, 23, 7 }, { 67, 9, 67, 23, 7 }, { 86, 12, 86, 23, 7 }, { 40, 28, 78, 36, 9 }, { 20, 25, 36, 30, 5 } },
-				SNIPER = { { 1, 18, 50, 18, 3 }, { 36, 18, 105, 18, 8 }, { 57, 7, 83, 7, 5 }, { 60, 7, 60, 17, 4 }, { 74, 7, 74, 17, 4 }, { 80, 20, 84, 35, 6 }, { 94, 17, 123, 24, 10 } },
-				SMG = { { 20, 14, 103, 14, 6 }, { 38, 19, 97, 19, 11 }, { 49, 22, 46, 39, 6 }, { 85, 22, 88, 36, 6 }, { 101, 14, 119, 24, 5 } },
-				SHOTGUN = { { 5, 15, 101, 15, 5 }, { 18, 21, 57, 21, 6 }, { 63, 18, 94, 18, 9 }, { 90, 19, 122, 27, 11 } },
-				LMG = { { 4, 15, 95, 15, 6 }, { 27, 20, 91, 20, 8 }, { 54, 28, 73, 28, 17 }, { 84, 22, 88, 37, 7 }, { 95, 16, 122, 23, 9 } },
+				Fists = {
+					{ 26, 22, 104, 22, 12 },
+					{ 30, 12, 30, 23, 7 },
+					{ 48, 9, 48, 23, 7 },
+					{ 67, 9, 67, 23, 7 },
+					{ 86, 12, 86, 23, 7 },
+					{ 40, 28, 78, 36, 9 },
+					{ 20, 25, 36, 30, 5 },
+				},
+				SNIPER = {
+					{ 1, 18, 50, 18, 3 },
+					{ 36, 18, 105, 18, 8 },
+					{ 57, 7, 83, 7, 5 },
+					{ 60, 7, 60, 17, 4 },
+					{ 74, 7, 74, 17, 4 },
+					{ 80, 20, 84, 35, 6 },
+					{ 94, 17, 123, 24, 10 },
+				},
+				SMG = {
+					{ 20, 14, 103, 14, 6 },
+					{ 38, 19, 97, 19, 11 },
+					{ 49, 22, 46, 39, 6 },
+					{ 85, 22, 88, 36, 6 },
+					{ 101, 14, 119, 24, 5 },
+				},
+				SHOTGUN = {
+					{ 5, 15, 101, 15, 5 },
+					{ 18, 21, 57, 21, 6 },
+					{ 63, 18, 94, 18, 9 },
+					{ 90, 19, 122, 27, 11 },
+				},
+				LMG = {
+					{ 4, 15, 95, 15, 6 },
+					{ 27, 20, 91, 20, 8 },
+					{ 54, 28, 73, 28, 17 },
+					{ 84, 22, 88, 37, 7 },
+					{ 95, 16, 122, 23, 9 },
+				},
 			}
-			local function strokeOn(parentFrame: Instance, x1: number, y1: number, x2: number, y2: number, thick: number, color: Color3)
+			local function strokeOn(
+				parentFrame: Instance,
+				x1: number,
+				y1: number,
+				x2: number,
+				y2: number,
+				thick: number,
+				color: Color3
+			)
 				local d = Vector2.new(x2 - x1, y2 - y1)
 				local f = Instance.new("Frame")
 				f.BorderSizePixel = 0
@@ -948,7 +1451,14 @@ function Armory.loadout(ctx: any, parent: Instance)
 				f.Rotation = math.deg(math.atan2(d.Y, d.X))
 				f.Parent = parentFrame
 			end
-			local function classGlyph(parentFrame: Instance, kind: string, color: Color3, factor: number, cx: number, cy: number)
+			local function classGlyph(
+				parentFrame: Instance,
+				kind: string,
+				color: Color3,
+				factor: number,
+				cx: number,
+				cy: number
+			)
 				local holder = Instance.new("Frame")
 				holder.Name = "Glyph"
 				holder.BackgroundTransparency = 1
@@ -968,7 +1478,8 @@ function Armory.loadout(ctx: any, parent: Instance)
 				local lockBody = Instance.new("Frame")
 				lockBody.Name = "Lock"
 				lockBody.AnchorPoint = Vector2.new(1, 0)
-				lockBody.Position = UDim2.fromScale(xPos.X.Scale, yPos.Y.Scale) + UDim2.fromOffset(xPos.X.Offset, yPos.Y.Offset)
+				lockBody.Position = UDim2.fromScale(xPos.X.Scale, yPos.Y.Scale)
+					+ UDim2.fromOffset(xPos.X.Offset, yPos.Y.Offset)
 				lockBody.Size = UDim2.fromOffset(11, 9)
 				lockBody.BackgroundColor3 = color
 				lockBody.BackgroundTransparency = alpha
@@ -987,7 +1498,13 @@ function Armory.loadout(ctx: any, parent: Instance)
 				s.Parent = shackle
 				ui.Corner(shackle, 3)
 			end
-			local function checkMark(parentFrame: Instance, filled: boolean, inkColor: Color3, size: number, alpha: number)
+			local function checkMark(
+				parentFrame: Instance,
+				filled: boolean,
+				inkColor: Color3,
+				size: number,
+				alpha: number
+			)
 				local c = Instance.new("Frame")
 				c.Name = "Check"
 				c.Position = scale(0.065, 0.075)
@@ -1019,7 +1536,16 @@ function Armory.loadout(ctx: any, parent: Instance)
 				end
 			end
 
-			local function hitButton(parentFrame: Instance, name: string, x: number, y: number, w: number, h: number, action: () -> (), outline: boolean?)
+			local function hitButton(
+				parentFrame: Instance,
+				name: string,
+				x: number,
+				y: number,
+				w: number,
+				h: number,
+				action: () -> (),
+				outline: boolean?
+			)
 				local b = Instance.new("TextButton")
 				b.Name = name
 				b.Position = scale(x, y)
@@ -1061,7 +1587,16 @@ function Armory.loadout(ctx: any, parent: Instance)
 				end
 				return b, stroke
 			end
-			local function actionButton(name: string, x: number, y: number, w: number, h: number, text: string, action: () -> (), primary: boolean)
+			local function actionButton(
+				name: string,
+				x: number,
+				y: number,
+				w: number,
+				h: number,
+				text: string,
+				action: () -> (),
+				primary: boolean
+			)
 				local b = Instance.new("TextButton")
 				b.Name = name
 				b.Position = scale(x, y)
@@ -1106,7 +1641,8 @@ function Armory.loadout(ctx: any, parent: Instance)
 						stroke.Transparency = restTrans
 					end
 				end)
-				local t = label(ctx, b, text, 0, 0, 1, 1, if primary then "12181D" else white, if tinyH then 11 else 14, true)
+				local t =
+					label(ctx, b, text, 0, 0, 1, 1, if primary then "12181D" else white, if tinyH then 11 else 14, true)
 				t.TextStrokeTransparency = 1
 				t.TextTruncate = Enum.TextTruncate.AtEnd
 				return b
@@ -1146,9 +1682,28 @@ function Armory.loadout(ctx: any, parent: Instance)
 						focus(root, "Class" .. i)
 					end
 				end
-				local b = hitButton(body, "Class" .. i, marginX + (i - 1) * (slotW / 5), slotY, slotW / 5 - 0.004, slotH, chooseSlot)
+				local b = hitButton(
+					body,
+					"Class" .. i,
+					marginX + (i - 1) * (slotW / 5),
+					slotY,
+					slotW / 5 - 0.004,
+					slotH,
+					chooseSlot
+				)
 				local active = current == i
-				local t = label(ctx, b, string.format("%02d", i), 0, 0, 1, 0.86, if active then gold else "9BAFBE", if tinyH then 12 else 14, true)
+				local t = label(
+					ctx,
+					b,
+					string.format("%02d", i),
+					0,
+					0,
+					1,
+					0.86,
+					if active then gold else "9BAFBE",
+					if tinyH then 12 else 14,
+					true
+				)
 				t.TextStrokeTransparency = 0.8
 				if active then
 					flat(b, "Active", 0.16, 0.88, 0.68, 0.055, gold)
@@ -1166,16 +1721,23 @@ function Armory.loadout(ctx: any, parent: Instance)
 					focus(root, "Tab_" .. (if loadoutRewards then "Rewards" else loadoutTab))
 				end
 			end)
-			local backLabel = label(ctx, back, "BACK", 0, 0, 1, 1, white, if tinyH then 11 else 13, true)
-			backLabel.TextStrokeTransparency = 0.7
+			backIcon(back)
 			backStroke.Transparency = 1
 
 			-- Reference tab strip: category label, active underline, no frame.
 			local tabDefs = {
 				{ key = "Gun", text = if slim then "PRIMARY" else "PRIMARY WEAPON", w = if slim then 0.18 else 0.175 },
-				{ key = "Secondary", text = if slim then "SECONDARY" else "SECONDARY WEAPON", w = if slim then 0.235 else 0.205 },
+				{
+					key = "Secondary",
+					text = if slim then "SECONDARY" else "SECONDARY WEAPON",
+					w = if slim then 0.235 else 0.205,
+				},
 				{ key = "Melee", text = "MELEE", w = if slim then 0.155 else 0.115 },
-				{ key = "Rewards", text = if slim then "REWARDS" else "SCORE REWARDS", w = if slim then 0.175 else 0.19 },
+				{
+					key = "Rewards",
+					text = if slim then "REWARDS" else "SCORE REWARDS",
+					w = if slim then 0.175 else 0.19,
+				},
 			}
 			if portrait then
 				for _, def in tabDefs do
@@ -1214,7 +1776,9 @@ function Armory.loadout(ctx: any, parent: Instance)
 					end
 				end
 				local b, strokeTab = hitButton(body, "Tab_" .. def.key, tabX, tabsY, def.w, tabsH, chooseTab, false)
-				local active = if def.key == "Rewards" then loadoutRewards else (not loadoutRewards and loadoutTab == def.key)
+				local active = if def.key == "Rewards"
+					then loadoutRewards
+					else (not loadoutRewards and loadoutTab == def.key)
 				local t = label(
 					ctx,
 					b,
@@ -1264,7 +1828,8 @@ function Armory.loadout(ctx: any, parent: Instance)
 				local character = localPlayer.Character
 				local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 				local rs = game:GetService("ReplicatedStorage")
-				local live = humanoid ~= nil and humanoid.Health > 0
+				local live = humanoid ~= nil
+					and humanoid.Health > 0
 					and humanoid:GetAttribute("VFMode") ~= nil
 					and localPlayer:GetAttribute("VFDeployReady") == "DeadHarbor"
 					and rs:GetAttribute("VFMatchPhase") == "Active"
@@ -1272,13 +1837,32 @@ function Armory.loadout(ctx: any, parent: Instance)
 					and not localPlayer:GetAttribute("VFOut")
 				local score = if character then FieldKit.points(character) else 0
 				local now = workspace:GetServerTimeNow()
-				local canEdit = fieldKitAvailable and order ~= nil and not deployed and owner:GetAttribute("VFQueue") ~= "queued"
+				local canEdit = fieldKitAvailable
+					and order ~= nil
+					and not deployed
+					and owner:GetAttribute("VFQueue") ~= "queued"
 				local gallery = require(script.Parent.RewardGallery)
-				gallery(ctx, body, bodyPxW, pageHeight, headerH, portrait, lastRewardScroll, chosen, order, canEdit,
-					if live then humanoid else nil, score, now, flat, label, hitButton,
+				gallery(
+					ctx,
+					body,
+					bodyPxW,
+					pageHeight,
+					headerH,
+					portrait,
+					lastRewardScroll,
+					chosen,
+					order,
+					canEdit,
+					if live then humanoid else nil,
+					score,
+					now,
+					flat,
+					label,
+					hitButton,
 					function(i: number)
 						loadoutReward = i
-					end)
+					end
+				)
 				if restore then
 					focus(root, key)
 				end
@@ -1291,7 +1875,10 @@ function Armory.loadout(ctx: any, parent: Instance)
 				elseif loadoutTab == "Secondary" then preset.Secondary
 				else preset.Melee
 			local items: { string } = {}
-			local catKicker = if loadoutTab == "Gun" then "PRIMARY" elseif loadoutTab == "Secondary" then "SECONDARY" else "MELEE"
+			local catKicker = if loadoutTab == "Gun"
+				then "PRIMARY"
+				elseif loadoutTab == "Secondary" then "SECONDARY"
+				else "MELEE"
 			for _, id in catalog.order do
 				if not isAvailable(id) then
 					continue
@@ -1337,16 +1924,30 @@ function Armory.loadout(ctx: any, parent: Instance)
 			local dH = contentH
 			local className = string.upper(info and info.classId or item.kind)
 			local categoryText = if catKicker == className then catKicker else catKicker .. "  /  " .. className
-			local kicker = label(ctx, body, categoryText, dX, dY, detailW, dH * 0.055, "8FA4B4", if tinyH then 10 else 12)
+			local kicker =
+				label(ctx, body, categoryText, dX, dY, detailW, dH * 0.055, "8FA4B4", if tinyH then 10 else 12)
 			kicker.TextTruncate = Enum.TextTruncate.AtEnd
 			kicker.TextStrokeTransparency = 0.85
 			local displayName = string.upper(item.name)
 			local nameSize = if portrait then 20 elseif tinyH then 23 elseif slim then 28 else 38
-			local bigName = label(ctx, body, displayName, dX, dY + dH * 0.06, detailW, dH * 0.155, white, if nameSize > 34 then 34 else nameSize)
+			local bigName = label(
+				ctx,
+				body,
+				displayName,
+				dX,
+				dY + dH * 0.06,
+				detailW,
+				dH * 0.155,
+				white,
+				if nameSize > 34 then 34 else nameSize
+			)
 			bigName.TextTruncate = Enum.TextTruncate.AtEnd
 			bigName.TextStrokeTransparency = 0.6
-			local roleText = if info and info.role then string.upper(info.role) else if item.kind == "MELEE" then "MELEE PRESET" else ""
-			local role = label(ctx, body, roleText, dX, dY + dH * 0.215, detailW, dH * 0.05, "B7C9D6", if tinyH then 10 else 12)
+			local roleText = if info and info.role
+				then string.upper(info.role)
+				else if item.kind == "MELEE" then "MELEE PRESET" else ""
+			local role =
+				label(ctx, body, roleText, dX, dY + dH * 0.215, detailW, dH * 0.05, "B7C9D6", if tinyH then 10 else 12)
 			role.TextTruncate = Enum.TextTruncate.AtEnd
 			role.TextStrokeTransparency = 0.85
 			local stateColor, stateText
@@ -1368,23 +1969,46 @@ function Armory.loadout(ctx: any, parent: Instance)
 			end
 			local stateDot = flat(body, "StateDot", dX, dY + dH * 0.288, 0.007, 0.01, stateColor)
 			stateDot.Size = UDim2.fromOffset(7, 7)
-			stateDot.AnchorPoint = Vector2.new(0,0.5)
+			stateDot.AnchorPoint = Vector2.new(0, 0.5)
 			stateDot.Position = scale(dX, dY + dH * 0.295)
-			local state = label(ctx, body, stateText, dX + (if portrait then 0.034 else 0.016), dY + dH * 0.268, detailW - 0.016, dH * 0.055, stateColor, if tinyH then 10 else 12)
+			local state = label(
+				ctx,
+				body,
+				stateText,
+				dX + (if portrait then 0.034 else 0.016),
+				dY + dH * 0.268,
+				detailW - 0.016,
+				dH * 0.055,
+				stateColor,
+				if tinyH then 10 else 12
+			)
 			state.TextTruncate = Enum.TextTruncate.AtEnd
 			state.TextStrokeTransparency = 0.85
 			flat(body, "DetailRule", dX, dY + dH * 0.332, detailW, 0.003, "33434F")
 
 			-- Real catalog values, normalized only for the bar fill.
 			local rate = if item.interval > 0 then 1 / item.interval else 0
-			local factory = not trial or (not RunService:IsStudio() and not game.Players.LocalPlayer:GetAttribute("VFTrialPrimary"))
-			local capacity = if factory and viewId == "ar_01" then require(shared.WeaponFeel).Capacity else item.capacity
+			local factory = not trial
+				or (not RunService:IsStudio() and not game.Players.LocalPlayer:GetAttribute("VFTrialPrimary"))
+			local capacity = if factory and viewId == "ar_01"
+				then require(shared.WeaponFeel).Capacity
+				else item.capacity
 			local statRows = {
 				{ "DAMAGE", item.damage, math.clamp(item.damage / 108, 0, 1), tostring(item.damage) },
 				{ "RANGE", item.range, math.clamp(item.range / 210, 0, 1), tostring(item.range) },
 				{ "FIRE RATE", rate, math.clamp(rate / (1 / 0.072), 0, 1), string.format("%.1f /s", rate) },
-				{ "CAPACITY", capacity, math.clamp(capacity / 80, 0, 1), if capacity > 0 then tostring(capacity) else "--" },
-				{ "RELOAD", item.reload, math.clamp(1 - item.reload / 3, 0, 1), if item.reload > 0 then string.format("%.2f s", item.reload) else "--" },
+				{
+					"CAPACITY",
+					capacity,
+					math.clamp(capacity / 80, 0, 1),
+					if capacity > 0 then tostring(capacity) else "--",
+				},
+				{
+					"RELOAD",
+					item.reload,
+					math.clamp(1 - item.reload / 3, 0, 1),
+					if item.reload > 0 then string.format("%.2f s", item.reload) else "--",
+				},
 			}
 			if item.kind == "MELEE" then
 				statRows[3][1] = "SPEED"
@@ -1394,33 +2018,74 @@ function Armory.loadout(ctx: any, parent: Instance)
 			local statRowH = dH * (if portrait then 0.08 elseif tinyH then 0.081 else 0.088)
 			for i, row in statRows do
 				local y = statY + (i - 1) * statRowH
-				local lbl = label(ctx, body, row[1], dX, y, detailW * 0.62, statRowH * 0.52, "9FB3C2", if tinyH then 9 else 11)
+				local lbl =
+					label(ctx, body, row[1], dX, y, detailW * 0.62, statRowH * 0.52, "9FB3C2", if tinyH then 9 else 11)
 				lbl.TextStrokeTransparency = 0.9
-				local val = label(ctx, body, row[4], dX + detailW * 0.6, y, detailW * 0.4, statRowH * 0.52, white, if tinyH then 9 else 11)
+				local val = label(
+					ctx,
+					body,
+					row[4],
+					dX + detailW * 0.6,
+					y,
+					detailW * 0.4,
+					statRowH * 0.52,
+					white,
+					if tinyH then 9 else 11
+				)
 				val.TextXAlignment = Enum.TextXAlignment.Right
 				val.TextStrokeColor3 = rgb("050D17")
 				val.TextStrokeTransparency = 0.32
-				local bar = flat(body, "StatBar" .. i, dX, y + statRowH * 0.58, detailW, math.max(0.002, 3 / math.max(200, bodyPxH)), "2B3A46")
+				local bar = flat(
+					body,
+					"StatBar" .. i,
+					dX,
+					y + statRowH * 0.58,
+					detailW,
+					math.max(0.002, 3 / math.max(200, bodyPxH)),
+					"2B3A46"
+				)
 				if row[2] > 0 then
 					flat(bar, "Fill", 0, 0, row[3], 1, if equippedId == viewId then "7CE6F3" else "B7C9D6")
 				end
 			end
 
-			local supported = viewId == "ar_01" or viewId == "sr_01" or viewId == "sr_02" or viewId == "side_02" or viewId == "side_01"
+			local supported = viewId == "ar_01"
+				or viewId == "sr_01"
+				or viewId == "sr_02"
+				or viewId == "side_02"
+				or viewId == "side_01"
 			local btnY = dY + dH * (if portrait then 0.804 elseif tinyH then 0.81 else 0.843)
 			local btnH = dH * (if tinyH then 0.17 else 0.093)
 			if viewId == "ar_01" then
-				actionButton("Customize", dX, btnY, if portrait then detailW else detailW * 0.62, btnH, "GUNSMITH", function()
-					node = 1
-					previous = code
-					draw()
-					if restore or gui.SelectedObject then
-						focus(root, "Node1")
-					end
-				end, true)
-				actionButton("InspectWeapon", if portrait then dX else dX + detailW * 0.64, if portrait then btnY + btnH else btnY, if portrait then detailW else detailW * 0.36, btnH, "INSPECT", function()
-					inspect(viewId)
-				end, false)
+				actionButton(
+					"Customize",
+					dX,
+					btnY,
+					if portrait then detailW else detailW * 0.62,
+					btnH,
+					"GUNSMITH",
+					function()
+						node = 1
+						previous = code
+						draw()
+						if restore or gui.SelectedObject then
+							focus(root, "Node1")
+						end
+					end,
+					true
+				)
+				actionButton(
+					"InspectWeapon",
+					if portrait then dX else dX + detailW * 0.64,
+					if portrait then btnY + btnH else btnY,
+					if portrait then detailW else detailW * 0.36,
+					btnH,
+					"INSPECT",
+					function()
+						inspect(viewId)
+					end,
+					false
+				)
 			elseif supported then
 				actionButton("InspectWeapon", dX, btnY, detailW * 0.52, btnH, "INSPECT", function()
 					inspect(viewId)
@@ -1428,7 +2093,10 @@ function Armory.loadout(ctx: any, parent: Instance)
 			end
 			-- At normal height the catalog occupies the opposite side of
 			-- the actor. Only short screens need a denser four-column list.
-			local gW = if portrait then (if #items <= 3 then 0.29 else 0.415) elseif tinyH then (if #items <= 3 then 0.31 else 0.636) else 0.277
+			local gW = if portrait
+				then (if #items <= 3 then 0.29 else 0.415)
+				elseif tinyH then (if #items <= 3 then 0.31 else 0.636)
+				else 0.277
 			local gX = 1 - marginX - gW
 			local cols = if portrait and #items <= 3 then 1 elseif tinyH and #items > 3 then 4 else 2
 			local colGap, rowGap = 0.009, 0.012
@@ -1535,16 +2203,167 @@ function Armory.loadout(ctx: any, parent: Instance)
 			end
 			return
 		end
+		-- Independent visual on the opaque armory page, including the licensed
+		-- optic artwork where the confirmed build selects it.
+		local gunsmithView = weapon.New(body, scale(if portrait then 0.92 else 0.40, if portrait then 0.40 else 0.63))
+		gunsmithView.frame.Position = scale(if portrait then 0.04 else 0.285, if portrait then 0.015 else 0.13)
+		gunsmithView.frame.BackgroundTransparency = 1
+		gunsmithView.setWeapon("ar_01", code)
+		gunsmithView.setLow(true)
+		gunsmithView.frame.Ambient = rgb("D7E3ED")
+		gunsmithView.frame.LightColor = rgb("FFE5C5")
+		gunsmithView.rotate(20, 0)
+		gunsmithView.setZoom(-80)
 		local y = if portrait then 0.45 elseif ctx.layout.height < 540 then 0.025 else 0.075
 		local h = if compact then 0.95 elseif portrait then 0.315 else 0.68 - y
 		local left = box(body, "Classes", 0.016, y, if compact then 0.257 elseif portrait then 0.465 else 0.19, h)
-		label(ctx, left, arc.nodes[node], 0.06, 0.025, 0.88, 0.085, muted, 13)
+		local toolsHeight = if node == 1 then math.max(0.13, 44 / math.max(1, pageHeight * h)) else 0.13
+		label(ctx, left, arc.nodes[node], 0.06, 0, if node == 1 then 0.35 else 0.88, toolsHeight, muted, 13)
+		if node == 1 then
+			local function gallery()
+				local sheet, pane = modal(ctx, root, "OpticVisuals", 0, if portrait then 660 else 460)
+				if not portrait and ctx.textScale() <= 100 then
+					local height = math.max(140, root.AbsoluteSize.Y * 0.98)
+					pane.Size = UDim2.new(1, 0, 0, height)
+					sheet.CanvasSize = UDim2.fromOffset(0, height)
+					sheet.ScrollingEnabled = false
+				end
+				sheet.BackgroundTransparency = 0
+				sheet.BackgroundColor3 = rgb("101820")
+				sheet.SelectionGroup = true
+				body.Visible = false
+				sheet.Destroying:Once(function()
+					if body.Parent then
+						body.Visible = true
+					end
+				end)
+				label(ctx, pane, "OPTIC APPEARANCES", 0.025, 0.012, 0.74, 0.07, white, 26).TextStrokeTransparency = 1
+				local banner = label(ctx, pane, "SESSION COSMETICS", 0.025, 0.083, 0.77, 0.06, muted, 13)
+				local closeHeight = math.max(0.08, 44 / pane.Size.Y.Offset)
+				local close = box(pane, "CloseOpticGallery", 0.81, 0, 0.16, closeHeight, function()
+					sheet:Destroy()
+					draw()
+					focus(root, "OpenOpticGallery")
+				end)
+				caption(ctx, close, "DONE", white)
+				local cards: { [number]: TextButton } = {}
+				local captions: { [number]: TextLabel } = {}
+				local ready: { [number]: boolean } = {}
+				local appearanceOwner = game.Players.LocalPlayer
+				local function selectedAppearance(): number
+					local v = appearanceOwner:GetAttribute("VFOpticArtVariant")
+					return if type(v) == "number"
+							and v >= 1
+							and v <= 6
+						then v
+						else (if arc.choice(code, 1) == 1 then 1 else 0)
+				end
+				local function repaint()
+					local choice = selectedAppearance()
+					banner.Text = if arc.choice(code, 1) == 0
+						then "Choose an appearance; select PRISM REFLEX or WIDE FRAME to display it."
+						elseif choice == 0 then "SELECT AN APPEARANCE  /  SESSION ONLY"
+						else string.format("SELECTED APPEARANCE %02d  /  SESSION ONLY", choice)
+					for i, card in cards do
+						local active = i == choice
+						card.BackgroundColor3 = rgb(if active then "30404A" else "1B2832")
+						local mark = card:FindFirstChild("Selected")
+						if mark and mark:IsA("GuiObject") then
+							mark.Visible = active
+						end
+						local outline = card:FindFirstChildOfClass("UIStroke")
+						if outline then
+							outline.Color = rgb(if active then gold else "435665")
+							outline.Transparency = if active then 0 else 0.6
+						end
+						captions[i].Text = if not ready[i]
+							then "NOT AVAILABLE"
+							elseif active then "SELECTED"
+							else "SELECT"
+						captions[i].TextColor3 = rgb(if active then gold else muted)
+					end
+				end
+				local changed = appearanceOwner:GetAttributeChangedSignal("VFOpticArtVariant"):Connect(repaint)
+				sheet.Destroying:Once(function()
+					changed:Disconnect()
+				end)
+				local cols = if portrait then 2 else 3
+				local rows = math.ceil(6 / cols)
+				local cw = 0.95 / cols
+				local gridTop = math.max(0.15, closeHeight + 0.012)
+				local ch = (0.97 - gridTop) / rows
+				for i = 1, 6 do
+					local template = game.ReplicatedStorage:FindFirstChild(string.format("VF_Optic_Art_%02d", i))
+					local valid = template ~= nil and template:IsA("Model") and template:GetAttribute("ArtOnly") == true
+					ready[i] = valid
+					local card = box(
+						pane,
+						"OpticArt_" .. i,
+						0.025 + ((i - 1) % cols) * cw,
+						gridTop + math.floor((i - 1) / cols) * ch,
+						cw - 0.012,
+						ch - 0.012,
+						function()
+							if valid then
+								ctx.actions.opticArt(i)
+							end
+						end,
+						i == selectedAppearance()
+					)
+					card.BackgroundTransparency = 0
+					cards[i] = card
+					label(ctx, card, string.format("OPTIC %02d", i), 0.045, 0.015, 0.91, 0.14, white, 16).TextStrokeTransparency =
+						1
+					captions[i] = label(ctx, card, "", 0.045, 0.84, 0.91, 0.15, muted, 13)
+					if valid and template and template:IsA("Model") then
+						local viewport = Instance.new("ViewportFrame")
+						viewport.Name = "LicensedPreview"
+						viewport.Position = scale(0.045, 0.15)
+						viewport.Size = scale(0.91, 0.68)
+						viewport.BackgroundTransparency = 1
+						viewport.Ambient = rgb("D7E3ED")
+						viewport.LightColor = rgb("FFE5C5")
+						viewport.LightDirection = Vector3.new(-1, -1, -1)
+						viewport.Parent = card
+						local world = Instance.new("WorldModel")
+						world.Parent = viewport
+						local art = template:Clone()
+						art.Parent = world
+						for _, visual in art:GetDescendants() do
+							if visual:IsA("MeshPart") and string.find(visual.Name, "Lens", 1, true) then
+								visual.Color = rgb("B7D7D5")
+								visual.Material = Enum.Material.Glass
+								visual.Transparency = 0.85
+							end
+						end
+						local center, extent = art:GetBoundingBox()
+						art:PivotTo(art:GetPivot() - center.Position)
+						local camera = Instance.new("Camera")
+						camera.FieldOfView = 34
+						local d = math.max(extent.X, extent.Y, extent.Z) * 1.60
+						camera.CFrame = CFrame.lookAt(Vector3.new(d * 0.80, d * 0.42, d), Vector3.zero)
+						camera.Parent = viewport
+						viewport.CurrentCamera = camera
+					end
+				end
+				for i, card in cards do
+					card.NextSelectionLeft = cards[i - 1]
+					card.NextSelectionRight = cards[i + 1]
+					card.NextSelectionUp = cards[i - cols] or close
+					card.NextSelectionDown = cards[i + cols]
+				end
+				repaint()
+				focus(sheet, "OpticArt_" .. math.max(1, selectedAppearance()))
+			end
+			local open = box(left, "OpenOpticGallery", 0.42, 0, 0.55, toolsHeight, gallery)
+			caption(ctx, open, "VISUALS  >", gold).TextStrokeTransparency = 1
+		end
 		local list = Instance.new("ScrollingFrame")
 		list.ClipsDescendants = true
 		list.BackgroundTransparency = 1
 		list.BorderSizePixel = 0
-		list.Position = scale(0.055, 0.13)
-		list.Size = scale(0.89, 0.84)
+		list.Position = scale(0.055, toolsHeight)
+		list.Size = scale(0.89, 0.97 - toolsHeight)
 		list.ScrollBarThickness = 3
 		list.CanvasSize = UDim2.new(0, 0, 0, 0)
 		list.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -1629,6 +2448,7 @@ function Armory.loadout(ctx: any, parent: Instance)
 				box(actions, "Customize", 0, 0.76, 1, 0.23, function()
 					node = 0
 					draw()
+					focus(root, "Customize")
 				end, false, true),
 				"DONE",
 				"151A21"
@@ -1955,21 +2775,17 @@ function Armory.operators(ctx: any, parent: Instance)
 					true
 				)
 			else
+				label(ctx, bio, string.upper(op.name), 0.04, 0, 0.92, 0.32, white, if short then 21 else 32)
 				label(
 					ctx,
 					bio,
-					string.upper(op.name),
-					0.04,
-					0,
-					0.92,
-					0.32,
-					white,
-					if short then 21 else 32
-				)
-				label(
-					ctx,
-					bio,
-					string.upper(op.collection) .. (if inspectEcho then "  /  PREVIEW" elseif owned and chosen ~= ctx.profile().operator then "  /  OWNED" else ""),
+					string.upper(op.collection)
+						.. (
+							if inspectEcho
+								then "  /  PREVIEW"
+								elseif owned and chosen ~= ctx.profile().operator then "  /  OWNED"
+								else ""
+						),
 					0.04,
 					0.32,
 					0.92,
@@ -2049,7 +2865,7 @@ function Armory.operators(ctx: any, parent: Instance)
 	local back =
 		box(area, "Back", 0.70, 0, 0.28, if compactRoster then 0.2 elseif narrow then 0.16 else 0.09, ctx.actions.back)
 	back.BackgroundTransparency = 1
-	caption(ctx, back, "BACK")
+	backIcon(back)
 	area.Active = true
 	local input = game:GetService("UserInputService")
 	local pointer: InputObject? = nil

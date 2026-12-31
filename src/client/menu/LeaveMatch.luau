@@ -105,8 +105,10 @@ return function(send: (string, any?) -> ())
 		local rs = game.ReplicatedStorage
 		local harbor = player:GetAttribute("VFDeployReady") == "DeadHarbor"
 		local versus = rs:GetAttribute("VFPvP") == true
-		local map = require(rs.shared.MapRotationConfig).Get(if versus then rs:GetAttribute("VFRotationMap") else nil)
+		local explore = player:GetAttribute("VFExploreMap")
+		local map = require(rs.shared.MapRotationConfig).Get(if explore then explore elseif versus then rs:GetAttribute("VFRotationMap") else nil)
 		local mode = if not harbor then "PRACTICE"
+			elseif explore then "SOLO EXPLORE"
 			elseif versus then require(rs.shared.GameModeConfig).Get(rs:GetAttribute("VFMatchMode")).label
 			else "SOLO RELAY"
 		local title = ui.Label(panel, {
@@ -117,7 +119,7 @@ return function(send: (string, any?) -> ())
 		})
 		title.FontFace = ui.Face(Enum.FontWeight.Heavy)
 		local message = ui.Label(panel, {
-			text = mode .. "    /    MATCH RUNNING",
+			text = mode .. (if explore then "    /    EXPLORING" else "    /    MATCH RUNNING"),
 			size = UDim2.new(1, -32, 0, 22),
 			position = UDim2.fromOffset(16, 40),
 			textSize = 14,

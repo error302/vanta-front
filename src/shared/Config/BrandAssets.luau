@@ -15,7 +15,7 @@ local BrandAssets = {
 	},
 	Audio = {
 		intro = 0,
-		menuMusic = 106387592230229, -- Breakwater, full 64 s stereo master
+		menuMusic = 95697479932853, -- Undertow, owner-approved 72 s stereo master
 		ambience = 0,
 		hover = 0,
 		confirm = 0,

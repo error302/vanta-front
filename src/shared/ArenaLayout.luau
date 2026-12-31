@@ -21,6 +21,7 @@ local layouts: any = {
 	Gridshift = {
 		color = "3498AC",
 		roof = true,
+		halfWidth = 85, halfDepth = 89,
 		-- Staggered rack ends let players cut across the aisles.
 		blocks = {
 			{ 14, 21, 5, 24, 12 },
@@ -30,10 +31,17 @@ local layouts: any = {
 			{ 48, -7, 5, 20, 12 },
 			{ 24, -43, 28, 5, 10 },
 			{ 4, 33, 10, 5, 6 },
+			-- Outer service aisles, cable steps and staggered backup banks.
+			{ 66, 17, 6, 36, 12 },
+			{ 70, -32, 12, 8, 4 },
+			{ 47, -61, 29, 6, 9 },
+			{ 17, 56, 14, 6, 4 },
+			{ 65, 67, 8, 18, 6 },
 		},
 	},
 	SectorZero = {
 		color = "81928A",
+		halfWidth = 98, halfDepth = 96,
 		-- A long diagonal sightline between two protected signal stations.
 		blocks = {
 			{ 22, 22, 23, 6, 6 },
@@ -41,10 +49,19 @@ local layouts: any = {
 			{ 36, 43, 21, 6, 5 },
 			{ 49, -38, 12, 12, 8 },
 			{ 10, 40, 8, 5, 4 },
+			-- Parallel spillways outside the plant. Step up over the weirs
+			-- or pass behind the tall turbine bays.
+			{ 72, 0, 10, 33, 11 },
+			{ 81, 30, 18, 8, 4 },
+			{ 54, 63, 36, 8, 8 },
+			{ 19, 69, 10, 14, 5 },
+			{ 74, -56, 8, 27, 6 },
+			{ 27, -52, 14, 6, 4 },
 		},
 	},
 	TheGrid = {
 		color = "5F81AE",
+		halfWidth = 92, halfDepth = 104,
 		-- Tall station piers break the boulevard. The center is an open crossing.
 		blocks = {
 			{ 19, 0, 8, 10, 17 },
@@ -52,6 +69,13 @@ local layouts: any = {
 			{ 48, -10, 9, 20, 10 },
 			{ 4, 26, 17, 4, 5 },
 			{ 21, 46, 26, 5, 4 },
+			-- Broken platform edges flank a recessed transfer concourse.
+			{ 68, 29, 8, 42, 5 },
+			{ 63, -31, 10, 36, 12 },
+			{ 41, 73, 28, 8, 7 },
+			{ 10, -66, 16, 9, 4 },
+			{ 75, -71, 12, 14, 6 },
+			{ 38, -51, 12, 8, 4 },
 		},
 	},
 	BlackoutPier = {
@@ -90,7 +114,8 @@ function layout.dimensions(id: string): (number, number)
 	if layout.get(id).compact then
 		return 44, 51
 	end
-	return 65, 72
+	local data = layout.get(id)
+	return data.halfWidth or 65, data.halfDepth or 72
 end
 -- Two connected rooms per wing. Keep portal data shared with the visual kit.
 function layout.dockRooms(wall: (number, number, number, number) -> (), door: (number, number, boolean, string) -> ())

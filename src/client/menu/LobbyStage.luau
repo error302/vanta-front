@@ -828,7 +828,6 @@ function LobbyStage.Build(): Stage
 			if not usingFieldRig then
 				rig.Parent = if gear then nil else folder
 			end
-			partyPreview.update(key == "play", elapsed)
 			if key ~= "operators" then
 				rotation = if (key == "kit" or key == "rewards") and aspect > 1.35 then math.rad(24) else 0
 			end
@@ -1042,6 +1041,7 @@ function LobbyStage.Build(): Stage
 				size = viewport
 			end
 			camera.CFrame = pose.Value
+			partyPreview.update(key == "play", elapsed, destination == "play")
 			camera.Focus = camera.CFrame * CFrame.new(0, 0, -blur.FocusDistance)
 			if not low then
 				for i, mote in motes do

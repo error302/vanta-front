@@ -49,6 +49,40 @@ function PartyPreview.new(stageFolder: Folder, base: CFrame)
 	root.Name = "PartyPreview"
 	root.Parent = stageFolder
 	local localPlayer = Players.LocalPlayer
+	-- A real gamertag above the player's own operator, even in a solo lobby.
+	-- Project the stage's world anchor into the existing menu UI so the text
+	-- is not affected by world lighting, occlusion or depth of field.
+	local menuRoot = localPlayer:WaitForChild("PlayerGui"):WaitForChild("VF_Menu"):WaitForChild("Root") :: Frame
+	local ownPoint = base.Position + Vector3.new(0, 6.32, 0)
+	local ownLabel = Components.Label(menuRoot, {
+		name = "LocalPlayerNameplate",
+		color = "F4D66C",
+		text = localPlayer.Name,
+		size = UDim2.fromOffset(200, 22),
+		anchor = Vector2.new(0.5, 0.5),
+		align = Enum.TextXAlignment.Center,
+		textSize = 15,
+		truncate = Enum.TextTruncate.AtEnd,
+		zIndex = 3,
+	})
+	ownLabel.FontFace = Components.Face(Enum.FontWeight.Bold)
+	ownLabel.TextStrokeTransparency = 0.22
+	ownLabel.TextStrokeColor3 = Color3.fromHex("111417")
+	ownLabel.Active = false
+	ownLabel.Selectable = false
+	ownLabel.Visible = false
+	ownLabel.RichText = true
+	root.Destroying:Connect(function()
+		ownLabel:Destroy()
+	end)
+	local function refreshOwnName()
+		local level = localPlayer:GetAttribute("VFLevel")
+		local prefix = if typeof(level) == "number" and level >= 1
+			then '<font color="#EDEBE4">' .. tostring(math.floor(level)) .. '</font>  '
+			else ""
+		ownLabel.Text = prefix .. localPlayer.Name
+	end
+	refreshOwnName()
 	local signature = ""
 	local count = 1
 	local entries: { Draw } = {}
@@ -80,12 +114,6 @@ function PartyPreview.new(stageFolder: Folder, base: CFrame)
 		group.Name = "Members"
 		group.Parent = root
 		table.clear(entries)
-		if #real > 0 then
-			local own = addName(group, base.Position + Vector3.new(0, 5.9, 0), "YOU")
-			table.insert(entries, function(show)
-				own.Enabled = show
-			end)
-		end
 		for index, member in real do
 			local host = Instance.new("Folder")
 			host.Name = "Member_" .. tostring(member.UserId)
@@ -172,12 +200,21 @@ function PartyPreview.new(stageFolder: Folder, base: CFrame)
 		return true
 	end
 
-	local function update(show: boolean, t: number)
+	local function update(show: boolean, t: number, showOwn: boolean)
+		local camera = workspace.CurrentCamera
+		if camera and showOwn then
+			local point, onScreen = camera:WorldToScreenPoint(ownPoint)
+			ownLabel.Position = UDim2.fromOffset(point.X, point.Y)
+			ownLabel.Visible = onScreen and point.Z > 0
+		else
+			ownLabel.Visible = false
+		end
 		if show == visible and t - lastTick < 0.2 then
 			return
 		end
 		visible = show
 		lastTick = t
+		refreshOwnName()
 		for _, draw in entries do
 			draw(show, t)
 		end

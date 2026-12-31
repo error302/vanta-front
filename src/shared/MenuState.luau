@@ -9,6 +9,7 @@ export type State = {
 	activeSlot: string,
 	reticle: string,
 	deployMap: string?,
+	selectedArena: string?,
 	playlistExpanded: boolean,
 	squadExpanded: boolean,
 	queue: string,
@@ -33,22 +34,25 @@ function MenuState.New(operatorId: string?, owned: { [string]: boolean }?): Stat
 		activeSlot = "Primary",
 		reticle = "Clearline",
 		deployMap = nil,
+		selectedArena = nil,
 		playlistExpanded = false,
 		squadExpanded = false,
 		queue = "unavailable",
 	}
 end
 
--- Keep the destination registered for previews, but give the header only
--- actions with real content. Never mutate the shared, frozen tab order.
-function MenuState.VisibleTabs(productCount: number): { string }
-	local tabs = {}
-	for _, id in MenuData.PrimaryTabs do
-		if id ~= "store" or productCount > 0 then
-			table.insert(tabs, id)
-		end
-	end
-	return tabs
+-- Store has a permanent entry point; an empty catalog still shows CLOSED
+-- on the page, with no purchase actions. Never mutate the frozen tab order.
+function MenuState.VisibleTabs(_productCount: number): { string }
+	return table.clone(MenuData.PrimaryTabs)
+end
+
+-- Five text destinations share the remaining width after the compact gear.
+-- Keep Settings last, but preserve its full-height input target.
+function MenuState.NavWidths(width: number, height: number, gap: number, count: number): (number, number)
+	local available = math.max(0, width - gap * (count - 1))
+	local gear = math.min(math.clamp(math.round(height * 0.85), 44, 64), available / count)
+	return (available - gear) / math.max(1, count - 1), gear
 end
 
 function MenuState.IsDestination(id: string): boolean

@@ -92,9 +92,12 @@ local parent = {
 	},
 	ModeEngine = require("../src/server/ModeEngine"),
 	MenuService = {
+		NewMatchKey = function() return "match_duel" end,
+		CareerHits = function() return 0 end,
 		RecordMatch = function(player)
 			completed[player] = (completed[player] or 0) + 1
 		end,
+		Continue = function() end,
 		Rotate = function()
 			rotated += 1
 		end,

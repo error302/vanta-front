@@ -17,7 +17,7 @@ local function resume(thread, expected)
 end
 
 local function fixture(initial, failRead)
-	local state = { writes = {}, attempts = 0, failures = 0, pause = false, warnings = 0, jobs = {} }
+	local state = { writes = {}, attempts = 0, failures = 0, pause = false, warnings = 0, jobs = {}, stored = {}, loseAck = false }
 	function state.step()
 		for job in state.jobs do
 			local ok, err = coroutine.resume(job)
@@ -37,7 +37,7 @@ local function fixture(initial, failRead)
 		if failRead then
 			error("read unavailable")
 		end
-		return initial
+		return state.stored[key] or initial
 	end
 	function service:UpdateAsync(key, update)
 		assert(key == "u42" or key == "u43", "wrong write key")
@@ -50,7 +50,14 @@ local function fixture(initial, failRead)
 			state.failures -= 1
 			error("write unavailable")
 		end
-		table.insert(state.writes, update(initial))
+		local payload = update(state.stored[key] or initial)
+		state.stored[key] = payload
+		table.insert(state.writes, payload)
+		if state.loseAck then
+			state.loseAck = false
+			error("committed but acknowledgment lost")
+		end
+		return payload
 	end
 	local storage = { WaitForChild = function(self, name)
 		return if name == "ProfileSchema" then schema else self
@@ -200,5 +207,40 @@ do
 	resume(close)
 	check(#s.writes == 2 and s.writes[1].matches + s.writes[2].matches == 3, "both distinct profiles saved")
 	check(not next(s.jobs) and not store.Save(player) and not store.Save(peer), "no pending or repeated saves")
+end
+-- A committed write whose acknowledgment is lost can retry safely, and a
+-- stale session merges a remote receipt rather than overwriting career XP.
+do
+	local store, profile, s = fixture({ version = schema.Version, xp = 990, matches = 5 })
+	check(schema.ApplyMatchAward(profile, "match_test-1", 63), "award session receipt")
+	store.MarkDirty(player)
+	check(store.AwardState(player, "match_test-1") == "Pending", "not yet saved")
+	s.loseAck = true
+	check(store.Save(player) and #s.writes == 2, "retry acknowledged after committed write")
+	check(s.stored.u42.xp == 1053 and s.stored.u42.matches == 6 and store.AwardState(player, "match_test-1") == "Saved", "ack retry did not double count")
+	local remoteProfile = schema.Sanitize(s.stored.u42)
+	check(schema.ApplyMatchAward(remoteProfile, "match_other-1", 160), "second server award")
+	s.stored.u42 = remoteProfile
+	check(schema.ApplyMatchAward(profile, "match_test-2", 65), "local stale session adds receipt")
+	store.MarkDirty(player)
+	check(store.Save(player), "stale session writes merge")
+	check(s.stored.u42.xp == 1278 and s.stored.u42.matches == 8 and profile.xp == 1278, "both server awards plus legacy XP kept")
+	check(store.AwardState(player, "match_other-1") == "Saved", "imported confirmed receipt marked saved")
+	local _, rejoined = fixture(s.stored.u42)
+	check(not schema.ApplyMatchAward(rejoined, "match_test-2", 65) and rejoined.xp == 1278, "leave/rejoin persisted receipt rejects replay")
+end
+do
+	local store, profile, s = fixture(nil, true)
+	check(schema.ApplyMatchAward(profile, "match_failedload", 63), "session-only award")
+	store.MarkDirty(player)
+	check(store.AwardState(player, "match_failedload") == "SessionOnly" and not store.Save(player) and s.attempts == 0, "failed profile load doesn't falsely promise persistence")
+end
+do
+	local store, profile, s = fixture()
+	check(schema.ApplyMatchAward(profile, "match_failwrite", 63), "dirty receipt")
+	store.MarkDirty(player)
+	s.failures = 3
+	check(not store.Save(player) and store.AwardState(player, "match_failwrite") == "Unconfirmed", "write failure status")
+	check(store.Save(player) and store.AwardState(player, "match_failwrite") == "Saved", "later save recovers once")
 end
 print("ProfileStore race and retry checks", checks)

@@ -24,7 +24,7 @@ local function create(p: Player, h: Humanoid)
 	h.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	local tag = Instance.new("BillboardGui")
 	tag.Name = "SquadTag"
-	tag.Size = UDim2.fromOffset(160, 24)
+	tag.Size = UDim2.fromOffset(160, nameplateStyle.HeightPixels)
 	tag.StudsOffsetWorldSpace = Vector3.new(0, 3.8, 0)
 	tag.MaxDistance = 105
 	tag.AlwaysOnTop = false
@@ -32,11 +32,11 @@ local function create(p: Player, h: Humanoid)
 	tag.Parent = view.suit
 	local name = Instance.new("TextLabel")
 	name.Size = UDim2.fromScale(1, 1)
-	name.TextSize = 16
-	name.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
+	name.TextSize = nameplateStyle.TextPixels
+	name.FontFace = Font.new(nameplateStyle.FontFamily, Enum.FontWeight.Bold)
 	name.TextTruncate = Enum.TextTruncate.AtEnd
-	name.TextStrokeTransparency = 0.12
-	name.TextStrokeColor3 = Color3.fromHex("0C1016")
+	name.TextStrokeTransparency = nameplateStyle.StrokeAlpha
+	name.TextStrokeColor3 = Color3.fromHex(nameplateStyle.StrokeHex)
 	name.BackgroundTransparency = 1
 	name.Parent = tag
 	local nextTag = 0

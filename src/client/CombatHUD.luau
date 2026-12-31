@@ -1,4 +1,5 @@
 --!strict
+local mobile = require(game.ReplicatedStorage.shared.MobileLayout)
 local p = game.Players.LocalPlayer
 local rs = game.ReplicatedStorage
 -- Signed headings wrap through north. Keep the bearing clear of moving ticks.
@@ -24,10 +25,11 @@ local function compass(gui: ScreenGui)
 	local function resize()
 		last = -1
 		local size = gui.AbsoluteSize
-		scale.Scale = math.clamp(math.min((size.X - 120) / 336, size.Y / 448), 0.67, 1.22)
+		local hud = mobile.hud(size.X, size.Y)
+		scale.Scale = hud.compass
 		local y = if size.X < size.Y
 			then math.max(58, -gui.AbsolutePosition.Y, guiService:GetGuiInset().Y) + 2
-			elseif size.X < 580 then 3 else 7
+			else hud.top
 		tape.Position = UDim2.new(0.5, 0, 0, y)
 		tape.Visible = size.X >= 342
 	end
@@ -78,8 +80,23 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 		end
 	end)
 	local events = require(script.Parent.HudEvents)(gui, aimLayer)
-	local map = require(script.Parent.RangeMap)(gui)
-	local bearing = compass(gui)
+	-- Isolate the moving map and bearing. A camera turn must not dirty the
+	-- cached kit, health, score or event artwork in VF_Range.
+	local navigation = Instance.new("ScreenGui")
+	navigation.Name = "VF_Navigation"
+	navigation.DisplayOrder = gui.DisplayOrder - 1
+	navigation.ResetOnSpawn = false
+	navigation.ScreenInsets = gui.ScreenInsets
+	navigation.Enabled = gui.Enabled
+	navigation.Parent = gui.Parent
+	gui:GetPropertyChangedSignal("Enabled"):Connect(function()
+		navigation.Enabled = gui.Enabled
+	end)
+	gui.Destroying:Once(function()
+		navigation:Destroy()
+	end)
+	local map = require(script.Parent.RangeMap)(navigation)
+	local bearing = compass(navigation)
 	local overlay = require(script.Parent.MatchOverlay)(gui, events)
 	local kit = require(script.Parent.KitDisplay)(gui, events)
 	-- Pulse.render only runs for a living character. A player eliminated on
@@ -128,7 +145,7 @@ return function(gui: ScreenGui, aimLayer: ScreenGui)
 	)
 		local c = p.Character
 		local h = c and c:FindFirstChildOfClass("Humanoid")
-		if results or not c or not h then
+		if results or not gui.Enabled or not c or not h then
 			return
 		end
 		local now = os.clock()

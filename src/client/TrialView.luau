@@ -24,6 +24,7 @@ return function(model: Model, core: BasePart)
 	local shell = model:FindFirstChild("TrialShell") :: MeshPart?
 	local original = if shell then shell.Size else Vector3.one
 	local previous, previousCode = "", -1
+	local previousOpticArt: any = nil
 	local optics: Folder? = nil
 	local spark: Model? = nil
 	local alternate: Model? = nil
@@ -49,10 +50,11 @@ return function(model: Model, core: BasePart)
 	local x, velocity = 0, 0
 	local function variant(id: string)
 		local code = if id == "ar_01" then player:GetAttribute("VFArcBuild") or 0 else 1
-		if (previous == id and previousCode == code) or not shell then
+		local variantArt = if id == "ar_01" then player:GetAttribute("VFOpticArtVariant") else nil
+		if (previous == id and previousCode == code and previousOpticArt == variantArt) or not shell then
 			return
 		end
-		previous, previousCode = id, code
+		previous, previousCode, previousOpticArt = id, code, variantArt
 		local w = catalog.get(id)
 		if w.kind == "MELEE" then
 			return
@@ -77,9 +79,13 @@ return function(model: Model, core: BasePart)
 		if handgun or w.kind == "SNIPER" then
 			model:SetAttribute("SightStyle", nil)
 		else
-			optics = sockets(model, model:GetPivot(), 1, code)
+			optics = sockets(model, model:GetPivot(), 1, code, id == "ar_01")
 		end
-		shell.Transparency = if handgun or selectedArt then 1 else 0
+		shell.Transparency = if handgun
+				or selectedArt
+				or (optics and optics:GetAttribute("UsesCleanDisplay") == true)
+			then 1
+			else 0
 		if selectedArt then
 			alternate = primaryVisual.create(model, id, model:GetPivot())
 		end

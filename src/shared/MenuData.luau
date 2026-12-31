@@ -224,7 +224,7 @@ MenuData.Weapons = table.freeze({
 		id = "sr_02",
 		name = "PARALLAX",
 		slot = "Primary",
-		classId = "Sniper",
+		classId = "Marksman rifle",
 		role = "Fast-follow-up marksman",
 		capacity = 8,
 		status = "Studio trial preset",
@@ -302,6 +302,26 @@ MenuData.Weapons = table.freeze({
 		status = "Studio trial preset",
 	},
 }) :: { Weapon }
+
+-- Presentation groups, using only existing server-confirmed catalog IDs.
+MenuData.WeaponCategories = table.freeze({
+	{ id = "AR", label = "ASSAULT RIFLES", short = "AR", slot = "Gun", items = { "ar_01" } },
+	{ id = "SMG", label = "SMGS", short = "SMG", slot = "Gun", items = { "smg_01", "smg_02" } },
+	{ id = "SHOTGUN", label = "SHOTGUNS", short = "SHOTGUN", slot = "Gun", items = { "sg_01", "sg_02" } },
+	{ id = "LMG", label = "LMGS", short = "LMG", slot = "Gun", items = { "lmg_01", "lmg_02" } },
+	{ id = "MARKSMAN", label = "MARKSMAN RIFLES", short = "MARKSMAN", slot = "Gun", items = { "sr_02" } },
+	{ id = "SNIPER", label = "SNIPER RIFLES", short = "SNIPER", slot = "Gun", items = { "sr_01" } },
+	{ id = "HANDGUN", label = "HANDGUNS", short = "HANDGUN", slot = "Secondary", items = { "side_01", "side_02" } },
+	{ id = "MELEE", label = "MELEE", short = "MELEE", slot = "Melee", items = { "Knife", "Baton", "Fists" } },
+})
+function MenuData.CategoryFor(id: string): string
+	for _, category in MenuData.WeaponCategories do
+		if table.find(category.items, id) then
+			return category.id
+		end
+	end
+	return "AR"
+end
 
 -- Gunsmith categories from masterplan 5.2. The first six are implemented by
 -- ArcBuild in this session; the rest stay listed as planned, never as working.
