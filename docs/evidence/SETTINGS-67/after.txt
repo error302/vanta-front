@@ -1,0 +1,22 @@
+320 240 KeyboardAndMouse track 44 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+320 240 Gamepad track 44 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+320 240 Touch track 44 entry none adjust none back none
+568 320 KeyboardAndMouse track 44 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+568 320 Gamepad track 44 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+568 320 Touch track 44 entry none adjust none back none
+640 320 KeyboardAndMouse track 44 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+640 320 Gamepad track 44 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+640 320 Touch track 44 entry none adjust none back none
+677 338 KeyboardAndMouse track 54 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+677 338 Gamepad track 54 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+677 338 Touch track 54 entry none adjust none back none
+844 390 KeyboardAndMouse track 102 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+844 390 Gamepad track 102 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+844 390 Touch track 102 entry none adjust none back none
+1251 484 KeyboardAndMouse track 148 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+1251 484 Gamepad track 148 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+1251 484 Touch track 148 entry none adjust none back none
+1920 1080 KeyboardAndMouse track 148 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+1920 1080 Gamepad track 148 entry SettingsTab_CAMERA adjust Setting_VFTextScale_Next back Nav_challenges
+1920 1080 Touch track 148 entry none adjust none back none
+21 settings callback cases passed
